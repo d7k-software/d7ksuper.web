@@ -1,0 +1,161 @@
+<template>
+<div class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center" id="page-login">
+    <div class="vx-col sm:w-1/2 md:w-1/2 lg:w-3/4 xl:w-3/5 sm:m-0 m-4">
+        <vx-card>
+            <div slot="no-body" class="full-page-bg-color">
+
+                <div class="vx-row no-gutter justify-center items-center">
+
+                    <div class="vx-col hidden lg:block lg:w-1/2">
+                        <img src="@/assets/images/pages/login.png" alt="login" class="mx-auto">
+                    </div>
+
+                    <div class="vx-col sm:w-full md:w-full lg:w-1/2 d-theme-dark-bg">
+                        <div class="p-8 login-tabs-container">
+
+                            <div class="vx-card__title mb-4">
+                                <h4 class="mb-4">D7KSUPER ERP</h4>
+                            </div>
+
+                            <div>
+                                <vs-input name="email" icon-no-border icon="icon icon-user" icon-pack="feather" label-placeholder="Email Adresin" v-model="email" class="w-full" />
+                                <vs-input type="password" name="password" icon-no-border icon="icon icon-lock" icon-pack="feather" label-placeholder="Şifren" v-model="password" class="w-full mt-6" />
+                                <div class="flex flex-wrap justify-between my-5">
+                                    <vs-checkbox v-model="checkbox_remember_me" class="mb-3">Beni Hatırla</vs-checkbox>
+                                    <router-link to="/pages/forgotpassword">Şifremi Unuttum</router-link>
+                                </div>
+                                <div class="flex flex-wrap justify-between mb-3">
+                                    <!-- <vs-button type="border">Register</vs-button> -->
+                                    <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
+                                </div>
+                                <div class="social-login-buttons flex flex-wrap items-center mt-4">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </vx-card>
+    </div>
+    <vs-popup class="holamundo" title="Firma Seçimi" :active.sync="popupActive">
+        <div class="items-grid-view vx-row match-height">
+            <div class="vx-col lg:w-1/3 sm:w-1/2 w-full" v-for="item in companies" :key="item.id">
+                <item-grid-view :item="item">
+                    <template slot="action-buttons">
+                        <div class="flex flex-wrap">
+                            <div @click="selectedFirm(item.id)" class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer">
+                                <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
+                                <span class="text-sm font-semibold ml-2">{{item.caption}}</span>
+                            </div>
+                        </div>
+                    </template>
+                </item-grid-view>
+            </div>
+        </div>
+
+    </vs-popup>
+</div>
+</template>
+
+<script>
+import axios from "axios"
+
+export default {
+    components: {
+        ItemGridView: () => import('./components/ItemGridView.vue'),
+    },
+    data() {
+        return {
+            email: "",
+            password: "",
+            checkbox_remember_me: false,
+            token: "",
+            popupActive: false,
+            companies: []
+        }
+    },
+    methods: {
+        LoginUser() {
+            this.$vs.loading();
+            this.$http.post("Account/Authenticate", {
+                    "email": this.email,
+                    "password": this.password
+                }).then(data => {
+                    console.log(data);
+                    this.companies = data.data.data.companies;
+                    console.log(this.companies);
+                    this.$vs.loading.close();
+                    this.popupActive = true;
+                    this.token = data.data.data.jwToken;
+                    // localStorage.setItem("UserToken", data.data.data.jwToken);
+                    // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+                })
+                .catch(error => {
+                    this.$vs.loading.close();
+                    this.$vs.notify({
+                        title: 'Hata',
+                        text: error.response.data.Message,
+                        color: "red",
+                        position: 'top-center'
+                    });
+                });
+        },
+        getAuthentication() {
+            return {
+                headers: {
+                    'Authorization': 'Bearer ' + this.token
+                }
+            };
+        },
+        selectedFirm(firmId) {
+            const req = {
+                companyId: firmId
+            };
+            this.popupActive = false;
+            axios.post("https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany", req, this.getAuthentication())
+                .then((response) => {
+                    console.log(response);
+                    localStorage.setItem("UserToken", response.data.data.jwToken);
+                    var userData = {
+                        email: response.data.data.email,
+                        fullName: response.data.data.fullName,
+                        id: response.data.data.id,
+                        profileImgUrl: response.data.data.profileImgUrl,
+                        title: response.data.data.title,
+                        erpStaffNo: response.data.data.erpStaffNo
+                    };
+                    localStorage.setItem("UserData", JSON.stringify(userData));
+                    this.$router.push({
+                        name: "home"
+                    });
+                })
+                .catch(error => {
+                    this.errorMessage = error.message;
+                    console.error("There was an error!", error);
+                });
+        }
+    }
+}
+</script>
+
+<style lang="scss">
+#page-login {
+    .social-login-buttons {
+        .bg-facebook {
+            background-color: #1551b1
+        }
+
+        .bg-twitter {
+            background-color: #00aaff
+        }
+
+        .bg-google {
+            background-color: #4285F4
+        }
+
+        .bg-github {
+            background-color: #333
+        }
+    }
+}
+</style>
