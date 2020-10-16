@@ -113,7 +113,7 @@ export default {
             };
             this.popupActive = false;
             axios.post("https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany", req, this.getAuthentication())
-                .then((response) => {
+                .then(async (response) => {
                     console.log(response);
                     localStorage.setItem("UserToken", response.data.data.jwToken);
                     var userData = {
@@ -124,7 +124,30 @@ export default {
                         title: response.data.data.title,
                         erpStaffNo: response.data.data.erpStaffNo
                     };
+
                     localStorage.setItem("UserData", JSON.stringify(userData));
+
+                    this.$vs.loading();
+                    var themeResponse = await this.$http.get('UserSetting/GetThemeSettings');
+                    if (themeResponse.data.data != null) {
+                        var themeData = themeResponse.data.data;
+                        localStorage.setItem("UserTheme", JSON.stringify(themeData));
+                        this.$emit('updateFooter', themeData.footerType);
+                        this.$store.commit('UPDATE_MAIN_LAYOUT_TYPE', themeData.layoutType);
+                        this.$emit('updateNavbar', themeData.navbarType);
+                        this.$emit('updateNavbarColor', themeData.navBarColor);
+                        this.$emit('updateRouterTransition', themeData.themeAnimationType);
+                        this.$store.dispatch('updateTheme', themeData.themeMode);
+                        this.$store.commit('UPDATE_PRIMARY_COLOR', themeData.themeColor);
+                        this.$vs.theme({
+                            primary: themeData.themeColor
+                        })
+                    }
+                    var menuResponse = await this.$http.get('User/GetMyMenus');
+                    var menu = menuResponse.data.data;
+                    localStorage.setItem("UserMenu", JSON.stringify(menu));
+                    this.$vs.loading.close();
+
                     this.$router.push({
                         name: "home"
                     });

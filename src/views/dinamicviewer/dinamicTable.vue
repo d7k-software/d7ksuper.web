@@ -9,23 +9,66 @@
         <template #masterDetailTemplate="{ data: employee }" v-if="isMaster">
             <DetailTemplate :template-data="employee" :subData="dataSub" :columns="columns" />
         </template>
-        <template #crmTemplate="{data}">
+        <template #crmStatus="{data}">
             <div>
-                <!-- <DxButton icon="edit" width="50%" /> -->
-                <!-- <span width="10%">&nbsp;</span> -->
-                <DxButton icon="plus" width="100%" @click="openNew(data)" />
+                <vs-button v-if='data.data.SUREC_STATUSU==" "' color="#616161" style="width:100%" type="relief">Devam Ediyor</vs-button>
+                <vs-button v-if='data.data.SUREC_STATUSU=="1"' color="success" style="width:100%" type="relief">Başarılı</vs-button>
+                <vs-button v-if='data.data.SUREC_STATUSU=="2"' color="danger" style="width:100%" type="relief">Başarısız</vs-button>
+                <vs-button v-if='data.data.SUREC_STATUSU=="3"' color="warning" style="width:100%" type="relief">Ertelendi</vs-button>
+                <!-- <DxButton v-if='data.data.SUREC_STATUSU==" "' width="100%" text="Devam Ediyor" style="background: #ffc93c;color:white" type="normal" styling-mode="contained" />
+                <DxButton v-if='data.data.SUREC_STATUSU=="1"' width="100%" text="Başarılı" type="success" styling-mode="contained" />
+                <DxButton v-if='data.data.SUREC_STATUSU=="2"' width="100%" text="Başarısız" type="danger" styling-mode="contained" />
+                <DxButton v-if='data.data.SUREC_STATUSU=="3"' width="100%" text="Ertelendi" style="background: #616161;color:white" type="normal" styling-mode="contained" /> -->
+            </div>
+        </template>
+        <template #crmTemplate="{data}">
+            <div v-if='data.data.SUREC_STATUSU!=" "'>
+                <vs-button icon-pack="feather" icon="icon-home" color="rgb(62, 201, 214)" style="width:100%" type="relief" @click="openNew(data)">Ekle</vs-button>
+                <!-- <DxButton icon="plus" text="Ekle" width="100%" @click="openNew(data)" /> -->
+            </div>
+            <div v-else class="buttongroups-container">
+                <div class="btn-group" style="width:100%">
+                    <vs-button style="width:50%" @click="endTask(data)" type="relief">Sonlandır</vs-button>
+                    <vs-button style="width:50%" color="rgb(62, 201, 214)" @click="openNew(data)" type="relief">Ekle</vs-button>
+                </div>
+                <!-- <vs-button icon-pack="feather" icon="icon-home" color="rgb(62, 201, 214)" type="relief" @click="endTask(data)">Sonlandır</vs-button>
+                    <vs-button icon-pack="feather" icon="icon-home" color="rgb(62, 201, 214)" type="relief" @click="openNew(data)">Ekle</vs-button> -->
             </div>
         </template>
     </DxDataGrid>
-    <DxPopup :width="750" :height="575" :visible="openCustomer" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :width="950" :height="600" :visible="openCustomer" :show-title="false" :close-on-outside-click="false">
         <template #content>
             <DxScrollView width="100%" height="100%">
                 <div>
-                    <DxButton icon="close" @click="openCustomer=false" />
+                    <DxButton style="float:right" icon="close" @click="openCustomer=false" />
+                    <br />
                     <br />
                     <crm-added :mainActivityNo="selected" />
                 </div>
             </DxScrollView>
+        </template>
+    </DxPopup>
+    <DxPopup :width="350" :height="250" :visible="taskEndPopup" :show-title="false" :close-on-outside-click="false">
+        <template #content>
+            <div>
+                <div class="vx-row">
+                    <div class="vx-col sm:w-3/4 w-full">
+                        <h4>Süreç Nasıl Tamamlandı?</h4>
+                    </div>
+                    <div class="vx-col sm:w-1/4 w-full">
+                        <DxButton style="float:right" icon="close" @click="taskEndPopup=false" />
+                    </div>
+                </div>
+                <div class="vx-row p-5">
+                    <vs-button color="success" style="width:100%" type="filled">Başarılı</vs-button>
+                </div>
+                <div class="vx-row pr-5 pl-5 pb-5">
+                    <vs-button color="primary" style="width:100%" type="filled">Başarısız</vs-button>
+                </div>
+                <div class="vx-row pr-5 pl-5 pb-5">
+                    <vs-button color="warning" style="width:100%" type="filled">Ertelendi</vs-button>
+                </div>
+            </div>
         </template>
     </DxPopup>
 </div>
@@ -83,7 +126,11 @@ export default {
             dataSub: null,
             isMaster: false,
             openCustomer: false,
-            selected: ''
+            selected: '',
+            taskEndPopup: false,
+            selectedEndTask: [],
+            status: [],
+            sureC_STAT: ''
         }
     },
     methods: {
@@ -106,9 +153,19 @@ export default {
         openNew(data) {
             this.openCustomer = true;
             this.selected = data.data.ID;
-        }
+        },
+        endTask(endTask) {
+            this.taskEndPopup = true;
+            this.selectedEndTask = endTask.data;
+        },
+        async getStatus() {
+            var response = await this.$http.get("Dynamic/GetAll?queryKey=GetStats");
+            this.status = JSON.parse(response.data.data.dataJson);
+            console.log(this.status);
+        },
     },
     async created() {
+        this.$vs.loading();
         var response = await this.$http.get(this.url);
         this.columns = eval(response.data.data.userSetting);
         this.dataSource = JSON.parse(response.data.data.dataJson);
@@ -117,6 +174,8 @@ export default {
             this.dataSource = this.dataSource.filter(x => x.REFTEXT01.includes('MAIN'));
             this.isMaster = true;
         }
+        this.getStatus();
+        this.$vs.loading.close();
         // var keyNames = Object.keys(response.data[0]);
         // this.columns = [];
         // keyNames.forEach(colum => {

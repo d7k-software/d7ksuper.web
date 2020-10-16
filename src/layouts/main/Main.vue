@@ -234,9 +234,8 @@ export default {
         const color = this.navbarColor === '#fff' && this.isThemeDark ? '#10163a' : this.navbarColor
         this.updateNavbarColor(color)
         this.setNavMenuVisibility(this.$store.state.mainLayoutType)
-        var menuResponse = await this.$http.get('User/GetMyMenus');
-        var menu = menuResponse.data.data;
-        localStorage.setItem("UserMenu", JSON.stringify(menu));
+
+        var menu = JSON.parse(localStorage.getItem("UserMenu"));
         var returnedMenu = [];
         var menu_home = {
             url: "/",
@@ -266,22 +265,19 @@ export default {
 
         this.navMenuItems = returnedMenu;
 
-        this.$vs.loading();
-        var themeResponse = await this.$http.get('UserSetting/GetThemeSettings');
-        if (themeResponse.data.data != null) {
-            var themeData = themeResponse.data.data;
-            this.$emit('updateFooter', themeData.footerType);
-            this.$store.commit('UPDATE_MAIN_LAYOUT_TYPE', themeData.layoutType);
-            this.$emit('updateNavbar', themeData.navbarType);
-            this.$emit('updateNavbarColor', themeData.navBarColor);
-            this.$emit('updateRouterTransition', themeData.themeAnimationType);
-            this.$store.dispatch('updateTheme', themeData.themeMode);
-            this.$store.commit('UPDATE_PRIMARY_COLOR', themeData.themeColor);
+        var theme = JSON.parse(localStorage.getItem("UserTheme"));
+        if (theme != null) {
+            this.$emit('updateFooter', theme.footerType);
+            this.$store.commit('UPDATE_MAIN_LAYOUT_TYPE', theme.layoutType);
+            this.$emit('updateNavbar', theme.navbarType);
+            this.$emit('updateNavbarColor', theme.navBarColor);
+            this.$emit('updateRouterTransition', theme.themeAnimationType);
+            this.$store.dispatch('updateTheme', theme.themeMode);
+            this.$store.commit('UPDATE_PRIMARY_COLOR', theme.themeColor);
             this.$vs.theme({
-                primary: themeData.themeColor
+                primary: theme.themeColor
             })
         }
-        this.$vs.loading.close();
     }
 }
 </script>

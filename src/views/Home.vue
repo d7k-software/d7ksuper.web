@@ -1,77 +1,110 @@
 <template>
-<div id="dashboard-analytics">
+<div id="profile-page">
+    <!-- COL AREA -->
     <div class="vx-row">
-
-        <!-- CARD 1: CONGRATS -->
-        <div class="vx-col w-full lg:w-1/1 mb-base">
-            <vx-card slot="no-body" class="text-center bg-primary-gradient greet-user">
-                <img src="@/assets/images/elements/decore-left.png" class="decore-left" alt="Decore Left" width="200">
-                <img src="@/assets/images/elements/decore-right.png" class="decore-right" alt="Decore Right" width="175">
-                <feather-icon icon="AwardIcon" class="p-6 mb-8 bg-primary inline-flex rounded-full text-white shadow" svgClasses="h-8 w-8"></feather-icon>
-                <h1 class="mb-6 text-white">HoşGeldin {{ checkpointReward.userName }},</h1>
-                <p class="xl:w-3/4 lg:w-4/5 md:w-2/3 w-4/5 mx-auto text-white">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Labore atque quisquam, delectus voluptatem aspernatur repellendus illo corporis maiores error impedit a, at eos eveniet natus enim adipisci minus ullam minima. Lorem ipsum dolor sit amet consectetur adipisicing elit. Assumenda voluptatem porro reiciendis, dolore omnis provident iure id architecto perferendis odio fuga iste ipsa libero qui impedit, similique sapiente accusantium esse? Lorem, ipsum dolor sit amet consectetur adipisicing elit. Maxime architecto ad vel quis veritatis. Aliquid ipsam laboriosam mollitia sint illum eius alias aperiam, fugiat, assumenda cupiditate, dolorum voluptatibus quasi natus?</p>
+        <!-- COL 1 -->
+        <div class="vx-col w-full lg:w-1/4">
+            <!-- TWITER FEEDS -->
+            <vx-card title="Twitter" class="mt-base">
+                <ul class="twitter-feeds-list">
+                    <li class="twitter-feed">
+                        <Timeline id="d7ksuper" sourceType="profile" :options="{ tweetLimit: '3' }" />
+                    </li>
+                </ul>
             </vx-card>
+        </div>
+
+        <!-- COL 2 -->
+        <div class="vx-col w-full lg:w-1/2">
+            <vx-card class="mt-base" v-for="(post, index) in newsData.filter(x=>x.isCover==true)" :key="index">
+                <div>
+                    <!-- POST HEADER -->
+                    <div class="post-header flex justify-between mb-4">
+                        <div class="flex items-center">
+                            <div>
+                                <vs-avatar class="m-0" src="https://i.ibb.co/JCLZDX7/d7ksuper1024.jpg" size="45px"></vs-avatar>
+                            </div>
+                            <div class="ml-4">
+                                <h6>D7kSuper</h6>
+                                <small>{{ post.created | moment("DD.MM.YYYY hh:mm") }}</small>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <feather-icon class="ml-4" icon="HeartIcon" svgClasses="text-danger fill-current stroke-current"></feather-icon>
+                        </div>
+                    </div>
+
+                    <!-- POST CONTENT -->
+                    <div class="post-content">
+                        <h4>{{post.caption}}</h4><br />
+                        <p v-html="post.description"></p>
+                    </div>
+                    <div class="post-media-container mb-6 mt-4">
+                        <ul class="flex post-media-list">
+                            <li class="post-media m-1 w-full">
+                                <img class="responsive rounded" :src="post.coverPhotoUrl" alt="user-upload">
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </vx-card>
+        </div>
+        <div class="vx-col w-full lg:w-1/4">
+            <!-- LATEST PHOTOS -->
+            <vx-card title="Duyurular" class="mt-base">
+                <div class="vx-row pt-2">
+                    <div class="vx-col w-full">
+                        <vx-timeline :data="newsData!=null?newsData.filter(x=>x.isCover==false):null" />
+                    </div>
+                </div>
+            </vx-card>
+
         </div>
     </div>
 </div>
 </template>
 
 <script>
-import VueApexCharts from 'vue-apexcharts'
-import StatisticsCardLine from '@/components/statistics-cards/StatisticsCardLine.vue'
-import analyticsData from './ui-elements/card/analyticsData.js'
-import ChangeTimeDurationDropdown from '@/components/ChangeTimeDurationDropdown.vue'
-import VxTimeline from '@/components/timeline/VxTimeline'
-
+import {
+    Tweet,
+    Moment,
+    Timeline
+} from 'vue-tweet-embed'
+import VxTimeline from '@/components/VxTimeline'
 export default {
     data() {
         return {
-            checkpointReward: {},
-            orderReport: {},
-            orders: {}
+            isNavOpen: false,
+            newsData: [],
+            wasSidebarOpen: null
         }
     },
+    methods: {
+        async getData() {
+            this.$vs.loading();
+            var notices = await this.$http.get('Notice/GetNotices');
+            this.newsData = notices.data.data;
+            this.$vs.loading.close();
+        },
+    },
     components: {
-        VueApexCharts,
-        StatisticsCardLine,
-        ChangeTimeDurationDropdown,
+        Tweet,
+        Moment,
+        Timeline,
         VxTimeline
     },
-    created() {
-        var user = JSON.parse(localStorage.getItem("UserData"));
-        this.checkpointReward.userName = user.fullName;
-        this.checkpointReward.progress = 80;
+    mounted() {
+        this.wasSidebarOpen = this.$store.state.reduceButton
+        this.$store.commit('TOGGLE_REDUCE_BUTTON', true);
+        this.getData();
+    },
+    beforeDestroy() {
+        if (!this.wasSidebarOpen) this.$store.commit('TOGGLE_REDUCE_BUTTON', false)
     }
 }
 </script>
 
 <style lang="scss">
-/*! rtl:begin:ignore */
-#dashboard-analytics {
-    .greet-user {
-        position: relative;
-
-        .decore-left {
-            position: absolute;
-            left: 0;
-            top: 0;
-        }
-
-        .decore-right {
-            position: absolute;
-            right: 0;
-            top: 0;
-        }
-    }
-
-    @media(max-width: 576px) {
-
-        .decore-left,
-        .decore-right {
-            width: 140px;
-        }
-    }
-}
-
-/*! rtl:end:ignore */
+@import "@/assets/scss/vuexy/pages/profile.scss";
 </style>

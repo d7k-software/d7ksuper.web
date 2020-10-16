@@ -51,7 +51,8 @@
             <span>MÜŞTERİ</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxButton width="100%" :text="'MÜŞTERİ SEÇ'" type="success" styling-mode="contained" @click="openCustomerPopup()" />
+            <vs-button width="100%" color="success" @click="openCustomerPopup()" type="relief">MÜŞTERİ SEÇ</vs-button>
+            <!-- <DxButton width="100%" :text="'MÜŞTERİ SEÇ'" type="success" styling-mode="contained" @click="openCustomerPopup()" /> -->
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -59,14 +60,21 @@
             <span>KİMİNLE</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSelectBox :value.sync="kontaK_KOD" :data-source="contacts" display-expr="AD_SOYAD" value-expr="EVRAKNO" field-template="field" item-template="item">
-                <template #field="{ data }">
-                    <Field :field-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
-                </template>
-                <template #item="{ data }">
-                    <Item :item-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
-                </template>
-            </DxSelectBox>
+            <div class="vx-row mb-6">
+                <div style="width:95%">
+                    <DxSelectBox :value.sync="kontaK_KOD" :data-source="contacts" display-expr="AD_SOYAD" value-expr="EVRAKNO" field-template="field" item-template="item">
+                        <template #field="{ data }">
+                            <Field :field-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
+                        </template>
+                        <template #item="{ data }">
+                            <Item :item-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
+                        </template>
+                    </DxSelectBox>
+                </div>
+                <div style="width:5%">
+                    <vs-button color="success" type="gradient" icon-pack="feather" icon="icon-user-plus"></vs-button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -74,7 +82,11 @@
             <span>SÜREÇ TAMAMLANDI MI ?</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSwitch width="100%" switchedOffText="DEVAM EDİYOR" switchedOnText="TAMAMLANDI" :value.sync="isFinish" />
+            <vs-switch v-model="isFinish">
+                <span slot="on">TAMAMLANDI</span>
+                <span slot="off">DEVAM EDİYOR</span>
+            </vs-switch>
+            <!-- <DxSwitch width="100%" switchedOffText="DEVAM EDİYOR" switchedOnText="TAMAMLANDI" :value.sync="isFinish" /> -->
         </div>
     </div>
     <div class="vx-row mb-6" v-if="isFinish">
@@ -102,7 +114,7 @@
     </div>
     <div class="vx-row">
         <div class="vx-col sm:w-2/3 w-full ml-auto">
-            <vs-button class="mr-3 mb-2" width="100%"  @click="saveCrm()">KAYDET</vs-button>
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveCrm()">KAYDET</vs-button>
         </div>
     </div>
 
@@ -135,6 +147,11 @@
             </DxScrollView>
         </template>
     </DxPopup>
+    <DxPopup :width="750" :height="550" :visible="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="false">
+        <template #content>
+
+        </template>
+    </DxPopup>
 </div>
 </template>
 
@@ -148,10 +165,6 @@ import {
 import {
     DxScrollView
 } from 'devextreme-vue/scroll-view';
-import DxButton from 'devextreme-vue/button';
-import {
-    DxSwitch
-} from 'devextreme-vue/switch';
 import DxTextArea from 'devextreme-vue/text-area';
 export default {
     components: {
@@ -160,8 +173,6 @@ export default {
         Item,
         DxPopup,
         DxScrollView,
-        DxButton,
-        DxSwitch,
         DxTextArea
     },
     props: {
@@ -183,6 +194,7 @@ export default {
             musterI_KOD: [],
             kontaK_KOD: [],
             kim: [],
+            openUserModel:false,
             isFinish: false,
             openCustomer: false,
             contacts: [],
@@ -205,7 +217,7 @@ export default {
             this.openCustomer = true;
         },
         async getDacs() {
-            var response = await this.getDatawithServer("GetDacs"); //await this.$http.get("Dynamic/GetAll?queryKey=GetDacs");
+            var response = await this.getDatawithServer("GetDacs");
             this.dacs = JSON.parse(response.data.data.dataJson);
         },
         async getTypes() {
@@ -254,6 +266,11 @@ export default {
                 "mainActivityNo": this.mainActivityNo
             };
             var response = await this.$http.post("Crm/AddSalesActivity", request);
+            this.$vs.notify({
+                title: 'Crm Modülü',
+                text: 'Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi',
+                color: "success"
+            })
             console.log(response);
         },
         async getDatawithServerParams(code, params) {
@@ -276,6 +293,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+button {
+    width: 100%;
+}
+
 #data-list-list-view {
     .vs-con-table {
 

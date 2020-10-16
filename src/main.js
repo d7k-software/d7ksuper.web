@@ -9,7 +9,9 @@ import 'vuesax/dist/vuesax.css' // Vuesax
 import 'devextreme/dist/css/dx.common.css';
 import 'devextreme/dist/css/dx.light.css';
 
-Vue.use(Vuesax)
+Vue.use(Vuesax);
+
+Vue.use(require('vue-moment'));
 
 
 Vue.prototype.$apiUrl="https://dev-api.d7ksuper.com/api/v1/";

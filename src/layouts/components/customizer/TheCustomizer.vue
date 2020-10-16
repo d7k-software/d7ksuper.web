@@ -363,7 +363,7 @@ export default {
 
             this.$vs.loading();
             this.$http.post("UserSetting/AddThemeSetting", request).then(data => {
-                    console.log(data);
+                    localStorage.setItem("UserTheme", JSON.stringify(data.data));
                     this.$vs.loading.close();
                 })
                 .catch(error => {
