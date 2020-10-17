@@ -17,10 +17,8 @@
 import themeConfig from '@/../themeConfig.js'
 
 import deMessages from "devextreme/localization/messages/tr.json";
-import {
-    locale,
-    loadMessages
-} from "devextreme/localization";
+import ruMessages from "devextreme/localization/messages/en.json";
+import { locale, loadMessages } from "devextreme/localization";
 
 export default {
     data() {
@@ -72,13 +70,14 @@ export default {
     },
     async created() {
         
-        locale('tr');
-
+       
         const dir = this.$vs.rtl ? 'rtl' : 'ltr';
         document.documentElement.setAttribute('dir', dir);
 
         window.addEventListener('resize', this.handleWindowResize);
         window.addEventListener('scroll', this.handleScroll);
+ loadMessages(deMessages);
+        locale('tr');
 
     },
     destroyed() {
