@@ -72,13 +72,13 @@
                     </div>
                 </div>
                 <div class="vx-row p-5">
-                    <vs-button color="success" style="width: 100%" type="filled">Başarılı</vs-button>
+                    <vs-button color="success" style="width: 100%" type="filled" @click="statusChanged('1')">Başarılı</vs-button>
                 </div>
                 <div class="vx-row pr-5 pl-5 pb-5">
-                    <vs-button color="primary" style="width: 100%" type="filled">Başarısız</vs-button>
+                    <vs-button color="danger" style="width: 100%" type="filled" @click="statusChanged('2')">Başarısız</vs-button>
                 </div>
                 <div class="vx-row pr-5 pl-5 pb-5">
-                    <vs-button color="warning" style="width: 100%" type="filled">Ertelendi</vs-button>
+                    <vs-button color="warning" style="width: 100%" type="filled" @click="statusChanged('3')">Ertelendi</vs-button>
                 </div>
             </div>
         </template>
@@ -176,6 +176,31 @@ export default {
         endTask(endTask) {
             this.taskEndPopup = true;
             this.selectedEndTask = endTask.data;
+        },
+        async statusChanged(newStatus) {
+            this.$vs.loading();
+            var request = {
+                "erpFolder": "",
+                "id": this.selectedEndTask.ID,
+                "sureC_STAT": newStatus
+            }
+            var response = await this.$http.post("Crm/FinishSalesActivity", request);
+            console.log(response);
+            if (response.data.data) {
+                this.$vs.notify({
+                    title: 'Crm Modülü',
+                    text: 'İşlem Başarıyla Sonlandırıldı',
+                    color: "success"
+                })
+            } else {
+                this.$vs.notify({
+                    title: 'Crm Modülü',
+                    text: 'Bir hata oluştu,Lütfen daha sonra tekrar deneyin.',
+                    color: "error"
+                })
+            }
+            this.taskEndPopup = false;
+            this.$vs.loading.close();
         },
         async getStatus() {
             var response = await this.$http.get("Dynamic/GetAll?queryKey=GetStats");
