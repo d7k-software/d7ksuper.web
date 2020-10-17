@@ -71,7 +71,7 @@ export default {
         document.documentElement.style.setProperty('--vh', `${vh}px`)
     },
     async created() {
-        
+
         locale('tr');
 
         const dir = this.$vs.rtl ? 'rtl' : 'ltr';
