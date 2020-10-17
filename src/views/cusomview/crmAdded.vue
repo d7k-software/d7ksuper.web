@@ -194,7 +194,7 @@ export default {
             musterI_KOD: [],
             kontaK_KOD: [],
             kim: [],
-            openUserModel:false,
+            openUserModel: false,
             isFinish: false,
             openCustomer: false,
             contacts: [],
