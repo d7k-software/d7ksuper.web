@@ -65,6 +65,9 @@ import DataSource from 'devextreme/data/data_source';
 import {
     DxPopup
 } from "devextreme-vue/popup";
+
+import notify from 'devextreme/ui/notify';
+
 export default {
     components: {
         DxDataGrid,
@@ -112,17 +115,10 @@ export default {
             var response = await this.$http.post("Crm/FinishSalesActivity", request);
             console.log(response);
             if (response.data.data) {
-                this.$vs.notify({
-                    title: 'Crm Modülü',
-                    text: 'İşlem Başarıyla Sonlandırıldı',
-                    color: "success"
-                })
+                notify("İşlem Başarıyla Sonlandırıldı", "success", 1500);
+                this.selectedEndTask.SUREC_STATUSU = newStatus;
             } else {
-                this.$vs.notify({
-                    title: 'Crm Modülü',
-                    text: 'Bir hata oluştu,Lütfen daha sonra tekrar deneyin.',
-                    color: "error"
-                })
+                notify("Bir hata oluştu,Lütfen daha sonra tekrar deneyin.", "error", 1500);
             }
             this.taskEndPopup = false;
             this.$vs.loading.close();

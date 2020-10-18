@@ -43,24 +43,19 @@
                         <vs-button color="primary" style="width:98%" type="filled" icon-pack="feather" icon="icon-send" @click="endTask(data)">Sonlandır</vs-button>
                     </div>
                 </div>
-                <!-- <DxButton icon="showpanel" text="Sonlandır" width="50%" style="margin-right: 1%" @click="endTask(data)" />
-                    <DxButton icon="plus" text="Ekle" width="48%" style="margin-left: 1%" @click="openNew(data)" /> -->
             </div>
         </template>
     </DxDataGrid>
-    <DxPopup :width="950" :height="600" :visible="openCustomer" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :height="600" :visible.sync="openCustomer" :drag-enabled="true" :show-title="true" title="YENİ SATIŞ AKTİVİTESİ" :close-on-outside-click="false">
         <template #content>
             <DxScrollView width="100%" height="100%">
                 <div>
-                    <DxButton style="float: right" icon="close" @click="openCustomer = false" />
-                    <br />
-                    <br />
-                    <crm-added :mainActivityNo="selected" />
+                    <crm-added :mainActivityNo="selected" :selected="selectedMusteri" />
                 </div>
             </DxScrollView>
         </template>
     </DxPopup>
-    <DxPopup :width="350" :height="250" :visible="taskEndPopup" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :width="350" :height="250" :visible="taskEndPopup" :show-title="false" :drag-enabled="true" :close-on-outside-click="false">
         <template #content>
             <div>
                 <div class="vx-row">
@@ -114,6 +109,9 @@ import {
 import {
     DxScrollView
 } from "devextreme-vue/scroll-view";
+
+import notify from 'devextreme/ui/notify';
+
 export default {
     props: ["url"],
     components: {
@@ -143,6 +141,7 @@ export default {
             isMaster: false,
             openCustomer: false,
             selected: "",
+            selectedMusteri: "",
             taskEndPopup: false,
             selectedEndTask: [],
             status: [],
@@ -170,8 +169,12 @@ export default {
             e.cancel = true;
         },
         openNew(data) {
-            this.openCustomer = true;
+            this.selectedMusteri = {
+                KOD: data.data.MUSTERI_KOD,
+                AD: data.data.MUSTERI_AD
+            };
             this.selected = data.data.ID;
+            this.openCustomer = true;
         },
         endTask(endTask) {
             this.taskEndPopup = true;
@@ -187,17 +190,10 @@ export default {
             var response = await this.$http.post("Crm/FinishSalesActivity", request);
             console.log(response);
             if (response.data.data) {
-                this.$vs.notify({
-                    title: 'Crm Modülü',
-                    text: 'İşlem Başarıyla Sonlandırıldı',
-                    color: "success"
-                })
+                notify("İşlem Başarıyla Sonlandırıldı", "success", 1500);
+                this.selectedEndTask.SUREC_STATUSU = newStatus;
             } else {
-                this.$vs.notify({
-                    title: 'Crm Modülü',
-                    text: 'Bir hata oluştu,Lütfen daha sonra tekrar deneyin.',
-                    color: "error"
-                })
+                notify("Bir hata oluştu,Lütfen daha sonra tekrar deneyin.", "error", 1500);
             }
             this.taskEndPopup = false;
             this.$vs.loading.close();

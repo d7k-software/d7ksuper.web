@@ -1,7 +1,6 @@
 <template>
 <div>
     <div class="vx-row mb-6">
-
         <div class="vx-col sm:w-1/3 w-full">
             <span>DAC</span>
         </div>
@@ -36,14 +35,15 @@
             <span>KULLANICI</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSelectBox :value.sync="kim" :data-source="users" display-expr="AD_SOYAD" value-expr="KOD" field-template="field" item-template="item">
+            {{users.erpStaffNo}} - {{users.erpUserName}}
+            <!-- <DxSelectBox :value.sync="kim" :data-source="users" display-expr="AD_SOYAD" value-expr="KOD" field-template="field" item-template="item">
                 <template #field="{ data }">
                     <Field :field-data="data" oneColumn="KOD" twoColumn="AD_SOYAD" />
                 </template>
                 <template #item="{ data }">
                     <Item :item-data="data" oneColumn="KOD" twoColumn="AD_SOYAD" />
                 </template>
-            </DxSelectBox>
+            </DxSelectBox> -->
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -51,7 +51,10 @@
             <span>MÜŞTERİ</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <vs-button width="100%" color="success" @click="openCustomerPopup()" type="relief">MÜŞTERİ SEÇ</vs-button>
+            <vs-button :disabled="mainActivityNo!=null" width="100%" color="success" @click="openCustomerPopup()" type="relief">
+                <span v-if="musterI_KOD==null"> MÜŞTERİ SEÇ</span>
+                <span v-else>{{musterI_KOD}} - {{musterI_AD}}</span>
+            </vs-button>
             <!-- <DxButton width="100%" :text="'MÜŞTERİ SEÇ'" type="success" styling-mode="contained" @click="openCustomerPopup()" /> -->
         </div>
     </div>
@@ -61,7 +64,7 @@
         </div>
         <div class="vx-col sm:w-2/3 w-full">
             <div class="vx-row mb-6">
-                <div style="width:95%">
+                <div class="vx-col sm:w-5/6 w-full">
                     <DxSelectBox :value.sync="kontaK_KOD" :data-source="contacts" display-expr="AD_SOYAD" value-expr="EVRAKNO" field-template="field" item-template="item">
                         <template #field="{ data }">
                             <Field :field-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
@@ -71,8 +74,8 @@
                         </template>
                     </DxSelectBox>
                 </div>
-                <div style="width:5%">
-                    <vs-button color="success" type="gradient" icon-pack="feather" icon="icon-user-plus"></vs-button>
+                <div class="vx-col sm:w-1/6 w-full" v-if="musterI_KOD!=null">
+                    <vs-button color="success" type="gradient" icon-pack="feather" icon="icon-user-plus" @click="openUserModel=true">KULLANICI</vs-button>
                 </div>
             </div>
         </div>
@@ -118,7 +121,7 @@
         </div>
     </div>
 
-    <DxPopup :width="750" :height="550" :visible="openCustomer" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :width="750" :height="550" :visible.sync="openCustomer" :show-title="false" :close-on-outside-click="false">
         <template #content>
             <DxScrollView width="100%" height="100%">
                 <div id="data-list-list-view" class="data-list-container">
@@ -147,15 +150,46 @@
             </DxScrollView>
         </template>
     </DxPopup>
-    <DxPopup :width="750" :height="550" :visible="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="false">
+    <DxPopup :width="550" :height="300" :visible.sync="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="false">
         <template #content>
-
+            <div>
+                <div class="vx-row mb-6">
+                    <div class="vx-col sm:w-1/3 w-full">
+                        <span>AD SOYAD</span>
+                    </div>
+                    <div class="vx-col sm:w-2/3 w-full">
+                        <DxTextBox :value.sync="requestUser.fullName" />
+                    </div>
+                </div>
+                <div class="vx-row mb-6">
+                    <div class="vx-col sm:w-1/3 w-full">
+                        <span>EMAİL ADRES</span>
+                    </div>
+                    <div class="vx-col sm:w-2/3 w-full">
+                        <DxTextBox :value.sync="requestUser.email" />
+                    </div>
+                </div>
+                <div class="vx-row mb-6">
+                    <div class="vx-col sm:w-1/3 w-full">
+                        <span>TELEFON NUMARASI</span>
+                    </div>
+                    <div class="vx-col sm:w-2/3 w-full">
+                        <DxTextBox :value.sync="requestUser.phone" />
+                    </div>
+                </div>
+                <div class="vx-row">
+                    <div class="vx-col sm:w-2/3 w-full ml-auto">
+                        <vs-button class="mr-3 mb-2" width="100%" @click="saveUser()">EKLE</vs-button>
+                    </div>
+                </div>
+            </div>
         </template>
     </DxPopup>
 </div>
 </template>
 
 <script>
+import notify from 'devextreme/ui/notify';
 import DxSelectBox from 'devextreme-vue/select-box';
 import Field from './customSelect/Field';
 import Item from './customSelect/Item';
@@ -166,6 +200,7 @@ import {
     DxScrollView
 } from 'devextreme-vue/scroll-view';
 import DxTextArea from 'devextreme-vue/text-area';
+import DxTextBox from 'devextreme-vue/text-box';
 export default {
     components: {
         DxSelectBox,
@@ -173,13 +208,18 @@ export default {
         Item,
         DxPopup,
         DxScrollView,
-        DxTextArea
+        DxTextArea,
+        DxTextBox
     },
     props: {
         mainActivityNo: {
             type: String,
-            default: () => ''
-        }
+            default: () => null
+        },
+        selected: {
+            type: Object,
+            default: () => null
+        },
     },
     data() {
         return {
@@ -187,11 +227,11 @@ export default {
             types: [],
             users: [],
             customer: [],
-            selected: [],
+            musterI_AD: null,
+            musterI_KOD: null,
             status: [],
             daC_KODU: [],
             tuR_KODU: [],
-            musterI_KOD: [],
             kontaK_KOD: [],
             kim: [],
             openUserModel: false,
@@ -200,16 +240,23 @@ export default {
             contacts: [],
             sureC_STAT: "",
             aciklama: '',
-            activityType: 0
+            activityType: 0,
+            requestUser: {
+                "erpFolder": "",
+                "fullName": "",
+                "email": "",
+                "phone": "",
+                "cH_Code": ""
+            }
         }
     },
     watch: {
         selected: function (val, old) {
             this.openCustomer = false;
-            if (val.KOD != old.KO) {
-                this.musterI_KOD = val.KOD;
-                this.getContacts();
-            }
+            this.musterI_KOD = val.KOD;
+            this.musterI_AD = val.AD;
+            console.log(val);
+            this.getContacts();
         },
     },
     methods: {
@@ -256,7 +303,7 @@ export default {
             var request = {
                 "daC_KODU": this.daC_KODU,
                 "tuR_KODU": this.tuR_KODU,
-                "kim": this.kim,
+                "kim": this.users.erpStaffNo,
                 "musterI_KOD": this.musterI_KOD,
                 "kontaK_KOD": this.kontaK_KOD,
                 "sureC_STAT": this.sureC_STAT,
@@ -266,12 +313,31 @@ export default {
                 "mainActivityNo": this.mainActivityNo
             };
             var response = await this.$http.post("Crm/AddSalesActivity", request);
-            this.$vs.notify({
-                title: 'Crm Modülü',
-                text: 'Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi',
-                color: "success"
-            })
+            notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
+            this.clearText();
+        },
+        async saveUser() {
+            this.requestUser.cH_Code = this.musterI_KOD;
+            var response = await this.$http.post("Crm/AddContact", this.requestUser);
             console.log(response);
+            if (response.data == true) {
+                notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 600);
+                this.getContacts();
+            } else {
+                notify("Ekleme İşlemi Sırasında Hata Oluştu.", "error", 600);
+            }
+
+        },
+        clearText() {
+            this.daC_KODU = "";
+            this.tuR_KODU = "";
+            this.kim = "";
+            this.musterI_KOD = "";
+            this.kontaK_KOD = "";
+            this.sureC_STAT = "";
+            this.aciklama = "";
+            this.isFinish = false;
+            this.activityType = "";
         },
         async getDatawithServerParams(code, params) {
             var request = {
@@ -283,9 +349,10 @@ export default {
         }
     },
     created() {
+        this.users = JSON.parse(localStorage.getItem("UserData"));
         this.getDacs();
         this.getTypes();
-        this.getUsers();
+        //this.getUsers();
         this.getCustomers();
         this.getStatus();
     }

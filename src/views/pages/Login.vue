@@ -59,7 +59,7 @@
 
 <script>
 import axios from "axios"
-
+import notify from 'devextreme/ui/notify';
 export default {
     components: {
         ItemGridView: () => import('./components/ItemGridView.vue'),
@@ -92,12 +92,7 @@ export default {
                 })
                 .catch(error => {
                     this.$vs.loading.close();
-                    this.$vs.notify({
-                        title: 'Hata',
-                        text: error.response.data.Message,
-                        color: "red",
-                        position: 'top-center'
-                    });
+                    notify(error.response.data.Message, "error", 1500);
                 });
         },
         getAuthentication() {
@@ -122,7 +117,8 @@ export default {
                         id: response.data.data.id,
                         profileImgUrl: response.data.data.profileImgUrl,
                         title: response.data.data.title,
-                        erpStaffNo: response.data.data.erpStaffNo
+                        erpStaffNo: response.data.data.erpStaffNo,
+                        erpUserName: response.data.data.erpUserName
                     };
 
                     localStorage.setItem("UserData", JSON.stringify(userData));
@@ -154,6 +150,7 @@ export default {
                 })
                 .catch(error => {
                     this.errorMessage = error.message;
+                    notify(error, "error", 1500);
                     console.error("There was an error!", error);
                 });
         }
