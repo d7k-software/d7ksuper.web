@@ -298,7 +298,7 @@ export default {
             return response;
         },
         async saveCrm() {
-            if (this.mainActivityNo != '')
+            if (this.mainActivityNo != null)
                 this.activityType = 1;
 
             if (this.daC_KODU == null || this.tuR_KODU == null || this.musterI_KOD == null || this.kontaK_KOD == null) {
