@@ -300,6 +300,12 @@ export default {
         async saveCrm() {
             if (this.mainActivityNo != '')
                 this.activityType = 1;
+
+            if (this.daC_KODU == null || this.tuR_KODU == null || this.musterI_KOD == null || this.kontaK_KOD == null) {
+                notify("Bütün Alanları Doldurmanız Gerekmektedir.", "error", 1000);
+                return;
+            }
+            this.$vs.loading();
             var request = {
                 "daC_KODU": this.daC_KODU,
                 "tuR_KODU": this.tuR_KODU,
@@ -315,6 +321,7 @@ export default {
             var response = await this.$http.post("Crm/AddSalesActivity", request);
             notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
             this.clearText();
+            this.$vs.loading.close();
         },
         async saveUser() {
             this.requestUser.cH_Code = this.musterI_KOD;
