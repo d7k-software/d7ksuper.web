@@ -252,11 +252,13 @@ export default {
     },
     watch: {
         selected: function (val, old) {
-            this.openCustomer = false;
-            this.musterI_KOD = val.KOD;
-            this.musterI_AD = val.AD;
-            console.log(val);
-            this.getContacts();
+            if (val != null) {
+                this.openCustomer = false;
+                this.musterI_KOD = val.KOD;
+                this.musterI_AD = val.AD;
+                console.log(this.musterI_KOD);
+                this.getContacts();
+            }
         },
     },
     methods: {
@@ -321,18 +323,22 @@ export default {
             var response = await this.$http.post("Crm/AddSalesActivity", request);
             notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
             this.clearText();
+            this.$emit("addedCrmEvent", "Added");
             this.$vs.loading.close();
         },
         async saveUser() {
+            this.$vs.loading();
             this.requestUser.cH_Code = this.musterI_KOD;
             var response = await this.$http.post("Crm/AddContact", this.requestUser);
             console.log(response);
-            if (response.data == true) {
+            if (response.data.data == true) {
                 notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 600);
                 this.getContacts();
             } else {
                 notify("Ekleme İşlemi Sırasında Hata Oluştu.", "error", 600);
             }
+            this.openUserModel = false;
+            this.$vs.loading.close();
 
         },
         clearText() {
@@ -344,7 +350,6 @@ export default {
             this.sureC_STAT = "";
             this.aciklama = "";
             this.isFinish = false;
-            this.activityType = "";
         },
         async getDatawithServerParams(code, params) {
             var request = {

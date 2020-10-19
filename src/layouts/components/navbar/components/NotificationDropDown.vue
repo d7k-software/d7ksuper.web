@@ -58,43 +58,43 @@ export default {
   data () {
     return {
       unreadNotifications: [
-        {
-          index    : 0,
-          title    : 'Test Mesajı',
-          msg      : 'Test Bildirim Mesajı',
-          icon     : 'MessageSquareIcon',
-          time     : this.randomDate({sec: 10}),
-          category : 'primary'
-        },
-        { index    : 1,
-          title    : 'Test Siparişi',
-          msg      : 'Test Sipariş Bildirimi',
-          icon     : 'PackageIcon',
-          time     : this.randomDate({sec: 40}),
-          category : 'success'
-        },
-        { index    : 2,
-          title    : 'Test Ödeme Hatası!',
-          msg      : 'Test Hatalı Ödeme Bildirimi',
-          icon     : 'AlertOctagonIcon',
-          time     : this.randomDate({min: 1}),
-          category : 'danger'
-        },
-        {
-          index    : 3,
-          title    : 'Test Mesajı',
-          msg      : 'Test Bildirim Mesajı',
-          icon     : 'MessageSquareIcon',
-          time     : this.randomDate({hr: 2}),
-          category : 'primary'
-        },
-        { index    : 4,
-          title    : 'Test Kargo Hatırlatma',
-          msg      : 'Test Kargo Hatırlatma Bildirimi',
-          icon     : 'CalendarIcon',
-          time     : this.randomDate({hr: 10}),
-          category : 'warning'
-        }
+        // {
+        //   index    : 0,
+        //   title    : 'Test Mesajı',
+        //   msg      : 'Test Bildirim Mesajı',
+        //   icon     : 'MessageSquareIcon',
+        //   time     : this.randomDate({sec: 10}),
+        //   category : 'primary'
+        // },
+        // { index    : 1,
+        //   title    : 'Test Siparişi',
+        //   msg      : 'Test Sipariş Bildirimi',
+        //   icon     : 'PackageIcon',
+        //   time     : this.randomDate({sec: 40}),
+        //   category : 'success'
+        // },
+        // { index    : 2,
+        //   title    : 'Test Ödeme Hatası!',
+        //   msg      : 'Test Hatalı Ödeme Bildirimi',
+        //   icon     : 'AlertOctagonIcon',
+        //   time     : this.randomDate({min: 1}),
+        //   category : 'danger'
+        // },
+        // {
+        //   index    : 3,
+        //   title    : 'Test Mesajı',
+        //   msg      : 'Test Bildirim Mesajı',
+        //   icon     : 'MessageSquareIcon',
+        //   time     : this.randomDate({hr: 2}),
+        //   category : 'primary'
+        // },
+        // { index    : 4,
+        //   title    : 'Test Kargo Hatırlatma',
+        //   msg      : 'Test Kargo Hatırlatma Bildirimi',
+        //   icon     : 'CalendarIcon',
+        //   time     : this.randomDate({hr: 10}),
+        //   category : 'warning'
+        // }
       ],
       settings: {
         maxScrollbarLength: 60,

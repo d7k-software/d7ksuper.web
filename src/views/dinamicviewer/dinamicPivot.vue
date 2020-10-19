@@ -43,6 +43,7 @@ export default {
         }
     },
     async created() {
+        this.$vs.loading();
         var response = await this.$http.get(this.url);
         console.log(response.data);
         var data = JSON.parse(response.data.data.dataJson);
@@ -67,6 +68,7 @@ export default {
                 store: JSON.parse(response.data.data.dataJson)
             });
         }
+        this.$vs.loading.close();
     }
 }
 </script>

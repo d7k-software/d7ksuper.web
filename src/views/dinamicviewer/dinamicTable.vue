@@ -3,8 +3,11 @@
     <DxDataGrid :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="ID">
         <DxColumnFixing :enabled="true" />
         <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+        <DxColumnChooser :enabled="true" />
         <DxGroupPanel :visible="true" />
+        <DxHeaderFilter :visible="true" />
         <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
@@ -47,13 +50,9 @@
         </template>
     </DxDataGrid>
     <DxPopup :height="600" :visible.sync="openCustomer" :drag-enabled="true" :show-title="true" title="YENİ SATIŞ AKTİVİTESİ" :close-on-outside-click="false">
-        <template #content>
-            <DxScrollView width="100%" height="100%">
-                <div>
-                    <crm-added :mainActivityNo="selected" :selected="selectedMusteri" />
-                </div>
-            </DxScrollView>
-        </template>
+        <div>
+            <crm-added :mainActivityNo="selected" :selected="selectedMusteri" v-on:addedCrmEvent="addedCrm" />
+        </div>
     </DxPopup>
     <DxPopup :width="350" :height="250" :visible="taskEndPopup" :show-title="false" :drag-enabled="true" :close-on-outside-click="false">
         <template #content>
@@ -93,7 +92,10 @@ import {
     DxLoadPanel,
     DxMasterDetail,
     DxColumnFixing,
-    DxStateStoring
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser
 } from "devextreme-vue/data-grid";
 import {
     exportDataGrid
@@ -111,6 +113,10 @@ import {
 } from "devextreme-vue/scroll-view";
 
 import notify from 'devextreme/ui/notify';
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export default {
     props: ["url"],
@@ -130,7 +136,10 @@ export default {
         DxMasterDetail,
         "crm-added": CrmAdded,
         DxColumnFixing,
-        DxStateStoring
+        DxStateStoring,
+        DxHeaderFilter,
+        DxFilterPanel,
+        DxColumnChooser
     },
     data() {
         return {
@@ -141,7 +150,7 @@ export default {
             isMaster: false,
             openCustomer: false,
             selected: "",
-            selectedMusteri: "",
+            selectedMusteri: null,
             taskEndPopup: false,
             selectedEndTask: [],
             status: [],
@@ -149,6 +158,10 @@ export default {
         };
     },
     methods: {
+        addedCrm(status) {
+            this.openCustomer = false;
+            this.initData();
+        },
         onExporting(e) {
             const workbook = new ExcelJS.Workbook();
             const worksheet = workbook.addWorksheet("Data");
@@ -169,12 +182,12 @@ export default {
             e.cancel = true;
         },
         openNew(data) {
+            this.selected = data.data.ID;
+            this.openCustomer = true;
             this.selectedMusteri = {
                 KOD: data.data.MUSTERI_KOD,
                 AD: data.data.MUSTERI_AD
             };
-            this.selected = data.data.ID;
-            this.openCustomer = true;
         },
         endTask(endTask) {
             this.taskEndPopup = true;
@@ -215,32 +228,37 @@ export default {
                 "settingText": JSON.stringify(state.columns)
             };
             var response = await this.$http.post("UserSetting/AddSettingByComponent", request);
+        },
+        async initData() {
+            this.$vs.loading();
+            this.openCustomer = true;
+            await sleep(0.1);
+            this.openCustomer = false;
+            var response = await this.$http.get(this.url);
+            this.columns = eval(response.data.data.userSetting);
+            this.dataSource = JSON.parse(response.data.data.dataJson);
+            if (this.dataSource[0].REFTEXT01 != null) {
+                if (this.dataSource[0].REFTEXT01.includes("MAIN") || this.dataSource[0].REFTEXT01.includes("SUB")) {
+                    this.dataSub = this.dataSource.filter((x) => x.REFTEXT01.includes("SUB"));
+                    this.dataSource = this.dataSource.filter((x) =>
+                        x.REFTEXT01.includes("MAIN")
+                    );
+                    this.isMaster = true;
+                }
+            }
+            this.getStatus();
+            this.$vs.loading.close();
+            // var keyNames = Object.keys(response.data[0]);
+            // this.columns = [];
+            // keyNames.forEach(colum => {
+            //     this.columns.push(colum);
+            // });
+            // this.dataSource = response.data;
+            // console.log(keyNames);
         }
     },
     async created() {
-        this.$vs.loading();
-        var response = await this.$http.get(this.url);
-        this.columns = eval(response.data.data.userSetting);
-        this.dataSource = JSON.parse(response.data.data.dataJson);
-        if (
-            this.dataSource[0].REFTEXT01.includes("MAIN") ||
-            this.dataSource[0].REFTEXT01.includes("SUB")
-        ) {
-            this.dataSub = this.dataSource.filter((x) => x.REFTEXT01.includes("SUB"));
-            this.dataSource = this.dataSource.filter((x) =>
-                x.REFTEXT01.includes("MAIN")
-            );
-            this.isMaster = true;
-        }
-        this.getStatus();
-        this.$vs.loading.close();
-        // var keyNames = Object.keys(response.data[0]);
-        // this.columns = [];
-        // keyNames.forEach(colum => {
-        //     this.columns.push(colum);
-        // });
-        // this.dataSource = response.data;
-        // console.log(keyNames);
+        this.initData();
     },
 };
 </script>
