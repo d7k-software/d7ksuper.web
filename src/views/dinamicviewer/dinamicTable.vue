@@ -29,17 +29,9 @@
             </div>
         </template>
         <template #crmTemplate="{ data }">
-            <div v-if="data.data.SUREC_STATUSU != ' '">
+            <div v-if="data.data.SUREC_STATUSU == ' '">
                 <div class="flex flex-wrap">
-                    <div class="btn-group flex-1">
-                        <vs-button color="primary" style="width:100%" type="filled" icon-pack="feather" icon="icon-plus" @click="openNew(data)">Ekle</vs-button>
-                    </div>
-                </div>
-                <!-- <DxButton icon="plus" text="Ekle"  @click="openNew(data)" /> -->
-            </div>
-            <div v-else>
-                <div class="flex flex-wrap">
-                    <div class="btn-group w-1/2">
+                    <div class="btn-group w-1/2" v-if="data.data.SUREC_STATUSU == ' '">
                         <vs-button color="primary" style="width:95%" type="filled" icon-pack="feather" icon="icon-plus" @click="openNew(data)">Ekle</vs-button>
                     </div>
                     <div class="btn-group w-1/2">
@@ -49,7 +41,7 @@
             </div>
         </template>
     </DxDataGrid>
-    <DxPopup :height="600" :visible.sync="openCustomer" :drag-enabled="true" :show-title="true" title="YENİ SATIŞ AKTİVİTESİ" :close-on-outside-click="false">
+    <DxPopup :height="630" :visible.sync="openCustomer" :drag-enabled="true" :show-title="true" title="YENİ SATIŞ AKTİVİTESİ" :close-on-outside-click="false">
         <div>
             <crm-added :mainActivityNo="selected" :selected="selectedMusteri" v-on:addedCrmEvent="addedCrm" />
         </div>
