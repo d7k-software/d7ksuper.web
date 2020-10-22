@@ -79,6 +79,11 @@ const router = new Router({
           path: '/pages/error-404',
           name: 'page-error-404',
           component: () => import('@/views/pages/Error404.vue')
+        }, 
+        {
+          path: '/pages/error-403',
+          name: 'page-error-403',
+          component: () => import('@/views/pages/NotAuthorized.vue')
         },
       ]
     },

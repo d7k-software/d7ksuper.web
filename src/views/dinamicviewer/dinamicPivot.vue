@@ -1,10 +1,24 @@
 <template>
-<DxPivotGrid id="sales" :allow-sorting-by-summary="true" :allow-sorting="true" :allow-filtering="true" :allow-expand-all="true" :height="440" :show-borders="true" :data-source="dataSource" :show-column-grand-totals="false" :show-row-grand-totals="false" :show-row-totals="false" :show-column-totals="false">
-    <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
-    <DxExport :enabled="true" file-name="Sales" />
-    <DxFieldChooser :height="500" />
-    <DxFieldPanel :show-column-fields="true" :show-data-fields="true" :show-filter-fields="true" :show-row-fields="true" :allow-field-dragging="true" :visible="true" />
-</DxPivotGrid>
+<div>
+    <DxPivotGrid id="sales" :allow-sorting-by-summary="true" :allow-sorting="true" :allow-filtering="true" :allow-expand-all="true" :height="520" :show-borders="true" :data-source="dataSource" :show-totals-prior="showTotalsPrior" :data-field-area="dataFieldArea" :row-header-layout="rowHeaderLayout">
+        <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+        <DxExport :enabled="true" file-name="Sales" />
+        <DxFieldChooser :height="500" />
+        <DxFieldPanel :show-column-fields="true" :show-data-fields="true" :show-filter-fields="true" :show-row-fields="true" :allow-field-dragging="true" :visible="true" />
+    </DxPivotGrid>
+    <div class="options">
+        <div class="caption">Seçenekler</div>
+        <div class="option">
+            <DxCheckBox id="show-totals-prior" :value="false" :on-value-changed="onShowTotalsPriorChanged" text="Önceki Toplamları Göster" />
+        </div>
+        <div class="option">
+            <DxCheckBox id="data-field-area" :value="false" :on-value-changed="onDataFieldAreaChanged" text="Satırlardaki Veri Alanı Başlıkları" />
+        </div>
+        <div class="option">
+            <DxCheckBox id="row-header-layout" :value="true" :on-value-changed="onRowHeaderLayoutChanged" text="Ağaç Satırı Başlık Düzeni" />
+        </div>
+    </div>
+</div>
 </template>
 
 <script>
@@ -15,7 +29,7 @@ import DxPivotGrid, {
     DxStateStoring
 } from 'devextreme-vue/pivot-grid';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
-
+import DxCheckBox from 'devextreme-vue/check-box';
 export default {
     props: ["url"],
     components: {
@@ -23,23 +37,48 @@ export default {
         DxExport,
         DxFieldChooser,
         DxFieldPanel,
-        DxStateStoring
+        DxStateStoring,
+        DxCheckBox
     },
     data() {
         return {
             url: "",
-            dataSource: null
+            columns: [],
+            dataSource: null,
+            showTotalsPrior: 'none',
+            dataFieldArea: 'column',
+            rowHeaderLayout: 'tree',
         }
     },
     methods: {
         async saveLayout(state) {
             var compId = this.url.split('=');
+            state.fields.forEach(element => {
+                var column_custom_ref = this.columns.filter(x => x.dataField == element.dataField)[0];
+                if (column_custom_ref.summaryType != null)
+                    element.summaryType = column_custom_ref.summaryType;
+                if (column_custom_ref.format != null)
+                    element.format = column_custom_ref.format;
+                if (column_custom_ref.caption != null)
+                    element.caption = column_custom_ref.caption;
+            });
             var request = {
                 "userId": "0",
                 "componentId": compId[1],
                 "settingText": JSON.stringify(state.fields)
             };
             var response = await this.$http.post("UserSetting/AddSettingByComponent", request);
+        },
+        onShowTotalsPriorChanged(data) {
+            this.showTotalsPrior = data.value ? 'both' : 'none';
+        },
+
+        onDataFieldAreaChanged(data) {
+            this.dataFieldArea = data.value ? 'row' : 'column';
+        },
+
+        onRowHeaderLayoutChanged(data) {
+            this.rowHeaderLayout = data.value ? 'tree' : 'standard';
         }
     },
     async created() {
@@ -49,9 +88,9 @@ export default {
         var data = JSON.parse(response.data.data.dataJson);
         if (response.data.data.userSetting == null) {
             var keyNames = Object.keys(data[0]);
-            var columns = [];
+            this.columns = [];
             keyNames.forEach(colum => {
-                columns.push({
+                this.columns.push({
                     caption: colum,
                     dataField: colum,
                     expanded: true,
@@ -59,12 +98,13 @@ export default {
                 });
             });
             this.dataSource = new PivotGridDataSource({
-                fields: columns,
+                fields: this.columns,
                 store: JSON.parse(response.data.data.dataJson)
             });
         } else {
+            this.columns = eval(response.data.data.userSetting);
             this.dataSource = new PivotGridDataSource({
-                fields: eval(response.data.data.userSetting),
+                fields: this.columns,
                 store: JSON.parse(response.data.data.dataJson)
             });
         }
@@ -72,3 +112,22 @@ export default {
     }
 }
 </script>
+
+<style scoped>
+.options {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: rgba(191, 191, 191, 0.15);
+}
+
+.caption {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.option {
+    width: 33%;
+    display: inline-block;
+    margin-top: 10px;
+}
+</style>

@@ -158,7 +158,11 @@
                         <span>AD SOYAD</span>
                     </div>
                     <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.fullName" />
+                        <DxTextBox :value.sync="requestUser.fullName">
+                            <DxValidator>
+                                <DxRequiredRule message="Zorunlu Alan" />
+                            </DxValidator>
+                        </DxTextBox>
                     </div>
                 </div>
                 <div class="vx-row mb-6">
@@ -166,7 +170,12 @@
                         <span>EMAİL ADRES</span>
                     </div>
                     <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.email" />
+                        <DxTextBox :value.sync="requestUser.email">
+                            <DxValidator>
+                                <DxRequiredRule message="Zorunlu Alan" />
+                                <DxEmailRule message="Email Formatı Doğru Değil" />
+                            </DxValidator>
+                        </DxTextBox>
                     </div>
                 </div>
                 <div class="vx-row mb-6">
@@ -174,7 +183,7 @@
                         <span>TELEFON NUMARASI</span>
                     </div>
                     <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.phone" />
+                        <DxTextBox :value.sync="requestUser.phone" :mask-rules="rules" mask="+90 (X00) 000-0000"  mask-invalid-message="The phone must have a correct USA phone format"/>
                     </div>
                 </div>
                 <div class="vx-row">
@@ -201,6 +210,16 @@ import {
 } from 'devextreme-vue/scroll-view';
 import DxTextArea from 'devextreme-vue/text-area';
 import DxTextBox from 'devextreme-vue/text-box';
+import {
+    DxValidator,
+    DxRequiredRule,
+    DxCompareRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxStringLengthRule,
+    DxRangeRule,
+    DxAsyncRule
+} from 'devextreme-vue/validator';
 export default {
     components: {
         DxSelectBox,
@@ -209,7 +228,15 @@ export default {
         DxPopup,
         DxScrollView,
         DxTextArea,
-        DxTextBox
+        DxTextBox,
+        DxValidator,
+        DxRequiredRule,
+        DxCompareRule,
+        DxEmailRule,
+        DxPatternRule,
+        DxStringLengthRule,
+        DxRangeRule,
+        DxAsyncRule
     },
     props: {
         mainActivityNo: {
@@ -223,6 +250,9 @@ export default {
     },
     data() {
         return {
+            rules: {
+                'X': /[02-9]/
+            },
             dacs: null,
             types: null,
             users: null,

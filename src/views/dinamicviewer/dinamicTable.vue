@@ -1,6 +1,8 @@
 <template>
 <div>
     <DxDataGrid :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="ID">
+        <DxPaging :page-size="10" />
+        <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
         <DxColumnFixing :enabled="true" />
         <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
         <DxColumnChooser :enabled="true" />
@@ -14,13 +16,31 @@
         <template #masterDetailTemplate="{ data: employee }" v-if="isMaster">
             <DetailTemplate :template-data="employee" :subData="dataSub" :columns="columns" />
         </template>
+        <template #chbStatus="{ data }">
+            <div>
+                <span v-if='data.data.DURUM=="Borçlu Hesap"' class="flex items-center px-2 py-1 rounded">
+                    <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>BORÇLU HESAP
+                </span>
+                <span v-if='data.data.DURUM=="Alacaklı Hesap"' class="flex items-center px-2 py-1 rounded">
+                    <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>ALACAKLI HESAP
+                </span>
+            </div>
+        </template>
         <template #crmStatus="{ data }">
             <div class="flex flex-wrap">
                 <div class="btn-group flex-1">
-                    <vs-button v-if='data.data.SUREC_STATUSU==" "' color="#616161" style="width:100%" type="filled">Devam Ediyor</vs-button>
-                    <vs-button v-if='data.data.SUREC_STATUSU=="1"' color="success" style="width:100%" type="filled">Başarılı</vs-button>
-                    <vs-button v-if='data.data.SUREC_STATUSU=="2"' color="danger" style="width:100%" type="filled">Başarısız</vs-button>
-                    <vs-button v-if='data.data.SUREC_STATUSU=="3"' color="warning" style="width:100%" type="filled">Ertelendi</vs-button>
+                    <span v-if='data.data.SUREC_STATUSU==" "' class="flex items-center px-2 py-1 rounded">
+                        <div class="h-3 w-3 rounded-full mr-2 bg-dark"></div>DEVAM EDİYOR
+                    </span>
+                    <span v-if='data.data.SUREC_STATUSU=="1"' class="flex items-center px-2 py-1 rounded">
+                        <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>BAŞARILI
+                    </span>
+                    <span v-if='data.data.SUREC_STATUSU=="2"' class="flex items-center px-2 py-1 rounded">
+                        <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>BAŞARISIZ
+                    </span>
+                    <span v-if='data.data.SUREC_STATUSU=="3"' class="flex items-center px-2 py-1 rounded">
+                        <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>ERTELENDİ
+                    </span>
                 </div>
                 <!-- <DxButton v-if="data.data.SUREC_STATUSU == ' '" width="100%" text="Devam Ediyor" style="background: #ffc93c; color: white" type="normal" styling-mode="contained" />
                 <DxButton v-if="data.data.SUREC_STATUSU == '1'" width="100%" text="Başarılı" type="success" styling-mode="contained" />
@@ -31,12 +51,14 @@
         <template #crmTemplate="{ data }">
             <div v-if="data.data.SUREC_STATUSU == ' '">
                 <div class="flex flex-wrap">
-                    <div class="btn-group w-1/2" v-if="data.data.SUREC_STATUSU == ' '">
-                        <vs-button color="primary" style="width:95%" type="filled" icon-pack="feather" icon="icon-plus" @click="openNew(data)">Ekle</vs-button>
-                    </div>
-                    <div class="btn-group w-1/2">
-                        <vs-button color="primary" style="width:98%" type="filled" icon-pack="feather" icon="icon-send" @click="endTask(data)">Sonlandır</vs-button>
-                    </div>
+                    <vs-chip color="primary" v-if="data.data.SUREC_STATUSU == ' '">
+                        <vs-avatar icon-pack="feather" icon="icon-plus" @click="openNew(data)" />
+                        <span>Ekle</span>
+                    </vs-chip>
+                    <vs-chip color="primary">
+                        <vs-avatar icon-pack="feather" icon="icon-send" @click="endTask(data)" />
+                        <span>Sonlandır</span>
+                    </vs-chip>
                 </div>
             </div>
         </template>
@@ -87,7 +109,9 @@ import {
     DxStateStoring,
     DxHeaderFilter,
     DxFilterPanel,
-    DxColumnChooser
+    DxColumnChooser,
+    DxPager,
+    DxPaging
 } from "devextreme-vue/data-grid";
 import {
     exportDataGrid
@@ -131,7 +155,9 @@ export default {
         DxStateStoring,
         DxHeaderFilter,
         DxFilterPanel,
-        DxColumnChooser
+        DxColumnChooser,
+        DxPager,
+        DxPaging
     },
     data() {
         return {
@@ -212,6 +238,14 @@ export default {
                 var column_custom_ref = this.columns.filter(x => x.dataField == element.dataField)[0];
                 if (column_custom_ref.cellTemplate != null)
                     element.cellTemplate = column_custom_ref.cellTemplate;
+                if (column_custom_ref.format != null)
+                    element.format = column_custom_ref.format;
+                if (column_custom_ref.minWidth != null)
+                    element.minWidth = column_custom_ref.minWidth;
+                if (column_custom_ref.maxWidth != null)
+                    element.maxWidth = column_custom_ref.maxWidth;
+                if (column_custom_ref.caption != null)
+                    element.caption = column_custom_ref.caption;
             });
             var compId = this.url.split('=');
             var request = {
@@ -229,7 +263,7 @@ export default {
             var response = await this.$http.get(this.url);
             this.columns = eval(response.data.data.userSetting);
             this.dataSource = JSON.parse(response.data.data.dataJson);
-            if (this.dataSource[0].REFTEXT01 != null) {
+            if (this.dataSource.length > 0 && this.dataSource[0].REFTEXT01 != null) {
                 if (this.dataSource[0].REFTEXT01.includes("MAIN") || this.dataSource[0].REFTEXT01.includes("SUB")) {
                     this.dataSub = this.dataSource.filter((x) => x.REFTEXT01.includes("SUB"));
                     this.dataSource = this.dataSource.filter((x) =>

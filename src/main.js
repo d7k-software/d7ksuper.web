@@ -25,17 +25,28 @@ axios.interceptors.request.use(config => {
   //Token Bilgisi Global Olarak
   var token= localStorage.getItem('UserToken');
   config.headers["Authorization"] = "Bearer "+token;
+  config.headers["Content-Type"]="application/json";
   return config;
-
 });
 
-//Hata Mesajı Global Olarak
-axios.interceptors.response.use(config => {
-  if (config.status === 401) {
-      alert("Oturum Süreniz Sona Erdi Lütfen Choysesdan Tekrar Giriş Yapınız!");
+function LoadingRemoving(){
+  const appLoading = document.getElementsByClassName('vs-loading-color-null')[0]
+  if (appLoading) {
+    appLoading.style.display = "none";
   }
-  return config;
+}
+axios.interceptors.response.use(null, async(error) => {
+  if (error.response.status == 401) {
+      localStorage.removeItem("UserToken");
+      router.push({name:"pages/login"});
+      LoadingRemoving();
+  }
+  if (error.response.status == 403) {
+    router.push({name:"page-error-403"});
+  }
+  return Promise.reject(error);
 });
+
 
 // Filters
 import './filters/filters.js'

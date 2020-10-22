@@ -1,23 +1,18 @@
 <template>
 <svg viewBox="0 0 139 95" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="35">
     <defs>
-        <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-            <stop stop-color="#000000" offset="0%"></stop>
-            <stop stop-color="#FFFFFF" offset="100%"></stop>
-        </linearGradient>
-        <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-            <stop stop-color="#EEEEEE" stop-opacity="0" offset="0%"></stop>
-            <stop stop-color="#FFFFFF" offset="100%"></stop>
-        </linearGradient>
+        <filter id="Path_61" x="0" y="0" height="95" filterUnits="userSpaceOnUse">
+            <feOffset dy="10" input="SourceAlpha" />
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feFlood flood-opacity="0.4" />
+            <feComposite operator="in" in2="blur" />
+            <feComposite in="SourceGraphic" />
+        </filter>
     </defs>
-    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g id="Artboard" transform="translate(-400.000000, -178.000000)">
-            <g id="Group" transform="translate(400.000000, 178.000000)">
-                <path d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z" id="Path" class="text-primary fill-current"></path>
-                <path d="M69.3453773,32.2519224 L101.428699,1.42108547e-14 L138.784583,1.42108547e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L32.8435758,70.5039241 L69.3453773,32.2519224 Z" id="Path" fill="url(#linearGradient-1)" opacity="0.2"></path>
-                <polygon id="Path-2" fill="#000000" opacity="0.049999997" points="69.3922914 32.4202615 32.8435758 70.5039241 54.0490008 16.1851325"></polygon>
-                <polygon id="Path-2" fill="#000000" opacity="0.099999994" points="69.3922914 32.4202615 32.8435758 70.5039241 58.3683556 20.7402338"></polygon>
-                <polygon id="Path-3" fill="url(#linearGradient-2)" opacity="0.099999994" points="101.428699 0 83.0667527 94.1480575 130.378721 47.0740288"></polygon>
+    <g id="Group_91" data-name="Group 91" transform="translate(15 5)">
+        <g id="Group_64" data-name="Group 64" transform="translate(0)">
+            <g transform="matrix(1, 0, 0, 1, -15, -5)" filter="url(#Path_61)">
+                <path id="Path_61-2" data-name="Path 61" d="M122.358,53.548q0,12.245-8.917,25.9-11.8,18-34.264,27.9a109.431,109.431,0,0,1-44.515,9.1H11.492L36.909,47.793H62.255L40.7,105.741q13.832,0,27.418-8.1T87.953,77.637Q93.57,67.131,93.57,60.105q0-11.509-6.74-16.528-6.038-4.416-18.536-4.416H17.638L.6,22.3H79.177q17.623,0,29.349,7.093Q122.358,37.756,122.358,53.548ZM298.691,22.3,241.257,70.945h5.336q9.83,0,9.83,8.23a18.179,18.179,0,0,1-1.334,6.29l-7.443,20.275h29.138q-3.23,10.706-20.432,10.706H231.778q-10.111,0-10.111-7.16a11.11,11.11,0,0,1,.632-3.546l9.338-26.7-36.651,31.115a25.769,25.769,0,0,1-17.132,6.29h-7.937L197.6,41H160.355l-28.94,18.064L146.407,22.3h63.535q12.006,0,12.006,8.632a20.457,20.457,0,0,1-1.4,6.825L203.482,86l73.3-63.7Z" transform="translate(14.4 -17.3)" fill="#585858" />
             </g>
         </g>
     </g>
