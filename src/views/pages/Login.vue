@@ -14,7 +14,7 @@
                         <div class="p-8 login-tabs-container">
 
                             <div class="vx-card__title mb-4">
-                                <h4 class="mb-4">D7KSUPER ERP</h4>
+                                <h4 class="mb-4">D7KSUPER</h4>
                             </div>
 
                             <div>

@@ -1,29 +1,44 @@
 <template>
-<div>
-    <crm-added v-if="type==0">
-
+  <div>
+    <crm-added
+      v-if="type == 0 && page != null && page.includes('GetSalesActivities')"
+    >
     </crm-added>
-    <dinamic-table v-if="type==4" :url="url"></dinamic-table>
-    <dinamic-pivot v-if="type==5" :url="url"></dinamic-pivot>
-</div>
+    <grp-added v-if="type == 0 && page != null && page.includes('GetGraphics')">
+    </grp-added>
+    <dinamic-table v-if="type == 4" :url="url"></dinamic-table>
+    <dinamic-master-table v-if="type == 6" :url="url"></dinamic-master-table>
+    <dinamic-pivot v-if="type == 5" :url="url"></dinamic-pivot>
+    <dinamic-stock v-if="type == 7" :url="url"></dinamic-stock>
+  </div>
 </template>
 
 <script>
+import DinamicMasterTable from "./dinamicMasterTable";
 import DinamicTable from "./dinamicTable";
+import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
 import CrmAdded from "../cusomview/crmAdded";
+import GraphicAdded from "../cusomview/graphicAdded";
 export default {
-    components: {
-        "dinamic-table": DinamicTable,
-        "dinamic-pivot": DinamicPivot,
-        "crm-added": CrmAdded
-    },
-    props: ["type", "url"],
-    data() {
-        return {
-            type,
-            url
-        }
-    }
-}
+  components: {
+    "dinamic-master-table": DinamicMasterTable,
+    "dinamic-table": DinamicTable,
+    "dinamic-stock": DinamicStock,
+    "dinamic-pivot": DinamicPivot,
+    "crm-added": CrmAdded,
+    "grp-added": GraphicAdded,
+  },
+  props: ["type", "url"],
+  data() {
+    return {
+      type,
+      url,
+      page: null,
+    };
+  },
+  created() {
+    this.page = this.$route.params.paramsId;
+  },
+};
 </script>

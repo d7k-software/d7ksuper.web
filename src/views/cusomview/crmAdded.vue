@@ -121,7 +121,7 @@
         </div>
     </div>
 
-    <DxPopup :width="750" :height="550" :visible.sync="openCustomer" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :width="750" :height="550" :visible.sync="openCustomer" :show-title="false" :close-on-outside-click="true">
         <template #content>
             <DxScrollView width="100%" height="100%">
                 <div id="data-list-list-view" class="data-list-container">

@@ -1,133 +1,177 @@
 <template>
-<div>
-    <DxPivotGrid id="sales" :allow-sorting-by-summary="true" :allow-sorting="true" :allow-filtering="true" :allow-expand-all="true" :height="520" :show-borders="true" :data-source="dataSource" :show-totals-prior="showTotalsPrior" :data-field-area="dataFieldArea" :row-header-layout="rowHeaderLayout">
-        <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
-        <DxExport :enabled="true" file-name="Sales" />
-        <DxFieldChooser :height="500" />
-        <DxFieldPanel :show-column-fields="true" :show-data-fields="true" :show-filter-fields="true" :show-row-fields="true" :allow-field-dragging="true" :visible="true" />
+  <div>
+    <DxPivotGrid
+      id="sales"
+      :allow-sorting-by-summary="true"
+      :allow-sorting="true"
+      :allow-filtering="true"
+      :allow-expand-all="true"
+      :height="520"
+      :show-borders="true"
+      :data-source="dataSource"
+      :show-totals-prior="showTotalsPrior"
+      :data-field-area="dataFieldArea"
+      :row-header-layout="rowHeaderLayout"
+    >
+      <DxStateStoring
+        :enabled="true"
+        type="custom"
+        storage-key="storage"
+        :customSave="saveLayout"
+      />
+      <DxExport :enabled="true" file-name="Sales" />
+      <DxFieldChooser :height="500" />
+      <DxFieldPanel
+        :show-column-fields="true"
+        :show-data-fields="true"
+        :show-filter-fields="true"
+        :show-row-fields="true"
+        :allow-field-dragging="true"
+        :visible="true"
+      />
     </DxPivotGrid>
     <div class="options">
-        <div class="caption">Seçenekler</div>
-        <div class="option">
-            <DxCheckBox id="show-totals-prior" :value="false" :on-value-changed="onShowTotalsPriorChanged" text="Önceki Toplamları Göster" />
-        </div>
-        <div class="option">
-            <DxCheckBox id="data-field-area" :value="false" :on-value-changed="onDataFieldAreaChanged" text="Satırlardaki Veri Alanı Başlıkları" />
-        </div>
-        <div class="option">
-            <DxCheckBox id="row-header-layout" :value="true" :on-value-changed="onRowHeaderLayoutChanged" text="Ağaç Satırı Başlık Düzeni" />
-        </div>
+      <div class="caption">Seçenekler</div>
+      <div class="option">
+        <DxCheckBox
+          id="show-totals-prior"
+          :value="true"
+          :on-value-changed="onShowTotalsPriorChanged"
+          text="Önceki Toplamları Göster"
+        />
+      </div>
+      <div class="option">
+        <DxCheckBox
+          id="data-field-area"
+          :value="true"
+          :on-value-changed="onDataFieldAreaChanged"
+          text="Satırlardaki Veri Alanı Başlıkları"
+        />
+      </div>
+      <div class="option">
+        <DxCheckBox
+          id="row-header-layout"
+          :value="true"
+          :on-value-changed="onRowHeaderLayoutChanged"
+          text="Ağaç Satırı Başlık Düzeni"
+        />
+      </div>
     </div>
-</div>
+  </div>
 </template>
 
 <script>
 import DxPivotGrid, {
+  DxExport,
+  DxFieldChooser,
+  DxFieldPanel,
+  DxStateStoring,
+} from "devextreme-vue/pivot-grid";
+import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
+import DxCheckBox from "devextreme-vue/check-box";
+export default {
+  props: ["url"],
+  components: {
+    DxPivotGrid,
     DxExport,
     DxFieldChooser,
     DxFieldPanel,
-    DxStateStoring
-} from 'devextreme-vue/pivot-grid';
-import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
-import DxCheckBox from 'devextreme-vue/check-box';
-export default {
-    props: ["url"],
-    components: {
-        DxPivotGrid,
-        DxExport,
-        DxFieldChooser,
-        DxFieldPanel,
-        DxStateStoring,
-        DxCheckBox
+    DxStateStoring,
+    DxCheckBox,
+  },
+  data() {
+    return {
+      url: "",
+      columns: [],
+      dataSource: null,
+      showTotalsPrior: "both",
+      dataFieldArea: "row",
+      rowHeaderLayout: "tree",
+    };
+  },
+  methods: {
+    async saveLayout(state) {
+      var compId = this.url.split("=");
+      state.fields.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.summaryType != null)
+          element.summaryType = column_custom_ref.summaryType;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var request = {
+        userId: "0",
+        componentKey: compId[1],
+        settingText: JSON.stringify(state.fields),
+      };
+      var response = await this.$http.post(
+        "UserSetting/AddSettingByComponent",
+        request
+      );
     },
-    data() {
-        return {
-            url: "",
-            columns: [],
-            dataSource: null,
-            showTotalsPrior: 'none',
-            dataFieldArea: 'column',
-            rowHeaderLayout: 'tree',
-        }
+    onShowTotalsPriorChanged(data) {
+      this.showTotalsPrior = data.value ? "both" : "none";
     },
-    methods: {
-        async saveLayout(state) {
-            var compId = this.url.split('=');
-            state.fields.forEach(element => {
-                var column_custom_ref = this.columns.filter(x => x.dataField == element.dataField)[0];
-                if (column_custom_ref.summaryType != null)
-                    element.summaryType = column_custom_ref.summaryType;
-                if (column_custom_ref.format != null)
-                    element.format = column_custom_ref.format;
-                if (column_custom_ref.caption != null)
-                    element.caption = column_custom_ref.caption;
-            });
-            var request = {
-                "userId": "0",
-                "componentId": compId[1],
-                "settingText": JSON.stringify(state.fields)
-            };
-            var response = await this.$http.post("UserSetting/AddSettingByComponent", request);
-        },
-        onShowTotalsPriorChanged(data) {
-            this.showTotalsPrior = data.value ? 'both' : 'none';
-        },
 
-        onDataFieldAreaChanged(data) {
-            this.dataFieldArea = data.value ? 'row' : 'column';
-        },
-
-        onRowHeaderLayoutChanged(data) {
-            this.rowHeaderLayout = data.value ? 'tree' : 'standard';
-        }
+    onDataFieldAreaChanged(data) {
+      this.dataFieldArea = data.value ? "row" : "column";
     },
-    async created() {
-        this.$vs.loading();
-        var response = await this.$http.get(this.url);
-        console.log(response.data);
-        var data = JSON.parse(response.data.data.dataJson);
-        if (response.data.data.userSetting == null) {
-            var keyNames = Object.keys(data[0]);
-            this.columns = [];
-            keyNames.forEach(colum => {
-                this.columns.push({
-                    caption: colum,
-                    dataField: colum,
-                    expanded: true,
-                    area: 'filter'
-                });
-            });
-            this.dataSource = new PivotGridDataSource({
-                fields: this.columns,
-                store: JSON.parse(response.data.data.dataJson)
-            });
-        } else {
-            this.columns = eval(response.data.data.userSetting);
-            this.dataSource = new PivotGridDataSource({
-                fields: this.columns,
-                store: JSON.parse(response.data.data.dataJson)
-            });
-        }
-        this.$vs.loading.close();
+
+    onRowHeaderLayoutChanged(data) {
+      this.rowHeaderLayout = data.value ? "tree" : "standard";
+    },
+  },
+  async created() {
+    this.$vs.loading();
+    var response = await this.$http.get(this.url);
+    console.log(response.data);
+    var data = JSON.parse(response.data.data.dataJson);
+    if (response.data.data.userSetting == null) {
+      var keyNames = Object.keys(data[0]);
+      this.columns = [];
+      keyNames.forEach((colum) => {
+        this.columns.push({
+          caption: colum,
+          dataField: colum,
+          expanded: true,
+          area: "filter",
+        });
+      });
+      this.dataSource = new PivotGridDataSource({
+        fields: this.columns,
+        store: JSON.parse(response.data.data.dataJson),
+      });
+    } else {
+      this.columns = eval(response.data.data.userSetting);
+      this.dataSource = new PivotGridDataSource({
+        fields: this.columns,
+        store: JSON.parse(response.data.data.dataJson),
+      });
     }
-}
+    this.$vs.loading.close();
+  },
+};
 </script>
 
 <style scoped>
 .options {
-    padding: 20px;
-    margin-top: 20px;
-    background-color: rgba(191, 191, 191, 0.15);
+  padding: 20px;
+  margin-top: 20px;
+  background-color: rgba(191, 191, 191, 0.15);
 }
 
 .caption {
-    font-size: 18px;
-    font-weight: 500;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .option {
-    width: 33%;
-    display: inline-block;
-    margin-top: 10px;
+  width: 33%;
+  display: inline-block;
+  margin-top: 10px;
 }
 </style>

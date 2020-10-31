@@ -51,6 +51,8 @@ axios.interceptors.response.use(null, async(error) => {
 // Filters
 import './filters/filters.js'
 
+//Printers
+import './filters/printerShaesk.js'
 
 // Theme Configurations
 import '../themeConfig.js'

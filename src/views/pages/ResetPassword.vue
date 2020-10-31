@@ -10,7 +10,7 @@
                     <div class="vx-col sm:w-full md:w-full lg:w-1/2 mx-auto self-center d-theme-dark-bg">
                         <div class="p-8">
                             <div class="vx-card__title mb-8">
-                                <h4 class="mb-4">D7KSUPER ERP</h4>
+                                <h4 class="mb-4">D7KSUPER</h4>
                                 <p>Lütfen e-posta adresinizi girin ve size şifrenizi nasıl sıfırlayacağınıza dair talimatlar göndereceğiz.</p>
                             </div>
                             <vs-input type="email" label-placeholder="Email Adresi" v-model="request.email" class="w-full mb-8" />
