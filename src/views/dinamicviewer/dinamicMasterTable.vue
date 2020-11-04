@@ -41,6 +41,34 @@
           :columns="columns"
         />
       </template>
+      <template #stlmTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-check"
+              @click="acceptPandingPurchases(data)"
+            />
+            <span>ONAYLA</span>
+          </vs-chip>
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="openPandingEditingPurchases(data)"
+            />
+            <span>DÜZENLE</span>
+          </vs-chip>
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-clipboard"
+              @click="openPandingPurchases(data)"
+            />
+            <span>DETAY GÖRÜNTÜLE</span>
+          </vs-chip>
+        </div>
+      </template>
       <template #chbStatus="{ data }">
         <div>
           <span
@@ -188,6 +216,94 @@
         </div>
       </template>
     </DxPopup>
+    <DxPopup
+      :height="550"
+      :width="650"
+      :visible.sync="openPandingPurchasesPopup"
+      :drag-enabled="true"
+      :show-title="true"
+      title="DETAYLAR"
+      :close-on-outside-click="false"
+    >
+      <div>
+        <vs-collapse accordion>
+          <vs-collapse-item
+            icon-arrow="arrow_drop_down"
+            v-for="detay in pandingDetails"
+            :key="detay.EVRAK_NO"
+          >
+            <div slot="header">
+              <vs-row>
+                <vs-col vs-type="flex" vs-w="2">
+                  <vs-chip
+                    color="danger"
+                    v-if="detay.OR_FIYAT < detay.S3_FIYAT"
+                  >
+                  </vs-chip>
+                  <vs-chip
+                    color="success"
+                    v-if="detay.OR_FIYAT > detay.S3_FIYAT"
+                  >
+                  </vs-chip>
+                  <vs-chip
+                    color="warning"
+                    v-if="detay.OR_FIYAT == detay.S3_FIYAT"
+                  >
+                  </vs-chip>
+                </vs-col>
+                <vs-col vs-type="flex" vs-w="7">
+                  <span>{{ detay.KOD_AD }}</span>
+                </vs-col>
+                <vs-col vs-type="flex" vs-w="3">
+                  {{ detay.OR_TUTAR }} {{ detay.PRICEUNIT }}
+                </vs-col>
+              </vs-row>
+            </div>
+            <vs-row>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>Teslim Tarihi :</h4>
+              </vs-col>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>{{ detay.RTESTARIH | moment("DD.MM.YYYY") }}</h4>
+              </vs-col>
+            </vs-row>
+            <vs-divider border-style="solid" color="dark"></vs-divider>
+            <vs-row>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>Miktar :</h4>
+              </vs-col>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>{{ detay.SF_MIKTAR }} {{ detay.SF_SF_UNIT }}</h4>
+              </vs-col>
+            </vs-row>
+            <vs-divider border-style="solid" color="dark"></vs-divider>
+            <vs-row>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>Birim Fiyat :</h4>
+              </vs-col>
+              <vs-col vs-type="flex" vs-w="6">
+                <h4>{{ detay.OR_FIYAT }}</h4>
+              </vs-col>
+            </vs-row>
+            <vs-divider border-style="solid" color="dark"></vs-divider>
+          </vs-collapse-item>
+        </vs-collapse>
+      </div>
+    </DxPopup>
+
+    <vs-prompt
+      title="Sipariş Düzenleme"
+      acceptText="Kaydet"
+      cancelText="Vazgeç"
+      @cancel="val = ''"
+      @accept="acceptEditPandingPurchases"
+      :active.sync="activePrompt"
+    >
+      <div class="con-exemple-prompt">
+        Açıklama
+        <vs-textarea v-model="textarea" />
+      </div>
+    </vs-prompt>
   </div>
 </template>
 
@@ -264,6 +380,11 @@ export default {
       selectedEndTask: [],
       status: [],
       sureC_STAT: "",
+      openPandingPurchasesPopup: false,
+      pandingDetails: [],
+      activePrompt: false,
+      val: "",
+      selected: [],
     };
   },
   methods: {
@@ -297,6 +418,49 @@ export default {
         KOD: data.data.MUSTERI_KOD,
         AD: data.data.MUSTERI_AD,
       };
+    },
+    openPandingEditingPurchases(data) {
+      this.activePrompt = true;
+      this.selected = data.data.EVRAKNO;
+    },
+    async openPandingPurchases(data) {
+      console.log(data.data.EVRAKNO);
+      var response = await this.$http.get(
+        "Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
+      );
+      this.pandingDetails = JSON.parse(response.data.data.dataJson);
+      console.log(this.pandingDetails);
+      this.openPandingPurchasesPopup = true;
+    },
+    async acceptPandingPurchases(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Sipariş Onaylama`,
+        text: "Bu Siparişi onaylamak istediğinizden emin misiniz?",
+        acceptText: "Onayla",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.post(
+            "Purchasing/PurchaseConfirmation",
+            {
+              evrakNo: data.data.EVRAKNO,
+            }
+          );
+          this.$vs.loading.close();
+          this.initData();
+        },
+      });
+    },
+    async acceptEditPandingPurchases() {
+      this.$vs.loading();
+      var response = await this.$http.post("Purchasing/PurchaseEdit", {
+        evrakNo: this.selected,
+        message: this.val,
+      });
+      this.$vs.loading.close();
+      this.initData();
     },
     endTask(endTask) {
       this.taskEndPopup = true;

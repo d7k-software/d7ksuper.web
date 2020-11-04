@@ -169,7 +169,7 @@
 
 <script>
 import VuePerfectScrollbar from 'vue-perfect-scrollbar'
-
+import themes from "devextreme/ui/themes";
 export default {
     props: {
         footerType: {

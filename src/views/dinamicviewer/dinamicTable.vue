@@ -32,6 +32,13 @@
       <DxFilterPanel :visible="true" />
       <DxGrouping :auto-expand-all="true" />
       <DxExport :enabled="true" :allow-export-selected-data="true" />
+      <DxSummary>
+        <DxTotalItem
+          column="BAKIYE"
+          summary-type="sum"
+          value-format="#,##0.##"
+        />
+      </DxSummary>
       <template #chbStatus="{ data }">
         <div>
           <span
@@ -112,6 +119,8 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxTotalItem,
+  DxSummary,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -150,6 +159,8 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxTotalItem,
+    DxSummary,
   },
   data() {
     return {
