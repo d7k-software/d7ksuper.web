@@ -91,7 +91,7 @@ export default {
   },
   methods: {
     async saveLayout(state) {
-      var compId = this.url.split("=");
+      var compId = this.$route.params.paramsId;
       state.fields.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField
@@ -105,7 +105,7 @@ export default {
       });
       var request = {
         userId: "0",
-        componentKey: compId[1],
+        componentKey: compId,
         settingText: JSON.stringify(state.fields),
       };
       var response = await this.$http.post(

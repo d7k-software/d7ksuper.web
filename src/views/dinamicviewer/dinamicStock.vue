@@ -244,12 +244,14 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
-      var compId = this.url.split("=");
+
+      var compId = this.$route.params.paramsId;
       var request = {
         userId: "0",
-        componentKey: compId[1],
+        componentKey: compId,
         settingText: JSON.stringify(state.columns),
       };
+
       var response = await this.$http.post(
         "UserSetting/AddSettingByComponent",
         request
@@ -258,8 +260,14 @@ export default {
     async openDetails(data) {
       var stock_kod = data.data.KOD;
       console.log(stock_kod);
-      var response = await this.$http.get(
-        "Stock/GetStockDetail?stockCode=" + stock_kod
+      var response = await this.$http.post(
+        "Stock/GetStockDetail",
+        {
+          stockCode: stock_kod,
+          isOwner: this.requestData.isOwner,
+          inStock: this.requestData.inStock,
+          mrpStock: this.requestData.mrpStock,
+        }
       );
       var data_json = eval(response.data.data.dataJson);
       this.details = data_json;
