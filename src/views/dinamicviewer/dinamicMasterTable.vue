@@ -46,26 +46,10 @@
           <vs-chip color="primary">
             <vs-avatar
               icon-pack="feather"
-              icon="icon-check"
-              @click="acceptPandingPurchases(data)"
-            />
-            <span>ONAYLA</span>
-          </vs-chip>
-          <vs-chip color="primary">
-            <vs-avatar
-              icon-pack="feather"
-              icon="icon-edit"
-              @click="openPandingEditingPurchases(data)"
-            />
-            <span>DÜZENLE</span>
-          </vs-chip>
-          <vs-chip color="primary">
-            <vs-avatar
-              icon-pack="feather"
               icon="icon-clipboard"
               @click="openPandingPurchases(data)"
             />
-            <span>DETAY GÖRÜNTÜLE</span>
+            <span>DETAY</span>
           </vs-chip>
         </div>
       </template>
@@ -226,6 +210,20 @@
       :close-on-outside-click="false"
     >
       <div>
+        <div class="btn-group right">
+          <vs-button
+            color="primary"
+            type="filled"
+            @click="acceptPandingPurchases(selected)"
+            >ONAYLA</vs-button
+          >
+          <vs-button
+            color="warning"
+            type="filled"
+            @click="openPandingEditingPurchases(selected)"
+            >DÜZENLE</vs-button
+          >
+        </div>
         <vs-collapse accordion>
           <vs-collapse-item
             icon-arrow="arrow_drop_down"
@@ -236,16 +234,19 @@
               <vs-row>
                 <vs-col vs-type="flex" vs-w="2">
                   <vs-chip
+                    id="avrt_danger"
                     color="danger"
                     v-if="detay.OR_FIYAT < detay.S3_FIYAT"
                   >
                   </vs-chip>
                   <vs-chip
+                    id="avrt_success"
                     color="success"
                     v-if="detay.OR_FIYAT > detay.S3_FIYAT"
                   >
                   </vs-chip>
                   <vs-chip
+                    id="avrt_warning"
                     color="warning"
                     v-if="detay.OR_FIYAT == detay.S3_FIYAT"
                   >
@@ -306,7 +307,23 @@
     </vs-prompt>
   </div>
 </template>
-
+<style scoped>
+#avrt_danger {
+  background-image: url("../../assets/images/ic_lowlabel.svg") !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+#avrt_success {
+  background-image: url("../../assets/images/ic_highlabel.svg") !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+#avrt_warning {
+  background-image: url("../../assets/images/ic_stabillabel.svg") !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+</style>
 <script>
 import {
   DxDataGrid,
@@ -424,6 +441,7 @@ export default {
       this.selected = data.data.EVRAKNO;
     },
     async openPandingPurchases(data) {
+      this.selected = data;
       console.log(data.data.EVRAKNO);
       var response = await this.$http.get(
         "Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
@@ -520,6 +538,7 @@ export default {
       );
     },
     async initData() {
+      this.openPandingPurchasesPopup = false;
       this.$vs.loading();
       this.openCustomer = true;
       await sleep(0.1);

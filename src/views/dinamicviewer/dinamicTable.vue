@@ -62,6 +62,14 @@
           <vs-chip color="primary">
             <vs-avatar
               icon-pack="feather"
+              icon="icon-printer"
+              @click="printPage(data)"
+            />
+            <span>Yazdır</span>
+          </vs-chip>
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
               icon="icon-edit"
               @click="openEdit(data)"
             />
@@ -74,14 +82,6 @@
               @click="removeTask(data)"
             />
             <span>Sil</span>
-          </vs-chip>
-          <vs-chip color="primary">
-            <vs-avatar
-              icon-pack="feather"
-              icon="icon-printer"
-              @click="printPage(data)"
-            />
-            <span>Yazdır</span>
           </vs-chip>
         </div>
       </template>
