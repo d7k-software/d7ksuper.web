@@ -43,6 +43,7 @@ axios.interceptors.response.use(null, async error => {
   }
   if (error.response.status == 403) {
     router.push({ name: "page-error-403" });
+    LoadingRemoving();
   }
   return Promise.reject(error);
 });

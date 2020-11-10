@@ -6,7 +6,7 @@
       :columns="columns"
       :show-borders="true"
       :show-row-lines="true"
-      :row-alternation-enabled="true"
+      :row-alternation-enabled="allowRowAlternative"
       :allow-column-reordering="true"
       :allow-column-resizing="true"
       :column-auto-width="true"
@@ -57,7 +57,7 @@
           </span>
         </div>
       </template>
-      <template #grfkTemplate="{ data }">
+      <template #grfkPrintTemplate="{ data }">
         <div class="flex flex-wrap">
           <vs-chip color="primary">
             <vs-avatar
@@ -67,6 +67,10 @@
             />
             <span>Yazdır</span>
           </vs-chip>
+        </div>
+      </template>
+      <template #grfkTemplate="{ data }">
+        <div class="flex flex-wrap">
           <vs-chip color="primary">
             <vs-avatar
               icon-pack="feather"
@@ -177,6 +181,7 @@ export default {
       status: [],
       sureC_STAT: "",
       pageSizes: 10,
+      allowRowAlternative: true,
     };
   },
   methods: {
@@ -291,6 +296,10 @@ export default {
       );
     },
     async initData() {
+      var compId = this.$route.params.paramsId;
+      if (compId == "GetOpenOrders") {
+        this.allowRowAlternative = false;
+      }
       this.$vs.loading();
       this.openCustomer = true;
       await sleep(0.1);
@@ -299,6 +308,7 @@ export default {
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
+
       // var keyNames = Object.keys(response.data[0]);
       // this.columns = [];
       // keyNames.forEach(colum => {
