@@ -150,7 +150,7 @@
             </DxScrollView>
         </template>
     </DxPopup>
-    <DxPopup :width="550" :height="300" :visible.sync="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="false">
+    <DxPopup :width="550" :height="300" :visible.sync="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="true">
         <template #content>
             <div>
                 <div class="vx-row mb-6">

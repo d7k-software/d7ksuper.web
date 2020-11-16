@@ -99,7 +99,7 @@
         :drag-enabled="true"
         :show-title="true"
         title="DETAYLAR"
-        :close-on-outside-click="false"
+        :close-on-outside-click="true"
       >
         <div>
           <vs-list>

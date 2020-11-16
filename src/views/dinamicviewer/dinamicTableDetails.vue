@@ -30,7 +30,7 @@
             </div>
         </template>
     </DxDataGrid>
-    <DxPopup :width="350" :height="250" :visible="taskEndPopup" :show-title="false" :close-on-outside-click="false">
+    <DxPopup :width="350" :height="250" :visible.sync="taskEndPopup" title="SÜREÇ DURUMU" :show-title="false" :close-on-outside-click="true">
         <template #content>
             <div>
                 <div class="vx-row">

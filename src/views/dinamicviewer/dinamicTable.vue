@@ -96,7 +96,7 @@
       :drag-enabled="true"
       :show-title="true"
       title="DÜZENLE"
-      :close-on-outside-click="false"
+      :close-on-outside-click="true"
     >
       <div>
         <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />

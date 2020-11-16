@@ -138,7 +138,7 @@
       :drag-enabled="true"
       :show-title="true"
       title="YENİ SATIŞ AKTİVİTESİ"
-      :close-on-outside-click="false"
+      :close-on-outside-click="true"
     >
       <div>
         <crm-added
@@ -151,10 +151,11 @@
     <DxPopup
       :width="350"
       :height="250"
-      :visible="taskEndPopup"
-      :show-title="false"
+      :visible.sync="taskEndPopup"
+      :show-title="true"
+      title="SÜREÇ DURUMU"
       :drag-enabled="true"
-      :close-on-outside-click="false"
+      :close-on-outside-click="true"
     >
       <template #content>
         <div>
@@ -207,7 +208,7 @@
       :drag-enabled="true"
       :show-title="true"
       title="DETAYLAR"
-      :close-on-outside-click="false"
+      :close-on-outside-click="true"
     >
       <div>
         <div class="btn-group right">
