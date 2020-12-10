@@ -1,12 +1,12 @@
 import Vue from "vue";
 function addStyles(win, styles) {
-  styles.forEach(style => {
-    let link = win.document.createElement("link");
-    link.setAttribute("rel", "stylesheet");
-    link.setAttribute("type", "text/css");
-    link.setAttribute("href", style);
-    win.document.getElementsByTagName("head")[0].appendChild(link);
-  });
+  // styles.forEach(style => {
+  //   let link = win.document.createElement("link");
+  //   link.setAttribute("rel", "stylesheet");
+  //   link.setAttribute("type", "text/css");
+  //   link.setAttribute("href", style);
+  //   win.document.getElementsByTagName("head")[0].appendChild(link);
+  // });
   win.document.getElementsByTagName("head")[0].appendChild(`
   <style>
   .div_cerceve {
@@ -84,6 +84,44 @@ const VueShaeskToPaper = {
           <html>
             <head>
               <title>${window.document.title}</title>
+              <style>
+                .div_cerceve {
+                  background-color: white;
+                  border-style: solid;
+                  border-width: 1px;
+                  }
+  
+  .dikeyBaslik {
+    float: left;
+    font-size: 16px;
+    -webkit-transform: rotate(-90deg);
+    -moz-transform: rotate(-90deg);
+    filter: progid:DXImageTransform.Microsoft.BasicImage(rotation=3);
+  }
+  
+  .formelemanlari {
+    margin: 0px;
+    width: 590px;
+    height: 48px;
+    position: absolute;
+    left: 1px;
+    top: 0px;
+    font-size: 11px;
+  }
+  
+  .formelemanlari2 {
+    margin: 0px;
+    width: 699px;
+    height: 249px;
+    font-size: 24px;
+    background-color: #ddf1ff;
+  }
+  
+  .guideleman {
+    display: none;
+  }
+
+              </style>
             </head>
             <body>
               ${printBody}

@@ -8,9 +8,9 @@
 ========================================================================================== -->
 
 <template>
-  <div id="app" :class="vueAppClasses">
+<div id="app" :class="vueAppClasses">
     <router-view @setAppClasses="setAppClasses" />
-  </div>
+</div>
 </template>
 
 <script>
@@ -22,89 +22,81 @@ import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
 
 export default {
-  metaInfo: {
-    changed(metaInfo) {
-      console.log(metaInfo);
-      firebase.analytics().setCurrentScreen(metaInfo);
-      firebase.analytics().logEvent("screen_view", {
-        app_name: "web",
-        screen_name: metaInfo.title,
-        componentKey:metaInfo.subTitle,
-        app_version: version,
-      });
+    metaInfo: {
+        changed(metaInfo) {
+            firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
+        },
     },
-  },
-  data() {
-    return {
-      vueAppClasses: [],
-    };
-  },
-  watch: {
-    "$store.state.theme"(val) {
-      this.toggleClassInBody(val);
+    data() {
+        return {
+            vueAppClasses: [],
+        };
     },
-    "$vs.rtl"(val) {
-      document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
+    watch: {
+        "$store.state.theme"(val) {
+            this.toggleClassInBody(val);
+        },
+        "$vs.rtl"(val) {
+            document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
+        },
     },
-  },
-  methods: {
-    toggleClassInBody(className) {
-      if (className === "dark") {
-        if (document.body.className.match("theme-semi-dark"))
-          document.body.classList.remove("theme-semi-dark");
-        document.body.classList.add("theme-dark");
-      } else if (className === "semi-dark") {
-        if (document.body.className.match("theme-dark"))
-          document.body.classList.remove("theme-dark");
-        document.body.classList.add("theme-semi-dark");
-      } else {
-        if (document.body.className.match("theme-dark"))
-          document.body.classList.remove("theme-dark");
-        if (document.body.className.match("theme-semi-dark"))
-          document.body.classList.remove("theme-semi-dark");
-      }
-    },
-    setAppClasses(classesStr) {
-      this.vueAppClasses.push(classesStr);
-    },
-    handleWindowResize() {
-      this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+    methods: {
+        toggleClassInBody(className) {
+            if (className === "dark") {
+                if (document.body.className.match("theme-semi-dark"))
+                    document.body.classList.remove("theme-semi-dark");
+                document.body.classList.add("theme-dark");
+            } else if (className === "semi-dark") {
+                if (document.body.className.match("theme-dark"))
+                    document.body.classList.remove("theme-dark");
+                document.body.classList.add("theme-semi-dark");
+            } else {
+                if (document.body.className.match("theme-dark"))
+                    document.body.classList.remove("theme-dark");
+                if (document.body.className.match("theme-semi-dark"))
+                    document.body.classList.remove("theme-semi-dark");
+            }
+        },
+        setAppClasses(classesStr) {
+            this.vueAppClasses.push(classesStr);
+        },
+        handleWindowResize() {
+            this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
 
-      // Set --vh property
-      document.documentElement.style.setProperty(
-        "--vh",
-        `${window.innerHeight * 0.01}px`
-      );
+            // Set --vh property
+            document.documentElement.style.setProperty(
+                "--vh",
+                `${window.innerHeight * 0.01}px`
+            );
+        },
+        handleScroll() {
+            this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
+        },
     },
-    handleScroll() {
-      this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
+    mounted() {
+        this.toggleClassInBody(themeConfig.theme);
+        this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+
+        const vh = window.innerHeight * 0.01;
+        // Then we set the value in the --vh custom property to the root of the document
+        document.documentElement.style.setProperty("--vh", `${vh}px`);
+
+        var user = JSON.parse(localStorage.getItem("UserData"));
+        this.$analytics.setUserId(user.email);
+        this.$analytics.setUserProperties(user);
     },
-  },
-  mounted() {
-    this.toggleClassInBody(themeConfig.theme);
-    this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+    async created() {
+        const dir = this.$vs.rtl ? "rtl" : "ltr";
+        document.documentElement.setAttribute("dir", dir);
 
-    const vh = window.innerHeight * 0.01;
-    // Then we set the value in the --vh custom property to the root of the document
-    document.documentElement.style.setProperty("--vh", `${vh}px`);
-
-    var user = JSON.parse(localStorage.getItem("UserData"));
-    console.log(user);
-    this.$analytics.setUserId(user.email);
-    this.$analytics.setUserProperties(user);
-  },
-  async created() {
-    const dir = this.$vs.rtl ? "rtl" : "ltr";
-    document.documentElement.setAttribute("dir", dir);
-
-    window.addEventListener("resize", this.handleWindowResize);
-    window.addEventListener("scroll", this.handleScroll);
-    loadMessages(deMessages);
-    locale("tr");
-  },
-  destroyed() {
-    window.removeEventListener("resize", this.handleWindowResize);
-    window.removeEventListener("scroll", this.handleScroll);
-  },
+        window.addEventListener("resize", this.handleWindowResize);
+        window.addEventListener("scroll", this.handleScroll);
+        loadMessages(deMessages);
+        locale("tr");
+    },
+    destroyed() {
+        window.removeEventListener("resize", this.handleWindowResize);
+        window.removeEventListener("scroll", this.handleScroll);
+    },
 };
 </script>

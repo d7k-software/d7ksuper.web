@@ -96,18 +96,31 @@
         <DxTextArea :height="90" :value.sync="requestGraphic.notes" />
       </div>
     </div>
-    <div class="vx-row">
-      <div class="vx-col sm:w-2/3 w-full ml-auto">
+    <vs-row v-if="this.requestGraphic.id != null">
+      <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
         <vs-button class="mr-3 mb-2" width="100%" @click="saveCrm()"
           >KAYDET</vs-button
         >
-      </div>
-    </div>
+      </vs-col>
+      <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
+        <vs-button class="mr-3 mb-2" width="100%" @click="saveAsCrm()"
+          >FARKLI KAYDET</vs-button
+        >
+      </vs-col>
+    </vs-row>
+    <vs-row v-if="this.requestGraphic.id == null">
+      <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
+        <vs-button class="mr-3 mb-2" width="100%" @click="saveCrm()"
+          >KAYDET</vs-button
+        >
+      </vs-col>
+    </vs-row>
     <DxPopup
       :width="750"
-      :height="550"
+      :height="600"
       :visible.sync="openCustomer"
-      :show-title="false"
+      :show-title="true"
+      title="MÜŞTERİ SEÇ"
       :close-on-outside-click="true"
     >
       <template #content>
@@ -297,6 +310,23 @@ export default {
         this.$emit("addedCrmEvent", "Added");
         this.$vs.loading.close();
       }
+    },
+    async saveAsCrm() {
+      this.$vs.loading();
+      this.requestGraphic.colorQuantity = parseInt(
+        this.requestGraphic.colorQuantity
+      );
+      var response = await this.$http.post(
+        "Graphic/UpdateAs/" + this.requestGraphic.id,
+        this.requestGraphic
+      );
+      notify(
+        "Güncelleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",
+        "success",
+        1000
+      );
+      this.$emit("addedCrmEvent", "Added");
+      this.$vs.loading.close();
     },
     async getDatawithServerParams(code, params) {
       var request = {

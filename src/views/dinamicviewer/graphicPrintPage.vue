@@ -1562,7 +1562,7 @@
               top: 2px;
             "
           >
-            <small style="font-size: 16px; padding-left: 5px; width: 10px">
+            <small style="font-size: 14px; padding-left: 5px; width: 10px">
               C
             </small>
             <vs-icon icon="check" v-if="veri.ColorC"></vs-icon>
@@ -1579,7 +1579,7 @@
               top: 2px;
             "
           >
-            <small style="font-size: 16px; padding-left: 5px; width: 10px">
+            <small style="font-size: 14px; padding-left: 5px; width: 10px">
               M
             </small>
             <vs-icon icon="check" v-if="veri.ColorM"></vs-icon>
@@ -1596,7 +1596,7 @@
               top: 2px;
             "
           >
-            <small style="font-size: 16px; padding-left: 5px; width: 10px">
+            <small style="font-size: 14px; padding-left: 5px; width: 10px">
               Y
             </small>
             <vs-icon icon="check" v-if="veri.ColorY"></vs-icon>
@@ -1613,7 +1613,7 @@
               top: 2px;
             "
           >
-            <small style="font-size: 16px; padding-left: 5px; width: 10px">
+            <small style="font-size: 14px; padding-left: 5px; width: 10px">
               K
             </small>
             <vs-icon icon="check" v-if="veri.ColorK"></vs-icon>
@@ -1872,7 +1872,7 @@
               padding-left: 5px;
             "
           >
-            {{ veri.CustomerMockCode }}
+            {{ veri.CustomerMoldCode }}
           </h5>
         </div>
 
@@ -1949,7 +1949,7 @@
         >
           {{ veri.Created | moment("DD.MM.YYYY") }}
           <br />
-          {{ veri.Created | moment("hh:mm:ss") }}
+          {{ veri.Created | moment("HH:mm:ss") }}
         </h6>
 
         <div
@@ -4843,17 +4843,11 @@ export default {
     };
   },
   mounted() {
-    this.veri = this.$route.params.printData;
+    this.veri = JSON.parse(localStorage.getItem("PrintingData"));
     this.user = JSON.parse(localStorage.getItem("UserData"));
-    // this.$nextTick(() => {
-    //   const options = {
-    //     name: "_blank",
-    //     specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],
-    //   };
-    //   this.$printToHtml("printMe", options, () => {
-    //     console.log("Yazdırıldı");
-    //   });
-    // });
+    this.$nextTick(() => {
+      window.print();
+    });
   },
 };
 </script>

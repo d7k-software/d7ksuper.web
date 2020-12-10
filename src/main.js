@@ -8,7 +8,7 @@ import "vuesax/dist/vuesax.css"; // Vuesax
 
 import "devextreme/dist/css/dx.common.css";
 import "devextreme/dist/css/dx.light.css";
-// import 'devextreme/dist/css/dx.dark.css';
+//import 'devextreme/dist/css/dx.dark.css';
 
 Vue.use(Vuesax);
 
@@ -89,6 +89,7 @@ require("./assets/css/iconfont.css");
 import * as firebase from "firebase/app";
 import "firebase/firestore";
 import "firebase/analytics";
+import { metadata } from "core-js/fn/reflect";
 
 // Vue select css
 // Note: In latest version you have to add it separately
@@ -113,17 +114,13 @@ Vue.config.productionTip = false;
 // alias
 Vue.prototype.$analytics = firebase.analytics();
 
-Vue.prototype.$logWrite = function(page) {
+Vue.prototype.$logWrite = function(propertyName,meta_data,meta_value) {
   var user =JSON.parse(localStorage.getItem("UserData"));
   console.log(user);
   this.$analytics.setUserId(user.email);
   this.$analytics.setUserProperties(user);
   firebase.analytics().setCurrentScreen(page);
-  firebase.analytics().logEvent("screen_view", {
-    app_name: "web",
-    screen_name: page,
-    app_version: version
-  });
+  firebase.analytics().logEvent(propertyName,meta_data,meta_value);
 };
 
 new Vue({

@@ -5,14 +5,9 @@
             <span>DAC</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSelectBox :data-source="dacs" :value.sync="daC_KODU" display-expr="AD" value-expr="KOD" field-template="field" item-template="item">
-                <template #field="{ data }">
-                    <Field :field-data="data" />
-                </template>
-                <template #item="{ data }">
-                    <Item :item-data="data" />
-                </template>
-            </DxSelectBox>
+            <vs-select autocomplete class="selectExample" label="" v-model="daC_KODU" width="100%">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD+'-'+item.AD" v-for="(item,index) in dacs" />
+            </vs-select>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -20,14 +15,9 @@
             <span>TÜRÜ</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSelectBox :data-source="types" :value.sync="tuR_KODU" display-expr="AD" value-expr="KOD" field-template="field" item-template="item">
-                <template #field="{ data }">
-                    <Field :field-data="data" />
-                </template>
-                <template #item="{ data }">
-                    <Item :item-data="data" />
-                </template>
-            </DxSelectBox>
+            <vs-select autocomplete class="selectExample" label="" v-model="tuR_KODU" width="100%">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD+'-'+item.AD" v-for="(item,index) in types" />
+            </vs-select>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -63,29 +53,35 @@
             <span>KİMİNLE</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <div class="vx-row mb-6">
-                <div class="vx-col sm:w-5/6 w-full">
-                    <DxSelectBox :value.sync="kontaK_KOD" :data-source="contacts" display-expr="AD_SOYAD" value-expr="EVRAKNO" field-template="field" item-template="item">
+            <vs-row>
+                <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-lg="7" vs-sm="4" vs-xs="12">
+                    <vs-select autocomplete class="selectExample" label="" v-model="kontaK_KOD" width="100%">
+                        <vs-select-item :key="index" :value="item.EVRAKNO" :text="item.EVRAKNO+'-'+item.AD_SOYAD" v-for="(item,index) in contacts" />
+                    </vs-select>
+                    <!-- <DxSelectBox style="width:100%" :value.sync="kontaK_KOD" :data-source="contacts" display-expr="AD_SOYAD" value-expr="EVRAKNO" field-template="field" item-template="item">
                         <template #field="{ data }">
                             <Field :field-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
                         </template>
                         <template #item="{ data }">
                             <Item :item-data="data" oneColumn="EVRAKNO" twoColumn="AD_SOYAD" />
                         </template>
-                    </DxSelectBox>
-                </div>
-                <div class="vx-col sm:w-1/6 w-full" v-if="musterI_KOD!=null">
-                    <vs-button color="success" type="gradient" icon-pack="feather" icon="icon-user-plus" @click="openUserModel=true">KULLANICI</vs-button>
-                </div>
-            </div>
+                    </DxSelectBox> -->
+                </vs-col>
+                <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-lg="1" vs-sm="4" vs-xs="12">
+                </vs-col>
+                <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-lg="4" vs-sm="4" vs-xs="12">
+                    <vs-button color="success" v-if="musterI_KOD!=null" type="gradient" icon-pack="feather" icon="icon-user-plus" @click="openUserModel=true">KULLANICI</vs-button>
+                </vs-col>
+            </vs-row>
         </div>
     </div>
     <div class="vx-row mb-6">
         <div class="vx-col sm:w-1/3 w-full">
             <span>SÜREÇ TAMAMLANDI MI ?</span>
         </div>
-        <div class="vx-col sm:w-2/3 w-full">
-            <vs-switch v-model="isFinish">
+        <div class="vx-col sm:w-1/3 w-full">
+            <!-- <vs-switch vs-type="success" v-model="isFinish" vs-value="summer">DEVAM EDİYOR</vs-switch> -->
+            <vs-switch v-model="isFinish" style="width:75%">
                 <span slot="on">TAMAMLANDI</span>
                 <span slot="off">DEVAM EDİYOR</span>
             </vs-switch>
@@ -97,14 +93,9 @@
             <span>SÜREÇ DURUMU</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxSelectBox :value.sync="sureC_STAT" :data-source="status" display-expr="AD" value-expr="KOD" field-template="field" item-template="item">
-                <template #field="{ data }">
-                    <Field :field-data="data" oneColumn="KOD" twoColumn="AD" />
-                </template>
-                <template #item="{ data }">
-                    <Item :item-data="data" oneColumn="KOD" twoColumn="AD" />
-                </template>
-            </DxSelectBox>
+            <vs-select autocomplete class="selectExample" label="" v-model="sureC_STAT" width="100%">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD+'-'+item.AD" v-for="(item,index) in status" />
+            </vs-select>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -121,79 +112,72 @@
         </div>
     </div>
 
-    <DxPopup :width="750" :height="550" :visible.sync="openCustomer" :show-title="false" :close-on-outside-click="true">
-        <template #content>
-            <DxScrollView width="100%" height="100%">
-                <div id="data-list-list-view" class="data-list-container">
-                    <vs-table ref="table" width="100%" height="100%" single v-model="selected" max-items="6" pagination search :data="customer">
-                        <template slot="thead">
-                            <vs-th sort-key="name">Kod</vs-th>
-                            <vs-th sort-key="category">Ad</vs-th>
-                        </template>
+    <vs-popup class="holamundo" title="MÜŞTERİ SEÇ" :active.sync="openCustomer">
+        <div id="data-list-list-view" class="data-list-container">
+            <vs-table ref="table" width="100%" height="100%" single v-model="selected" max-items="6" pagination search :data="customer">
+                <template slot="thead">
+                    <vs-th sort-key="name">Kod</vs-th>
+                    <vs-th sort-key="category">Ad</vs-th>
+                </template>
 
-                        <template slot-scope="{data}">
-                            <tbody>
-                                <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
-
-                                    <vs-td>
-                                        <p class="product-name font-medium truncate">{{ tr.KOD }}</p>
-                                    </vs-td>
-
-                                    <vs-td>
-                                        <p class="product-category">{{ tr.AD }}</p>
-                                    </vs-td>
-                                </vs-tr>
-                            </tbody>
-                        </template>
-                    </vs-table>
+                <template slot-scope="{data}">
+                    <tbody>
+                        <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                            <vs-td>
+                                <p class="product-name font-medium truncate">{{ tr.KOD }}</p>
+                            </vs-td>
+                            <vs-td>
+                                <p class="product-category">{{ tr.AD }}</p>
+                            </vs-td>
+                        </vs-tr>
+                    </tbody>
+                </template>
+            </vs-table>
+        </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Yeni Kullanıcı Ekle" :active.sync="openUserModel">
+        <div>
+            <div class="vx-row mb-6">
+                <div class="vx-col sm:w-1/3 w-full">
+                    <span>AD SOYAD</span>
                 </div>
-            </DxScrollView>
-        </template>
-    </DxPopup>
-    <DxPopup :width="550" :height="300" :visible.sync="openUserModel" :show-title="true" title="Yeni Kullanıcı Ekle" :close-on-outside-click="true">
-        <template #content>
-            <div>
-                <div class="vx-row mb-6">
-                    <div class="vx-col sm:w-1/3 w-full">
-                        <span>AD SOYAD</span>
-                    </div>
-                    <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.fullName">
-                            <DxValidator>
-                                <DxRequiredRule message="Zorunlu Alan" />
-                            </DxValidator>
-                        </DxTextBox>
-                    </div>
-                </div>
-                <div class="vx-row mb-6">
-                    <div class="vx-col sm:w-1/3 w-full">
-                        <span>EMAİL ADRES</span>
-                    </div>
-                    <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.email">
-                            <DxValidator>
-                                <DxRequiredRule message="Zorunlu Alan" />
-                                <DxEmailRule message="Email Formatı Doğru Değil" />
-                            </DxValidator>
-                        </DxTextBox>
-                    </div>
-                </div>
-                <div class="vx-row mb-6">
-                    <div class="vx-col sm:w-1/3 w-full">
-                        <span>TELEFON NUMARASI</span>
-                    </div>
-                    <div class="vx-col sm:w-2/3 w-full">
-                        <DxTextBox :value.sync="requestUser.phone" :mask-rules="rules" mask="+90 (X00) 000-0000"  mask-invalid-message="The phone must have a correct USA phone format"/>
-                    </div>
-                </div>
-                <div class="vx-row">
-                    <div class="vx-col sm:w-2/3 w-full ml-auto">
-                        <vs-button class="mr-3 mb-2" width="100%" @click="saveUser()">EKLE</vs-button>
-                    </div>
+                <div class="vx-col sm:w-2/3 w-full">
+                    <DxTextBox :value.sync="requestUser.fullName">
+                        <DxValidator>
+                            <DxRequiredRule message="Zorunlu Alan" />
+                        </DxValidator>
+                    </DxTextBox>
                 </div>
             </div>
-        </template>
-    </DxPopup>
+            <div class="vx-row mb-6">
+                <div class="vx-col sm:w-1/3 w-full">
+                    <span>EMAİL ADRES</span>
+                </div>
+                <div class="vx-col sm:w-2/3 w-full">
+                    <DxTextBox :value.sync="requestUser.email">
+                        <DxValidator>
+                            <DxRequiredRule message="Zorunlu Alan" />
+                            <DxEmailRule message="Email Formatı Doğru Değil" />
+                        </DxValidator>
+                    </DxTextBox>
+                </div>
+            </div>
+            <div class="vx-row mb-6">
+                <div class="vx-col sm:w-1/3 w-full">
+                    <span>TELEFON NUMARASI</span>
+                </div>
+                <div class="vx-col sm:w-2/3 w-full">
+                    <DxTextBox :value.sync="requestUser.phone" :mask-rules="rules" mask="+90 (X00) 000-0000" mask-invalid-message="The phone must have a correct USA phone format" />
+                </div>
+            </div>
+            <div class="vx-row">
+                <div class="vx-col sm:w-2/3 w-full ml-auto">
+                    <vs-button class="mr-3 mb-2" width="100%" @click="saveUser()">EKLE</vs-button>
+                </div>
+            </div>
+        </div>
+    </vs-popup>
+
 </div>
 </template>
 

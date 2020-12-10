@@ -35,8 +35,8 @@ export default {
   },
   metaInfo() {
     return {
-      title: "ComponentPage",
-      subTitle: this.$route.params.paramsId,
+      title: this.active_pages.caption,
+      subTitle: this.active_pages.caption,
     };
   },
   methods: {
@@ -49,11 +49,13 @@ export default {
 
       var params_id = this.$route.params.paramsId;
       this.active_pages = mapped.filter((x) => x.key == params_id)[0];
+      console.warn(this.active_pages);
       if (this.active_pages == null) {
         this.$router.push({
           name: "page-error-403",
         });
       }
+      //this.metaInfo(this.active_pages.caption);
     },
   },
   created() {

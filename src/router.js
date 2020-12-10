@@ -35,6 +35,16 @@ const router = new Router({
           component: () => import("./views/Home.vue")
         },
         {
+          path: "/priceList",
+          name: "priceList",
+          component: () => import("./views/dinamicviewer/priceListView")
+        },
+        {
+          path: "/orderList",
+          name: "orderList",
+          component: () => import("./views/dinamicviewer/orderListView")
+        },
+        {
           path: "/modules/:paramsId",
           name: "home",
           props: true,
@@ -52,6 +62,13 @@ const router = new Router({
         // =============================================================================
         // PAGES
         // =============================================================================
+        // =============================================================================
+        {
+          path: "/m/pivotViewer",
+          name: "m-stock",
+          component: () =>
+            import("@/views/dinamicviewer/mobilePivotProduct.vue")
+        },
         {
           path: "/pages/login",
           name: "page-login",
@@ -109,17 +126,21 @@ router.afterEach(() => {
 
 router.beforeEach((to, from, next) => {
   var userToken = localStorage.getItem("UserToken");
-  if (
-    to.name == "page-login" ||
-    to.name == "page-forgot-password" ||
-    to.name == "page-register" ||
-    to.name == "page-reset-password"
-  ) {
-    if (userToken == null) next();
-    else next("/");
+  if (to.name != "m-stock") {
+    if (
+      to.name == "page-login" ||
+      to.name == "page-forgot-password" ||
+      to.name == "page-register" ||
+      to.name == "page-reset-password"
+    ) {
+      if (userToken == null) next();
+      else next("/");
+    } else {
+      if (userToken == null) next("/pages/login");
+      else next();
+    }
   } else {
-    if (userToken == null) next("/pages/login");
-    else next();
+    next();
   }
 });
 

@@ -7,6 +7,7 @@
       :allow-filtering="true"
       :allow-expand-all="true"
       :height="520"
+            :word-wrap-enabled="true"
       :show-borders="true"
       :data-source="dataSource"
       :show-totals-prior="showTotalsPrior"

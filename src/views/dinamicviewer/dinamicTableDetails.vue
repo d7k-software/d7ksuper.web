@@ -23,36 +23,26 @@
             <div v-if='data.data.SUREC_STATUSU==" "'>
                 <div class="flex flex-wrap">
                     <vs-chip color="primary">
-                        <vs-avatar icon-pack="feather" icon="icon-send" @click="endTask(data)"/>
+                        <vs-avatar icon-pack="feather" icon="icon-send" @click="endTask(data)" />
                         <span>Sonlandır</span>
                     </vs-chip>
                 </div>
             </div>
         </template>
     </DxDataGrid>
-    <DxPopup :width="350" :height="250" :visible.sync="taskEndPopup" title="SÜREÇ DURUMU" :show-title="false" :close-on-outside-click="true">
-        <template #content>
-            <div>
-                <div class="vx-row">
-                    <div class="vx-col sm:w-3/4 w-full">
-                        <h4>Süreç Nasıl Tamamlandı?</h4>
-                    </div>
-                    <div class="vx-col sm:w-1/4 w-full">
-                        <DxButton style="float: right" icon="close" @click="taskEndPopup = false" />
-                    </div>
-                </div>
-                <div class="vx-row p-5">
-                    <vs-button color="success" style="width: 100%" type="filled" @click="statusChanged('1')">Başarılı</vs-button>
-                </div>
-                <div class="vx-row pr-5 pl-5 pb-5">
-                    <vs-button color="danger" style="width: 100%" type="filled" @click="statusChanged('2')">Başarısız</vs-button>
-                </div>
-                <div class="vx-row pr-5 pl-5 pb-5">
-                    <vs-button color="warning" style="width: 100%" type="filled" @click="statusChanged('3')">Ertelendi</vs-button>
-                </div>
+    <vs-popup class="holamundo" title="SÜREÇ NASIL TAMAMLANDI?" :active.sync="taskEndPopup">
+        <div>
+            <div class="vx-row p-5">
+                <vs-button color="success" style="width: 100%" type="filled" @click="statusChanged('1')">Başarılı</vs-button>
             </div>
-        </template>
-    </DxPopup>
+            <div class="vx-row pr-5 pl-5 pb-5">
+                <vs-button color="danger" style="width: 100%" type="filled" @click="statusChanged('2')">Başarısız</vs-button>
+            </div>
+            <div class="vx-row pr-5 pl-5 pb-5">
+                <vs-button color="warning" style="width: 100%" type="filled" @click="statusChanged('3')">Ertelendi</vs-button>
+            </div>
+        </div>
+    </vs-popup>
 </div>
 </template>
 
