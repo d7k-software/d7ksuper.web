@@ -17,12 +17,12 @@
                 </div>
                 <div class="vx-row pt-2">
                     <div class="vx-col w-full">
-                        <vs-table ref="table" width="100%" height="100%" single :data="pandingPricesDetails">
+                        <vs-table :rtl="true" ref="table" width="100%" height="100%" single :data="pandingPricesDetails">
                             <template slot="thead">
-                                <vs-th sort-key="name">Kod</vs-th>
-                                <vs-th sort-key="category">Ad</vs-th>
-                                <vs-th sort-key="category">Önceki Fiyat</vs-th>
-                                <vs-th sort-key="category">Yeni Fiyat</vs-th>
+                                <vs-th>Kod</vs-th>
+                                <vs-th>Ad</vs-th>
+                                <vs-th><span style="text-align:end;width:100%">Önceki Fiyat</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%">Yeni Fiyat</span></vs-th>
                             </template>
 
                             <template slot-scope="{ data }">
@@ -30,35 +30,26 @@
                                     <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data" :state="tr.GK_1 == 'E' ? 'success' : 'danger'">
                                         <vs-td>
                                             <p class="product-name font-medium truncate">
-                                                <span style="font-weight: bold">{{ tr.KOD }}</span>
+                                                <span>{{ tr.KOD }}</span>
                                             </p>
                                         </vs-td>
                                         <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">{{ tr.AD }}</span>
-                                            </p>
+                                            <span>{{ tr.AD }}</span>
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{
+                                        <vs-td style="text-align:end">
+                                            {{
                                                         tr.PRICE == tr.REF_NUMBER_1
                                                         ? "0,00 " + tr.PRICEUNIT2
                                                         : tr.REF_NUMBER_1_FORMATED + " " + tr.PRICEUNIT2
                                                     }}
-                                                </span>
-                                            </p>
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.PRICE_FORMATED }} {{ tr.PRICEUNIT2 }}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.PRICE_FORMATED }} {{ tr.PRICEUNIT2 }}
                                         </vs-td>
                                     </vs-tr>
                                 </tbody>
                             </template>
+
                         </vs-table>
                     </div>
                 </div>

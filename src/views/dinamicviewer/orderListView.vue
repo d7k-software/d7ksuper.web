@@ -9,14 +9,14 @@
                     <div class="vx-col w-full">
                         <vs-table ref="table" width="100%" height="100%" single :data="pandingPricesDetails">
                             <template slot="thead">
-                                <vs-th sort-key="name">Rev.Tarih</vs-th>
-                                <vs-th sort-key="name">Kod</vs-th>
-                                <vs-th sort-key="category">Ad</vs-th>
-                                <vs-th sort-key="category">Fiyat</vs-th>
-                                <vs-th sort-key="category">Miktar</vs-th>
-                                <vs-th sort-key="category">İskonto Tutarı</vs-th>
-                                <vs-th sort-key="category">Tutar</vs-th>
-                                <vs-th sort-key="category">İskontolu Tutar</vs-th>
+                                <vs-th>Rev.Tarih</vs-th>
+                                <vs-th>Kod</vs-th>
+                                <vs-th>Ad</vs-th>
+                                <vs-th><span style="text-align:end;width:100%">Fiyat</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%">Miktar</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%">İskonto Tutarı</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%">Tutar</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%">İskontolu Tutar</span></vs-th>
                             </template>
 
                             <template slot-scope="{ data }">
@@ -24,53 +24,33 @@
                                     <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                                         <vs-td>
                                             <p class="product-name font-medium truncate">
-                                                <span style="font-weight: bold">{{ tr.REV_RTESTARIH | moment("DD.MM.YYYY hh:mm")}}</span>
+                                                <span>{{ tr.REV_RTESTARIH | moment("DD.MM.YYYY hh:mm")}}</span>
                                             </p>
                                         </vs-td>
                                         <vs-td>
                                             <p class="product-name font-medium truncate">
-                                                <span style="font-weight: bold">{{ tr.KOD }}</span>
+                                                <span>{{ tr.KOD }}</span>
                                             </p>
                                         </vs-td>
                                         <vs-td>
                                             <p class="product-category">
-                                                <span style="font-weight: bold">{{ tr.KOD_STOK00_AD }}</span>
+                                                <span>{{ tr.KOD_STOK00_AD }}</span>
                                             </p>
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.OR_FIYAT_FORMATED}} {{tr.PRICEUNIT_E}}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.OR_FIYAT_FORMATED}} {{tr.PRICEUNIT_E}}
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.SF_MIKTAR_FORMATED }} {{ tr.SF_SF_UNIT }}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.SF_MIKTAR_FORMATED }} {{ tr.SF_SF_UNIT }}
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.OR_XISKONTO_TUTARI_FORMATED}} {{tr.T_PRICEUNIT}}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.OR_XISKONTO_TUTARI_FORMATED}} {{tr.T_PRICEUNIT}}
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.OR_TUTAR_FORMATED}} {{tr.T_PRICEUNIT}}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.OR_TUTAR_FORMATED}} {{tr.T_PRICEUNIT}}
                                         </vs-td>
-                                        <vs-td>
-                                            <p class="product-category">
-                                                <span style="font-weight: bold">
-                                                    {{ tr.OR_ISKONTOLU_TUTAR_FORMATED}} {{tr.T_PRICEUNIT}}
-                                                </span>
-                                            </p>
+                                        <vs-td style="text-align:end">
+                                            {{ tr.OR_ISKONTOLU_TUTAR_FORMATED}} {{tr.T_PRICEUNIT}}
                                         </vs-td>
                                     </vs-tr>
                                 </tbody>

@@ -157,18 +157,10 @@
                         <vs-table>
                             <template slot="thead">
                                 <vs-th></vs-th>
-                                <vs-th style="text-align: end;">
-                                    SON ALIM 3
-                                </vs-th>
-                                <vs-th style="text-align: end;">
-                                    SON ALIM 2
-                                </vs-th>
-                                <vs-th style="text-align: end;">
-                                    SON ALIM 1
-                                </vs-th>
-                                <vs-th style="text-align: end;">
-                                    SİPARİŞ
-                                </vs-th>
+                                <vs-th><span style="text-align:end;width:100%"> SON ALIM 3</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%"> SON ALIM 2</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%"> SON ALIM 1</span></vs-th>
+                                <vs-th><span style="text-align:end;width:100%"> SİPARİŞ</span></vs-th>
                             </template>
                             <template>
                                 <vs-tr>
