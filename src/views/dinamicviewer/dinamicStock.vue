@@ -189,7 +189,7 @@ export default {
             };
 
             var response = await this.$http.post(
-                "UserSetting/AddSettingByComponent",
+                "v1/UserSetting/AddSettingByComponent",
                 request
             );
         },
@@ -197,7 +197,7 @@ export default {
             var stock_kod = data.data.KOD;
             console.log(stock_kod);
             var response = await this.$http.post(
-                "Stock/GetStockDetail", {
+                "v1/Stock/GetStockDetail", {
                     stockCode: stock_kod,
                     isOwner: this.requestData.isOwner,
                     inStock: this.requestData.inStock,
@@ -226,7 +226,7 @@ export default {
                 await sleep(0.1);
                 this.openCustomer = false;
                 var response = await this.$http.post(
-                    "Stock/GetStocks",
+                    "v1/Stock/GetStocks",
                     this.requestData
                 );
                 this.columns = eval(response.data.data.userSetting);

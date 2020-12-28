@@ -130,8 +130,8 @@
     <vs-popup title="DETAYLAR" :active.sync="openPandingPurchasesPopup">
         <div style="width:100%">
             <div class="btn-group">
-                <vs-button color="primary" type="filled" @click="acceptPandingPurchases(selectedPandingPush)">ONAYLA</vs-button>
-                <vs-button color="warning" type="filled" @click="openPandingEditingPurchases(selectedPandingPush)">MESAJ</vs-button>
+                <vs-button color="primary" type="filled" v-if="pendingOnayButton" @click="acceptPandingPurchases(selectedPandingPush)">ONAYLA</vs-button>
+                <vs-button color="warning" type="filled" v-if="pendingMesajButton" @click="openPandingEditingPurchases(selectedPandingPush)">MESAJ</vs-button>
             </div>
             <vs-collapse accordion style="width:100%">
                 <vs-collapse-item icon-arrow="arrow_drop_down" v-for="detay in pandingDetails" :key="detay.KOD" style="width:100%">
@@ -337,7 +337,9 @@ export default {
             activePrompt: false,
             val: "",
             pandingPricesDetails: [],
-            selectedPandingPush: []
+            selectedPandingPush: [],
+            pendingOnayButton:false,
+            pendingMesajButton:false
         };
     },
     methods: {
@@ -420,7 +422,7 @@ export default {
             this.selectedPandingPush = data.data;
             console.log(data.data.EVRAKNO);
             var response = await this.$http.get(
-                "Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
+                "v1/Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
             );
             this.pandingDetails = JSON.parse(response.data.data.dataJson);
             console.log(this.pandingDetails);
@@ -437,7 +439,7 @@ export default {
                 accept: async () => {
                     this.$vs.loading();
                     var response = await this.$http.post(
-                        "Purchasing/PurchaseConfirmation", {
+                        "v1/Purchasing/PurchaseConfirmation", {
                             evrakNo: data.EVRAKNO,
                         }
                     );
@@ -448,7 +450,7 @@ export default {
         },
         async acceptEditPandingPurchases() {
             this.$vs.loading();
-            var response = await this.$http.post("Purchasing/PurchaseEdit", {
+            var response = await this.$http.post("v1/Purchasing/PurchaseEdit", {
                 evrakNo: this.selectedPandingPush.EVRAKNO,
                 message: this.val,
             });
@@ -467,7 +469,7 @@ export default {
                 id: this.selectedEndTask.ID,
                 sureC_STAT: newStatus,
             };
-            var response = await this.$http.post("Crm/FinishSalesActivity", request);
+            var response = await this.$http.post("v1/Crm/FinishSalesActivity", request);
             console.log(response);
             if (response.data.data) {
                 notify("İşlem Başarıyla Sonlandırıldı", "success", 1500);
@@ -483,7 +485,7 @@ export default {
             this.$vs.loading.close();
         },
         async getStatus() {
-            var response = await this.$http.get("Dynamic/GetAll?queryKey=GetStats");
+            var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=GetStats");
             this.status = JSON.parse(response.data.data.dataJson);
         },
         async saveLayout(state) {
@@ -509,7 +511,7 @@ export default {
                 settingText: JSON.stringify(state.columns),
             };
             var response = await this.$http.post(
-                "UserSetting/AddSettingByComponent",
+                "v1/UserSetting/AddSettingByComponent",
                 request
             );
         },
@@ -545,6 +547,25 @@ export default {
         },
     },
     async created() {
+        var compId = this.$route.params.paramsId;
+        if (compId == "GetPendingPurchases") {
+            var menus = JSON.parse(localStorage.getItem("UserMenu"));
+            var mapped = [];
+            menus.forEach((menu) => {
+                mapped.push(...menu.pages);
+            });
+
+            this.active_pages = mapped.filter((x) => x.key == compId)[0];
+            if (this.active_pages != null) {
+                var components = this.active_pages.components;
+                if (components.filter(x => x.key == "AddPendingPurchase") != null) {
+                    this.pendingOnayButton=true;
+                }
+                if (components.filter(x => x.key == "EditPendingPurchase") != null) {
+                    this.pendingMesajButton=true;
+                }
+            }
+        }
         this.initData();
     },
 };

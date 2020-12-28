@@ -248,11 +248,11 @@ export default {
             this.addNewDataSidebar = val
         },
         async getData() {
-            var lastvisit = await this.$http.get('User/get_last_visit?userId=' + this.$router.history.current.params.id);
+            var lastvisit = await this.$http.get('v1/User/get_last_visit?userId=' + this.$router.history.current.params.id);
             this.lastVisit = lastvisit.data.data;
         },
         async getDeviceBasket() {
-            var response = await this.$http.get("User/get_active_basket?userId=" + this.$router.history.current.params.id + "&devicesId=" + this.selectedDevice);
+            var response = await this.$http.get("v1/User/get_active_basket?userId=" + this.$router.history.current.params.id + "&devicesId=" + this.selectedDevice);
             this.basket = response.data.data;
         },
         getOrderStatus(status) {
@@ -285,11 +285,11 @@ export default {
             return 'primary'
         },
         async getOrder() {
-            var orders = await this.$http.get('Order/list_user_order?userId=' + this.$router.history.current.params.id);
+            var orders = await this.$http.get('v1/Order/list_user_order?userId=' + this.$router.history.current.params.id);
             this.orders.push(...orders.data.data);
         },
         async getDevice() {
-            var devices = await this.$http.get('User/get_user_devices?userId=' + this.$router.history.current.params.id);
+            var devices = await this.$http.get('v1/User/get_user_devices?userId=' + this.$router.history.current.params.id);
             this.devices = devices.data.data;
         },
     },

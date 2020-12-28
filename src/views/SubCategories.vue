@@ -95,7 +95,7 @@ export default {
         },
         async getData() {
             console.log(this.$router);
-            var categories = await this.$http.get('Category/list_children/' + this.$router.history.current.params.id + '?page=' + this.page);
+            var categories = await this.$http.get('v1/Category/list_children/' + this.$router.history.current.params.id + '?page=' + this.page);
             this.categories.push(...categories.data.data);
 
         }

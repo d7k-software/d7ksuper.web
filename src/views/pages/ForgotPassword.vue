@@ -36,7 +36,7 @@ export default {
     methods: {
         async forgotPassword() {
             this.$vs.loading();
-            this.$http.post("Account/forgotPassword", {
+            this.$http.post("v1/Account/forgotPassword", {
                     "email": this.email
                 }).then(data => {
                     this.$vs.notify({

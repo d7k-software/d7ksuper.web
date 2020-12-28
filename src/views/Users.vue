@@ -101,7 +101,7 @@ export default {
             this.addNewDataSidebar = val
         },
         async getData() {
-            var users = await this.$http.get('User/list_all_user?page=' + this.page);
+            var users = await this.$http.get('v1/User/list_all_user?page=' + this.page);
             this.users.push(...users.data.data);
         },
         openData(id) {

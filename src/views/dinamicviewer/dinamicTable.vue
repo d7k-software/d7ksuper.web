@@ -221,7 +221,7 @@ export default {
                 cancelText: "Vazgeç",
                 accept: async () => {
                     console.log(data.data);
-                    var response = await this.$http.get("Graphic/Delete/" + data.data.Id);
+                    var response = await this.$http.get("v1/Graphic/Delete/" + data.data.Id);
                     this.initData();
                 },
             });
@@ -249,7 +249,7 @@ export default {
                 settingText: JSON.stringify(state.columns),
             };
             var response = await this.$http.post(
-                "UserSetting/AddSettingByComponent",
+                "v1/UserSetting/AddSettingByComponent",
                 request
             );
         },

@@ -106,7 +106,7 @@ export default {
                 "id": this.selectedEndTask.ID,
                 "sureC_STAT": newStatus
             }
-            var response = await this.$http.post("Crm/FinishSalesActivity", request);
+            var response = await this.$http.post("v1/Crm/FinishSalesActivity", request);
             console.log(response);
             if (response.data.data) {
                 notify("İşlem Başarıyla Sonlandırıldı", "success", 1500);

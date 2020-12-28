@@ -168,7 +168,7 @@ export default {
             this.addNewDataSidebar = val
         },
         async getData() {
-            var orders = await this.$http.get('Order/list_order?page=' + this.page);
+            var orders = await this.$http.get('v1/Order/list_order?page=' + this.page);
             this.orders.push(...orders.data.data);
         }
     },

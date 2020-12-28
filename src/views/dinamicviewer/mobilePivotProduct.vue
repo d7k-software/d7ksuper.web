@@ -69,7 +69,7 @@ export default {
                 settingText: JSON.stringify(state.fields),
             };
             var response = await this.$http.post(
-                "UserSetting/AddSettingByComponent",
+                "v1/UserSetting/AddSettingByComponent",
                 request
             );
         },

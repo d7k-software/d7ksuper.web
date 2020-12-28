@@ -257,7 +257,7 @@ export default {
             console.log(this.customer);
         },
         async getDatawithServer(code) {
-            var response = await this.$http.get("Dynamic/GetAll?queryKey=" + code);
+            var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
             return response;
         },
         async saveCrm() {
@@ -267,7 +267,7 @@ export default {
                     this.requestGraphic.colorQuantity
                 );
                 var response = await this.$http.post(
-                    "Graphic/Create",
+                    "v1/Graphic/Create",
                     this.requestGraphic
                 );
                 notify(
@@ -283,7 +283,7 @@ export default {
                     this.requestGraphic.colorQuantity
                 );
                 var response = await this.$http.post(
-                    "Graphic/Update/" + this.requestGraphic.id,
+                    "v1/Graphic/Update/" + this.requestGraphic.id,
                     this.requestGraphic
                 );
                 notify(
@@ -301,7 +301,7 @@ export default {
                 this.requestGraphic.colorQuantity
             );
             var response = await this.$http.post(
-                "Graphic/UpdateAs/" + this.requestGraphic.id,
+                "v1/Graphic/UpdateAs/" + this.requestGraphic.id,
                 this.requestGraphic
             );
             notify(
@@ -317,7 +317,7 @@ export default {
                 queryKey: code,
                 args: params,
             };
-            var response = await this.$http.post("Dynamic/GetAllWithParams", request);
+            var response = await this.$http.post("v1/Dynamic/GetAllWithParams", request);
             return response;
         },
     },

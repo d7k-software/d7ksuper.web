@@ -48,7 +48,7 @@ export default {
     }
   },
   async created() {
-    var categories = await this.$http.get('User/GetMyMenus');
+    var categories = await this.$http.get('v1/User/GetMyMenus');
     console.log(categories);
   }
 }

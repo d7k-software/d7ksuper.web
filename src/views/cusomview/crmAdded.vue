@@ -310,7 +310,7 @@ export default {
             console.log(this.contacts);
         },
         async getDatawithServer(code) {
-            var response = await this.$http.get("Dynamic/GetAll?queryKey=" + code);
+            var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
             return response;
         },
         async saveCrm() {
@@ -334,7 +334,7 @@ export default {
                 "activityType": this.activityType,
                 "mainActivityNo": this.mainActivityNo
             };
-            var response = await this.$http.post("Crm/AddSalesActivity", request);
+            var response = await this.$http.post("v1/Crm/AddSalesActivity", request);
             notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
             this.clearText();
             this.$emit("addedCrmEvent", "Added");
@@ -343,7 +343,7 @@ export default {
         async saveUser() {
             this.$vs.loading();
             this.requestUser.cH_Code = this.musterI_KOD;
-            var response = await this.$http.post("Crm/AddContact", this.requestUser);
+            var response = await this.$http.post("v1/Crm/AddContact", this.requestUser);
             console.log(response);
             if (response.data.data == true) {
                 notify("Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi", "success", 600);
@@ -370,7 +370,7 @@ export default {
                 queryKey: code,
                 args: params
             };
-            var response = await this.$http.post("Dynamic/GetAllWithParams", request);
+            var response = await this.$http.post("v1/Dynamic/GetAllWithParams", request);
             return response;
         }
     },

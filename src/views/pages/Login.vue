@@ -80,7 +80,7 @@ export default {
         LoginUser() {
             this.$vs.loading();
             this.$http
-                .post("Account/Authenticate", {
+                .post("v1/Account/Authenticate", {
                     email: this.email,
                     password: this.password,
                 })
@@ -137,7 +137,7 @@ export default {
                     this.$vs.loading();
 
                     var themeResponse = await this.$http.get(
-                        "UserSetting/GetThemeSettings"
+                        "v1/UserSetting/GetThemeSettings"
                     );
 
                     if (themeResponse.data.data != null) {
@@ -154,7 +154,7 @@ export default {
                             primary: themeData.themeColor,
                         });
                     }
-                    var menuResponse = await this.$http.get("User/GetMyMenus");
+                    var menuResponse = await this.$http.get("v1/User/GetMyMenus");
                     var menu = menuResponse.data.data;
                     localStorage.setItem("UserMenu", JSON.stringify(menu));
                     this.$vs.loading.close();

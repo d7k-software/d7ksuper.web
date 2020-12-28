@@ -109,7 +109,7 @@ export default {
   methods: {
     async getData() {
       this.$vs.loading();
-      var notices = await this.$http.get("Notice/GetNotices");
+      var notices = await this.$http.get("v1/Notice/GetNotices");
       this.newsData = notices.data.data;
       this.$vs.loading.close();
     },

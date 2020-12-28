@@ -77,7 +77,7 @@ export default {
         async getData() {
             this.$vs.loading();
             var response = await this.$http.get(
-                "Purchasing/GetPendingPriceDetail?evrakNo=" + this.$route.query.Id
+                "v1/Purchasing/GetPendingPriceDetail?evrakNo=" + this.$route.query.Id
             );
             var v_data = eval(response.data.data.dataJson);
             this.pandingPricesDetails = v_data;
@@ -85,7 +85,7 @@ export default {
         },
         async closePage() {
             this.$vs.loading();
-            var response = await this.$http.post("Purchasing/PriceConfirmation", {
+            var response = await this.$http.post("v1/Purchasing/PriceConfirmation", {
                 evrakNo: this.$route.query.Id,
             });
             this.$vs.notify("Onaylandı", "success", 1500);

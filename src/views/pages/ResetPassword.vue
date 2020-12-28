@@ -42,7 +42,7 @@ export default {
     methods: {
         async resetPassword() {
             this.$vs.loading();
-            this.$http.post("Account/resetPassword", this.request).then(data => {
+            this.$http.post("v1/Account/resetPassword", this.request).then(data => {
                     this.$vs.notify({
                         title: 'İşlem Başarılı',
                         text: "Şifreniz başarıyla güncellendi.",

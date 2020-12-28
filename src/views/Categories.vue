@@ -101,7 +101,7 @@ export default {
             this.addNewDataSidebar = val
         },
         async getData() {
-            var categories = await this.$http.get('Category/list_root?page=' + this.page);
+            var categories = await this.$http.get('v1/Category/list_root?page=' + this.page);
             this.categories.push(...categories.data.data);
         }
     },
