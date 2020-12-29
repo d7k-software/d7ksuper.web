@@ -4,6 +4,8 @@
     </crm-added>
     <grp-added v-if="type == 0 && page != null && page.includes('GetGraphics')">
     </grp-added>
+    <counting-add v-if="type == 0 && page != null && page.includes('GetCountings')">
+    </counting-add>
     <dinamic-table v-if="type == 4" :url="url"></dinamic-table>
     <dinamic-master-table v-if="type == 6" :url="url"></dinamic-master-table>
     <dinamic-pivot v-if="type == 5" :url="url"></dinamic-pivot>
@@ -18,6 +20,7 @@ import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
 import CrmAdded from "../cusomview/crmAdded";
 import GraphicAdded from "../cusomview/graphicAdded";
+import CountingAdd from "../cusomview/countingAdd";
 export default {
     components: {
         "dinamic-master-table": DinamicMasterTable,
@@ -26,6 +29,7 @@ export default {
         "dinamic-pivot": DinamicPivot,
         "crm-added": CrmAdded,
         "grp-added": GraphicAdded,
+        "counting-add": CountingAdd,
     },
     props: ["type", "url"],
     data() {

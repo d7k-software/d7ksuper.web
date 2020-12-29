@@ -1,85 +1,218 @@
 <template>
-<div>
+  <div>
     <div class="flex flex-wrap right" v-if="showPagination">
-        <div class="btn-group">
-            <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
-            <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
-            <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
-            <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
-        </div>
+      <div class="btn-group">
+        <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
+        <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
+        <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
+        <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
+      </div>
     </div>
 
-    <DxDataGrid :data-source="dataSource" width="100%" :word-wrap-enabled="true" :columns="columns" :show-borders="true" :show-row-lines="true" :row-alternation-enabled="allowRowAlternative" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting">
-        <DxPaging :page-size="10" />
-        <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
-        <DxColumnFixing :enabled="true" />
-        <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
-        <DxColumnChooser :enabled="true" />
-        <DxGroupPanel :visible="true" />
-        <DxHeaderFilter :visible="true" />
-        <DxFilterRow :visible="true" />
-        <DxFilterPanel :visible="true" />
-        <DxGrouping :auto-expand-all="true" />
-        <DxExport :enabled="true" :allow-export-selected-data="true" />
-        <DxSummary>
-            <DxTotalItem column="BAKIYE" summary-type="sum" value-format="#,##0.##" />
-        </DxSummary>
-        <template #chbStatus="{ data }">
-            <div>
-                <span v-if="data.data.DURUM == 'Borçlu Hesap'" class="flex items-center px-2 py-1 rounded">
-                    <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>
-                    BORÇLU HESAP
-                </span>
-                <span v-if="data.data.DURUM == 'Alacaklı Hesap'" class="flex items-center px-2 py-1 rounded">
-                    <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>
-                    ALACAKLI HESAP
-                </span>
-            </div>
-        </template>
-        <template #grfkPrintTemplate="{ data }">
-            <div class="flex flex-wrap">
-                <vs-avatar icon-pack="feather" icon="icon-printer" @click="printPage(data)" />
-            </div>
-        </template>
-        <template #grfkTemplate="{ data }">
-            <div class="flex flex-wrap">
-                <vs-chip color="primary">
-                    <vs-avatar icon-pack="feather" icon="icon-edit" @click="openEdit(data)" />
-                    <span>Düzenle</span>
-                </vs-chip>
-                <vs-chip color="primary">
-                    <vs-avatar icon-pack="feather" icon="icon-delete" @click="removeTask(data)" />
-                    <span>Sil</span>
-                </vs-chip>
-            </div>
-        </template>
+    <DxDataGrid
+      :data-source="dataSource"
+      width="100%"
+      :word-wrap-enabled="true"
+      :columns="columns"
+      :show-borders="true"
+      :show-row-lines="true"
+      :row-alternation-enabled="allowRowAlternative"
+      :allow-column-reordering="true"
+      :allow-column-resizing="true"
+      :column-auto-width="true"
+      @exporting="onExporting"
+    >
+      <DxPaging :page-size="10" />
+      <DxPager
+        :show-page-size-selector="true"
+        :allowed-page-sizes="pageSizes"
+        :show-info="true"
+      />
+      <DxColumnFixing :enabled="true" />
+      <DxStateStoring
+        :enabled="true"
+        type="custom"
+        storage-key="storage"
+        :customSave="saveLayout"
+      />
+      <DxColumnChooser :enabled="true" />
+      <DxGroupPanel :visible="true" />
+      <DxHeaderFilter :visible="true" />
+      <DxFilterRow :visible="true" />
+      <DxFilterPanel :visible="true" />
+      <DxGrouping :auto-expand-all="true" />
+      <DxExport :enabled="true" :allow-export-selected-data="true" />
+      <DxSummary>
+        <DxTotalItem
+          column="BAKIYE"
+          summary-type="sum"
+          value-format="#,##0.##"
+        />
+      </DxSummary>
+      <template #chbStatus="{ data }">
+        <div>
+          <span
+            v-if="data.data.DURUM == 'Borçlu Hesap'"
+            class="flex items-center px-2 py-1 rounded"
+          >
+            <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>
+            BORÇLU HESAP
+          </span>
+          <span
+            v-if="data.data.DURUM == 'Alacaklı Hesap'"
+            class="flex items-center px-2 py-1 rounded"
+          >
+            <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>
+            ALACAKLI HESAP
+          </span>
+        </div>
+      </template>
+      <template #grfkPrintTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-avatar
+            icon-pack="feather"
+            icon="icon-printer"
+            @click="printPage(data)"
+          />
+        </div>
+      </template>
+      <template #grfkTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="openEdit(data)"
+            />
+            <span>Düzenle</span>
+          </vs-chip>
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-delete"
+              @click="removeTask(data)"
+            />
+            <span>Sil</span>
+          </vs-chip>
+        </div>
+      </template>
+      <template #visibleCountingTmp="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip color="dark" v-if="data.data.IsVisible">
+            <vs-avatar icon-pack="feather" icon="icon-eye-off" />
+            <span>Kör Sayım</span>
+          </vs-chip>
+          <vs-chip color="success" v-else>
+            <vs-avatar icon-pack="feather" icon="icon-eye" />
+            <span>Açık Sayım</span>
+          </vs-chip>
+        </div>
+      </template>
+      <template #startCountingTmp="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip color="success" v-if="data.data.IsStart"> Aktif </vs-chip>
+          <vs-chip color="danger" v-else> Pasif </vs-chip>
+        </div>
+      </template>
+      <template #countingProcTemp="{ data }">
+        <div class="flex flex-wrap">
+          <vx-tooltip text="Sayımı Durdur" v-if="data.data.IsStart">
+            <vs-button
+              radius
+              color="danger"
+              style="margin-left: 5px"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-pause"
+              @click="stopCounting(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="Sayımı Başlat" v-else>
+            <vs-button
+              radius
+              style="margin-left: 5px"
+              color="success"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-play"
+              @click="startCounting(data)"
+            ></vs-button>
+          </vx-tooltip>
+
+          <vx-tooltip text="Ürünleri Yenile" v-if="data.data.IsStart">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-repeat"
+              @click="reloadCounting(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <!-- <vx-tooltip text="Sayımı Sil">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="danger"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+              @click="deleteCounting(data)"
+            ></vs-button>
+          </vx-tooltip> -->
+  <vx-tooltip text="Sayım Özeti">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-list"
+              @click="showCountingSum(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="Sayımı İncele">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-book-open"
+              @click="showCountingDetail(data)"
+            ></vs-button>
+          </vx-tooltip>
+          
+        </div>
+      </template>
     </DxDataGrid>
     <vs-popup class="holamundo" title="DÜZENLE" :active.sync="openCustomer">
-        <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />
+      <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />
     </vs-popup>
-</div>
+  </div>
 </template>
 
 <script>
 import {
-    DxDataGrid,
-    DxColumn,
-    DxExport,
-    DxSelection,
-    DxGroupPanel,
-    DxGrouping,
-    DxFilterRow,
-    DxLoadPanel,
-    DxMasterDetail,
-    DxColumnFixing,
-    DxStateStoring,
-    DxHeaderFilter,
-    DxFilterPanel,
-    DxColumnChooser,
-    DxPager,
-    DxPaging,
-    DxTotalItem,
-    DxSummary,
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxTotalItem,
+  DxSummary,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -92,200 +225,276 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import notify from "devextreme/ui/notify";
 
 function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export default {
-    props: ["url"],
-    components: {
-        DxPopup,
-        DxScrollView,
-        DxButton,
-        DxDataGrid,
-        DxColumn,
-        DxExport,
-        DxSelection,
-        DxGroupPanel,
-        DxGrouping,
-        DxFilterRow,
-        DxLoadPanel,
-        DxMasterDetail,
-        "grp-added": GraphicAdded,
-        DxColumnFixing,
-        DxStateStoring,
-        DxHeaderFilter,
-        DxFilterPanel,
-        DxColumnChooser,
-        DxPager,
-        DxPaging,
-        DxTotalItem,
-        DxSummary,
+  props: ["url"],
+  components: {
+    DxPopup,
+    DxScrollView,
+    DxButton,
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    "grp-added": GraphicAdded,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DxTotalItem,
+    DxSummary,
+  },
+  data() {
+    return {
+      showPagination: false,
+      lastPagination: 30,
+      url: "",
+      columns: null,
+      dataSource: null,
+      dataSub: null,
+      isMaster: false,
+      openCustomer: false,
+      selected: "",
+      selectedMusteri: null,
+      taskEndPopup: false,
+      selectedEndTask: [],
+      status: [],
+      sureC_STAT: "",
+      pageSizes: 10,
+      allowRowAlternative: true,
+    };
+  },
+  methods: {
+    openEdit(data) {
+      this.selected = data.data;
+      console.log(this.selected);
+      this.selected = {
+        id: null,
+        secondaryId: 0,
+        customerName: "",
+        printSize: "",
+        printRate: "",
+        colorQuantity: 0,
+        blaceCode: "",
+        colors: "",
+        colorC: false,
+        colorM: false,
+        colorY: false,
+        colorK: false,
+        notes: "",
+        productName: "",
+        customerMoldCode: "",
+        modifiedUser: "",
+      };
+      this.selected.id = data.data.Id;
+      this.selected.secondaryId = data.data.SecondaryId;
+      this.selected.customerName = data.data.CustomerName;
+      this.selected.printSize = data.data.PrintSize;
+      this.selected.printRate = data.data.PrintRate;
+      this.selected.colorQuantity = data.data.ColorQuantity;
+      this.selected.blaceCode = data.data.BlaceCode;
+      this.selected.colors = data.data.Colors;
+      this.selected.colorC = data.data.ColorC;
+      this.selected.colorM = data.data.ColorM;
+      this.selected.colorY = data.data.ColorY;
+      this.selected.colorK = data.data.ColorK;
+      this.selected.notes = data.data.Notes;
+      this.selected.productName = data.data.ProductName;
+      this.selected.customerMoldCode = data.data.CustomerMoldCode;
+      this.selected.modifiedUser = data.data.ModifiedUser;
+      this.openCustomer = true;
     },
-    data() {
-        return {
-            showPagination: false,
-            lastPagination: 30,
-            url: "",
-            columns: null,
-            dataSource: null,
-            dataSub: null,
-            isMaster: false,
-            openCustomer: false,
-            selected: "",
-            selectedMusteri: null,
-            taskEndPopup: false,
-            selectedEndTask: [],
-            status: [],
-            sureC_STAT: "",
-            pageSizes: 10,
-            allowRowAlternative: true,
-        };
+    addedCrm(status) {
+      this.openCustomer = false;
+      this.initData();
     },
-    methods: {
-        openEdit(data) {
-            this.selected = data.data;
-            console.log(this.selected);
-            this.selected = {
-                id: null,
-                secondaryId: 0,
-                customerName: "",
-                printSize: "",
-                printRate: "",
-                colorQuantity: 0,
-                blaceCode: "",
-                colors: "",
-                colorC: false,
-                colorM: false,
-                colorY: false,
-                colorK: false,
-                notes: "",
-                productName: "",
-                customerMoldCode: "",
-                modifiedUser: "",
-            };
-            this.selected.id = data.data.Id;
-            this.selected.secondaryId = data.data.SecondaryId;
-            this.selected.customerName = data.data.CustomerName;
-            this.selected.printSize = data.data.PrintSize;
-            this.selected.printRate = data.data.PrintRate;
-            this.selected.colorQuantity = data.data.ColorQuantity;
-            this.selected.blaceCode = data.data.BlaceCode;
-            this.selected.colors = data.data.Colors;
-            this.selected.colorC = data.data.ColorC;
-            this.selected.colorM = data.data.ColorM;
-            this.selected.colorY = data.data.ColorY;
-            this.selected.colorK = data.data.ColorK;
-            this.selected.notes = data.data.Notes;
-            this.selected.productName = data.data.ProductName;
-            this.selected.customerMoldCode = data.data.CustomerMoldCode;
-            this.selected.modifiedUser = data.data.ModifiedUser;
-            this.openCustomer = true;
-        },
-        addedCrm(status) {
-            this.openCustomer = false;
-            this.initData();
-        },
-        onExporting(e) {
-            const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet("Data");
-            exportDataGrid({
-                component: e.component,
-                worksheet: worksheet,
-                autoFilterEnabled: true,
-            }).then(function () {
-                workbook.xlsx.writeBuffer().then(function (buffer) {
-                    saveAs(
-                        new Blob([buffer], {
-                            type: "application/octet-stream",
-                        }),
-                        "DataGrid.xlsx"
-                    );
-                });
-            });
-            e.cancel = true;
-        },
-        printPage(data) {
-            localStorage.setItem("PrintingData", JSON.stringify(data.data));
-            let routeData = this.$router.resolve({
-                name: "printer",
-            });
-            window.open(routeData.href, "_blank");
-        },
-        async removeTask(data) {
-            this.$vs.dialog({
-                type: "confirm",
-                color: "danger",
-                title: `Sipariş Silme`,
-                text: "Silmek istediğinizden eminmisiniz.",
-                acceptText: "Sil",
-                cancelText: "Vazgeç",
-                accept: async () => {
-                    console.log(data.data);
-                    var response = await this.$http.get("v1/Graphic/Delete/" + data.data.Id);
-                    this.initData();
-                },
-            });
-        },
-        async saveLayout(state) {
-            state.columns.forEach((element) => {
-                var column_custom_ref = this.columns.filter(
-                    (x) => x.dataField == element.dataField
-                )[0];
-                if (column_custom_ref.cellTemplate != null)
-                    element.cellTemplate = column_custom_ref.cellTemplate;
-                if (column_custom_ref.format != null)
-                    element.format = column_custom_ref.format;
-                if (column_custom_ref.minWidth != null)
-                    element.minWidth = column_custom_ref.minWidth;
-                if (column_custom_ref.maxWidth != null)
-                    element.maxWidth = column_custom_ref.maxWidth;
-                if (column_custom_ref.caption != null)
-                    element.caption = column_custom_ref.caption;
-            });
-            var compId = this.$route.params.paramsId;
-            var request = {
-                userId: "0",
-                componentKey: compId,
-                settingText: JSON.stringify(state.columns),
-            };
-            var response = await this.$http.post(
-                "v1/UserSetting/AddSettingByComponent",
-                request
-            );
-        },
-        async pagination(page) {
-            var newUrl = this.url.replace(this.lastPagination, page);
-            this.lastPagination = page;
-            this.url = newUrl;
-            this.initData();
-            console.log(newUrl);
-        },
-        async initData() {
-            var compId = this.$route.params.paramsId;
-            if (compId == "GetOpenOrders") {
-                this.allowRowAlternative = false;
-            }
-            console.log(compId);
-            if (compId == "GetGraphics") {
-                this.showPagination = true;
-            }
-            this.$vs.loading();
-            var response = await this.$http.get(this.url);
-            this.columns = eval(response.data.data.userSetting);
-            this.dataSource = JSON.parse(response.data.data.dataJson);
-            this.$vs.loading.close();
+    onExporting(e) {
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Data");
+      exportDataGrid({
+        component: e.component,
+        worksheet: worksheet,
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
+          saveAs(
+            new Blob([buffer], {
+              type: "application/octet-stream",
+            }),
+            "DataGrid.xlsx"
+          );
+        });
+      });
+      e.cancel = true;
+    },
+    printPage(data) {
+      localStorage.setItem("PrintingData", JSON.stringify(data.data));
+      let routeData = this.$router.resolve({
+        name: "printer",
+      });
+      window.open(routeData.href, "_blank");
+    },
+    async startCounting(data) {
+      this.$vs.loading();
+      await this.$http.get(
+        "v2/Counting/StartCounting?countingId=" + data.data.Id
+      );
+      this.initData();
+      setTimeout(() => {
+        this.$vs.loading.close();
+      }, 0);
 
-            // var keyNames = Object.keys(response.data[0]);
-            // this.columns = [];
-            // keyNames.forEach(colum => {
-            //     this.columns.push(colum);
-            // });
-            // this.dataSource = response.data;
-            // console.log(keyNames);
+      notify("Sayım Başlatıldı.", "success", 1000);
+    },
+    async stopCounting(data) {
+      this.$vs.loading();
+      await this.$http.get(
+        "v2/Counting/StopCounting?countingId=" + data.data.Id
+      );
+      this.initData();
+      setTimeout(() => {
+        this.$vs.loading.close();
+      }, 0);
+
+      notify("Sayım Durduruldu.", "success", 1000);
+    },
+    async reloadCounting(data) {
+      this.$vs.loading();
+      await this.$http.get(
+        "v2/Counting/ReLoadDataCounting?countingId=" + data.data.Id
+      );
+      this.initData();
+      setTimeout(() => {
+        this.$vs.loading.close();
+      }, 0);
+
+      notify("Sayım Yeniden Yüklendi.", "success", 1000);
+    },
+    async deleteCounting(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Sayım Silme`,
+        text: "Sayımı silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.get(
+            "v2/Counting/DeleteCounting?countingId=" + data.data.Id
+          );
+          this.initData();
+          setTimeout(() => {
+            this.$vs.loading.close();
+          }, 0);
+
+          notify("Sayım Silindi.", "success", 1000);
         },
+      });
     },
-    async created() {
-        this.initData();
+    async showCountingDetail(data) {
+      let routeData = this.$router.resolve({
+        name: "countingResult",
+        query: { Id: data.data.Id },
+      });
+      console.log(routeData.href);
+      window.open(routeData.href, "_blank");
     },
+     async showCountingSum(data) {
+      let routeData = this.$router.resolve({
+        name: "countingSumResult",
+        query: { Id: data.data.Id },
+      });
+      console.log(routeData.href);
+      window.open(routeData.href, "_blank");
+    },
+    async removeTask(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Sipariş Silme`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          console.log(data.data);
+          var response = await this.$http.get(
+            "v1/Graphic/Delete/" + data.data.Id
+          );
+          this.initData();
+        },
+      });
+    },
+    async saveLayout(state) {
+      state.columns.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compId = this.$route.params.paramsId;
+      var request = {
+        userId: "0",
+        componentKey: compId,
+        settingText: JSON.stringify(state.columns),
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
+    async pagination(page) {
+      var newUrl = this.url.replace(this.lastPagination, page);
+      this.lastPagination = page;
+      this.url = newUrl;
+      this.initData();
+      console.log(newUrl);
+    },
+    async initData() {
+      var compId = this.$route.params.paramsId;
+      if (compId == "GetOpenOrders") {
+        this.allowRowAlternative = false;
+      }
+      console.log(compId);
+      if (compId == "GetGraphics") {
+        this.showPagination = true;
+      }
+      this.$vs.loading();
+      var response = await this.$http.get(this.url);
+      this.columns = eval(response.data.data.userSetting);
+      this.dataSource = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading.close();
+
+      // var keyNames = Object.keys(response.data[0]);
+      // this.columns = [];
+      // keyNames.forEach(colum => {
+      //     this.columns.push(colum);
+      // });
+      // this.dataSource = response.data;
+      // console.log(keyNames);
+    },
+  },
+  async created() {
+    this.initData();
+  },
 };
 </script>

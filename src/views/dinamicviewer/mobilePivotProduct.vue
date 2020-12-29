@@ -88,7 +88,7 @@ export default {
     async created() {
         this.$vs.loading();
         console.log(this.$route);
-        this.url = "Dynamic/GetAll?queryKey=" + this.$route.query.Query;
+        this.url = "v1/Dynamic/GetAll?queryKey=" + this.$route.query.Query;
 
         localStorage.setItem("UserToken", this.$route.query.Token);
 

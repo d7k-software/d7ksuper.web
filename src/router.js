@@ -40,6 +40,16 @@ const router = new Router({
           component: () => import("./views/dinamicviewer/priceListView")
         },
         {
+          path: "/countingResults",
+          name: "countingResult",
+          component: () => import("./views/dinamicviewer/countingResultView")
+        },
+        {
+          path: "/countingSumResults",
+          name: "countingSumResult",
+          component: () => import("./views/dinamicviewer/countingSumResultView")
+        },
+        {
           path: "/orderList",
           name: "orderList",
           component: () => import("./views/dinamicviewer/orderListView")
