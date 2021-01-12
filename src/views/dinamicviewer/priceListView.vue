@@ -90,7 +90,8 @@ export default {
             });
             this.$vs.notify("Onaylandı", "success", 1500);
             this.$vs.loading.close();
-            window.close();
+            //window.close();
+            window.open("Modules/GetPendingPrices","_parent");
         },
     },
     mounted() {

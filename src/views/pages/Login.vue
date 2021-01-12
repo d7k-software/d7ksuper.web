@@ -61,6 +61,9 @@ export default {
     components: {
         ItemGridView: () => import("./components/ItemGridView.vue"),
     },
+    onEnter: function() {
+       console.log("SA");
+    },
     data() {
         return {
             email: "",
@@ -109,9 +112,14 @@ export default {
                 companyId: firmId,
             };
             this.popupActive = false;
+
+
+            //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+            const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+
             axios
                 .post(
-                    "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany",
+                    apiUr,
                     req,
                     this.getAuthentication()
                 )

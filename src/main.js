@@ -14,7 +14,9 @@ Vue.use(Vuesax);
 
 Vue.use(require("vue-moment"));
 
+//Vue.prototype.$apiUrl = "https://api.d7ksuper.com/api/v1/";
 Vue.prototype.$apiUrl = "https://dev-api.d7ksuper.com/api/v1/";
+
 // axios
 import axios from "./axios.js";
 Vue.prototype.$http = axios;

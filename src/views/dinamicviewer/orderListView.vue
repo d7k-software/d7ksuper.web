@@ -118,7 +118,7 @@ export default {
             });
             notify("Onaylandı", "success", 1500);
             this.$vs.loading.close();
-            window.close();
+            window.open("Modules/GetPendingOrders","_parent");
         },
         async sendMessages() {
             this.$vs.loading();
@@ -127,6 +127,7 @@ export default {
                 message: this.msgText
             });
             notify("Mesaj Gönderildi.", "success", 1500);
+            this.msgText="";
             this.$vs.loading.close();
         },
     },
