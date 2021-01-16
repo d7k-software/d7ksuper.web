@@ -671,6 +671,7 @@ export default {
             "PurchaseRequisition/AcceptPurchaseRequisition?evrakNo=" + data
           );
           this.$vs.loading.close();
+          notify("Satın alma talebi onaylandı.", "success", 1500);
           this.initData();
         }
       });
@@ -689,8 +690,9 @@ export default {
           "&description=" +
           this.val
       );
-      this.activePrompt = false;
+      this.purchaseRequisitionEditPopupShow = false;
       this.$vs.loading.close();
+       notify("Mesajınız gönderildi.", "success", 1500);
       this.initData();
     },
     openPandingEditingPurchases(data) {
