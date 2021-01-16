@@ -62,6 +62,18 @@
           </vs-chip>
         </div>
       </template>
+      <template #purchaseRequisitionTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip color="primary">
+            <vs-avatar
+              icon-pack="feather"
+              icon="icon-clipboard"
+              @click="openPurchaseRequisitionDetail(data)"
+            />
+            <span>DETAY</span>
+          </vs-chip>
+        </div>
+      </template>
       <template #pOrderTemplate="{ data }">
         <div class="flex flex-wrap">
           <vs-chip color="primary">
@@ -216,7 +228,110 @@
         </div>
       </div>
     </vs-popup>
+    <modal
+      name="purchaseRequisition"
+      :width="1000"
+      height="auto"
+      :scrollable="true"
+      :adaptive="true"
+      title="DETAYLAR"
+    >
+      <div>
+        <div class="vs-popup" style="background: rgb(255, 255, 255);">
+          <header class="vs-popup--header" style="padding:10px">
+            <div class="vs-popup--title"><h3>DETAYLAR</h3></div>
+            <i
+              class="vs-icon notranslate icon-scale vs-popup--close vs-popup--close--icon material-icons null"
+              style="background: rgb(255, 255, 255);"
+              @click="$modal.hide('purchaseRequisition')"
+              >close</i
+            >
+          </header>
+          <div class="vs-popup--content">
+            <div style="margin:10px;">
+              <div class="btn-group" style="margin-bottom:15px;">
+                <vs-button
+                  color="primary"
+                  type="filled"
+                  @click="
+                    acceptPurchaseRequisition(selectedPurchaseRequisitionId)
+                  "
+                  >ONAYLA</vs-button
+                >
+                <vs-button
+                  color="warning"
+                  type="filled"
+                  @click="
+                    editPurchaseRequisition(selectedPurchaseRequisitionId)
+                  "
+                  >MESAJ</vs-button
+                >
+              </div>
 
+              <DxDataGrid
+                :data-source="requisitionDetails"
+                :show-borders="true"
+                :allow-column-reordering="false"
+                :show-row-lines="true"
+                :word-wrap-enabled="true"
+                :allow-column-resizing="false"
+                :column-auto-width="false"
+              >
+                <DxSorting mode="none" />
+                <DxColumn data-field="productName" caption="Stok Adı" />
+                <DxColumn data-field="productCode" caption="Stok Kodu" />
+                <DxColumn
+                  data-field="priceStr"
+                  alignment="right"
+                  caption="Birim Fiyat"
+                />
+                <DxColumn
+                  data-field="unitStr"
+                  alignment="right"
+                  caption="Miktar"
+                />
+                <DxColumn
+                  data-field="amountStr"
+                  alignment="right"
+                  caption="Toplam Fiyat"
+                />
+                <DxColumn
+                  data-field="deliveryDate"
+                  data-type="date"
+                  caption="Teslim Tarihi"
+                />
+                <DxColumn
+                  :min-width="250"
+                  data-field="description"
+                  date-type="string"
+                  caption="Açıklama"
+                />
+              </DxDataGrid>
+            </div>
+          </div>
+        </div>
+      </div>
+    </modal>
+
+    <vs-popup
+      title="Talep Düzenleme"
+      acceptText="Kaydet"
+      cancelText="Vazgeç"
+      @cancel="val = ''"
+      @accept="sendEditPurchaseRequisition"
+      :active.sync="purchaseRequisitionEditPopupShow"
+    >
+      <div class="con-exemple-prompt">
+        Açıklama
+        <vs-textarea v-model="val" />
+        <vs-button
+          color="primary"
+          type="filled"
+          @click="sendEditPurchaseRequisition"
+          >GÖNDER</vs-button
+        >
+      </div>
+    </vs-popup>
     <vs-popup title="DETAYLAR" :active.sync="openPandingPurchasesPopup">
       <div style="width: 100%">
         <div class="btn-group">
@@ -383,7 +498,6 @@
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
 }
-
 #avrt_success {
   background-image: url("../../assets/images/ic_highlabel.svg") !important;
   background-repeat: no-repeat !important;
@@ -418,7 +532,8 @@ import {
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
-  DxPaging,
+  DxSorting,
+  DxPaging
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -428,11 +543,10 @@ import DxButton from "devextreme-vue/button";
 import CrmAdded from "../cusomview/crmAdded";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
-
 import notify from "devextreme/ui/notify";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -440,6 +554,7 @@ export default {
   components: {
     DxPopup,
     DxScrollView,
+    DxSorting,
     DxButton,
     DxDataGrid,
     DxColumn,
@@ -458,7 +573,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging,
+    DxPaging
   },
   data() {
     return {
@@ -476,14 +591,18 @@ export default {
       status: [],
       sureC_STAT: "",
       openPandingPurchasesPopup: false,
+      purchaseRequisitionPopupShow: false,
       openPandingPricePopup: false,
       pandingDetails: [],
+      requisitionDetails: [],
       activePrompt: false,
       val: "",
       pandingPricesDetails: [],
       selectedPandingPush: [],
+      selectedPurchaseRequisitionId: "",
       pendingOnayButton: false,
       pendingMesajButton: false,
+      purchaseRequisitionEditPopupShow: false
     };
   },
   methods: {
@@ -504,12 +623,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -522,8 +641,57 @@ export default {
       this.openCustomer = true;
       this.selectedMusteri = {
         KOD: data.data.MUSTERI_KOD,
-        AD: data.data.MUSTERI_AD,
+        AD: data.data.MUSTERI_AD
       };
+    },
+    async openPurchaseRequisitionDetail(data) {
+      this.purchaseRequisitionPopupShow = true;
+      this.$modal.show("purchaseRequisition");
+      var response = await this.$http.get(
+        "PurchaseRequisition/GetPurchaseRequisitionDetail?evrakNo=" +
+          data.data.ID
+      );
+      this.selectedPurchaseRequisitionId = data.data.ID;
+      this.requisitionDetails = response.data.result;
+      console.log(this.requisitionDetails);
+    },
+    async acceptPurchaseRequisition(data) {
+      this.$modal.hide("purchaseRequisition");
+      this.purchaseRequisitionPopupShow = false;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Talep Onaylama`,
+        text: "Bu talebi onaylamak istediğinizden emin misiniz?",
+        acceptText: "Onayla",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.get(
+            "PurchaseRequisition/AcceptPurchaseRequisition?evrakNo=" + data
+          );
+          this.$vs.loading.close();
+          this.initData();
+        }
+      });
+    },
+    async editPurchaseRequisition(data) {
+      this.$modal.hide("purchaseRequisition");
+
+      this.purchaseRequisitionPopupShow = false;
+      this.purchaseRequisitionEditPopupShow = true;
+    },
+    async sendEditPurchaseRequisition(data) {
+      this.$vs.loading();
+      var response = await this.$http.get(
+        "PurchaseRequisition/EditPurchaseRequisition?evrakNo=" +
+          this.selectedPurchaseRequisitionId +
+          "&description=" +
+          this.val
+      );
+      this.activePrompt = false;
+      this.$vs.loading.close();
+      this.initData();
     },
     openPandingEditingPurchases(data) {
       this.activePrompt = true;
@@ -531,10 +699,10 @@ export default {
     async openPendingPrice(data) {
       let routeData = this.$router.resolve({
         name: "priceList",
-        query: { Id: data.data.ID },
+        query: { Id: data.data.ID }
       });
       console.log(routeData.href);
-      window.open(routeData.href,"_parent");
+      window.open(routeData.href, "_parent");
 
       /*
             var response = await this.$http.get(
@@ -549,10 +717,10 @@ export default {
     async openOrderPrice(data) {
       let routeData = this.$router.resolve({
         name: "orderList",
-        query: { Id: data.data.ID },
+        query: { Id: data.data.ID }
       });
-      window.open(routeData.href,"_parent");
-     
+      window.open(routeData.href, "_parent");
+
       /*
             var response = await this.$http.get(
               "Purchasing/GetPendingPriceDetail?evrakNo=" + data.data.ID
@@ -588,19 +756,19 @@ export default {
           var response = await this.$http.post(
             "v1/Purchasing/PurchaseConfirmation",
             {
-              evrakNo: data.EVRAKNO,
+              evrakNo: data.EVRAKNO
             }
           );
           this.$vs.loading.close();
           this.initData();
-        },
+        }
       });
     },
     async acceptEditPandingPurchases() {
       this.$vs.loading();
       var response = await this.$http.post("v1/Purchasing/PurchaseEdit", {
         evrakNo: this.selectedPandingPush.EVRAKNO,
-        message: this.val,
+        message: this.val
       });
       this.activePrompt = false;
       this.$vs.loading.close();
@@ -615,7 +783,7 @@ export default {
       var request = {
         erpFolder: "",
         id: this.selectedEndTask.ID,
-        sureC_STAT: newStatus,
+        sureC_STAT: newStatus
       };
       var response = await this.$http.post(
         "v1/Crm/FinishSalesActivity",
@@ -642,9 +810,9 @@ export default {
       this.status = JSON.parse(response.data.data.dataJson);
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -661,7 +829,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -679,10 +847,10 @@ export default {
           this.dataSource[0].REFTEXT01.includes("MAIN") ||
           this.dataSource[0].REFTEXT01.includes("SUB")
         ) {
-          this.dataSub = this.dataSource.filter((x) =>
+          this.dataSub = this.dataSource.filter(x =>
             x.REFTEXT01.includes("SUB")
           );
-          this.dataSource = this.dataSource.filter((x) =>
+          this.dataSource = this.dataSource.filter(x =>
             x.REFTEXT01.includes("MAIN")
           );
           this.isMaster = true;
@@ -697,29 +865,29 @@ export default {
       // });
       // this.dataSource = response.data;
       // console.log(keyNames);
-    },
+    }
   },
   async created() {
     var compId = this.$route.params.paramsId;
     if (compId == "GetPendingPurchases") {
       var menus = JSON.parse(localStorage.getItem("UserMenu"));
       var mapped = [];
-      menus.forEach((menu) => {
+      menus.forEach(menu => {
         mapped.push(...menu.pages);
       });
 
-      this.active_pages = mapped.filter((x) => x.key == compId)[0];
+      this.active_pages = mapped.filter(x => x.key == compId)[0];
       if (this.active_pages != null) {
         var components = this.active_pages.components;
-        if (components.filter((x) => x.key == "AddPendingPurchase") != null) {
+        if (components.filter(x => x.key == "AddPendingPurchase") != null) {
           this.pendingOnayButton = true;
         }
-        if (components.filter((x) => x.key == "EditPendingPurchase") != null) {
+        if (components.filter(x => x.key == "EditPendingPurchase") != null) {
           this.pendingMesajButton = true;
         }
       }
     }
     this.initData();
-  },
+  }
 };
 </script>
