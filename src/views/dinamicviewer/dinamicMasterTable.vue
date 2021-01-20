@@ -278,17 +278,17 @@
                 :column-auto-width="false"
               >
                 <DxSorting mode="none" />
-                <DxColumn data-field="productName" caption="Stok Adı" />
                 <DxColumn data-field="productCode" caption="Stok Kodu" />
-                <DxColumn
-                  data-field="priceStr"
-                  alignment="right"
-                  caption="Birim Fiyat"
-                />
+                <DxColumn data-field="productName" caption="Stok Adı" />
                 <DxColumn
                   data-field="unitStr"
                   alignment="right"
                   caption="Miktar"
+                />
+                <DxColumn
+                  data-field="priceStr"
+                  alignment="right"
+                  caption="Birim Fiyat"
                 />
                 <DxColumn
                   data-field="amountStr"
@@ -332,9 +332,13 @@
         >
       </div>
     </vs-popup>
-    <vs-popup title="DETAYLAR" :active.sync="openPandingPurchasesPopup">
+    <vs-popup
+      fullscreen
+      title="DETAYLAR"
+      :active.sync="openPandingPurchasesPopup"
+    >
       <div style="width: 100%">
-        <div class="btn-group">
+        <div class="btn-group" style="margin-bottom:15px">
           <vs-button
             color="primary"
             type="filled"
@@ -350,16 +354,15 @@
             >MESAJ</vs-button
           >
         </div>
-        <vs-collapse accordion style="width: 100%">
+        <vs-collapse accordion style="width: 100%" type="border">
           <vs-collapse-item
             icon-arrow="arrow_drop_down"
             v-for="detay in pandingDetails"
             :key="detay.KOD"
-            style="width: 100%"
           >
             <div slot="header">
               <vs-row>
-                <vs-col vs-type="flex" vs-w="2" style="height: 0px">
+                <vs-col vs-w="2" style="height: 0px">
                   <vs-chip
                     id="avrt_danger"
                     color="danger"
@@ -379,20 +382,27 @@
                   >
                   </vs-chip>
                 </vs-col>
-                <vs-col vs-type="flex" vs-w="7">
+                <vs-col vs-w="7">
                   <span style="font-size: 16px; font-weight: bold">{{
                     detay.KOD_AD
                   }}</span>
                 </vs-col>
-                <vs-col vs-type="flex" vs-w="3">
+                <vs-col vs-w="3">
                   <span style="font-size: 16px; font-weight: bold"
                     >{{ detay.OR_TUTAR_FORMATED }} {{ detay.PRICEUNIT }}</span
                   >
                 </vs-col>
               </vs-row>
             </div>
-            <vs-row>
-              <vs-table>
+            <vs-row style="padding:15px">
+              <vs-table style="width:100%" stripe>
+                <template slot="header">
+                  <h3>
+                    <span style="font-size: 16px; font-weight: bold;margin:15px"
+                      >Son Alımlar</span
+                    >
+                  </h3>
+                </template>
                 <template slot="thead">
                   <vs-th></vs-th>
                   <vs-th
@@ -418,7 +428,7 @@
                 </template>
                 <template>
                   <vs-tr>
-                    <vs-td> Teslim Tarihi : </vs-td>
+                    <vs-td> Teslim Tarihi </vs-td>
                     <vs-td style="text-align: end">
                       {{ detay.S3_YILAY | moment("DD.MM.YYYY") }}
                     </vs-td>
@@ -433,7 +443,7 @@
                     </vs-td>
                   </vs-tr>
                   <vs-tr>
-                    <vs-td> Miktar : </vs-td>
+                    <vs-td> Miktar </vs-td>
                     <vs-td style="text-align: end">
                       {{ detay.S3_MIKTAR }}
                     </vs-td>
@@ -448,7 +458,7 @@
                     </vs-td>
                   </vs-tr>
                   <vs-tr>
-                    <vs-td> Birim Fiyatı : </vs-td>
+                    <vs-td> Birim Fiyatı </vs-td>
                     <vs-td style="text-align: end">
                       {{ detay.S3_FIYAT }} {{ detay.S1_FIYAT_UNIT }}
                     </vs-td>
@@ -459,7 +469,64 @@
                       {{ detay.S1_FIYAT }} {{ detay.S1_FIYAT_UNIT }}
                     </vs-td>
                     <vs-td style="text-align: end">
-                      {{ detay.OR_FIYAT_FORMATED }} {{ detay.PRICEUNIT }}
+                      {{ detay.OR_FIYAT_FORMATED }}
+                      {{ detay.PRICEUNIT }}
+                    </vs-td>
+                  </vs-tr>
+                </template>
+              </vs-table>
+            </vs-row>
+
+            <vs-row style="padding:15px">
+              <vs-table style="width:100%;" stripe>
+                <template slot="header">
+                  <h3>
+                    <span style="font-size: 16px; font-weight: bold;margin:15px"
+                      >Son Teklifler</span
+                    >
+                  </h3>
+                </template>
+                <template slot="thead">
+                  <vs-th></vs-th>
+                  <vs-th
+                    ><span style="text-align: end; width: 100%">
+                      TEKLİF 3</span
+                    ></vs-th
+                  >
+                  <vs-th
+                    ><span style="text-align: end; width: 100%">
+                      TEKLİF 2</span
+                    ></vs-th
+                  >
+                  <vs-th
+                    ><span style="text-align: end; width: 100%">
+                      TEKLİF 1</span
+                    ></vs-th
+                  >
+                </template>
+                <template>
+                  <vs-tr>
+                    <vs-td> AD </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T3AD }}
+                    </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T2AD }}
+                    </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T1AD }}
+                    </vs-td>
+                  </vs-tr>
+                  <vs-tr>
+                    <vs-td> FIYAT </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T3T_FORMATED }}
+                    </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T2T_FORMATED }}
+                    </vs-td>
+                    <vs-td style="text-align: end">
+                      {{ detay.T1T_FORMATED }}
                     </vs-td>
                   </vs-tr>
                 </template>
@@ -489,10 +556,39 @@
         </div>
       </vs-popup>
     </vs-popup>
+    <vs-popup
+      title="Sipariş Düzenleme"
+      acceptText="Kaydet"
+      cancelText="Vazgeç"
+      @cancel="val = ''"
+      @accept="acceptEditPandingPurchases"
+      :active.sync="activePrompt"
+    >
+      <div class="con-exemple-prompt">
+        Açıklama
+        <vs-textarea v-model="val" />
+        <vs-button
+          color="primary"
+          type="filled"
+          @click="acceptEditPandingPurchases"
+          >GÖNDER</vs-button
+        >
+      </div>
+    </vs-popup>
   </div>
 </template>
 
+<style>
+/* .con-vs-popup.fullscreen .vs-popup {
+    width: 1250px !important;
+    height: 90%; 
+} */
+
+</style>
+
 <style scoped>
+
+
 #avrt_danger {
   background-image: url("../../assets/images/ic_lowlabel.svg") !important;
   background-repeat: no-repeat !important;
@@ -602,7 +698,8 @@ export default {
       selectedPurchaseRequisitionId: "",
       pendingOnayButton: false,
       pendingMesajButton: false,
-      purchaseRequisitionEditPopupShow: false
+      type: 'shadow',
+      purchaseRequisitionEditPopupShow: false,
     };
   },
   methods: {
@@ -653,7 +750,6 @@ export default {
       );
       this.selectedPurchaseRequisitionId = data.data.ID;
       this.requisitionDetails = response.data.result;
-      console.log(this.requisitionDetails);
     },
     async acceptPurchaseRequisition(data) {
       this.$modal.hide("purchaseRequisition");
@@ -692,11 +788,12 @@ export default {
       );
       this.purchaseRequisitionEditPopupShow = false;
       this.$vs.loading.close();
-       notify("Mesajınız gönderildi.", "success", 1500);
+      notify("Mesajınız gönderildi.", "success", 1500);
       this.initData();
     },
     openPandingEditingPurchases(data) {
       this.activePrompt = true;
+      this.$modal.hide("PandingPurchasesPopup");
     },
     async openPendingPrice(data) {
       let routeData = this.$router.resolve({
@@ -734,18 +831,20 @@ export default {
             */
     },
     async openPandingPurchases(data) {
+      this.$vs.loading();
       this.selectedPandingPush = data.data;
       console.log(data.data.EVRAKNO);
       var response = await this.$http.get(
         "v1/Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
       );
       this.pandingDetails = JSON.parse(response.data.data.dataJson);
-      console.log(this.pandingDetails);
       this.openPandingPurchasesPopup = true;
+      this.$modal.show("PandingPurchasesPopup");
+      this.$vs.loading.close();
     },
     async acceptPandingPurchases(data) {
       this.openPandingPurchasesPopup = false;
-
+      this.$modal.hide("PandingPurchasesPopup");
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -840,6 +939,7 @@ export default {
     },
     async initData() {
       this.openPandingPurchasesPopup = false;
+      this.$modal.hide("PandingPurchasesPopup");
       this.$vs.loading();
       var response = await this.$http.get(this.url);
       this.columns = eval(response.data.data.userSetting);
