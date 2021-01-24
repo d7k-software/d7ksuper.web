@@ -20,6 +20,7 @@ import themeConfig from "@/../themeConfig.js";
 import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
+import { isMobile, isAndroid, isIOS } from 'mobile-device-detect';
 
 export default {
     metaInfo: {
@@ -84,6 +85,14 @@ export default {
         var user = JSON.parse(localStorage.getItem("UserData"));
         this.$analytics.setUserId(user.email);
         this.$analytics.setUserProperties(user);
+        if (isMobile) {
+            if(isAndroid)
+                window.location.href = 'https://play.google.com/store/apps/details?id=com.d7ksuper.dinamoerp';
+            if(isIOS)
+                window.location.href = "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
+        } else {
+            console.log("Pc");
+        }
     },
     async created() {
         const dir = this.$vs.rtl ? "rtl" : "ltr";

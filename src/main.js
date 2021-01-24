@@ -5,7 +5,6 @@ import { version } from "../package.json";
 import Vuesax from "vuesax";
 import "material-icons/iconfont/material-icons.css"; //Material Icons
 import "vuesax/dist/vuesax.css"; // Vuesax
-import VModal from 'vue-js-modal'
 
 import "devextreme/dist/css/dx.common.css";
 import "devextreme/dist/css/dx.light.css";
@@ -113,7 +112,6 @@ firebase.initializeApp(firebaseConfig);
 firebase.analytics();
 
 Vue.config.productionTip = false;
-Vue.use(VModal);
 
 // alias
 Vue.prototype.$analytics = firebase.analytics();

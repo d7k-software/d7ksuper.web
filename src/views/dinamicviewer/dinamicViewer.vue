@@ -44,3 +44,10 @@ export default {
     },
 };
 </script>
+
+<style>
+.con-vs-popup.fullscreen .vs-popup {
+    width: 100%;
+    height: auto;
+}
+</style>
