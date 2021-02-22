@@ -138,7 +138,17 @@
               @click="startCounting(data)"
             ></vs-button>
           </vx-tooltip>
-
+          <vx-tooltip text="Sayımı Düzenle">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="editCounting(data)"
+            ></vs-button>
+          </vx-tooltip>
           <vx-tooltip text="Ürünleri Yenile" v-if="data.data.IsStart">
             <vs-button
               style="margin-left: 5px"
@@ -150,7 +160,7 @@
               @click="reloadCounting(data)"
             ></vs-button>
           </vx-tooltip>
-          <!-- <vx-tooltip text="Sayımı Sil">
+          <vx-tooltip text="Sayımı Sil">
             <vs-button
               style="margin-left: 5px"
               radius
@@ -160,8 +170,8 @@
               icon="icon-trash"
               @click="deleteCounting(data)"
             ></vs-button>
-          </vx-tooltip> -->
-  <vx-tooltip text="Sayım Özeti">
+          </vx-tooltip>
+          <vx-tooltip text="Sayım Özeti">
             <vs-button
               style="margin-left: 5px"
               radius
@@ -183,12 +193,56 @@
               @click="showCountingDetail(data)"
             ></vs-button>
           </vx-tooltip>
-          
         </div>
       </template>
     </DxDataGrid>
     <vs-popup class="holamundo" title="DÜZENLE" :active.sync="openCustomer">
       <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />
+    </vs-popup>
+    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="editCount">
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Sayım Adı</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input
+              class="inputx"
+              placeholder="Sayım Adı"
+              v-model="selectedCount.Name"
+            />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Bitiş Zamanı</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <flat-pickr
+              :config="configdateTimePicker"
+              v-model="selectedCount.EndTime"
+              placeholder="Bitiş Zamanı"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Kör Sayım</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-checkbox v-model="selectedCount.IsVisible">Aktif</vs-checkbox>
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button class="mr-3 mb-2" width="100%" @click="updateCounting()"
+              >Sayımı Düzenle</vs-button
+            >
+          </div>
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -224,6 +278,10 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 
 import notify from "devextreme/ui/notify";
 
+import flatPickr from "vue-flatpickr-component";
+import "flatpickr/dist/flatpickr.css";
+import { Turkish } from "flatpickr/dist/l10n/tr.js";
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -253,6 +311,7 @@ export default {
     DxPaging,
     DxTotalItem,
     DxSummary,
+    flatPickr,
   },
   data() {
     return {
@@ -272,6 +331,13 @@ export default {
       sureC_STAT: "",
       pageSizes: 10,
       allowRowAlternative: true,
+      editCount: false,
+      selectedCount: [],
+      configdateTimePicker: {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        locale: Turkish,
+      },
     };
   },
   methods: {
@@ -344,6 +410,29 @@ export default {
       });
       window.open(routeData.href, "_blank");
     },
+    editCounting(data) {
+      console.log(data);
+      this.selectedCount = data.data;
+      this.editCount = true;
+    },
+    async updateCounting() {
+      this.$vs.loading();
+      await this.$http.post(
+        "v2/Counting/EditCounting?countingId=" + this.selectedCount.Id,
+        {
+          name: this.selectedCount.Name,
+          endTime:  new Date(this.selectedCount.EndTime).toJSON(),
+          isVisible: this.selectedCount.IsVisible,
+        }
+      );
+
+      this.initData();
+      setTimeout(() => {
+        this.$vs.loading.close();
+      }, 0);
+
+      notify("Sayım Güncellendi.", "success", 1000);
+    },
     async startCounting(data) {
       this.$vs.loading();
       await this.$http.get(
@@ -410,7 +499,7 @@ export default {
       console.log(routeData.href);
       window.open(routeData.href, "_blank");
     },
-     async showCountingSum(data) {
+    async showCountingSum(data) {
       let routeData = this.$router.resolve({
         name: "countingSumResult",
         query: { Id: data.data.Id },

@@ -1,0 +1,196 @@
+<template>
+<div id="profile-page">
+    <!-- COL AREA -->
+    <div class="vx-row">
+        <!-- COL 2 -->
+        <div class="vx-col w-full">
+            <vs-button style="margin-left: 5px; float: right" color="primary" type="filled" icon-pack="feather" icon="icon-plus" @click="popupAdd = true">Yeni Müşteri Ekle</vs-button>
+            <vx-card class="mt-base">
+                <DxDataGrid :data-source="customers" :remote-operations="false" :allow-column-reordering="true" :row-alternation-enabled="true" :show-borders="true">
+                    <DxFilterRow :visible="true" />
+                    <DxFilterPanel :visible="true" />
+                    <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+                    <DxHeaderFilter :visible="true" />
+                    <DxColumn data-field="id" caption="Referans Numarası" :width="120" />
+                    <DxColumn data-field="customerCode" caption="Müşteri Kodu" :width="130" />
+                    <DxColumn data-field="caption" caption="Müşteri Adı" />
+                    <DxColumn caption="İşlem" cell-template="settingTemplate" :width="190" />
+                    <template #settingTemplate="{ data }">
+                        <div class="flex flex-wrap">
+                            <vx-tooltip text="Kullanıcılar">
+                                <vs-button style="margin-left: 5px" radius color="dark" type="filled" icon-pack="feather" icon="icon-users" @click="
+                      () => {
+                        selectedCustomer = data.data;
+                        getUsers();
+                      }
+                    "></vs-button>
+                            </vx-tooltip>
+                            <vx-tooltip text="Firmalar">
+                                <vs-button style="margin-left: 5px" radius color="warning" type="filled" icon-pack="feather" icon="icon-list" @click="
+                      () => {
+                        selectedCustomer = data.data;
+                        getCompany();
+                      }
+                    "></vs-button>
+                            </vx-tooltip>
+                            <vx-tooltip text="Düzenle">
+                                <vs-button style="margin-left: 5px" radius color="primary" type="filled" icon-pack="feather" icon="icon-edit" @click="
+                      () => {
+                        popupActivo = true;
+                        selectedCustomer = data.data;
+                      }
+                    "></vs-button>
+                            </vx-tooltip>
+                            <vx-tooltip text="Sil">
+                                <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather" icon="icon-delete" @click="
+                      () => {
+                        popupActivo = true;
+                        deleteCustomer();
+                      }
+                    "></vs-button>
+                            </vx-tooltip>
+                        </div>
+                    </template>
+                    <DxGroupPanel :visible="true" />
+                    <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+                    <DxGrouping :auto-expand-all="true" />
+                    <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+                    <DxPaging :page-size="100" />
+                </DxDataGrid>
+            </vx-card>
+        </div>
+    </div>
+    <vs-popup class="holamundo" title="Müşteri Düzenle" height="auto" :active.sync="popupActivo">
+        <vs-input style="width: 100%" label="Müşteri Kodu" v-model="selectedCustomer.customerCode" />
+        <vs-input style="width: 100%" label="Müşteri Adı" v-model="selectedCustomer.caption" />
+        <vs-button style="width: 100%; margin-top: 10px" color="success" type="border" @click="updateCustomer()">Güncelle</vs-button>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Yeni Müşteri Ekle" height="auto" :active.sync="popupAdd">
+        <vs-input style="width: 100%" label="Müşteri Kodu" v-model="requestCustomer.customerCode" />
+        <vs-input style="width: 100%" label="Müşteri Adı" v-model="requestCustomer.caption" />
+        <vs-button style="width: 100%; margin-top: 10px" color="success" type="border" @click="addCustomer()">Kaydet</vs-button>
+    </vs-popup>
+</div>
+</template>
+
+<script>
+import {
+    DxDataGrid,
+    DxColumn,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+} from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
+import services from "../../adminServices";
+export default {
+    data() {
+        return {
+            selectedCustomer: [],
+            customers: [],
+            isNavOpen: false,
+            newsData: [],
+            wasSidebarOpen: null,
+            pageSizes: [50, 100, 200, 500],
+            filterBuilderPopupPosition: {
+                of: window,
+                at: "top",
+                my: "top",
+                offset: { y: 10 },
+            },
+            requestCustomer: {
+                caption: '',
+                customerCode: ''
+            },
+            popupActivo: false,
+            popupAdd: false,
+        };
+    },
+    metaInfo() {
+        return {
+            title: "Home",
+        };
+    },
+    methods: {
+        async getData() {
+            this.customers = await services.get("Customer/GetCustomers", this);
+        },
+        async getCompany() {
+            this.$router.push({
+                name: "system_company",
+                params: {
+                    customerId: this.selectedCustomer.id,
+                },
+            });
+        },
+        async getUsers() {
+            this.$router.push({
+                name: "system_users",
+                params: {
+                    customerId: this.selectedCustomer.id,
+                },
+            });
+        },
+        async updateCustomer() {
+            await services.post(
+                "Customer/UpdateCustomer",
+                this.selectedCustomer,
+                this
+            );
+            notify("Müşteri Güncellendi", "success", 1500);
+            this.popupActivo = false;
+        },
+        async addCustomer() {
+            await services.post(
+                "Customer/AddCustomer",
+                this.requestCustomer,
+                this
+            );
+            notify("Müşteri Eklendi", "success", 1500);
+            this.popupAdd = false;
+            this.getData();
+        },
+        async deleteCustomer() {
+            await services.get(
+                "Customer/DeleteCustomer/" + this.selectedCustomer.id,
+                this
+            );
+            notify("Müşteri Silindi", "success", 1500);
+            this.getData();
+        },
+    },
+    components: {
+        DxDataGrid,
+        DxColumn,
+        DxGrouping,
+        DxGroupPanel,
+        DxPager,
+        DxPaging,
+        DxSearchPanel,
+        DxHeaderFilter,
+        DxFilterRow,
+        DxFilterPanel,
+        DxFilterBuilderPopup,
+        DxScrolling,
+    },
+    mounted() {
+        this.wasSidebarOpen = this.$store.state.reduceButton;
+        this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
+        this.getData();
+    },
+    beforeDestroy() {
+        if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+    },
+};
+</script>
+
+<style lang="scss">
+@import "@/assets/scss/vuexy/pages/profile.scss";
+</style>

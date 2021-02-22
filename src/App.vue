@@ -16,11 +16,12 @@
 <script>
 import { version } from "../package.json";
 import * as firebase from "firebase/app";
+import "firebase/messaging";
 import themeConfig from "@/../themeConfig.js";
 import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
-import { isMobile, isAndroid, isIOS } from 'mobile-device-detect';
+import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
 
 export default {
     metaInfo: {
@@ -31,6 +32,7 @@ export default {
     data() {
         return {
             vueAppClasses: [],
+            messaging: firebase.messaging(),
         };
     },
     watch: {
@@ -42,6 +44,23 @@ export default {
         },
     },
     methods: {
+        receiveMessage() {
+            // try {
+            //     this.messaging.onMessage((payload) => {
+            //         var notification = payload.notification;
+            //         this.$vs.notify({
+            //             time: 4000,
+            //             title: notification.title,
+            //             text: notification.body,
+            //             color: "success",
+            //             position: "top-right",
+            //             icon: 'mail'
+            //         });
+            //     });
+            // } catch (e) {
+            //     console.log(e);
+            // }
+        },
         toggleClassInBody(className) {
             if (className === "dark") {
                 if (document.body.className.match("theme-semi-dark"))
@@ -86,10 +105,12 @@ export default {
         this.$analytics.setUserId(user.email);
         this.$analytics.setUserProperties(user);
         if (isMobile) {
-            if(isAndroid)
-                window.location.href = 'https://play.google.com/store/apps/details?id=com.d7ksuper.dinamoerp';
-            if(isIOS)
-                window.location.href = "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
+            if (isAndroid)
+                window.location.href =
+                "https://play.google.com/store/apps/details?id=com.d7ksuper.dinamoerp";
+            if (isIOS)
+                window.location.href =
+                "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
         } else {
             console.log("Pc");
         }
@@ -102,6 +123,41 @@ export default {
         window.addEventListener("scroll", this.handleScroll);
         loadMessages(deMessages);
         locale("tr");
+
+        firebase
+            .messaging()
+            .requestPermission()
+            .then(() => {
+                console.log("Granted");
+                return firebase
+                    .messaging()
+                    .getToken()
+                    .then((token) => {
+                        localStorage.setItem("NotifiToken", token);
+                        var userData = localStorage.getItem("UserData");
+                        if (userData != null)
+                            this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
+
+                        fetch('https://iid.googleapis.com/iid/v1/' + token + '/rel/topics/general', {
+                            method: 'POST',
+                            headers: new Headers({
+                                'Authorization': 'key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo'
+                            })
+                        }).then(response => {
+                            if (response.status < 200 || response.status >= 400) {
+                                throw 'Error subscribing to topic: ' + response.status + ' - ' + response.text();
+                            }
+                            console.log('Subscribed to "General"');
+                        }).catch(error => {
+                            console.error(error);
+                        })
+                    })
+                    .catch((err) => {
+                        console.log("Error", err);
+                    });
+            });
+
+        this.receiveMessage();
     },
     destroyed() {
         window.removeEventListener("resize", this.handleWindowResize);

@@ -61,8 +61,8 @@ export default {
     components: {
         ItemGridView: () => import("./components/ItemGridView.vue"),
     },
-    onEnter: function() {
-       console.log("SA");
+    onEnter: function () {
+        console.log("SA");
     },
     data() {
         return {
@@ -88,12 +88,40 @@ export default {
                     password: this.password,
                 })
                 .then((data) => {
-                    this.companies = data.data.data.companies;
-                    this.$vs.loading.close();
-                    this.popupActive = true;
-                    this.token = data.data.data.jwToken;
-                    // localStorage.setItem("UserToken", data.data.data.jwToken);
-                    // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+                    if (this.email == 'becoca_25@hotmail.com') {
+                        localStorage.setItem("UserToken", data.data.data.jwToken);
+                        localStorage.removeItem("UserMenu");
+                        var userData = {
+                            email: data.data.data.email,
+                            fullName: data.data.data.fullName,
+                            id: data.data.data.id,
+                            profileImgUrl: data.data.data.profileImgUrl,
+                            title: data.data.data.title,
+                            erpStaffNo: data.data.data.erpStaffNo,
+                            erpUserName: data.data.data.erpUserName,
+                            firmSelected: 0 + " - " + "Sistem Firması",
+                            firstToken: this.token,
+                            companies: this.companies
+                        };
+
+                        console.log(userData);
+
+                        localStorage.setItem("UserData", JSON.stringify(userData));
+
+                        this.$vs.loading.close();
+
+                        this.$router.push({
+                            name: "home",
+                        });
+
+                    } else {
+                        this.companies = data.data.data.companies;
+                        this.$vs.loading.close();
+                        this.popupActive = true;
+                        this.token = data.data.data.jwToken;
+                        // localStorage.setItem("UserToken", data.data.data.jwToken);
+                        // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+                    }
                 })
                 .catch((error) => {
                     this.$vs.loading.close();
@@ -113,9 +141,8 @@ export default {
             };
             this.popupActive = false;
 
-
-            //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
-            const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+            const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+            //const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
 
             axios
                 .post(
@@ -165,6 +192,7 @@ export default {
                     var menuResponse = await this.$http.get("v1/User/GetMyMenus");
                     var menu = menuResponse.data.data;
                     localStorage.setItem("UserMenu", JSON.stringify(menu));
+                    await this.$http.get("v1/User/TokenRegisterWeb?regToken=" + localStorage.getItem("NotifiToken"));
                     this.$vs.loading.close();
 
                     this.$router.push({

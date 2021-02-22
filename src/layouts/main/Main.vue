@@ -234,6 +234,7 @@ export default {
         this.updateNavbarColor(color)
         this.setNavMenuVisibility(this.$store.state.mainLayoutType)
 
+        var user = JSON.parse(localStorage.getItem("UserData"));
         var menu = JSON.parse(localStorage.getItem("UserMenu"));
         var returnedMenu = [];
         var menu_home = {
@@ -243,24 +244,55 @@ export default {
             icon: "HomeIcon",
         };
         returnedMenu.push(menu_home);
-        menu.forEach(x => {
-            var menu_added = {
-                header: x.caption,
-                icon: x.icon,
-                items: []
-            };
-            x.pages.forEach(sub => {
-                var sub_menu_items = {
-                    url: "/Modules/" + sub.key,
-                    name: sub.caption,
-                    slug: sub.key,
-                    icon: sub.icon,
-
+        if (menu != null) {
+            menu.forEach(x => {
+                var menu_added = {
+                    header: x.caption,
+                    icon: x.icon,
+                    items: []
                 };
-                menu_added.items.push(sub_menu_items);
+                x.pages.forEach(sub => {
+                    var sub_menu_items = {
+                        url: "/Modules/" + sub.key,
+                        name: sub.caption,
+                        slug: sub.key,
+                        icon: sub.icon,
+
+                    };
+                    menu_added.items.push(sub_menu_items);
+                });
+                returnedMenu.push(menu_added);
             });
-            returnedMenu.push(menu_added);
-        });
+        }
+        /*
+            TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
+        */
+        if (user.email == 'becoca_25@hotmail.com') {
+            returnedMenu.push({
+                url: "/system/customer",
+                name: "MÜŞTERİ İŞLEMLERİ",
+                slug: "home",
+                icon: "UsersIcon",
+            });
+            returnedMenu.push({
+                url: "/system/rolmodul",
+                name: "ROL MODÜL İŞLEMLERİ",
+                slug: "home",
+                icon: "SlidersIcon",
+            });
+            returnedMenu.push({
+                url: "/system/logs",
+                name: "SİSTEM LOGLARI",
+                slug: "home",
+                icon: "CpuIcon",
+            });
+            returnedMenu.push({
+                url: "/system/requestlogs",
+                name: "SİSTEM İSTEK LOGLARI",
+                slug: "home",
+                icon: "KeyIcon",
+            });
+        }
 
         this.navMenuItems = returnedMenu;
 

@@ -89,28 +89,35 @@ import "prismjs/themes/prism-tomorrow.css";
 require("./assets/css/iconfont.css");
 
 import * as firebase from "firebase/app";
+import 'firebase/messaging'
 import "firebase/firestore";
 import "firebase/analytics";
 import { metadata } from "core-js/fn/reflect";
+
 
 // Vue select css
 // Note: In latest version you have to add it separately
 // import 'vue-select/dist/vue-select.css';
 
 var firebaseConfig = {
-  apiKey: "AIzaSyAp7r3XcldGnZ7gx1YH7OLGUzxvulCdT4U",
-  authDomain: "d7ksuper-panel-ebe4a.firebaseapp.com",
-  databaseURL: "https://d7ksuper-panel-ebe4a.firebaseio.com",
-  projectId: "d7ksuper-panel-ebe4a",
-  storageBucket: "d7ksuper-panel-ebe4a.appspot.com",
-  messagingSenderId: "472507559295",
-  appId: "1:472507559295:web:e1d9239fcaf657e2e0fe4a",
-  measurementId: "G-D46XL7P34Z"
+  apiKey: "AIzaSyD9Y52PJbzf_k2m_ZXO4gKyW4hsr-R_T58",
+  authDomain: "d7ksuper-panel-72a90.firebaseapp.com",
+  projectId: "d7ksuper-panel-72a90",
+  storageBucket: "d7ksuper-panel-72a90.appspot.com",
+  messagingSenderId: "932344439468",
+  appId: "1:932344439468:web:f933b3034a5de541aa3509",
+  measurementId: "G-VTWBPXBJWS"
 };
 
 firebase.initializeApp(firebaseConfig);
 firebase.analytics();
 
+navigator.serviceWorker.register('../firebase-messaging-sw.js',{scope:"../firebase-cloud-messaging-push-scope"}).then((register)=> {
+  const messaging=firebase.messaging();
+  messaging.useServiceWorker(register);
+}).catch(err=>{
+  console.log(err);
+});
 Vue.config.productionTip = false;
 
 // alias

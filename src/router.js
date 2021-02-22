@@ -59,7 +59,38 @@ const router = new Router({
           name: "home",
           props: true,
           component: () => import("./views/CustomComponentPage.vue")
-        }
+        },
+        //system logs
+        {
+          path: "/system/logs",
+          name: "system_logs",
+          component: () => import("./views/system/system_logs.vue")
+        },
+        {
+          path: "/system/requestlogs",
+          name: "system_requestlogs",
+          component: () => import("./views/system/system_request_logs.vue")
+        },
+        {
+          path: "/system/customer",
+          name: "system_customer",
+          component: () => import("./views/system/system_customer.vue")
+        },  
+        {
+          path: "/system/company/:customerId",
+          name: "system_company",
+          component: () => import("./views/system/system_company.vue")
+        },
+        {
+          path: "/system/users/:customerId",
+          name: "system_users",
+          component: () => import("./views/system/system_users.vue")
+        },
+        {
+          path: "/system/rolmodul",
+          name: "system_rol_modul",
+          component: () => import("./views/system/system_rol_modul.vue")
+        },
       ]
     },
     // =============================================================================
