@@ -194,7 +194,7 @@ export default {
         requestGraphic: {
             type: Array,
             default: () => ({
-                id: null,
+                id: 0,
                 secondaryId: 0,
                 customerName: "",
                 printSize: "",
@@ -252,16 +252,17 @@ export default {
             this.openCustomer = true;
         },
         async getCustomers() {
+              this.$vs.loading();
             var response = await this.getDatawithServer("GetCustomers");
             this.customer = JSON.parse(response.data.data.dataJson);
-            console.log(this.customer);
+             this.$vs.loading.close();
         },
         async getDatawithServer(code) {
             var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
             return response;
         },
         async saveCrm() {
-            if (this.requestGraphic.id == null) {
+            if (this.requestGraphic.id == 0) {
                 this.$vs.loading();
                 this.requestGraphic.colorQuantity = parseInt(
                     this.requestGraphic.colorQuantity
