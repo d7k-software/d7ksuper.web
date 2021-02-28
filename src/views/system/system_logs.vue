@@ -5,7 +5,7 @@
         <!-- COL 2 -->
         <div class="vx-col w-full">
             <vx-card class="mt-base">
-                <DxDataGrid :data-source="logs" :remote-operations="false" :allow-column-reordering="true" :row-alternation-enabled="true" :show-borders="true">
+                <DxDataGrid :data-source="logs" :remote-operations="false" :allow-column-reordering="true" :allow-column-resizing="true"  column-resizing-mode="nextColumn" :row-alternation-enabled="true" :show-borders="true">
                     <DxFilterRow :visible="true" />
                     <DxFilterPanel :visible="true" />
                     <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />

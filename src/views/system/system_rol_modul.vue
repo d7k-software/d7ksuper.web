@@ -37,9 +37,9 @@
             </div>
 
             <div class="vx-row">
-                <div class="vx-col w-full lg:w-1/4">
+                <!-- <div class="vx-col w-full lg:w-1/4">
                     <statistics-card-line hideChart class="mb-base" color="success" icon="PlusIcon" icon-right statistic="Yeni İzin Ekle" statisticTitle="Yeni İzin Oluşturma" @click="addPermissionPopup=true" />
-                </div>
+                </div> -->
                 <div class="vx-col w-full lg:w-1/4" v-for="(permission,index) in permissions" :key="index">
                     <statistics-card-line hideChart class="mb-base" icon="ShieldIcon" icon-right :statistic="permission.caption" :statisticTitle="permission.permissionKey" @click="selectPermission(permission)" />
                 </div>

@@ -5,19 +5,19 @@
         <!-- COL 2 -->
         <div class="vx-col w-full">
             <vx-card class="mt-base">
-                <DxDataGrid :data-source="logs" :remote-operations="false" :allow-column-reordering="true" :row-alternation-enabled="true" :show-borders="true">
+                <DxDataGrid :data-source="logs" :remote-operations="false" :allow-column-reordering="true" :allow-column-resizing="true" column-resizing-mode="nextColumn" :row-alternation-enabled="true" :show-borders="true">
                     <DxFilterRow :visible="true" />
                     <DxFilterPanel :visible="true" />
                     <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
                     <DxHeaderFilter :visible="true" />
-                    <DxColumn data-field="createTime" caption="Oluşturma Tarihi" data-type="datetime" />
+                    <DxColumn data-field="createTime" caption="Oluşturma Tarihi" data-type="datetime" :width="130" />
                     <DxColumn data-field="requestData" caption="İstek Verisi" />
                     <DxColumn data-field="requestUrl" caption="İstek Url" />
-                    <DxColumn data-field="totalTime.days" caption="Geçen (Gün)" :width="130" />
-                    <DxColumn data-field="totalTime.hours" caption="Geçen (Saat)" :width="130" />
-                    <DxColumn data-field="totalTime.minutes" caption="Geçen (Dakika)" :width="130" />
-                    <DxColumn data-field="totalTime.seconds" caption="Geçen (Saniye)" :width="130" />
-                    <DxColumn data-field="totalTime.milliseconds" caption="Geçen (MiliSaniye)" :width="130" />
+                    <DxColumn data-field="totalTime.days" caption="Gün" :width="70" />
+                    <DxColumn data-field="totalTime.hours" caption="Saat" :width="70" />
+                    <DxColumn data-field="totalTime.minutes" caption="Dakika" :width="80" />
+                    <DxColumn data-field="totalTime.seconds" caption="Saniye" :width="80" />
+                    <DxColumn data-field="totalTime.milliseconds" caption="MiliSaniye" :width="100" />
 
                     <DxGroupPanel :visible="true" />
                     <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
