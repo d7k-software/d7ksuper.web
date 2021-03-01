@@ -1,11 +1,14 @@
 <template>
   <div>
-    <div class="flex flex-wrap right" v-if="showPagination">
+    <div class="flex flex-wrap right" v-if="showPagination || todoMood">
       <div class="btn-group">
         <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
         <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
         <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
         <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
+        <vs-button v-if="todoMood" type="filled" @click="showTodoStats()"
+          >İŞ DURUMLARI</vs-button
+        >
       </div>
     </div>
 
@@ -112,6 +115,32 @@
         <div class="flex flex-wrap">
           <vs-chip color="success" v-if="data.data.IsStart"> Aktif </vs-chip>
           <vs-chip color="danger" v-else> Pasif </vs-chip>
+        </div>
+      </template>
+      <template #todoProcTemp="{ data }">
+        <div class="flex flex-wrap">
+          <vx-tooltip text="İş Düzenle">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="editTodoClick(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="İş Sil">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="danger"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+              @click="deleteTodo(data)"
+            ></vs-button>
+          </vx-tooltip>
         </div>
       </template>
       <template #countingProcTemp="{ data }">
@@ -244,6 +273,115 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="editTodo">
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>İş Adı</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input
+              class="w-full"
+              placeholder="İş Adı"
+              v-model="selectedTodo.WorkName"
+            />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>İş Durumu</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample"
+              label=""
+              v-model="selectedStatus"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item"
+                :text="item.name"
+                v-for="(item, index) in todoStatutes"
+              />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateTodo()"
+              >Düzenlemeyi Kaydet</vs-button
+            >
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="İş Durumları"
+      :active.sync="showTodoStatus"
+    >
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" placeholder="Durum" v-model="statName" />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveTodoStatus()"
+              >Kaydet</vs-button
+            >
+          </div>
+        </div>
+        <vs-table
+          ref="table"
+          width="100%"
+          height="80%"
+          single
+          v-model="selected"
+          max-items="6"
+          pagination
+          :data="todoStatutes"
+        >
+          <template slot="thead">
+            <vs-th sort-key="id">Kod</vs-th>
+            <vs-th sort-key="name">Ad</vs-th>
+            <vs-th sort-key="id">İşlem</vs-th>
+          </template>
+
+          <template slot-scope="{ data }">
+            <tbody>
+              <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                <vs-td>
+                  <p class="product-name font-medium truncate">
+                    {{ tr.id }}
+                  </p>
+                </vs-td>
+
+                <vs-td>
+                  <p class="product-category">{{ tr.name }}</p>
+                </vs-td>
+                <vs-td>
+                  <vx-tooltip text="Durum Sil">
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="deleteTodoStat(tr.id)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </vs-td>
+              </vs-tr>
+            </tbody>
+          </template>
+        </vs-table>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -275,7 +413,7 @@ import DxButton from "devextreme-vue/button";
 import GraphicAdded from "../cusomview/graphicAdded";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
-
+import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
 
 import flatPickr from "vue-flatpickr-component";
@@ -298,6 +436,7 @@ export default {
     DxSelection,
     DxGroupPanel,
     DxGrouping,
+    "v-select": vSelect,
     DxFilterRow,
     DxLoadPanel,
     DxMasterDetail,
@@ -319,26 +458,43 @@ export default {
       lastPagination: 30,
       url: "",
       columns: null,
+      selectedCustomer: [],
       dataSource: null,
       dataSub: null,
+      openCustomerSelect: false,
       isMaster: false,
-      openCustomer: false,
       selected: "",
       selectedMusteri: null,
       taskEndPopup: false,
       selectedEndTask: [],
       status: [],
+      todoStatutes: [],
+      customer: null,
+      todoMood: false,
       sureC_STAT: "",
+      showTodoStatus: false,
       pageSizes: 10,
+      selectedStatus: [],
       allowRowAlternative: true,
       editCount: false,
+      editTodo: false,
+      selectedTodo: [],
       selectedCount: [],
+      statName: "",
       configdateTimePicker: {
         enableTime: true,
         dateFormat: "Y-m-d H:i",
         locale: Turkish,
       },
     };
+  },
+  watch: {
+    selected: function (val, old) {
+      if (val != null) {
+        this.openCustomerSelect = false;
+        this.selectedCustomer.customerName = val.AD;
+      }
+    },
   },
   methods: {
     openEdit(data) {
@@ -415,13 +571,68 @@ export default {
       this.selectedCount = data.data;
       this.editCount = true;
     },
+    showTodoStats() {
+      this.showTodoStatus = true;
+    },
+    async editTodoClick(data) {
+      this.selectedTodo = data.data;
+      this.selectedStatus = this.todoStatutes.filter(
+        (s) => s.id == this.selectedTodo.Status.Id
+      )[0];
+
+      this.selectedTodo.StatusId = this.selectedStatus.id;
+      console.log(this.selectedTodo.StatusId);
+
+      this.editTodo = true;
+    },
+    async saveUpdateTodo() {
+      this.$vs.loading();
+      this.selectedTodo.StatusId = this.selectedStatus.id;
+      this.selectedTodo.Status = null;
+      await this.$http.post("v2/ToDo/UpdateToDoWork", this.selectedTodo);
+      this.editTodo = false;
+      this.initData();
+
+      notify("İş Güncellendi.", "success", 1000);
+    },
+    async saveTodoStatus() {
+       if (
+        this.statName == null ||
+        this.statName == "" 
+      ) {
+        notify("İş durumu adı zorunludur.", "error", 1000);
+        return;
+      }
+      this.showTodoStatus = false;
+
+      this.$vs.loading();
+
+      var response = await this.$http.post("v2/ToDo/CreateToDoStatus", {
+        Name: this.statName
+      });
+      this.statName="";
+      this.initData();
+    },
+    openCustomerPopup() {
+      this.openCustomerSelect = true;
+    },
+    async getCustomers() {
+      this.$vs.loading();
+      var response = await this.getDatawithServer("GetCustomers");
+      this.customer = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading.close();
+    },
+    async getDatawithServer(code) {
+      var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
+      return response;
+    },
     async updateCounting() {
       this.$vs.loading();
       await this.$http.post(
         "v2/Counting/EditCounting?countingId=" + this.selectedCount.Id,
         {
           name: this.selectedCount.Name,
-          endTime:  new Date(this.selectedCount.EndTime).toJSON(),
+          endTime: new Date(this.selectedCount.EndTime).toJSON(),
           isVisible: this.selectedCount.IsVisible,
         }
       );
@@ -488,6 +699,47 @@ export default {
           }, 0);
 
           notify("Sayım Silindi.", "success", 1000);
+        },
+      });
+    },
+    async deleteTodo(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `İş Silme`,
+        text: "İşi silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.get(
+            "v2/ToDo/DeleteToDoWork?id=" + data.data.Id
+          );
+          this.initData();
+
+          notify("İş Silindi.", "success", 1000);
+        },
+      });
+    },
+    async deleteTodoStat(data) {
+      this.showTodoStatus = false;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Durum Silme`,
+        text: "Durumu silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          console.log(data);
+          var response = await this.$http.get(
+            "v2/ToDo/DeleteToDoStatus?id=" + data
+          );
+
+          this.initData();
+
+          notify("Durum Silindi.", "success", 1000);
         },
       });
     },
@@ -569,8 +821,16 @@ export default {
       }
       this.$vs.loading();
       var response = await this.$http.get(this.url);
+      console.clear();
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
+
+      if (window.location.pathname.indexOf("Todo") !== -1) {
+        this.todoMood = true;
+        var responseStatutes = await this.$http.get("v2/ToDo/GetToDoStatuses");
+        this.todoStatutes = responseStatutes.data;
+      }
+
       this.$vs.loading.close();
 
       // var keyNames = Object.keys(response.data[0]);
