@@ -116,7 +116,7 @@ export default {
                 password: '',
                 erpUserName: '',
                 erpStaffNo: '',
-                isVerification: false,
+                isVerification: true,
                 customerId: 0,
                 title: '',
                 gender: 0,
