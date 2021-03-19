@@ -376,23 +376,27 @@
       title="Sorgu Düzenle"
       :active.sync="detailsQueryPopup"
     >
-    
-      <vs-input
-        icon-no-border
-        icon="icon icon-user"
-        icon-pack="feather"
-        label-placeholder="Başlık"
+    <vs-input
+        label="Başlık"
+        placeholder="Başlık"
         v-model="selectedQuery.caption"
-        class="w-full"
-      />
-      <vs-input
+        name="email"
         icon-no-border
+        class="w-full"
         icon="icon icon-user"
         icon-pack="feather"
-        label-placeholder="Key"
-        v-model="selectedQuery.queryKey"
-        class="w-full"
       />
+      <vs-input
+        label="Key"
+        placeholder="Key"
+        v-model="selectedQuery.queryKey"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      
       <codemirror
         v-model="selectedQuery.queryText"
         :options="cmOptions"
@@ -401,7 +405,7 @@
       />
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="Sorgu Erişim Tipi"
         v-model="selectedQuery.queryAccessType"
       >
         <vs-select-item :value="0" text="GENEL" />
@@ -450,7 +454,7 @@
       </vs-select>
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="ERP Tipi"
         v-model="selectedQuery.erpType"
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
@@ -458,7 +462,7 @@
       </vs-select>
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="Veritabanı Tipi"
         v-model="selectedQuery.erpDbType"
       >
         <vs-select-item :value="0" text="MSSQL" />
