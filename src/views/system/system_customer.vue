@@ -44,7 +44,7 @@
                             <vx-tooltip text="Sil">
                                 <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather" icon="icon-delete" @click="
                       () => {
-                        popupActivo = true;
+                        //popupActivo = true;
                         deleteCustomer();
                       }
                     "></vs-button>

@@ -83,15 +83,15 @@
           </div>
         </div>
       </vs-collapse-item>
-      <vs-collapse-item>
+      <!-- <vs-collapse-item>
         <div slot="header">
           <b>İzinler</b>
         </div>
 
         <div class="vx-row">
-          <!-- <div class="vx-col w-full lg:w-1/4">
+          <div class="vx-col w-full lg:w-1/4">
                     <statistics-card-line hideChart class="mb-base" color="success" icon="PlusIcon" icon-right statistic="Yeni İzin Ekle" statisticTitle="Yeni İzin Oluşturma" @click="addPermissionPopup=true" />
-                </div> -->
+                </div>//burası bu div kapanacak
           <div
             class="vx-col w-full lg:w-1/4"
             v-for="(permission, index) in permissions"
@@ -108,7 +108,7 @@
             />
           </div>
         </div>
-      </vs-collapse-item>
+      </vs-collapse-item> -->
       <vs-collapse-item>
         <div slot="header">
           <b>Sorgular</b>
@@ -511,7 +511,7 @@
       />
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="Sorgu Erişim Tipi"
         v-model="requestQueryAdd.queryAccessType"
       >
         <vs-select-item :value="0" text="GENEL" />
@@ -560,7 +560,7 @@
       </vs-select>
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="Erp Tipi"
         v-model="requestQueryAdd.erpType"
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
@@ -568,7 +568,7 @@
       </vs-select>
       <vs-select
         class="selectExample w-full"
-        label="Menü Tipi"
+        label="Veritabanı Tipi"
         v-model="requestQueryAdd.erpDbType"
       >
         <vs-select-item :value="0" text="MSSQL" />

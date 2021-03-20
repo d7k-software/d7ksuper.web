@@ -70,35 +70,48 @@
       <div class="vx-row">
         <div class="vx-col w-full">
           <vs-input
-        label="Başlık"
-        placeholder="Başlık"
-        v-model="componentRequest.caption"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-input
-        label="Key"
-        placeholder="Key"
-        v-model="componentRequest.componentKey"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-input
-        label="Url"
-        placeholder="Url"
-        v-model="componentRequest.getEndPoint"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />          
+            label="Başlık"
+            placeholder="Başlık"
+            v-model="componentRequest.caption"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <!-- <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Key"
+            v-model="selectedComponentKey"
+          >
+            <vs-select-item
+              :value="key.queryKey"
+              :text="key.queryKey"
+              v-for="(key, index) in keyComponent"
+              :key="index"
+            />
+          </vs-select> -->
+          <vs-input
+            label="Key"
+            placeholder="Key"
+            v-model="componentRequest.componentKey"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Url"
+            placeholder="Url"
+            v-model="componentRequest.getEndPoint"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
           <vs-select
             class="w-full"
             label="Menü Tipi"
@@ -115,6 +128,13 @@
             <vs-select-item :value="8" text="EDIT" />
             <vs-select-item :value="9" text="EDIT" />
           </vs-select>
+
+          <br />
+          <!-- <vs-textarea
+            label="Yeni Kolon Ayarınızı Ekleyin"
+            v-model="componentRequest.settingsText"
+          /> -->
+
           <!-- <vs-select
             class="w-full"
             label="Erişim Tipi"
@@ -125,7 +145,7 @@
             <vs-select-item :value="2" text="FİRMA ÖZEL" />
             <vs-select-item :value="3" text="KULLANICIYA ÖZEL" />
           </vs-select> -->
-           
+
           <vs-button
             style="width: 100%; margin-top: 10px"
             color="success"
@@ -169,38 +189,38 @@
     >
       <div class="vx-row">
         <div class="vx-col w-full">
-            <vs-input
-        label="Başlık"
-        placeholder="Başlık"
-        v-model="selectedComponent.caption"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-input
-        label="Key"
-        placeholder="Key"
-        v-model="selectedComponent.componentKey"
-        name="email"
-        icon-no-border
-        disabled 
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-input
-        label="Url"
-        placeholder="Url"
-        v-model="selectedComponent.getEndPoint"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />        
-         
+          <vs-input
+            label="Başlık"
+            placeholder="Başlık"
+            v-model="selectedComponent.caption"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Key"
+            placeholder="Key"
+            v-model="selectedComponent.componentKey"
+            name="email"
+            icon-no-border
+            disabled
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Url"
+            placeholder="Url"
+            v-model="selectedComponent.getEndPoint"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+
           <vs-select
             class="w-full"
             label="Menü Tipi"
@@ -217,6 +237,13 @@
             <vs-select-item :value="8" text="EDIT" />
             <vs-select-item :value="9" text="EDIT" />
           </vs-select>
+          <br />
+          <!-- <vs-textarea
+            label="Yeni Kolon Ayarınızı Ekleyin"
+            v-model="selectedComponent.settingsText"
+          /> -->
+
+
           <!-- <vs-select
             class="w-full"
             label="Erişim Tipi"
@@ -227,7 +254,7 @@
             <vs-select-item :value="2" text="FİRMA ÖZEL" />
             <vs-select-item :value="3" text="KULLANICIYA ÖZEL" />
           </vs-select> -->
-         
+
           <vs-button
             style="width: 100%; margin-top: 10px"
             color="success"
@@ -304,11 +331,14 @@ export default {
         componentAccessType: 0,
         permissionId: 0,
         pageId: 0,
+        settingsText: "",
         icon: "",
         getEndPoint: "",
       },
       detailComponentPopup: false,
       selectedComponent: {},
+      keyComponent: [],
+      selectedComponentKey: {},
     };
   },
   watch: {
@@ -371,9 +401,12 @@ export default {
       }
     },
     async addComponent() {
-        this.componentRequest.pageId=this.pageId;
-        this.componentRequest.permissionId=this.permissionId;
-        this.componentRequest.componentAccessType=0;
+      this.componentRequest.pageId = this.pageId;
+      this.componentRequest.permissionId = this.permissionId;
+      this.componentRequest.componentAccessType = 0;
+      console.log(this.selectedComponentKey);
+      //this.componentRequest.componentKey = this.selectedComponentKey;
+
       await services.post(
         "Component/AddComponent",
         this.componentRequest,
@@ -384,7 +417,7 @@ export default {
       this.addComponentPopup = false;
     },
     async updateComponent() {
-        this.selectedComponent.componentAccessType=0;
+      this.selectedComponent.componentAccessType = 0;
       await services.post(
         "Component/UpdateComponent",
         this.selectedComponent,
@@ -398,6 +431,12 @@ export default {
       this.selectedComponent = val;
       this.detailComponentPopup = true;
     },
+    async getKeyComponent() {
+      this.keyComponent = await services.get("Query/GetQueries", this);
+    },
+  },
+  created() {
+    this.getKeyComponent();
   },
 };
 </script>
