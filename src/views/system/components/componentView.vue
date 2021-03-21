@@ -130,10 +130,10 @@
           </vs-select>
 
           <br />
-          <!-- <vs-textarea
+          <vs-textarea
             label="Yeni Kolon Ayarınızı Ekleyin"
-            v-model="componentRequest.settingsText"
-          /> -->
+            v-model="componentRequest.settingText"
+          />
 
           <!-- <vs-select
             class="w-full"
@@ -238,10 +238,10 @@
             <vs-select-item :value="9" text="EDIT" />
           </vs-select>
           <br />
-          <!-- <vs-textarea
+          <vs-textarea
             label="Yeni Kolon Ayarınızı Ekleyin"
-            v-model="selectedComponent.settingsText"
-          /> -->
+            v-model="selectedComponent.settingText"
+          />
 
 
           <!-- <vs-select
@@ -331,7 +331,7 @@ export default {
         componentAccessType: 0,
         permissionId: 0,
         pageId: 0,
-        settingsText: "",
+        settingText: "",
         icon: "",
         getEndPoint: "",
       },

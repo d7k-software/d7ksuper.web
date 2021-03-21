@@ -16,6 +16,17 @@
         <div slot="header">
           <b>Roller</b>
         </div>
+        <div class="vx-row justify-end" style="margin-right: 5px">
+          <vs-input
+            icon-pack="feather"
+            icon="icon-search"
+            placeholder="Search"
+            v-model="searchRole"
+            class="is-label-placeholder"
+            @input="searchResultRole"
+          />
+        </div>
+        <br />
         <div class="vx-row">
           <div class="vx-col w-full lg:w-1/4">
             <statistics-card-line
@@ -52,7 +63,17 @@
         <div slot="header">
           <b>Modüller</b>
         </div>
-
+        <div class="vx-row justify-end" style="margin-right: 5px">
+          <vs-input
+            icon-pack="feather"
+            icon="icon-search"
+            placeholder="Search"
+            v-model="search"
+            class="is-label-placeholder"
+            @input="searchResultModule"
+          />
+        </div>
+        <br />
         <div class="vx-row">
           <div class="vx-col w-full lg:w-1/4">
             <statistics-card-line
@@ -113,7 +134,17 @@
         <div slot="header">
           <b>Sorgular</b>
         </div>
-
+        <div class="vx-row justify-end" style="margin-right: 5px">
+          <vs-input
+            icon-pack="feather"
+            icon="icon-search"
+            placeholder="Search"
+            v-model="searchQuerys"
+            class="is-label-placeholder"
+            @input="searchResultQuerys"
+          />
+        </div>
+        <br />
         <div class="vx-row">
           <div class="vx-col w-full lg:w-1/3">
             <statistics-card-line
@@ -285,7 +316,7 @@
       title="Yeni Modül Ekle"
       :active.sync="addModulePopup"
     >
-    <vs-input
+      <vs-input
         label="Başlık"
         placeholder="Başlık"
         v-model="requestModule.caption"
@@ -303,7 +334,7 @@
         icon="icon icon-user"
         icon-pack="feather"
       />
-     <vs-input
+      <vs-input
         label="Simge"
         placeholder="Simge"
         v-model="requestModule.icon"
@@ -312,7 +343,7 @@
         icon="icon icon-user"
         icon-pack="feather"
       />
-     
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -344,15 +375,15 @@
         label="Rol Tipi"
         v-model="requestRoleAdd.roleAccessType"
       >
-        <vs-select-item :value="0" text="GENEL"/>
+        <vs-select-item :value="0" text="GENEL" />
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
-      </vs-select>      
+      </vs-select>
       <vs-select
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestRoleAdd.customerId"
         v-if="requestRoleAdd.roleAccessType == 1"
-      >      
+      >
         <vs-select-item
           :value="customer.id"
           :text="customer.caption"
@@ -376,7 +407,7 @@
       title="Sorgu Düzenle"
       :active.sync="detailsQueryPopup"
     >
-    <vs-input
+      <vs-input
         label="Başlık"
         placeholder="Başlık"
         v-model="selectedQuery.caption"
@@ -396,7 +427,7 @@
         icon="icon icon-user"
         icon-pack="feather"
       />
-      
+
       <codemirror
         v-model="selectedQuery.queryText"
         :options="cmOptions"
@@ -482,7 +513,7 @@
       title="Yeni Sorgu Ekle"
       :active.sync="addQueryPopup"
     >
-    <vs-input
+      <vs-input
         label="Başlık"
         placeholder="Başlık"
         v-model="requestQueryAdd.caption"
@@ -502,7 +533,7 @@
         icon="icon icon-user"
         icon-pack="feather"
       />
-      
+
       <codemirror
         v-model="requestQueryAdd.queryText"
         :options="cmOptions"
@@ -607,9 +638,12 @@ export default {
   data() {
     return {
       roles: [],
+      tempRoles: [],
       modules: [],
+      tempModules: [],
       permissions: [],
       querys: [],
+      tempQuerys: [],
       wasSidebarOpen: null,
       popupActivo: false,
       addModulePopup: false,
@@ -663,6 +697,9 @@ export default {
       },
       detailPermissionPopup: false,
       selectedPermission: {},
+      search: "",
+      searchRole: "",
+      searchQuerys: "",
     };
   },
   metaInfo() {
@@ -671,6 +708,39 @@ export default {
     };
   },
   methods: {
+    
+     searchResultQuerys(data) {
+      console.log(data);
+      if (data.length > 2) {
+        this.querys = this.tempQuerys.filter((item) => {
+          return item.caption.toLowerCase().includes(data.toLowerCase());
+        });
+      } else {
+        this.querys = this.tempQuerys;
+      }
+      //   return tempRecipes
+    },
+    searchResultModule(data) {
+      console.log(data);
+      if (data.length > 2) {
+        this.modules = this.tempModules.filter((item) => {
+          return item.caption.toLowerCase().includes(data.toLowerCase());
+        });
+      } else {
+        this.modules = this.tempModules;
+      }
+      //   return tempRecipes
+    },
+    searchResultRole(data) {
+      console.log(data);
+      if (data.length > 2) {
+        this.roles = this.tempRoles.filter((item) => {
+          return item.caption.toLowerCase().includes(data.toLowerCase());
+        });
+      } else {
+        this.roles = this.tempRoles;
+      }
+    },
     async getUsers() {
       this.users = await services.get("User/GetUsers", this);
     },
@@ -682,15 +752,18 @@ export default {
     },
     async getRoles() {
       this.roles = await services.get("Role/GetRoles", this);
+      this.tempRoles = this.roles;
     },
     async getModules() {
       this.modules = await services.get("Module/GetModules", this);
+      this.tempModules = this.modules;
     },
     async getPermission() {
       this.permissions = await services.get("Permission/GetPermissions", this);
     },
     async getQueries() {
       this.querys = await services.get("Query/GetQueries", this);
+      this.tempQuerys = this.querys;
     },
     async updateCustomer() {
       await services.post("Company/UpdateCompany", this.selectedCustomer, this);
@@ -744,16 +817,17 @@ export default {
       this.detailsQueryPopup = false;
     },
     async addRole() {
-        if(this.requestRoleAdd.roleAccessType===0){
-            this.requestRoleAdd.customerId=null;
-        }
+      if (this.requestRoleAdd.roleAccessType === 0) {
+        this.requestRoleAdd.customerId = null;
+      }
       await services.post("Role/AddRole", this.requestRoleAdd, this);
       notify("Rol Eklendi", "success", 1500);
-      this.requestRoleAdd.caption="";
-      this.requestRoleAdd.roleAccessType=0;
+      this.requestRoleAdd.caption = "";
+      this.requestRoleAdd.roleAccessType = 0;
       this.getRoles();
       this.addRolePopup = false;
     },
+    changeText() {},
     selectModuleWithPage(val) {
       this.selectedModule = val;
       this.pageDraw = true;
