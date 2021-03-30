@@ -104,7 +104,7 @@
           />
           <vs-input
             label="Url"
-            placeholder="Url"
+            placeholder="v1/Dynamic/GetAll?queryKey=GetUnsuitability"
             v-model="componentRequest.getEndPoint"
             name="email"
             icon-no-border

@@ -268,6 +268,12 @@ export default {
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
         if (user.email == 'becoca_25@hotmail.com') {
+             returnedMenu.push({
+                url: "/system/notifyView",
+                name: "DUYURULAR",
+                slug: "home",
+                icon: "PhoneIcon",
+            });
             returnedMenu.push({
                 url: "/system/customer",
                 name: "MÜŞTERİ İŞLEMLERİ",
@@ -292,6 +298,19 @@ export default {
                 slug: "home",
                 icon: "KeyIcon",
             });
+            returnedMenu.push({
+                url: "/system/printer",
+                name: "Etiketler",
+                slug: "home",
+                icon: "PrinterIcon",
+            });
+            returnedMenu.push({
+                url: "/system/notificationView",
+                name: "Bildirimler",
+                slug: "home",
+                icon: "BellIcon",
+            });
+            
         }
 
         this.navMenuItems = returnedMenu;

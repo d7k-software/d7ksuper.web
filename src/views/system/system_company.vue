@@ -215,6 +215,7 @@
         label="Başlık"
         v-model="addCustomerReq.caption"
       />
+      
       <vs-input
         style="width: 100%"
         label="Firma Kodu"
@@ -230,11 +231,21 @@
         label="Firma Yılı"
         v-model="addCustomerReq.company_Year"
       />
-      <vs-input
+       <vs-input
+            label="Api Url"
+            placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
+            v-model="addCustomerReq.apiUrl"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+      <!-- <vs-input
         style="width: 100%"
         label="Api Url"
         v-model="addCustomerReq.apiUrl"
-      />
+      /> -->
       <vs-input
         style="width: 100%"
         label="Klasör Yolu"
@@ -272,16 +283,36 @@
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
       </vs-select>
-       <vs-input
+      <vs-input
+            label="Mediation Api Url"
+            placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
+            v-model="addCustomerReq.mediationApiUrl"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+       <!-- <vs-input
         style="width: 100%"
         label="Mediation Api Url"
         v-model="addCustomerReq.mediationApiUrl"
-      />
-      <vs-input
+      /> -->
+       <vs-input
+            label="Mediation Url"
+            placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
+            v-model="addCustomerReq.mediationUrl"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+      <!-- <vs-input
         style="width: 100%"
         label="Mediation Url"
         v-model="addCustomerReq.mediationUrl"
-      />
+      /> -->
       <vs-select
         class="selectExample w-full"
         label="Müşteri"

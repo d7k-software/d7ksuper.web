@@ -316,33 +316,37 @@
       title="Yeni Modül Ekle"
       :active.sync="addModulePopup"
     >
+    <vs-input
+            label="Başlık"
+            placeholder="Başlık"
+            v-model="requestModule.caption"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
       <vs-input
-        label="Başlık"
-        placeholder="Başlık"
-        v-model="requestModule.caption"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
+            label="Key"
+            placeholder="Key"
+            v-model="requestModule.moduleKey"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
       <vs-input
-        label="Key"
-        placeholder="Key"
-        v-model="requestModule.moduleKey"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <vs-input
-        label="Simge"
-        placeholder="Simge"
-        v-model="requestModule.icon"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
+            label="Simge"
+            placeholder="Simge"
+            v-model="requestModule.icon"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+      
 
       <vs-button
         style="width: 100%; margin-top: 10px"

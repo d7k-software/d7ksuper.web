@@ -1,0 +1,373 @@
+<template>
+  <div id="profile-page">
+    <!-- COL AREA -->
+    <div class="vx-row">
+      <!-- COL 2 -->
+      <div class="vx-col w-full">
+        <vs-button
+          style="margin-left: 5px; float: right"
+          color="primary"
+          type="filled"
+          icon-pack="feather"
+          icon="icon-plus"
+          @click="popupAdd = true"
+          >Yeni Bildirim Ekle</vs-button
+        >
+        <vx-card class="mt-base">
+          <DxDataGrid
+            :data-source="notifications"
+            :remote-operations="false"
+            :allow-column-reordering="true"
+            :row-alternation-enabled="true"
+            :show-borders="true"
+          >
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+            <DxHeaderFilter :visible="true" />
+            <DxColumn data-field="title" caption="Başlık" />
+            <DxColumn data-field="description" caption="Açıklama" />
+            <DxColumn
+              data-field="user.firstName"
+              caption="Kullanıcı Adı"
+              :width="120"
+            />
+            <DxColumn
+              data-field="user.lastName"
+              caption="Kullanıcı Soyadı"
+              :width="180"
+            />
+            <DxColumn
+              data-field="company.caption"
+              caption="Şirket"
+              :width="120"
+            />
+            <DxColumn
+              data-field="customer.caption"
+              caption="Müşteri"
+              :width="120"
+            />
+            <DxColumn
+              data-field="notificationType.name"
+              caption="Notification Tipi"
+              :width="120"
+            />
+            <!-- <DxColumn data-field="labelData" caption="Etiket" />
+            <DxColumn
+              data-field="wrapCount"
+              caption="Karakter Sayısı"
+              :width="80"
+            /> -->
+            <DxColumn
+              caption="İşlem"
+              cell-template="settingTemplate"
+              :width="120"
+            />
+            <template #settingTemplate="{ data }">
+              <div class="flex flex-wrap">
+               
+                <vx-tooltip text="Sil">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-delete"
+                    @click="
+                      () => {
+                        //popupActivo = true;
+                        selectedLabel = data.data;
+                        deleteLabel();
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
+            <DxGroupPanel :visible="true" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="100" />
+          </DxDataGrid>
+        </vx-card>
+      </div>
+    </div>
+    <vs-popup
+      class="holamundo"
+      title="Etiket Düzenle"
+      height="auto"
+      :active.sync="popupActivo"
+    >
+      <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
+      <br />
+      <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
+      <!-- <vs-select
+        class="selectExample w-full"
+        label="Müşteri"
+        v-model="requestRoleAdd.customerId"
+        v-if="requestRoleAdd.roleAccessType == 1"
+      > -->
+      <!-- <span>Müşteri</span>
+      <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
+
+      <vs-select
+        class="selectExample w-full"
+        label="Müşteri"
+        v-model="selectedLabel.customerId"
+      >
+        <vs-select-item
+          :value="labelCustomers.id"
+          :text="labelCustomers.caption"
+          v-for="(labelCustomers, index) in labelCustomers"
+          :key="index"
+        />
+      </vs-select>
+
+      <vs-input
+        style="width: 100%"
+        label="Karakter Sayısı"
+        v-model="selectedLabel.wrapCount"
+      />
+      <vs-button
+        style="width: 100%; margin-top: 10px"
+        color="success"
+        type="border"
+        @click="updateLabel()"
+        >Güncelle</vs-button
+      >
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Yeni Bildirim Ekle"
+      height="auto"
+      :active.sync="popupAdd"
+    >
+      <vs-input
+        style="width: 100%"
+        label="Başlık"
+        v-model="addRequestNotification.title"
+      />
+      <br />
+      <vs-textarea
+        label="Açıklama"
+        v-model="addRequestNotification.description"
+      />
+      <vs-select
+        class="selectExample w-full"
+        label="Kullanıcı"
+        v-model="addRequestNotification.userId"
+      >
+        <vs-select-item
+          :value="users.id"
+          :text="users.email"
+          v-for="(users, index) in users"
+          :key="index"
+        />
+      </vs-select>
+      <vs-select
+        class="selectExample w-full"
+        label="Müşteri"
+        v-model="addRequestNotification.customerId"
+      >
+        <vs-select-item
+          :value="customers.id"
+          :text="customers.caption"
+          v-for="(customers, index) in customers"
+          :key="index"
+        />
+      </vs-select>
+      <vs-select
+        class="selectExample w-full"
+        label="Şirket"
+        v-model="addRequestNotification.companyId"
+      >
+        <vs-select-item
+          :value="companies.id"
+          :text="companies.caption"
+          v-for="(companies, index) in companies"
+          :key="index"
+        />
+      </vs-select>
+      <vs-select
+        class="selectExample w-full"
+        label="Notification Tipi"
+        v-model="addRequestNotification.notificationTypeId"
+      >
+        <vs-select-item
+          :value="notificationTypes.id"
+          :text="notificationTypes.name"
+          v-for="(notificationTypes, index) in notificationTypes"
+          :key="index"
+        />
+      </vs-select>
+      <br />
+      <vs-button
+        style="width: 100%; margin-top: 10px"
+        color="success"
+        type="border"
+        @click="addNotification()"
+        >Kaydet</vs-button
+      >
+    </vs-popup>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxGrouping,
+  DxGroupPanel,
+  DxPager,
+  DxPaging,
+  DxSearchPanel,
+  DxHeaderFilter,
+  DxFilterRow,
+  DxFilterPanel,
+  DxFilterBuilderPopup,
+  DxScrolling,
+} from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
+import services from "../../adminServices";
+import vSelect from "vue-select";
+export default {
+  data() {
+    return {
+      selectedCustomer: [],
+      selectedLabel: [],
+      notifications: [],
+      labelCustomers: [],
+      selectedCustomerId: 0,
+      isNavOpen: false,
+      newsData: [],
+      wasSidebarOpen: null,
+      pageSizes: [50, 100, 200, 500],
+      filterBuilderPopupPosition: {
+        of: window,
+        at: "top",
+        my: "top",
+        offset: { y: 10 },
+      },
+      addRequestNotification: {
+        title: "",
+        description: "",
+        userId: 0,
+        companyId: 0,
+        customerId: 0,
+        notificationTypeId: 0,
+      },
+      popupActivo: false,
+      popupAdd: false,
+      users: [],
+      customers: [],
+      companies: [],
+      notificationTypes: [],
+    };
+  },
+  metaInfo() {
+    return {
+      title: "Home",
+    };
+  },
+  methods: {
+    async getData() {
+      this.notifications = await services.get(
+        "Notification/GetNotification",
+        this
+      );
+      this.getUser();
+      this.getCustomer();
+      this.getCompany();
+      this.getNotificationType();
+    },
+    async getUser() {
+      this.users = await services.get("User/GetUsers", this);
+    },
+    async getCustomer() {
+      this.customers = await services.get("Customer/GetCustomers", this);
+    },
+    async getCompany() {
+      this.companies = await services.get("Company/GetCompany", this);
+    },
+    async getNotificationType() {
+      this.notificationTypes = await services.get(
+        "Notification/GetNotificationType",
+        this
+      );
+    },
+    async addNotification() {
+      if (this.addRequestNotification.customerId === 0) {
+        this.addRequestNotification.customerId = null;
+      }
+      if (this.addRequestNotification.companyId === 0) {
+        this.addRequestNotification.companyId = null;
+      }
+      if (this.addRequestNotification.userId === 0) {
+        this.addRequestNotification.userId = "";
+      }
+      await services.post(
+        "Notification/AddNotification",
+        this.addRequestNotification,
+        this
+      );
+      notify("Bildirim Eklendi", "success", 1500);
+      this.popupAdd = false;
+      this.getData();
+    },
+    selectLabel(val) {
+      this.popupActivo = true;
+      this.selectedLabel = val.values;
+    },
+    async updateLabel() {
+      this.selectedLabel.wrapCount = parseInt(this.selectedLabel.wrapCount);
+      await services.post(
+        "Printer/UpdatePrinterLabel",
+        this.selectedLabel,
+        this
+      );
+      notify("Etiketler Güncellendi", "success", 1500);
+      this.popupActivo = false;
+    },
+    async deleteLabel() {
+      console.log(this.selectedLabel.id);
+      await services.get(
+        `Notification/DeleteNotification?id=${this.selectedLabel.id}`,
+        this
+      );
+      notify("Etiket Silindi", "success", 1500);
+      this.getData();
+    },
+  },
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    "v-select": vSelect,
+  },
+  mounted() {
+    this.wasSidebarOpen = this.$store.state.reduceButton;
+    this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
+    this.getData();
+  },
+  beforeDestroy() {
+    if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+  },
+};
+</script>
+
+<style lang="scss">

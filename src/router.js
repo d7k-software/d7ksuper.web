@@ -67,6 +67,16 @@ const router = new Router({
           component: () => import("./views/system/system_logs.vue")
         },
         {
+          path: "/system/notifyView",
+          name: "notifyView",
+          component: () => import("./views/system/notifyView.vue")
+        },
+        {
+          path: "/system/printer",
+          name: "system_printer_label",
+          component: () => import("./views/system/system_printer_label.vue")
+        },
+        {
           path: "/system/requestlogs",
           name: "system_requestlogs",
           component: () => import("./views/system/system_request_logs.vue")
@@ -91,6 +101,11 @@ const router = new Router({
           name: "system_rol_modul",
           component: () => import("./views/system/system_rol_modul.vue")
         },
+        {
+          path: "/system/notificationView",
+          name: "notificationView",
+          component: () => import("./views/system/notificationView.vue")
+        }
       ]
     },
     // =============================================================================
