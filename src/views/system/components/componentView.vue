@@ -102,7 +102,7 @@
             icon="icon icon-user"
             icon-pack="feather"
           />
-          <vs-input
+          <!-- <vs-input
             label="Url"
             placeholder="v1/Dynamic/GetAll?queryKey=GetUnsuitability"
             v-model="componentRequest.getEndPoint"
@@ -111,8 +111,22 @@
             class="w-full"
             icon="icon icon-user"
             icon-pack="feather"
-          />
-          <vs-select
+          /> -->
+          <br />
+          <vx-input-group class="mb-base">
+            <vs-input
+              title="URL"
+              v-model="componentRequest.getEndPoint"
+              placeholder="URL"
+            />
+
+            <template slot="append">
+              <div class="append-text bg-primary" @click="addURLExam">
+                <span>Url</span>
+              </div>
+            </template>
+          </vx-input-group>
+          <!-- <vs-select
             class="w-full"
             label="Menü Tipi"
             v-model="componentRequest.componentType"
@@ -127,7 +141,15 @@
             <vs-select-item :value="7" text="POST_GRID" />
             <vs-select-item :value="8" text="EDIT" />
             <vs-select-item :value="9" text="EDIT" />
-          </vs-select>
+          </vs-select> -->
+
+          <span>Menu Tipi</span>
+          <v-select
+            label="menuValue"
+            :value="id"
+            :options="menutypes"
+            v-model="componentRequest.componentType"
+          />
 
           <br />
           <vs-textarea
@@ -243,7 +265,6 @@
             v-model="selectedComponent.settingText"
           />
 
-
           <!-- <vs-select
             class="w-full"
             label="Erişim Tipi"
@@ -295,6 +316,8 @@
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import services from "../../../adminServices";
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
+import vSelect from "vue-select";
+
 export default {
   props: {
     isSidebarActive: {
@@ -314,6 +337,7 @@ export default {
   components: {
     VuePerfectScrollbar,
     StatisticsCardLine,
+     "v-select": vSelect,
   },
   data() {
     return {
@@ -323,6 +347,48 @@ export default {
         maxScrollbarLength: 60,
         wheelSpeed: 0.6,
       },
+      menutypes: [
+        {
+          menuValue: "ADD",
+          id: 0,
+        },
+        {
+          menuValue: "DELETE",
+          id: 1,
+        },
+        {
+          menuValue: "UPDATE",
+          id: 2,
+        },
+        {
+          menuValue: "SELECT",
+          id: 3,
+        },
+        {
+          menuValue: "GRID",
+          id: 4,
+        },
+        {
+          menuValue: "PIVOT",
+          id: 5,
+        },
+        {
+          menuValue: "MASTER",
+          id: 6,
+        },
+        {
+          menuValue: "POST_GRID",
+          id: 7,
+        },
+        {
+          menuValue: "EDIT",
+          id: 8,
+        },
+        {
+          menuValue: "EDIT",
+          id: 9,
+        }
+      ],
       addComponentPopup: false,
       componentRequest: {
         caption: "",
@@ -404,6 +470,7 @@ export default {
       this.componentRequest.pageId = this.pageId;
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
+      this.componentRequest.componentType = this.componentRequest.componentType.id;
       console.log(this.selectedComponentKey);
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
@@ -412,9 +479,13 @@ export default {
         this.componentRequest,
         this
       );
-      notify("Komponent Eklendi", "success", 1500);
-      this.initValues();
       this.addComponentPopup = false;
+      this.componentRequest.caption = "";
+      this.componentRequest.componentKey = "";
+      this.componentRequest.getEndPoint = "";
+      this.componentRequest.settingText = "";
+      this.initValues();
+      notify("Komponent Eklendi", "success", 1500);
     },
     async updateComponent() {
       this.selectedComponent.componentAccessType = 0;
@@ -423,13 +494,17 @@ export default {
         this.selectedComponent,
         this
       );
+      this.detailComponentPopup = false;
       notify("Komponent Güncellendi", "success", 1500);
       this.initValues();
-      this.detailComponentPopup = false;
     },
     selectComponent(val) {
       this.selectedComponent = val;
       this.detailComponentPopup = true;
+    },
+    addURLExam() {
+      this.componentRequest.getEndPoint +=
+        "v1/Dynamic/GetAll?queryKey=BURAYA SORGU KEY GELECEK";
     },
     async getKeyComponent() {
       this.keyComponent = await services.get("Query/GetQueries", this);

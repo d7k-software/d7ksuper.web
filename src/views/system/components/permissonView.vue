@@ -192,7 +192,7 @@ export default {
         };
         await services.post("RolePermission/AddRolePermission", request, this);
       });
-      this.addPagePopup = false;
+      this.addPermission = false;
       this.initValues();
     },
     async getPermission() {

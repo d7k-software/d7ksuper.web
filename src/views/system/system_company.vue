@@ -173,7 +173,7 @@
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
       </vs-select>
-       <vs-input
+      <vs-input
         style="width: 100%"
         label="Mediation Api Url"
         v-model="selectedCustomer.mediationApiUrl"
@@ -215,7 +215,7 @@
         label="Başlık"
         v-model="addCustomerReq.caption"
       />
-      
+
       <vs-input
         style="width: 100%"
         label="Firma Kodu"
@@ -231,7 +231,7 @@
         label="Firma Yılı"
         v-model="addCustomerReq.company_Year"
       />
-       <vs-input
+      <!-- <vs-input
             label="Api Url"
             placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
             v-model="addCustomerReq.apiUrl"
@@ -240,7 +240,21 @@
             class="w-full"
             icon="icon icon-user"
             icon-pack="feather"
-          />
+          /> -->
+      <br />
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Api Url"
+          v-model="addCustomerReq.apiUrl"
+          placeholder="Api Url"
+        />
+
+        <template slot="append">
+          <div class="append-text bg-primary" @click="addApiUrl">
+            <span>Api Url</span>
+          </div>
+        </template>
+      </vx-input-group>
       <!-- <vs-input
         style="width: 100%"
         label="Api Url"
@@ -261,59 +275,98 @@
         label="Database Adı"
         v-model="addCustomerReq.dbName"
       />
-      
-      <vs-input
-        style="width: 100%"
-        label="Yıl"
-        v-model="addCustomerReq.year"
-      />
-     <vs-select
+
+      <vs-input style="width: 100%" label="Yıl" v-model="addCustomerReq.year" />
+      <!-- <vs-select
         class="selectExample w-full"
         label="ERP Tipi"
         v-model="addCustomerReq.erpType"
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
         <vs-select-item :value="1" text="FREEDOM ERP" />
-      </vs-select>
-      <vs-select
+      </vs-select> -->
+      <span>ERP Tipi</span>
+      <v-select
+        label="erpTypeValue"
+        :value="id"
+        :options="erpTypes"
+        v-model="addCustomerReq.erpType"
+      />
+      <!-- <vs-select
         class="selectExample w-full"
         label="Veritabanı Tipi"
         v-model="addCustomerReq.erpDbType"
       >
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
-      </vs-select>
-      <vs-input
-            label="Mediation Api Url"
-            placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
-            v-model="addCustomerReq.mediationApiUrl"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
-       <!-- <vs-input
+      </vs-select> -->
+      <span>Veritabanı Tipi</span>
+      <v-select
+        label="dbTypeValue"
+        :value="id"
+        :options="dbTypes"
+        v-model="addCustomerReq.erpDbType"
+      />
+      <!-- <vs-input
+        label="Mediation Api Url"
+        placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
+        v-model="addCustomerReq.mediationApiUrl"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      /> -->
+      <br />
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Mediation Api Url"
+          v-model="addCustomerReq.mediationApiUrl"
+          placeholder="Mediation Api Url"
+        />
+
+        <template slot="append">
+          <div class="append-text bg-primary" @click="addMediationApiUrl">
+            <span>Mediation Api Url</span>
+          </div>
+        </template>
+      </vx-input-group>
+
+      <!-- <vs-input
         style="width: 100%"
         label="Mediation Api Url"
         v-model="addCustomerReq.mediationApiUrl"
       /> -->
-       <vs-input
-            label="Mediation Url"
-            placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
-            v-model="addCustomerReq.mediationUrl"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
+      <!-- <vs-input
+        label="Mediation Url"
+        placeholder="http://ornekapi.d7ksuper.com:portnumarası/api/"
+        v-model="addCustomerReq.mediationUrl"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      /> -->
+
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Mediation Url"
+          v-model="addCustomerReq.mediationUrl"
+          placeholder="Mediation Url"
+        />
+
+        <template slot="append">
+          <div class="append-text bg-primary" @click="addMediationUrl">
+            <span>Mediation Url</span>
+          </div>
+        </template>
+      </vx-input-group>
       <!-- <vs-input
         style="width: 100%"
         label="Mediation Url"
         v-model="addCustomerReq.mediationUrl"
       /> -->
-      <vs-select
+      <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
         v-model="addCustomerReq.customerId"
@@ -324,7 +377,16 @@
           v-for="(allCustomers, index) in allCustomers"
           :key="index"
         />
-      </vs-select>
+      </vs-select> -->
+
+      <span>Müşteri</span>
+      <v-select
+        v-model="addCustomerReq.customerId"
+        :options="allCustomers"
+        :value="id"
+        label="caption"
+      >
+      </v-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -353,6 +415,8 @@ import {
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
+import vSelect from "vue-select";
+import { triggerHandler } from 'devextreme/events';
 export default {
   data() {
     return {
@@ -374,6 +438,26 @@ export default {
         mediationUrl: "",
         year: "",
       },
+      erpTypes: [
+        {
+          erpTypeValue: "DİNAMO ERP",
+          id: 0,
+        },
+        {
+          erpTypeValue: "FREEDOM ERP",
+          id: 1,
+        },
+      ],
+      dbTypes: [
+        {
+          dbTypeValue: "MSSQL",
+          id: 0,
+        },
+        {
+          dbTypeValue: "ORACLE",
+          id: 1,
+        },
+      ],
       customers: [],
       allCustomers: [],
       isNavOpen: false,
@@ -403,27 +487,56 @@ export default {
       );
     },
     async getCustomers() {
-      this.allCustomers = await services.get(
-        "Customer/GetCustomers",
-        this
-      );
+      this.allCustomers = await services.get("Customer/GetCustomers", this);
     },
     async updateCustomer() {
-        if ('null' != this.addCustomerReq.company_Year)
-    {
-        this.addCustomerReq.company_Year=parseInt(this.addCustomerReq.company_Year);
-    }
+      if ("null" != this.addCustomerReq.company_Year) {
+        this.addCustomerReq.company_Year = parseInt(
+          this.addCustomerReq.company_Year
+        );
+      }
       await services.post("Company/UpdateCompany", this.selectedCustomer, this);
       notify("Firma Güncellendi", "success", 1500);
       this.popupActivo = false;
     },
+
+    addApiUrl() {
+      this.addCustomerReq.apiUrl +=
+        "http://ornekapi.d7ksuper.com:portnumarası/api/";
+    },
+    addMediationApiUrl() {
+      this.addCustomerReq.mediationApiUrl +=
+        "http://ornekapi.d7ksuper.com:portnumarası/api/";
+    },
+    addMediationUrl() {
+      this.addCustomerReq.mediationUrl +=
+        "http://ornekapi.d7ksuper.com:portnumarası/api/";
+    },
     async addCustomer() {
-    if ('null' != this.addCustomerReq.company_Year)
-    {
-        this.addCustomerReq.company_Year=parseInt(this.addCustomerReq.company_Year);
-    }
+      if ("null" != this.addCustomerReq.company_Year) {
+        this.addCustomerReq.company_Year = parseInt(
+          this.addCustomerReq.company_Year
+        );
+      }
+      this.addCustomerReq.erpType=this.addCustomerReq.erpType.id;
+      this.addCustomerReq.erpDbType=this.addCustomerReq.erpDbType.id;
+      this.addCustomerReq.customerId=this.addCustomerReq.customerId.id;
       await services.post("Company/AddCompany", this.addCustomerReq, this);
       notify("Firma Eklendi", "success", 1500);
+      this.addCustomerReq.caption="";
+      this.addCustomerReq.companyKey="";
+      this.addCustomerReq.name="";
+      this.addCustomerReq.year="";
+      this.addCustomerReq.apiUrl="";
+      this.addCustomerReq.folderName="";
+      this.addCustomerReq.key="";
+      this.addCustomerReq.dbName="";
+      this.addCustomerReq.company_Year="";
+      this.addCustomerReq.erpType="";
+      this.addCustomerReq.erpDbType="";
+      this.addCustomerReq.mediationApiUrl="";
+      this.addCustomerReq.mediationUrl="";
+      this.addCustomerReq.customerId="";
       this.popupAdd = false;
     },
     async deleteCustomer() {
@@ -448,6 +561,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
+    "v-select": vSelect,
   },
   mounted() {
     this.wasSidebarOpen = this.$store.state.reduceButton;

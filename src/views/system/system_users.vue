@@ -34,6 +34,7 @@
             <DxColumn data-field="erpUserName" caption="Erp Kullanıcı Adı" />
             <DxColumn data-field="firstName" caption="Adı" />
             <DxColumn data-field="lastName" caption="Soyadı" />
+            <DxColumn data-field="email" caption="Email Adresi" />
             <DxColumn data-field="gender" cell-template="genderType" caption="Cinsiyet" />
             <template #genderType="{ data }">
               <div>
@@ -358,7 +359,16 @@ export default {
       this.addUser.customerId = parseInt(this.$route.params.customerId);
       await services.post("User/AddUser", this.addUser, this);
       notify("Kullanıcı Eklendi", "success", 1500);
-      this.popupActivo = false;
+      this.addUser.firstName="";
+      this.addUser.lastName="";
+      this.addUser.email="";
+      this.addUser.password="";
+      this.addUser.erpUserName="";
+      this.addUser.erpStaffNo="";
+      this.addUser.title="";
+      this.addUser.gender="";
+      this.addUser.roleId="";
+      this.popupAdd = false;
     },
   },
   components: {

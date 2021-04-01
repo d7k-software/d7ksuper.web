@@ -158,7 +158,7 @@
         label="Açıklama"
         v-model="addRequestNotification.description"
       />
-      <vs-select
+      <!-- <vs-select
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="addRequestNotification.userId"
@@ -169,8 +169,17 @@
           v-for="(users, index) in users"
           :key="index"
         />
-      </vs-select>
-      <vs-select
+      </vs-select> -->
+       <span>Kullanıcı</span>
+      <v-select
+        v-model="addRequestNotification.userId"
+        :options="users"
+        :value="id"
+        label="email"
+      >
+      </v-select>
+
+      <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
         v-model="addRequestNotification.customerId"
@@ -181,8 +190,16 @@
           v-for="(customers, index) in customers"
           :key="index"
         />
-      </vs-select>
-      <vs-select
+      </vs-select> -->
+      <span>Müşteri</span>
+      <v-select
+        v-model="addRequestNotification.customerId"
+        :options="customers"
+        :value="id"
+        label="caption"
+      >
+      </v-select>
+      <!-- <vs-select
         class="selectExample w-full"
         label="Şirket"
         v-model="addRequestNotification.companyId"
@@ -193,8 +210,16 @@
           v-for="(companies, index) in companies"
           :key="index"
         />
-      </vs-select>
-      <vs-select
+      </vs-select> -->
+      <span>Şirket</span>
+      <v-select
+        v-model="addRequestNotification.companyId"
+        :options="companies"
+        :value="id"
+        label="caption"
+      >
+      </v-select>
+      <!-- <vs-select
         class="selectExample w-full"
         label="Notification Tipi"
         v-model="addRequestNotification.notificationTypeId"
@@ -205,7 +230,15 @@
           v-for="(notificationTypes, index) in notificationTypes"
           :key="index"
         />
-      </vs-select>
+      </vs-select> -->
+      <span>Notification Tipi</span>
+      <v-select
+        v-model="addRequestNotification.notificationTypeId"
+        :options="notificationTypes"
+        :value="id"
+        label="name"
+      >
+      </v-select>
       <br />
       <vs-button
         style="width: 100%; margin-top: 10px"
@@ -311,13 +344,24 @@ export default {
       if (this.addRequestNotification.userId === 0) {
         this.addRequestNotification.userId = "";
       }
+      this.addRequestNotification.userId = this.addRequestNotification.userId.id;
+      this.addRequestNotification.customerId = this.addRequestNotification.customerId.id;
+      this.addRequestNotification.companyId = this.addRequestNotification.companyId.id;
+      this.addRequestNotification.notificationTypeId = this.addRequestNotification.notificationTypeId.id;
+
       await services.post(
         "Notification/AddNotification",
         this.addRequestNotification,
         this
       );
-      notify("Bildirim Eklendi", "success", 1500);
       this.popupAdd = false;
+      notify("Bildirim Eklendi", "success", 1500);
+      this.addRequestNotification.title="";
+      this.addRequestNotification.description="";
+      this.addRequestNotification.userId="";
+      this.addRequestNotification.customerId="";
+      this.addRequestNotification.companyId="";
+      this.addRequestNotification.notificationTypeId="";
       this.getData();
     },
     selectLabel(val) {

@@ -316,38 +316,57 @@
       title="Yeni Modül Ekle"
       :active.sync="addModulePopup"
     >
-    <vs-input
-            label="Başlık"
-            placeholder="Başlık"
-            v-model="requestModule.caption"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
       <vs-input
-            label="Key"
-            placeholder="Key"
-            v-model="requestModule.moduleKey"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
+        label="Başlık"
+        placeholder="Başlık"
+        v-model="requestModule.caption"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
       <vs-input
-            label="Simge"
-            placeholder="Simge"
-            v-model="requestModule.icon"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
-      
+        label="Key"
+        placeholder="Key"
+        v-model="requestModule.moduleKey"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
+      <!-- <vs-input
+        label="Simge"
+        placeholder="Simge"
+        v-model="requestModule.icon"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      /> -->
+      <br />
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Simge"
+          v-model="requestModule.icon"
+          placeholder="Simge"
+        />
 
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon(
+                'https://pixinvent.com/demo/vuexy-vuejs-admin-dashboard-template/demo-1/ui/feather'
+              )
+            "
+          >
+            <span>Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -544,6 +563,26 @@
         class="w-full"
         style="margin-top: 10px"
       />
+      <br />
+      <div id="account-manage-buttons" class="vx-col w-full flex">
+        <button
+          type="button"
+          name="button"
+          @click="addComKey"
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+        >
+          <span class="vs-button-text vs-button--text">Şirket </span></button
+        ><button
+          type="button"
+          name="button"
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+          style="background: transparent"
+          @click="addComYear"
+        >
+          <span class="vs-button-text vs-button--text">Şirket Yılı</span>
+        </button>
+      </div>
+      <br />
       <vs-select
         class="selectExample w-full"
         label="Sorgu Erişim Tipi"
@@ -593,22 +632,36 @@
           :key="index"
         />
       </vs-select>
-      <vs-select
+      <!-- <vs-select
         class="selectExample w-full"
         label="Erp Tipi"
         v-model="requestQueryAdd.erpType"
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
         <vs-select-item :value="1" text="FREEDOM ERP" />
-      </vs-select>
-      <vs-select
+      </vs-select> -->
+      <span>ERP Tipi</span>
+      <v-select
+        label="erpTypeValue"
+        :value="id"
+        :options="erpTypes"
+        v-model="requestQueryAdd.erpType"
+      />
+      <!-- <vs-select
         class="selectExample w-full"
         label="Veritabanı Tipi"
         v-model="requestQueryAdd.erpDbType"
       >
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
-      </vs-select>
+      </vs-select> -->
+      <span>Veritabanı Tipi</span>
+      <v-select
+        label="dbTypeValue"
+        :value="id"
+        :options="dbTypes"
+        v-model="requestQueryAdd.erpDbType"
+      />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -637,6 +690,7 @@ import "codemirror/mode/sql/sql.js";
 import "codemirror/lib/codemirror.css";
 
 import "codemirror/theme/solarized.css";
+import vSelect from "vue-select";
 
 export default {
   data() {
@@ -699,6 +753,26 @@ export default {
         subPermissionId: 0,
         queryId: 0,
       },
+      erpTypes: [
+        {
+          erpTypeValue: "DİNAMO ERP",
+          id: 0,
+        },
+        {
+          erpTypeValue: "FREEDOM ERP",
+          id: 1,
+        },
+      ],
+      dbTypes: [
+        {
+          dbTypeValue: "MSSQL",
+          id: 0,
+        },
+        {
+          dbTypeValue: "ORACLE",
+          id: 1,
+        },
+      ],
       detailPermissionPopup: false,
       selectedPermission: {},
       search: "",
@@ -712,8 +786,7 @@ export default {
     };
   },
   methods: {
-    
-     searchResultQuerys(data) {
+    searchResultQuerys(data) {
       console.log(data);
       if (data.length > 2) {
         this.querys = this.tempQuerys.filter((item) => {
@@ -734,6 +807,15 @@ export default {
         this.modules = this.tempModules;
       }
       //   return tempRecipes
+    },
+    addComKey() {
+      this.requestQueryAdd.queryText += "{Company_Name}";
+    },
+    addComYear() {
+      this.requestQueryAdd.queryText += "{Company_Year}";
+    },
+    addIcon(url) {
+      window.open(url, "_blank");
     },
     searchResultRole(data) {
       console.log(data);
@@ -786,12 +868,22 @@ export default {
       await services.post("Module/AddModule", this.requestModule, this);
       notify("Modül Eklendi", "success", 1500);
       this.getModules();
+      this.requestModule.caption = "";
+      this.requestModule.moduleKey = "";
+      this.requestModule.icon = "";
       this.addModulePopup = false;
     },
     async addQuery() {
+      this.requestQueryAdd.erpType = this.requestQueryAdd.erpType.id;
+      this.requestQueryAdd.erpDbType = this.requestQueryAdd.erpDbType.id;
       await services.post("Query/AddQuery", this.requestQueryAdd, this);
       notify("Sorgu Eklendi", "success", 1500);
       this.getQueries();
+      this.requestQueryAdd.caption = "";
+      this.requestQueryAdd.queryKey = "";
+      this.requestQueryAdd.queryText = "";
+      this.requestQueryAdd.erpDbType = "";
+      this.requestQueryAdd.erpType = "";
       this.addQueryPopup = false;
     },
     async addPermission() {
@@ -868,6 +960,7 @@ export default {
     PageView,
     codemirror,
     PermissonView,
+    "v-select": vSelect,
   },
   mounted() {
     this.wasSidebarOpen = this.$store.state.reduceButton;

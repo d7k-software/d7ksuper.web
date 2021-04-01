@@ -300,13 +300,13 @@ export default {
             });
             returnedMenu.push({
                 url: "/system/printer",
-                name: "Etiketler",
+                name: "ETİKETLER",
                 slug: "home",
                 icon: "PrinterIcon",
             });
             returnedMenu.push({
                 url: "/system/notificationView",
-                name: "Bildirimler",
+                name: "BİLDİRİMLER",
                 slug: "home",
                 icon: "BellIcon",
             });

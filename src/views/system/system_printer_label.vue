@@ -17,6 +17,7 @@
           <DxDataGrid
             :data-source="labels"
             :remote-operations="false"
+            :word-wrap-enabled="true"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -153,7 +154,7 @@
       <!-- <span>Müşteri</span>
       <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
 
-      <vs-select
+      <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestLabel.customerId"
@@ -164,8 +165,16 @@
           v-for="(labelCustomers, index) in labelCustomers"
           :key="index"
         />
-      </vs-select>
+      </vs-select> -->
 
+      <span>Müşteri</span>
+      <v-select
+        v-model="requestLabel.customerId"
+        :options="labelCustomers"
+        :value="id"
+        label="caption"
+      >
+      </v-select>
       <vs-input
         style="width: 100%"
         label="Karakter Sayısı"
@@ -246,9 +255,15 @@ export default {
     },
     async addLabel() {
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
+
+      this.requestLabel.customerId = this.requestLabel.customerId.id;
       await services.post("Printer/AddPrinterLabel", this.requestLabel, this);
-      notify("Etiket Eklendi", "success", 1500);
       this.popupAdd = false;
+      this.requestLabel.key = "";
+      this.requestLabel.labelData = "";
+      this.requestLabel.customerId = "";
+      this.requestLabel.wrapCount = "";
+      notify("Etiket Eklendi", "success", 1500);
       this.getData();
     },
     selectLabel(val) {
@@ -262,14 +277,15 @@ export default {
         this.selectedLabel,
         this
       );
-      notify("Etiketler Güncellendi", "success", 1500);
+
       this.popupActivo = false;
+      notify("Etiketler Güncellendi", "success", 1500);
     },
     async deleteLabel() {
-      
       console.log(this.selectedLabel.id);
       await services.get(
-        `Printer/DeletePrinterLabel?id=${this.selectedLabel.id}`,this
+        `Printer/DeletePrinterLabel?id=${this.selectedLabel.id}`,
+        this
       );
       notify("Etiket Silindi", "success", 1500);
       this.getData();

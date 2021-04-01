@@ -148,6 +148,7 @@ export default {
       addNoticePopup: false,
       addNoticePopup: false,
       updateNoticeImagePopup: false,
+      updateNoticePopup:false,
       selectedNotice: {},
       uploadUrl: "",
       addNoticeRequest: {

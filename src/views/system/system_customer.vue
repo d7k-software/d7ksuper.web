@@ -101,7 +101,8 @@
                     icon="icon-delete"
                     @click="
                       () => {
-                        //popupActivo = true;
+                        //popupActivo = true;                        
+                        selectedCustomer = data.data;
                         deleteCustomer();
                       }
                     "
@@ -250,9 +251,12 @@ export default {
       await services.post("Customer/AddCustomer", this.requestCustomer, this);
       notify("Müşteri Eklendi", "success", 1500);
       this.popupAdd = false;
+      this.requestCustomer.customerCode="";
+      this.requestCustomer.caption="";
       this.getData();
     },
     async deleteCustomer() {
+      console.log(this.selectedCustomer);
       await services.get(
         "Customer/DeleteCustomer/" + this.selectedCustomer.id,
         this

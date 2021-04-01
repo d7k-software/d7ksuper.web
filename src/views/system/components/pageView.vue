@@ -75,16 +75,16 @@
       title="Yeni Sayfa Ekle"
       :active.sync="addPagePopup"
     >
-    <vs-input
-            label="Başlık"
-            placeholder="Başlık"
-            v-model="pageRequestAdd.caption"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
+      <vs-input
+        label="Başlık"
+        placeholder="Başlık"
+        v-model="pageRequestAdd.caption"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
       <!-- <vs-input
         name="email"
         icon-no-border
@@ -94,16 +94,16 @@
         v-model="pageRequestAdd.caption"
         class="w-full"
       /> -->
-       <vs-input
-            label="Key"
-            placeholder="Key"
-            v-model="pageRequestAdd.pageKey"
-            name="email"
-            icon-no-border
-            class="w-full"
-            icon="icon icon-user"
-            icon-pack="feather"
-          />
+      <vs-input
+        label="Key"
+        placeholder="Key"
+        v-model="pageRequestAdd.pageKey"
+        name="email"
+        icon-no-border
+        class="w-full"
+        icon="icon icon-user"
+        icon-pack="feather"
+      />
       <!-- <vs-input
         name="email"
         icon-no-border
@@ -113,7 +113,8 @@
         v-model="pageRequestAdd.pageKey"
         class="w-full"
       /> -->
-       <vs-input
+
+      <!-- <vs-input
             label="Simge"
             placeholder="Simge"
             v-model="pageRequestAdd.icon"
@@ -122,7 +123,28 @@
             class="w-full"
             icon="icon icon-user"
             icon-pack="feather"
-          />
+          /> -->
+
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Simge"
+          v-model="pageRequestAdd.icon"
+          placeholder="Simge"
+        />
+
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon(
+                'https://pixinvent.com/demo/vuexy-vuejs-admin-dashboard-template/demo-1/ui/feather'
+              )
+            "
+          >
+            <span>Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
       <!-- <vs-input
         name="email"
         icon-no-border
@@ -238,9 +260,15 @@ export default {
       this.selectedPage = val;
       this.pageDraw = true;
     },
+    addIcon(url) {
+      window.open(url, "_blank");
+    },
     async addPage() {
       this.pageRequestAdd.moduleId = this.moduleId;
       await services.post("Page/AddPage", this.pageRequestAdd, this);
+      this.pageRequestAdd.caption = "";
+      this.pageRequestAdd.pageKey = "";
+      this.pageRequestAdd.icon = "";
       this.addPagePopup = false;
       this.initValues();
     },
