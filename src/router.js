@@ -105,6 +105,16 @@ const router = new Router({
           path: "/system/notificationView",
           name: "notificationView",
           component: () => import("./views/system/notificationView.vue")
+        },
+        {
+          path: "/system/system_profile",
+          name: "system_profile",
+          component: () => import("./views/system/system_profile.vue")
+        },
+        {
+          path: "/system/system_contactUs",
+          name: "system_contactUs",
+          component: () => import("./views/system/system_contactUs.vue")
         }
       ]
     },

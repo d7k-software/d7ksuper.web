@@ -88,6 +88,52 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Sms Doğrulama"
+      :active.sync="popupActiveSms"
+    >
+      <div class="vx-col w-full">
+        <span class="flex justify-center"
+          >Sms ile gelen doğrulama kodunu giriniz.</span
+        >
+      </div>
+      <br />
+      <br />
+      <vs-button
+        style="width: 50%; margin-top: 10px; margin-left: 140px"
+        color="primary"
+        type="border"
+        >{{ screenCount }}</vs-button
+      >
+      <br />
+      <br />
+      <div>
+        <vs-input
+          class="w-full"
+          placeholder="Gelen sms kodu"
+          v-model="smsCode"
+        />
+      </div>
+      <br />
+      <vx-row>
+        <div class="vx-col sm:w-2/3 w-full ml-auto">
+          <vs-button class="mr-3 mb-2" @click="cancelSms()">İptal</vs-button>
+          <vs-button class="mb-2" @click="okSms()">Tamam</vs-button>
+        </div>
+        <div class="vx-col w-full">
+          <br />
+          <br />
+          <vs-button
+            type="line"
+            style="width: 100%; margin-top: 10px"
+            @click="TryCode()"
+            class="flex justify-center"
+            >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
+          >
+        </div>
+      </vx-row>
+    </vs-popup>
   </div>
 </template>
 
@@ -105,10 +151,17 @@ export default {
     return {
       email: "",
       password: "",
+      countDown: 120,
       checkbox_remember_me: false,
       token: "",
+      screenCount: "",
       popupActive: false,
       companies: [],
+      popupActiveSms: false,
+      okSmsValue: false,
+      smsCode: "",
+      tempEmail: "",
+      tempPassword: "",
     };
   },
   metaInfo() {
@@ -125,7 +178,16 @@ export default {
           password: this.password,
         })
         .then((data) => {
-          if (this.email == "becoca_25@hotmail.com") {
+           if (data.data.data.smsVerification === true){
+             this.$vs.loading.close();
+              this.popupActiveSms = true;
+              this.countDown = 120;
+              this.countDownTimer();
+              this.tempEmail = this.email;
+              this.tempPassword = this.password;
+           }
+           else{
+             if (this.email == "becoca_25@hotmail.com") {
             localStorage.setItem("UserToken", data.data.data.jwToken);
             localStorage.removeItem("UserMenu");
             var userData = {
@@ -150,19 +212,72 @@ export default {
             this.$router.push({
               name: "home",
             });
-          } else {
+          } else{
+            this.companies = data.data.data.companies;
+              this.$vs.loading.close();
+              this.popupActive = true;
+              this.token = data.data.data.jwToken;
+          }
+
+           }           
+            // localStorage.setItem("UserToken", data.data.data.jwToken);
+            // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+          }
+        )
+        .catch((error) => {
+          this.$vs.loading.close();
+          notify(error.response.data.Message, "error", 1500);
+        });
+    },
+    cancelSms() {
+      this.popupActiveSms = false;
+    },
+    okSms() {
+      this.$http
+        .post("v1/Account/Authenticate", {
+          email: this.email,
+          password: this.password,
+          smsCode: this.smsCode,
+        })
+        .then((data) => {
+          console.log(data);
+          this.popupActiveSms = false;
+          if (data.data.succeeded == true) {
+            notify("Sms doğrulama kodunuz doğru.", "success", 1500);
             this.companies = data.data.data.companies;
             this.$vs.loading.close();
             this.popupActive = true;
             this.token = data.data.data.jwToken;
-            // localStorage.setItem("UserToken", data.data.data.jwToken);
-            // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+          } else {
+            notify(
+              "Sms doğrulama kodunuz hatalı lütfen tekrar deneyiniz.",
+              "error",
+              1500
+            );
           }
         })
         .catch((error) => {
           this.$vs.loading.close();
           notify(error.response.data.Message, "error", 1500);
         });
+    },
+    countDownTimer() {
+      if (this.countDown > 0) {
+        setTimeout(() => {
+          var minutes = Math.floor(this.countDown / 60);
+          var seconds = this.countDown - minutes * 60;
+          this.screenCount = "0" + minutes + ":" + seconds;
+          this.countDown -= 1;
+          this.countDownTimer();
+        }, 1000);
+      }
+    },
+    TryCode() {
+      this.$http.post("v1/Account/Authenticate", {
+        email: this.tempEmail,
+        password: this.tempPassword,
+      });
+      notify("Kodunuz gönderildi.", "success", 1500);
     },
     getAuthentication() {
       return {

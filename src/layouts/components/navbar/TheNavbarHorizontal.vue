@@ -19,7 +19,8 @@
                 <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
                 <img src="@/assets/images/logo.png" class="w-24 mr-4 fill-current text-primary" />
             </router-link>
-
+            
+            <nav-contact-us/>
             <!-- <search-bar class="mr-4" /> -->
             <company-select-drop-down />
 
@@ -37,6 +38,7 @@ import Bookmarks from './components/Bookmarks.vue'
 import SearchBar from './components/SearchBar.vue'
 import NotificationDropDown from './components/NotificationDropDown.vue'
 import CompanySelectDropDown from './components/CompanySelectDropDown.vue'
+import NavContactUs from './components/NavContactUs.vue'
 import ProfileDropDown from './components/ProfileDropDown.vue'
 import Logo from '../Logo.vue'
 
@@ -55,7 +57,8 @@ export default {
         SearchBar,
         NotificationDropDown,
         ProfileDropDown,
-        CompanySelectDropDown
+        CompanySelectDropDown,
+        NavContactUs,
     },
     computed: {
         navbarColor() {

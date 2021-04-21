@@ -15,7 +15,7 @@
         <vs-dropdown-menu class="vx-navbar-dropdown">
             <ul style="min-width: 9rem">
 
-                <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white">
+                <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white" @click="profileView()">
                     <feather-icon icon="UserIcon" svgClasses="w-4 h-4" />
                     <span class="ml-2">Profil</span>
                 </li>
@@ -63,6 +63,9 @@ export default {
         logout() {
             localStorage.removeItem('UserToken')
             this.$router.push('/pages/login').catch(() => {})
+        },
+        profileView() {
+            this.$router.push('/system/system_profile').catch(() => {})
         }
     }
 }
