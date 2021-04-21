@@ -14,8 +14,8 @@ Vue.use(Vuesax);
 
 Vue.use(require("vue-moment"));
 
-//Vue.prototype.$apiUrl = "https://api.d7ksuper.com/api/v1/";
-Vue.prototype.$apiUrl = "https://dev-api.d7ksuper.com/api/v1/";
+Vue.prototype.$apiUrl = "https://api.d7ksuper.com/api/v1/";
+//Vue.prototype.$apiUrl = "https://dev-api.d7ksuper.com/api/v1/";
 
 // axios
 import axios from "./axios.js";
@@ -118,7 +118,7 @@ navigator.serviceWorker.register('../firebase-messaging-sw.js',{scope:"../fireba
 }).catch(err=>{
   console.log(err);
 });
-Vue.config.productionTip = false;
+Vue.config.productionTip = true;
 
 // alias
 Vue.prototype.$analytics = firebase.analytics();
