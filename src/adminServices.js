@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const base_url = "https://admin.api.d7ksuper.com/api/"
-//const base_url="https://localhost:5001/api/";
+//const base_url = "https://admin.api.d7ksuper.com/api/"
+const base_url="https://localhost:5001/api/";
 export default {
   async get(url, $this) {
     $this.$vs.loading();

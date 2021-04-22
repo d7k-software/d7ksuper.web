@@ -178,52 +178,49 @@ export default {
           password: this.password,
         })
         .then((data) => {
-           if (data.data.data.smsVerification === true){
-             this.$vs.loading.close();
-              this.popupActiveSms = true;
-              this.countDown = 120;
-              this.countDownTimer();
-              this.tempEmail = this.email;
-              this.tempPassword = this.password;
-           }
-           else{
-             if (this.email == "becoca_25@hotmail.com") {
-            localStorage.setItem("UserToken", data.data.data.jwToken);
-            localStorage.removeItem("UserMenu");
-            var userData = {
-              email: data.data.data.email,
-              fullName: data.data.data.fullName,
-              id: data.data.data.id,
-              profileImgUrl: data.data.data.profileImgUrl,
-              title: data.data.data.title,
-              erpStaffNo: data.data.data.erpStaffNo,
-              erpUserName: data.data.data.erpUserName,
-              firmSelected: 0 + " - " + "Sistem Firması",
-              firstToken: this.token,
-              companies: this.companies,
-            };
-
-            console.log(userData);
-
-            localStorage.setItem("UserData", JSON.stringify(userData));
-
+          if (data.data.data.smsVerification === true) {
             this.$vs.loading.close();
+            this.popupActiveSms = true;
+            this.countDown = 120;
+            this.countDownTimer();
+            this.tempEmail = this.email;
+            this.tempPassword = this.password;
+          } else {
+            if (this.email == "becoca_25@hotmail.com") {
+              localStorage.setItem("UserToken", data.data.data.jwToken);
+              localStorage.removeItem("UserMenu");
+              var userData = {
+                email: data.data.data.email,
+                fullName: data.data.data.fullName,
+                id: data.data.data.id,
+                profileImgUrl: data.data.data.profileImgUrl,
+                title: data.data.data.title,
+                erpStaffNo: data.data.data.erpStaffNo,
+                erpUserName: data.data.data.erpUserName,
+                firmSelected: 0 + " - " + "Sistem Firması",
+                firstToken: this.token,
+                companies: this.companies,
+              };
 
-            this.$router.push({
-              name: "home",
-            });
-          } else{
-            this.companies = data.data.data.companies;
+              console.log(userData);
+
+              localStorage.setItem("UserData", JSON.stringify(userData));
+
+              this.$vs.loading.close();
+
+              this.$router.push({
+                name: "home",
+              });
+            } else {
+              this.companies = data.data.data.companies;
               this.$vs.loading.close();
               this.popupActive = true;
               this.token = data.data.data.jwToken;
+            }
           }
-
-           }           
-            // localStorage.setItem("UserToken", data.data.data.jwToken);
-            // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
-          }
-        )
+          // localStorage.setItem("UserToken", data.data.data.jwToken);
+          // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
+        })
         .catch((error) => {
           this.$vs.loading.close();
           notify(error.response.data.Message, "error", 1500);
@@ -241,13 +238,42 @@ export default {
         })
         .then((data) => {
           console.log(data);
-          this.popupActiveSms = false;
           if (data.data.succeeded == true) {
             notify("Sms doğrulama kodunuz doğru.", "success", 1500);
-            this.companies = data.data.data.companies;
+            this.cancelSms();
             this.$vs.loading.close();
-            this.popupActive = true;
-            this.token = data.data.data.jwToken;
+
+            if (data.data.data.email == "becoca_25@hotmail.com") {
+              localStorage.setItem("UserToken", data.data.data.jwToken);
+              localStorage.removeItem("UserMenu");
+              var userData = {
+                email: data.data.data.email,
+                fullName: data.data.data.fullName,
+                id: data.data.data.id,
+                profileImgUrl: data.data.data.profileImgUrl,
+                title: data.data.data.title,
+                erpStaffNo: data.data.data.erpStaffNo,
+                erpUserName: data.data.data.erpUserName,
+                firmSelected: 0 + " - " + "Sistem Firması",
+                firstToken: this.token,
+                companies: this.companies,
+              };
+
+              console.log(userData);
+
+              localStorage.setItem("UserData", JSON.stringify(userData));
+
+              this.$vs.loading.close();
+              window.location.href="/";
+              // this.$router.push({
+              //   name: "home",
+              // });
+            } else {
+              this.companies = data.data.data.companies;
+              this.$vs.loading.close();
+              this.popupActive = true;
+              this.token = data.data.data.jwToken;
+            }
           } else {
             notify(
               "Sms doğrulama kodunuz hatalı lütfen tekrar deneyiniz.",
@@ -292,8 +318,8 @@ export default {
       };
       this.popupActive = false;
 
-      const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
-      //const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+      //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+      const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
 
       axios
         .post(apiUr, req, this.getAuthentication())

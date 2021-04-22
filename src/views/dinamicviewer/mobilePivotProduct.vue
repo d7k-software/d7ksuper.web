@@ -41,7 +41,7 @@ export default {
     },
     data() {
         return {
-            url: "https://api.d7ksuper.com/api/v1/Dynamic/GetAll?queryKey=GetMonthlyProductSales",
+            url: "https://dev-api.d7ksuper.com/api/v1/Dynamic/GetAll?queryKey=GetMonthlyProductSales",
             columns: [],
             dataSource: null,
             showTotalsPrior: "both",

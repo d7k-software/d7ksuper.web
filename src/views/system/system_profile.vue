@@ -47,6 +47,12 @@
               disabled
               v-model="profileInfo.email"
             ></vs-input>
+            <br/>
+            <vs-input
+              class="w-full"
+              label-placeholder="Görev Tanımı"
+              v-model="profileInfo.title"
+            ></vs-input>
             <vs-input
               class="w-full my-base"
               label-placeholder="Telefon Numarası"
