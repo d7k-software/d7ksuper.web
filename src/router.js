@@ -115,6 +115,11 @@ const router = new Router({
           path: "/system/system_contactUs",
           name: "system_contactUs",
           component: () => import("./views/system/system_contactUs.vue")
+        },
+        {
+          path: "/system/system_componentSettings/:customerId",
+          name: "system_componentSettings",
+          component: () => import("./views/system/system_componentSettings.vue")
         }
       ]
     },

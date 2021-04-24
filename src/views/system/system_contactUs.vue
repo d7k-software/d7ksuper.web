@@ -1,6 +1,6 @@
 <template>
   <section>
-    <vx-card>
+    <vx-card title="Bize Ulaşın">
       <div class="vx-row mb-6">
         <div class="vx-col w-full">
           <vs-input

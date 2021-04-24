@@ -39,7 +39,7 @@
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
-              :width="190"
+              :width="230"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -75,6 +75,22 @@
                     "
                   ></vs-button>
                 </vx-tooltip>
+                <vx-tooltip text="Modül Bazlı Ayarlar">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-settings"
+                    @click="
+                      () => {
+                        selectedCustomer = data.data;
+                        getSettings();
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
                 <vx-tooltip text="Düzenle">
                   <vs-button
                     style="margin-left: 5px"
@@ -101,7 +117,7 @@
                     icon="icon-delete"
                     @click="
                       () => {
-                        //popupActivo = true;                        
+                        //popupActivo = true;
                         selectedCustomer = data.data;
                         deleteCustomer();
                       }
@@ -230,6 +246,14 @@ export default {
         },
       });
     },
+    async getSettings() {
+      this.$router.push({
+        name: "system_componentSettings",
+        params: {
+          customerId: this.selectedCustomer.id,
+        },
+      });
+    },
     async getUsers() {
       this.$router.push({
         name: "system_users",
@@ -251,8 +275,8 @@ export default {
       await services.post("Customer/AddCustomer", this.requestCustomer, this);
       notify("Müşteri Eklendi", "success", 1500);
       this.popupAdd = false;
-      this.requestCustomer.customerCode="";
-      this.requestCustomer.caption="";
+      this.requestCustomer.customerCode = "";
+      this.requestCustomer.caption = "";
       this.getData();
     },
     async deleteCustomer() {

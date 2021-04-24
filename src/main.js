@@ -21,6 +21,9 @@ Vue.prototype.$apiUrl = "https://dev-api.d7ksuper.com/api/v1/";
 import axios from "./axios.js";
 Vue.prototype.$http = axios;
 
+import VueMask from 'v-mask'
+Vue.use(VueMask);
+
 axios.interceptors.request.use(config => {
   //Token Bilgisi Global Olarak
   var token = localStorage.getItem("UserToken");

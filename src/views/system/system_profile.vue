@@ -47,7 +47,7 @@
               disabled
               v-model="profileInfo.email"
             ></vs-input>
-            <br/>
+            <br />
             <vs-input
               class="w-full"
               label-placeholder="Görev Tanımı"
@@ -56,6 +56,8 @@
             <vs-input
               class="w-full my-base"
               label-placeholder="Telefon Numarası"
+              type="number"
+              v-mask="'##########'"
               v-model="profileInfo.phoneNumber"
             ></vs-input>
             <vs-checkbox v-model="profileInfo.smsVerification"
@@ -321,12 +323,21 @@ export default {
     async addProfileImageUpload() {
       let formData = new FormData();
       formData.append("file", this.file);
-      this.$http.post("v1/User/AddImageProfilePhotoAsync", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      this.getProfile();
+      this.$http
+        .post("v1/User/AddImageProfilePhotoAsync", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((response) => {
+          this.addImagePopup = false;
+          this.getProfile();
+          notify(
+            "Güncelleme başarılı bir şekilde gerçekleştirildi.",
+            "success",
+            1500
+          );
+        });
     },
   },
 };

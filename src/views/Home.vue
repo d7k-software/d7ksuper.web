@@ -128,7 +128,7 @@ export default {
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Ana Sayfa",
     };
   },
   methods: {
