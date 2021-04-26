@@ -61,14 +61,18 @@
           icon-pack="feather"
         />
         <br />
-        <vs-textarea label="Açıklama" v-model="addNoticeRequest.description" />
+        <vs-textarea label="Açıklama" v-html="addNoticeRequest.description" />
 
         <br />
         <vs-checkbox v-model="addNoticeRequest.IsHtml"
           >Açıklama Html olarak mı eklendi?</vs-checkbox
         >
         <br />
-        <vs-checkbox v-model="addNoticeRequest.IsCover">Görünürlük</vs-checkbox>
+        <vs-checkbox v-model="addNoticeRequest.IsCover"
+          >Kapak Görünürlüğü</vs-checkbox
+        >
+        <br />
+        <vs-checkbox v-model="addNoticeRequest.isActive">Görünürlük</vs-checkbox>
         <vs-button
           style="width: 100%; margin-top: 10px"
           color="success"
@@ -98,7 +102,7 @@
         </vx-card>
       </div>
     </div>
-    
+
     <vs-popup
       class="holamundo"
       title="Duyuruyu Düzenle"
@@ -122,14 +126,25 @@
         >Açıklama Html olarak mı eklendi?</vs-checkbox
       >
       <br />
-      <vs-checkbox v-model="selectedNotice.isCover">Görünürlük</vs-checkbox>
-    
+      <vs-checkbox v-model="selectedNotice.isCover"
+        >Kapak Görünürlüğü</vs-checkbox
+      >
+      <br />
+      <vs-checkbox v-model="selectedNotice.isActive">Görünürlük</vs-checkbox>
+      <br/>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="filled"
         @click="updateNotice()"
         >Düzenle</vs-button
+      >
+       <vs-button
+        style="width: 100%; margin-top: 10px"
+        color="success"
+        type="filled"
+        @click="deleteNotice()"
+        >Duyuruyu Sil</vs-button
       >
     </vs-popup>
   </div>
@@ -148,7 +163,7 @@ export default {
       addNoticePopup: false,
       addNoticePopup: false,
       updateNoticeImagePopup: false,
-      updateNoticePopup:false,
+      updateNoticePopup: false,
       selectedNotice: {},
       uploadUrl: "",
       addNoticeRequest: {
@@ -157,9 +172,10 @@ export default {
         IsHtml: false,
         IsCover: false,
         coverPhotoUrl: "",
+        isActive:false,
       },
       updateNoticeRequest: {
-        id:0,
+        id: 0,
         caption: "",
         description: "",
         IsHtml: false,
@@ -208,6 +224,7 @@ export default {
       this.addNoticeImagePopup = true;
     },
     async updateNotice() {
+      console.log(this.selectedNotice);
       this.duzenlemeCevap = await services.post(
         "Notify/UpdateNotice",
         this.selectedNotice,
@@ -215,7 +232,7 @@ export default {
       );
       notify("Bildirim Düzenlendi", "success", 1500);
       console.log(this.duzenlemeCevap);
-      this.updateNoticePopup=false;
+      this.updateNoticePopup = false;
     },
     handleFileChange(evt) {
       console.log(evt);
@@ -229,13 +246,22 @@ export default {
         this
       );
       notify("Resim Eklendi", "success", 1500);
-      this.addNoticeImagePopup=false;
+      this.addNoticeImagePopup = false;
       this.getNotices();
     },
     selectNotice(val) {
       this.selectedNotice = val;
       console.log(this.selectedNotice);
       this.updateNoticePopup = true;
+    },
+    async deleteNotice() {
+      await services.get(
+        "Notify/DeleteNotice/" + this.selectedNotice.id,
+        this
+      );
+      notify("Duyuru Silindi", "success", 1500);
+      this.updateNoticePopup = false;
+      this.getNotices();
     },
   },
   components: {},

@@ -35,7 +35,11 @@
             <DxColumn data-field="firstName" caption="Adı" />
             <DxColumn data-field="lastName" caption="Soyadı" />
             <DxColumn data-field="email" caption="Email Adresi" />
-            <DxColumn data-field="gender" cell-template="genderType" caption="Cinsiyet" />
+            <DxColumn
+              data-field="gender"
+              cell-template="genderType"
+              caption="Cinsiyet"
+            />
             <template #genderType="{ data }">
               <div>
                 <span v-if="data.data.gender == 0">Erkek</span>
@@ -48,6 +52,7 @@
               cell-template="erpType"
               caption="Onay Durumu"
             />
+            <DxColumn data-field="isActive" caption="Görünürlük" />
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -72,12 +77,7 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-edit"
-                    @click="
-                      () => {
-                        popupActivo = true;
-                        selectedCustomer = data.data;
-                      }
-                    "
+                    @click="shopPopup(data)"
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -130,7 +130,7 @@
       />
       <vs-input
         style="width: 100%"
-        label="Erp Staff Numarası"
+        label="Erp Personel Numarası"
         v-model="selectedCustomer.erpStaffNo"
       />
       <vs-input
@@ -147,12 +147,14 @@
         <vs-select-item :value="1" text="KADIN" />
       </vs-select> -->
       <span>Cinsiyet</span>
+
       <v-select
         label="genderValue"
         :value="genderValue"
         :options="genders"
-        v-model="selectedCustomer.gender"
-      />
+        v-model="selectedGender"
+      >
+      </v-select>
       <!-- <vs-select
         class="selectExample w-full"
         label="Rol"
@@ -166,15 +168,15 @@
         />
       </vs-select> -->
 
-       <span>Rol</span>
+      <span>Rol</span>
       <v-select
-        v-model="selectedCustomer.roleId"
+        v-model="selectedRole"
         :options="roles"
         :value="id"
         label="caption"
-      >
-      </v-select>
-
+      />
+      <br />
+      <vs-checkbox v-model="selectedCustomer.isActive">Görünürlük</vs-checkbox>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -211,7 +213,7 @@
       />
       <vs-input
         style="width: 100%"
-        label="Erp Staff Numarası"
+        label="Erp Personel Numarası"
         v-model="addUser.erpStaffNo"
       />
       <vs-input style="width: 100%" label="Ünvan" v-model="addUser.title" />
@@ -257,7 +259,8 @@
         label="caption"
       >
       </v-select>
-
+      <br />
+      <vs-checkbox v-model="addUser.isActive">Görünürlük</vs-checkbox>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -292,6 +295,10 @@ export default {
   data() {
     return {
       selectedCustomer: [],
+      selectedGender: {
+        genderValue: "Erkek",
+        id: 0,
+      },
       genders: [
         {
           genderValue: "Erkek",
@@ -314,6 +321,7 @@ export default {
         title: "",
         gender: 0,
         roleId: "",
+        isActive: false,
       },
       customers: [],
       isNavOpen: false,
@@ -329,6 +337,7 @@ export default {
       popupActivo: false,
       popupAdd: false,
       roles: [],
+      selectedRole: {},
     };
   },
   metaInfo() {
@@ -343,12 +352,33 @@ export default {
         this
       );
     },
+    shopPopup(data) {
+      this.popupActivo = true;
+      this.selectedCustomer = data.data;
+
+      if (this.selectedCustomer.gender == 0) {
+        this.selectedGender = {
+          genderValue: "Erkek",
+          id: this.selectedCustomer.gender,
+        };
+      } else {
+        this.selectedGender = {
+          genderValue: "Kadın",
+          id: this.selectedCustomer.gender,
+        };
+      }
+
+      this.selectedRole = this.roles.filter(
+        (s) => s.id == this.selectedCustomer.roleId
+      )[0];
+    },
     async getRoles() {
       this.roles = await services.get("Role/GetRoles", this);
     },
-    async updateUser() {        
-      this.selectedCustomer.gender = this.selectedCustomer.gender.id;      
-      this.selectedCustomer.roleId = this.selectedCustomer.roleId.id;
+    async updateUser() {
+      console.log(this.selectedCustomer);
+      this.selectedCustomer.gender = this.selectedGender.id;
+      this.selectedCustomer.roleId = this.selectedRole.id;
       await services.post("User/UpdateUser", this.selectedCustomer, this);
       notify("Kullanıcı Güncellendi", "success", 1500);
       this.popupActivo = false;
@@ -359,15 +389,16 @@ export default {
       this.addUser.customerId = parseInt(this.$route.params.customerId);
       await services.post("User/AddUser", this.addUser, this);
       notify("Kullanıcı Eklendi", "success", 1500);
-      this.addUser.firstName="";
-      this.addUser.lastName="";
-      this.addUser.email="";
-      this.addUser.password="";
-      this.addUser.erpUserName="";
-      this.addUser.erpStaffNo="";
-      this.addUser.title="";
-      this.addUser.gender="";
-      this.addUser.roleId="";
+      this.addUser.firstName = "";
+      this.addUser.lastName = "";
+      this.addUser.email = "";
+      this.addUser.password = "";
+      this.addUser.erpUserName = "";
+      this.addUser.erpStaffNo = "";
+      this.addUser.title = "";
+      this.addUser.gender = "";
+      this.addUser.roleId = "";
+      this.addUser.isActive = "";
       this.popupAdd = false;
     },
   },

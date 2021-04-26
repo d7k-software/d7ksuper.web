@@ -107,6 +107,11 @@ const router = new Router({
           component: () => import("./views/system/notificationView.vue")
         },
         {
+          path: "/system/system_otpLog",
+          name: "system_otpLog",
+          component: () => import("./views/system/system_otpLog.vue")
+        },
+        {
           path: "/system/system_profile",
           name: "system_profile",
           component: () => import("./views/system/system_profile.vue")

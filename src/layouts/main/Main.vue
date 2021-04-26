@@ -8,326 +8,450 @@
 ========================================================================================== -->
 
 <template>
-<div class="layout--main" :class="[layoutTypeClass, navbarClasses, footerClasses, {'no-scroll': isAppPage}]">
+  <div
+    class="layout--main"
+    :class="[
+      layoutTypeClass,
+      navbarClasses,
+      footerClasses,
+      { 'no-scroll': isAppPage },
+    ]"
+  >
+    <the-customizer
+      v-if="!disableCustomizer"
+      :footerType="footerType"
+      :hideScrollToTop="hideScrollToTop"
+      :navbarType="navbarType"
+      :navbarColor="navbarColor"
+      :routerTransition="routerTransition"
+      @toggleHideScrollToTop="toggleHideScrollToTop"
+      @updateFooter="updateFooter"
+      @updateNavbar="updateNavbar"
+      @updateNavbarColor="updateNavbarColor"
+      @updateRouterTransition="updateRouterTransition"
+    />
 
-    <the-customizer v-if="!disableCustomizer" :footerType="footerType" :hideScrollToTop="hideScrollToTop" :navbarType="navbarType" :navbarColor="navbarColor" :routerTransition="routerTransition" @toggleHideScrollToTop="toggleHideScrollToTop" @updateFooter="updateFooter" @updateNavbar="updateNavbar" @updateNavbarColor="updateNavbarColor" @updateRouterTransition="updateRouterTransition" />
+    <v-nav-menu
+      :navMenuItems="navMenuItems"
+      title="D7KSUPER"
+      parent=".layout--main"
+    />
 
-    <v-nav-menu :navMenuItems="navMenuItems" title="D7KSUPER" parent=".layout--main" />
+    <div
+      id="content-area"
+      :class="[contentAreaClass, { 'show-overlay': bodyOverlay }]"
+    >
+      <div id="content-overlay" />
 
-    <div id="content-area" :class="[contentAreaClass, {'show-overlay': bodyOverlay}]">
-        <div id="content-overlay" />
+      <!-- Navbar -->
+      <template v-if="mainLayoutType === 'horizontal' && windowWidth >= 1200">
+        <the-navbar-horizontal
+          :navbarType="navbarType"
+          :class="[
+            { 'text-white': isNavbarDark && !isThemeDark },
+            { 'text-base': !isNavbarDark && isThemeDark },
+          ]"
+        />
 
-        <!-- Navbar -->
-        <template v-if="mainLayoutType === 'horizontal' && windowWidth >= 1200">
-            <the-navbar-horizontal :navbarType="navbarType" :class="[
-          {'text-white' : isNavbarDark  && !isThemeDark},
-          {'text-base'  : !isNavbarDark && isThemeDark}
-        ]" />
+        <div style="height: 62px" v-if="navbarType === 'static'"></div>
 
-            <div style="height: 62px" v-if="navbarType === 'static'"></div>
+        <h-nav-menu
+          :class="[
+            { 'text-white': isNavbarDark && !isThemeDark },
+            { 'text-base': !isNavbarDark && isThemeDark },
+          ]"
+          :navMenuItems="navMenuItems"
+        />
+      </template>
 
-            <h-nav-menu :class="[
-          {'text-white' : isNavbarDark  && !isThemeDark},
-          {'text-base'  : !isNavbarDark && isThemeDark}
-        ]" :navMenuItems="navMenuItems" />
-        </template>
+      <template v-else>
+        <the-navbar-vertical
+          :navbarColor="navbarColor"
+          :class="[
+            { 'text-white': isNavbarDark && !isThemeDark },
+            { 'text-base': !isNavbarDark && isThemeDark },
+          ]"
+        />
+      </template>
+      <!-- /Navbar -->
 
-        <template v-else>
-            <the-navbar-vertical :navbarColor="navbarColor" :class="[
-          {'text-white' : isNavbarDark  && !isThemeDark},
-          {'text-base'  : !isNavbarDark && isThemeDark}
-        ]" />
-        </template>
-        <!-- /Navbar -->
-
-        <div class="content-wrapper">
-
-            <div class="router-view">
-                <div class="router-content">
-
-                    <transition :name="routerTransition">
-
-                        <div v-if="$route.meta.breadcrumb || $route.meta.pageTitle" class="router-header flex flex-wrap items-center mb-6">
-                            <div class="content-area__heading" :class="{'pr-4 border-0 md:border-r border-solid border-grey-light' : $route.meta.breadcrumb}">
-                                <h2 class="mb-1">{{ routeTitle }}</h2>
-                            </div>
-
-                            <!-- BREADCRUMB -->
-                            <vx-breadcrumb class="ml-4 md:block hidden" v-if="$route.meta.breadcrumb" :route="$route" :isRTL="$vs.rtl" />
-
-                            <!-- DROPDOWN -->
-                            <vs-dropdown vs-trigger-click class="ml-auto md:block hidden cursor-pointer">
-                                <vs-button radius icon="icon-settings" icon-pack="feather" />
-
-                                <vs-dropdown-menu class="w-32">
-                                    <vs-dropdown-item>
-                                        <div @click="$router.push('/pages/profile').catch(() => {})" class="flex items-center">
-                                            <feather-icon icon="UserIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
-                                            <span>Profile</span>
-                                        </div>
-                                    </vs-dropdown-item>
-                                    <vs-dropdown-item>
-                                        <div @click="$router.push('/apps/todo').catch(() => {})" class="flex items-center">
-                                            <feather-icon icon="CheckSquareIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
-                                            <span>Tasks</span>
-                                        </div>
-                                    </vs-dropdown-item>
-                                    <vs-dropdown-item>
-                                        <div @click="$router.push('/apps/email').catch(() => {})" class="flex items-center">
-                                            <feather-icon icon="MailIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
-                                            <span>Inbox</span>
-                                        </div>
-                                    </vs-dropdown-item>
-                                </vs-dropdown-menu>
-
-                            </vs-dropdown>
-
-                        </div>
-                    </transition>
-
-                    <div class="content-area__content">
-
-                        <back-to-top bottom="5%" :right="$vs.rtl ? 'calc(100% - 2.2rem - 38px)' : '30px'" visibleoffset="500" v-if="!hideScrollToTop">
-                            <vs-button icon-pack="feather" icon="icon-arrow-up" class="shadow-lg btn-back-to-top" />
-                        </back-to-top>
-
-                        <transition :name="routerTransition" mode="out-in">
-                            <router-view @changeRouteTitle="changeRouteTitle" @setAppClasses="(classesStr) => $emit('setAppClasses', classesStr)" />
-                        </transition>
-                    </div>
+      <div class="content-wrapper">
+        <div class="router-view">
+          <div class="router-content">
+            <transition :name="routerTransition">
+              <div
+                v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
+                class="router-header flex flex-wrap items-center mb-6"
+              >
+                <div
+                  class="content-area__heading"
+                  :class="{
+                    'pr-4 border-0 md:border-r border-solid border-grey-light':
+                      $route.meta.breadcrumb,
+                  }"
+                >
+                  <h2 class="mb-1">{{ routeTitle }}</h2>
                 </div>
+
+                <!-- BREADCRUMB -->
+                <vx-breadcrumb
+                  class="ml-4 md:block hidden"
+                  v-if="$route.meta.breadcrumb"
+                  :route="$route"
+                  :isRTL="$vs.rtl"
+                />
+
+                <!-- DROPDOWN -->
+                <vs-dropdown
+                  vs-trigger-click
+                  class="ml-auto md:block hidden cursor-pointer"
+                >
+                  <vs-button radius icon="icon-settings" icon-pack="feather" />
+
+                  <vs-dropdown-menu class="w-32">
+                    <vs-dropdown-item>
+                      <div
+                        @click="$router.push('/pages/profile').catch(() => {})"
+                        class="flex items-center"
+                      >
+                        <feather-icon
+                          icon="UserIcon"
+                          class="inline-block mr-2"
+                          svgClasses="w-4 h-4"
+                        />
+                        <span>Profile</span>
+                      </div>
+                    </vs-dropdown-item>
+                    <vs-dropdown-item>
+                      <div
+                        @click="$router.push('/apps/todo').catch(() => {})"
+                        class="flex items-center"
+                      >
+                        <feather-icon
+                          icon="CheckSquareIcon"
+                          class="inline-block mr-2"
+                          svgClasses="w-4 h-4"
+                        />
+                        <span>Tasks</span>
+                      </div>
+                    </vs-dropdown-item>
+                    <vs-dropdown-item>
+                      <div
+                        @click="$router.push('/apps/email').catch(() => {})"
+                        class="flex items-center"
+                      >
+                        <feather-icon
+                          icon="MailIcon"
+                          class="inline-block mr-2"
+                          svgClasses="w-4 h-4"
+                        />
+                        <span>Inbox</span>
+                      </div>
+                    </vs-dropdown-item>
+                  </vs-dropdown-menu>
+                </vs-dropdown>
+              </div>
+            </transition>
+
+            <div class="content-area__content">
+              <back-to-top
+                bottom="5%"
+                :right="$vs.rtl ? 'calc(100% - 2.2rem - 38px)' : '30px'"
+                visibleoffset="500"
+                v-if="!hideScrollToTop"
+              >
+                <vs-button
+                  icon-pack="feather"
+                  icon="icon-arrow-up"
+                  class="shadow-lg btn-back-to-top"
+                />
+              </back-to-top>
+
+              <transition :name="routerTransition" mode="out-in">
+                <router-view
+                  @changeRouteTitle="changeRouteTitle"
+                  @setAppClasses="
+                    (classesStr) => $emit('setAppClasses', classesStr)
+                  "
+                />
+              </transition>
             </div>
+          </div>
         </div>
-        <the-footer />
+      </div>
+      <the-footer />
     </div>
-</div>
+  </div>
 </template>
 
 <script>
-import BackToTop from 'vue-backtotop'
-import HNavMenu from '@/layouts/components/horizontal-nav-menu/HorizontalNavMenu.vue'
-import TheNavbarHorizontal from '@/layouts/components/navbar/TheNavbarHorizontal.vue'
-import TheCustomizer from '@/layouts/components/customizer/TheCustomizer.vue'
-import TheNavbarVertical from '@/layouts/components/navbar/TheNavbarVertical.vue'
-import TheFooter from '@/layouts/components/TheFooter.vue'
-import themeConfig from '@/../themeConfig.js'
-import VNavMenu from '@/layouts/components/vertical-nav-menu/VerticalNavMenu.vue'
+import BackToTop from "vue-backtotop";
+import HNavMenu from "@/layouts/components/horizontal-nav-menu/HorizontalNavMenu.vue";
+import TheNavbarHorizontal from "@/layouts/components/navbar/TheNavbarHorizontal.vue";
+import TheCustomizer from "@/layouts/components/customizer/TheCustomizer.vue";
+import TheNavbarVertical from "@/layouts/components/navbar/TheNavbarVertical.vue";
+import TheFooter from "@/layouts/components/TheFooter.vue";
+import themeConfig from "@/../themeConfig.js";
+import VNavMenu from "@/layouts/components/vertical-nav-menu/VerticalNavMenu.vue";
 export default {
-    components: {
-        BackToTop,
-        HNavMenu,
-        TheFooter,
-        TheNavbarHorizontal,
-        TheNavbarVertical,
-        VNavMenu,
-        TheCustomizer
+  components: {
+    BackToTop,
+    HNavMenu,
+    TheFooter,
+    TheNavbarHorizontal,
+    TheNavbarVertical,
+    VNavMenu,
+    TheCustomizer,
+  },
+  data() {
+    return {
+      disableCustomizer: themeConfig.disableCustomizer,
+      footerType: themeConfig.footerType || "static",
+      hideScrollToTop: themeConfig.hideScrollToTop,
+      isNavbarDark: false,
+      navbarColor: themeConfig.navbarColor || "#fff",
+      navbarType: themeConfig.navbarType || "floating",
+      navMenuItems: [],
+      routerTransition: themeConfig.routerTransition || "none",
+      routeTitle: this.$route.meta.pageTitle,
+    };
+  },
+  watch: {
+    $route() {
+      this.routeTitle = this.$route.meta.pageTitle;
     },
-    data() {
-        return {
-            disableCustomizer: themeConfig.disableCustomizer,
-            footerType: themeConfig.footerType || 'static',
-            hideScrollToTop: themeConfig.hideScrollToTop,
-            isNavbarDark: false,
-            navbarColor: themeConfig.navbarColor || '#fff',
-            navbarType: themeConfig.navbarType || 'floating',
-            navMenuItems: [],
-            routerTransition: themeConfig.routerTransition || 'none',
-            routeTitle: this.$route.meta.pageTitle
-        }
+    isThemeDark(val) {
+      const color = this.navbarColor === "#fff" && val ? "#10163a" : "#fff";
+      this.updateNavbarColor(color);
     },
-    watch: {
-        '$route'() {
-            this.routeTitle = this.$route.meta.pageTitle
-        },
-        isThemeDark(val) {
-            const color = this.navbarColor === '#fff' && val ? '#10163a' : '#fff'
-            this.updateNavbarColor(color)
-        },
-        '$store.state.mainLayoutType'(val) {
-            this.setNavMenuVisibility(val)
-        }
+    "$store.state.mainLayoutType"(val) {
+      this.setNavMenuVisibility(val);
     },
-    computed: {
-        bodyOverlay() {
-            return this.$store.state.bodyOverlay
-        },
-        contentAreaClass() {
-            if (this.mainLayoutType === 'vertical') {
-                if (this.verticalNavMenuWidth === 'default') return 'content-area-reduced'
-                else if (this.verticalNavMenuWidth === 'reduced') return 'content-area-lg'
-                else return 'content-area-full'
-            } else return 'content-area-full'
-        },
-        footerClasses() {
-            return {
-                'footer-hidden': this.footerType === 'hidden',
-                'footer-sticky': this.footerType === 'sticky',
-                'footer-static': this.footerType === 'static'
-            }
-        },
-        isAppPage() {
-            return this.$route.meta.no_scroll
-        },
-        isThemeDark() {
-            return this.$store.state.theme === 'dark'
-        },
-        layoutTypeClass() {
-            return `main-${this.mainLayoutType}`
-        },
-        mainLayoutType() {
-            return this.$store.state.mainLayoutType
-        },
-        navbarClasses() {
-            return {
-                'navbar-hidden': this.navbarType === 'hidden',
-                'navbar-sticky': this.navbarType === 'sticky',
-                'navbar-static': this.navbarType === 'static',
-                'navbar-floating': this.navbarType === 'floating'
-            }
-        },
-        verticalNavMenuWidth() {
-            return this.$store.state.verticalNavMenuWidth
-        },
-        windowWidth() {
-            return this.$store.state.windowWidth
-        }
+  },
+  computed: {
+    bodyOverlay() {
+      return this.$store.state.bodyOverlay;
     },
-    methods: {
-        changeRouteTitle(title) {
-            this.routeTitle = title
-        },
-        updateNavbar(val) {
-            if (val === 'static') this.updateNavbarColor(this.isThemeDark ? '#10163a' : '#fff')
-            this.navbarType = val
-        },
-        updateNavbarColor(val) {
-            this.navbarColor = val
-            if (val === '#fff') this.isNavbarDark = false
-            else this.isNavbarDark = true
-        },
-        updateFooter(val) {
-            this.footerType = val
-        },
-        updateRouterTransition(val) {
-            this.routerTransition = val
-        },
-        toggleHideScrollToTop(val) {
-            this.hideScrollToTop = val
-        },
+    contentAreaClass() {
+      if (this.mainLayoutType === "vertical") {
+        if (this.verticalNavMenuWidth === "default")
+          return "content-area-reduced";
+        else if (this.verticalNavMenuWidth === "reduced")
+          return "content-area-lg";
+        else return "content-area-full";
+      } else return "content-area-full";
+    },
+    footerClasses() {
+      return {
+        "footer-hidden": this.footerType === "hidden",
+        "footer-sticky": this.footerType === "sticky",
+        "footer-static": this.footerType === "static",
+      };
+    },
+    isAppPage() {
+      return this.$route.meta.no_scroll;
+    },
+    isThemeDark() {
+      return this.$store.state.theme === "dark";
+    },
+    layoutTypeClass() {
+      return `main-${this.mainLayoutType}`;
+    },
+    mainLayoutType() {
+      return this.$store.state.mainLayoutType;
+    },
+    navbarClasses() {
+      return {
+        "navbar-hidden": this.navbarType === "hidden",
+        "navbar-sticky": this.navbarType === "sticky",
+        "navbar-static": this.navbarType === "static",
+        "navbar-floating": this.navbarType === "floating",
+      };
+    },
+    verticalNavMenuWidth() {
+      return this.$store.state.verticalNavMenuWidth;
+    },
+    windowWidth() {
+      return this.$store.state.windowWidth;
+    },
+  },
+  methods: {
+    changeRouteTitle(title) {
+      this.routeTitle = title;
+    },
+    updateNavbar(val) {
+      if (val === "static")
+        this.updateNavbarColor(this.isThemeDark ? "#10163a" : "#fff");
+      this.navbarType = val;
+    },
+    updateNavbarColor(val) {
+      this.navbarColor = val;
+      if (val === "#fff") this.isNavbarDark = false;
+      else this.isNavbarDark = true;
+    },
+    updateFooter(val) {
+      this.footerType = val;
+    },
+    updateRouterTransition(val) {
+      this.routerTransition = val;
+    },
+    toggleHideScrollToTop(val) {
+      this.hideScrollToTop = val;
+    },
 
-        updateNavbarColor(val) {
-            this.navbarColor = val
-            if (val === '#fff') this.isNavbarDark = false
-            else this.isNavbarDark = true
-        },
-        setNavMenuVisibility(layoutType) {
-            if ((layoutType === 'horizontal' && this.windowWidth >= 1200) || (layoutType === 'vertical' && this.windowWidth < 1200)) {
-                this.$store.commit('TOGGLE_IS_VERTICAL_NAV_MENU_ACTIVE', false)
-                this.$store.dispatch('updateVerticalNavMenuWidth', 'no-nav-menu')
-            } else {
-                this.$store.commit('TOGGLE_IS_VERTICAL_NAV_MENU_ACTIVE', true)
-            }
-        }
+    updateNavbarColor(val) {
+      this.navbarColor = val;
+      if (val === "#fff") this.isNavbarDark = false;
+      else this.isNavbarDark = true;
     },
-    async created() {
-        const color = this.navbarColor === '#fff' && this.isThemeDark ? '#10163a' : this.navbarColor
-        this.updateNavbarColor(color)
-        this.setNavMenuVisibility(this.$store.state.mainLayoutType)
+    setNavMenuVisibility(layoutType) {
+      if (
+        (layoutType === "horizontal" && this.windowWidth >= 1200) ||
+        (layoutType === "vertical" && this.windowWidth < 1200)
+      ) {
+        this.$store.commit("TOGGLE_IS_VERTICAL_NAV_MENU_ACTIVE", false);
+        this.$store.dispatch("updateVerticalNavMenuWidth", "no-nav-menu");
+      } else {
+        this.$store.commit("TOGGLE_IS_VERTICAL_NAV_MENU_ACTIVE", true);
+      }
+    },
+  },
+  async created() {
+    const color =
+      this.navbarColor === "#fff" && this.isThemeDark
+        ? "#10163a"
+        : this.navbarColor;
+    this.updateNavbarColor(color);
+    this.setNavMenuVisibility(this.$store.state.mainLayoutType);
 
-        var user = JSON.parse(localStorage.getItem("UserData"));
-        var menu = JSON.parse(localStorage.getItem("UserMenu"));
-        var returnedMenu = [];
-        var menu_home = {
-            url: "/",
-            name: "ANA SAYFA",
-            slug: "home",
-            icon: "HomeIcon",
+    var user = JSON.parse(localStorage.getItem("UserData"));
+    var menu = JSON.parse(localStorage.getItem("UserMenu"));
+    var returnedMenu = [];
+    var menu_home = {
+      url: "/",
+      name: "ANA SAYFA",
+      slug: "home",
+      icon: "HomeIcon",
+    };
+    returnedMenu.push(menu_home);
+    if (menu != null) {
+      menu.forEach((x) => {
+        var menu_added = {
+          header: x.caption,
+          icon: x.icon,
+          items: [],
         };
-        returnedMenu.push(menu_home);
-        if (menu != null) {
-            menu.forEach(x => {
-                var menu_added = {
-                    header: x.caption,
-                    icon: x.icon,
-                    items: []
-                };
-                x.pages.forEach(sub => {
-                    var sub_menu_items = {
-                        url: "/Modules/" + sub.key,
-                        name: sub.caption,
-                        slug: sub.key,
-                        icon: sub.icon,
-
-                    };
-                    menu_added.items.push(sub_menu_items);
-                });
-                returnedMenu.push(menu_added);
-            });
-        }
-        /*
+        x.pages.forEach((sub) => {
+          var sub_menu_items = {
+            url: "/Modules/" + sub.key,
+            name: sub.caption,
+            slug: sub.key,
+            icon: sub.icon,
+          };
+          menu_added.items.push(sub_menu_items);
+        });
+        returnedMenu.push(menu_added);
+      });
+    }
+    /*
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
-        if (user.email == 'becoca_25@hotmail.com') {
-             returnedMenu.push({
-                url: "/system/notifyView",
-                name: "DUYURULAR",
-                slug: "home",
-                icon: "PhoneIcon",
-            });
-            returnedMenu.push({
-                url: "/system/customer",
-                name: "MÜŞTERİ İŞLEMLERİ",
-                slug: "home",
-                icon: "UsersIcon",
-            });
-            returnedMenu.push({
-                url: "/system/rolmodul",
-                name: "ROL MODÜL İŞLEMLERİ",
-                slug: "home",
-                icon: "SlidersIcon",
-            });
-            returnedMenu.push({
-                url: "/system/logs",
-                name: "SİSTEM LOGLARI",
-                slug: "home",
-                icon: "CpuIcon",
-            });
-            returnedMenu.push({
-                url: "/system/requestlogs",
-                name: "SİSTEM İSTEK LOGLARI",
-                slug: "home",
-                icon: "KeyIcon",
-            });
-            returnedMenu.push({
-                url: "/system/printer",
-                name: "ETİKETLER",
-                slug: "home",
-                icon: "PrinterIcon",
-            });
-            returnedMenu.push({
-                url: "/system/notificationView",
-                name: "BİLDİRİMLER",
-                slug: "home",
-                icon: "BellIcon",
-            });
-            
-        }
+    if (user.email == "becoca_25@hotmail.com") {
+     
+      var menu_addedBecocaUser = {
+        header: "KULLANICI İŞLEMLERİ",
+        icon: "UserIcon",
+        items: [],
+      };
+      var sub_menu_itemsUser1 = {
+         url: "/system/notifyView",
+        name: "DUYURULAR",
+        slug: "home",
+        icon: "PhoneIcon",
+      };
+      var sub_menu_itemsUser2 = {
+        url: "/system/printer",
+        name: "ETİKETLER",
+        slug: "home",
+        icon: "PrinterIcon",
+      };
+      var sub_menu_itemsUser3 = {
+         url: "/system/notificationView",
+        name: "BİLDİRİMLER",
+        slug: "home",
+        icon: "BellIcon",
+      };
+      menu_addedBecocaUser.items.push(sub_menu_itemsUser1);
+      menu_addedBecocaUser.items.push(sub_menu_itemsUser2);
+      menu_addedBecocaUser.items.push(sub_menu_itemsUser3);
+      returnedMenu.push(menu_addedBecocaUser);
 
-        this.navMenuItems = returnedMenu;
+    //   returnedMenu.push({
+    //     url: "/system/notifyView",
+    //     name: "DUYURULAR",
+    //     slug: "home",
+    //     icon: "PhoneIcon",
+    //   });
 
-        var theme = JSON.parse(localStorage.getItem("UserTheme"));
-        if (theme != null) {
-            this.$emit('updateFooter', theme.footerType);
-            this.$store.commit('UPDATE_MAIN_LAYOUT_TYPE', theme.layoutType);
-            this.$emit('updateNavbar', theme.navbarType);
-            this.$emit('updateNavbarColor', theme.navBarColor);
-            this.$emit('updateRouterTransition', theme.themeAnimationType);
-            this.$store.dispatch('updateTheme', theme.themeMode);
-            this.$store.commit('UPDATE_PRIMARY_COLOR', theme.themeColor);
-            this.$vs.theme({
-                primary: theme.themeColor
-            })
-        }
+    
+      returnedMenu.push({
+        url: "/system/customer",
+        name: "MÜŞTERİ İŞLEMLERİ",
+        slug: "home",
+        icon: "UsersIcon",
+      });
+      returnedMenu.push({
+        url: "/system/rolmodul",
+        name: "ROL MODÜL İŞLEMLERİ",
+        slug: "home",
+        icon: "SlidersIcon",
+      });
+
+      var menu_addedBecoca = {
+        header: "LOGLAR",
+        icon: "CpuIcon",
+        items: [],
+      };
+      var sub_menu_itemsLog1 = {
+        url: "/system/logs",
+        name: "SİSTEM LOGLARI",
+        slug: "/system/notifyView",
+        icon: "CpuIcon",
+      };
+      var sub_menu_itemsLog2 = {
+        url: "/system/requestlogs",
+        name: "SİSTEM İSTEK LOGLARI",
+        slug: "/system/requestlogs",
+        icon: "KeyIcon",
+      };
+      var sub_menu_itemsLog3 = {
+        url: "/system/system_otpLog",
+        name: "SMS LOGLARI",
+        slug: "/system/system_otpLog",
+        icon: "SmartphoneIcon",
+      };
+      menu_addedBecoca.items.push(sub_menu_itemsLog1);
+      menu_addedBecoca.items.push(sub_menu_itemsLog2);
+      menu_addedBecoca.items.push(sub_menu_itemsLog3);
+      returnedMenu.push(menu_addedBecoca);
+     
     }
-}
+
+    this.navMenuItems = returnedMenu;
+
+    var theme = JSON.parse(localStorage.getItem("UserTheme"));
+    if (theme != null) {
+      this.$emit("updateFooter", theme.footerType);
+      this.$store.commit("UPDATE_MAIN_LAYOUT_TYPE", theme.layoutType);
+      this.$emit("updateNavbar", theme.navbarType);
+      this.$emit("updateNavbarColor", theme.navBarColor);
+      this.$emit("updateRouterTransition", theme.themeAnimationType);
+      this.$store.dispatch("updateTheme", theme.themeMode);
+      this.$store.commit("UPDATE_PRIMARY_COLOR", theme.themeColor);
+      this.$vs.theme({
+        primary: theme.themeColor,
+      });
+    }
+  },
+};
 </script>

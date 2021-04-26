@@ -100,7 +100,7 @@
               <vx-timeline
                 :data="
                   newsData != null
-                    ? newsData.filter((x) => x.isCover == false)
+                    ? newsData.filter((x) => x.isCover == false).filter((y)=>y.isHtml==false)
                     : null
                 "
               />
