@@ -285,7 +285,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -302,12 +302,12 @@ export default {
       genders: [
         {
           genderValue: "Erkek",
-          id: 0,
+          id: 0
         },
         {
           genderValue: "Kadın",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       addUser: {
         firstName: "",
@@ -332,7 +332,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       popupActivo: false,
       popupAdd: false,
@@ -342,8 +342,16 @@ export default {
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Home"
     };
+  },
+  created() {
+    var uData = localStorage.getItem("UserData");
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
   },
   methods: {
     async getData() {
@@ -400,7 +408,7 @@ export default {
       this.addUser.roleId = "";
       this.addUser.isActive = "";
       this.popupAdd = false;
-    },
+    }
   },
   components: {
     DxDataGrid,
@@ -415,7 +423,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect,
+    "v-select": vSelect
   },
   mounted() {
     this.wasSidebarOpen = this.$store.state.reduceButton;
@@ -425,7 +433,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
