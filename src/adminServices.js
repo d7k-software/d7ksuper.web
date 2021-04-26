@@ -6,6 +6,12 @@ export default {
   async get(url, $this) {
     $this.$vs.loading();
     var token = localStorage.getItem("UserToken");
+    var uData = localStorage.getItem("UserData");
+    if(uData.email!="becoca_25@hotmail.com"){
+      window.location.href="/";
+      $this.$vs.loading.close();
+      return;
+    }
     try {
       const response = await axios.get(base_url + url, {
         headers: {
@@ -23,6 +29,13 @@ export default {
   async post(url, request, $this) {
     $this.$vs.loading();
     var token = localStorage.getItem("UserToken");
+    
+    var uData = localStorage.getItem("UserData");
+    if(uData.email!="becoca_25@hotmail.com"){
+      window.location.href="/";
+      $this.$vs.loading.close();
+      return;
+    }
     try {
       const response = await axios.post(base_url + url, request, {
         headers: {
@@ -38,6 +51,13 @@ export default {
     }
   },
   async postData(url, request, $this) {
+    
+    var uData = localStorage.getItem("UserData");
+    if(uData.email!="becoca_25@hotmail.com"){
+      window.location.href="/";
+      $this.$vs.loading.close();
+      return;
+    }
     let formData = new FormData();
     formData.append("file", request);
 

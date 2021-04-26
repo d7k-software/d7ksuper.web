@@ -104,6 +104,12 @@ export default {
         DxScrolling
     },
     mounted() {
+          var uData = localStorage.getItem("UserData");
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
         this.wasSidebarOpen = this.$store.state.reduceButton;
         this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
         this.getData();

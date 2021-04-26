@@ -257,6 +257,12 @@ export default {
     },
   },
   created() {
+      var uData = localStorage.getItem("UserData");
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
     this.getComponentSettings();
     this.getComponentCaptions();
   },

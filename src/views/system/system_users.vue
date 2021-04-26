@@ -35,7 +35,11 @@
             <DxColumn data-field="firstName" caption="Adı" />
             <DxColumn data-field="lastName" caption="Soyadı" />
             <DxColumn data-field="email" caption="Email Adresi" />
-            <DxColumn data-field="gender" cell-template="genderType" caption="Cinsiyet" />
+            <DxColumn
+              data-field="gender"
+              cell-template="genderType"
+              caption="Cinsiyet"
+            />
             <template #genderType="{ data }">
               <div>
                 <span v-if="data.data.gender == 0">Erkek</span>
@@ -166,7 +170,7 @@
         />
       </vs-select> -->
 
-       <span>Rol</span>
+      <span>Rol</span>
       <v-select
         v-model="selectedCustomer.roleId"
         :options="roles"
@@ -282,7 +286,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -295,12 +299,12 @@ export default {
       genders: [
         {
           genderValue: "Erkek",
-          id: 0,
+          id: 0
         },
         {
           genderValue: "Kadın",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       addUser: {
         firstName: "",
@@ -313,7 +317,7 @@ export default {
         customerId: 0,
         title: "",
         gender: 0,
-        roleId: "",
+        roleId: ""
       },
       customers: [],
       isNavOpen: false,
@@ -324,17 +328,25 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       popupActivo: false,
       popupAdd: false,
-      roles: [],
+      roles: []
     };
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Home"
     };
+  },
+  created() {
+    var uData = localStorage.getItem("UserData");
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
   },
   methods: {
     async getData() {
@@ -346,8 +358,8 @@ export default {
     async getRoles() {
       this.roles = await services.get("Role/GetRoles", this);
     },
-    async updateUser() {        
-      this.selectedCustomer.gender = this.selectedCustomer.gender.id;      
+    async updateUser() {
+      this.selectedCustomer.gender = this.selectedCustomer.gender.id;
       this.selectedCustomer.roleId = this.selectedCustomer.roleId.id;
       await services.post("User/UpdateUser", this.selectedCustomer, this);
       notify("Kullanıcı Güncellendi", "success", 1500);
@@ -359,17 +371,17 @@ export default {
       this.addUser.customerId = parseInt(this.$route.params.customerId);
       await services.post("User/AddUser", this.addUser, this);
       notify("Kullanıcı Eklendi", "success", 1500);
-      this.addUser.firstName="";
-      this.addUser.lastName="";
-      this.addUser.email="";
-      this.addUser.password="";
-      this.addUser.erpUserName="";
-      this.addUser.erpStaffNo="";
-      this.addUser.title="";
-      this.addUser.gender="";
-      this.addUser.roleId="";
+      this.addUser.firstName = "";
+      this.addUser.lastName = "";
+      this.addUser.email = "";
+      this.addUser.password = "";
+      this.addUser.erpUserName = "";
+      this.addUser.erpStaffNo = "";
+      this.addUser.title = "";
+      this.addUser.gender = "";
+      this.addUser.roleId = "";
       this.popupAdd = false;
-    },
+    }
   },
   components: {
     DxDataGrid,
@@ -384,7 +396,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect,
+    "v-select": vSelect
   },
   mounted() {
     this.wasSidebarOpen = this.$store.state.reduceButton;
@@ -394,7 +406,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 

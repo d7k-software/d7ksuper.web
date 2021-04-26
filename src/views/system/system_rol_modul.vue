@@ -708,7 +708,7 @@ export default {
       requestModule: {
         caption: "",
         moduleKey: "",
-        icon: "",
+        icon: ""
       },
       pageDraw: false,
       permissionDraw: false,
@@ -723,12 +723,12 @@ export default {
         tabSize: 5,
         mode: "text/x-mysql",
         theme: "solarized light",
-        line: true,
+        line: true
       },
       requestRoleAdd: {
         caption: "",
         roleAccessType: 0,
-        customerId: 0,
+        customerId: 0
       },
       customers: [],
       companys: [],
@@ -742,7 +742,7 @@ export default {
         erpDbType: 0,
         customerId: null,
         companyId: null,
-        userId: null,
+        userId: null
       },
       addPermissionPopup: false,
       requestPermission: {
@@ -751,45 +751,45 @@ export default {
         permissionType: 0,
         permissionAccessType: 0,
         subPermissionId: 0,
-        queryId: 0,
+        queryId: 0
       },
       erpTypes: [
         {
           erpTypeValue: "DİNAMO ERP",
-          id: 0,
+          id: 0
         },
         {
           erpTypeValue: "FREEDOM ERP",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       dbTypes: [
         {
           dbTypeValue: "MSSQL",
-          id: 0,
+          id: 0
         },
         {
           dbTypeValue: "ORACLE",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       detailPermissionPopup: false,
       selectedPermission: {},
       search: "",
       searchRole: "",
-      searchQuerys: "",
+      searchQuerys: ""
     };
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Home"
     };
   },
   methods: {
     searchResultQuerys(data) {
       console.log(data);
       if (data.length > 2) {
-        this.querys = this.tempQuerys.filter((item) => {
+        this.querys = this.tempQuerys.filter(item => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
         });
       } else {
@@ -800,7 +800,7 @@ export default {
     searchResultModule(data) {
       console.log(data);
       if (data.length > 2) {
-        this.modules = this.tempModules.filter((item) => {
+        this.modules = this.tempModules.filter(item => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
         });
       } else {
@@ -820,7 +820,7 @@ export default {
     searchResultRole(data) {
       console.log(data);
       if (data.length > 2) {
-        this.roles = this.tempRoles.filter((item) => {
+        this.roles = this.tempRoles.filter(item => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
         });
       } else {
@@ -953,16 +953,22 @@ export default {
         " - " +
         val.queryKey;
       return response;
-    },
+    }
   },
   components: {
     StatisticsCardLine,
     PageView,
     codemirror,
     PermissonView,
-    "v-select": vSelect,
+    "v-select": vSelect
   },
   mounted() {
+    var uData = localStorage.getItem("UserData");
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getCustomers();
@@ -973,9 +979,10 @@ export default {
     this.getCompany();
     this.getUsers();
   },
+
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
