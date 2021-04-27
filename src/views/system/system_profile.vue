@@ -253,13 +253,18 @@ export default {
       ) {
         this.showWarning = true;
       } else {
-        var response = await this.$http.post(
-          "v1/User/UserProfileEdit",
-          this.profileInfo,
-          this
-        );
-        notify("Güncelleme başarılı.", "success", 1500);
-        this.getProfile();
+        var response = await this.$http
+          .post("v1/User/UserProfileEdit", this.profileInfo, this)
+          .then((responseData) => {
+            notify("Güncelleme başarılı.", "success", 1500);
+            this.getProfile();
+            const uData = JSON.parse(localStorage.getItem("UserData"));
+            uData.title = responseData.data.data.title;
+            uData.fullName = responseData.data.data.firstName +" "+responseData.data.data.lastName;
+            localStorage.removeItem("UserData");
+            localStorage.setItem("UserData", JSON.stringify(uData));
+            window.location.reload(false);
+          });
       }
     },
     warning() {
@@ -331,12 +336,17 @@ export default {
         })
         .then((response) => {
           this.addImagePopup = false;
-          this.getProfile();
+          //this.getProfile();
           notify(
             "Güncelleme başarılı bir şekilde gerçekleştirildi.",
             "success",
             1500
           );
+          const uData = JSON.parse(localStorage.getItem("UserData"));
+          uData.profileImgUrl = response.data.message;
+          localStorage.removeItem("UserData");
+          localStorage.setItem("UserData", JSON.stringify(uData));
+          window.location.reload(false);
         });
     },
   },

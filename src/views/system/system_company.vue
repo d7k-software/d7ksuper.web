@@ -416,7 +416,7 @@ import {
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
 import vSelect from "vue-select";
-import { triggerHandler } from 'devextreme/events';
+import { triggerHandler } from "devextreme/events";
 export default {
   data() {
     return {
@@ -518,25 +518,25 @@ export default {
           this.addCustomerReq.company_Year
         );
       }
-      this.addCustomerReq.erpType=this.addCustomerReq.erpType.id;
-      this.addCustomerReq.erpDbType=this.addCustomerReq.erpDbType.id;
-      this.addCustomerReq.customerId=this.addCustomerReq.customerId.id;
+      this.addCustomerReq.erpType = this.addCustomerReq.erpType.id;
+      this.addCustomerReq.erpDbType = this.addCustomerReq.erpDbType.id;
+      this.addCustomerReq.customerId = this.addCustomerReq.customerId.id;
       await services.post("Company/AddCompany", this.addCustomerReq, this);
       notify("Firma Eklendi", "success", 1500);
-      this.addCustomerReq.caption="";
-      this.addCustomerReq.companyKey="";
-      this.addCustomerReq.name="";
-      this.addCustomerReq.year="";
-      this.addCustomerReq.apiUrl="";
-      this.addCustomerReq.folderName="";
-      this.addCustomerReq.key="";
-      this.addCustomerReq.dbName="";
-      this.addCustomerReq.company_Year="";
-      this.addCustomerReq.erpType="";
-      this.addCustomerReq.erpDbType="";
-      this.addCustomerReq.mediationApiUrl="";
-      this.addCustomerReq.mediationUrl="";
-      this.addCustomerReq.customerId="";
+      this.addCustomerReq.caption = "";
+      this.addCustomerReq.companyKey = "";
+      this.addCustomerReq.name = "";
+      this.addCustomerReq.year = "";
+      this.addCustomerReq.apiUrl = "";
+      this.addCustomerReq.folderName = "";
+      this.addCustomerReq.key = "";
+      this.addCustomerReq.dbName = "";
+      this.addCustomerReq.company_Year = "";
+      this.addCustomerReq.erpType = "";
+      this.addCustomerReq.erpDbType = "";
+      this.addCustomerReq.mediationApiUrl = "";
+      this.addCustomerReq.mediationUrl = "";
+      this.addCustomerReq.customerId = "";
       this.popupAdd = false;
     },
     async deleteCustomer() {
@@ -564,7 +564,7 @@ export default {
     "v-select": vSelect,
   },
   mounted() {
-      var uData = localStorage.getItem("UserData");
+    const uData = JSON.parse(localStorage.getItem("UserData"));
     if (uData.email != "becoca_25@hotmail.com") {
       window.location.href = "/";
       $this.$vs.loading.close();

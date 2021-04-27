@@ -304,7 +304,7 @@ export default {
     DxScrolling,
   },
   mounted() {
-      var uData = localStorage.getItem("UserData");
+    const uData = JSON.parse(localStorage.getItem("UserData"));
     if (uData.email != "becoca_25@hotmail.com") {
       window.location.href = "/";
       $this.$vs.loading.close();

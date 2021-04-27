@@ -42,7 +42,6 @@
               cell-template="settingTemplate"
               :width="130"
             />
-           
 
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -131,7 +130,6 @@
       height="auto"
       :active.sync="popupActivo"
     >
-      
       <vs-select
         class="selectExample w-full"
         label="Modül"
@@ -153,7 +151,7 @@
         style="width: 100%"
         label="Değer"
         v-model="selectedCustomer.value"
-      />    
+      />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -218,7 +216,9 @@ export default {
   },
   methods: {
     async getComponentSettings() {
-      var response = await this.$http.get(`v1/User/GetComponentSettings?Id=${this.$route.params.customerId}`);
+      var response = await this.$http.get(
+        `v1/User/GetComponentSettings?Id=${this.$route.params.customerId}`
+      );
       this.componentSettings = response.data.data;
     },
     async getComponentCaptions() {
@@ -245,7 +245,7 @@ export default {
         this
       );
       notify("Modül Ayarı Düzenlendi", "success", 1500);
-      this.popupActivo=false;
+      this.popupActivo = false;
     },
     async deleteComponentSetting() {
       await this.$http.get(
@@ -256,13 +256,7 @@ export default {
       this.getComponentSettings();
     },
   },
-  created() {
-      var uData = localStorage.getItem("UserData");
-    if (uData.email != "becoca_25@hotmail.com") {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
-    }
+  created() {    
     this.getComponentSettings();
     this.getComponentCaptions();
   },
@@ -282,6 +276,12 @@ export default {
     "v-select": vSelect,
   },
   mounted() {
+    const uData = JSON.parse(localStorage.getItem("UserData"));
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();

@@ -72,7 +72,9 @@
           >Kapak Görünürlüğü</vs-checkbox
         >
         <br />
-        <vs-checkbox v-model="addNoticeRequest.isActive">Görünürlük</vs-checkbox>
+        <vs-checkbox v-model="addNoticeRequest.isActive"
+          >Görünürlük</vs-checkbox
+        >
         <vs-button
           style="width: 100%; margin-top: 10px"
           color="success"
@@ -131,7 +133,7 @@
       >
       <br />
       <vs-checkbox v-model="selectedNotice.isActive">Görünürlük</vs-checkbox>
-      <br/>
+      <br />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -139,7 +141,7 @@
         @click="updateNotice()"
         >Düzenle</vs-button
       >
-       <vs-button
+      <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="filled"
@@ -172,7 +174,7 @@ export default {
         IsHtml: false,
         IsCover: false,
         coverPhotoUrl: "",
-        isActive:false,
+        isActive: false,
       },
       updateNoticeRequest: {
         id: 0,
@@ -255,14 +257,19 @@ export default {
       this.updateNoticePopup = true;
     },
     async deleteNotice() {
-      await services.get(
-        "Notify/DeleteNotice/" + this.selectedNotice.id,
-        this
-      );
+      await services.get("Notify/DeleteNotice/" + this.selectedNotice.id, this);
       notify("Duyuru Silindi", "success", 1500);
       this.updateNoticePopup = false;
       this.getNotices();
     },
+  },
+  mounted() {
+    const uData = JSON.parse(localStorage.getItem("UserData"));
+    if (uData.email != "becoca_25@hotmail.com") {
+      window.location.href = "/";
+      $this.$vs.loading.close();
+      return;
+    }
   },
   components: {},
 
