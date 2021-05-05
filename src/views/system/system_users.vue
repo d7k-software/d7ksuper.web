@@ -56,7 +56,7 @@
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
-              :width="60"
+              :width="110"
             />
             <template #erpType="{ data }">
               <div>
@@ -78,6 +78,22 @@
                     icon-pack="feather"
                     icon="icon-edit"
                     @click="shopPopup(data)"
+                  ></vs-button>
+                </vx-tooltip>
+                 <vx-tooltip text="Kullanıcı Bazlı Şirket İzni">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-flag"
+                    @click="
+                      () => {
+                        selectedCustomer = data.data;
+                        openPermission(selectedCustomer);
+                      }
+                    "
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -373,6 +389,15 @@ export default {
         (s) => s.id == this.selectedCustomer.roleId
       )[0];
     },
+    async openPermission(selectedCustomer){
+      console.log(selectedCustomer);
+      this.$router.push({
+        name: "system_userCompany",
+        params: {
+          Id: this.selectedCustomer.id,
+        },
+      });
+    },
     async getRoles() {
       this.roles = await services.get("Role/GetRoles", this);
     },
@@ -420,11 +445,19 @@ export default {
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
-    if (uData.email != "becoca_25@hotmail.com") {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
+    switch (uData.email) {
+      case "becoca_25@hotmail.com":
+        console.log("bec");
+        break;
+      case "d7ksuper@shaesk.com":
+        console.log("sha");
+        break;
+      default:
+        window.location.href = "/";
+        $this.$vs.loading.close();
+        return;
     }
+  
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();

@@ -155,7 +155,7 @@
               icon-right
               statistic="Yeni Sorgu Ekle"
               statisticTitle="Yeni Sorgu Oluşturma"
-              @click="addQueryPopup = true"
+              @click="addQueryPopup = true"            
             />
           </div>
           <div
@@ -177,7 +177,7 @@
               "
               icon-right
               :statistic="query.caption"
-              :statisticTitle="ToString(query)"              
+              :statisticTitle="ToString(query)"
               @click="openQuery(query)"
             />
           </div>
@@ -790,7 +790,10 @@ export default {
       console.log(data);
       if (data.length > 2) {
         this.querys = this.tempQuerys.filter((item) => {
-          return item.caption.toLowerCase().includes(data.toLowerCase());
+          return (
+            item.caption.toLowerCase().includes(data.toLowerCase()) ||
+            item.queryKey.toLowerCase().includes(data.toLowerCase())
+          );
         });
       } else {
         this.querys = this.tempQuerys;
@@ -964,11 +967,19 @@ export default {
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
-    if (uData.email != "becoca_25@hotmail.com") {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
+    switch (uData.email) {
+      case "becoca_25@hotmail.com":
+        console.log("bec");
+        break;
+      case "d7ksuper@shaesk.com":
+        console.log("sha");
+        break;
+      default:
+        window.location.href = "/";
+        $this.$vs.loading.close();
+        return;
     }
+
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getCustomers();

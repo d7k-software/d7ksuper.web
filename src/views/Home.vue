@@ -100,7 +100,9 @@
               <vx-timeline
                 :data="
                   newsData != null
-                    ? newsData.filter((x) => x.isCover == false).filter((y)=>y.isHtml==false)
+                    ? newsData
+                        .filter((x) => x.isCover == false)
+                        .filter((y) => y.isHtml == false)
                     : null
                 "
               />
@@ -124,6 +126,8 @@ export default {
       wasSidebarOpen: null,
       currency: [],
       isTrue: false,
+      profileInfo: {},
+      logoutResponse: {},
     };
   },
   metaInfo() {
@@ -152,6 +156,18 @@ export default {
         });
       this.$vs.loading.close();
     },
+    async getProfile() {
+      var response = await this.$http.get("v1/User/GetProfileInfo");
+      this.profileInfo = response.data.data;
+      if (this.profileInfo.isActive === false) {
+        var responseLogout = await this.$http.get("v1/User/TokenRemoveWeb");
+        this.logoutResponse = responseLogout.data.succeeded;
+        if (this.logoutResponse === true) {          
+          localStorage.removeItem("UserToken");
+          this.$router.push("/pages/login").catch(() => {});
+        }
+      }
+    },
   },
   components: {
     Tweet,
@@ -165,6 +181,7 @@ export default {
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
     this.getCurrency();
+    this.getProfile();
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);

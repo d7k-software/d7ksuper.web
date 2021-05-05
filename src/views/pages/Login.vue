@@ -186,7 +186,8 @@ export default {
             this.tempEmail = this.email;
             this.tempPassword = this.password;
           } else {
-            if (this.email == "becoca_25@hotmail.com") {
+            if (this.email == "becoca_25@hotmail.com"||
+      this.email == "d7ksuper@shaesk.com") {
               localStorage.setItem("UserToken", data.data.data.jwToken);
               localStorage.removeItem("UserMenu");
               var userData = {
@@ -252,7 +253,8 @@ export default {
               this.cancelSms();
               this.$vs.loading.close();
 
-              if (data.data.data.email == "becoca_25@hotmail.com") {
+              if (data.data.data.email == "becoca_25@hotmail.com" ||
+      data.data.data.email == "d7ksuper@shaesk.com") {
                 localStorage.setItem("UserToken", data.data.data.jwToken);
                 localStorage.removeItem("UserMenu");
                 var userData = {

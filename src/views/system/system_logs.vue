@@ -22,6 +22,7 @@
               data-field="createdDate"
               caption="Oluşturma Tarihi"
               data-type="datetime"
+              sort-order="desc"
               :width="120"
             />
             <DxColumn
@@ -129,10 +130,17 @@ export default {
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
-    if (uData.email != "becoca_25@hotmail.com") {
-      window.location.href = "/";
-      $this.$vs.loading.close();
-      return;
+    switch (uData.email) {
+      case "becoca_25@hotmail.com":
+        console.log("bec");
+        break;
+      case "d7ksuper@shaesk.com":
+        console.log("sha");
+        break;
+      default:
+        window.location.href = "/";
+        $this.$vs.loading.close();
+        return;
     }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);

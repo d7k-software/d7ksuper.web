@@ -356,15 +356,17 @@ export default {
     /*
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
-    if (user.email == "becoca_25@hotmail.com") {
-     
+    if (
+      user.email == "becoca_25@hotmail.com" ||
+      user.email == "d7ksuper@shaesk.com"
+    ) {
       var menu_addedBecocaUser = {
         header: "KULLANICI İŞLEMLERİ",
         icon: "UserIcon",
         items: [],
       };
       var sub_menu_itemsUser1 = {
-         url: "/system/notifyView",
+        url: "/system/notifyView",
         name: "DUYURULAR",
         slug: "home",
         icon: "PhoneIcon",
@@ -376,7 +378,7 @@ export default {
         icon: "PrinterIcon",
       };
       var sub_menu_itemsUser3 = {
-         url: "/system/notificationView",
+        url: "/system/notificationView",
         name: "BİLDİRİMLER",
         slug: "home",
         icon: "BellIcon",
@@ -386,14 +388,13 @@ export default {
       menu_addedBecocaUser.items.push(sub_menu_itemsUser3);
       returnedMenu.push(menu_addedBecocaUser);
 
-    //   returnedMenu.push({
-    //     url: "/system/notifyView",
-    //     name: "DUYURULAR",
-    //     slug: "home",
-    //     icon: "PhoneIcon",
-    //   });
+      //   returnedMenu.push({
+      //     url: "/system/notifyView",
+      //     name: "DUYURULAR",
+      //     slug: "home",
+      //     icon: "PhoneIcon",
+      //   });
 
-    
       returnedMenu.push({
         url: "/system/customer",
         name: "MÜŞTERİ İŞLEMLERİ",
@@ -430,11 +431,11 @@ export default {
         slug: "/system/system_otpLog",
         icon: "SmartphoneIcon",
       };
+
       menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       returnedMenu.push(menu_addedBecoca);
-     
     }
 
     this.navMenuItems = returnedMenu;
