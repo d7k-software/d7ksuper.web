@@ -436,6 +436,20 @@ export default {
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       returnedMenu.push(menu_addedBecoca);
+
+      var menu_addedRoles = {
+        header: "ROL MODÜL İŞLEMLERİ",
+        icon: "CpuIcon",
+        items: [],
+      };
+      var sub_menu_itemsRole = {
+        url: "/system/system_roleView",
+        name: "ROL İŞLEMLERİ",
+        slug: "/system/system_roleView",
+        icon: "TargetIcon",
+      };
+      menu_addedRoles.items.push(sub_menu_itemsRole);
+      returnedMenu.push(menu_addedRoles);
     }
 
     this.navMenuItems = returnedMenu;
