@@ -395,12 +395,34 @@ export default {
       //     icon: "PhoneIcon",
       //   });
 
-      returnedMenu.push({
-        url: "/system/customer",
-        name: "MÜŞTERİ İŞLEMLERİ",
-        slug: "home",
+      var menu_addedCustomer = {
+        header: "MÜŞTERİ İŞLEMLERİ",
         icon: "UsersIcon",
-      });
+        items: [],
+      };
+      var sub_menu_itemsCustomer1 = {
+        url: "/system/customer",
+        name: "MÜŞTERİLER",
+        slug: "/system/customer",
+        icon: "UsersIcon",
+      };
+      var sub_menu_itemsCustomer2 = {
+        url: "/system/system_alluser",
+        name: "KULLANICILAR",
+        slug: "/system/system_alluser",
+        icon: "UsersIcon",
+      };
+      menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
+      menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
+      returnedMenu.push(menu_addedCustomer);
+
+      // returnedMenu.push({
+      //   url: "/system/customer",
+      //   name: "MÜŞTERİ İŞLEMLERİ",
+      //   slug: "home",
+      //   icon: "UsersIcon",
+      // });
+
       returnedMenu.push({
         url: "/system/rolmodul",
         name: "ROL MODÜL İŞLEMLERİ",
@@ -416,7 +438,7 @@ export default {
       var sub_menu_itemsLog1 = {
         url: "/system/logs",
         name: "SİSTEM LOGLARI",
-        slug: "/system/notifyView",
+        slug: "/system/logs",
         icon: "CpuIcon",
       };
       var sub_menu_itemsLog2 = {
@@ -437,19 +459,19 @@ export default {
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       returnedMenu.push(menu_addedBecoca);
 
-      var menu_addedRoles = {
-        header: "ROL MODÜL İŞLEMLERİ",
-        icon: "CpuIcon",
-        items: [],
-      };
-      var sub_menu_itemsRole = {
-        url: "/system/system_roleView",
-        name: "ROL İŞLEMLERİ",
-        slug: "/system/system_roleView",
-        icon: "TargetIcon",
-      };
-      menu_addedRoles.items.push(sub_menu_itemsRole);
-      returnedMenu.push(menu_addedRoles);
+      // var menu_addedRoles = {
+      //   header: "ROL MODÜL İŞLEMLERİ",
+      //   icon: "CpuIcon",
+      //   items: [],
+      // };
+      // var sub_menu_itemsRole = {
+      //   url: "/system/system_roleView",
+      //   name: "ROL İŞLEMLERİ",
+      //   slug: "/system/system_roleView",
+      //   icon: "TargetIcon",
+      // };
+      // menu_addedRoles.items.push(sub_menu_itemsRole);
+      // returnedMenu.push(menu_addedRoles);
     }
 
     this.navMenuItems = returnedMenu;

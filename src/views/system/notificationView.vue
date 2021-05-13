@@ -11,7 +11,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Yeni Bildirim Ekle</vs-button
+          >Bildirim Gönder</vs-button
         >
         <vx-card class="mt-base">
           <DxDataGrid
@@ -37,14 +37,19 @@
               caption="Kullanıcı Soyadı"
               :width="180"
             />
-            <DxColumn
+            <!-- <DxColumn
               data-field="company.caption"
               caption="Şirket"
               :width="120"
-            />
+            /> -->
             <DxColumn
               data-field="customer.caption"
               caption="Müşteri"
+              :width="120"
+            />
+            <DxColumn
+              data-field="role.caption"
+              caption="Rol"
               :width="120"
             />
             <DxColumn
@@ -143,7 +148,7 @@
     <vs-popup
       fullscreen
       class="holamundo"
-      title="Yeni Bildirim Ekle"
+      title="Bildirim Gönder"
       height="auto"
       :active.sync="popupAdd"
     >
@@ -169,15 +174,26 @@
           :key="index"
         />
       </vs-select> -->
-      <span>Kullanıcı</span>
+      <!-- <span>Kullanıcı</span>
       <v-select
         v-model="addRequestNotification.userId"
         :options="users"
         :value="id"
         label="email"
       >
-      </v-select>
-
+      </v-select> -->
+<vs-select
+        class="selectExample w-full"
+        label="Kullanıcı"
+        v-model="addRequestNotification.userId"
+      >
+        <vs-select-item
+          :value="user.id"
+          :text="user.email"
+          v-for="user in users"
+          :key="user.id"
+        />
+      </vs-select>
       <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
@@ -190,14 +206,26 @@
           :key="index"
         />
       </vs-select> -->
-      <span>Müşteri</span>
+      <!-- <span>Müşteri</span>
       <v-select
         v-model="addRequestNotification.customerId"
         :options="customers"
         :value="id"
         label="caption"
       >
-      </v-select>
+      </v-select> -->
+      <vs-select
+        class="selectExample w-full"
+        label="Müşteri"
+        v-model="addRequestNotification.customerId"
+      >
+        <vs-select-item
+          :value="customer.id"
+          :text="customer.caption"
+          v-for="customer in customers"
+          :key="customer.id"
+        />
+      </vs-select>
       <!-- <vs-select
         class="selectExample w-full"
         label="Şirket"
@@ -209,15 +237,39 @@
           v-for="(companies, index) in companies"
           :key="index"
         />
-      </vs-select> -->
-      <span>Şirket</span>
-      <v-select
+      </vs-select> -->      
+       <!-- <vs-select
+        class="selectExample w-full"
+        label="Şirket"
         v-model="addRequestNotification.companyId"
-        :options="companies"
+      >
+        <vs-select-item
+          :value="company.id"
+          :text="company.caption"
+          v-for="company in companies"
+          :key="company.id"
+        />
+      </vs-select> -->
+      <!-- <span>Rol</span>
+      <v-select
+        v-model="addRequestNotification.roleId"
+        :options="roles"
         :value="id"
         label="caption"
       >
-      </v-select>
+      </v-select> -->
+      <vs-select
+        class="selectExample w-full"
+        label="Rol"        
+        v-model="addRequestNotification.roleId"
+      >
+        <vs-select-item
+          :value="role.id"
+          :text="role.caption"
+          v-for="role in roles"
+          :key="role.id"
+        />
+      </vs-select>
       <!-- <vs-select
         class="selectExample w-full"
         label="Notification Tipi"
@@ -230,14 +282,26 @@
           :key="index"
         />
       </vs-select> -->
-      <span>Notification Tipi</span>
+      <!-- <span>Notification Tipi</span>
       <v-select
         v-model="addRequestNotification.notificationTypeId"
         :options="notificationTypes"
         :value="id"
         label="name"
       >
-      </v-select>
+      </v-select> -->
+      <vs-select
+        class="selectExample w-full"
+        label="Bildirim Tipi"
+        v-model="addRequestNotification.notificationTypeId"
+      >
+        <vs-select-item
+          :value="notificationType.id"
+          :text="notificationType.name"
+          v-for="notificationType in notificationTypes"
+          :key="notificationType.id"
+        />
+      </vs-select>
       <br />
       <vs-button
         style="width: 100%; margin-top: 10px"
@@ -246,6 +310,15 @@
         @click="addNotification()"
         >Kaydet</vs-button
       >
+      <br />
+      <br />
+
+      <b>NOT:</b><br/><br/>
+      <span>Kullanıcı,Müşteri ve Rol aynı anda seçilip bildirim gönderilemez.</span><br/>
+      <span>Kullanıcı seçilirse ; sadece seçilen kullanıcıya özel bildirim atılmaktadır.</span><br/>
+      <span>Müşteri seçilirse ; sadece seçilen müşteri kullanıcılarına özel bildirim atılmaktadır.</span><br/>
+      <span>Rol seçilirse ; sadece seçilen role sahip kullanıcılara bildirim atılmaktadır.</span><br/>
+      <span>Eğer tüm kullanıcılara bildirim atılmak isteniyorsa bildirim tipi olarak genel seçilip başlık ve açıklama ile atılmaktadır.</span><br/>
     </vs-popup>
   </div>
 </template>
@@ -289,9 +362,11 @@ export default {
       addRequestNotification: {
         title: "",
         description: "",
+        email:"",
         userId: 0,
         companyId: 0,
         customerId: 0,
+        roleId:0,
         notificationTypeId: 0,
       },
       popupActivo: false,
@@ -299,6 +374,7 @@ export default {
       users: [],
       customers: [],
       companies: [],
+      roles:[],
       notificationTypes: [],
     };
   },
@@ -317,6 +393,7 @@ export default {
       this.getCustomer();
       this.getCompany();
       this.getNotificationType();
+      this.getRoles();
     },
     async getUser() {
       this.users = await services.get("User/GetUsers", this);
@@ -327,6 +404,9 @@ export default {
     async getCompany() {
       this.companies = await services.get("Company/GetCompany", this);
     },
+    async getRoles() {
+      this.roles = await services.get("Role/GetRoles", this);
+    },
     async getNotificationType() {
       this.notificationTypes = await services.get(
         "Notification/GetNotificationType",
@@ -334,22 +414,27 @@ export default {
       );
     },
     async addNotification() {
-      if (this.addRequestNotification.customerId === 0) {
-        this.addRequestNotification.customerId = null;
+      if (this.addRequestNotification.customerId === "") {
+        this.addRequestNotification.customerId = 0;
       }
-      if (this.addRequestNotification.companyId === 0) {
-        this.addRequestNotification.companyId = null;
+      if (this.addRequestNotification.companyId === "") {
+        this.addRequestNotification.companyId = 0;
       }
-      if (this.addRequestNotification.userId === 0) {
-        this.addRequestNotification.userId = "";
+      if (this.addRequestNotification.userId === "") {
+        this.addRequestNotification.userId = 0;
       }
-      this.addRequestNotification.userId = this.addRequestNotification.userId.id;
-      this.addRequestNotification.customerId = this.addRequestNotification.customerId.id;
-      this.addRequestNotification.companyId = this.addRequestNotification.companyId.id;
-      this.addRequestNotification.notificationTypeId = this.addRequestNotification.notificationTypeId.id;
+      if (this.addRequestNotification.roleId === "") {
+        this.addRequestNotification.roleId = 0;
+      }
+      // this.addRequestNotification.userId = this.addRequestNotification.userId;
+      // this.addRequestNotification.customerId = this.addRequestNotification.customerId;
+      // this.addRequestNotification.companyId = this.addRequestNotification.companyId;
+      // this.addRequestNotification.notificationTypeId = this.addRequestNotification.notificationTypeId.id;
+      // this.addRequestNotification.roleId = this.addRequestNotification.roleId.id;
 
-      await services.post(
-        "Notification/AddNotification",
+      await this.$http
+          .post(
+        "v1/Notify/NotificationSend",
         this.addRequestNotification,
         this
       );
@@ -361,6 +446,7 @@ export default {
       this.addRequestNotification.customerId = "";
       this.addRequestNotification.companyId = "";
       this.addRequestNotification.notificationTypeId = "";
+      this.addRequestNotification.roleId = "";
       this.getData();
     },
     selectLabel(val) {

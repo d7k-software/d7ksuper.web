@@ -37,7 +37,7 @@
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
-              :width="160"
+              :width="100"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -53,23 +53,6 @@
                       () => {
                         popupActivo = true;
                         selectedRole = data.data;
-                      }
-                    "
-                  ></vs-button>
-                </vx-tooltip>
-                <vx-tooltip text="İzinler">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="danger"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-file"
-                    @click="
-                      () => {
-                        //popupActivo = true;
-                        selectedRole = data.data;
-                        gotoPermissionPage(selectedRole);
                       }
                     "
                   ></vs-button>
@@ -90,41 +73,33 @@
     </div>
     <vs-popup
       class="holamundo"
-      title="Rol Düzenle"
+      title="İzin Düzenle"
       height="auto"
       :active.sync="popupActivo"
     >
       <vs-input
         style="width: 100%"
-        label="Başlık"
-        v-model="selectedRole.caption"
+        label="İzin Adı"
+        v-model="selectedRole.permission.caption"
       />
       <vs-select
         class="selectExample w-full"
-        label="Rol Tipi"
-        v-model="selectedRole.roleAccessType"
-      >
-        <vs-select-item :value="0" text="GENEL" />
-        <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
-      </vs-select>
-      <vs-select
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="selectedRole.customerId"
-        v-if="selectedRole.roleAccessType == 1"
+        label="İzin Anahtarı"
+        disabled
+        v-model="selectedRole.permission.permissionKey"
       >
         <vs-select-item
-          :value="customer.id"
-          :text="customer.caption"
-          v-for="customer in customers"
-          :key="customer.id"
+          :value="per.id"
+          :text="per.caption"
+          v-for="per in allPermissions"
+          :key="per.id"
         />
       </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
-        @click="updateRole()"
+        @click="updatePermission()"
         >Güncelle</vs-button
       >
     </vs-popup>
@@ -137,7 +112,7 @@
         <vs-select-item
           :value="per.id"
           :text="per.caption"
-          v-for="per in allPermissions"
+          v-for="per in existPermission"
           :key="per.id"
         />
       </vs-select>
@@ -174,9 +149,12 @@ import services from "../../adminServices";
 export default {
   data() {
     return {
-      selectedRole: [],
+      selectedRole: {
+        permission: {},
+      },
       customers: [],
       permissions: [],
+      existPermission:[],
       tempRoles: [],
       isShowType: false,
       isNavOpen: false,
@@ -190,6 +168,13 @@ export default {
         at: "top",
         my: "top",
         offset: { y: 10 },
+      },
+      requUpdatePer:{
+        caption:"",
+        permissionKey:"",
+        Id:0,
+        subPermissionId:0,
+        queryId:0
       },
       requestPermissionAdd: {
         roleId: 0,
@@ -229,13 +214,16 @@ export default {
     async getData() {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
-    async updateRole() {
+    async updatePermission() {
       console.log(this.selectedRole);
-      if (this.selectedRole.roleAccessType === 0) {
-        this.selectedRole.customerId = null;
-      }
-      await services.post("Role/UpdateRole", this.selectedRole, this);
-      notify("Rol Güncellendi", "success", 1500);
+      this.requUpdatePer.Id=this.selectedRole.permission.id;
+      this.requUpdatePer.caption=this.selectedRole.permission.caption;
+      this.requUpdatePer.permissionKey=this.selectedRole.permission.permissionKey;
+      this.requUpdatePer.subPermissionId=null;
+      this.requUpdatePer.queryId=null;
+      console.log(this.requUpdatePer);
+      await services.post("Permission/UpdatePermission", this.requUpdatePer, this);
+      notify("İzin Güncellendi", "success", 1500);
       this.popupActivo = false;
     },
     async getRolesAll() {
@@ -259,12 +247,17 @@ export default {
           this
         )
         .then((response) => {
-            console.log(response);
-          notify(response.data.message, "success", 1500);
+          console.log(response);
+          notify(response.message, "success", 1500);
         });
-
       this.getPermissionsById();
       this.popupAdd = false;
+    },
+    async getPermissionExistAll() {
+      var response = await services.get(`Permission/GetPermissionsByUserNotExist/?roleId=${this.$route.params.roleId}`, this);
+
+      // `Permission/GetPermissionsByUserNotExist?roleId=${this.$route.params.roleId}`,this
+      this.existPermission = response;
     },
   },
   components: {
@@ -299,6 +292,7 @@ export default {
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getPermissionsById();
+    this.getPermissionExistAll();
     this.getData();
     this.getPermissionAll();
     this.getRolesAll();
