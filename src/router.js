@@ -146,6 +146,21 @@ const router = new Router({
           name: "system_alluser",
           component: () => import("./views/system/system_alluser.vue")
         },
+        {
+          path: "/system/system_modulview",
+          name: "system_modulview",
+          component: () => import("./views/system/system_modulview.vue")
+        },
+        {
+          path: "/system/system_pageview/:moduleId",
+          name: "system_pageview",
+          component: () => import("./views/system/system_pageview.vue")
+        },
+        {
+          path: "/system/system_component/:pageId",
+          name: "system_component",
+          component: () => import("./views/system/system_component.vue")
+        },
       ]
     },
     // =============================================================================

@@ -470,7 +470,14 @@ export default {
       //   slug: "/system/system_roleView",
       //   icon: "TargetIcon",
       // };
+      // var sub_menu_itemsRole2 = {
+      //   url: "/system/system_modulview",
+      //   name: "MODUL İŞLEMLERİ",
+      //   slug: "/system/system_modulview",
+      //   icon: "TargetIcon",
+      // };
       // menu_addedRoles.items.push(sub_menu_itemsRole);
+      // menu_addedRoles.items.push(sub_menu_itemsRole2);
       // returnedMenu.push(menu_addedRoles);
     }
 
