@@ -7,7 +7,7 @@
       :allow-filtering="true"
       :allow-expand-all="true"
       :height="520"
-            :word-wrap-enabled="true"
+      :word-wrap-enabled="true"
       :show-borders="true"
       :data-source="dataSource"
       :show-totals-prior="showTotalsPrior"
@@ -66,19 +66,19 @@ import DxPivotGrid, {
   DxExport,
   DxFieldChooser,
   DxFieldPanel,
-  DxStateStoring,
+  DxStateStoring
 } from "devextreme-vue/pivot-grid";
 import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
 import DxCheckBox from "devextreme-vue/check-box";
 export default {
-  props: ["url"],
+  props: ["url", "comp"],
   components: {
     DxPivotGrid,
     DxExport,
     DxFieldChooser,
     DxFieldPanel,
     DxStateStoring,
-    DxCheckBox,
+    DxCheckBox
   },
   data() {
     return {
@@ -87,27 +87,33 @@ export default {
       dataSource: null,
       showTotalsPrior: "both",
       dataFieldArea: "row",
-      rowHeaderLayout: "tree",
+      rowHeaderLayout: "tree"
     };
   },
   methods: {
     async saveLayout(state) {
-      var compId = this.$route.params.paramsId;
-      state.fields.forEach((element) => {
-        var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
-        )[0];
-        if (column_custom_ref.summaryType != null)
-          element.summaryType = column_custom_ref.summaryType;
-        if (column_custom_ref.format != null)
-          element.format = column_custom_ref.format;
-        if (column_custom_ref.caption != null)
-          element.caption = column_custom_ref.caption;
+      var compId = this.comp.key; //this.$route.params.paramsId;
+      state.fields.forEach(element => {
+        try {
+          var column_custom_ref = this.columns.filter(
+            x => x.dataField == element.dataField
+          )[0];
+
+          if (column_custom_ref.summaryType != null)
+            element.summaryType = column_custom_ref.summaryType;
+
+          if (column_custom_ref.format != null)
+            element.format = column_custom_ref.format;
+
+          if (column_custom_ref.caption != null)
+            element.caption = column_custom_ref.caption;
+        } catch (error) {}
       });
+
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.fields),
+        settingText: JSON.stringify(state.fields)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -124,37 +130,37 @@ export default {
 
     onRowHeaderLayoutChanged(data) {
       this.rowHeaderLayout = data.value ? "tree" : "standard";
-    },
+    }
   },
   async created() {
     this.$vs.loading();
     var response = await this.$http.get(this.url);
-    console.log(response.data);
+
     var data = JSON.parse(response.data.data.dataJson);
     if (response.data.data.userSetting == null) {
       var keyNames = Object.keys(data[0]);
       this.columns = [];
-      keyNames.forEach((colum) => {
+      keyNames.forEach(colum => {
         this.columns.push({
           caption: colum,
           dataField: colum,
           expanded: true,
-          area: "filter",
+          area: "filter"
         });
       });
       this.dataSource = new PivotGridDataSource({
         fields: this.columns,
-        store: JSON.parse(response.data.data.dataJson),
+        store: JSON.parse(response.data.data.dataJson)
       });
     } else {
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = new PivotGridDataSource({
         fields: this.columns,
-        store: JSON.parse(response.data.data.dataJson),
+        store: JSON.parse(response.data.data.dataJson)
       });
     }
     this.$vs.loading.close();
-  },
+  }
 };
 </script>
 

@@ -425,7 +425,7 @@ function sleep(ms) {
 }
 
 export default {
-  props: ["url"],
+  props: ["url","comp"],
   components: {
     DxPopup,
     DxScrollView,
@@ -457,6 +457,7 @@ export default {
       showPagination: false,
       lastPagination: 30,
       url: "",
+      comp:null,
       columns: null,
       selectedCustomer: [],
       dataSource: null,
@@ -792,7 +793,7 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
-      var compId = this.$route.params.paramsId;
+      var compId = this.comp.key;//this.$route.params.paramsId;
       var request = {
         userId: "0",
         componentKey: compId,

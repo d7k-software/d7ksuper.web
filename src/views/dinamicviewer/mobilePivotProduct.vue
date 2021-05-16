@@ -68,10 +68,7 @@ export default {
                 componentKey: compId,
                 settingText: JSON.stringify(state.fields),
             };
-            var response = await this.$http.post(
-                "v1/UserSetting/AddSettingByComponent",
-                request
-            );
+           // var response = await this.$http.post("v1/UserSetting/AddSettingByComponent",request);
         },
         onShowTotalsPriorChanged(data) {
             this.showTotalsPrior = data.value ? "both" : "none";
