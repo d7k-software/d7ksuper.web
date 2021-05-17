@@ -448,6 +448,8 @@ export default {
       this.addRequestNotification.notificationTypeId = "";
       this.addRequestNotification.roleId = "";
       this.getData();
+
+      
     },
     selectLabel(val) {
       this.popupActivo = true;
