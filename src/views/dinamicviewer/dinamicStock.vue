@@ -249,36 +249,10 @@ export default {
         settingText: JSON.stringify(state.columns),
       };
 
-<<<<<<< Updated upstream
-export default {
-    props: ["url","comp"],
-    components: {
-        DxCheckBox,
-        DxPopup,
-        DxScrollView,
-        DxButton,
-        DxDataGrid,
-        DxColumn,
-        DxExport,
-        DxSelection,
-        DxGroupPanel,
-        DxGrouping,
-        DxFilterRow,
-        DxLoadPanel,
-        DxMasterDetail,
-        DxColumnFixing,
-        DxStateStoring,
-        DxHeaderFilter,
-        DxFilterPanel,
-        DxColumnChooser,
-        DxPager,
-        DxPaging,
-=======
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
         request
       );
->>>>>>> Stashed changes
     },
     async openDetails(data) {
       var stock_kod = data.data.KOD;
@@ -293,51 +267,6 @@ export default {
       this.details = data_json;
       this.openPopup = true;
     },
-<<<<<<< Updated upstream
-    methods: {
-        onExporting(e) {
-            const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet("Data");
-            exportDataGrid({
-                component: e.component,
-                worksheet: worksheet,
-                autoFilterEnabled: true,
-            }).then(function () {
-                workbook.xlsx.writeBuffer().then(function (buffer) {
-                    saveAs(
-                        new Blob([buffer], {
-                            type: "application/octet-stream",
-                        }),
-                        "DataGrid.xlsx"
-                    );
-                });
-            });
-            e.cancel = true;
-        },
-        async saveLayout(state) {
-            state.columns.forEach((element) => {
-                var column_custom_ref = this.columns.filter(
-                    (x) => x.dataField == element.dataField
-                )[0];
-                if (column_custom_ref.cellTemplate != null)
-                    element.cellTemplate = column_custom_ref.cellTemplate;
-                if (column_custom_ref.format != null)
-                    element.format = column_custom_ref.format;
-                if (column_custom_ref.minWidth != null)
-                    element.minWidth = column_custom_ref.minWidth;
-                if (column_custom_ref.maxWidth != null)
-                    element.maxWidth = column_custom_ref.maxWidth;
-                if (column_custom_ref.caption != null)
-                    element.caption = column_custom_ref.caption;
-            });
-
-            var compId = this.comp.key;//this.$route.params.paramsId;
-            var request = {
-                userId: "0",
-                componentKey: compId,
-                settingText: JSON.stringify(state.columns),
-            };
-=======
     async initData() {
       try {
         if (
@@ -362,7 +291,6 @@ export default {
         this.columns = eval(response.data.data.userSetting);
         this.dataSource = JSON.parse(response.data.data.dataJson);
       } catch (e) {}
->>>>>>> Stashed changes
 
       this.$vs.loading.close();
     },
