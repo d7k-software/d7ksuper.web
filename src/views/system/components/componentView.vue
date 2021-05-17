@@ -385,8 +385,16 @@ export default {
           id: 8,
         },
         {
-          menuValue: "EDIT",
+          menuValue: "ACCEPT",
           id: 9,
+        },
+        {
+          menuValue: "DİLİMLİ CHART",
+          id: 10,
+        },
+        {
+          menuValue: "KOLONLU CHART",
+          id: 11,
         }
       ],
       addComponentPopup: false,

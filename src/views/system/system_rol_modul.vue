@@ -950,7 +950,8 @@ export default {
     ToString(val) {
       var response = "";
       response =
-        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
+        (val.id) +
+        " - " +(val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
         " - " +
         (val.erpDbType == 0 ? "MSSQL" : "ORACLE") +
         " - " +

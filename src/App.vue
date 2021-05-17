@@ -134,6 +134,8 @@ export default {
                     .getToken()
                     .then((token) => {
                         localStorage.setItem("NotifiToken", token);
+                        console.log("TOKENİM: "+token);
+
                         var userData = localStorage.getItem("UserData");
                         if (userData != null)
                             this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);

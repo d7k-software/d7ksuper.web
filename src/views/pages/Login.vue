@@ -377,6 +377,7 @@ export default {
           var menuResponse = await this.$http.get("v1/User/GetMyMenus");
           var menu = menuResponse.data.data;
           localStorage.setItem("UserMenu", JSON.stringify(menu));
+          console.log(localStorage.getItem("NotifiToken"));
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +
               localStorage.getItem("NotifiToken")

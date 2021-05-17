@@ -437,7 +437,9 @@ export default {
         "v1/Notify/NotificationSend",
         this.addRequestNotification,
         this
-      );
+      ).then((response) => {
+          notify(response.data.message, "success", 1500);
+        });
       this.popupAdd = false;
       notify("Bildirim Eklendi", "success", 1500);
       this.addRequestNotification.title = "";
@@ -471,7 +473,7 @@ export default {
         `Notification/DeleteNotification?id=${this.selectedLabel.id}`,
         this
       );
-      notify("Etiket Silindi", "success", 1500);
+      notify("Bildirim Silindi", "success", 1500);
       this.getData();
     },
   },
