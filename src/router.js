@@ -85,7 +85,7 @@ const router = new Router({
           path: "/system/customer",
           name: "system_customer",
           component: () => import("./views/system/system_customer.vue")
-        },  
+        },
         {
           path: "/system/company/:customerId",
           name: "system_company",
@@ -160,7 +160,7 @@ const router = new Router({
           path: "/system/system_component/:pageId",
           name: "system_component",
           component: () => import("./views/system/system_component.vue")
-        },
+        }
       ]
     },
     // =============================================================================
@@ -236,8 +236,10 @@ router.afterEach(() => {
 });
 
 router.beforeEach((to, from, next) => {
-  var userToken = localStorage.getItem("UserToken");
+  console.log("RouterName: " + to.name);
   if (to.name != "m-stock") {
+    var userToken = localStorage.getItem("UserToken");
+
     if (
       to.name == "page-login" ||
       to.name == "page-forgot-password" ||
