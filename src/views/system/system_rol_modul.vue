@@ -961,9 +961,9 @@ export default {
   },
   components: {
     StatisticsCardLine,
-    PageView,
-    codemirror,
+    PageView,    
     PermissonView,
+    codemirror,
     "v-select": vSelect,
   },
   mounted() {

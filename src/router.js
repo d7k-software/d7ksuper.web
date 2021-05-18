@@ -160,6 +160,11 @@ const router = new Router({
           path: "/system/system_component/:pageId",
           name: "system_component",
           component: () => import("./views/system/system_component.vue")
+        },
+        {
+          path: "/system/system_queries",
+          name: "system_queries",
+          component: () => import("./views/system/system_queries.vue")
         }
       ]
     },

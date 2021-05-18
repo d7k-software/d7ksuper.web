@@ -86,8 +86,7 @@
       class="holamundo"
       title="Modül Düzenle"
       height="auto"
-      :active.sync="popupActivo"
-    >
+      :active.sync="popupActivo">
       <vs-input
         style="width: 100%"
         label="Başlık"

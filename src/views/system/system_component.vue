@@ -30,9 +30,13 @@
             <DxColumn data-field="caption" caption="Başlık" />
             <DxColumn data-field="componentKey" caption="Komponent Anahtarı" />
             <DxColumn data-field="getEndPoint" caption="URL" />
-            <DxColumn data-field="componentType" caption="Menü Tipi" cell-template="menu"/>
+            <DxColumn
+              data-field="componentType"
+              caption="Menü Tipi"
+              cell-template="menu"
+            />
             <DxColumn data-field="settingText" caption="Ayarlar" />
-           
+
             <template #menu="{ data }">
               <div>
                 <span v-if="data.data.componentType == 0">ADD</span>
@@ -46,7 +50,8 @@
                 <span v-if="data.data.componentType == 8">EDIT</span>
                 <span v-if="data.data.componentType == 9">ACCEPT</span>
               </div>
-            </template> -->
+            </template>
+            -->
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -65,7 +70,7 @@
                     @click="shopPopup(data)"
                   ></vs-button>
                 </vx-tooltip>
-                <vx-tooltip text="Komponent Ekle">
+                <!-- <vx-tooltip text="Komponent Ekle">
                   <vs-button
                     style="margin-left: 5px"
                     radius
@@ -75,12 +80,12 @@
                     icon="icon-flag"
                     @click="
                       () => {
-                        selectedPage = data.data;
-                        openPermission(selectedPage);
+                        selectedComponent = data.data;
+                        openPermission(selectedComponent);
                       }
                     "
                   ></vs-button>
-                </vx-tooltip>
+                </vx-tooltip> -->
               </div>
             </template>
             <DxGroupPanel :visible="true" />
@@ -97,115 +102,189 @@
     </div>
 
     <vs-popup
+      fullscreen
+      name="pop"
       class="holamundo"
-      title="Sayfa Düzenle"
-      height="auto"
-      :active.sync="popupActivo"
+      title="Komponent Güncelle"
+      :active.sync="detailComponentPopup"
+      style="x-index: 531000 !important"
     >
-      <vs-input
-        style="width: 100%"
-        label="Başlık"
-        v-model="selectedPage.caption"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Sayfa Anahtarı"
-        disabled
-        v-model="selectedPage.pageKey"
-      />
-       <vs-select
-        class="selectExample"
-        label="Menü Tipi"
-        v-model="selectedPage.menuType"
-      >
-        <vs-select-item :value="0" text="TÜMÜ" />
-        <vs-select-item :value="1" text="MOBİL" />
-        <vs-select-item :value="2" text="WEB" />
-      </vs-select>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-input
+            label="Başlık"
+            placeholder="Başlık"
+            v-model="selectedComponent.caption"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Key"
+            placeholder="Key"
+            v-model="selectedComponent.componentKey"
+            name="email"
+            icon-no-border
+            disabled
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
+          <vs-input
+            label="Url"
+            placeholder="Url"
+            v-model="selectedComponent.getEndPoint"
+            name="email"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-user"
+            icon-pack="feather"
+          />
 
-      
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="updatePage()"
-        >Düzenle</vs-button
-      >
+          <vs-select
+            class="w-full"
+            label="Menü Tipi"
+            v-model="selectedComponent.componentType"
+          >
+            <vs-select-item :value="0" text="ADD" />
+            <vs-select-item :value="1" text="DELETE" />
+            <vs-select-item :value="2" text="UPDATE" />
+            <vs-select-item :value="3" text="SELECT" />
+            <vs-select-item :value="4" text="GRID" />
+            <vs-select-item :value="5" text="PIVOT" />
+            <vs-select-item :value="6" text="MASTER" />
+            <vs-select-item :value="7" text="POST_GRID" />
+            <vs-select-item :value="8" text="EDIT" />
+            <vs-select-item :value="9" text="EDIT" />
+          </vs-select>
+          <br />
+          <vs-textarea
+            label="Yeni Kolon Ayarınızı Ekleyin"
+            v-model="selectedComponent.settingText"
+          />
+
+          <!-- <vs-select
+            class="w-full"
+            label="Erişim Tipi"
+            v-model="selectedComponent.componentAccessType"
+          >
+            <vs-select-item :value="0" text="GENEL" />
+            <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
+            <vs-select-item :value="2" text="FİRMA ÖZEL" />
+            <vs-select-item :value="3" text="KULLANICIYA ÖZEL" />
+          </vs-select> -->
+
+          <vs-button
+            style="width: 100%; margin-top: 10px"
+            color="success"
+            type="border"
+            @click="updateComponent()"
+            >Güncelle</vs-button
+          >
+        </div>
+        <div class="vx-col w-full">
+          <vs-collapse type="margin">
+            <vs-collapse-item>
+              <div slot="header">
+                Editör (Varsayılan ayarları buradan ayarlayabilirsiniz.)
+              </div>
+
+              <iframe
+                src="https://codesandbox.io/embed/simple-array-devextreme-data-grid-forked-pifbo?fontsize=14&hidenavigation=1&module=%2FApp.vue&theme=dark"
+                style="
+                  width: 100%;
+                  height: 500px;
+                  border: 0;
+                  border-radius: 4px;
+                  overflow: hidden;
+                "
+                title="Simple Array - DevExtreme Data Grid (forked)"
+                allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+                sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+              ></iframe>
+            </vs-collapse-item>
+          </vs-collapse>
+        </div>
+      </div>
     </vs-popup>
 
     <vs-popup
+      fullscreen
       class="holamundo"
       title="Yeni Komponent Ekle"
       :active.sync="addPagePopup"
     >
-      <vs-input
-        label="Başlık"
-        placeholder="Başlık"
-        v-model="pageRequestAdd.caption"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-      <!-- <vs-input
-        name="email"
-        icon-no-border
-        icon="icon icon-user"
-        icon-pack="feather"
-        label-placeholder="Başlık"
-        v-model="pageRequestAdd.caption"
-        class="w-full"
-      /> -->
-      <vs-input
-        label="Key"
-        placeholder="Key"
-        v-model="pageRequestAdd.pageKey"
-        name="email"
-        icon-no-border
-        class="w-full"
-        icon="icon icon-user"
-        icon-pack="feather"
-      />
-
-      <br />
-      <vx-input-group class="mb-base">
+      <div class="vx-col w-full">
         <vs-input
-          title="Simge"
-          v-model="pageRequestAdd.icon"
-          placeholder="Simge"
+          style="width: 100%"
+          label="Başlık"
+          v-model="componentRequest.caption"
+        />
+        <vs-input
+          style="width: 100%"
+          label="Komponent Anahtarı"
+          v-model="componentRequest.componentKey"
+        />
+        <br />
+        <vx-input-group class="mb-base">
+          <vs-input
+            title="URL"
+            v-model="componentRequest.getEndPoint"
+            placeholder="URL"
+          />
+
+          <template slot="append">
+            <div class="append-text bg-primary" @click="addURLExam">
+              <span>Url</span>
+            </div>
+          </template>
+        </vx-input-group>
+        <span>Menu Tipi</span>
+        <v-select
+          label="menuValue"
+          :value="id"
+          :options="menutypes"
+          v-model="componentRequest.componentType"
         />
 
-        <template slot="append">
-          <div
-            class="append-text bg-primary"
-            @click="
-              addIcon(
-                'https://pixinvent.com/demo/vuexy-vuejs-admin-dashboard-template/demo-1/ui/feather'
-              )
-            "
-          >
-            <span>Simge</span>
-          </div>
-        </template>
-      </vx-input-group>
+        <br />
+        <vs-textarea
+          label="Yeni Kolon Ayarınızı Ekleyin"
+          v-model="componentRequest.settingText"
+        />
+        <vs-button
+          style="width: 100%; margin-top: 10px"
+          color="success"
+          type="border"
+          @click="addComponent()"
+          >Ekle</vs-button
+        >
+      </div>
+      <div class="vx-col w-full">
+        <vs-collapse type="margin">
+          <vs-collapse-item>
+            <div slot="header">
+              Editör (Varsayılan ayarları buradan ayarlayabilirsiniz.)
+            </div>
 
-      <vs-select
-        class="selectExample"
-        label="Menü Tipi"
-        v-model="pageRequestAdd.menuType"
-      >
-        <vs-select-item :value="0" text="TÜMÜ" />
-        <vs-select-item :value="1" text="MOBİL" />
-        <vs-select-item :value="2" text="WEB" />
-      </vs-select>
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="addComponent()"
-        >Ekle</vs-button
-      >
+            <iframe
+              src="https://codesandbox.io/embed/simple-array-devextreme-data-grid-forked-pifbo?fontsize=14&hidenavigation=1&module=%2FApp.vue&theme=dark"
+              style="
+                width: 100%;
+                height: 500px;
+                border: 0;
+                border-radius: 4px;
+                overflow: hidden;
+              "
+              title="Simple Array - DevExtreme Data Grid (forked)"
+              allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+              sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+            ></iframe>
+          </vs-collapse-item>
+        </vs-collapse>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -232,20 +311,60 @@ import { triggerHandler } from "devextreme/events";
 export default {
   data() {
     return {
-      selectedPage: [],
-      components:[],
+      selectedComponent: [],
+      components: [],
       selectedGender: {
         genderValue: "Erkek",
         id: 0,
       },
-      genders: [
+      menutypes: [
         {
-          genderValue: "Erkek",
+          menuValue: "ADD",
           id: 0,
         },
         {
-          genderValue: "Kadın",
+          menuValue: "DELETE",
           id: 1,
+        },
+        {
+          menuValue: "UPDATE",
+          id: 2,
+        },
+        {
+          menuValue: "SELECT",
+          id: 3,
+        },
+        {
+          menuValue: "GRID",
+          id: 4,
+        },
+        {
+          menuValue: "PIVOT",
+          id: 5,
+        },
+        {
+          menuValue: "MASTER",
+          id: 6,
+        },
+        {
+          menuValue: "POST_GRID",
+          id: 7,
+        },
+        {
+          menuValue: "EDIT",
+          id: 8,
+        },
+        {
+          menuValue: "ACCEPT",
+          id: 9,
+        },
+        {
+          menuValue: "DİLİMLİ CHART",
+          id: 10,
+        },
+        {
+          menuValue: "KOLONLU CHART",
+          id: 11,
         },
       ],
       pageRequestAdd: {
@@ -280,11 +399,11 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
-      popupActivo: false,
+      detailComponentPopup: false,
       addPagePopup: false,
       roles: [],
       selectedRole: {},
-       componentRequest: {
+      componentRequest: {
         caption: "",
         componentKey: "",
         componentType: 0,
@@ -315,24 +434,24 @@ export default {
       );
     },
     shopPopup(data) {
-      this.popupActivo = true;
-      this.selectedPage = data.data;
+      this.detailComponentPopup = true;
+       this.selectedComponent = data.data;
 
-      if (this.selectedCustomer.gender == 0) {
-        this.selectedGender = {
-          genderValue: "Erkek",
-          id: this.selectedCustomer.gender,
-        };
-      } else {
-        this.selectedGender = {
-          genderValue: "Kadın",
-          id: this.selectedCustomer.gender,
-        };
-      }
+      // if (this.selectedCustomer.gender == 0) {
+      //   this.selectedGender = {
+      //     genderValue: "Erkek",
+      //     id: this.selectedCustomer.gender,
+      //   };
+      // } else {
+      //   this.selectedGender = {
+      //     genderValue: "Kadın",
+      //     id: this.selectedCustomer.gender,
+      //   };
+      // }
 
-      this.selectedRole = this.roles.filter(
-        (s) => s.id == this.selectedCustomer.roleId
-      )[0];
+      // this.selectedRole = this.roles.filter(
+      //   (s) => s.id == this.selectedCustomer.roleId
+      // )[0];
     },
     async openPermission(selectedCustomer) {
       console.log(selectedCustomer);
@@ -351,29 +470,46 @@ export default {
       notify("Sayfa güncelleme işlemi başarılı.", "success", 1500);
       this.popupActivo = false;
     },
-   async addComponent() {
-      this.componentRequest.pageId = this.pageId;
+    async addComponent() {
+      this.componentRequest.pageId = parseInt(this.$route.params.pageId);
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
       this.componentRequest.componentType = this.componentRequest.componentType.id;
       console.log(this.selectedComponentKey);
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
-      await services.post(
-        "Component/AddComponent",
-        this.componentRequest,
-        this
-      );
-      this.addPagePopup = false;
+      await services
+        .post("Component/AddComponent", this.componentRequest, this)
+        .then((response) => {
+          this.addPagePopup = false;
+          this.getData();
+          notify(response.data.message, "success", 1500);
+        });
       this.componentRequest.caption = "";
       this.componentRequest.componentKey = "";
       this.componentRequest.getEndPoint = "";
       this.componentRequest.settingText = "";
-      this.initValues();
-      notify("Komponent Eklendi", "success", 1500);
+      
     },
     addIcon(url) {
       window.open(url, "_blank");
+    },
+    addURLExam() {
+      this.componentRequest.getEndPoint +=
+        "v1/Dynamic/GetAll?queryKey=BURAYA SORGU KEY GELECEK";
+    },
+    async updateComponent() {
+      this.selectedComponent.componentAccessType = 0;
+      await services.post(
+        "Component/UpdateComponent",
+        this.selectedComponent,
+        this
+      ).then((response) => {
+          this.detailComponentPopup = false;
+          this.getData();
+          notify(response.data.message, "success", 1500);
+        });
+      
     },
   },
   components: {
