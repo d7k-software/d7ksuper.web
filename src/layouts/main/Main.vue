@@ -459,33 +459,33 @@ export default {
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       returnedMenu.push(menu_addedBecoca);
 
-      var menu_addedRoles = {
-        header: "ROL MODÜL İŞLEMLERİ",
-        icon: "CpuIcon",
-        items: [],
-      };
-      var sub_menu_itemsRole = {
-        url: "/system/system_roleView",
-        name: "ROL İŞLEMLERİ",
-        slug: "/system/system_roleView",
-        icon: "TargetIcon",
-      };
-      var sub_menu_itemsRole2 = {
-        url: "/system/system_modulview",
-        name: "MODUL İŞLEMLERİ",
-        slug: "/system/system_modulview",
-        icon: "TargetIcon",
-      };
-       var sub_menu_itemsRole3 = {
-        url: "/system/system_queries",
-        name: "SORGU İŞLEMLERİ",
-        slug: "/system/system_queries",
-        icon: "TargetIcon",
-      };
-      menu_addedRoles.items.push(sub_menu_itemsRole);
-      menu_addedRoles.items.push(sub_menu_itemsRole2);
-      menu_addedRoles.items.push(sub_menu_itemsRole3);
-      returnedMenu.push(menu_addedRoles);
+      // var menu_addedRoles = {
+      //   header: "ROL MODÜL İŞLEMLERİ",
+      //   icon: "CpuIcon",
+      //   items: [],
+      // };
+      // var sub_menu_itemsRole = {
+      //   url: "/system/system_roleView",
+      //   name: "ROL İŞLEMLERİ",
+      //   slug: "/system/system_roleView",
+      //   icon: "TargetIcon",
+      // };
+      // var sub_menu_itemsRole2 = {
+      //   url: "/system/system_modulview",
+      //   name: "MODUL İŞLEMLERİ",
+      //   slug: "/system/system_modulview",
+      //   icon: "TargetIcon",
+      // };
+      //  var sub_menu_itemsRole3 = {
+      //   url: "/system/system_queries",
+      //   name: "SORGU İŞLEMLERİ",
+      //   slug: "/system/system_queries",
+      //   icon: "TargetIcon",
+      // };
+      // menu_addedRoles.items.push(sub_menu_itemsRole);
+      // menu_addedRoles.items.push(sub_menu_itemsRole2);
+      // menu_addedRoles.items.push(sub_menu_itemsRole3);
+      // returnedMenu.push(menu_addedRoles);
     }
 
     this.navMenuItems = returnedMenu;

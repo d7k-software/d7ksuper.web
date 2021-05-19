@@ -20,6 +20,7 @@
                 <img src="@/assets/images/logo.png" class="w-24 mr-4 fill-current text-primary" />
             </router-link>
             
+            <asked-questions />
             <nav-contact-us/>
             <!-- <search-bar class="mr-4" /> -->
             <company-select-drop-down />
@@ -41,6 +42,7 @@ import CompanySelectDropDown from './components/CompanySelectDropDown.vue'
 import NavContactUs from './components/NavContactUs.vue'
 import ProfileDropDown from './components/ProfileDropDown.vue'
 import Logo from '../Logo.vue'
+import AskedQuestions from './components/askedQuestions.vue'
 
 export default {
     name: 'the-navbar-horizontal',
@@ -59,6 +61,7 @@ export default {
         ProfileDropDown,
         CompanySelectDropDown,
         NavContactUs,
+        AskedQuestions,
     },
     computed: {
         navbarColor() {
