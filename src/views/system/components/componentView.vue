@@ -156,6 +156,10 @@
             label="Yeni Kolon Ayarınızı Ekleyin"
             v-model="componentRequest.settingText"
           />
+          <vs-textarea
+            label="Yeni Filtre Ayarınızı Ekleyin"
+            v-model="componentRequest.filterText"
+          />
 
           <!-- <vs-select
             class="w-full"
@@ -267,6 +271,10 @@
           <vs-textarea
             label="Yeni Kolon Ayarınızı Ekleyin"
             v-model="selectedComponent.settingText"
+          />
+          <vs-textarea
+            label="Yeni Filtre Ayarınızı Ekleyin"
+            v-model="selectedComponent.filterText"
           />
 
           <!-- <vs-select
@@ -420,6 +428,7 @@ export default {
         settingText: "",
         icon: "",
         getEndPoint: "",
+        filterText:""
       },
       detailComponentPopup: false,
       selectedComponent: {},
@@ -504,19 +513,21 @@ export default {
       this.componentRequest.componentKey = "";
       this.componentRequest.getEndPoint = "";
       this.componentRequest.settingText = "";
+      this.componentRequest.filterText = "";
       this.initValues();
       notify("Komponent Eklendi", "success", 1500);
     },
     async updateComponent() {
-      this.selectedComponent.componentAccessType = 0;
-      await services.post(
-        "Component/UpdateComponent",
-        this.selectedComponent,
-        this
-      );
-      this.detailComponentPopup = false;
-      notify("Komponent Güncellendi", "success", 1500);
-      this.initValues();
+       console.log(this.selectedComponent);
+      // this.selectedComponent.componentAccessType = 0;
+      // await services.post(
+      //   "Component/UpdateComponent",
+      //   this.selectedComponent,
+      //   this
+      // );
+      // this.detailComponentPopup = false;
+      // notify("Komponent Güncellendi", "success", 1500);
+      // this.initValues();
     },
     selectComponent(val) {
       this.selectedComponent = val;
