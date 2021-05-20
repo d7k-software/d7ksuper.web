@@ -518,16 +518,16 @@ export default {
       notify("Komponent Eklendi", "success", 1500);
     },
     async updateComponent() {
-       console.log(this.selectedComponent);
-      // this.selectedComponent.componentAccessType = 0;
-      // await services.post(
-      //   "Component/UpdateComponent",
-      //   this.selectedComponent,
-      //   this
-      // );
-      // this.detailComponentPopup = false;
-      // notify("Komponent Güncellendi", "success", 1500);
-      // this.initValues();
+      // console.log(this.selectedComponent);
+      this.selectedComponent.componentAccessType = 0;
+      await services.post(
+        "Component/UpdateComponent",
+        this.selectedComponent,
+        this
+      );
+      this.detailComponentPopup = false;
+      notify("Komponent Güncellendi", "success", 1500);
+      this.initValues();
     },
     selectComponent(val) {
       this.selectedComponent = val;

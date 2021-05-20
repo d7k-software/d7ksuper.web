@@ -1,5 +1,54 @@
 <template>
   <div>
+    <div v-if="comp.componentType == 12">
+      <vs-alert color="danger" icon-pack="feather" icon="icon-info">
+        <span><strong>*</strong> işareti olan alanlar boş geçilemez.</span>
+      </vs-alert>
+      <div class="options">
+        <div
+          class="option"
+          :key="dinamicFilter.name"
+          v-for="dinamicFilter in filters"
+        >
+          <vs-input
+            v-if="dinamicFilter.type == 'text'"
+            class="w-full"
+            style="width: 85% !important"
+            v-model="dinamicFilter.value"
+            :placeholder="dinamicFilter.placeHolder"
+          />
+          <datepicker
+            v-if="dinamicFilter.type == 'date'"
+            :language="languages.tr"
+            format="yyyy/MM/dd"
+            style="width: 85% !important"
+            v-model="dinamicFilter.value"
+            :placeholder="dinamicFilter.placeHolder"
+          ></datepicker>
+          <vs-checkbox
+            v-if="dinamicFilter.type == 'check'"
+            v-model="dinamicFilter.value"
+            style="width: 85% !important"
+            >{{ dinamicFilter.placeHolder }}</vs-checkbox
+          >
+          <v-select
+            v-if="dinamicFilter.type == 'select'"
+            v-model="dinamicFilter.value"
+            style="width: 85% !important;backgroud-color:#fff"
+            :options="dinamicFilter.data"
+            :placeholder="dinamicFilter.placeHolder"
+          />
+          <span v-if="dinamicFilter.requ" class="req"><strong>*</strong></span>
+        </div>
+
+        <div class="option">
+          <vs-button class="mr-3 mb-2 " width="100%" @click="applyFilter()"
+            >Listele</vs-button
+          >
+        </div>
+      </div>
+    </div>
+
     <div class="flex flex-wrap right" v-if="showPagination || todoMood">
       <div class="btn-group">
         <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
@@ -404,7 +453,7 @@ import {
   DxPager,
   DxPaging,
   DxTotalItem,
-  DxSummary,
+  DxSummary
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -415,20 +464,25 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
+import moment from "moment";
+import Datepicker from "vuejs-datepicker";
 
 import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import { Turkish } from "flatpickr/dist/l10n/tr.js";
+import * as lang from "vuejs-datepicker/src/locale";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
-  props: ["url","comp"],
+  props: ["url", "comp"],
   components: {
     DxPopup,
     DxScrollView,
+    Datepicker,
+
     DxButton,
     DxDataGrid,
     DxColumn,
@@ -450,14 +504,15 @@ export default {
     DxPaging,
     DxTotalItem,
     DxSummary,
-    flatPickr,
+    flatPickr
   },
   data() {
     return {
       showPagination: false,
       lastPagination: 30,
       url: "",
-      comp:null,
+      languages: lang,
+      comp: null,
       columns: null,
       selectedCustomer: [],
       dataSource: null,
@@ -485,17 +540,18 @@ export default {
       configdateTimePicker: {
         enableTime: true,
         dateFormat: "Y-m-d H:i",
-        locale: Turkish,
+        locale: Turkish
       },
+      filters: []
     };
   },
   watch: {
-    selected: function (val, old) {
+    selected: function(val, old) {
       if (val != null) {
         this.openCustomerSelect = false;
         this.selectedCustomer.customerName = val.AD;
       }
-    },
+    }
   },
   methods: {
     openEdit(data) {
@@ -517,7 +573,7 @@ export default {
         notes: "",
         productName: "",
         customerMoldCode: "",
-        modifiedUser: "",
+        modifiedUser: ""
       };
       this.selected.id = data.data.Id;
       this.selected.secondaryId = data.data.SecondaryId;
@@ -547,12 +603,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -563,7 +619,7 @@ export default {
     printPage(data) {
       localStorage.setItem("PrintingData", JSON.stringify(data.data));
       let routeData = this.$router.resolve({
-        name: "printer",
+        name: "printer"
       });
       window.open(routeData.href, "_blank");
     },
@@ -578,7 +634,7 @@ export default {
     async editTodoClick(data) {
       this.selectedTodo = data.data;
       this.selectedStatus = this.todoStatutes.filter(
-        (s) => s.id == this.selectedTodo.Status.Id
+        s => s.id == this.selectedTodo.Status.Id
       )[0];
 
       this.selectedTodo.StatusId = this.selectedStatus.id;
@@ -597,10 +653,7 @@ export default {
       notify("İş Güncellendi.", "success", 1000);
     },
     async saveTodoStatus() {
-       if (
-        this.statName == null ||
-        this.statName == "" 
-      ) {
+      if (this.statName == null || this.statName == "") {
         notify("İş durumu adı zorunludur.", "error", 1000);
         return;
       }
@@ -611,7 +664,7 @@ export default {
       var response = await this.$http.post("v2/ToDo/CreateToDoStatus", {
         Name: this.statName
       });
-      this.statName="";
+      this.statName = "";
       this.initData();
     },
     openCustomerPopup() {
@@ -634,7 +687,7 @@ export default {
         {
           name: this.selectedCount.Name,
           endTime: new Date(this.selectedCount.EndTime).toJSON(),
-          isVisible: this.selectedCount.IsVisible,
+          isVisible: this.selectedCount.IsVisible
         }
       );
 
@@ -700,7 +753,7 @@ export default {
           }, 0);
 
           notify("Sayım Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteTodo(data) {
@@ -719,7 +772,7 @@ export default {
           this.initData();
 
           notify("İş Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteTodoStat(data) {
@@ -741,13 +794,13 @@ export default {
           this.initData();
 
           notify("Durum Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async showCountingDetail(data) {
       let routeData = this.$router.resolve({
         name: "countingResult",
-        query: { Id: data.data.Id },
+        query: { Id: data.data.Id }
       });
       console.log(routeData.href);
       window.open(routeData.href, "_blank");
@@ -755,7 +808,7 @@ export default {
     async showCountingSum(data) {
       let routeData = this.$router.resolve({
         name: "countingSumResult",
-        query: { Id: data.data.Id },
+        query: { Id: data.data.Id }
       });
       console.log(routeData.href);
       window.open(routeData.href, "_blank");
@@ -774,13 +827,13 @@ export default {
             "v1/Graphic/Delete/" + data.data.Id
           );
           this.initData();
-        },
+        }
       });
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -793,11 +846,11 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
-      var compId = this.comp.key;//this.$route.params.paramsId;
+      var compId = this.comp.key; //this.$route.params.paramsId;
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -811,6 +864,47 @@ export default {
       this.initData();
       console.log(newUrl);
     },
+    formatDate(newDate) {
+      return moment(newDate).format("YYYY/MM/DD");
+    },
+    async applyFilter() {
+      console.clear();
+      var formattedFilters = {};
+      for (let f of this.filters) {
+        if (f.requ) {
+          if (f.value.length < 1) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Zorunlu alanları doldurunuz.",
+              color: "warning"
+            });
+            return;
+          }
+        }
+        if (f.type == "date") {
+          formattedFilters[f.name] = this.formatDate(f.value);
+        } else if (f.type == "check") {
+          if (f.value == true) {
+            formattedFilters[f.name] = "1";
+          } else {
+            formattedFilters[f.name] = "0";
+          }
+        } else {
+          formattedFilters[f.name] = f.value;
+        }
+      }
+
+      console.log(formattedFilters);
+
+      var newUrl = this.url.replace(
+        "JsonParams=",
+        "JsonParams=" + JSON.stringify(formattedFilters)
+      );
+      this.$vs.loading();
+      var response = await this.$http.get(newUrl);
+      console.clear();
+      await this.procData(response);
+    },
     async initData() {
       var compId = this.$route.params.paramsId;
       if (compId == "GetOpenOrders") {
@@ -822,9 +916,25 @@ export default {
       }
       this.$vs.loading();
       var response = await this.$http.get(this.url);
+      await this.procData(response);
+    },
+    async procData(response) {
       console.clear();
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
+
+      if (this.comp.componentType == 12) {
+        var fs = eval(response.data.data.componentFilters);
+        this.filters = fs.sort((a, b) => a.index - b.index);
+
+        for (let f of this.filters) {
+          console.log(f.dataUrl);
+          if (f.dataUrl != undefined && f.dataUrl != null) {
+            let dataResponse = await this.$http.get(f.dataUrl);
+            f.data = JSON.parse(dataResponse.data.data.dataJson);
+          }
+        }
+      }
 
       if (window.location.pathname.indexOf("Todo") !== -1) {
         this.todoMood = true;
@@ -833,18 +943,43 @@ export default {
       }
 
       this.$vs.loading.close();
-
-      // var keyNames = Object.keys(response.data[0]);
-      // this.columns = [];
-      // keyNames.forEach(colum => {
-      //     this.columns.push(colum);
-      // });
-      // this.dataSource = response.data;
-      // console.log(keyNames);
-    },
+    }
   },
   async created() {
     this.initData();
-  },
+  }
 };
 </script>
+
+<style scoped>
+.options {
+  padding: 20px;
+  margin-top: 20px;
+
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+.caption {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.option {
+  width: 33%;
+  display: inline-flex;
+  margin-top: 10px;
+}
+</style>
+<style>
+.vs--searchable .vs__dropdown-toggle {
+  cursor: text;
+  background-color: white !important;
+}
+.v-select .vs__dropdown-toggle {
+  padding: 0.59px 0 4px 0;
+  background-color: white;
+}
+.req {
+  color: red;
+}
+</style>

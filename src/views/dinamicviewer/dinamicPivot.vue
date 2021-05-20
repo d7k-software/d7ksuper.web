@@ -1,5 +1,54 @@
 <template>
   <div>
+    <div v-if="comp.componentType == 13">
+      <vs-alert color="danger" icon-pack="feather" icon="icon-info">
+        <span><strong>*</strong> işareti olan alanlar boş geçilemez.</span>
+      </vs-alert>
+      <div class="options">
+        <div
+          class="option"
+          :key="dinamicFilter.name"
+          v-for="dinamicFilter in filters"
+        >
+          <vs-input
+            v-if="dinamicFilter.type == 'text'"
+            class="w-full"
+            style="width: 85% !important"
+            v-model="dinamicFilter.value"
+            :placeholder="dinamicFilter.placeHolder"
+          />
+          <datepicker
+            v-if="dinamicFilter.type == 'date'"
+            :language="languages.tr"
+            format="yyyy/MM/dd"
+            style="width: 85% !important"
+            v-model="dinamicFilter.value"
+            :placeholder="dinamicFilter.placeHolder"
+          ></datepicker>
+          <vs-checkbox
+            v-if="dinamicFilter.type == 'check'"
+            v-model="dinamicFilter.value"
+            style="width: 85% !important"
+            >{{ dinamicFilter.placeHolder }}</vs-checkbox
+          >
+          <v-select
+            v-if="dinamicFilter.type == 'select'"
+            v-model="dinamicFilter.value"
+            style="width: 85% !important;backgroud-color:#fff"
+            :options="dinamicFilter.data"
+            :placeholder="dinamicFilter.placeHolder"
+          />
+          <span v-if="dinamicFilter.requ" class="req"><strong>*</strong></span>
+        </div>
+
+        <div class="option">
+          <vs-button class="mr-3 mb-2 " width="100%" @click="applyFilter()"
+            >Listele</vs-button
+          >
+        </div>
+      </div>
+    </div>
+
     <DxPivotGrid
       id="sales"
       :allow-sorting-by-summary="true"
@@ -70,24 +119,31 @@ import DxPivotGrid, {
 } from "devextreme-vue/pivot-grid";
 import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
 import DxCheckBox from "devextreme-vue/check-box";
+import moment from "moment";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
+import vSelect from "vue-select";
 export default {
   props: ["url", "comp"],
   components: {
     DxPivotGrid,
     DxExport,
+    Datepicker,
     DxFieldChooser,
     DxFieldPanel,
     DxStateStoring,
-    DxCheckBox
+    DxCheckBox,
+    "v-select": vSelect
   },
   data() {
     return {
-      url: "",
       columns: [],
       dataSource: null,
       showTotalsPrior: "both",
       dataFieldArea: "row",
-      rowHeaderLayout: "tree"
+      rowHeaderLayout: "tree",
+      languages: lang,
+      filters: []
     };
   },
   methods: {
@@ -130,36 +186,93 @@ export default {
 
     onRowHeaderLayoutChanged(data) {
       this.rowHeaderLayout = data.value ? "tree" : "standard";
+    },
+    async procData(response) {
+      var data = JSON.parse(response.data.data.dataJson);
+      if (response.data.data.userSetting == null) {
+        var keyNames = Object.keys(data[0]);
+        this.columns = [];
+        keyNames.forEach(colum => {
+          this.columns.push({
+            caption: colum,
+            dataField: colum,
+            expanded: true,
+            area: "filter"
+          });
+        });
+        this.dataSource = new PivotGridDataSource({
+          fields: this.columns,
+          store: JSON.parse(response.data.data.dataJson)
+        });
+      } else {
+        this.columns = eval(response.data.data.userSetting);
+        this.dataSource = new PivotGridDataSource({
+          fields: this.columns,
+          store: JSON.parse(response.data.data.dataJson)
+        });
+      }
+      if (this.comp.componentType == 13) {
+        var fs = eval(response.data.data.componentFilters);
+        this.filters = fs.sort((a, b) => a.index - b.index);
+
+        for (let f of this.filters) {
+          console.log(f.dataUrl);
+          if (f.dataUrl != undefined && f.dataUrl != null) {
+            let dataResponse = await this.$http.get(f.dataUrl);
+            f.data = JSON.parse(dataResponse.data.data.dataJson);
+          }
+        }
+      }
+
+      this.$vs.loading.close();
+    },
+    formatDate(newDate) {
+      return moment(newDate).format("YYYY/MM/DD");
+    },
+    async applyFilter() {
+      console.clear();
+      var formattedFilters = {};
+      for (let f of this.filters) {
+        if (f.requ) {
+          if (f.value.length < 1) {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Zorunlu alanları doldurunuz.",
+              color: "warning"
+            });
+            return;
+          }
+        }
+
+        if (f.type == "date") {
+          formattedFilters[f.name] = this.formatDate(f.value);
+        } else if (f.type == "check") {
+          if (f.value == true) {
+            formattedFilters[f.name] = "1";
+          } else {
+            formattedFilters[f.name] = "0";
+          }
+        } else {
+          formattedFilters[f.name] = f.value;
+        }
+      }
+
+      console.log(formattedFilters);
+
+      var newUrl = this.url.replace(
+        "JsonParams=",
+        "JsonParams=" + JSON.stringify(formattedFilters)
+      );
+      this.$vs.loading();
+      var response = await this.$http.get(newUrl);
+      console.clear();
+      await this.procData(response);
     }
   },
   async created() {
     this.$vs.loading();
     var response = await this.$http.get(this.url);
-
-    var data = JSON.parse(response.data.data.dataJson);
-    if (response.data.data.userSetting == null) {
-      var keyNames = Object.keys(data[0]);
-      this.columns = [];
-      keyNames.forEach(colum => {
-        this.columns.push({
-          caption: colum,
-          dataField: colum,
-          expanded: true,
-          area: "filter"
-        });
-      });
-      this.dataSource = new PivotGridDataSource({
-        fields: this.columns,
-        store: JSON.parse(response.data.data.dataJson)
-      });
-    } else {
-      this.columns = eval(response.data.data.userSetting);
-      this.dataSource = new PivotGridDataSource({
-        fields: this.columns,
-        store: JSON.parse(response.data.data.dataJson)
-      });
-    }
-    this.$vs.loading.close();
+    await this.procData(response);
   }
 };
 </script>
@@ -168,6 +281,7 @@ export default {
 .options {
   padding: 20px;
   margin-top: 20px;
+
   background-color: rgba(191, 191, 191, 0.15);
 }
 
@@ -178,7 +292,20 @@ export default {
 
 .option {
   width: 33%;
-  display: inline-block;
+  display: inline-flex;
   margin-top: 10px;
+}
+</style>
+<style>
+.vs--searchable .vs__dropdown-toggle {
+  cursor: text;
+  background-color: white !important;
+}
+.v-select .vs__dropdown-toggle {
+  padding: 0.59px 0 4px 0;
+  background-color: white;
+}
+.req {
+  color: red;
 }
 </style>
