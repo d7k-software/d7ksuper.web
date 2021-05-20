@@ -491,7 +491,7 @@ export default {
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
       this.componentRequest.componentType = this.componentRequest.componentType.id;
-      console.log(this.selectedComponentKey);
+     
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
       await services.post(
