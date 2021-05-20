@@ -257,7 +257,11 @@
             <vs-select-item :value="6" text="MASTER" />
             <vs-select-item :value="7" text="POST_GRID" />
             <vs-select-item :value="8" text="EDIT" />
-            <vs-select-item :value="9" text="EDIT" />
+            <vs-select-item :value="9" text="ACCEPT" />
+            <vs-select-item :value="10" text="DİLİMLİ CHART" />
+            <vs-select-item :value="11" text="KOLONLU CHART" />
+            <vs-select-item :value="12" text="FİLTRELİ GRİD" />
+            <vs-select-item :value="13" text="FİLTRELİ PİVOT" />
           </vs-select>
           <br />
           <vs-textarea
@@ -337,7 +341,7 @@ export default {
   components: {
     VuePerfectScrollbar,
     StatisticsCardLine,
-     "v-select": vSelect,
+    "v-select": vSelect,
   },
   data() {
     return {
@@ -395,7 +399,15 @@ export default {
         {
           menuValue: "KOLONLU CHART",
           id: 11,
-        }
+        },
+        {
+          menuValue: "FİLTRELİ GRİD",
+          id: 12,
+        },
+        {
+          menuValue: "FİLTRELİ PİVOT",
+          id: 13,
+        },
       ],
       addComponentPopup: false,
       componentRequest: {
@@ -479,7 +491,7 @@ export default {
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
       this.componentRequest.componentType = this.componentRequest.componentType.id;
-      console.log(this.selectedComponentKey);
+     
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
       await services.post(
