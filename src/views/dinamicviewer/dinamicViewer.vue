@@ -21,7 +21,9 @@
       v-if="type == 11"
       :url="url"
     ></dinamic-apex-column-chart>
- 
+    <dinamic-filtered-table v-if="type == 12" :url="url" :comp="comp"></dinamic-filtered-table>
+    <dinamic-filtered-pivot v-if="type == 13" :url="url" :comp="comp"></dinamic-filtered-pivot>
+
   </div>
 </template>
 
@@ -30,8 +32,10 @@ import DinamicMasterTable from "./dinamicMasterTable";
 import DinamicApexChart from "./dinamicApexPieChart";
 import DinamicApexColumnChart from "./dinamicApexColumnChart";
 import DinamicTable from "./dinamicTable";
+import DinamicFilteredTable from "./dinamicFilteredTable";
 import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
+import DinamicFilteredPivot from "./dinamicFilteredPivot";
 import CrmAdded from "../cusomview/crmAdded";
 import TodoAdd from "../cusomview/todoAdd";
 import GraphicAdded from "../cusomview/graphicAdded";
@@ -40,8 +44,10 @@ export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
     "dinamic-table": DinamicTable,
+    "dinamic-filtered-table":DinamicFilteredTable,
     "dinamic-stock": DinamicStock,
     "dinamic-pivot": DinamicPivot,
+    "dinamic-filtered-pivot": DinamicFilteredPivot,
     "crm-added": CrmAdded,
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,

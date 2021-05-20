@@ -330,8 +330,8 @@ export default {
       };
       this.popupActive = false;
 
-      const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
-      //const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+      //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+      const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
 
       axios
         .post(apiUr, req, this.getAuthentication())
