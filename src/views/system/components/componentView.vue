@@ -295,6 +295,13 @@
             @click="updateComponent()"
             >Güncelle</vs-button
           >
+          <vs-button
+            style="width: 100%; margin-top: 10px"
+            color="success"
+            type="border"
+            @click="clearComponentSettings()"
+            >Tüm Kullanıcı Ayarlarını Temizle</vs-button
+          >
         </div>
         <div class="vx-col w-full">
           <vs-collapse type="margin">
@@ -354,6 +361,7 @@ export default {
   data() {
     return {
       components: [],
+      defList: [],
       settings: {
         // perfectscrollbar settings
         maxScrollbarLength: 60,
@@ -428,7 +436,7 @@ export default {
         settingText: "",
         icon: "",
         getEndPoint: "",
-        filterText:""
+        filterText: "",
       },
       detailComponentPopup: false,
       selectedComponent: {},
@@ -500,7 +508,7 @@ export default {
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
       this.componentRequest.componentType = this.componentRequest.componentType.id;
-     
+
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
       await services.post(
@@ -528,6 +536,15 @@ export default {
       this.detailComponentPopup = false;
       notify("Komponent Güncellendi", "success", 1500);
       this.initValues();
+    },
+    async clearComponentSettings() {
+      await services.get(
+        `Component/AllUserSettingsRemove?componentKey=${this.selectedComponent.componentKey}`,
+        this
+      );
+       this.detailComponentPopup = false;
+        notify("Tüm Kullanıcı Ayarları Temizlendi.", "success", 1500);
+      this.initValues();     
     },
     selectComponent(val) {
       this.selectedComponent = val;
