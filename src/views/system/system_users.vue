@@ -53,6 +53,7 @@
               caption="Onay Durumu"
             />
             <DxColumn data-field="isActive" caption="Görünürlük" />
+            <DxColumn data-field="smsVerification" caption="Sms Doğrulama" />
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -193,6 +194,9 @@
       />
       <br />
       <vs-checkbox v-model="selectedCustomer.isActive">Görünürlük</vs-checkbox>
+      <br />
+
+      <vs-checkbox v-model="selectedCustomer.smsVerification">Sms Doğrulama</vs-checkbox>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"

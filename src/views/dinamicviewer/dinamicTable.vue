@@ -74,7 +74,7 @@
       :column-auto-width="true"
       @exporting="onExporting"
     >
-      <DxPaging :page-size="10" />
+      <DxPaging :page-size="20" />
       <DxPager
         :show-page-size-selector="true"
         :allowed-page-sizes="pageSizes"
@@ -529,7 +529,7 @@ export default {
       todoMood: false,
       sureC_STAT: "",
       showTodoStatus: false,
-      pageSizes: 10,
+      pageSizes: 20,
       selectedStatus: [],
       allowRowAlternative: true,
       editCount: false,

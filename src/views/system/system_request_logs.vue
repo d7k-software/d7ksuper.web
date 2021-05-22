@@ -53,7 +53,7 @@
               :allowed-page-sizes="pageSizes"
               :show-page-size-selector="true"
             />
-            <DxPaging :page-size="100" />
+            <DxPaging :page-size="50" />
           </DxDataGrid>
         </vx-card>
       </div>
