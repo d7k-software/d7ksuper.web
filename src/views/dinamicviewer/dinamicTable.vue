@@ -529,7 +529,7 @@ export default {
       todoMood: false,
       sureC_STAT: "",
       showTodoStatus: false,
-      pageSizes: 20,
+      pageSizes: [10, 25, 50, 100, 500],
       selectedStatus: [],
       allowRowAlternative: true,
       editCount: false,
