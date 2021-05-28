@@ -33,6 +33,11 @@
       v-if="type == 11"
       :url="url"
     ></dinamic-apex-column-chart>
+    <bench-identification
+      v-if="comp.key==='GetBenches'"      
+    ></bench-identification>
+    <check-point v-if="comp.key==='GetCheckPoints'" 
+      ></check-point>
   </div>
 </template>
 
@@ -47,6 +52,8 @@ import CrmAdded from "../cusomview/crmAdded";
 import TodoAdd from "../cusomview/todoAdd";
 import GraphicAdded from "../cusomview/graphicAdded";
 import CountingAdd from "../cusomview/countingAdd";
+import BenchIdentification from "../cusomview/benchIdentification";
+import GetCheckPoints from "../cusomview/checkPoint";
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -58,7 +65,9 @@ export default {
     "todo-added": TodoAdd,
     "counting-add": CountingAdd,
     "dinamic-apex-chart": DinamicApexChart,
-    "dinamic-apex-column-chart": DinamicApexColumnChart
+    "dinamic-apex-column-chart": DinamicApexColumnChart,
+    "bench-identification": BenchIdentification,
+    "check-point": GetCheckPoints,
   },
   props: ["type", "url", "comp"],
   data() {
@@ -66,12 +75,12 @@ export default {
       type,
       url,
       comp,
-      page: null
+      page: null,
     };
   },
   created() {
     this.page = this.$route.params.paramsId;
-  }
+  },
 };
 </script>
 
