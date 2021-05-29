@@ -127,23 +127,24 @@
       title="Uyarı"
       height="auto"
       :active.sync="popupDeleteBench"
-    >
-      <span style="margin: 5% !important"
-        >Silme İşlemi Yapmak İstediğinize Emin Misiniz?</span
-      >
-      <div class="vx-row">
-        <div class="vx-col sm:w-2/3 w-full ml-auto">
-          <vs-button
-            style="width: 100%; margin-top: 10px; float: right !important"
-            color="danger"
+    ><div class="text" style=" margin:5% !important;"> 
+      <p style="text-align:center !important;"> <b>  Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b></p></div>
+
+      <div class="vx-row" style=" margin:5% !important;"> 
+        <div class="vx-col sm:w-1/2 w-full"  >
+          <vs-button            
+            color="success"
             type="border"
-            class="mb-1"
+            class="w-full"
             @click="deleteBench()"
             >Evet</vs-button
           >
+         
+        </div>
+        <div class="vx-col sm:w-1/2 w-full" >        
           <vs-button
-            class="mr-3 mb-1"
-            style="width: 100%; margin-top: 10px; float: left !important"
+            
+            class="w-full"           
             color="danger"
             type="border"
             @click="closePopup()"
@@ -151,6 +152,7 @@
           >
         </div>
       </div>
+      
     </vs-popup>
   </div>
 </template>

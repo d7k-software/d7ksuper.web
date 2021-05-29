@@ -38,6 +38,7 @@
     ></bench-identification>
     <check-point v-if="comp.key==='GetCheckPoints'" 
       ></check-point>
+      <production-control v-if="comp.key==='GetQuestions'"> </production-control>
   </div>
 </template>
 
@@ -54,6 +55,7 @@ import GraphicAdded from "../cusomview/graphicAdded";
 import CountingAdd from "../cusomview/countingAdd";
 import BenchIdentification from "../cusomview/benchIdentification";
 import GetCheckPoints from "../cusomview/checkPoint";
+import GetQuestions from "../cusomview/createQuestions";
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -68,6 +70,7 @@ export default {
     "dinamic-apex-column-chart": DinamicApexColumnChart,
     "bench-identification": BenchIdentification,
     "check-point": GetCheckPoints,
+    "production-control": GetQuestions,
   },
   props: ["type", "url", "comp"],
   data() {
