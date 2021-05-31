@@ -164,6 +164,11 @@
             label="Yeni Kolon Ayarınızı Ekleyin"
             v-model="selectedComponent.settingText"
           />
+          
+          <vs-textarea
+            label="Yeni Filtre Ayarınızı Ekleyin"
+            v-model="selectedComponent.filterText"
+          />
 
           <!-- <vs-select
             class="w-full"
@@ -253,6 +258,10 @@
         <vs-textarea
           label="Yeni Kolon Ayarınızı Ekleyin"
           v-model="componentRequest.settingText"
+        />
+        <vs-textarea
+          label="Yeni Filtre Ayarınızı Ekleyin"
+          v-model="componentRequest.filterText"
         />
         <vs-button
           style="width: 100%; margin-top: 10px"
@@ -413,6 +422,7 @@ export default {
         settingText: "",
         icon: "",
         getEndPoint: "",
+        filterText: "",
       },
     };
   },
@@ -435,7 +445,7 @@ export default {
     },
     shopPopup(data) {
       this.detailComponentPopup = true;
-       this.selectedComponent = data.data;
+      this.selectedComponent = data.data;
 
       // if (this.selectedCustomer.gender == 0) {
       //   this.selectedGender = {
@@ -489,7 +499,6 @@ export default {
       this.componentRequest.componentKey = "";
       this.componentRequest.getEndPoint = "";
       this.componentRequest.settingText = "";
-      
     },
     addIcon(url) {
       window.open(url, "_blank");
@@ -500,16 +509,13 @@ export default {
     },
     async updateComponent() {
       this.selectedComponent.componentAccessType = 0;
-      await services.post(
-        "Component/UpdateComponent",
-        this.selectedComponent,
-        this
-      ).then((response) => {
+      await services
+        .post("Component/UpdateComponent", this.selectedComponent, this)
+        .then((response) => {
           this.detailComponentPopup = false;
           this.getData();
           notify(response.data.message, "success", 1500);
         });
-      
     },
   },
   components: {

@@ -41,7 +41,7 @@
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
-              :width="120"
+              :width="180"
             />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -74,6 +74,24 @@
                         //popupActivo = true;
                         selectedLabel = data.data;
                         deleteLabel();
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+
+                <vx-tooltip text="Etiketi Görüntüle">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-flag"
+                    @click="
+                      () => {
+                        //popupActivo = true;
+                        selectedLabel = data.data;
+                        OpenLabel('http://api.labelary.com/v1/printers/8dpmm/labels/4x6/0/');
                       }
                     "
                   ></vs-button>
@@ -290,6 +308,11 @@ export default {
       notify("Etiket Silindi", "success", 1500);
       this.getData();
     },
+    OpenLabel(url){      
+      var res=url+this.selectedLabel.labelData;
+      
+      window.open(res, "_blank");
+    }
   },
   components: {
     DxDataGrid,

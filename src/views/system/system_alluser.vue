@@ -55,6 +55,32 @@
                 <span v-if="data.data.isActive == false">Pasif</span>
               </div>
             </template>
+            <DxColumn
+              caption="İşlem"
+              cell-template="settingTemplate"
+              :width="120"
+            />
+            <template #settingTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vx-tooltip text="Şifre Değiştir">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="primary"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                    @click="
+                      () => {
+                        popupActivo = true;
+                        selectedUser = data.data;
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+                
+              </div>
+            </template>
             <!-- <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -111,49 +137,20 @@
     </div>
     <vs-popup
       class="holamundo"
-      title="Müşteri Düzenle"
+      title="Kullanıcı Şifresini Değiştir"
       height="auto"
       :active.sync="popupActivo"
     >
       <vs-input
         style="width: 100%"
-        label="Müşteri Kodu"
-        v-model="selectedCustomer.customerCode"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Adı"
-        v-model="selectedCustomer.caption"
+        label="Şifre"
+        v-model="selectedUser.password"
       />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
-        @click="updateCustomer()"
-        >Güncelle</vs-button
-      >
-    </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Yeni Müşteri Ekle"
-      height="auto"
-      :active.sync="popupAdd"
-    >
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Kodu"
-        v-model="requestCustomer.customerCode"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Müşteri Adı"
-        v-model="requestCustomer.caption"
-      />
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="addCustomer()"
+        @click="updatePassword()"
         >Kaydet</vs-button
       >
     </vs-popup>
@@ -199,6 +196,7 @@ export default {
       },
       popupActivo: false,
       popupAdd: false,
+      selectedUser: [],
     };
   },
   metaInfo() {
@@ -252,6 +250,15 @@ export default {
       );
       notify("Müşteri Silindi", "success", 1500);
       this.getData();
+    },
+    async updatePassword() {
+      await services.post(
+        "User/UpdateUserPassword",
+        this.selectedUser,
+        this
+      );
+      notify("Şifre Güncellendi", "success", 1500);
+      this.popupActivo = false;
     },
   },
   components: {

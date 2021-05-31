@@ -104,8 +104,8 @@
     >
       <vs-input
         style="width: 100%"
-        label="Makine Adı"
-        v-model="selectedCheckPoint.checkPoint"
+        label="Kontrol Noktası"
+        v-model="selectedCheckPoint.counter"
       />
       <vs-input
         style="width: 100%"
