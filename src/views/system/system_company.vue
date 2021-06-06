@@ -159,6 +159,7 @@
         v-model="selectedCustomer.year"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="ERP Tipi"
         v-model="selectedCustomer.erpType"
@@ -167,6 +168,7 @@
         <vs-select-item :value="1" text="FREEDOM ERP" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Veritabanı Tipi"
         v-model="selectedCustomer.erpDbType"
@@ -185,6 +187,7 @@
         v-model="selectedCustomer.mediationUrl"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedCustomer.customerId"
@@ -288,6 +291,7 @@
       </vs-select> -->
       <span>ERP Tipi</span>
       <v-select
+        autocomplete
         label="erpTypeValue"
         :value="id"
         :options="erpTypes"
@@ -303,6 +307,7 @@
       </vs-select> -->
       <span>Veritabanı Tipi</span>
       <v-select
+        autocomplete
         label="dbTypeValue"
         :value="id"
         :options="dbTypes"
@@ -382,6 +387,7 @@
 
       <span>Müşteri</span>
       <v-select
+        autocomplete
         v-model="addCustomerReq.customerId"
         :options="allCustomers"
         :value="id"

@@ -91,7 +91,9 @@
                       () => {
                         //popupActivo = true;
                         selectedLabel = data.data;
-                        OpenLabel('http://api.labelary.com/v1/printers/8dpmm/labels/4x6/0/');
+                        OpenLabel(
+                          'http://api.labelary.com/v1/printers/8dpmm/labels/4x6/0/'
+                        );
                       }
                     "
                   ></vs-button>
@@ -129,6 +131,7 @@
       <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
 
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedLabel.customerId"
@@ -187,6 +190,7 @@
 
       <span>Müşteri</span>
       <v-select
+        autocomplete
         v-model="requestLabel.customerId"
         :options="labelCustomers"
         :value="id"
@@ -308,11 +312,10 @@ export default {
       notify("Etiket Silindi", "success", 1500);
       this.getData();
     },
-    OpenLabel(url){      
-      var res=url+this.selectedLabel.labelData;
-      
+    OpenLabel(url) {
+      var res = url + this.selectedLabel.labelData;
       window.open(res, "_blank");
-    }
+    },
   },
   components: {
     DxDataGrid,
@@ -330,7 +333,7 @@ export default {
     "v-select": vSelect,
   },
   mounted() {
-     const uData = JSON.parse(localStorage.getItem("UserData"));
+    const uData = JSON.parse(localStorage.getItem("UserData"));
 
     switch (uData.email) {
       case "becoca_25@hotmail.com":

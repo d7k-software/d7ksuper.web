@@ -81,7 +81,7 @@
                     @click="shopPopup(data)"
                   ></vs-button>
                 </vx-tooltip>
-                 <vx-tooltip text="Kullanıcı Bazlı Şirket İzni">
+                <vx-tooltip text="Kullanıcı Bazlı Şirket İzni">
                   <vs-button
                     style="margin-left: 5px"
                     radius
@@ -166,6 +166,7 @@
       <span>Cinsiyet</span>
 
       <v-select
+        autocomplete
         label="genderValue"
         :value="genderValue"
         :options="genders"
@@ -187,6 +188,7 @@
 
       <span>Rol</span>
       <v-select
+        autocomplete
         v-model="selectedRole"
         :options="roles"
         :value="id"
@@ -196,7 +198,9 @@
       <vs-checkbox v-model="selectedCustomer.isActive">Görünürlük</vs-checkbox>
       <br />
 
-      <vs-checkbox v-model="selectedCustomer.smsVerification">Sms Doğrulama</vs-checkbox>
+      <vs-checkbox v-model="selectedCustomer.smsVerification"
+        >Sms Doğrulama</vs-checkbox
+      >
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -249,6 +253,7 @@
 
       <span>Cinsiyet</span>
       <v-select
+        autocomplete
         label="genderValue"
         :value="id"
         :options="genders"
@@ -273,6 +278,7 @@
 
       <span>Rol</span>
       <v-select
+        autocomplete
         v-model="addUser.roleId"
         :options="roles"
         :value="id"
@@ -393,7 +399,7 @@ export default {
         (s) => s.id == this.selectedCustomer.roleId
       )[0];
     },
-    async openPermission(selectedCustomer){
+    async openPermission(selectedCustomer) {
       console.log(selectedCustomer);
       this.$router.push({
         name: "system_userCompany",
@@ -461,7 +467,7 @@ export default {
         $this.$vs.loading.close();
         return;
     }
-  
+
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();

@@ -1,10 +1,15 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col sm:w-1/4 w-full mb-2" style="margin-top:-0.5% !important;">
+      <div
+        class="vx-col sm:w-1/4 w-full mb-2"
+        style="margin-top: -0.25% !important"
+      >
         <br />
 
+        
         <vs-select
+         autocomplete
           class="selectExample w-full"
           label="Kontrol Noktası"
           v-model="req.checkPointId"
@@ -228,8 +233,10 @@ export default {
       this.allData = res.data;
     },
     async updateQuestion() {
-      this.$vs.loading(); 
-     this.selectedQuestion.checkPoint.id = parseInt(this.selectedQuestion.checkPoint.id);
+      this.$vs.loading();
+      this.selectedQuestion.checkPoint.id = parseInt(
+        this.selectedQuestion.checkPoint.id
+      );
       await this.$http.post(
         "v2/ProductionControl/UpdateQuestion",
         this.selectedQuestion

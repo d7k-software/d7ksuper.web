@@ -61,7 +61,11 @@
           icon-pack="feather"
         />
         <br />
-        <vs-textarea label="Açıklama" v-html="addNoticeRequest.description" />
+        <vs-textarea
+          label="Açıklama"
+          height="200px"
+          v-html="addNoticeRequest.description"
+        />
 
         <br />
         <vs-checkbox v-model="addNoticeRequest.IsHtml"
@@ -264,7 +268,7 @@ export default {
     },
   },
   mounted() {
-     const uData = JSON.parse(localStorage.getItem("UserData"));
+    const uData = JSON.parse(localStorage.getItem("UserData"));
 
     switch (uData.email) {
       case "becoca_25@hotmail.com":

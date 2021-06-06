@@ -144,6 +144,7 @@
           />
 
           <vs-select
+          autocomplete
             class="w-full"
             label="Menü Tipi"
             v-model="selectedComponent.componentType"
@@ -157,7 +158,11 @@
             <vs-select-item :value="6" text="MASTER" />
             <vs-select-item :value="7" text="POST_GRID" />
             <vs-select-item :value="8" text="EDIT" />
-            <vs-select-item :value="9" text="EDIT" />
+            <vs-select-item :value="9" text="ACCEPT" />
+            <vs-select-item :value="10" text="DİLİMLİ CHART" />
+            <vs-select-item :value="11" text="KOLONLU CHART" />
+            <vs-select-item :value="12" text="FİLTRELİ GRİD" />
+            <vs-select-item :value="13" text="FİLTRELİ PİVOT" />
           </vs-select>
           <br />
           <vs-textarea
@@ -248,6 +253,7 @@
         </vx-input-group>
         <span>Menu Tipi</span>
         <v-select
+        autocomplete
           label="menuValue"
           :value="id"
           :options="menutypes"
@@ -374,6 +380,14 @@ export default {
         {
           menuValue: "KOLONLU CHART",
           id: 11,
+        },
+        {
+          menuValue: "FİLTRELİ GRİD",
+          id: 12,
+        },
+        {
+          menuValue: "FİLTRELİ PİVOT",
+          id: 13,
         },
       ],
       pageRequestAdd: {

@@ -105,6 +105,7 @@
         v-model="selectedRole.caption"
       />
       <vs-select
+      autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="selectedRole.roleAccessType"
@@ -113,6 +114,7 @@
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
       <vs-select
+      autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedRole.customerId"
@@ -145,6 +147,7 @@
         icon-pack="feather"
       />
       <vs-select
+      autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="requestRoleAdd.roleAccessType"
@@ -153,6 +156,7 @@
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
       <vs-select
+      autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestRoleAdd.customerId"

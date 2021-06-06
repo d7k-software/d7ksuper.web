@@ -155,7 +155,7 @@
               icon-right
               statistic="Yeni Sorgu Ekle"
               statisticTitle="Yeni Sorgu Oluşturma"
-              @click="addQueryPopup = true"            
+              @click="addQueryPopup = true"
             />
           </div>
           <div
@@ -208,6 +208,7 @@
         class="w-full"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="requestPermission.permissionType"
@@ -216,6 +217,7 @@
         <vs-select-item :value="1" text="APİ" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Alt İzin"
         v-model="requestPermission.subPermissionId"
@@ -228,6 +230,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu"
         v-model="requestPermission.queryId"
@@ -269,6 +272,7 @@
         class="w-full"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="selectedPermission.permissionType"
@@ -277,6 +281,7 @@
         <vs-select-item :value="1" text="APİ" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Alt İzin"
         v-model="selectedPermission.subPermissionId"
@@ -289,6 +294,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu"
         v-model="selectedPermission.queryId"
@@ -394,6 +400,7 @@
         icon-pack="feather"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="requestRoleAdd.roleAccessType"
@@ -402,6 +409,7 @@
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestRoleAdd.customerId"
@@ -458,6 +466,7 @@
         style="margin-top: 10px"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu Erişim Tipi"
         v-model="selectedQuery.queryAccessType"
@@ -468,6 +477,7 @@
         <vs-select-item :value="3" text="KULLANICI" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedQuery.customerId"
@@ -481,6 +491,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Firma"
         v-model="selectedQuery.companyId"
@@ -494,6 +505,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="selectedQuery.userId"
@@ -507,6 +519,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="ERP Tipi"
         v-model="selectedQuery.erpType"
@@ -515,6 +528,7 @@
         <vs-select-item :value="1" text="FREEDOM ERP" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Veritabanı Tipi"
         v-model="selectedQuery.erpDbType"
@@ -584,6 +598,7 @@
       </div>
       <br />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu Erişim Tipi"
         v-model="requestQueryAdd.queryAccessType"
@@ -594,6 +609,7 @@
         <vs-select-item :value="3" text="KULLANICI" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestQueryAdd.customerId"
@@ -607,6 +623,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Firma"
         v-model="requestQueryAdd.companyId"
@@ -620,6 +637,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="requestQueryAdd.userId"
@@ -642,6 +660,7 @@
       </vs-select> -->
       <span>ERP Tipi</span>
       <v-select
+        autocomplete
         label="erpTypeValue"
         :value="id"
         :options="erpTypes"
@@ -657,6 +676,7 @@
       </vs-select> -->
       <span>Veritabanı Tipi</span>
       <v-select
+        autocomplete
         label="dbTypeValue"
         :value="id"
         :options="dbTypes"
@@ -950,8 +970,9 @@ export default {
     ToString(val) {
       var response = "";
       response =
-        (val.id) +
-        " - " +(val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
+        val.id +
+        " - " +
+        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
         " - " +
         (val.erpDbType == 0 ? "MSSQL" : "ORACLE") +
         " - " +
@@ -961,7 +982,7 @@ export default {
   },
   components: {
     StatisticsCardLine,
-    PageView,    
+    PageView,
     PermissonView,
     codemirror,
     "v-select": vSelect,

@@ -8,6 +8,8 @@
     </grp-added>
     <todo-added v-if="type == 0 && page != null && page.includes('GetTodo')">
     </todo-added>
+    <special-work-added v-if="type == 0 && page != null && page.includes('SpecialGetWork')">
+    </special-work-added>
     <counting-add
       v-if="type == 0 && page != null && page.includes('GetCountings')"
     >
@@ -51,6 +53,7 @@ import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
 import CrmAdded from "../cusomview/crmAdded";
 import TodoAdd from "../cusomview/todoAdd";
+import SpecialWorkAdd from "../cusomview/specialWorkAdd";
 import GraphicAdded from "../cusomview/graphicAdded";
 import CountingAdd from "../cusomview/countingAdd";
 import BenchIdentification from "../cusomview/benchIdentification";
@@ -65,6 +68,7 @@ export default {
     "crm-added": CrmAdded,
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,
+    "special-work-added": SpecialWorkAdd,
     "counting-add": CountingAdd,
     "dinamic-apex-chart": DinamicApexChart,
     "dinamic-apex-column-chart": DinamicApexColumnChart,

@@ -43,19 +43,54 @@
                 }}</span>
               </div>
             </template>
-            <DxColumn data-field="erpType" caption="Erp Tipi" cell-template="type"/>
-             <template #type="{ data }">
+
+            <DxColumn
+              data-field="user"
+              cell-template="userName"
+              caption="Kullanıcı Adı"
+            />
+            <template #userName="{ data }">
+              <div>
+                <span v-if="data.data.user == null"> </span>
+                <span v-if="data.data.user != null">{{
+                  data.data.user.firstName + " " + data.data.user.lastName
+                }}</span>
+              </div>
+            </template>
+            <DxColumn
+              data-field="user"
+              cell-template="userEmail"
+              caption="Email"
+            />
+            <template #userEmail="{ data }">
+              <div>
+                <span v-if="data.data.user == null"> </span>
+                <span v-if="data.data.user != null">{{
+                  data.data.user.email
+                }}</span>
+              </div>
+            </template>
+            <DxColumn
+              data-field="erpType"
+              caption="Erp Tipi"
+              cell-template="type"
+            />
+            <template #type="{ data }">
               <div>
                 <span v-if="data.data.erpType == 0">Dinamo ERP</span>
-                <span v-if="data.data.erpType ==1">Freedom ERP</span>
+                <span v-if="data.data.erpType == 1">Freedom ERP</span>
               </div>
             </template>
 
-            <DxColumn data-field="erpDbType" caption="Erp DB Tipi" cell-template="dbType"/>
-             <template #dbType="{ data }">
+            <DxColumn
+              data-field="erpDbType"
+              caption="Erp DB Tipi"
+              cell-template="dbType"
+            />
+            <template #dbType="{ data }">
               <div>
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
-                <span v-if="data.data.erpDbType ==1">ORACLE</span>
+                <span v-if="data.data.erpDbType == 1">ORACLE</span>
               </div>
             </template>
 
@@ -99,6 +134,7 @@
       </div>
     </div>
     <vs-popup
+      fullscreen
       class="holamundo"
       title="Sorgu Düzenle"
       :active.sync="detailsQueryPopup"
@@ -131,6 +167,7 @@
         style="margin-top: 10px"
       />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu Erişim Tipi"
         v-model="selectedQuery.queryAccessType"
@@ -141,6 +178,7 @@
         <vs-select-item :value="3" text="KULLANICI" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedQuery.customerId"
@@ -154,6 +192,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Firma"
         v-model="selectedQuery.companyId"
@@ -167,6 +206,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="selectedQuery.userId"
@@ -180,6 +220,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="ERP Tipi"
         v-model="selectedQuery.erpType"
@@ -188,6 +229,7 @@
         <vs-select-item :value="1" text="FREEDOM ERP" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Veritabanı Tipi"
         v-model="selectedQuery.erpDbType"
@@ -205,6 +247,7 @@
     </vs-popup>
 
     <vs-popup
+      fullscreen
       class="holamundo"
       title="Yeni Sorgu Ekle"
       :active.sync="addQueryPopup"
@@ -257,6 +300,7 @@
       </div>
       <br />
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Sorgu Erişim Tipi"
         v-model="requestQueryAdd.queryAccessType"
@@ -267,6 +311,7 @@
         <vs-select-item :value="3" text="KULLANICI" />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestQueryAdd.customerId"
@@ -280,6 +325,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Firma"
         v-model="requestQueryAdd.companyId"
@@ -293,6 +339,7 @@
         />
       </vs-select>
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="requestQueryAdd.userId"
@@ -315,6 +362,7 @@
       </vs-select> -->
       <span>ERP Tipi</span>
       <v-select
+        autocomplete
         label="erpTypeValue"
         :value="id"
         :options="erpTypes"
@@ -330,6 +378,7 @@
       </vs-select> -->
       <span>Veritabanı Tipi</span>
       <v-select
+        autocomplete
         label="dbTypeValue"
         :value="id"
         :options="dbTypes"
@@ -418,7 +467,7 @@ export default {
           id: 1,
         },
       ],
-       customers: [],
+      customers: [],
       requestQueryAdd: {
         caption: "",
         queryKey: "",
@@ -468,8 +517,9 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
-       await services.post("Query/UpdateQuery", this.selectedQuery, this)
-       .then((response) => {
+      await services
+        .post("Query/UpdateQuery", this.selectedQuery, this)
+        .then((response) => {
           this.detailsQueryPopup = false;
           this.getData();
           notify(response.data.message, "success", 1500);
@@ -492,7 +542,7 @@ export default {
     addComYear() {
       this.requestQueryAdd.queryText += "{Company_Year}";
     },
-     async getUsers() {
+    async getUsers() {
       this.users = await services.get("User/GetUsers", this);
     },
     async getCompany() {

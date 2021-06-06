@@ -47,11 +47,7 @@
               caption="Müşteri"
               :width="120"
             />
-            <DxColumn
-              data-field="role.caption"
-              caption="Rol"
-              :width="120"
-            />
+            <DxColumn data-field="role.caption" caption="Rol" :width="120" />
             <DxColumn
               data-field="notificationType.name"
               caption="Notification Tipi"
@@ -182,7 +178,8 @@
         label="email"
       >
       </v-select> -->
-<vs-select
+      <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Kullanıcı"
         v-model="addRequestNotification.userId"
@@ -215,6 +212,7 @@
       >
       </v-select> -->
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="addRequestNotification.customerId"
@@ -237,8 +235,8 @@
           v-for="(companies, index) in companies"
           :key="index"
         />
-      </vs-select> -->      
-       <!-- <vs-select
+      </vs-select> -->
+      <!-- <vs-select
         class="selectExample w-full"
         label="Şirket"
         v-model="addRequestNotification.companyId"
@@ -259,8 +257,9 @@
       >
       </v-select> -->
       <vs-select
+        autocomplete
         class="selectExample w-full"
-        label="Rol"        
+        label="Rol"
         v-model="addRequestNotification.roleId"
       >
         <vs-select-item
@@ -291,6 +290,7 @@
       >
       </v-select> -->
       <vs-select
+      autocomplete
         class="selectExample w-full"
         label="Bildirim Tipi"
         v-model="addRequestNotification.notificationTypeId"
@@ -313,12 +313,26 @@
       <br />
       <br />
 
-      <b>NOT:</b><br/><br/>
-      <span>Kullanıcı,Müşteri ve Rol aynı anda seçilip bildirim gönderilemez.</span><br/>
-      <span>Kullanıcı seçilirse ; sadece seçilen kullanıcıya özel bildirim atılmaktadır.</span><br/>
-      <span>Müşteri seçilirse ; sadece seçilen müşteri kullanıcılarına özel bildirim atılmaktadır.</span><br/>
-      <span>Rol seçilirse ; sadece seçilen role sahip kullanıcılara bildirim atılmaktadır.</span><br/>
-      <span>Eğer tüm kullanıcılara bildirim atılmak isteniyorsa bildirim tipi olarak genel seçilip başlık ve açıklama ile atılmaktadır.</span><br/>
+      <b>NOT:</b><br /><br />
+      <span
+        >Kullanıcı,Müşteri ve Rol aynı anda seçilip bildirim gönderilemez.</span
+      ><br />
+      <span
+        >Kullanıcı seçilirse ; sadece seçilen kullanıcıya özel bildirim
+        atılmaktadır.</span
+      ><br />
+      <span
+        >Müşteri seçilirse ; sadece seçilen müşteri kullanıcılarına özel
+        bildirim atılmaktadır.</span
+      ><br />
+      <span
+        >Rol seçilirse ; sadece seçilen role sahip kullanıcılara bildirim
+        atılmaktadır.</span
+      ><br />
+      <span
+        >Eğer tüm kullanıcılara bildirim atılmak isteniyorsa bildirim tipi
+        olarak genel seçilip başlık ve açıklama ile atılmaktadır.</span
+      ><br />
     </vs-popup>
   </div>
 </template>
@@ -362,11 +376,11 @@ export default {
       addRequestNotification: {
         title: "",
         description: "",
-        email:"",
+        email: "",
         userId: 0,
         companyId: 0,
         customerId: 0,
-        roleId:0,
+        roleId: 0,
         notificationTypeId: 0,
       },
       popupActivo: false,
@@ -374,7 +388,7 @@ export default {
       users: [],
       customers: [],
       companies: [],
-      roles:[],
+      roles: [],
       notificationTypes: [],
     };
   },
@@ -433,11 +447,8 @@ export default {
       // this.addRequestNotification.roleId = this.addRequestNotification.roleId.id;
 
       await this.$http
-          .post(
-        "v1/Notify/NotificationSend",
-        this.addRequestNotification,
-        this
-      ).then((response) => {
+        .post("v1/Notify/NotificationSend", this.addRequestNotification, this)
+        .then((response) => {
           notify(response.data.message, "success", 1500);
         });
       this.popupAdd = false;
@@ -450,8 +461,6 @@ export default {
       this.addRequestNotification.notificationTypeId = "";
       this.addRequestNotification.roleId = "";
       this.getData();
-
-      
     },
     selectLabel(val) {
       this.popupActivo = true;

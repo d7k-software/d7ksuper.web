@@ -82,6 +82,7 @@
     >
       <span>Şirket </span>
       <v-select
+      autocomplete
         v-model="addUserCompanyReq.companyId"
         :options="companies"
         :value="id"

@@ -206,8 +206,10 @@ export default {
   },
   methods: {
     async getData() {
+      this.$vs.loading();
       var response = await this.$http.get("v1/User/GetAllUsers", this);
       this.users = response.data.data;
+      this.$vs.loading.close();
     },
     async getCompany() {
       this.$router.push({
@@ -252,11 +254,7 @@ export default {
       this.getData();
     },
     async updatePassword() {
-      await services.post(
-        "User/UpdateUserPassword",
-        this.selectedUser,
-        this
-      );
+      await services.post("User/UpdateUserPassword", this.selectedUser, this);
       notify("Şifre Güncellendi", "success", 1500);
       this.popupActivo = false;
     },

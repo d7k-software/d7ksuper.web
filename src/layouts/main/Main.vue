@@ -461,7 +461,7 @@ export default {
 
       var menu_addedRoles = {
         header: "ROL MODÜL İŞLEMLERİ",
-        icon: "CpuIcon",
+        icon: "SlidersIcon",
         items: [],
       };
       var sub_menu_itemsRole = {

@@ -100,6 +100,7 @@
     >
       <span>Modül</span>
       <v-select
+        autocomplete
         v-model="addComponentReq.componentId"
         :options="allComponentCaptions"
         :value="id"
@@ -131,6 +132,7 @@
       :active.sync="popupActivo"
     >
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Modül"
         v-model="selectedCustomer.componentId"
@@ -256,7 +258,7 @@ export default {
       this.getComponentSettings();
     },
   },
-  created() {    
+  created() {
     this.getComponentSettings();
     this.getComponentCaptions();
   },
@@ -277,7 +279,7 @@ export default {
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
-     switch (uData.email) {
+    switch (uData.email) {
       case "becoca_25@hotmail.com":
         console.log("bec");
         break;
@@ -289,7 +291,7 @@ export default {
         $this.$vs.loading.close();
         return;
     }
-   
+
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
