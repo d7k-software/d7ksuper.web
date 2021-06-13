@@ -34,7 +34,7 @@
           <v-select
             v-if="dinamicFilter.type == 'select'"
             v-model="dinamicFilter.value"
-            style="width: 85% !important;backgroud-color:#fff"
+            style="width: 85% !important; backgroud-color: #fff"
             :options="dinamicFilter.data"
             :placeholder="dinamicFilter.placeHolder"
           />
@@ -42,7 +42,7 @@
         </div>
 
         <div class="option">
-          <vs-button class="mr-3 mb-2 " width="100%" @click="applyFilter()"
+          <vs-button class="mr-3 mb-2" width="100%" @click="applyFilter()"
             >Listele</vs-button
           >
         </div>
@@ -61,6 +61,17 @@
       </div>
     </div>
 
+    <div class="flex flex-wrap right" v-if="showPaginationWork || workMood">
+      <div class="btn-group">
+        <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
+        <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
+        <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
+        <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
+        <vs-button v-if="workMood" type="filled" @click="showWorkStats()"
+          >PROJELER</vs-button
+        >
+      </div>
+    </div>
     <DxDataGrid
       :data-source="dataSource"
       width="100%"
@@ -188,6 +199,32 @@
               icon-pack="feather"
               icon="icon-trash"
               @click="deleteTodo(data)"
+            ></vs-button>
+          </vx-tooltip>
+        </div>
+      </template>
+      <template #specialWorkTemp="{ data }">
+        <div class="flex flex-wrap">
+          <vx-tooltip text="İş Düzenle">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="editWorkClick(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="İş Sil">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="danger"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+              @click="deleteWork(data)"
             ></vs-button>
           </vx-tooltip>
         </div>
@@ -368,6 +405,34 @@
       </div>
     </vs-popup>
 
+    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="editWork">
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Açıklama</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+          <vs-textarea placeholder="Açıklama" v-model="selectedWork.Description" />           
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Saati</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="selectedWork.WorkTime" />
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()"
+              >Düzenlemeyi Kaydet</vs-button
+            >
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
     <vs-popup
       class="holamundo"
       title="İş Durumları"
@@ -431,6 +496,117 @@
         </vs-table>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Proje Düzenle"
+      :active.sync="editWorkStatus"
+    >
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Proje Adı</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input
+              class="w-full"
+              placeholder="Proje Adı"
+              v-model="selectedEditWork.name"
+            />
+          </div>
+          <br />
+          <br />
+          <br />
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Aktiflik Durumu</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-checkbox v-model="selectedEditWork.isActive"></vs-checkbox>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button
+              class="mr-3 mb-2"
+              width="100%"
+              @click="saveUpdateWorkStatus()"
+              >Düzenlemeyi Kaydet</vs-button
+            >
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Projeler" :active.sync="showWorkStatus">
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" placeholder="Proje" v-model="statName" />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()"
+              >Kaydet</vs-button
+            >
+          </div>
+        </div>
+        <vs-table
+          ref="table"
+          width="100%"
+          height="80%"
+          single
+          v-model="selected"
+          max-items="6"
+          pagination
+          :data="workStatutes"
+        >
+          <template slot="thead">
+            <vs-th sort-key="id">Kod</vs-th>
+            <vs-th sort-key="name">Ad</vs-th>
+            <vs-th sort-key="id">İşlem</vs-th>
+          </template>
+
+          <template slot-scope="{ data }">
+            <tbody>
+              <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                <vs-td>
+                  <p class="product-name font-medium truncate">
+                    {{ tr.id }}
+                  </p>
+                </vs-td>
+
+                <vs-td>
+                  <p class="product-category">{{ tr.name }}</p>
+                </vs-td>
+                <vs-td>
+                  <div class="flex flex-wrap">
+                    <vx-tooltip text="Durum Sil">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-trash"
+                        @click="deleteWorkStat(tr.id)"
+                      ></vs-button>
+                    </vx-tooltip>
+                    <vx-tooltip text="Durum Güncelle">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-edit"
+                        @click="updateWorkStat(tr)"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </div>
+                </vs-td>
+              </vs-tr>
+            </tbody>
+          </template>
+        </vs-table>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -453,7 +629,7 @@ import {
   DxPager,
   DxPaging,
   DxTotalItem,
-  DxSummary
+  DxSummary,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -473,7 +649,7 @@ import { Turkish } from "flatpickr/dist/l10n/tr.js";
 import * as lang from "vuejs-datepicker/src/locale";
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export default {
@@ -504,11 +680,13 @@ export default {
     DxPaging,
     DxTotalItem,
     DxSummary,
-    flatPickr
+    flatPickr,
   },
   data() {
     return {
       showPagination: false,
+      showPaginationWork: false,
+      showWorkStatus: false,
       lastPagination: 30,
       url: "",
       languages: lang,
@@ -525,8 +703,11 @@ export default {
       selectedEndTask: [],
       status: [],
       todoStatutes: [],
+      workStatutes: [],
       customer: null,
+      specialCustomer: null,
       todoMood: false,
+      workMood: false,
       sureC_STAT: "",
       showTodoStatus: false,
       pageSizes: [10, 25, 50, 100, 500],
@@ -534,24 +715,28 @@ export default {
       allowRowAlternative: true,
       editCount: false,
       editTodo: false,
+      editWork: false,
+      editWorkStatus: false,
+      selectedEditWork: false,
       selectedTodo: [],
+      selectedWork: [],
       selectedCount: [],
       statName: "",
       configdateTimePicker: {
         enableTime: true,
         dateFormat: "Y-m-d H:i",
-        locale: Turkish
+        locale: Turkish,
       },
-      filters: []
+      filters: [],
     };
   },
   watch: {
-    selected: function(val, old) {
+    selected: function (val, old) {
       if (val != null) {
         this.openCustomerSelect = false;
         this.selectedCustomer.customerName = val.AD;
       }
-    }
+    },
   },
   methods: {
     openEdit(data) {
@@ -573,7 +758,7 @@ export default {
         notes: "",
         productName: "",
         customerMoldCode: "",
-        modifiedUser: ""
+        modifiedUser: "",
       };
       this.selected.id = data.data.Id;
       this.selected.secondaryId = data.data.SecondaryId;
@@ -603,12 +788,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true
-      }).then(function() {
-        workbook.xlsx.writeBuffer().then(function(buffer) {
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream"
+              type: "application/octet-stream",
             }),
             "DataGrid.xlsx"
           );
@@ -619,7 +804,7 @@ export default {
     printPage(data) {
       localStorage.setItem("PrintingData", JSON.stringify(data.data));
       let routeData = this.$router.resolve({
-        name: "printer"
+        name: "printer",
       });
       window.open(routeData.href, "_blank");
     },
@@ -631,16 +816,30 @@ export default {
     showTodoStats() {
       this.showTodoStatus = true;
     },
+    showWorkStats() {
+      this.showWorkStatus = true;
+    },
     async editTodoClick(data) {
       this.selectedTodo = data.data;
       this.selectedStatus = this.todoStatutes.filter(
-        s => s.id == this.selectedTodo.Status.Id
+        (s) => s.id == this.selectedTodo.Status.Id
       )[0];
 
       this.selectedTodo.StatusId = this.selectedStatus.id;
       console.log(this.selectedTodo.StatusId);
 
       this.editTodo = true;
+    },
+    async editWorkClick(data) {
+      this.selectedWork = data.data;
+      // this.selectedStatus = this.todoStatutes.filter(
+      //   (s) => s.id == this.selectedTodo.Status.Id
+      // )[0];
+
+      // this.selectedTodo.StatusId = this.selectedStatus.id;
+      // console.log(this.selectedTodo.StatusId);
+
+      this.editWork = true;
     },
     async saveUpdateTodo() {
       this.$vs.loading();
@@ -652,6 +851,27 @@ export default {
 
       notify("İş Güncellendi.", "success", 1000);
     },
+    async saveUpdateWork() {
+      this.$vs.loading();
+      //this.selectedWork.StatusId = this.selectedStatus.id;
+      //this.selectedTodo.Status = null;
+      await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
+      this.editWork = false;
+      this.initData();
+
+      notify("İş Güncellendi.", "success", 1000);
+    },
+    async saveUpdateWorkStatus() {
+      this.$vs.loading();
+      await this.$http.post(
+        "v2/SpecialWork/UpdateStatus",
+        this.selectedEditWork
+      );
+      this.editWorkStatus = false;
+      this.initData();
+
+      notify("Proje Güncellendi.", "success", 1000);
+    },
     async saveTodoStatus() {
       if (this.statName == null || this.statName == "") {
         notify("İş durumu adı zorunludur.", "error", 1000);
@@ -662,7 +882,22 @@ export default {
       this.$vs.loading();
 
       var response = await this.$http.post("v2/ToDo/CreateToDoStatus", {
-        Name: this.statName
+        Name: this.statName,
+      });
+      this.statName = "";
+      this.initData();
+    },
+    async saveWorkStatus() {
+      if (this.statName == null || this.statName == "") {
+        notify("Proje adı zorunludur.", "error", 1000);
+        return;
+      }
+      this.showWorkStatus = false;
+
+      this.$vs.loading();
+
+      var response = await this.$http.post("v2/SpecialWork/CreateStatus", {
+        Name: this.statName,
       });
       this.statName = "";
       this.initData();
@@ -674,6 +909,7 @@ export default {
       this.$vs.loading();
       var response = await this.getDatawithServer("GetCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
+      //console.log(this.customer);
       this.$vs.loading.close();
     },
     async getDatawithServer(code) {
@@ -687,7 +923,7 @@ export default {
         {
           name: this.selectedCount.Name,
           endTime: new Date(this.selectedCount.EndTime).toJSON(),
-          isVisible: this.selectedCount.IsVisible
+          isVisible: this.selectedCount.IsVisible,
         }
       );
 
@@ -753,7 +989,7 @@ export default {
           }, 0);
 
           notify("Sayım Silindi.", "success", 1000);
-        }
+        },
       });
     },
     async deleteTodo(data) {
@@ -772,7 +1008,26 @@ export default {
           this.initData();
 
           notify("İş Silindi.", "success", 1000);
-        }
+        },
+      });
+    },
+    async deleteWork(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `İş Silme`,
+        text: "İşi silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.get(
+            "v2/SpecialWork/DeleteWork?id=" + data.data.Id
+          );
+          this.initData();
+
+          notify("İş Silindi.", "success", 1000);
+        },
       });
     },
     async deleteTodoStat(data) {
@@ -794,13 +1049,42 @@ export default {
           this.initData();
 
           notify("Durum Silindi.", "success", 1000);
-        }
+        },
       });
+    },
+    async deleteWorkStat(data) {
+      this.showWorkStatus = false;
+      //console.log(data);
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Proje Silme`,
+        text: "Projeyi silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          //console.log(data);
+          var response = await this.$http.get(
+            "v2/SpecialWork/DeleteStatus?id=" + data
+          );
+
+          this.initData();
+
+          notify("Proje Silindi.", "success", 1000);
+        },
+      });
+    },
+    async updateWorkStat(data) {
+      console.log(data);
+      this.editWorkStatus = true;
+      this.selectedEditWork = data;
+      console.log(this.selectedEditWork);
     },
     async showCountingDetail(data) {
       let routeData = this.$router.resolve({
         name: "countingResult",
-        query: { Id: data.data.Id }
+        query: { Id: data.data.Id },
       });
       console.log(routeData.href);
       window.open(routeData.href, "_blank");
@@ -808,7 +1092,7 @@ export default {
     async showCountingSum(data) {
       let routeData = this.$router.resolve({
         name: "countingSumResult",
-        query: { Id: data.data.Id }
+        query: { Id: data.data.Id },
       });
       console.log(routeData.href);
       window.open(routeData.href, "_blank");
@@ -827,13 +1111,13 @@ export default {
             "v1/Graphic/Delete/" + data.data.Id
           );
           this.initData();
-        }
+        },
       });
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -850,7 +1134,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -876,7 +1160,7 @@ export default {
             this.$vs.notify({
               title: "Uyarı",
               text: "Zorunlu alanları doldurunuz.",
-              color: "warning"
+              color: "warning",
             });
             return;
           }
@@ -907,12 +1191,16 @@ export default {
     },
     async initData() {
       var compId = this.$route.params.paramsId;
+      //console.log(this.compId);
       if (compId == "GetOpenOrders") {
         this.allowRowAlternative = false;
       }
       console.log(compId);
       if (compId == "GetGraphics") {
         this.showPagination = true;
+      }
+      if (compId == "SpecialGetWork") {
+        this.showPaginationWork = true;
       }
       this.$vs.loading();
       var response = await this.$http.get(this.url);
@@ -941,13 +1229,20 @@ export default {
         var responseStatutes = await this.$http.get("v2/ToDo/GetToDoStatuses");
         this.todoStatutes = responseStatutes.data;
       }
+      if (window.location.pathname.indexOf("Special") !== -1) {
+        this.workMood = true;
+        var responseStatutes = await this.$http.get(
+          "v2/SpecialWork/GetStatuses"
+        );
+        this.workStatutes = responseStatutes.data;
+      }
 
       this.$vs.loading.close();
-    }
+    },
   },
   async created() {
     this.initData();
-  }
+  },
 };
 </script>
 

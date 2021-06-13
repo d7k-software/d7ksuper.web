@@ -45,7 +45,7 @@
             </template>
 
             <DxColumn
-              data-field="user"
+              data-field="user.firstName"
               cell-template="userName"
               caption="Kullanıcı Adı"
             />
@@ -58,7 +58,7 @@
               </div>
             </template>
             <DxColumn
-              data-field="user"
+              data-field="user.email"
               cell-template="userEmail"
               caption="Email"
             />

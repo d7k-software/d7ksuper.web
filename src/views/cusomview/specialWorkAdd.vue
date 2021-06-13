@@ -23,7 +23,7 @@
 
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>İşin Durumu</span>
+        <span>Proje</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-select
@@ -47,15 +47,15 @@
         <span>Açıklama</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-        <vs-input class="w-full" v-model="requestGraphic.productName" />
+       <vs-textarea placeholder="Açıklama" v-model="requestGraphic.description" />         
       </div>
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Çalışma Saati</span>
       </div>
-      <div class="vx-col sm:w-2/3 w-full">
-        <vs-input class="w-full" v-model="requestGraphic.productName" />
+      <div class="vx-col sm:w-2/5 w-full">
+        <vs-input class="w-full" v-model="requestGraphic.workTime" />
       </div>
     </div>
     <div class="vx-row mb-6">
@@ -63,12 +63,12 @@
         <span>Tarih</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-        <vs-input class="w-full" v-model="requestGraphic.productName" />
+         <flat-pickr v-model="requestGraphic.workDate" />
       </div>
     </div>
     <vs-row>
       <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
-        <vs-button class="mr-3 mb-2" width="100%" @click="saveCrm()"
+        <vs-button class="mr-3 mb-2" width="100%" @click="saveWork()"
           >KAYDET</vs-button
         >
       </vs-col>
@@ -135,7 +135,8 @@ import DxSelectBox from "devextreme-vue/select-box";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
 import vSelect from "vue-select";
-
+import flatPickr from 'vue-flatpickr-component';
+import 'flatpickr/dist/flatpickr.css';
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxTextArea from "devextreme-vue/text-area";
@@ -168,6 +169,7 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
+    flatPickr
   },
   props: {
     requestGraphic: {
@@ -186,8 +188,10 @@ export default {
         colorY: false,
         colorK: false,
         notes: "",
-        productName: "",
-        customerMoldCode: "",
+        statusName: "",
+        description: "",
+        workTime: "",
+        workDate: "",
         modifiedUser: "",
       }),
     },
@@ -217,6 +221,7 @@ export default {
       requestGraphic: [],
       openUserModel: false,
       openCustomer: false,
+       date: null,
     };
   },
   watch: {
@@ -236,11 +241,12 @@ export default {
     },
     async getCustomers() {
       this.$vs.loading();
-      var response = await this.getDatawithServer("GetCustomers");
+      var response = await this.getDatawithServer("GetSpecialCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
-      var responseStatutes = await this.$http.get("v2/ToDo/GetToDoStatuses");
-      this.todoStatutes = responseStatutes.data;
-
+      var responseStatutes = await this.$http.get("v2/SpecialWork/GetStatuses");
+      this.todoStatutes = responseStatutes.data.filter(
+        (s) => s.isActive == true
+      );
       this.$vs.loading.close();
     },
     async getDatawithServer(code) {
@@ -250,15 +256,7 @@ export default {
     async saveSpecialCustomer() {
       this.openCustomer = false;
     },
-    async saveCrm() {
-      if (
-        this.requestGraphic.productName == null ||
-        this.requestGraphic.productName == ""
-      ) {
-        notify("İş adı giriniz.", "error", 1000);
-        return;
-      }
-
+    async saveWork() {      
       if (
         this.requestGraphic.customerName == null ||
         this.requestGraphic.customerName == ""
@@ -272,20 +270,26 @@ export default {
         this.selectedStatus == "" ||
         this.selectedStatus == 0
       ) {
-        notify("İş durumu seçiniz.", "error", 1000);
+        notify("Proje seçiniz.", "error", 1000);
         return;
       }
 
       this.$vs.loading();
 
-      var response = await this.$http.post("v2/ToDo/CreateToDoWork", {
+      var response = await this.$http.post("v2/SpecialWork/CreateWork", {
         WorkName: this.requestGraphic.productName,
         CustomerName: this.requestGraphic.customerName,
+        Description: this.requestGraphic.description,
+        WorkTime: this.requestGraphic.workTime,
+        WorkDate: this.requestGraphic.workDate,
         StatusId: this.selectedStatus,
       });
 
       this.requestGraphic.productName = "";
       this.requestGraphic.customerName = "";
+      this.requestGraphic.description = "";
+      this.requestGraphic.workTime = "";
+      this.requestGraphic.workDate = "";
       this.selectedStatus = null;
 
       notify(
