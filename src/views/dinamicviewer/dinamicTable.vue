@@ -205,6 +205,28 @@
       </template>
       <template #specialWorkTemp="{ data }">
         <div class="flex flex-wrap">
+          <vx-tooltip text="İş Onaylandı" v-if="data.data.WorkVerify===true">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="success"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-check"
+              @click="editWorkVerifyClick(data)"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="İş Onaylanmadı" v-else>
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="dark"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-lock"
+              @click="editWorkVerifyClick(data)"
+            ></vs-button>
+          </vx-tooltip>
           <vx-tooltip text="İş Düzenle">
             <vs-button
               style="margin-left: 5px"
@@ -412,7 +434,10 @@
             <span>Açıklama</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-          <vs-textarea placeholder="Açıklama" v-model="selectedWork.Description" />           
+            <vs-textarea
+              placeholder="Açıklama"
+              v-model="selectedWork.Description"
+            />
           </div>
         </div>
         <div class="vx-row mb-6">
@@ -840,6 +865,24 @@ export default {
       // console.log(this.selectedTodo.StatusId);
 
       this.editWork = true;
+    },
+    async editWorkVerifyClick(data) {
+      this.selectedWork = data.data;
+      console.log(this.selectedWork.WorkVerify);
+      if (this.selectedWork.WorkVerify === false) {
+        this.selectedWork.WorkVerify=true;
+        await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
+
+        this.initData();
+        notify("İş Onayı Güncellendi.", "success", 1000);
+      }
+      else{
+                this.selectedWork.WorkVerify=false;
+        await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
+
+        this.initData();
+        notify("İş Onayı Güncellendi.", "success", 1000);
+      }
     },
     async saveUpdateTodo() {
       this.$vs.loading();
