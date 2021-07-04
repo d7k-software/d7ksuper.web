@@ -895,13 +895,12 @@ export default {
       notify("İş Güncellendi.", "success", 1000);
     },
     async saveUpdateWork() {
-      this.$vs.loading();
+      //this.$vs.loading();
       //this.selectedWork.StatusId = this.selectedStatus.id;
       //this.selectedTodo.Status = null;
       await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
       this.editWork = false;
-      this.initData();
-
+      //this.initData();
       notify("İş Güncellendi.", "success", 1000);
     },
     async saveUpdateWorkStatus() {
