@@ -79,6 +79,23 @@
                     "
                   ></vs-button>
                 </vx-tooltip>
+                <vx-tooltip text="Rol Bazlı Ayarlar">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-file"
+                    @click="
+                      () => {
+                        //popupActivo = true;
+                        selectedRole = data.data;
+                        gotoPermissionSettingsPage(selectedRole);
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
               </div>
             </template>
             <DxGroupPanel :visible="true" />
@@ -261,6 +278,14 @@ export default {
     async gotoPermissionPage(selectedRole) {
       this.$router.push({
         name: "system_permissionview",
+        params: {
+          roleId: this.selectedRole.id,
+        },
+      });
+    },
+    async gotoPermissionSettingsPage(selectedRole) {
+      this.$router.push({
+        name: "system_permissionSettingsView",
         params: {
           roleId: this.selectedRole.id,
         },

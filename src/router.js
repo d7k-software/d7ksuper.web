@@ -142,9 +142,19 @@ const router = new Router({
           component: () => import("./views/system/system_permissionview.vue")
         },
         {
+          path: "/system/system_permissionSettingsView/:roleId",
+          name: "system_permissionSettingsView",
+          component: () => import("./views/system/system_permissionSettingsView.vue")
+        },
+        {
           path: "/system/system_alluser",
           name: "system_alluser",
           component: () => import("./views/system/system_alluser.vue")
+        },
+        {
+          path: "/system/system_allPermission",
+          name: "system_allPermission",
+          component: () => import("./views/system/system_allPermission.vue")
         },
         {
           path: "/system/system_modulview",

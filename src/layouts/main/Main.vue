@@ -412,8 +412,15 @@ export default {
         slug: "/system/system_alluser",
         icon: "UsersIcon",
       };
+      var sub_menu_itemsCustomer3 = {
+        url: "/system/system_allPermission",
+        name: "İZİNLER",
+        slug: "/system/system_allPermission",
+        icon: "KeyIcon",
+      };
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
+      menu_addedCustomer.items.push(sub_menu_itemsCustomer3);
       returnedMenu.push(menu_addedCustomer);
 
       // returnedMenu.push({
