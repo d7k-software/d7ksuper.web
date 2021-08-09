@@ -101,6 +101,8 @@
               cell-template="settingTemplate"
               :width="160"
             />
+
+            
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -119,8 +121,25 @@
                     "
                   ></vs-button>
                 </vx-tooltip>
+                 <vx-tooltip text="Sorgu Sil">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                    @click="
+                      () => {
+                        popupDeleteQueries = true;
+                        selectedQuery = data.data;
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
               </div>
             </template>
+             
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
@@ -392,6 +411,37 @@
         >Ekle</vs-button
       >
     </vs-popup>
+
+     <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupDeleteQueries"
+    ><div class="text" style=" margin:5% !important;"> 
+      <p style="text-align:center !important;"> <b>  Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b></p></div>
+
+      <div class="vx-row" style=" margin:5% !important;"> 
+        <div class="vx-col sm:w-1/2 w-full"  >
+          <vs-button            
+            color="success"
+            type="border"
+            class="w-full"
+            @click="deleteQuery()"
+            >Evet</vs-button
+          >         
+        </div>
+        <div class="vx-col sm:w-1/2 w-full" >        
+          <vs-button            
+            class="w-full"           
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+      
+    </vs-popup>
   </div>
 </template>
 
@@ -481,6 +531,7 @@ export default {
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
+      popupDeleteQueries:false,
     };
   },
   metaInfo() {
@@ -548,6 +599,20 @@ export default {
     async getCompany() {
       this.companys = await services.get("Company/GetCompany", this);
     },
+    async deleteQuery() {
+       this.$vs.loading();
+      await services.get(
+        "Query/DeleteQuery/" + this.selectedQuery.id,
+        this
+      );
+      notify("Sorgu Başarıyla Silindi", "success", 1500);
+      this.popupDeleteQueries=false;
+      this.getRoles();
+      this.$vs.loading.close();
+    },
+    closePopup(){
+      this.popupDeleteQueries=false;
+    }
   },
   components: {
     DxDataGrid,
