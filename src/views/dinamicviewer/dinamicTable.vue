@@ -66,7 +66,7 @@
         <vs-button type="filled" @click="pagination(30)">30 GÜN</vs-button>
         <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
         <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
-        <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
+        <vs-button type="filled" @click="pagination(1000)">TÜMÜ</vs-button>
         <vs-button v-if="workMood" type="filled" @click="showWorkStats()"
           >PROJELER</vs-button
         >
