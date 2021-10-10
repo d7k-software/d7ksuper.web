@@ -1,8 +1,6 @@
 <template>
-  <div>
-    <crm-added
-      v-if="type == 0 && page != null && page.includes('GetSalesActivities')"
-    >
+<div>
+    <crm-added v-if="type == 0 && page != null && page.includes('GetSalesActivities')">
     </crm-added>
     <grp-added v-if="type == 0 && page != null && page.includes('GetGraphics')">
     </grp-added>
@@ -10,38 +8,21 @@
     </todo-added>
     <special-work-added v-if="type == 0 && page != null && page.includes('SpecialGetWork')">
     </special-work-added>
-    <counting-add
-      v-if="type == 0 && page != null && page.includes('GetCountings')"
-    >
+    <counting-add v-if="type == 0 && page != null && page.includes('GetCountings')">
     </counting-add>
-    <dinamic-table
-      v-if="type == 4 || type == 12"
-      :url="url"
-      :comp="comp"
-    ></dinamic-table>
-    <dinamic-master-table
-      v-if="type == 6"
-      :url="url"
-      :comp="comp"
-    ></dinamic-master-table>
-    <dinamic-pivot
-      v-if="type == 5 || type == 13"
-      :url="url"
-      :comp="comp"
-    ></dinamic-pivot>
+    <dinamic-table v-if="type == 4 || type == 12" :url="url" :comp="comp"></dinamic-table>
+    <dinamic-master-table v-if="type == 6" :url="url" :comp="comp"></dinamic-master-table>
+    <dinamic-pivot v-if="type == 5 || type == 13" :url="url" :comp="comp"></dinamic-pivot>
     <dinamic-stock v-if="type == 7" :url="url" :comp="comp"></dinamic-stock>
     <dinamic-apex-chart v-if="type == 10" :url="url"></dinamic-apex-chart>
-    <dinamic-apex-column-chart
-      v-if="type == 11"
-      :url="url"
-    ></dinamic-apex-column-chart>
-    <bench-identification
-      v-if="comp.key==='GetBenches'"      
-    ></bench-identification>
-    <check-point v-if="comp.key==='GetCheckPoints'" 
-      ></check-point>
-      <production-control v-if="comp.key==='GetQuestions'"> </production-control>
-  </div>
+    <dinamic-apex-column-chart v-if="type == 11" :url="url"></dinamic-apex-column-chart>
+    <bench-identification v-if="comp.key==='GetBenches'"></bench-identification>
+    <check-point v-if="comp.key==='GetCheckPoints'"></check-point>
+    <production-control v-if="comp.key==='GetQuestions'"> </production-control>
+    <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url"></unsuitability-list>
+    <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
+    <section-view v-if="type==17" :url="url" :comp="comp" />
+</div>
 </template>
 
 <script>
@@ -59,41 +40,48 @@ import CountingAdd from "../cusomview/countingAdd";
 import BenchIdentification from "../cusomview/benchIdentification";
 import GetCheckPoints from "../cusomview/checkPoint";
 import GetQuestions from "../cusomview/createQuestions";
+import UnsuitabilityList from "../cusomview/unsuitability";
+import CreateUnsuitability from "../cusomview/addUnsuitability"
+import Section17View from "../cusomview/section17View"
+
 export default {
-  components: {
-    "dinamic-master-table": DinamicMasterTable,
-    "dinamic-table": DinamicTable,
-    "dinamic-stock": DinamicStock,
-    "dinamic-pivot": DinamicPivot,
-    "crm-added": CrmAdded,
-    "grp-added": GraphicAdded,
-    "todo-added": TodoAdd,
-    "special-work-added": SpecialWorkAdd,
-    "counting-add": CountingAdd,
-    "dinamic-apex-chart": DinamicApexChart,
-    "dinamic-apex-column-chart": DinamicApexColumnChart,
-    "bench-identification": BenchIdentification,
-    "check-point": GetCheckPoints,
-    "production-control": GetQuestions,
-  },
-  props: ["type", "url", "comp"],
-  data() {
-    return {
-      type,
-      url,
-      comp,
-      page: null,
-    };
-  },
-  created() {
-    this.page = this.$route.params.paramsId;
-  },
+    components: {
+        "dinamic-master-table": DinamicMasterTable,
+        "dinamic-table": DinamicTable,
+        "dinamic-stock": DinamicStock,
+        "dinamic-pivot": DinamicPivot,
+        "crm-added": CrmAdded,
+        "grp-added": GraphicAdded,
+        "todo-added": TodoAdd,
+        "special-work-added": SpecialWorkAdd,
+        "counting-add": CountingAdd,
+        "dinamic-apex-chart": DinamicApexChart,
+        "dinamic-apex-column-chart": DinamicApexColumnChart,
+        "bench-identification": BenchIdentification,
+        "check-point": GetCheckPoints,
+        "production-control": GetQuestions,
+        "unsuitability-list": UnsuitabilityList,
+        "add-unsuitability": CreateUnsuitability,
+        "section-view": Section17View
+    },
+    props: ["type", "url", "comp"],
+    data() {
+        return {
+            type,
+            url,
+            comp,
+            page: null,
+        };
+    },
+    created() {
+        this.page = this.$route.params.paramsId;
+    },
 };
 </script>
 
 <style>
 .con-vs-popup.fullscreen .vs-popup {
-  width: 100%;
-  height: auto;
+    width: 100%;
+    height: auto;
 }
 </style>

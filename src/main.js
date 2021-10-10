@@ -12,6 +12,13 @@ import "devextreme/dist/css/dx.light.css";
 
 Vue.use(Vuesax);
 
+import Autocomplete from 'v-autocomplete'
+
+// You need a specific loader for CSS files like https://github.com/webpack/css-loader
+import 'v-autocomplete/dist/v-autocomplete.css'
+
+Vue.use(Autocomplete)
+
 Vue.use(require("vue-moment"));
 
 //Vue.prototype.$apiUrl = "https://api.d7ksuper.com/api/v1/";
