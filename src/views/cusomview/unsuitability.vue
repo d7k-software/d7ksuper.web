@@ -1,6 +1,7 @@
 <template>
 <div>
     <DxDataGrid class="flex" :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :word-wrap-enabled="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="id">
+        <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
         <DxPaging :page-size="10" />
         <DxPager :show-page-size-selector="true" allowed-page-sizes="10" :show-info="true" />
         <DxColumnFixing :enabled="true" />
@@ -13,47 +14,7 @@
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
         <template #masterDetailTemplate="{ data }" v-if="isMaster">
-            <unsibilityImageView :Id="data.data.id"/>
-        </template>
-        <template #categoryOneItems="{ data }">
-            <div class="flex flex-wrap">
-                <span>{{
-                        (data.data.categoryOneItems==null)?'SEÇİLMEDİ':
-                        data.data.categoryOneItems.name
-                        }}</span>
-            </div>
-        </template>
-        <template #categoryTwoItems="{ data }">
-            <div class="flex flex-wrap">
-                <span>{{
-                        (data.data.categoryTwoItems==null)?'SEÇİLMEDİ':
-                        data.data.categoryTwoItems.name
-                        }}</span>
-            </div>
-        </template>
-        <template #nitelik="{ data }">
-            <div class="flex flex-wrap">
-                <span>{{
-                        (data.data.nitelik==null)?'SEÇİLMEDİ':
-                        data.data.nitelik.name
-                        }}</span>
-            </div>
-        </template>
-        <template #section="{ data }">
-            <div class="flex flex-wrap">
-                <span>{{
-                        (data.data.section==null)?'SEÇİLMEDİ':
-                        data.data.section.sectionName
-                        }}</span>
-            </div>
-        </template>
-        <template #sourceOfError="{ data }">
-            <div class="flex flex-wrap">
-                <span>{{
-                        (data.data.sourceOfError==null)?'SEÇİLMEDİ':
-                        data.data.sourceOfError.name
-                        }}</span>
-            </div>
+            <unsibilityImageView :Id="data.data.id" />
         </template>
     </DxDataGrid>
 
@@ -133,11 +94,13 @@ export default {
                 { dataField: "stockCode", caption: "Ürün Kodu" },
                 { dataField: "stockName", caption: "Ürün Adı" },
                 { dataField: "errorDefinition", caption: "Hata Açıklaması" },
-                { dataField: "categoryOneItems", caption: "Kategori", cellTemplate: 'categoryOneItems' },
-                { dataField: "categoryTwoItems", caption: "Kategori 2", cellTemplate: 'categoryTwoItems' },
-                { dataField: "nitelik", caption: "Nitelik", cellTemplate: 'nitelik' },
-                { dataField: "section", caption: "Section", cellTemplate: 'section' },
-                { dataField: "sourceOfError", caption: "Hata Kaynağı", cellTemplate: 'sourceOfError' }
+                { dataField: "categoryOneItems.name", caption: "Kategori" },
+                { dataField: "categoryTwoItems.name", caption: "Kategori 2"},
+                { dataField: "nitelik.name", caption: "Nitelik"},
+                { dataField: "section.sectionName", caption: "Section"},
+                { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
+                { dataField: "responsive", caption: "Cevap Veren" },
+                { dataField: "answer", caption: "Cevap" }
             ],
             dataSource: null,
             isMaster: false
@@ -167,9 +130,42 @@ export default {
             this.$vs.loading();
             var response = await this.$http.get(this.url);
             this.dataSource = response.data.data;
+            var settings=await this.$http.get("v1/UserSetting/GetSettingByComponentKey?componentKey="+this.comp.key);
+            var columsData=settings.data.data.settingText;
+            if(columsData!=""){
+                this.columns=eval(columsData);
+            }
             this.isMaster = true;
             this.$vs.loading.close();
-        }
+        },
+        async saveLayout(state) {
+            state.columns.forEach((element) => {
+                var column_custom_ref = this.columns.filter(
+                    (x) => x.dataField == element.dataField
+                )[0];
+                if (column_custom_ref.cellTemplate != null)
+                    element.cellTemplate = column_custom_ref.cellTemplate;
+                if (column_custom_ref.format != null)
+                    element.format = column_custom_ref.format;
+                if (column_custom_ref.minWidth != null)
+                    element.minWidth = column_custom_ref.minWidth;
+                if (column_custom_ref.maxWidth != null)
+                    element.maxWidth = column_custom_ref.maxWidth;
+                if (column_custom_ref.caption != null)
+                    element.caption = column_custom_ref.caption;
+            });
+            var compId = this.comp.key; //this.$route.params.paramsId;
+            var request = {
+                userId: "0",
+                componentKey: compId,
+                settingText: JSON.stringify(state.columns),
+            };
+            var response = await this.$http.post(
+                "v1/UserSetting/AddSettingByComponent",
+                request
+            );
+        },
+
     },
     async created() {
         this.initData();

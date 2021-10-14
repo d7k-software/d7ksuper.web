@@ -288,19 +288,25 @@ export default {
         async createApi() {
             this.$vs.loading();
             if (this.comp.key == 'UnsuitabilityQualification') {
-                await this.$http.post("v2/Unsuitability/CreateQualifications", this.addQualificationRequest);
+                if (this.addQualificationRequest.name != "") {
+                    await this.$http.post("v2/Unsuitability/CreateQualifications", this.addQualificationRequest);
+                }
             }
             if (this.comp.key == 'UnsuitabilityCategory1') {
-                await this.$http.post("v2/Unsuitability/CreateFirstCategories", this.addCategory1Request);
+                if (this.addCategory1Request.name != "")
+                    await this.$http.post("v2/Unsuitability/CreateFirstCategories", this.addCategory1Request);
             }
             if (this.comp.key == 'UnsuitabilityCategory2') {
-                await this.$http.post("v2/Unsuitability/CreateSecondCategories", this.addCategory2Request);
+                if (this.addCategory2Request.categoryOneItemsId != 0 && this.addCategory2Request.name != "")
+                    await this.$http.post("v2/Unsuitability/CreateSecondCategories", this.addCategory2Request);
             }
             if (this.comp.key == 'UnsuitabilitySection') {
-                await this.$http.post("v2/Unsuitability/CreateSections", this.addSectionRequest);
+                if (this.addSectionRequest.sectionName != "" && this.addSectionRequest.fullName != "" && this.addSectionRequest.emailAddress != "")
+                    await this.$http.post("v2/Unsuitability/CreateSections", this.addSectionRequest);
             }
             if (this.comp.key == 'UnsuitabilityError') {
-                await this.$http.post("v2/Unsuitability/CreateSourceOfError", this.addSourceOfError);
+                if (this.addSourceOfError.name != "")
+                    await this.$http.post("v2/Unsuitability/CreateSourceOfError", this.addSourceOfError);
             }
             this.popupActivo = false;
             this.initData();
@@ -371,6 +377,7 @@ export default {
         if (this.comp.key == 'UnsuitabilityCategory2') {
             this.columns = [
                 { dataField: "id", caption: "Referans", width: 100 },
+                { dataField: "categoryOneItems.name", caption: "Kategori 1 Adı" },
                 { dataField: "name", caption: "Kategori Adı" },
                 { dataField: "action", caption: "İşlemler", cellTemplate: 'actionCellTemplate', width: 200 }
             ];

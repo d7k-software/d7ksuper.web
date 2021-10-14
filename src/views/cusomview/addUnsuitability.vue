@@ -8,6 +8,11 @@
             <vs-select autocomplete class="selectExample" label="" v-model="addUnsuitabilityReques.nitelikId" width="100%">
                 <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in qualifications" />
             </vs-select>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -18,6 +23,11 @@
             <vs-select autocomplete class="selectExample" label="" v-model="addUnsuitabilityReques.categoryOneItemsId" width="100%">
                 <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in categoryOne" />
             </vs-select>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -26,8 +36,13 @@
         </div>
         <div class="vx-col sm:w-2/3 w-full">
             <vs-select autocomplete class="selectExample" label="" v-model="addUnsuitabilityReques.categoryTwoItemsId" width="100%">
-                <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in categoryTwo" />
+                <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in categoryTwo.filter(x=>x.categoryOneItemsId==addUnsuitabilityReques.categoryOneItemsId)" />
             </vs-select>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -39,6 +54,11 @@
                 <span v-if="musterI_KOD == null"> MÜŞTERİ SEÇ</span>
                 <span v-else>{{ musterI_KOD }} - {{ musterI_AD }}</span>
             </vs-button>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
             <!-- <DxButton width="100%" :text="'MÜŞTERİ SEÇ'" type="success" styling-mode="contained" @click="openCustomerPopup()" /> -->
         </div>
     </div>
@@ -50,6 +70,11 @@
             <vs-select autocomplete class="selectExample" label="" v-model="addUnsuitabilityReques.sectionId" width="100%">
                 <vs-select-item :key="index" :value="item.id" :text="item.sectionName" v-for="(item, index) in sections" />
             </vs-select>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -69,7 +94,7 @@
             <span>Sipariş Tarihi</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxDateBox :value="addUnsuitabilityReques.orderDate" type="date" />
+            <datepicker format="dd-MM-yyyy" :language="tr" v-model="addUnsuitabilityReques.orderDate"></datepicker>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -102,6 +127,11 @@
             <vs-select autocomplete class="selectExample" label="" v-model="addUnsuitabilityReques.sourceOfErrorId" width="100%">
                 <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in sourceOfError" />
             </vs-select>
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -110,6 +140,11 @@
         </div>
         <div class="vx-col sm:w-2/3 w-full">
             <DxTextArea :height="90" :value.sync="addUnsuitabilityReques.errorDefinition" />
+            <div class="con-text-validation span-text-validation-danger vs-input--text-validation-span">
+                <span class="span-text-validation">
+                    *Zorunlu alan
+                </span>
+            </div>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -117,7 +152,7 @@
             <span>Toplam Miktar</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxTextBox :value.sync="addUnsuitabilityReques.amount">
+            <DxTextBox :value.sync="addUnsuitabilityReques.amount" mode="number">
                 <DxValidator>
                     <DxRequiredRule message="Zorunlu Alan" />
                 </DxValidator>
@@ -129,7 +164,7 @@
             <span>Uygun Olmayan Miktar</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxTextBox :value.sync="addUnsuitabilityReques.unsuitabilyAmount">
+            <DxTextBox :value.sync="addUnsuitabilityReques.unsuitabilyAmount"  mode="number">
                 <DxValidator>
                     <DxRequiredRule message="Zorunlu Alan" />
                 </DxValidator>
@@ -188,6 +223,7 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import DxDateBox from 'devextreme-vue/date-box';
+import Datepicker from 'vuejs-datepicker';
 import {
     DxValidator,
     DxRequiredRule,
@@ -199,8 +235,11 @@ import {
     DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from 'vue-select'
+import { tr } from 'vuejs-datepicker/dist/locale'
+import moment from "moment";
 export default {
     components: {
+        Datepicker,
         vSelect,
         DxDateBox,
         DxSelectBox,
@@ -221,6 +260,7 @@ export default {
     },
     data() {
         return {
+            tr:tr,
             rules: {
                 X: /[02-9]/,
             },
@@ -333,8 +373,18 @@ export default {
             return response;
         },
         async saveCrm() {
-            this.$vs.loading();
             var request = this.addUnsuitabilityReques;
+
+            if (request.nitelikId == 0 || request.categoryOneItemsId == 0 || request.categoryTwoItemsId == 0 || this.selected == null || request.sectionId == 0 || request.sourceOfErrorId == 0 || request.errorDefinition == "") {
+                notify(
+                    "zorunlu alanların hepsini eksiksiz doldurun!",
+                    "error",
+                    1000
+                );
+                return;
+            }
+
+            this.$vs.loading();
             request.customerName = this.selected.AD;
             request.customerCode = this.selected.KOD;
 
@@ -343,7 +393,7 @@ export default {
             request.userId = parseInt(this.users.id);
 
             request.unsuitabilyAmount = parseFloat(request.unsuitabilyAmount);
-
+            //request.orderDate=moment(request.orderDate).format("dd-MM-yyyy");
             var response = await this.$http.post("v2/Unsuitability/CreateUnsuitability", request);
             this.responseId = response.data.data.id;
             this.setUpload();

@@ -19,7 +19,7 @@
     <bench-identification v-if="comp.key==='GetBenches'"></bench-identification>
     <check-point v-if="comp.key==='GetCheckPoints'"></check-point>
     <production-control v-if="comp.key==='GetQuestions'"> </production-control>
-    <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url"></unsuitability-list>
+    <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
