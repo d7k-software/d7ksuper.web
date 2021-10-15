@@ -94,7 +94,7 @@
             <span>Sipariş Tarihi</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <datepicker format="dd-MM-yyyy" :language="tr" v-model="addUnsuitabilityReques.orderDate"></datepicker>
+            <date-picker style="width:100%" format="DD-MM-YYYY" valueType="format" v-model="addUnsuitabilityReques.orderDate"></date-picker>
         </div>
     </div>
     <div class="vx-row mb-6">
@@ -164,7 +164,7 @@
             <span>Uygun Olmayan Miktar</span>
         </div>
         <div class="vx-col sm:w-2/3 w-full">
-            <DxTextBox :value.sync="addUnsuitabilityReques.unsuitabilyAmount"  mode="number">
+            <DxTextBox :value.sync="addUnsuitabilityReques.unsuitabilyAmount" mode="number">
                 <DxValidator>
                     <DxRequiredRule message="Zorunlu Alan" />
                 </DxValidator>
@@ -223,7 +223,9 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import DxDateBox from 'devextreme-vue/date-box';
-import Datepicker from 'vuejs-datepicker';
+import DatePicker from 'vue2-datepicker';
+import 'vue2-datepicker/index.css';
+
 import {
     DxValidator,
     DxRequiredRule,
@@ -235,11 +237,11 @@ import {
     DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from 'vue-select'
-import { tr } from 'vuejs-datepicker/dist/locale'
-import moment from "moment";
+import axios from "axios";
+
 export default {
     components: {
-        Datepicker,
+        DatePicker,
         vSelect,
         DxDateBox,
         DxSelectBox,
@@ -260,7 +262,6 @@ export default {
     },
     data() {
         return {
-            tr:tr,
             rules: {
                 X: /[02-9]/,
             },
@@ -405,10 +406,18 @@ export default {
             );
             this.$vs.loading.close();
         },
-        setUpload() {
+        async setUpload() {
             var firmSelected = this.users.firmSelected.split(' - ');
             this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=Uygunsuzluk&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
-            this.$refs.upload.upload();
+            console.log(this.$refs.upload.filesx);
+            var files=this.$refs.upload.filesx;
+            var request=new FormData();
+            files.forEach(element => {
+                request.append("file",element);
+            });
+
+            var response=await axios.post(this.urlRequest,request).then(resp=>console.log(resp));
+            //this.$refs.upload.upload();
         }
     },
     created() {
