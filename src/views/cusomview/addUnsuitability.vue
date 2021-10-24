@@ -291,13 +291,13 @@ export default {
                 sectionId: '',
                 sourceOfErrorId: '',
                 errorDefinition: '',
-                amount: 0,
+                amount: '0',
                 responsive: '',
                 answer: '',
                 userId: '',
                 orderNo: '',
                 orderDate: '',
-                unsuitabilyAmount: 0
+                unsuitabilyAmount: '0'
             },
             selectProduct: {},
             responseId: '',
