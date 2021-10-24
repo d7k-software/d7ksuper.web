@@ -291,13 +291,13 @@ export default {
                 sectionId: '',
                 sourceOfErrorId: '',
                 errorDefinition: '',
-                amount: '',
+                amount: 0,
                 responsive: '',
                 answer: '',
                 userId: '',
                 orderNo: '',
                 orderDate: '',
-                unsuitabilyAmount: ''
+                unsuitabilyAmount: 0
             },
             selectProduct: {},
             responseId: '',
@@ -428,7 +428,6 @@ export default {
         this.getSections();
         this.getSourceOfError();
         this.getCustomers();
-        this.getProducts();
     },
 };
 </script>
