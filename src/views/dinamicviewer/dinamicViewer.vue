@@ -22,6 +22,7 @@
     <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
+    <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" />
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
@@ -45,6 +46,7 @@ import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
+import CariKartTanimlari from "../cusomview/addCariKartTanimlari";
 import Section17View from "../cusomview/section17View";
 
 export default {
@@ -66,6 +68,7 @@ export default {
         "unsuitability-list": UnsuitabilityList,
         "add-unsuitability": CreateUnsuitability,
         "add-stokKartTanimlari": StokKartTanimlari,
+        "add-cariKartTanimlari": CariKartTanimlari,
         "section-view": Section17View
     },
     props: ["type", "url", "comp"],

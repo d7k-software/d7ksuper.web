@@ -1,3 +1,4 @@
+
 <template>
   <div id="profile-page">
     <!-- COL AREA -->
@@ -5,7 +6,7 @@
       <!-- COL 2 -->
       <div class="vx-col w-full">
         <vs-button
-          style="margin-left: 5px; float: right"
+          style="margin-left: 5px; float: right;"
           color="primary"
           type="filled"
           icon-pack="feather"
@@ -13,6 +14,7 @@
           @click="popupAdd = true"
           >Yeni Rol Ekle</vs-button
         >
+
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="tempRoles"
@@ -61,8 +63,8 @@
                       }
                     "
                   ></vs-button>
-                </vx-tooltip>                
-                 <vx-tooltip text="İzinler">
+                </vx-tooltip>
+                <vx-tooltip text="İzinler">
                   <vs-button
                     style="margin-left: 5px"
                     radius
@@ -122,7 +124,7 @@
         v-model="selectedRole.caption"
       />
       <vs-select
-      autocomplete
+        autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="selectedRole.roleAccessType"
@@ -131,7 +133,7 @@
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
       <vs-select
-      autocomplete
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedRole.customerId"
@@ -164,7 +166,7 @@
         icon-pack="feather"
       />
       <vs-select
-      autocomplete
+        autocomplete
         class="selectExample w-full"
         label="Rol Tipi"
         v-model="requestRoleAdd.roleAccessType"
@@ -173,7 +175,7 @@
         <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
       </vs-select>
       <vs-select
-      autocomplete
+        autocomplete
         class="selectExample w-full"
         label="Müşteri"
         v-model="requestRoleAdd.customerId"
