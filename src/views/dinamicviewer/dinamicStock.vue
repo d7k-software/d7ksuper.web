@@ -140,21 +140,18 @@ import {
   DxPager,
   DxPaging,
 } from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
-import { DxPopup } from "devextreme-vue/popup";
-import { DxScrollView } from "devextreme-vue/scroll-view";
-
 import DxCheckBox from "devextreme-vue/check-box";
-
-import notify from "devextreme/ui/notify";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
 export default {
   props: ["url"],
   components: {
@@ -186,8 +183,8 @@ export default {
       dataSource: null,
       dataSub: null,
       isMaster: false,
-      openCustomer: false,
       selected: "",
+      openCustomer: false,
       selectedMusteri: null,
       taskEndPopup: false,
       selectedEndTask: [],
