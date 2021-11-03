@@ -21,6 +21,8 @@
     <production-control v-if="comp.key==='GetQuestions'"> </production-control>
     <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
+    <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
+
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
 </template>
@@ -41,8 +43,9 @@ import BenchIdentification from "../cusomview/benchIdentification";
 import GetCheckPoints from "../cusomview/checkPoint";
 import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
-import CreateUnsuitability from "../cusomview/addUnsuitability"
-import Section17View from "../cusomview/section17View"
+import CreateUnsuitability from "../cusomview/addUnsuitability";
+import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
+import Section17View from "../cusomview/section17View";
 
 export default {
     components: {
@@ -62,6 +65,7 @@ export default {
         "production-control": GetQuestions,
         "unsuitability-list": UnsuitabilityList,
         "add-unsuitability": CreateUnsuitability,
+        "add-stokKartTanimlari": StokKartTanimlari,
         "section-view": Section17View
     },
     props: ["type", "url", "comp"],
