@@ -70,6 +70,7 @@
               <div>
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
                 <span v-if="data.data.erpDbType == 1">ORACLE</span>
+                <span v-if="data.data.erpDbType == 2">IBMDB2</span>
                 <span v-if="data.data.erpType == -1">BELİRTİLMEMİŞ</span>
               </div>
             </template>
@@ -175,6 +176,7 @@
       >
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
+        <vs-select-item :value="2" text="IBMDB2" />
       </vs-select>
       <vs-input
         style="width: 100%"
@@ -463,6 +465,10 @@ export default {
         {
           dbTypeValue: "ORACLE",
           id: 1,
+        },
+         {
+          dbTypeValue: "IBMDB2",
+          id: 2,
         },
       ],
       customers: [],

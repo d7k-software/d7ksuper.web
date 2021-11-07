@@ -546,6 +546,7 @@ export default {
       console.log(this.$refs.upload.filesx);
       var files = this.$refs.upload.filesx;
       var request = new FormData();
+      
       files.forEach((element) => {
         request.append("file", element);
       });

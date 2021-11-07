@@ -535,6 +535,7 @@
       >
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
+        <vs-select-item :value="2" text="IBMDB2" />
       </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
@@ -792,6 +793,10 @@ export default {
           dbTypeValue: "ORACLE",
           id: 1,
         },
+        {
+          dbTypeValue: "IBMDB2",
+          id: 2,
+        },
       ],
       detailPermissionPopup: false,
       selectedPermission: {},
@@ -972,9 +977,9 @@ export default {
       response =
         val.id +
         " - " +
-        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
+        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP"  ) +
         " - " +
-        (val.erpDbType == 0 ? "MSSQL" : "ORACLE") +
+        (val.erpDbType == 0 ? "MSSQL" : "ORACLE" ) +
         " - " +
         val.queryKey;
       return response;
