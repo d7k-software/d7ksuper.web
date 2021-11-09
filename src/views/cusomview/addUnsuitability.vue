@@ -547,8 +547,10 @@ export default {
       var files = this.$refs.upload.filesx;
       var request = new FormData();
       
+      var index=0;
       files.forEach((element) => {
-        request.append("file", element);
+        request.append("file["+index+"]", element);
+        index++;
       });
 
       var response = await axios

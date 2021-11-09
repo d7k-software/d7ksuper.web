@@ -22,7 +22,7 @@
     <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
-    <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" />
+    <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" :comp="comp" />
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>

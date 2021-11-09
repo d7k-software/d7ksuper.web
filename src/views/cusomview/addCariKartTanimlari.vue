@@ -421,7 +421,10 @@
               </div>
             </div>
           </div>
-          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
@@ -500,7 +503,15 @@
               </div>
             </div>
           </div>
-          <div class="flex flex-wrap" style="width: 170px; float: right;margin-top: 10px;margin-right: 13px">
+          <div
+            class="flex flex-wrap"
+            style="
+              width: 170px;
+              float: right;
+              margin-top: 10px;
+              margin-right: 13px;
+            "
+          >
             <vs-button
               class="w-full"
               color="success"
@@ -547,7 +558,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export default {
-  props: ["url"],
+  props: ["url", "comp"],
   components: {
     DxCheckBox,
     DxPopup,
@@ -652,9 +663,9 @@ export default {
       ulkeler: null,
       sehirler: null,
       ilceler: null,
-      nakliyeSekilleri:null,
-      odemeTurleri:null,
-      paraBirimleri:null,
+      nakliyeSekilleri: null,
+      odemeTurleri: null,
+      paraBirimleri: null,
       firmaTipiDisable: true,
       firmaKoduDisable: false,
       requestKartAdd: {
@@ -732,17 +743,16 @@ export default {
       this.getIlceler(deger.data.ILCEKOD);
 
       this.requestKartAdd.adres = deger.data.ADRES;
-      this.requestKartAdd.telefon = deger.data.TELEFON,
-      this.requestKartAdd.ceptelefon = deger.data.CEPTELEFON,
-      this.requestKartAdd.fax = deger.data.FAX,
-      this.requestKartAdd.firmaYetkilisi = deger.data.FIRMAYETKILISI,
-      this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE,
-
-      this.getNakliyeSekilleri(deger.data.NAKLIYESEKLIKOD);
+      (this.requestKartAdd.telefon = deger.data.TELEFON),
+        (this.requestKartAdd.ceptelefon = deger.data.CEPTELEFON),
+        (this.requestKartAdd.fax = deger.data.FAX),
+        (this.requestKartAdd.firmaYetkilisi = deger.data.FIRMAYETKILISI),
+        (this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE),
+        this.getNakliyeSekilleri(deger.data.NAKLIYESEKLIKOD);
       this.getOdemeTurleri(deger.data.ODEMETURUKOD);
       this.getParaBirimleri(deger.data.PARABIRIMIKOD);
 
-      this.requestKartAdd.veritipi = "update"
+      this.requestKartAdd.veritipi = "update";
 
       return;
     },
@@ -797,7 +807,7 @@ export default {
         )[0].KOD;
       }
     },
-    async getNakliyeSekilleri(x){
+    async getNakliyeSekilleri(x) {
       if (this.nakliyeSekli == null) {
         var response = await this.$http.get(
           "v1/Dynamic/GetAll?queryKey=CariKartTanimlariNakliyeSekliGetir"
@@ -810,7 +820,7 @@ export default {
         )[0].KOD;
       }
     },
-    async getOdemeTurleri(x){
+    async getOdemeTurleri(x) {
       if (this.odemeTuru == null) {
         var response = await this.$http.get(
           "v1/Dynamic/GetAll?queryKey=CariKartTanimlariOdemeTuruGetir"
@@ -823,7 +833,7 @@ export default {
         )[0].KOD;
       }
     },
-    async getParaBirimleri(x){
+    async getParaBirimleri(x) {
       if (this.paraBirimi == null) {
         var response = await this.$http.get(
           "v1/Dynamic/GetAll?queryKey=CariKartTanimlariParaBirimiGetir"
@@ -876,30 +886,31 @@ export default {
       }
     },
     async saveLayout(state) {
+      console.log("States", state);
       state.columns.forEach((element) => {
-          var column_custom_ref = this.columns.filter(
-              (x) => x.dataField == element.dataField
-          )[0];
-          if (column_custom_ref.cellTemplate != null)
-              element.cellTemplate = column_custom_ref.cellTemplate;
-          if (column_custom_ref.format != null)
-              element.format = column_custom_ref.format;
-          if (column_custom_ref.minWidth != null)
-              element.minWidth = column_custom_ref.minWidth;
-          if (column_custom_ref.maxWidth != null)
-              element.maxWidth = column_custom_ref.maxWidth;
-          if (column_custom_ref.caption != null)
-              element.caption = column_custom_ref.caption;
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
       });
       var compId = this.comp.key;
       var request = {
-          userId: "0",
-          componentKey: compId,
-          settingText: JSON.stringify(state.columns),
+        userId: "0",
+        componentKey: compId,
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
-          "v1/UserSetting/AddSettingByComponent",
-          request
+        "v1/UserSetting/AddSettingByComponent",
+        request
       );
     },
     async ListeleClick() {
@@ -977,8 +988,19 @@ export default {
         //this.requestKartAdd = null;
       }
     },
+    async initTable() {
+      var settings = await this.$http.get(
+        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
+      );
+      var columsData = settings.data.data.settingText;
+      if (columsData != "") {
+        this.columns = eval(columsData);
+      }
+    },
   },
-  created() {},
+  created() {
+    this.initTable();
+  },
   // mounted() {
   //   this.wasSidebarOpen = this.$store.state.reduceButton;
   //   this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
