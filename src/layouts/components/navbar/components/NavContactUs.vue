@@ -112,6 +112,7 @@ export default {
           localStorage.setItem("UserToken", response.data.data.jwToken);
           var userData = {
             email: response.data.data.email,
+            roleId: response.data.data.roleId,
             fullName: response.data.data.fullName,
             id: response.data.data.id,
             profileImgUrl: response.data.data.profileImgUrl,

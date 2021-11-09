@@ -250,6 +250,7 @@ router.afterEach(() => {
   }
 });
 
+
 router.beforeEach((to, from, next) => {
   console.log("RouterName: " + to.name);
   if (to.name != "m-stock") {
@@ -273,3 +274,9 @@ router.beforeEach((to, from, next) => {
 });
 
 export default router;
+
+async function anaSayfaGetir() {
+  // Create the browser window.
+  var anasayfa = "./views/Home.vue"
+  return anasayfa
+}

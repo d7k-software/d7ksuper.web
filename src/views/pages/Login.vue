@@ -261,6 +261,7 @@ export default {
                   email: data.data.data.email,
                   fullName: data.data.data.fullName,
                   id: data.data.data.id,
+                  roleId: data.data.data.roleId,
                   profileImgUrl: data.data.data.profileImgUrl,
                   title: data.data.data.title,
                   erpStaffNo: data.data.data.erpStaffNo,
@@ -339,8 +340,10 @@ export default {
           localStorage.setItem("UserToken", response.data.data.jwToken);
           var userData = {
             email: response.data.data.email,
+            roleId: response.data.data.roleId,
             fullName: response.data.data.fullName,
             id: response.data.data.id,
+            roleId: response.data.data.roleId,
             profileImgUrl: response.data.data.profileImgUrl,
             title: response.data.data.title,
             erpStaffNo: response.data.data.erpStaffNo,
@@ -378,6 +381,7 @@ export default {
           var menu = menuResponse.data.data;
           localStorage.setItem("UserMenu", JSON.stringify(menu));
           console.log(localStorage.getItem("NotifiToken"));
+
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +
               localStorage.getItem("NotifiToken")
