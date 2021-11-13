@@ -139,15 +139,6 @@
           />
         </div>
       </template>
-      <!-- <template #cariKartTemplate="{ data }">
-        <div class="flex flex-wrap">
-          <vs-avatar
-            icon-pack="feather"
-            icon="icon-printer"
-            @click="printPage(data)"
-          />
-        </div>
-      </template> -->
       <template #grfkTemplate="{ data }">
         <div class="flex flex-wrap">
           <vs-chip color="primary">

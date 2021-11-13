@@ -289,7 +289,6 @@ export default {
 
             // Reduce button
             if (this.reduceButton) this.reduce = false
-
             // Menu Action buttons
             this.showCloseButton = true
             this.clickNotClose = false

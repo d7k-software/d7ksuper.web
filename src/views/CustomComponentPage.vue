@@ -1,5 +1,5 @@
 <template>
-<vx-card title-color="primary" :title="active_pages.caption">
+<vx-card title-color="primary" :title="active_pages.caption" >
     <div class="mt-5">
         <vs-tabs alignment="fixed" v-if="reRender">
             <vs-tab :label="component.name" v-for="component in active_pages.components.filter(x=>x.componentType!=8 && x.componentType!=9)" :key="component.key">

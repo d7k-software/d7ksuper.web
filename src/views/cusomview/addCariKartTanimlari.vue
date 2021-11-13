@@ -544,7 +544,8 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-} from "devextreme-vue/data-grid";
+} 
+from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -918,7 +919,6 @@ export default {
       var response = await this.$http.get(
         "v1/Dynamic/GetAll?queryKey=CariKartTanimlariListele"
       );
-      //this.columns = eval(response.data.data.userSetting);
       console.log(JSON.parse(response.data.data.dataJson));
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();

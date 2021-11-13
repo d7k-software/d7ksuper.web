@@ -23,6 +23,11 @@
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
     <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" :comp="comp" />
+    <rapor-sevkiyatRaporuTemel v-if="type==1801 && comp.key=='SevkiyatRaporu'" :comp="comp" />
+    <rapor-sevkiyatRaporuMusteri v-if="type==1802 && comp.key=='SevkiyatRaporuMusteri'" :comp="comp" />
+    <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
+    <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
+    <rapor-sevkiyatRaporuTemelDetayListele v-if="type==1801 && comp.key=='SevkiyatRaporuTemelDetayListele'" :comp="comp" />
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
@@ -47,6 +52,12 @@ import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
 import CariKartTanimlari from "../cusomview/addCariKartTanimlari";
+import SevkiyatRaporu from "../cusomview/raporSevkiyatRaporuTemel";
+import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
+import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
+import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
+import SevkiyatRaporuTemelDetayListele from "../cusomview/raporSevkiyatRaporuTemel";
+
 import Section17View from "../cusomview/section17View";
 
 export default {
@@ -69,6 +80,11 @@ export default {
         "add-unsuitability": CreateUnsuitability,
         "add-stokKartTanimlari": StokKartTanimlari,
         "add-cariKartTanimlari": CariKartTanimlari,
+        "rapor-sevkiyatRaporuTemel": SevkiyatRaporu,
+        "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
+        "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
+        "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
+        "rapor-sevkiyatRaporuTemelDetayListele": SevkiyatRaporuTemelDetayListele,
         "section-view": Section17View
     },
     props: ["type", "url", "comp"],
