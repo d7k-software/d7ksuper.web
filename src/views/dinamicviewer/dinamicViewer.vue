@@ -29,6 +29,7 @@
     <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
     <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
 
+
     <!-- <rapor-sevkiyatRaporuTemelDetayListele v-if="type==1801 && comp.key=='SevkiyatRaporuTemelDetayListele'" :comp="comp" /> -->
     <!-- <rapor-sevkiyatRaporuMusteriListele v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriListele'" :comp="comp" />
     <rapor-sevkiyatRaporuMusteriDetayListele1 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele1'" :comp="comp" />

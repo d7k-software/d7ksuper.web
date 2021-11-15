@@ -1,5 +1,5 @@
 <template>
-  <div id="profile-page" style="z-index:8 !important;">
+  <div id="profile-page" style="z-index: 8 !important">
     <!-- COL AREA -->
     <div class="vx-row">
       <div
@@ -142,7 +142,6 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
-          
         >
           <DxPaging :enabled="false" />
           <!-- :page-size="15" -->
@@ -221,7 +220,7 @@
       class="holamundo"
       title="Temel Sevkiyat Raporu Detay"
       :active.sync="popupAdd"
-      style="z-index:9 !important;"
+      style="z-index: 9 !important"
     >
       <div
         class="vx-row options w-full"
@@ -267,7 +266,7 @@
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" style="z-index:10 !important;" />
+          <DxFilterPanel :visible="true" style="z-index: 10 !important" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" />
           <DxSummary>
@@ -468,7 +467,8 @@ export default {
           visibleIndex: 11,
           caption: "Kalite Seviyesi",
           dataField: "KALITE SEVIYESI",
-          dataType: "string",
+          format: "#,##0",
+          dataType: "number",
           visible: true,
           //width: "60px",
         },
@@ -603,7 +603,8 @@ export default {
           visibleIndex: 11,
           caption: "Kalite Seviyesi",
           dataField: "KALITE SEVIYESI",
-          dataType: "string",
+          format: "#,##0",
+          dataType: "number",
           visible: true,
           //width: "60px",
         },
@@ -697,16 +698,21 @@ export default {
       orgu =
         orgu + " and KALITE_SEVIYESI = '" + detay.data.KALITE_SEVIYESI + "' ";
 
-      var kriterler1 = {
-        metin1: orgu,
-        queryKey: "SevkiyatRaporuTemelDetayListele",
-        compKey: "SevkiyatRaporuTemelDetayListele", //this.comp.key,
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetAllKriter",
-        kriterler1
-      );
-      this.dataSourceDetay = JSON.parse(response.data.data.dataJson);
+      try {
+        var kriterler1 = {
+          metin1: orgu,
+          queryKey: "SevkiyatRaporuTemelDetayListele",
+          compKey: "SevkiyatRaporuTemelDetayListele", //this.comp.key,
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetAllKriter",
+          kriterler1
+        );
+        this.dataSourceDetay = JSON.parse(response.data.data.dataJson);
+      } catch (error) {
+        console.log("SevkiyatRaporuTemelDetayListele = Data gelmiyor.");
+      }
+
       this.$vs.loading.close();
     },
     async ListeleClick() {
@@ -745,16 +751,21 @@ export default {
           "%' ";
       }
 
-      var kriterler1 = {
-        metin1: orgu,
-        queryKey: "SevkiyatRaporuTemelListele",
-        compKey: "SevkiyatRaporuTemel", //this.comp.key,
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetAllKriter",
-        kriterler1
-      );
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+      try {
+        var kriterler1 = {
+          metin1: orgu,
+          queryKey: "SevkiyatRaporuTemelListele",
+          compKey: "SevkiyatRaporuTemel", //this.comp.key,
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetAllKriter",
+          kriterler1
+        );
+        this.dataSource = JSON.parse(response.data.data.dataJson);
+      } catch (error) {
+        console.log("SevkiyatRaporuTemel = Data Gelmiyor.");
+      }
+
       this.$vs.loading.close();
     },
     async popupTemizle() {},
@@ -775,7 +786,7 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
-      var compId = this.comp.key;
+      var compId = "SevkiyatRaporuTemel"; //this.comp.key;
       var request = {
         userId: "0",
         componentKey: compId,
@@ -814,26 +825,32 @@ export default {
       );
     },
     async initTable() {
-      var settings = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
-      );
-      console.log(
-        "ayar0 = " + this.comp.key + " //// " + settings.data.data.settingText
-      );
-
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +"SevkiyatRaporuTemel"
+            //this.comp.key
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {
+        console.log("SevkiyatRaporuTemel " + " = Grid ayarları çekilemedi");
       }
     },
     async initTableDetay() {
-      var settingsDetay = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuTemelDetayListele"
-      );
-      console.log("ayar1 = " + settingsDetay.data.data.settingText);
-      var columsDataDetay = settingsDetay.data.data.settingText;
-      if (columsDataDetay != "") {
-        this.columnsDetay = eval(columsDataDetay);
+      try {
+        var settingsDetay = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuTemelDetayListele"
+        );
+        var columsDataDetay = settingsDetay.data.data.settingText;
+        if (columsDataDetay != "") {
+          this.columnsDetay = eval(columsDataDetay);
+        }
+      } catch (error) {
+        console.log(
+          "SevkiyatRaporuTemelDetayListele = Grid ayarları çekilemedi"
+        );
       }
     },
   },

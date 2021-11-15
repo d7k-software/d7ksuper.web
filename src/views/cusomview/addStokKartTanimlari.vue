@@ -134,28 +134,19 @@ export default {
   methods:{
 
       async getBirim() {
-          console.log("cagırıldı birim 1 ");
-      //var response = await this.getDatawithServer("StokKartiBirimGetir");
       var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
-      console.log("cagırıldı birim 2 " + JSON.parse(response.data.data.dataJson));
       this.birimler = JSON.parse(response.data.data.dataJson);
-      console.log("cagırıldı birim 3 ");
-      console.log(this.birimler);
-      console.log("cagırıldı birim 4 ");
     },
           async yeniKartBilgileriniGonder() {
       //console.clear();
       var formattedFilters = {"stockName":this.stockName,"birim":this.birim};
 
-      console.log(formattedFilters);
       var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
-      console.log(response);
 
             var newUrl = this.url.replace(
         "JsonParams=",
         "JsonParams=" + JSON.stringify(formattedFilters)
       );
-      console.log(newUrl);
       this.$vs.loading();
       var response = await this.$http.get(newUrl);
       //console.clear();
@@ -164,7 +155,6 @@ export default {
   
   },
   created() {
-      console.log("9999999999");
     this.getBirim();
   },
 

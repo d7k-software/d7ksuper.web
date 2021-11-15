@@ -136,7 +136,7 @@ export default {
                     .getToken()
                     .then((token) => {
                         localStorage.setItem("NotifiToken", token);
-                        console.log("TOKENİM: "+token);
+                        //console.log("TOKENİM: "+token);
 
                         var userData = localStorage.getItem("UserData");
                         if (userData != null)
