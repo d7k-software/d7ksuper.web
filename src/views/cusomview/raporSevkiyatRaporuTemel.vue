@@ -1,5 +1,5 @@
 <template>
-  <div id="profile-page">
+  <div id="profile-page" style="z-index:8 !important;">
     <!-- COL AREA -->
     <div class="vx-row">
       <div
@@ -132,6 +132,7 @@
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
+          height="650px"
           :word-wrap-enabled="false"
           :columns="columns"
           :show-borders="true"
@@ -141,9 +142,10 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
-    
+          
         >
-          <DxPaging :page-size="20" />
+          <DxPaging :enabled="false" />
+          <!-- :page-size="15" -->
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -199,7 +201,11 @@
                 "
               >
                 <vs-avatar
-                  style="height: 100%;margin-left:0px !important;;margin-bottom:3px !important;"
+                  style="
+                    height: 100%;
+                    margin-left: 0px !important;
+                    margin-bottom: 3px !important;
+                  "
                   icon-pack="feather"
                   icon="icon-zoom-in"
                   @click="popupDetay(data), (popupAdd = true)"
@@ -215,6 +221,7 @@
       class="holamundo"
       title="Temel Sevkiyat Raporu Detay"
       :active.sync="popupAdd"
+      style="z-index:9 !important;"
     >
       <div
         class="vx-row options w-full"
@@ -226,10 +233,11 @@
           padding-bottom: 5px;
         "
       >
-    <DxDataGrid
+        <DxDataGrid
           id="dataGridDetay"
           :data-source="dataSourceDetay"
           width="100%"
+          height="650px"
           :word-wrap-enabled="false"
           :columns="columnsDetay"
           :show-borders="true"
@@ -239,9 +247,10 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
-
+          :hover-state-enabled="true"
         >
-          <DxPaging :page-size="20" />
+          <DxPaging :enabled="false" />
+          <DxScrolling column-rendering-mode="virtual" />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -258,7 +267,7 @@
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
+          <DxFilterPanel :visible="true" style="z-index:10 !important;" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" />
           <DxSummary>
@@ -283,15 +292,8 @@
               display-format="{0}"
               alignment="right"
             />
-
-
-            
           </DxSummary>
-
-        </DxDataGrid>  
-      
-      
-      
+        </DxDataGrid>
       </div>
     </vs-popup>
   </div>
@@ -335,7 +337,6 @@ import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
 
-
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -373,6 +374,7 @@ export default {
   data() {
     return {
       url: "",
+      now: null,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       columns: [
         {
@@ -506,7 +508,7 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "raporSevkiyatRaporuTemelDetayTemplate", 
+          cellTemplate: "raporSevkiyatRaporuTemelDetayTemplate",
         },
       ],
       columnsDetay: [
@@ -605,7 +607,7 @@ export default {
           visible: true,
           //width: "60px",
         },
-         {
+        {
           visibleIndex: 12,
           caption: "Top Barkodu",
           dataField: "TOPBARKODU",
@@ -613,7 +615,7 @@ export default {
           visible: true,
           //width: "80px",
         },
-        
+
         {
           visibleIndex: 13,
           caption: "Sevk Metre",
@@ -621,7 +623,7 @@ export default {
           format: "#,##0.0",
           dataType: "number",
           visible: true,
-         // width: "80px",
+          // width: "80px",
         },
         {
           visibleIndex: 14,
@@ -648,8 +650,8 @@ export default {
       selected: "",
       taskEndPopup: false,
       selectedEndTask: [],
-      pageSizes: 20,
-      pageSizesDetay: 20,
+      pageSizes: 500,
+      pageSizesDetay: 500,
       openPopup: false,
       isShowType: false,
       isNavOpen: false,
@@ -661,17 +663,8 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 20 },
+        offset: { y: 500 },
       },
-      firmaTipleri: null,
-      ulkeler: null,
-      sehirler: null,
-      ilceler: null,
-      nakliyeSekilleri: null,
-      odemeTurleri: null,
-      paraBirimleri: null,
-      firmaTipiDisable: true,
-      firmaKoduDisable: false,
       kriterler: {
         musteriadi: "",
         tarih1: null,
@@ -683,9 +676,9 @@ export default {
       popupActivo: false,
       popupAdd: false,
       languages: lang,
+      //yukseklik: window.innerHeight,
     };
   },
-
 
   methods: {
     formatDate(newDate) {
@@ -694,10 +687,15 @@ export default {
     async popupDetay(detay) {
       this.$vs.loading();
       var orgu = "";
-        orgu = orgu + " and SEVKTARIHI = '" + this.formatDate(detay.data.SEVKTARIHI) + "' ";
-        orgu = orgu + " and MAMUL_KODU = '" + detay.data.MAMUL_KODU + "' ";
-        orgu = orgu + " and SATISDOKUMANI = '" + detay.data.SATISDOKUMANI + "' ";
-        orgu = orgu + " and KALITE_SEVIYESI = '" + detay.data.KALITE_SEVIYESI + "' ";
+      orgu =
+        orgu +
+        " and SEVKTARIHI = '" +
+        this.formatDate(detay.data.SEVKTARIHI) +
+        "' ";
+      orgu = orgu + " and MAMUL_KODU = '" + detay.data.MAMUL_KODU + "' ";
+      orgu = orgu + " and SATISDOKUMANI = '" + detay.data.SATISDOKUMANI + "' ";
+      orgu =
+        orgu + " and KALITE_SEVIYESI = '" + detay.data.KALITE_SEVIYESI + "' ";
 
       var kriterler1 = {
         metin1: orgu,
@@ -710,7 +708,6 @@ export default {
       );
       this.dataSourceDetay = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
-        
     },
     async ListeleClick() {
       this.$vs.loading();
@@ -820,14 +817,14 @@ export default {
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
-            console.log("ayar0 = " + this.comp.key + " //// " + settings.data.data.settingText);
+      console.log(
+        "ayar0 = " + this.comp.key + " //// " + settings.data.data.settingText
+      );
 
       var columsData = settings.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-
-      
     },
     async initTableDetay() {
       var settingsDetay = await this.$http.get(
@@ -839,14 +836,11 @@ export default {
         this.columnsDetay = eval(columsDataDetay);
       }
     },
-
   },
   created() {
     this.initTable();
     this.initTableDetay();
   },
-  
-
 };
 
 function dateConvert(deger) {
@@ -898,6 +892,8 @@ function dateConvert(deger) {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
+
+
 
 <style scoped>
 .options {

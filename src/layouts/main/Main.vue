@@ -35,6 +35,7 @@
       :navMenuItems="navMenuItems"
       title="D7KSUPER"
       parent=".layout--main"
+      style="z-index:7 !important;"
     />
 
     <div

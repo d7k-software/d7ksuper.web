@@ -18,11 +18,13 @@
   .ps-container:not(.enable-rtl-x-scroll) {
     .ps__scrollbar-x-rail {
       display: none !important;
+      
     }
   }
 
   .ag-pinned-left-cols-container {
     margin-right: 5px;
+    
   }
 
 
@@ -34,6 +36,7 @@
     .vs-dropdown--menu--after {
       right: unset !important;
       left: 30px !important;
+      
     }
   }
 
@@ -64,6 +67,7 @@
         &.dropdownx-enter,
         &.dropdownx-leave-to {
           transform: translate(100%,8px) !important;
+
         }
       }
     }

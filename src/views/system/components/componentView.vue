@@ -573,11 +573,13 @@ export default {
   ::v-deep .vs-sidebar--background {
     z-index: 520300;
   }
+  //520300
 
   ::v-deep .vs-sidebar {
     z-index: 520300;
     width: 50% !important;
     max-width: 90vw;
+    //520300
 
     .img-upload {
       margin-top: 2rem;

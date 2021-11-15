@@ -9,9 +9,9 @@
 ========================================================================================== -->
 
 <template>
-<div class="relative">
+<div class="relative" style="z-index:7 !important;">
 
-    <div class="vx-navbar-wrapper" :class="classObj">
+    <div class="vx-navbar-wrapper"  :class="classObj">
 
         <vs-navbar class="vx-navbar navbar-custom navbar-skelton" :color="navbarColorLocal" :class="textColor">
 

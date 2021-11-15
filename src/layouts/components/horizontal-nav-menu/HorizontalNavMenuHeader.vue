@@ -11,7 +11,7 @@
       :class="[
         {'text-white bg-primary-gradient header-active': isHeaderActive},
         {'header-open': isHovered || showChildren}
-        ]">
+        ]" >
       <feather-icon :icon="header.icon" svgClasses="h-5 w-5" class="mr-3" />
       <span class="whitespace-no-wrap">{{ header.header }}</span>
       <feather-icon icon="ChevronDownIcon" svgClasses="h-4 w-4" class="ml-1" />
@@ -19,7 +19,7 @@
 
     <!-- Children -->
     <transition name="fade-top-2x">
-      <ul class="header-children h-nav-menu-dd shadow-drop text-intial absolute shadow-lg py-2" :class="{'dd-right': dropRight}" v-show="showChildren" ref="headerDropdown">
+      <ul class="header-children h-nav-menu-dd shadow-drop text-intial absolute shadow-lg py-2" :class="{'dd-right': dropRight}" v-show="showChildren" ref="headerDropdown" >
         <li v-for="(item, index) in header.items" :key="item.name">
           <template v-if="!item.submenu">
             <h-nav-menu-item

@@ -23,11 +23,17 @@
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
     <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" :comp="comp" />
-    <rapor-sevkiyatRaporuTemel v-if="type==1801 && comp.key=='SevkiyatRaporu'" :comp="comp" />
-    <rapor-sevkiyatRaporuMusteri v-if="type==1802 && comp.key=='SevkiyatRaporuMusteri'" :comp="comp" />
+    
+    <rapor-sevkiyatRaporuTemel v-if="type==1801 && comp.key=='SevkiyatRaporuTemel'" :comp="comp" />
+    <rapor-sevkiyatRaporuMusteri v-if="type==1802 && (comp.key=='SevkiyatRaporuMusteri')" :comp="comp" />
     <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
     <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
-    <rapor-sevkiyatRaporuTemelDetayListele v-if="type==1801 && comp.key=='SevkiyatRaporuTemelDetayListele'" :comp="comp" />
+
+    <!-- <rapor-sevkiyatRaporuTemelDetayListele v-if="type==1801 && comp.key=='SevkiyatRaporuTemelDetayListele'" :comp="comp" /> -->
+    <!-- <rapor-sevkiyatRaporuMusteriListele v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriListele'" :comp="comp" />
+    <rapor-sevkiyatRaporuMusteriDetayListele1 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele1'" :comp="comp" />
+    <rapor-sevkiyatRaporuMusteriDetayListele2 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele2'" :comp="comp" />
+    <rapor-sevkiyatRaporuMusteriDetayListele3 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele3'" :comp="comp" /> -->
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
@@ -52,11 +58,17 @@ import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
 import CariKartTanimlari from "../cusomview/addCariKartTanimlari";
-import SevkiyatRaporu from "../cusomview/raporSevkiyatRaporuTemel";
+
+import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
 import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
-import SevkiyatRaporuTemelDetayListele from "../cusomview/raporSevkiyatRaporuTemel";
+
+//import SevkiyatRaporuTemelDetayListele from "../cusomview/raporSevkiyatRaporuTemel";
+//import SevkiyatRaporuMusteriListele from "../cusomview/raporSevkiyatRaporuMusteri";
+//import SevkiyatRaporuMusteriDetayListele1 from "../cusomview/raporSevkiyatRaporuMusteri";
+//import SevkiyatRaporuMusteriDetayListele2 from "../cusomview/raporSevkiyatRaporuMusteri";
+//import SevkiyatRaporuMusteriDetayListele3 from "../cusomview/raporSevkiyatRaporuMusteri";
 
 import Section17View from "../cusomview/section17View";
 
@@ -80,11 +92,19 @@ export default {
         "add-unsuitability": CreateUnsuitability,
         "add-stokKartTanimlari": StokKartTanimlari,
         "add-cariKartTanimlari": CariKartTanimlari,
-        "rapor-sevkiyatRaporuTemel": SevkiyatRaporu,
+
+        "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
         "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
         "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
         "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
-        "rapor-sevkiyatRaporuTemelDetayListele": SevkiyatRaporuTemelDetayListele,
+
+        // "rapor-sevkiyatRaporuTemelDetayListele": SevkiyatRaporuTemelDetayListele,
+        // "rapor-sevkiyatRaporuMusteriListele": SevkiyatRaporuMusteriListele,
+        // "rapor-sevkiyatRaporuMusteriDetayListele1": SevkiyatRaporuMusteriDetayListele1,
+        // "rapor-sevkiyatRaporuMusteriDetayListele2": SevkiyatRaporuMusteriDetayListele2,
+        // "rapor-sevkiyatRaporuMusteriDetayListele3": SevkiyatRaporuMusteriDetayListele3,
+
+
         "section-view": Section17View
     },
     props: ["type", "url", "comp"],

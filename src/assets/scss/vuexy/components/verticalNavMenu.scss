@@ -25,11 +25,11 @@
   white-space: nowrap;
 
   .vs-sidebar--background {
-    z-index: 51000;
+    z-index: 7;
   }
 
   .vs-sidebar{
-    z-index: 51000;
+    z-index: 7;
     position: fixed;
 
     .vs-sidebar--items {
@@ -42,7 +42,7 @@
       }
 
       &:hover:not(.vs-sidebar-reduceNotRebound):not(.vs-sidebar-reduceNotHoverExpand){
-        .vs-sidebar--items {
+        .vs-sidebar--items { 
         }
 
 

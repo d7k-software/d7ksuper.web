@@ -14,6 +14,7 @@
       class="add-new-data-sidebar items-no-padding"
       spacer
       v-model="isSidebarActiveLocal"
+
     >
       <div class="mt-6 flex items-center justify-between px-6">
         <h4>SAYFALAR</h4>
@@ -281,6 +282,7 @@ export default {
   ::v-deep .vs-sidebar--background {
     z-index: 52010;
   }
+  //52010
 
   ::v-deep .vs-sidebar {
     z-index: 52010;

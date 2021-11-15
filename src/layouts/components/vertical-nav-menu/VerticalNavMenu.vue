@@ -11,7 +11,7 @@
 <template>
 <div class="parentx">
 
-    <vs-sidebar class="v-nav-menu items-no-padding" v-model="isVerticalNavMenuActive" ref="verticalNavMenu" default-index="-1" :click-not-close="clickNotClose" :reduce-not-rebound="reduceNotRebound" :parent="parent" :hiddenBackground="clickNotClose" :reduce="reduce" v-hammer:swipe="onMenuSwipe">
+    <vs-sidebar class="v-nav-menu items-no-padding"  v-model="isVerticalNavMenuActive" ref="verticalNavMenu" default-index="-1" :click-not-close="clickNotClose" :reduce-not-rebound="reduceNotRebound" :parent="parent" :hiddenBackground="clickNotClose" :reduce="reduce" v-hammer:swipe="onMenuSwipe" >
 
         <div @mouseenter="mouseEnter" @mouseleave="mouseLeave">
 
@@ -46,7 +46,7 @@
             <div class="shadow-bottom" v-show="showShadowBottom" />
 
             <!-- Menu Items -->
-            <component :is="scrollbarTag" ref="verticalNavMenuPs" class="scroll-area-v-nav-menu pt-2" :settings="settings" @ps-scroll-y="psSectionScroll" @scroll="psSectionScroll" :key="$vs.rtl">
+            <component :is="scrollbarTag" ref="verticalNavMenuPs"  class="scroll-area-v-nav-menu pt-2" :settings="settings" @ps-scroll-y="psSectionScroll" @scroll="psSectionScroll" :key="$vs.rtl">
                 <template v-for="(item, index) in menuItemsUpdated">
 
                     <!-- Group Header -->

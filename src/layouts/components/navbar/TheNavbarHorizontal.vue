@@ -9,7 +9,7 @@
 ========================================================================================== -->
 
 <template>
-<div class="relative">
+<div class="relative" style="z-index:7 !important;">
     <div class="vx-navbar-wrapper navbar-full p-0">
         <vs-navbar class="navbar-custom navbar-skelton" :class="navbarClasses" :style="navbarStyle" :color="navbarColor">
 
