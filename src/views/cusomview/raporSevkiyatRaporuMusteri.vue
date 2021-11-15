@@ -798,7 +798,8 @@ export default {
           visibleIndex: 11,
           caption: "Kalite Seviyesi",
           dataField: "KALITE SEVIYESI",
-          dataType: "string",
+          format: "#,##0",
+          dataType: "number",
           visible: true,
           //width: "60px",
         },
@@ -922,7 +923,8 @@ export default {
           visibleIndex: 11,
           caption: "Kalite Seviyesi",
           dataField: "KALITE SEVIYESI",
-          dataType: "string",
+          format: "#,##0",
+          dataType: "number",
           visible: true,
           //width: "60px",
         },
@@ -1156,16 +1158,23 @@ export default {
           "%' ";
       }
 
-      var kriterler1 = {
-        metin1: orgu,
-        queryKey: "SevkiyatRaporuMusteriListele",
-        compKey: "SevkiyatRaporuMusteriListele", //this.comp.key,
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetAllKriter",
-        kriterler1
-      );
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+      try {
+        var kriterler1 = {
+          metin1: orgu,
+          queryKey: "SevkiyatRaporuMusteriListele",
+          compKey: "SevkiyatRaporuMusteriListele", //this.comp.key,
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetAllKriter",
+          kriterler1
+        );
+        this.dataSource = JSON.parse(response.data.data.dataJson);
+      } catch (error) {
+        console.log(
+          "SevkiyatRaporuMusteriListele = Data çekilemedi"
+        );
+      }
+
       this.$vs.loading.close();
     },
     async popupTemizle() {},
@@ -1186,7 +1195,7 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
-      var compId = "SevkiyatRaporuMusteriListele";
+      var compId = "SevkiyatRaporuMusteri";
       var request = {
         userId: "0",
         componentKey: compId,
@@ -1279,40 +1288,62 @@ export default {
       );
     },
     async initTable() {
-      var settings = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriListele"
-      );
-      console.log("dasdsa = " + settings.data.data.settingText);
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteri"
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {
+        console.log("SevkiyatRaporuMusteri = Grid ayarları çekilemedi");
       }
     },
     async initTableDetay1() {
-      var settingsDetay = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele1"
-      );
-      var columsDataDetay = settingsDetay.data.data.settingText;
-      if (columsDataDetay != "") {
-        this.columnsDetay1 = eval(columsDataDetay);
+      try {
+        var settingsDetay = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele1"
+        );
+        var columsDataDetay = settingsDetay.data.data.settingText;
+        if (columsDataDetay != "") {
+          this.columnsDetay1 = eval(columsDataDetay);
+        }
+      } catch (error) {
+        console.log(
+          "SevkiyatRaporuMusteriDetayListele1 = Grid ayarları çekilemedi"
+        );
+        //hata
       }
     },
     async initTableDetay2() {
-      var settingsDetay = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele1"
-      );
-      var columsDataDetay = settingsDetay.data.data.settingText;
-      if (columsDataDetay != "") {
-        this.columnsDetay2 = eval(columsDataDetay);
+      try {
+        var settingsDetay = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele2"
+        );
+        var columsDataDetay = settingsDetay.data.data.settingText;
+        if (columsDataDetay != "") {
+          this.columnsDetay2 = eval(columsDataDetay);
+        }
+      } catch (error) {
+        console.log(
+          "SevkiyatRaporuMusteriDetayListele2 = Grid ayarları çekilemedi"
+        );
       }
     },
     async initTableDetay3() {
-      var settingsDetay = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele1"
-      );
-      var columsDataDetay = settingsDetay.data.data.settingText;
-      if (columsDataDetay != "") {
-        this.columnsDetay3 = eval(columsDataDetay);
+      try {
+        var settingsDetay = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=SevkiyatRaporuMusteriDetayListele3"
+        );
+        var columsDataDetay = settingsDetay.data.data.settingText;
+        if (columsDataDetay != "") {
+          this.columnsDetay3 = eval(columsDataDetay);
+        }
+      } catch (error) {
+        console.log(
+          "SevkiyatRaporuMusteriDetayListele3 = Grid ayarları çekilemedi"
+        );
       }
     },
   },
