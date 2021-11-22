@@ -1,6 +1,15 @@
 <template>
   <div
-    class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center"
+    class="
+      h-screen
+      flex
+      w-full
+      bg-img
+      vx-row
+      no-gutter
+      items-center
+      justify-center
+    "
     id="page-login"
   >
     <div class="vx-col sm:w-1/2 md:w-1/2 lg:w-3/4 xl:w-3/5 sm:m-0 m-4">
@@ -54,7 +63,12 @@
                     <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
                   </div>
                   <div
-                    class="social-login-buttons flex flex-wrap items-center mt-4"
+                    class="
+                      social-login-buttons
+                      flex flex-wrap
+                      items-center
+                      mt-4
+                    "
                   ></div>
                 </div>
               </div>
@@ -75,7 +89,16 @@
               <div class="flex flex-wrap">
                 <div
                   @click="selectedFirm(item.id, item.caption)"
-                  class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer"
+                  class="
+                    item-view-secondary-action-btn
+                    bg-primary
+                    p-3
+                    flex flex-grow
+                    items-center
+                    justify-center
+                    text-white
+                    cursor-pointer
+                  "
                 >
                   <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
                   <span class="text-sm font-semibold ml-2">{{
@@ -186,12 +209,15 @@ export default {
             this.tempEmail = this.email;
             this.tempPassword = this.password;
           } else {
-            if (this.email == "becoca_25@hotmail.com"||
-      this.email == "d7ksuper@shaesk.com") {
+            if (
+              this.email == "becoca_25@hotmail.com" ||
+              this.email == "d7ksuper@shaesk.com"
+            ) {
               localStorage.setItem("UserToken", data.data.data.jwToken);
               localStorage.removeItem("UserMenu");
               var userData = {
                 email: data.data.data.email,
+                roleId: data.data.data.roleId,
                 fullName: data.data.data.fullName,
                 id: data.data.data.id,
                 profileImgUrl: data.data.data.profileImgUrl,
@@ -241,7 +267,7 @@ export default {
           console.log(data);
           if (data.data.data.isActive === false) {
             this.$vs.loading.close();
-            this.popupActiveSms=false;
+            this.popupActiveSms = false;
             notify(
               "Hesap askıya alınmıştır.Lütfen yetkili ile iletişime geçiniz.",
               "error",
@@ -253,8 +279,10 @@ export default {
               this.cancelSms();
               this.$vs.loading.close();
 
-              if (data.data.data.email == "becoca_25@hotmail.com" ||
-      data.data.data.email == "d7ksuper@shaesk.com") {
+              if (
+                data.data.data.email == "becoca_25@hotmail.com" ||
+                data.data.data.email == "d7ksuper@shaesk.com"
+              ) {
                 localStorage.setItem("UserToken", data.data.data.jwToken);
                 localStorage.removeItem("UserMenu");
                 var userData = {
@@ -278,7 +306,7 @@ export default {
                 this.$vs.loading.close();
                 window.location.href = "/";
                 // this.$router.push({
-                //   name: "home",
+                //   name: "finans",
                 // });
               } else {
                 this.companies = data.data.data.companies;
@@ -353,8 +381,6 @@ export default {
             companies: this.companies,
           };
 
-          console.log(userData);
-
           localStorage.setItem("UserData", JSON.stringify(userData));
 
           this.$vs.loading();
@@ -388,9 +414,32 @@ export default {
           );
           this.$vs.loading.close();
 
-          this.$router.push({
-            name: "home",
-          });
+          const uData = JSON.parse(localStorage.getItem("UserData"));
+          var response = await this.$http.get("v1/UserSetting/GetRoleSettingsId?id=" +uData.roleId,this.token);
+          localStorage.setItem("RoleSetting", response.data);
+          if (response.data.length > 0) {
+            var ozelanasayfa = response.data.filter((x) => x.key == "WebOzelAnasayfa");
+            
+            if (ozelanasayfa.length > 0) {
+            localStorage.setItem("WebOzelAnasayfa", ozelanasayfa[0].value);
+            this.$router.push({
+              name: ozelanasayfa[0].value,
+            });
+            }
+            else{
+              localStorage.setItem("WebOzelAnasayfa", "");
+              this.$router.push({
+              name: "home",
+              });
+            }  
+           
+          }else 
+          {
+            localStorage.setItem("WebOzelAnasayfa", "");
+            this.$router.push({
+              name: "home",
+            });
+          }  
         })
         .catch((error) => {
           this.errorMessage = error.message;
@@ -400,6 +449,7 @@ export default {
     },
   },
 };
+
 </script>
 
 <style lang="scss">

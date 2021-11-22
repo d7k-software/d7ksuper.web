@@ -29,12 +29,7 @@
     <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
     <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
 
-
-    <!-- <rapor-sevkiyatRaporuTemelDetayListele v-if="type==1801 && comp.key=='SevkiyatRaporuTemelDetayListele'" :comp="comp" /> -->
-    <!-- <rapor-sevkiyatRaporuMusteriListele v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriListele'" :comp="comp" />
-    <rapor-sevkiyatRaporuMusteriDetayListele1 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele1'" :comp="comp" />
-    <rapor-sevkiyatRaporuMusteriDetayListele2 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele2'" :comp="comp" />
-    <rapor-sevkiyatRaporuMusteriDetayListele3 v-if="type==1801 && comp.key=='SevkiyatRaporuMusteriDetayListele3'" :comp="comp" /> -->
+    <parakendeSatis v-if="type==0 && comp.key=='ParakendeSatis'" :comp="comp" />
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
@@ -65,11 +60,7 @@ import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
 import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
 
-//import SevkiyatRaporuTemelDetayListele from "../cusomview/raporSevkiyatRaporuTemel";
-//import SevkiyatRaporuMusteriListele from "../cusomview/raporSevkiyatRaporuMusteri";
-//import SevkiyatRaporuMusteriDetayListele1 from "../cusomview/raporSevkiyatRaporuMusteri";
-//import SevkiyatRaporuMusteriDetayListele2 from "../cusomview/raporSevkiyatRaporuMusteri";
-//import SevkiyatRaporuMusteriDetayListele3 from "../cusomview/raporSevkiyatRaporuMusteri";
+import ParakendeSatis from "../cusomview/parakendeSatis";
 
 import Section17View from "../cusomview/section17View";
 
@@ -99,12 +90,7 @@ export default {
         "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
         "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
 
-        // "rapor-sevkiyatRaporuTemelDetayListele": SevkiyatRaporuTemelDetayListele,
-        // "rapor-sevkiyatRaporuMusteriListele": SevkiyatRaporuMusteriListele,
-        // "rapor-sevkiyatRaporuMusteriDetayListele1": SevkiyatRaporuMusteriDetayListele1,
-        // "rapor-sevkiyatRaporuMusteriDetayListele2": SevkiyatRaporuMusteriDetayListele2,
-        // "rapor-sevkiyatRaporuMusteriDetayListele3": SevkiyatRaporuMusteriDetayListele3,
-
+        "parakendeSatis": ParakendeSatis,
 
         "section-view": Section17View
     },

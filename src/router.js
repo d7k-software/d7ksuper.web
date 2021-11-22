@@ -35,6 +35,11 @@ const router = new Router({
           component: () => import("./views/Home.vue")
         },
         {
+          path: "/finans",
+          name: "finans",
+          component: () => import("./views/Finans.vue")
+        },
+        {
           path: "/priceList",
           name: "priceList",
           component: () => import("./views/dinamicviewer/priceListView")
@@ -275,8 +280,4 @@ router.beforeEach((to, from, next) => {
 
 export default router;
 
-async function anaSayfaGetir() {
-  // Create the browser window.
-  var anasayfa = "./views/Home.vue"
-  return anasayfa
-}
+

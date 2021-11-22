@@ -162,7 +162,7 @@ export default {
       if (this.profileInfo.isActive === false) {
         var responseLogout = await this.$http.get("v1/User/TokenRemoveWeb");
         this.logoutResponse = responseLogout.data.succeeded;
-        if (this.logoutResponse === true) {          
+        if (this.logoutResponse === true) {
           localStorage.removeItem("UserToken");
           this.$router.push("/pages/login").catch(() => {});
         }
@@ -185,6 +185,19 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+  },
+  created() {
+    const response = localStorage.getItem("WebOzelAnasayfa");
+console.log("response = " + response)
+    if (response != "") {
+      this.$router.push({
+        name: response,
+      });
+    } else {
+      this.$router.push({
+        name: "home",
+      });
+    }
   },
 };
 </script>

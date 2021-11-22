@@ -1,50 +1,50 @@
 <template>
   <div>
     <div class="options">
-        <div class="vx-row mb-6">
-            <div class="vx-col sm:w-1/5 w-full">
-            <span>Stok Adı</span>
+      <div class="vx-row mb-6">
+        <div class="vx-col sm:w-1/5 w-full">
+          <span>Stok Adı</span>
         </div>
         <div class="vx-col sm:w-2/5 w-full">
-            <vs-input
+          <vs-input
             class="w-full"
             style="width: 85% !important"
             v-model="stockName"
-            
-            />
+          />
         </div>
         <div class="vx-row mb-6">
-            <div class="vx-col sm:w-2/5 w-full">
+          <div class="vx-col sm:w-2/5 w-full">
             <span>Stok İşlem Birimi</span>
-        </div>
-        <div class="vx-col sm:w-2/5 w-full">
+          </div>
+          <div class="vx-col sm:w-2/5 w-full">
             <vs-select
-            autocomplete
-            class="selectExample"
-            label=""
-            v-model="birim"
-            width="100%"
+              autocomplete
+              class="selectExample"
+              label=""
+              v-model="birim"
+              width="100%"
             >
-            <vs-select-item
+              <vs-select-item
                 :key="index"
                 :value="item.KOD"
                 :text="item.AD"
                 v-for="(item, index) in birimler"
-            />
+              />
             </vs-select>
+          </div>
         </div>
       </div>
 
-    </div>
-
-          <div class="option">
-        <vs-button class="mr-3 mb-2" width="100%" @click="yeniKartBilgileriniGonder()" 
+      <div class="option">
+        <vs-button
+          class="mr-3 mb-2"
+          width="100%"
+          @click="yeniKartBilgileriniGonder()"
           >KAYDET</vs-button
         >
       </div>
- 
     </div>
-</div>
+  </div>
 </template>
 
 <script>
@@ -72,10 +72,12 @@ import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
+import services from "../../adminServices";
 
 import DxCheckBox from "devextreme-vue/check-box";
 
 import notify from "devextreme/ui/notify";
+import UsersVue from '../Users.vue';
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -104,8 +106,13 @@ export default {
     DxPager,
     DxPaging,
   },
+  mounted() {
+    
+    },
+    
   data() {
     return {
+      roleid:null,
       url: "",
       columns: null,
       dataSource: null,
@@ -131,35 +138,44 @@ export default {
       },
     };
   },
-  methods:{
-
-      async getBirim() {
-      var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
-      this.birimler = JSON.parse(response.data.data.dataJson);
+  methods: {
+    async getBirim() {
+      // var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
+      // this.birimler = JSON.parse(response.data.data.dataJson);
     },
-          async yeniKartBilgileriniGonder() {
-      //console.clear();
-      var formattedFilters = {"stockName":this.stockName,"birim":this.birim};
+    async yeniKartBilgileriniGonder() {
+      var rolesetting = localStorage.getItem("RoleSetting");
+      console.log("rolesetting = " + rolesetting);
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      console.log(uData.roleId);
+      var token = localStorage.getItem("UserToken");
+      console.log(token);
+      var response = await this.$http.get(
+          "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
+          token
+        );
+        console.log(response.data);
 
-      var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
+      
 
-            var newUrl = this.url.replace(
-        "JsonParams=",
-        "JsonParams=" + JSON.stringify(formattedFilters)
-      );
-      this.$vs.loading();
-      var response = await this.$http.get(newUrl);
-      //console.clear();
-      await this.procData(response);
-  }
-  
+      // const uData = JSON.parse(localStorage.getItem("UserData"));
+      // condole.log(uData.email);
+      // var kriterler1 = {
+      //     metin1: "SS19-00675",  // = sipariş numarası okutma // Mps Numarası okutma = M1907645,
+      //     queryKey: "StokDuzenleme",
+      //   };
+      //   var response = await this.$http.post(
+      //     "v1/Dynamic/GetQueryReplaceData",
+      //     kriterler1
+      //   );
+      //   console.log(JSON.parse(response.data.data.dataJson));
+
+    },
   },
   created() {
     this.getBirim();
   },
-
-  }
-
+};
 </script>
 
 <style scoped>

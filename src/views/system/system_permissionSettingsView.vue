@@ -222,12 +222,12 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updatePermission() {
-      console.log(this.selectedRole);
+      //console.log(this.selectedRole);
       this.requUpdatePer.Id = this.selectedRole.id;
       this.requUpdatePer.roleId = this.selectedRole.roles.id;
       this.requUpdatePer.key = this.selectedRole.key;
       this.requUpdatePer.value = this.selectedRole.value;
-      console.log(this.requUpdatePer);
+      //console.log(this.requUpdatePer);
       await this.$http.post(
         `v1/UserSetting/UpdateRoleSetting`,
         this.requUpdatePer
