@@ -1,5 +1,169 @@
 <template>
-  <div id="profile-page" style="z-index: 8 !important">
+  <div class="vx-row">
+    <div class="vx-col w-full lg:w-2/3">
+      <vx-card class="mt-base">
+        <div class="vx-row w-full">
+          <div class="vx-col w-full">
+            <div class="vx-row w-full">
+              <div class="vx-col sm:w-2/5 w-full">
+                <div class="w-full">
+                  <span>Barkod</span>
+                </div>
+                <vs-input
+                  v-model="kriterler.barkod"
+                  label=""
+                  icon-no-border
+                  ref="barkodGirisi"
+                  class="w-full"
+                  icon="icon-align-justify"
+                  icon-pack="feather"
+                  autocomplete="nope"
+                  @change="barkodCikis"
+                />
+                <div
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
+                >
+                  <span class="span-text-validation"> . </span>
+                </div>
+              </div>
+              <div class="vx-col sm:w-3/5 w-full">
+                <div class="w-full">
+                  <span>Stok Kodu / Stok Adı ile Arama </span>
+                </div>
+                <div class="w-full">
+                  <v-select
+                    label="AD"
+                    @input="kodAdSourceCikis"
+                    :filterable="false"
+                    :options="options"
+                    @search="onSearch"
+                    v-model="kriterler.kodAdSource"
+                    style="width: auto; height: 30px"
+                  >
+                    <template slot="no-options"> Ürün ara.. </template>
+                    <template slot="option" slot-scope="option">
+                      <div class="d-center">
+                        {{ option["AD"] }}
+                      </div>
+                    </template>
+                    <template slot="selected-option" slot-scope="option">
+                      <div class="selected d-center">
+                        {{ option["AD"] }}
+                      </div>
+                    </template>
+                  </v-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vx-row w-full" style="margin: 0">
+          <div class="vx-row w-full" style="width: 100%; margin: 0px">
+            <DxDataGrid
+              id="gridContainer"
+              :data-source="dataSource"
+              :show-borders="true"
+              :selected-row-keys="selectedItemKeys"
+              @selection-changed="selectionChanged"
+            >
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="true"
+                :select-text-on-edit-start="selectTextOnEditStart"
+                :start-edit-action="startEditAction"
+                mode="batch"
+              />
+              <DxPaging :enabled="false" />
+              <DxColumn
+                :width="125"
+                data-field="ID"
+                caption="ID"
+                :visible="false"
+              />
+              <DxColumn
+                :width="225"
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <DxColumn
+                :width="auto"
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <DxColumn
+                :width="90"
+                data-field="MIKTAR"
+                caption="Miktar"
+                alignment="right"
+                format="#,##0.###"
+                dataType="number"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="90"
+                data-field="B_OR_FIYAT_1"
+                format="#,##0.00"
+                alignment="right"
+                dataType="number"
+                caption="Birim Fiyat"
+              />
+              <DxColumn
+                :width="90"
+                data-field="TUTAR"
+                format="#,##0.00"
+                alignment="right"
+                dataType="number"
+                caption="Tutar"
+                :allow-editing="false"
+                :calculate-cell-value="calcRowPrice"
+              />
+            </DxDataGrid>
+          </div>
+        </div>
+      </vx-card>
+    </div>
+    <div class="vx-col w-full lg:w-1/3">
+      <vx-card class="mt-base">
+        <p class="font-semibold mb-3">Toplamlar</p>
+        <div class="flex justify-between mb-2">
+          <span class="font-medium text-grey">Tutar</span>
+          <span class="font-medium text-black">$598</span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="font-medium text-grey">İskonto</span>
+          <span class="font-medium text-success">-25$</span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="font-medium text-grey">KDV</span>
+          <span class="font-medium text-black">$1.3</span>
+        </div>
+
+        <vs-divider />
+
+        <div class="flex justify-between font-semibold mb-3">
+          <span>Toplam Tutar</span>
+          <span>$574.3</span>
+        </div>
+
+        <vs-button class="w-full mb-3" @click="$refs.checkoutWizard.nextTab()"
+          >Siparişi Kaydet</vs-button
+        >
+
+        <vs-button class="w-full" @click="$refs.checkoutWizard.nextTab()"
+          >Erp'ye Aktar</vs-button
+        >
+      </vx-card>
+    </div>
+  </div>
+  <!-- <div id="profile-page" style="z-index: 8 !important">
     <div class="vx-row sm:w-3/5 w-full">
       <div class="vx-col options sm:w-4/6 w-full">
         <div class="vx-row sm:w-5/5 w-full">
@@ -11,6 +175,7 @@
               v-model="kriterler.barkod"
               label=""
               icon-no-border
+              ref="barkodGirisi"
               class="w-full"
               icon="icon-align-justify"
               icon-pack="feather"
@@ -31,9 +196,10 @@
             <div class="w-full">
               <span>Stok Kodu / Stok Adı ile Arama </span>
             </div>
-            <div class="w-full" @change="kodAdSourceCikis">
+            <div class="w-full">
               <v-select
                 label="AD"
+                @input="kodAdSourceCikis"
                 :filterable="false"
                 :options="options"
                 @search="onSearch"
@@ -54,27 +220,13 @@
               </v-select>
             </div>
           </div>
-          <!-- <div class="vx-col sm:w-3/5">
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="insertRowRemote()"
-          >EKLE</vs-button
-        >
-      </div> -->
+       
         </div>
       </div>
       <div class="vx-col sm:w-2/5 w-full"></div>
     </div>
 
-    <div class="vx-row sm:w-4/5 w-full" style="margin:0;">
+    <div class="vx-row sm:w-5/5 w-full" style="margin: 0">
       <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
         <DxDataGrid
           id="gridContainer"
@@ -82,14 +234,8 @@
           :show-borders="true"
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
-          
         >
-          <!-- <DxEditing
-          :allow-updating="true"
-          :allow-adding="true"
-          :allow-deleting="true"
-          mode="cell"
-        /> -->
+          
 
           <DxEditing
             :allow-updating="true"
@@ -100,35 +246,57 @@
             mode="batch"
           />
           <DxPaging :enabled="false" />
-          <!-- <DxSelection mode="multiple" /> -->
           <DxColumn
             :width="125"
             data-field="ID"
             caption="ID"
             :visible="false"
           />
-          <DxColumn :width="225" data-field="KOD" caption="Stok Kodu" />
-          <DxColumn :width="350" data-field="AD" caption="Stok Adı" />
-          <DxColumn :width="90" data-field="MIKTAR" caption="Miktar"/>
-          <DxColumn :width="90" data-field="B_OR_FIYAT_1" caption="Birim Fiyat"/>
-          <DxColumn :width="90" data-field="TUTAR" caption="Tutar"/>
+          <DxColumn
+            :width="225"
+            data-field="KOD"
+            caption="Stok Kodu"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="auto"
+            data-field="AD"
+            caption="Stok Adı"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="90"
+            data-field="MIKTAR"
+            caption="Miktar"
+            alignment="right"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </DxColumn>
+          <DxColumn
+            :width="90"
+            data-field="B_OR_FIYAT_1"
+            format="#,##0.00"
+            alignment="right"
+            dataType="number"
+            caption="Birim Fiyat"
+          />
+          <DxColumn
+            :width="90"
+            data-field="TUTAR"
+            format="#,##0.00"
+            alignment="right"
+            dataType="number"
+            caption="Tutar"
+            :allow-editing="false"
+            :calculate-cell-value="calcRowPrice"
+          />
 
-
-          <!-- <DxToolbar >
-          <DxItem name="addRowButton" show-text="always"/>
-          <DxItem location="after">
-            <DxButton
-              @click="deleteRecords()"
-              :disabled="!selectedItemKeys.length"
-              icon="trash"
-              text="Delete Selected Records"
-            />
-          </DxItem>
-        </DxToolbar> -->
+         
         </DxDataGrid>
       </div>
     </div>
-  </div>
+  </div> -->
 </template>
 
 <script>
@@ -154,6 +322,7 @@ import {
   DxPaging,
   DxScrolling,
   DxEditing,
+  DxFormat,
   DxLookup,
   DxToolbar,
   DxItem,
@@ -224,6 +393,7 @@ export default {
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
+    DxFormat,
     DxLoadPanel,
     DxMasterDetail,
     DxColumnFixing,
@@ -278,6 +448,7 @@ export default {
       },
       options: [],
       popupActivo: false,
+      kriterler1: {},
       popupAdd: false,
       languages: lang,
       selectedItemKeys: [],
@@ -305,13 +476,12 @@ export default {
       }
     },
     search(loading, search, vm) {
-      console.log("sea= " + escape(search));
-      var kriterler1 = {
-        metin1: escape(search),
+      this.kriterler1 = {
+        metin1: search,
         queryKey: "ParakendekodAdSource",
       };
       this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
           loading(false);
@@ -320,13 +490,13 @@ export default {
     async ListeleClick() {
       this.$vs.loading();
 
-      var kriterler1 = {
+      this.kriterler1 = {
         metin1: this.kriterler.barkod,
         queryKey: "ParakendeBarkodCikis",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
-        kriterler1
+        this.kriterler1
       );
 
       this.dataSource = new DataSource({
@@ -339,42 +509,56 @@ export default {
     },
 
     async barkodCikis() {
+      this.$vs.loading();
       if (this.kriterler.barkod != null && this.kriterler.barkod != "") {
-        var kriterler1 = {
+        this.kriterler1 = {
           metin1: this.kriterler.barkod,
           queryKey: "ParakendeBarkodCikis",
         };
+
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
-          kriterler1
+          this.kriterler1
         );
 
         if (response != null) {
-          // this.dataSource = new DataSource({
-          //   store: new ArrayStore({
-          //     data: JSON.parse(response.data.data.dataJson),
-          //   }),
-          // });
-          var dt = JSON.parse(response.data.data.dataJson)[0];
-          
-          this.dataSource
-            .store()
-            .insert(dt)
-            .then(() => this.dataSource.reload());
+          var dtS = JSON.parse(response.data.data.dataJson);
+          if (dtS.length > 0) {
+            this.dataSource
+              .store()
+              .insert(dtS[0])
+              .then(() => this.dataSource.reload());
+          } else {
+            notify("Ürün bulunamadı.", "error", 1500);
+          }
+        } else {
+          notify("Bir hata oluştu.", "error", 1500);
         }
         this.kriterler.barkod = "";
       }
+      this.$vs.loading.close();
+      this.$refs.email.focus();
     },
 
     async kodAdSourceCikis() {
-      console.log(this.kriterler.kodAdSource.KOD);
-      this.kriterler.kodAdSource.KOD = {};
+      this.dataSource
+        .store()
+        .insert(this.kriterler.kodAdSource)
+        .then(() => this.dataSource.reload());
+
+      this.kriterler.kodAdSource = {};
       this.options = [];
+    },
+    calcRowPrice(row) {
+      var calcResult = row.MIKTAR * row.B_OR_FIYAT_1;
+      return calcResult;
     },
   },
 
   created() {},
 };
+
+var listemedenmigeliyor = "";
 
 function dateConvert(deger) {
   deger = String(deger);

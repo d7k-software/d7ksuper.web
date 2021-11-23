@@ -84,6 +84,8 @@
                 v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
                 class="router-header flex flex-wrap items-center mb-6"
               >
+           
+              
                 <div
                   class="content-area__heading"
                   :class="{
@@ -93,7 +95,6 @@
                 >
                   <h2 class="mb-1">{{ routeTitle }}</h2>
                 </div>
-
                 <!-- BREADCRUMB -->
                 <vx-breadcrumb
                   class="ml-4 md:block hidden"
@@ -167,7 +168,7 @@
                   class="shadow-lg btn-back-to-top"
                 />
               </back-to-top>
-
+  
               <transition :name="routerTransition" mode="out-in">
                 <router-view
                   @changeRouteTitle="changeRouteTitle"
