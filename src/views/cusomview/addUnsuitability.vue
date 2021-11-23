@@ -459,6 +459,7 @@ export default {
         loading(false);
       });
     },
+    
     openCustomerPopup() {
       this.openCustomer = true;
     },

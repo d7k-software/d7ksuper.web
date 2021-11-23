@@ -1,31 +1,60 @@
 <template>
   <div id="profile-page" style="z-index: 8 !important">
-    <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
-      <!--Firma Kodu -->
-      <div class="vx-col sm:w-1/5">
-        <div class="w-full">
-          <span>Barkod</span>
-        </div>
-        <vs-input
-          v-model="kriterler.barkod"
-          label=""
-          icon-no-border
-          class="w-full"
-          icon="icon-align-justify"
-          icon-pack="feather"
-          autocomplete="nope"
-        />
-        <div
-          class="
-            con-text-validation
-            span-text-validation-danger
-            vs-input--text-validation-span
-          "
-        >
-          <span class="span-text-validation"> . </span>
-        </div>
-      </div>
-      <div class="vx-col sm:w-3/5">
+    <div class="vx-row sm:w-3/5 w-full">
+      <div class="vx-col options sm:w-4/6 w-full">
+        <div class="vx-row sm:w-5/5 w-full">
+          <div class="vx-col sm:w-2/5 w-full">
+            <div class="w-full">
+              <span>Barkod</span>
+            </div>
+            <vs-input
+              v-model="kriterler.barkod"
+              label=""
+              icon-no-border
+              class="w-full"
+              icon="icon-align-justify"
+              icon-pack="feather"
+              autocomplete="nope"
+              @change="barkodCikis"
+            />
+            <div
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
+            >
+              <span class="span-text-validation"> . </span>
+            </div>
+          </div>
+          <div class="vx-col sm:w-3/5 w-full">
+            <div class="w-full">
+              <span>Stok Kodu / Stok Adı ile Arama </span>
+            </div>
+            <div class="w-full" @change="kodAdSourceCikis">
+              <v-select
+                label="AD"
+                :filterable="false"
+                :options="options"
+                @search="onSearch"
+                v-model="kriterler.kodAdSource"
+                style="width: auto; height: 30px"
+              >
+                <template slot="no-options"> Ürün ara.. </template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+            </div>
+          </div>
+          <!-- <div class="vx-col sm:w-3/5">
         <vs-button
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
@@ -39,43 +68,54 @@
           @click="insertRowRemote()"
           >EKLE</vs-button
         >
+      </div> -->
+        </div>
       </div>
-      <div class="vx-row sm:w-1/5" style="margin-left: 0px"></div>
+      <div class="vx-col sm:w-2/5 w-full"></div>
     </div>
-    <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
-      <DxDataGrid
-        id="gridContainer"
-        :data-source="dataSource"
-        :show-borders="true"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-      >
-        <!-- <DxEditing
+
+    <div class="vx-row sm:w-4/5 w-full" style="margin:0;">
+      <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :show-borders="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          
+        >
+          <!-- <DxEditing
           :allow-updating="true"
           :allow-adding="true"
           :allow-deleting="true"
           mode="cell"
         /> -->
 
-        <DxEditing
-          :allow-updating="true"
-          :allow-adding="true"
-          :allow-deleting="true"
-          :select-text-on-edit-start="selectTextOnEditStart"
-          :start-edit-action="startEditAction"
-          mode="batch"
-        />
-        <DxPaging :enabled="false" />
-        <DxSelection mode="multiple" />
-        <DxColumn :width="125" data-field="KOD" caption="Kod" />
-        <DxColumn data-field="AD" />
-        <DxColumn data-field="FIRMATIPI" />
-        <DxColumn :width="100" data-field="ULKE" />
-        <DxColumn :width="100" data-field="SEHIR" />
-        <DxColumn :width="100" data-field="ILCE" />
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="true"
+            :select-text-on-edit-start="selectTextOnEditStart"
+            :start-edit-action="startEditAction"
+            mode="batch"
+          />
+          <DxPaging :enabled="false" />
+          <!-- <DxSelection mode="multiple" /> -->
+          <DxColumn
+            :width="125"
+            data-field="ID"
+            caption="ID"
+            :visible="false"
+          />
+          <DxColumn :width="225" data-field="KOD" caption="Stok Kodu" />
+          <DxColumn :width="350" data-field="AD" caption="Stok Adı" />
+          <DxColumn :width="90" data-field="MIKTAR" caption="Miktar"/>
+          <DxColumn :width="90" data-field="B_OR_FIYAT_1" caption="Birim Fiyat"/>
+          <DxColumn :width="90" data-field="TUTAR" caption="Tutar"/>
 
-        <DxToolbar>
-          <DxItem name="addRowButton" show-text="always" />
+
+          <!-- <DxToolbar >
+          <DxItem name="addRowButton" show-text="always"/>
           <DxItem location="after">
             <DxButton
               @click="deleteRecords()"
@@ -84,8 +124,9 @@
               text="Delete Selected Records"
             />
           </DxItem>
-        </DxToolbar>
-      </DxDataGrid>
+        </DxToolbar> -->
+        </DxDataGrid>
+      </div>
     </div>
   </div>
 </template>
@@ -135,6 +176,25 @@ import moment from "moment";
 
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import Field from "./customSelect/Field";
+import Item from "./customSelect/Item";
+
+import DxSelectBox from "devextreme-vue/select-box";
+import DxTextArea from "devextreme-vue/text-area";
+import DxTextBox from "devextreme-vue/text-box";
+
+import {
+  DxValidator,
+  DxRequiredRule,
+  DxCompareRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxStringLengthRule,
+  DxRangeRule,
+  DxAsyncRule,
+} from "devextreme-vue/validator";
+import vSelect from "vue-select";
+import axios from "axios";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -146,6 +206,12 @@ export default {
     DxCheckBox,
     DxPopup,
     DxScrollView,
+    vSelect,
+    Field,
+    Item,
+    DxSelectBox,
+    DxTextArea,
+    DxTextBox,
     DxButton,
     DxDataGrid,
     DxDateBox,
@@ -173,64 +239,27 @@ export default {
     DxLookup,
     DxToolbar,
     DxItem,
+    DxValidator,
+    DxRequiredRule,
+    DxCompareRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxStringLengthRule,
+    DxRangeRule,
+    DxAsyncRule,
   },
   data() {
     return {
       url: "",
-      now: null,
-      columns: [
-        {
-          key: "KOD",
-          visibleIndex: 0,
-          caption: "Firma Kodu",
-          dataField: "KOD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 1,
-          caption: "Firma Adı",
-          dataField: "AD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 2,
-          caption: "Firma Tipi",
-          dataField: "FIRMATIPI",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 4,
-          caption: "Ülke",
-          dataField: "ULKE",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 6,
-          caption: "Şehir",
-          dataField: "SEHIR",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 8,
-          caption: "İlçe",
-          dataField: "ILCE",
-          dataType: "string",
-          visible: true,
-        },
-      ],
-      dataSource:   new DataSource({
+      dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "KOD",
-          selectTextOnEditStart: true,
-          startEditAction: "click",
+          key: "ID",
         }),
       }),
+      sections: null,
+      selectTextOnEditStart: true,
+      startEditAction: "click",
       selected: "",
       taskEndPopup: false,
       selectedEndTask: [],
@@ -245,14 +274,9 @@ export default {
       pageSizes: [20, 50, 100, 200, 500],
       kriterler: {
         barkod: "",
-        musteriadi: "",
-        tarih1: null,
-        tarih2: null,
-        sayisal1: "",
-        sayisal2: "",
+        kodAdSource: {},
       },
-    
-
+      options: [],
       popupActivo: false,
       popupAdd: false,
       languages: lang,
@@ -274,34 +298,78 @@ export default {
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
+    onSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.search(loading, search, this);
+      }
+    },
+    search(loading, search, vm) {
+      console.log("sea= " + escape(search));
+      var kriterler1 = {
+        metin1: escape(search),
+        queryKey: "ParakendekodAdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then((res) => {
+          vm.options = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     async ListeleClick() {
       this.$vs.loading();
-      var response = await this.$http.get(
-        "v1/Dynamic/GetAll?queryKey=CariKartTanimlariListele"
+
+      var kriterler1 = {
+        metin1: this.kriterler.barkod,
+        queryKey: "ParakendeBarkodCikis",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kriterler1
       );
-      console.log(JSON.parse(response.data.data.dataJson));
-      this.dataSource.store.data = JSON.parse(response.data.data.dataJson);
-      this.dataSource.reload();
-      //this.dataSource = JSON.parse(response.data.data.dataJson);
+
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: JSON.parse(response.data.data.dataJson),
+        }),
+      });
+
       this.$vs.loading.close();
     },
 
-    async insertRowRemote() {
-    //   var response = await this.$http.get(
-    //     "v1/Dynamic/GetAll?queryKey=CariKartTanimlariListele"
-    //   );
+    async barkodCikis() {
+      if (this.kriterler.barkod != null && this.kriterler.barkod != "") {
+        var kriterler1 = {
+          metin1: this.kriterler.barkod,
+          queryKey: "ParakendeBarkodCikis",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
 
-//       var veri = new ArrayStore({
-//           data: JSON.parse(response.data.data.dataJson),
-//           key: "KOD",
-//           selectTextOnEditStart: true,
-//           startEditAction: "click",
-//         });
-// console.log(veri);
+        if (response != null) {
+          // this.dataSource = new DataSource({
+          //   store: new ArrayStore({
+          //     data: JSON.parse(response.data.data.dataJson),
+          //   }),
+          // });
+          var dt = JSON.parse(response.data.data.dataJson)[0];
+          
+          this.dataSource
+            .store()
+            .insert(dt)
+            .then(() => this.dataSource.reload());
+        }
+        this.kriterler.barkod = "";
+      }
+    },
 
-//this.dataGrid.refresh();
-
-      this.dataSource.store().insert({KOD:'AAA'}).then(() => this.dataSource.reload());
+    async kodAdSourceCikis() {
+      console.log(this.kriterler.kodAdSource.KOD);
+      this.kriterler.kodAdSource.KOD = {};
+      this.options = [];
     },
   },
 
@@ -428,3 +496,7 @@ function dateConvert(deger) {
   line-height: 0;
 }
 </style>
+
+
+
+
