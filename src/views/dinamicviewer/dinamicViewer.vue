@@ -29,7 +29,7 @@
     <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
     <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
 
-    <parakendeSatis v-if="type==0 && comp.key=='ParakendeSatis'" :comp="comp" />
+    <magazaSatis v-if="type==0 && comp.key=='MagazaSatis'" :comp="comp" />
 
     <section-view v-if="type==17" :url="url" :comp="comp" />
 </div>
@@ -60,7 +60,7 @@ import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
 import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
 
-import ParakendeSatis from "../cusomview/parakendeSatis";
+import MagazaSatis from "../cusomview/magazaSatis";
 
 import Section17View from "../cusomview/section17View";
 
@@ -90,7 +90,7 @@ export default {
         "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
         "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
 
-        "parakendeSatis": ParakendeSatis,
+        "magazaSatis": MagazaSatis,
 
         "section-view": Section17View
     },
