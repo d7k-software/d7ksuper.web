@@ -70,6 +70,7 @@
               :show-borders="true"
               :selected-row-keys="selectedItemKeys"
               @selection-changed="selectionChanged"
+              @saved="logEvent('Saved')"
             >
               <DxEditing
                 :allow-updating="true"
@@ -135,22 +136,22 @@
         <p class="font-semibold mb-3">Toplamlar</p>
         <div class="flex justify-between mb-2">
           <span class="font-medium text-grey">Tutar</span>
-          <span class="font-medium text-black">$598</span>
+          <span class="font-medium text-black">{{ prices.price }}</span>
         </div>
         <div class="flex justify-between mb-2">
           <span class="font-medium text-grey">İskonto</span>
-          <span class="font-medium text-success">-25$</span>
+          <span class="font-medium text-success">{{ prices.discount }}</span>
         </div>
         <div class="flex justify-between mb-2">
           <span class="font-medium text-grey">KDV</span>
-          <span class="font-medium text-black">$1.3</span>
+          <span class="font-medium text-black">{{ prices.tax }}</span>
         </div>
 
         <vs-divider />
 
         <div class="flex justify-between font-semibold mb-3">
           <span>Toplam Tutar</span>
-          <span>$574.3</span>
+          <span>{{ prices.totalPrice }}</span>
         </div>
 
         <vs-button class="w-full mb-3" @click="$refs.checkoutWizard.nextTab()"
@@ -427,6 +428,12 @@ export default {
           key: "ID",
         }),
       }),
+      prices: {
+        price: 0,
+        discount: 0,
+        tax: 0,
+        totalPrice: 0,
+      },
       sections: null,
       selectTextOnEditStart: true,
       startEditAction: "click",
