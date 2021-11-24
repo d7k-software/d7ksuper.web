@@ -1,5 +1,6 @@
 <template>
   <div class="vx-row">
+    
     <div class="vx-col w-full lg:w-2/3">
       <vx-card class="mt-base">
         <div class="vx-row w-full">
@@ -68,27 +69,24 @@
               id="gridContainer"
               :data-source="dataSource"
               :show-borders="true"
+              @row-updated="calcTottal"
+              @row-removed="calcTottal"
               :selected-row-keys="selectedItemKeys"
               @selection-changed="selectionChanged"
-              @saved="logEvent('Saved')"
             >
+              <!-- <DxSummary>
+                <DxTotalItem column="TUTAR" summary-type="sum" />
+              </DxSummary> -->
               <DxEditing
                 :allow-updating="true"
                 :allow-adding="false"
                 :allow-deleting="true"
-                :select-text-on-edit-start="selectTextOnEditStart"
-                :start-edit-action="startEditAction"
-                mode="batch"
+                mode="cell"
               />
               <DxPaging :enabled="false" />
+              <DxColumn data-field="ID" caption="ID" :visible="false" />
               <DxColumn
-                :width="125"
-                data-field="ID"
-                caption="ID"
-                :visible="false"
-              />
-              <DxColumn
-                :width="225"
+                :width="120"
                 data-field="KOD"
                 caption="Stok Kodu"
                 :allow-editing="false"
@@ -126,6 +124,24 @@
                 :allow-editing="false"
                 :calculate-cell-value="calcRowPrice"
               />
+              <DxColumn
+                :width="90"
+                data-field="ISKONTO"
+                format="#,##0.00"
+                alignment="right"
+                dataType="number"
+                caption="İskonto"
+              />
+              <DxColumn
+                :width="90"
+                data-field="NET_TUTAR"
+                format="#,##0.00"
+                alignment="right"
+                dataType="number"
+                caption="Net Tutar"
+                :allow-editing="false"
+                :calculate-cell-value="calcRowNetPrice"
+              />
             </DxDataGrid>
           </div>
         </div>
@@ -136,172 +152,37 @@
         <p class="font-semibold mb-3">Toplamlar</p>
         <div class="flex justify-between mb-2">
           <span class="font-medium text-grey">Tutar</span>
-          <span class="font-medium text-black">{{ prices.price }}</span>
+          <span class="font-medium text-black">{{
+            prices.price | toCurrency
+          }}</span>
         </div>
         <div class="flex justify-between mb-2">
           <span class="font-medium text-grey">İskonto</span>
-          <span class="font-medium text-success">{{ prices.discount }}</span>
-        </div>
-        <div class="flex justify-between mb-2">
-          <span class="font-medium text-grey">KDV</span>
-          <span class="font-medium text-black">{{ prices.tax }}</span>
+          <span class="font-medium text-success">{{
+            prices.discount | toCurrency
+          }}</span>
         </div>
 
         <vs-divider />
 
         <div class="flex justify-between font-semibold mb-3">
           <span>Toplam Tutar</span>
-          <span>{{ prices.totalPrice }}</span>
+          <span>{{ prices.totalPrice | toCurrency }}</span>
         </div>
 
-        <vs-button class="w-full mb-3" @click="$refs.checkoutWizard.nextTab()"
+        <vs-button class="w-full mb-3" @click="orderSave"
           >Siparişi Kaydet</vs-button
         >
 
-        <vs-button class="w-full" @click="$refs.checkoutWizard.nextTab()"
+        <!-- <vs-button class="w-full" @click="$refs.checkoutWizard.nextTab()"
           >Erp'ye Aktar</vs-button
-        >
+        > -->
       </vx-card>
     </div>
   </div>
-  <!-- <div id="profile-page" style="z-index: 8 !important">
-    <div class="vx-row sm:w-3/5 w-full">
-      <div class="vx-col options sm:w-4/6 w-full">
-        <div class="vx-row sm:w-5/5 w-full">
-          <div class="vx-col sm:w-2/5 w-full">
-            <div class="w-full">
-              <span>Barkod</span>
-            </div>
-            <vs-input
-              v-model="kriterler.barkod"
-              label=""
-              icon-no-border
-              ref="barkodGirisi"
-              class="w-full"
-              icon="icon-align-justify"
-              icon-pack="feather"
-              autocomplete="nope"
-              @change="barkodCikis"
-            />
-            <div
-              class="
-                con-text-validation
-                span-text-validation-danger
-                vs-input--text-validation-span
-              "
-            >
-              <span class="span-text-validation"> . </span>
-            </div>
-          </div>
-          <div class="vx-col sm:w-3/5 w-full">
-            <div class="w-full">
-              <span>Stok Kodu / Stok Adı ile Arama </span>
-            </div>
-            <div class="w-full">
-              <v-select
-                label="AD"
-                @input="kodAdSourceCikis"
-                :filterable="false"
-                :options="options"
-                @search="onSearch"
-                v-model="kriterler.kodAdSource"
-                style="width: auto; height: 30px"
-              >
-                <template slot="no-options"> Ürün ara.. </template>
-                <template slot="option" slot-scope="option">
-                  <div class="d-center">
-                    {{ option["AD"] }}
-                  </div>
-                </template>
-                <template slot="selected-option" slot-scope="option">
-                  <div class="selected d-center">
-                    {{ option["AD"] }}
-                  </div>
-                </template>
-              </v-select>
-            </div>
-          </div>
-       
-        </div>
-      </div>
-      <div class="vx-col sm:w-2/5 w-full"></div>
-    </div>
-
-    <div class="vx-row sm:w-5/5 w-full" style="margin: 0">
-      <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="dataSource"
-          :show-borders="true"
-          :selected-row-keys="selectedItemKeys"
-          @selection-changed="selectionChanged"
-        >
-          
-
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="false"
-            :allow-deleting="true"
-            :select-text-on-edit-start="selectTextOnEditStart"
-            :start-edit-action="startEditAction"
-            mode="batch"
-          />
-          <DxPaging :enabled="false" />
-          <DxColumn
-            :width="125"
-            data-field="ID"
-            caption="ID"
-            :visible="false"
-          />
-          <DxColumn
-            :width="225"
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-          />
-          <DxColumn
-            :width="auto"
-            data-field="AD"
-            caption="Stok Adı"
-            :allow-editing="false"
-          />
-          <DxColumn
-            :width="90"
-            data-field="MIKTAR"
-            caption="Miktar"
-            alignment="right"
-            format="#,##0.###"
-            dataType="number"
-          >
-          </DxColumn>
-          <DxColumn
-            :width="90"
-            data-field="B_OR_FIYAT_1"
-            format="#,##0.00"
-            alignment="right"
-            dataType="number"
-            caption="Birim Fiyat"
-          />
-          <DxColumn
-            :width="90"
-            data-field="TUTAR"
-            format="#,##0.00"
-            alignment="right"
-            dataType="number"
-            caption="Tutar"
-            :allow-editing="false"
-            :calculate-cell-value="calcRowPrice"
-          />
-
-         
-        </DxDataGrid>
-      </div>
-    </div>
-  </div> -->
 </template>
 
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -459,6 +340,7 @@ export default {
       popupAdd: false,
       languages: lang,
       selectedItemKeys: [],
+      calcOkey: false,
       selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
@@ -544,6 +426,7 @@ export default {
         this.kriterler.barkod = "";
       }
       this.$vs.loading.close();
+      this.calcTottal();
       this.$refs.email.focus();
     },
 
@@ -555,17 +438,51 @@ export default {
 
       this.kriterler.kodAdSource = {};
       this.options = [];
+      this.calcTottal();
     },
     calcRowPrice(row) {
       var calcResult = row.MIKTAR * row.B_OR_FIYAT_1;
+
       return calcResult;
+    },
+    calcRowNetPrice(row) {
+      var netPrice = row.MIKTAR * row.B_OR_FIYAT_1 - row.ISKONTO;
+
+      return netPrice;
+    },
+    calcTottal() {
+      var orders = this.dataSource.store()._array;
+
+      this.prices = {
+        price: 0,
+        discount: 0,
+        tax: 0,
+        totalPrice: 0,
+      };
+
+      orders.forEach((or) => {
+        this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1;
+        this.prices.totalPrice += or.MIKTAR * or.B_OR_FIYAT_1 - or.ISKONTO;
+        this.prices.discount += or.ISKONTO;
+      });
+    },
+    orderSave(){
+//postgre sql e ekleyelim
+//müsteri adı
+//MagazaSatisSiparisler // MagazaSatisMusteriler
+//yazdırma belgerimde evrak var
+//postgreden listesini çekelim
+//listeden seçince yükletelim
+//erp aktarma işlemide burada olsun
+//silme sadece aktarılmamışlarda olacak
+//lsitede normal değerler ve üzerine aktarıldı mı bakılacak.
+//https://pixinvent.com/demo/vuesax-vuexy-vuejs-admin-dashboard-template/demo-1/apps/eCommerce/checkout
+//en son yazdırma kısmı 
     },
   },
 
   created() {},
 };
-
-var listemedenmigeliyor = "";
 
 function dateConvert(deger) {
   deger = String(deger);
@@ -623,7 +540,9 @@ function dateConvert(deger) {
   margin-top: 20px;
   background-color: rgba(191, 191, 191, 0.15);
 }
-
+.ColumnsAutomatic {
+  background-color: gray;
+}
 .caption {
   font-size: 18px;
   font-weight: 500;

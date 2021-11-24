@@ -82,7 +82,18 @@ import "@/assets/css/main.css";
 import router from "./router";
 
 import VueMeta from 'vue-meta'
-
+Vue.filter('toCurrency', function (value) {
+  if (typeof value !== "number") {
+      return value;
+  }
+  
+  var formatter = new Intl.NumberFormat('tr-TR', {
+    style: 'currency',
+    currency: 'TRY',
+    minimumFractionDigits: 0
+});
+  return formatter.format(value);
+});
 Vue.use(VueMeta)
 // Vuex Store
 import store from "./store/store";
