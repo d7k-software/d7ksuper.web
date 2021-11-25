@@ -20,6 +20,8 @@
                   icon-pack="feather"
                   autocomplete="nope"
                   @change="barkodCikis"
+                  v-on:focus="setFocus(true)" 
+                  v-on:blur="setFocus(false)"
                 />
                 <div
                   class="
@@ -41,9 +43,10 @@
                     @input="kodAdSourceCikis"
                     :filterable="false"
                     :options="options"
+                    :getOptionLabel="options => options.AD"
                     @search="onSearch"
                     v-model="kriterler.kodAdSource"
-                    style="width: auto; height: 30px"
+                    style="width: 100%; height: 30px"
                   >
                     <template slot="no-options"> Ürün ara.. </template>
                     <template slot="option" slot-scope="option">
@@ -92,7 +95,6 @@
                 :allow-editing="false"
               />
               <DxColumn
-                :width="auto"
                 data-field="AD"
                 caption="Stok Adı"
                 :allow-editing="false"
@@ -315,6 +317,7 @@ export default {
         tax: 0,
         totalPrice: 0,
       },
+      isFocus : false,
       sections: null,
       selectTextOnEditStart: true,
       startEditAction: "click",
@@ -355,6 +358,9 @@ export default {
   },
 
   methods: {
+    setFocus(bool) {
+         this.isFocus = bool;
+      },
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
@@ -427,7 +433,6 @@ export default {
       }
       this.$vs.loading.close();
       this.calcTottal();
-      this.$refs.email.focus();
     },
 
     async kodAdSourceCikis() {
