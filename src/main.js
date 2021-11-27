@@ -9,6 +9,31 @@ import "vuesax/dist/vuesax.css"; // Vuesax
 import "devextreme/dist/css/dx.common.css";
 import "devextreme/dist/css/dx.light.css";
 //import 'devextreme/dist/css/dx.dark.css';
+import VueHtmlToPaper from 'vue-html-to-paper';
+const options = {
+  name: '_blank',
+  specs: [
+    'fullscreen=yes',
+    'titlebar=yes',
+    'scrollbars=yes'
+  ],
+  styles: [
+   'https://dev-panel.d7ksuper.com/assets/css/main.css',
+   'https://dev-panel.d7ksuper.com/assets/scss/main.css',
+   'https://dev-panel.d7ksuper.com/assets/css/iconfont.css',
+   'https://dev-panel.d7ksuper.com/assets/css/loader.css',
+    'https://unpkg.com/kidlat-css/css/kidlat.css',
+    'https://dev-panel.d7ksuper.com/loader.css',
+    'https://cdn.jsdelivr.net/npm/vuesax/dist/vuesax.css',
+    'https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css',
+    'https://fonts.googleapis.com/icon?family=Material+Icons'
+  ],
+  timeout: 1000, // default timeout before the print window appears
+  autoClose: true, // if false, the window will not close after printing
+  windowTitle: window.document.title, // override the window title
+};
+
+Vue.use(VueHtmlToPaper, options);
 
 Vue.use(Vuesax);
 

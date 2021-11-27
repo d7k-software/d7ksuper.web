@@ -1,6 +1,5 @@
 <template>
   <div class="vx-row">
-    
     <div class="vx-col w-full lg:w-2/3">
       <vx-card class="mt-base">
         <div class="vx-row w-full">
@@ -20,7 +19,7 @@
                   icon-pack="feather"
                   autocomplete="nope"
                   @change="barkodCikis"
-                  v-on:focus="setFocus(true)" 
+                  v-on:focus="setFocus(true)"
                   v-on:blur="setFocus(false)"
                 />
                 <div
@@ -43,7 +42,7 @@
                     @input="kodAdSourceCikis"
                     :filterable="false"
                     :options="options"
-                    :getOptionLabel="options => options.AD"
+                    :getOptionLabel="(options) => options.AD"
                     @search="onSearch"
                     v-model="kriterler.kodAdSource"
                     style="width: 100%; height: 30px"
@@ -150,10 +149,69 @@
       </vx-card>
     </div>
     <div class="vx-col w-full lg:w-1/3">
+      <!-- style="" -->
+      <div id="printMe" style="margin: 10px;display:none">
+        <div class="flex justify-between mb-2" style="text-align:end;margin-right: 10px;">
+          <span class="font-medium text-black"></span>
+          <span class="font-medium text-black" >{{
+            formatDate(new Date())
+          }}</span>
+        </div>
+        <h3
+          style="
+            font-weight: 500 !important;
+            --text-opacity: 1 !important;
+            color: #22292f !important;
+            text-align: center;
+          "
+        >
+          SİPARİŞ FİŞİ
+        </h3>
+        <vs-divider />
+<vs-table :data="siparisler">
+ <template slot="thead">
+      <vs-th>Ürün</vs-th>
+      <vs-th>Adet</vs-th>
+      <vs-th>Tutar</vs-th>
+    </template>
+    <template slot-scope="{data}">
+      <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+          <vs-td :data="data[indextr].AD">
+          {{ data[indextr].AD }}
+        </vs-td>
+
+        <vs-td :data="data[indextr].MIKTAR">
+          {{ data[indextr].MIKTAR }}
+        </vs-td>
+
+        <vs-td :data="data[indextr].NET_TUTAR">
+          {{ data[indextr].MIKTAR * data[indextr].B_OR_FIYAT_1 - data[indextr].ISKONTO | toCurrency }}
+        </vs-td>
+      </vs-tr>
+    </template>
+</vs-table>
+
+        <!-- <div
+          class="flex justify-between mb-3"
+          :data="tr" :key="indextr" v-for="(tr, indextr) in siparisler"
+        >
+          <span class="font-medium text-black">{{ tr.AD }}</span>
+          <span class="font-medium text-black">{{ tr.MIKTAR }}</span>
+          <span class="font-medium text-black">{{ tr.MIKTAR * tr.B_OR_FIYAT_1 - tr.ISKONTO | toCurrency}}</span>
+        </div> -->
+        <vs-divider />
+        <div class="flex justify-between mb-3" style="text-align:end;margin-right: 10px;">
+          <span class="font-medium text-black"></span>
+          <span class="font-semibold text-black">Tutar</span>
+          <span class="font-medium text-black">{{
+            prices.totalPrice | toCurrency
+          }}</span>
+        </div>
+      </div>
       <vx-card class="mt-base">
         <p class="font-semibold mb-3">Toplamlar</p>
         <div class="flex justify-between mb-2">
-          <span class="font-medium text-grey">Tutar</span>
+          <span class="font-medium text-grey">Tutar     </span>
           <span class="font-medium text-black">{{
             prices.price | toCurrency
           }}</span>
@@ -176,9 +234,7 @@
           >Siparişi Kaydet</vs-button
         >
 
-        <!-- <vs-button class="w-full" @click="$refs.checkoutWizard.nextTab()"
-          >Erp'ye Aktar</vs-button
-        > -->
+        <vs-button class="w-full" @click="ciktiAl">yazdır deneme</vs-button>
       </vx-card>
     </div>
   </div>
@@ -317,7 +373,7 @@ export default {
         tax: 0,
         totalPrice: 0,
       },
-      isFocus : false,
+      isFocus: false,
       sections: null,
       selectTextOnEditStart: true,
       startEditAction: "click",
@@ -342,6 +398,9 @@ export default {
       kriterler1: {},
       popupAdd: false,
       languages: lang,
+      siparisler: [
+       
+      ],
       selectedItemKeys: [],
       calcOkey: false,
       selectionChanged: (data) => {
@@ -359,8 +418,8 @@ export default {
 
   methods: {
     setFocus(bool) {
-         this.isFocus = bool;
-      },
+      this.isFocus = bool;
+    },
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
@@ -465,28 +524,37 @@ export default {
         totalPrice: 0,
       };
 
+      this.siparisler=[];
       orders.forEach((or) => {
         this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1;
         this.prices.totalPrice += or.MIKTAR * or.B_OR_FIYAT_1 - or.ISKONTO;
         this.prices.discount += or.ISKONTO;
+        this.siparisler.push(or);
       });
+      
     },
-    orderSave(){
-//postgre sql e ekleyelim
-//müsteri adı
-//MagazaSatisSiparisler // MagazaSatisMusteriler
-//yazdırma belgerimde evrak var
-//postgreden listesini çekelim
-//listeden seçince yükletelim
-//erp aktarma işlemide burada olsun
-//silme sadece aktarılmamışlarda olacak
-//lsitede normal değerler ve üzerine aktarıldı mı bakılacak.
-//https://pixinvent.com/demo/vuesax-vuexy-vuejs-admin-dashboard-template/demo-1/apps/eCommerce/checkout
-//en son yazdırma kısmı 
+    orderSave() {
+      //postgre sql e ekleyelim
+      //müsteri adı
+      //MagazaSatisSiparisler // MagazaSatisMusteriler
+      //yazdırma belgerimde evrak var
+      //postgreden listesini çekelim
+      //listeden seçince yükletelim
+      //erp aktarma işlemide burada olsun
+      //silme sadece aktarılmamışlarda olacak
+      //lsitede normal değerler ve üzerine aktarıldı mı bakılacak.
+      //https://pixinvent.com/demo/vuesax-vuexy-vuejs-admin-dashboard-template/demo-1/apps/eCommerce/checkout
+      //en son yazdırma kısmı
+    },
+    async ciktiAl() {
+      await this.$htmlToPaper("printMe");
     },
   },
 
-  created() {},
+  created() {
+          console.log(this.siparisler);
+
+  },
 };
 
 function dateConvert(deger) {
