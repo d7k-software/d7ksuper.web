@@ -144,31 +144,31 @@ export default {
       // this.birimler = JSON.parse(response.data.data.dataJson);
     },
     async yeniKartBilgileriniGonder() {
-      var rolesetting = localStorage.getItem("RoleSetting");
-      console.log("rolesetting = " + rolesetting);
-      const uData = JSON.parse(localStorage.getItem("UserData"));
-      console.log(uData.roleId);
-      var token = localStorage.getItem("UserToken");
-      console.log(token);
-      var response = await this.$http.get(
-          "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
-          token
-        );
-        console.log(response.data);
+      // var rolesetting = localStorage.getItem("RoleSetting");
+      // console.log("rolesetting = " + rolesetting);
+      // const uData = JSON.parse(localStorage.getItem("UserData"));
+      // console.log(uData.roleId);
+      // var token = localStorage.getItem("UserToken");
+      // console.log(token);
+      // var response = await this.$http.get(
+      //     "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
+      //     token
+      //   );
+      //   console.log(response.data);
 
       
 
       // const uData = JSON.parse(localStorage.getItem("UserData"));
       // condole.log(uData.email);
-      // var kriterler1 = {
-      //     metin1: "SS19-00675",  // = sipariş numarası okutma // Mps Numarası okutma = M1907645,
-      //     queryKey: "StokDuzenleme",
-      //   };
-      //   var response = await this.$http.post(
-      //     "v1/Dynamic/GetQueryReplaceData",
-      //     kriterler1
-      //   );
-      //   console.log(JSON.parse(response.data.data.dataJson));
+      var kriterler1 = {
+          metin1: "BOBİN",  
+          queryKey: "MagazaMobilKodAdArama",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
+        console.log(JSON.parse(response.data.data.dataJson));
 
     },
   },

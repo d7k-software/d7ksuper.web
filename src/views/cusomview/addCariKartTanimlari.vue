@@ -48,11 +48,11 @@
         >
       </div>
       <!-- COL 2 -->
-      <div class="options">
+      <div class="vx-row options w-full">
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
-          :word-wrap-enabled="true"
+          :word-wrap-enabled="false"
           :columns="columns"
           :show-borders="true"
           :show-row-lines="true"
@@ -61,8 +61,12 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
+         
         >
+        
           <DxPaging :page-size="10" />
+           <!-- <DxPaging :enabled="false" /> -->
+          <DxScrolling column-rendering-mode="virtual" />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -92,9 +96,9 @@
               <vs-button
                 color="warning"
                 style="
-                  padding: 0.35rem 2rem !important;
-                  padding-left: 5px !important;
-                  width: 50px;
+                  padding: 0.15rem 2rem !important;
+                  padding-left:0px !important;
+                  width: 40px;
                 "
               >
                 <vs-avatar
@@ -107,10 +111,10 @@
               <vs-button
                 color="danger"
                 style="
-                  padding: 0.35rem 2rem !important;
+                  padding: 0.15rem 2rem !important;
                   margin-left: 10px;
-                  padding-left: 5px !important;
-                  width: 50px;
+                  padding-left: 0px !important;
+                  width: 40px;
                 "
               >
                 <vs-avatar
@@ -191,6 +195,7 @@
               </div>
               <div class="vx-col sm:w-3/3 w-full">
                 <vs-select
+                  :options="firmaTipleri"
                   autocomplete
                   class="selectExample"
                   label=""
@@ -278,6 +283,7 @@
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
+                    :options="sehirler"
                     autocomplete
                     class="selectExample"
                     label=""
@@ -291,6 +297,7 @@
                       v-for="(item, index) in sehirler"
                     />
                   </vs-select>
+
                   <div
                     class="
                       con-text-validation
@@ -309,6 +316,7 @@
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
+                    :options="ilceler"
                     autocomplete
                     class="selectExample"
                     label=""
@@ -395,6 +403,7 @@
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
+                    :options="nakliyeSekilleri"
                     autocomplete
                     class="selectExample"
                     label=""
@@ -446,6 +455,7 @@
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
+                    :options="odemeTurleri"
                     autocomplete
                     class="selectExample"
                     label=""
@@ -477,6 +487,7 @@
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
+                    :options="paraBirimleri"
                     autocomplete
                     class="selectExample"
                     label=""
@@ -544,8 +555,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-} 
-from "devextreme-vue/data-grid";
+} from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -554,6 +564,9 @@ import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
+
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -588,24 +601,34 @@ export default {
       columns: [
         {
           visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false,
+        },
+        {
+          visibleIndex: 1,
           caption: "Firma Kodu",
           dataField: "KOD",
           dataType: "string",
           visible: true,
+          width: "150px"
         },
         {
-          visibleIndex: 1,
+          visibleIndex: 2,
           caption: "Firma Adı",
           dataField: "AD",
           dataType: "string",
           visible: true,
+          width: "250px"
         },
         {
-          visibleIndex: 2,
+          visibleIndex: 3,
           caption: "Firma Tipi",
           dataField: "FIRMATIPI",
           dataType: "string",
           visible: true,
+          width: "80px"
         },
         {
           visibleIndex: 4,
@@ -613,34 +636,114 @@ export default {
           dataField: "ULKE",
           dataType: "string",
           visible: true,
+          width: "100px"
         },
         {
-          visibleIndex: 6,
+          visibleIndex: 5,
           caption: "Şehir",
           dataField: "SEHIR",
           dataType: "string",
           visible: true,
+          width: "100px"
         },
         {
-          visibleIndex: 8,
+          visibleIndex: 6,
           caption: "İlçe",
           dataField: "ILCE",
           dataType: "string",
           visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 7,
+          caption: "Adres",
+          dataField: "ADRES",
+          dataType: "string",
+          visible: true,
+          width: "300px"
+        },
+        {
+          visibleIndex: 8,
+          caption: "Telefon",
+          dataField: "TELEFON",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+         {
+          visibleIndex: 9,
+          caption: "Cep Telefon",
+          dataField: "CEPTELEFON",
+          dataType: "string",
+          visible: true,
+          width: "100px"
         },
         {
           visibleIndex: 10,
+          caption: "Fax",
+          dataField: "FAX",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 11,
+          caption: "Firma Yetkilisi",
+          dataField: "FIRMAYETKILISI",
+          dataType: "string",
+          visible: true,
+          width: "130px"
+        },
+        {
+          visibleIndex: 12,
+          caption: "Muhasebe Kodu",
+          dataField: "MUHASEBECODE",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 13,
+          caption: "Nakliye Şekli",
+          dataField: "NAKLIYESEKLI",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 14,
+          caption: "Ödeme Türü",
+          dataField: "ODEMETURU",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 15,
+          caption: "Para Birimi",
+          dataField: "PARABIRIMI",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 16,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
-          width: 125,
+          width: 107,
           visible: true,
           fixed: true,
           fixedPosition: "right",
           cellTemplate: "cariKartTemplate",
         },
       ],
-      dataSource: null,
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       dataSub: null,
       isMaster: false,
       selected: "",
@@ -689,6 +792,7 @@ export default {
       },
       popupActivo: false,
       popupAdd: false,
+      kriterler1: {},
     };
   },
 
@@ -713,6 +817,22 @@ export default {
       e.cancel = true;
     },
     async cariKartSil(deger) {
+
+      this.kriterler1 = {
+        metin1: deger.data.KOD.trim(),
+        queryKey: "CariKartTanimlariKartKontrol",
+      };
+      var reskont1 = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var geldat = JSON.parse(reskont1.data.data.dataJson);
+      if (geldat[0].HATA1 !== "" || geldat[0].HATA2 !== "") {
+        notify(geldat[0].HATA1 + '\n' + geldat[0].HATA2 , "error", 3000);
+        return;
+      }
+
+
       var request = {
         FunctionName: "CariKartSil",
         MacroName: "D7KSUP010",
@@ -725,6 +845,7 @@ export default {
       if (response.result == false) {
         notify(response.message, "error", 3000);
       } else {
+        this.dataSource.store().remove(deger.data.KOD.trim()).then(() => this.dataSource.reload());
         notify(
           "Silme İşlem Başarılı Bir Şekilde Gerçekleştirildi",
           "success",
@@ -735,23 +856,23 @@ export default {
     async cariKartDuzenle(deger) {
       this.firmaKoduDisable = true;
       this.popupTemizle();
+
       this.requestKartAdd.firmaKodu = deger.data.KOD;
       this.requestKartAdd.firmaAdi = deger.data.AD;
-
-      this.getFirmaTipi(deger.data.FIRMATIPIKOD);
-      this.getUlkeler(deger.data.ULKEKOD);
-      this.getSehirler(deger.data.SEHIRKOD);
-      this.getIlceler(deger.data.ILCEKOD);
-
+      this.requestKartAdd.firmaTipi = deger.data.FIRMATIPIKOD;
       this.requestKartAdd.adres = deger.data.ADRES;
-      (this.requestKartAdd.telefon = deger.data.TELEFON),
-        (this.requestKartAdd.ceptelefon = deger.data.CEPTELEFON),
-        (this.requestKartAdd.fax = deger.data.FAX),
-        (this.requestKartAdd.firmaYetkilisi = deger.data.FIRMAYETKILISI),
-        (this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE),
-        this.getNakliyeSekilleri(deger.data.NAKLIYESEKLIKOD);
-      this.getOdemeTurleri(deger.data.ODEMETURUKOD);
-      this.getParaBirimleri(deger.data.PARABIRIMIKOD);
+      this.requestKartAdd.telefon = deger.data.TELEFON;
+      this.requestKartAdd.ceptelefon = deger.data.CEPTELEFON;
+      this.requestKartAdd.fax = deger.data.FAX;
+      this.requestKartAdd.firmaYetkilisi = deger.data.FIRMAYETKILISI;
+      this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE;
+
+      this.getUlkeler(deger.data.ULKEKOD !== "" ? deger.data.ULKEKOD : null);
+      this.getSehirler(deger.data.SEHIRKOD !== "" ? deger.data.SEHIRKOD : null);
+      this.getIlceler(deger.data.ILCEKOD !== "" ? deger.data.ILCEKOD : null);
+      this.getNakliyeSekilleri(deger.data.NAKLIYESEKLIKOD !== "" ? deger.data.NAKLIYESEKLIKOD : null);
+      this.getOdemeTurleri(deger.data.ODEMETURUKOD !== "" ? deger.data.ODEMETURUKOD : null);
+      this.getParaBirimleri(deger.data.PARABIRIMIKOD !== "" ? deger.data.PARABIRIMIKOD : null);
 
       this.requestKartAdd.veritipi = "update";
 
@@ -774,13 +895,13 @@ export default {
         this.popupTemizle();
         this.requestKartAdd.firmaTipi = x;
         this.requestKartAdd.firmaKodu = yeniKod.data;
-        this.getFirmaTipi();
-        this.getUlkeler();
-        this.getSehirler();
-        this.getIlceler();
-        this.getNakliyeSekilleri();
-        this.getOdemeTurleri();
-        this.getParaBirimleri();
+        this.getFirmaTipi(null);
+        this.getUlkeler(null);
+        this.getSehirler(null);
+        this.getIlceler(null);
+        this.getNakliyeSekilleri(null);
+        this.getOdemeTurleri(null);
+        this.getParaBirimleri(null);
         this.requestKartAdd.veritipi = "create";
       }
       this.$vs.loading.close();
@@ -803,9 +924,9 @@ export default {
         this.firmaTipleri = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.requestKartAdd.firmaTipi = this.firmaTipleri.filter(
-          (s) => s.KOD == x
-        )[0].KOD;
+        this.requestKartAdd.firmaTipi = this.firmaTipleri
+          .filter((s) => s.KOD == x)[0]
+          .KOD.trim();
       }
     },
     async getNakliyeSekilleri(x) {
@@ -919,8 +1040,15 @@ export default {
       var response = await this.$http.get(
         "v1/Dynamic/GetAll?queryKey=CariKartTanimlariListele"
       );
-      console.log(JSON.parse(response.data.data.dataJson));
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: JSON.parse(response.data.data.dataJson),
+          key: "ID",
+        }),
+      });
+
+      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
     },
     async popupTemizle() {
@@ -949,6 +1077,7 @@ export default {
         notify("Zorunlu Alanları Doldurmanız Gerekmektedir.", "error", 1000);
         return;
       }
+
       this.firmaKoduDisable = false;
       var jsonmodel = {
         firmaKodu: this.requestKartAdd.firmaKodu,
@@ -969,6 +1098,59 @@ export default {
         veritipi: this.requestKartAdd.veritipi,
       };
 
+      var grideklemodel = {
+        ID: this.requestKartAdd.firmaKodu,
+        KOD: this.requestKartAdd.firmaKodu,
+        AD: this.requestKartAdd.firmaAdi,
+        FIRMATIPI: this.requestKartAdd.firmaTipi,
+        FIRMATIPIKOD: this.requestKartAdd.firmaTipi,
+        ULKE:
+          this.requestKartAdd.ulke !== ""
+            ? this.ulkeler.filter((s) => s.KOD == this.requestKartAdd.ulke)[0]
+                .AD
+            : "",
+        ULKEKOD: this.requestKartAdd.ulke,
+        SEHIR:
+          this.requestKartAdd.sehir !== ""
+            ? this.sehirler.filter((s) => s.KOD == this.requestKartAdd.sehir)[0]
+                .AD
+            : "",
+        SEHIRKOD: this.requestKartAdd.sehir,
+        ILCE:
+          this.requestKartAdd.ilce !== ""
+            ? this.ilceler.filter((s) => s.KOD == this.requestKartAdd.ilce)[0]
+                .AD
+            : "",
+        ILCEKOD: this.requestKartAdd.ilce,
+        ADRES: this.requestKartAdd.adres,
+        TELEFON: this.requestKartAdd.telefon,
+        CEPTELEFON: this.requestKartAdd.ceptelefon,
+        FAX: this.requestKartAdd.fax,
+        FIRMAYETKILISI: this.requestKartAdd.firmaYetkilisi,
+        NAKLIYESEKLI:
+          this.requestKartAdd.nakliyeSekli !== ""
+            ? this.nakliyeSekilleri.filter(
+                (s) => s.KOD == this.requestKartAdd.nakliyeSekli
+              )[0].AD
+            : "",
+        NAKLIYESEKLIKOD: this.requestKartAdd.nakliyeSekli,
+        MUHASEBECODE: this.requestKartAdd.muhasebeCode,
+        ODEMETURU:
+          this.requestKartAdd.odemeTuru !== ""
+            ? this.odemeTurleri.filter(
+                (s) => s.KOD == this.requestKartAdd.odemeTuru
+              )[0].AD
+            : "",
+        ODEMETURUKOD: this.requestKartAdd.odemeTuru,
+        PARABIRIMI:
+          this.requestKartAdd.paraBirimi !== ""
+            ? this.paraBirimleri.filter(
+                (s) => s.KOD == this.requestKartAdd.paraBirimi
+              )[0].AD
+            : "",
+        PARABIRIMIKOD: this.requestKartAdd.paraBirimi,
+      };
+
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "CariKartOlustur",
@@ -985,6 +1167,22 @@ export default {
       } else {
         notify("İşlem Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
         this.popupAdd = false;
+        console.log(this.requestKartAdd.veritipi);
+        if (this.requestKartAdd.veritipi == "create") {
+          this.dataSource
+            .store()
+            .insert(grideklemodel)
+            .then(() => this.dataSource.reload());
+        } else {
+          console.log("guncelmeme0");
+          console.log(this.requestKartAdd.firmaKodu);
+          this.dataSource
+            .store()
+            .update(this.requestKartAdd.firmaKodu, grideklemodel)
+            .then(() => this.dataSource.reload());
+          console.log("guncelmeme1");
+        }
+
         //this.requestKartAdd = null;
       }
     },
@@ -992,10 +1190,10 @@ export default {
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
-      }
+      // var columsData = settings.data.data.settingText;
+      // if (columsData != "") {
+      //   this.columns = eval(columsData);
+      // }
     },
   },
   created() {
