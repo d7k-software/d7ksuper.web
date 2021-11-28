@@ -2,9 +2,13 @@
   <vs-popup
     class="holamundo"
     title="İş Durumları"
-    :active.sync="showTodoStatus"
+    :active.sync="popAcilsinMi"
   >
-    <div id="data-list-list-view" class="data-list-container"></div>
+    <div id="data-list-list-view" class="data-list-container">
+
+        Serdar {{tabloAdi}}-- {{kosul}}
+
+    </div>
   </vs-popup>
 </template>
 
