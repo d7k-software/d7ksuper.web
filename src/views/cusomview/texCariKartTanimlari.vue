@@ -61,11 +61,9 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
-         
         >
-        
           <DxPaging :page-size="10" />
-           <!-- <DxPaging :enabled="false" /> -->
+          <!-- <DxPaging :enabled="false" /> -->
           <DxScrolling column-rendering-mode="virtual" />
           <DxPager
             :show-page-size-selector="true"
@@ -97,7 +95,7 @@
                 color="warning"
                 style="
                   padding: 0.15rem 2rem !important;
-                  padding-left:0px !important;
+                  padding-left: 0px !important;
                   width: 40px;
                 "
               >
@@ -612,7 +610,7 @@ export default {
           dataField: "KOD",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           visibleIndex: 2,
@@ -620,7 +618,7 @@ export default {
           dataField: "AD",
           dataType: "string",
           visible: true,
-          width: "250px"
+          width: "250px",
         },
         {
           visibleIndex: 3,
@@ -628,7 +626,7 @@ export default {
           dataField: "FIRMATIPI",
           dataType: "string",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           visibleIndex: 4,
@@ -636,7 +634,7 @@ export default {
           dataField: "ULKE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 5,
@@ -644,7 +642,7 @@ export default {
           dataField: "SEHIR",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 6,
@@ -652,7 +650,7 @@ export default {
           dataField: "ILCE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 7,
@@ -660,7 +658,7 @@ export default {
           dataField: "ADRES",
           dataType: "string",
           visible: true,
-          width: "300px"
+          width: "300px",
         },
         {
           visibleIndex: 8,
@@ -668,15 +666,15 @@ export default {
           dataField: "TELEFON",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
-         {
+        {
           visibleIndex: 9,
           caption: "Cep Telefon",
           dataField: "CEPTELEFON",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 10,
@@ -684,7 +682,7 @@ export default {
           dataField: "FAX",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 11,
@@ -692,7 +690,7 @@ export default {
           dataField: "FIRMAYETKILISI",
           dataType: "string",
           visible: true,
-          width: "130px"
+          width: "130px",
         },
         {
           visibleIndex: 12,
@@ -700,7 +698,7 @@ export default {
           dataField: "MUHASEBECODE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 13,
@@ -708,7 +706,7 @@ export default {
           dataField: "NAKLIYESEKLI",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 14,
@@ -716,7 +714,7 @@ export default {
           dataField: "ODEMETURU",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 15,
@@ -724,7 +722,7 @@ export default {
           dataField: "PARABIRIMI",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 16,
@@ -817,10 +815,9 @@ export default {
       e.cancel = true;
     },
     async cariKartSil(deger) {
-
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
-        queryKey: "CariKartTanimlariKartKontrol",
+        queryKey: "TexCariKartTanimlariKartKontrol",
       };
       var reskont1 = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -828,13 +825,12 @@ export default {
       );
       var geldat = JSON.parse(reskont1.data.data.dataJson);
       if (geldat[0].HATA1 !== "" || geldat[0].HATA2 !== "") {
-        notify(geldat[0].HATA1 + '\n' + geldat[0].HATA2 , "error", 3000);
+        notify(geldat[0].HATA1 + "\n" + geldat[0].HATA2, "error", 3000);
         return;
       }
 
-
       var request = {
-        FunctionName: "CariKartSil",
+        FunctionName: "TexCariKartSil",
         MacroName: "D7KSUP010",
         JsonParams: deger.data.KOD,
       };
@@ -845,7 +841,10 @@ export default {
       if (response.result == false) {
         notify(response.message, "error", 3000);
       } else {
-        this.dataSource.store().remove(deger.data.KOD.trim()).then(() => this.dataSource.reload());
+        this.dataSource
+          .store()
+          .remove(deger.data.KOD.trim())
+          .then(() => this.dataSource.reload());
         notify(
           "Silme İşlem Başarılı Bir Şekilde Gerçekleştirildi",
           "success",
@@ -870,9 +869,15 @@ export default {
       this.getUlkeler(deger.data.ULKEKOD !== "" ? deger.data.ULKEKOD : null);
       this.getSehirler(deger.data.SEHIRKOD !== "" ? deger.data.SEHIRKOD : null);
       this.getIlceler(deger.data.ILCEKOD !== "" ? deger.data.ILCEKOD : null);
-      this.getNakliyeSekilleri(deger.data.NAKLIYESEKLIKOD !== "" ? deger.data.NAKLIYESEKLIKOD : null);
-      this.getOdemeTurleri(deger.data.ODEMETURUKOD !== "" ? deger.data.ODEMETURUKOD : null);
-      this.getParaBirimleri(deger.data.PARABIRIMIKOD !== "" ? deger.data.PARABIRIMIKOD : null);
+      this.getNakliyeSekilleri(
+        deger.data.NAKLIYESEKLIKOD !== "" ? deger.data.NAKLIYESEKLIKOD : null
+      );
+      this.getOdemeTurleri(
+        deger.data.ODEMETURUKOD !== "" ? deger.data.ODEMETURUKOD : null
+      );
+      this.getParaBirimleri(
+        deger.data.PARABIRIMIKOD !== "" ? deger.data.PARABIRIMIKOD : null
+      );
 
       this.requestKartAdd.veritipi = "update";
 
@@ -908,7 +913,7 @@ export default {
     },
     async getOneriMusteriCartNo(x) {
       var request = {
-        FunctionName: "CariKartTanimlariOneriSonKart",
+        FunctionName: "TexCariKartTanimlariOneriSonKart",
         MacroName: "D7KSUP010",
         JsonParams: x,
       };
@@ -918,9 +923,14 @@ export default {
     },
     async getFirmaTipi(x) {
       if (this.firmaTipleri == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariFirmaTipiGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariFirmaTipiGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.firmaTipleri = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -931,9 +941,14 @@ export default {
     },
     async getNakliyeSekilleri(x) {
       if (this.nakliyeSekli == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariNakliyeSekliGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariNakliyeSekliGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.nakliyeSekilleri = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -944,9 +959,14 @@ export default {
     },
     async getOdemeTurleri(x) {
       if (this.odemeTuru == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariOdemeTuruGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariOdemeTuruGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.odemeTurleri = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -957,9 +977,14 @@ export default {
     },
     async getParaBirimleri(x) {
       if (this.paraBirimi == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariParaBirimiGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariParaBirimiGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.paraBirimleri = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -970,9 +995,14 @@ export default {
     },
     async getUlkeler(x) {
       if (this.ulkeler == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariUlkelerGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariUlkelerGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.ulkeler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -983,9 +1013,14 @@ export default {
     },
     async getSehirler(x) {
       if (this.sehirler == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariSehirlerGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariSehirlerGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
+
         this.sehirler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
@@ -996,8 +1031,12 @@ export default {
     },
     async getIlceler(x) {
       if (this.ilceler == null) {
-        var response = await this.$http.get(
-          "v1/Dynamic/GetAll?queryKey=CariKartTanimlariIlcelerGetir"
+        this.kriterler1 = {
+          queryKey: "TexCariKartTanimlariIlcelerGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
         );
         this.ilceler = JSON.parse(response.data.data.dataJson);
       }
@@ -1037,8 +1076,13 @@ export default {
     },
     async ListeleClick() {
       this.$vs.loading();
-      var response = await this.$http.get(
-        "v1/Dynamic/GetAll?queryKey=CariKartTanimlariListele"
+
+      this.kriterler1 = {
+        queryKey: "TexCariKartTanimlariListele",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
       );
 
       this.dataSource = new DataSource({
@@ -1153,7 +1197,7 @@ export default {
 
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
-        FunctionName: "CariKartOlustur",
+        FunctionName: "TexCariKartOlustur",
         MacroName: "D7KSUP010",
         JsonParams: jsonconvert,
       };
@@ -1190,10 +1234,10 @@ export default {
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
-      // var columsData = settings.data.data.settingText;
-      // if (columsData != "") {
-      //   this.columns = eval(columsData);
-      // }
+      var columsData = settings.data.data.settingText;
+      if (columsData != "") {
+        this.columns = eval(columsData);
+      }
     },
   },
   created() {

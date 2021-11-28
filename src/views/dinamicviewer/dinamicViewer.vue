@@ -22,7 +22,7 @@
     <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
-    <add-cariKartTanimlari v-if="type==0 && comp.key=='CariKartTanimlari'" :comp="comp" />
+    <tex-cariKartTanimlari v-if="type==0 && comp.key=='TexCariKartTanimlari'" :comp="comp" />
     
     <rapor-sevkiyatRaporuTemel v-if="type==1801 && comp.key=='SevkiyatRaporuTemel'" :comp="comp" />
     <rapor-sevkiyatRaporuMusteri v-if="type==1802 && (comp.key=='SevkiyatRaporuMusteri')" :comp="comp" />
@@ -53,7 +53,7 @@ import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
-import CariKartTanimlari from "../cusomview/addCariKartTanimlari";
+import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
@@ -83,7 +83,7 @@ export default {
         "unsuitability-list": UnsuitabilityList,
         "add-unsuitability": CreateUnsuitability,
         "add-stokKartTanimlari": StokKartTanimlari,
-        "add-cariKartTanimlari": CariKartTanimlari,
+        "tex-cariKartTanimlari": TexCariKartTanimlari,
 
         "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
         "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
