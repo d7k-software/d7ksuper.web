@@ -84,7 +84,7 @@
                 v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
                 class="router-header flex flex-wrap items-center mb-6"
               >
-           
+        
               
                 <div
                   class="content-area__heading"
@@ -168,7 +168,6 @@
                   class="shadow-lg btn-back-to-top"
                 />
               </back-to-top>
-  
               <transition :name="routerTransition" mode="out-in">
                 <router-view
                   @changeRouteTitle="changeRouteTitle"

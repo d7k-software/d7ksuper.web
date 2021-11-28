@@ -1,67 +1,139 @@
 <template>
-<vx-card title-color="primary" :title="active_pages.caption" style="z-index:6 !important;">
-    <div class="mt-5">
-        <vs-tabs alignment="fixed" v-if="reRender">
-            <vs-tab :label="component.name" v-for="component in active_pages.components.filter(x=>x.componentType!=8 && x.componentType!=9)" :key="component.key">
-                <dinamic-viwer :type="component.componentType" :url="component.endPoint" :comp="component" />
-            </vs-tab>
-        </vs-tabs>
-    </div>
-</vx-card>
+  <vx-card
+    title-color="primary"
+    style="z-index: 6 !important"
+  >
+    <ozel-sihirbaz
+      ref="sihirbaz"
+      color="rgba(var(--vs-primary), 1)"
+      :title="null"
+      :subtitle="null"
+      stepSize="sm"
+      shape="tab"
+      :hideButtons="true"
+      v-if="reRender"
+    >
+      <ozel-tab
+        slot-scope="props"
+        slot="step"
+        :tab="props.tab"
+        @click.native="navigateToTab(props.index)"
+        @keyup.enter.native="navigateToTab(props.index)"
+        :step-size="props.stepSize"
+        :transition="props.transition"
+        :index="props.index"
+      >
+      </ozel-tab>
+
+      <tab-content
+        :title="component.name"
+        v-for="component in active_pages.components.filter(
+          (x) => x.componentType != 8 && x.componentType != 9
+        )"
+        :key="component.key"
+        class="mb-5"
+      >
+        <dinamic-viwer
+          :type="component.componentType"
+          :url="component.endPoint"
+          :comp="component"
+        />
+      </tab-content>
+      <!-- <template slot="footer">
+          <div class="wizard-footer-left"></div>
+          <div class="wizard-footer-right"></div>
+        </template> -->
+    </ozel-sihirbaz>
+  </vx-card>
 </template>
 
+    
 <script>
 import DinamicViewer from "./dinamicviewer/dinamicViewer";
+import { FormWizard, TabContent } from "vue-form-wizard";
+import "vue-form-wizard/dist/vue-form-wizard.min.css";
+import OzelTab from "./ozelTab.vue";
+import OzelSihirbaz from './ozelSihirbaz.vue';
 export default {
-    components: {
-        "dinamic-viwer": DinamicViewer,
-    },
-    data() {
-        return {
-            reRender: true,
-            active_pages: {
-                caption: "",
-                components: [],
-            },
-            components: [],
-        };
-    },
-    metaInfo() {
-        return {
-            title: this.active_pages.caption,
-            subTitle: this.active_pages.caption,
-        };
-    },
-    methods: {
-        getData() {
-            var menus = JSON.parse(localStorage.getItem("UserMenu"));
-            var mapped = [];
-            menus.forEach((menu) => {
-                mapped.push(...menu.pages);
-            });
+  components: {
+    "dinamic-viwer": DinamicViewer,
+    FormWizard,
+    TabContent,
+    OzelTab,
+    OzelSihirbaz,
+  },
+  data() {
+    return {
+      reRender: true,
+      active_pages: {
+        caption: "",
+        components: [],
+      },
+      components: [],
+    };
+  },
+  metaInfo() {
+    return {
+      title: this.active_pages.caption,
+      subTitle: this.active_pages.caption,
+    };
+  },
+  methods: {
+    getData() {
+      var menus = JSON.parse(localStorage.getItem("UserMenu"));
+      var mapped = [];
+      menus.forEach((menu) => {
+        mapped.push(...menu.pages);
+      });
 
-            var params_id = this.$route.params.paramsId;
-            this.active_pages = mapped.filter((x) => x.key == params_id)[0];
-            console.warn(this.active_pages);
-            if (this.active_pages == null) {
-                this.$router.push({
-                    name: "page-error-403",
-                });
-            }
-            //this.metaInfo(this.active_pages.caption);
-        },
+      var params_id = this.$route.params.paramsId;
+      this.active_pages = mapped.filter((x) => x.key == params_id)[0];
+      console.warn(this.active_pages);
+      if (this.active_pages == null) {
+        this.$router.push({
+          name: "page-error-403",
+        });
+      }
+      //this.metaInfo(this.active_pages.caption);
     },
-    created() {
-        this.getData();
+    navigateToTab(index) {
+      var wizard = this.$refs.sihirbaz;
+      wizard.changeTab(wizard.activeTabIndex, index);
     },
-    watch: {
-        "$route.params.paramsId"() {
-            this.getData();
-            this.reRender = false;
-            this.$nextTick(() => {
-                this.reRender = true;
-            });
-        },
+  },
+  mounted() {
+    var wizard = this.$refs.sihirbaz;
+    wizard.activateAll();
+  },
+  created() {
+    this.getData();
+  },
+  watch: {
+    "$route.params.paramsId"() {
+      this.getData();
+      this.reRender = false;
+      this.$nextTick(() => {
+        this.reRender = true;
+      });
     },
+  },
 };
 </script>
+<style>
+[dir] .vue-form-wizard .wizard-header {
+    padding: 0px !important;
+    border-radius: 3px 3px 0 0;
+    text-align: center;
+}
+[dir] .vue-form-wizard .wizard-tab-content {
+    padding: 20px 0px 0px;
+}
+
+/* [dir] .vx-card .vx-card__collapsible-content .vx-card__body {
+    padding: 0rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+} */
+</style>
