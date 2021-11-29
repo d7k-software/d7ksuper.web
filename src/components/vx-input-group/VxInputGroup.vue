@@ -1,9 +1,12 @@
 <template functional>
   <div class="vx-input-group flex" :class="data.staticClass">
-
     <!-- SLOT: PREPEND -->
-    <div class="vx-input-group-prepend flex" :class="props.prependClasses" v-if="slots().prepend">
-      <slot name="prepend"></slot>
+    <div
+      class="vx-input-group-prepend flex"
+      :class="props.prependClasses"
+      v-if="slots().prepend"
+    >
+      <slot name="prepend"> </slot>
     </div>
 
     <!-- SLOT: DEFAULT -->
@@ -12,7 +15,11 @@
     </div>
 
     <!-- SLOT: APPEND -->
-    <div class="vx-input-group-append flex" :class="props.appendClasses" v-if="slots().append">
+    <div
+      class="vx-input-group-append flex"
+      :class="props.appendClasses"
+      v-if="slots().append"
+    >
       <slot name="append"></slot>
     </div>
   </div>
@@ -20,12 +27,12 @@
 
 <script>
 export default {
-  name: 'vx-input-group',
+  name: "vx-input-group",
   props: {
-    prependClasses : { type: String },
-    appendClasses  : { type: String }
-  }
-}
+    prependClasses: { type: String },
+    appendClasses: { type: String },
+  },
+};
 </script>
 
 <style lang="scss">

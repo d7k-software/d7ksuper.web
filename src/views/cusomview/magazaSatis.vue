@@ -506,13 +506,16 @@ export default {
   },
 
   methods: {
-    veridegisimi(tablonunAdi,kosulu,verileri) {
-      //burası grup popupından gelen haber gibi
-      //bize gelen bu bilgilere göre verinin değiştiğini öğreneceğimiz için ekleme yapabiliriz.
-      //buradan gelen veriler değerinide iligli veri kümesine eklersek güncellemiş oluyoruz 
+    veridegisimi(tablonunAdi, kosulu, verileri) {
       console.log(tablonunAdi);
       console.log(kosulu);
-      console.log(verileri);
+      if (kosulu == "CARGK3") {
+        this.grup1Veriler = verileri;
+      } else if (kosulu == "CARGK2") {
+        this.grup2Veriler = verileri;
+      }
+
+      //güncellenen bilgi tekrar bize dönüyor bu bilgi ile istediğimiz yeri doldurabiliriz.
     },
     setFocus(bool) {
       this.isFocus = bool;
@@ -683,7 +686,6 @@ export default {
   },
 
   created() {
-    console.log(this.siparisler);
     this.initGrup1();
     this.initGrup2();
   },

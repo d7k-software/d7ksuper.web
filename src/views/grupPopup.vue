@@ -37,24 +37,12 @@
 <DxDataGrid
       id="gridContainer"
       :data-source="veriler"
-       :allow-column-reordering="true"
+      :allow-column-reordering="true"
       :show-borders="true"
       :selected-row-keys="selectedItemKeys"
       @selection-changed="selectionChanged"
-       :show-row-lines="true"
-       :onToolbarPreparing="duzenleButonlari"
-       @editing-start="logEvent('EditingStart')"
-      @init-new-row="logEvent('InitNewRow')"
-      @row-inserting="logEvent('RowInserting')"
-      @row-inserted="logEvent('RowInserted')"
-      @row-updating="logEvent('RowUpdating')"
-      @row-updated="logEvent('RowUpdated')"
-      @row-removing="logEvent('RowRemoving')"
-      @row-removed="logEvent('RowRemoved')"
-      @saving="logEvent('Saving')"
-      @saved="logEvent('Saved')"
-      @edit-canceling="logEvent('EditCanceling')"
-      @edit-canceled="logEvent('EditCanceled')"
+      :show-row-lines="true"
+      :onToolbarPreparing="duzenleButonlari"
     >
     <DxEditing
         :allow-updating="true"
@@ -120,13 +108,7 @@ export default {
       selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
-      deleteRecords: () => {
-        // this.selectedItemKeys.forEach((key) => {
-        //   this.dataSource.store().remove(key);
-        // });
-        // this.selectedItemKeys = [];
-        // this.dataSource.reload();
-      },
+      deleteRecords: () => {},
     };
   },
   name: "GrupPopup",
@@ -212,7 +194,6 @@ export default {
   },
   mounted() {
     this.insertBody();
-    this.initData();
   },
   methods: {
     giveColor(color) {
@@ -240,22 +221,28 @@ export default {
       let elx = this.$refs.con;
       document.body.insertBefore(elx, document.body.firstChild);
     },
-    initData() {},
-    logEvent(eventName) {
-      // if (eventName == "RowUpdated") {
-        //burada haber verirken 3 faktörü dikkate alıcaz 
-        //inserted
-        //ss
-        //removed
-        //updated 
-        //bunlardan biri olunca arka tarafa yeni veriyi yollayacağız oradaki select kutusu güncellenmiş olacak bizde buradan listeyi sunucuya atıp güncelleme yapmış olcaz.
-      this.$emit("veridegisimiemit", this.tabloAdi,this.kosul,this.veriler);
-      //}
-      //update olayını ayrıca almak mümkün
-      //silme ayrıca mümkün
-      //kaydetme ayrıca mümkün nasıl yaparız düşünelim
-    },
     duzenleButonlari(e) {
+      let self = this;
+      e.toolbarOptions.items[1].options.onClick = function (x) {
+        e.component.saveEditData();
+        self.$emit(
+          "veridegisimiemit",
+          self.tabloAdi,
+          self.kosul,
+          self.veriler,
+          true
+        );
+
+        let guncellemeModeli = {
+          tabloAdi: self.tabloAdi,
+          evrakNo: self.kosul,
+          data: self.veriler,
+        };
+
+        console.log(guncellemeModeli);
+        //sunucya istek atacağız
+        //load bar açarız..
+      };
       e.toolbarOptions.items[0].showText = "always";
       e.toolbarOptions.items[0].options.text = "Yeni Satır Ekle";
       e.toolbarOptions.items[0].options.hint = "Satır Ekle";

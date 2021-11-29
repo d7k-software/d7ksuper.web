@@ -127,6 +127,33 @@
         </DxDataGrid>
       </div>
     </div>
+    <!-- <grup-popup
+      class="holamundo"
+      title="Ülkeler"
+      tabloAdi="GECOSST"
+      kosul="|ISO3166"
+      :veriler="ulkeler"
+      :active.sync="ulkelerPopupActive"
+      @veridegisimiemit="veridegisimi"
+    /> -->
+    <!-- <grup-popup
+      class="holamundo"
+      title="Şehirler"
+      tabloAdi="GECOUST"
+      kosul="SEHIR"
+      :veriler="sehirler"
+      :active.sync="sehirlerPopupActive"
+      @veridegisimiemit="veridegisimi"
+    /> -->
+    <grup-popup
+      class="holamundo"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
     <vs-popup
       fullscreen
       class="holamundo"
@@ -231,22 +258,40 @@
                   <span>Ülke</span>
                 </div>
                 <div class="w-full">
-                  <vs-select
-                    :options="ulkeler"
-                    :value="id"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.ulke"
-                    width="100%"
+                  <vx-input-group
+                    class="mb-base"
+                    prependClasses="border border-solid border-grey border-r-0"
                   >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in ulkeler"
-                    />
-                  </vs-select>
+                    <template slot="prepend">
+                      <div class="prepend-text">
+                        <a
+                          href="#"
+                          @click="
+                            popupAc('Ülkeler', 'GECOSST', '|ISO3166', ulkeler)
+                          "
+                          class="flex items-center text-sm"
+                        >
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </a>
+                      </div>
+                    </template>
+                    <vs-select
+                      :options="ulkeler"
+                      :value="id"
+                      autocomplete
+                      class="selectExample"
+                      label=""
+                      v-model="requestKartAdd.ulke"
+                      width="100%"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.AD"
+                        v-for="(item, index) in ulkeler"
+                      />
+                    </vs-select>
+                  </vx-input-group>
                   <div
                     class="
                       con-text-validation
@@ -280,21 +325,40 @@
                   <span>Şehir</span>
                 </div>
                 <div class="vx-col w-full">
-                  <vs-select
-                    :options="sehirler"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.sehir"
-                    width="100%"
+                  <!-- @contextmenu.prevent="" -->
+                  <vx-input-group
+                    class="mb-base"
+                    prependClasses="border border-solid border-grey border-r-0"
                   >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in sehirler"
-                    />
-                  </vs-select>
+                    <template slot="prepend">
+                      <div class="prepend-text">
+                        <a
+                          href="#"
+                          @click="
+                            popupAc('Şehirler', 'GECOUST', 'SEHIR', sehirler)
+                          "
+                          class="flex items-center text-sm"
+                        >
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </a>
+                      </div>
+                    </template>
+                    <vs-select
+                      :options="sehirler"
+                      autocomplete
+                      class="selectExample"
+                      label=""
+                      v-model="requestKartAdd.sehir"
+                      width="100%"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.AD"
+                        v-for="(item, index) in sehirler"
+                      />
+                    </vs-select>
+                  </vx-input-group>
 
                   <div
                     class="
@@ -318,6 +382,7 @@
                     autocomplete
                     class="selectExample"
                     label=""
+                    @input="deneme"
                     v-model="requestKartAdd.ilce"
                     width="100%"
                   >
@@ -562,9 +627,10 @@ import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
-
+import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -572,7 +638,9 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
+    VueContext,
     DxCheckBox,
+    GrupPopup,
     DxPopup,
     DxScrollView,
     DxButton,
@@ -745,6 +813,8 @@ export default {
       dataSub: null,
       isMaster: false,
       selected: "",
+      ulkelerPopupActive: false,
+      sehirlerPopupActive: false,
       taskEndPopup: false,
       selectedEndTask: [],
       pageSizes: 10,
@@ -791,10 +861,32 @@ export default {
       popupActivo: false,
       popupAdd: false,
       kriterler1: {},
+      aktifPopupBaslik: "",
+      aktifPopupTablo: "",
+      aktifPopupEvrakNo: "",
+      aktifPopupVeriler: [],
+      aktifPopupAc: false,
     };
   },
 
   methods: {
+    popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
+      this.aktifPopupBaslik = popupBaslik;
+      this.aktifPopupTablo = popupTablo;
+      this.aktifPopupEvrakNo = popupEvrakNo;
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupAc = true;
+    },
+    veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
+      //grup popupdan sana gelen cevap
+      if (basariDurumu == true) {
+        if (kosulu == "|ISO3166") {
+          this.ulkeler = verileri;
+        } else if (kosulu == "SEHIR") {
+          this.sehirler = verileri;
+        }
+      }
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -813,6 +905,9 @@ export default {
         });
       });
       e.cancel = true;
+    },
+    deneme(aaa) {
+      console.log(aaa);
     },
     async cariKartSil(deger) {
       this.kriterler1 = {
