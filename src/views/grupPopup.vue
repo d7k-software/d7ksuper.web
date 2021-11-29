@@ -245,6 +245,7 @@ export default {
       // if (eventName == "RowUpdated") {
         //burada haber verirken 3 faktörü dikkate alıcaz 
         //inserted
+        //ss
         //removed
         //updated 
         //bunlardan biri olunca arka tarafa yeni veriyi yollayacağız oradaki select kutusu güncellenmiş olacak bizde buradan listeyi sunucuya atıp güncelleme yapmış olcaz.
