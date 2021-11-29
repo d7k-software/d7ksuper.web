@@ -1,220 +1,223 @@
 <template>
-  <form-wizard
-    color="rgba(var(--vs-primary), 1)"
-    :title="null"
-    :subtitle="null"
-    finishButtonText="Siparişi Kaydet"
-    nextButtonText="Siparişi Tamamla"
-    backButtonText="Geri"
-    shape="circle"
-    stepSize="sm"
-    @on-complete="orderSave"
-  >
-    <tab-content
-      title="Sipariş Bilgileri"
-      class="mb-5"
-      icon="feather icon-shopping-cart"
+  <div>
+    <form-wizard
+      color="rgba(var(--vs-primary), 1)"
+      :title="null"
+      :subtitle="null"
+      finishButtonText="Siparişi Kaydet"
+      nextButtonText="Siparişi Tamamla"
+      backButtonText="Geri"
+      shape="circle"
+      stepSize="sm"
+      @on-complete="orderSave"
     >
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-2/3">
-          <vx-card class="mt-base">
-            <div class="vx-row w-full">
-              <div class="vx-col w-full">
-                <div class="vx-row w-full">
-                  <div class="vx-col sm:w-2/5 w-full">
-                    <div class="w-full">
-                      <span>Barkod</span>
-                    </div>
-                    <vs-input
-                      v-model="kriterler.barkod"
-                      label=""
-                      icon-no-border
-                      ref="barkodGirisi"
-                      class="w-full"
-                      icon="icon-align-justify"
-                      icon-pack="feather"
-                      autocomplete="nope"
-                      @change="barkodCikis"
-                      v-on:focus="setFocus(true)"
-                      v-on:blur="setFocus(false)"
-                    />
-                    <div
-                      class="
-                        con-text-validation
-                        span-text-validation-danger
-                        vs-input--text-validation-span
-                      "
-                    >
-                      <span class="span-text-validation"> . </span>
-                    </div>
-                  </div>
-                  <div class="vx-col sm:w-3/5 w-full">
-                    <div class="w-full">
-                      <span>Stok Kodu / Stok Adı ile Arama </span>
-                    </div>
-                    <div class="w-full">
-                      <v-select
-                        label="AD"
-                        @input="kodAdSourceCikis"
-                        :filterable="false"
-                        :options="options"
-                        :getOptionLabel="(options) => options.AD"
-                        @search="onSearch"
-                        v-model="kriterler.kodAdSource"
-                        style="width: 100%; height: 30px"
+      <tab-content
+        title="Sipariş Bilgileri"
+        class="mb-5"
+        icon="feather icon-shopping-cart"
+      >
+        <div class="vx-row">
+          <!-- tabloAdi="GECOUST" kosul="CARGK3" :veriler="grup1Veriler" -->
+
+          <div class="vx-col w-full lg:w-2/3">
+            <vx-card class="mt-base">
+              <div class="vx-row w-full">
+                <div class="vx-col w-full">
+                  <div class="vx-row w-full">
+                    <div class="vx-col sm:w-2/5 w-full">
+                      <div class="w-full">
+                        <span>Barkod</span>
+                      </div>
+                      <vs-input
+                        v-model="kriterler.barkod"
+                        label=""
+                        icon-no-border
+                        ref="barkodGirisi"
+                        class="w-full"
+                        icon="icon-align-justify"
+                        icon-pack="feather"
+                        autocomplete="nope"
+                        @change="barkodCikis"
+                        v-on:focus="setFocus(true)"
+                        v-on:blur="setFocus(false)"
+                      />
+                      <div
+                        class="
+                          con-text-validation
+                          span-text-validation-danger
+                          vs-input--text-validation-span
+                        "
                       >
-                        <template slot="no-options"> Ürün ara.. </template>
-                        <template slot="option" slot-scope="option">
-                          <div class="d-center">
-                            {{ option["AD"] }}
-                          </div>
-                        </template>
-                        <template slot="selected-option" slot-scope="option">
-                          <div class="selected d-center">
-                            {{ option["AD"] }}
-                          </div>
-                        </template>
-                      </v-select>
+                        <span class="span-text-validation"> . </span>
+                      </div>
+                    </div>
+                    <div class="vx-col sm:w-3/5 w-full">
+                      <div class="w-full">
+                        <span>Stok Kodu / Stok Adı ile Arama </span>
+                      </div>
+                      <div class="w-full">
+                        <v-select
+                          label="AD"
+                          @input="kodAdSourceCikis"
+                          :filterable="false"
+                          :options="options"
+                          :getOptionLabel="(options) => options.AD"
+                          @search="onSearch"
+                          v-model="kriterler.kodAdSource"
+                          style="width: 100%; height: 30px"
+                        >
+                          <template slot="no-options"> Ürün ara.. </template>
+                          <template slot="option" slot-scope="option">
+                            <div class="d-center">
+                              {{ option["AD"] }}
+                            </div>
+                          </template>
+                          <template slot="selected-option" slot-scope="option">
+                            <div class="selected d-center">
+                              {{ option["AD"] }}
+                            </div>
+                          </template>
+                        </v-select>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="vx-row w-full" style="margin: 0">
-              <div class="vx-row w-full" style="width: 100%; margin: 0px">
-                <DxDataGrid
-                  id="gridContainer"
-                  :data-source="dataSource"
-                  :show-borders="true"
-                  @row-updated="calcTottal"
-                  @row-removed="calcTottal"
-                  :selected-row-keys="selectedItemKeys"
-                  @selection-changed="selectionChanged"
-                >
-                  <!-- <DxSummary>
+              <div class="vx-row w-full" style="margin: 0">
+                <div class="vx-row w-full" style="width: 100%; margin: 0px">
+                  <DxDataGrid
+                    id="gridContainer"
+                    :data-source="dataSource"
+                    :show-borders="true"
+                    @row-updated="calcTottal"
+                    @row-removed="calcTottal"
+                    :selected-row-keys="selectedItemKeys"
+                    @selection-changed="selectionChanged"
+                  >
+                    <!-- <DxSummary>
                 <DxTotalItem column="TUTAR" summary-type="sum" />
               </DxSummary> -->
-                  <DxEditing
-                    :allow-updating="true"
-                    :allow-adding="false"
-                    :allow-deleting="true"
-                    mode="cell"
-                  />
-                  <DxPaging :enabled="false" />
-                  <DxColumn data-field="ID" caption="ID" :visible="false" />
-                  <DxColumn
-                    :width="120"
-                    data-field="KOD"
-                    caption="Stok Kodu"
-                    :allow-editing="false"
-                  />
-                  <DxColumn
-                    data-field="AD"
-                    caption="Stok Adı"
-                    :allow-editing="false"
-                  />
-                  <DxColumn
-                    :width="90"
-                    data-field="MIKTAR"
-                    caption="Miktar"
-                    alignment="right"
-                    format="#,##0.###"
-                    dataType="number"
-                  >
-                  </DxColumn>
-                  <DxColumn
-                    :width="90"
-                    data-field="B_OR_FIYAT_1"
-                    format="#,##0.00"
-                    alignment="right"
-                    dataType="number"
-                    caption="Birim Fiyat"
-                  />
-                  <DxColumn
-                    :width="90"
-                    data-field="TUTAR"
-                    format="#,##0.00"
-                    alignment="right"
-                    dataType="number"
-                    caption="Tutar"
-                    :allow-editing="false"
-                    :calculate-cell-value="calcRowPrice"
-                  />
-                  <DxColumn
-                    :width="90"
-                    data-field="ISKONTO"
-                    format="#,##0.00"
-                    alignment="right"
-                    dataType="number"
-                    caption="İskonto"
-                  />
-                  <DxColumn
-                    :width="90"
-                    data-field="NET_TUTAR"
-                    format="#,##0.00"
-                    alignment="right"
-                    dataType="number"
-                    caption="Net Tutar"
-                    :allow-editing="false"
-                    :calculate-cell-value="calcRowNetPrice"
-                  />
-                </DxDataGrid>
+                    <DxEditing
+                      :allow-updating="true"
+                      :allow-adding="false"
+                      :allow-deleting="true"
+                      mode="cell"
+                    />
+                    <DxPaging :enabled="false" />
+                    <DxColumn data-field="ID" caption="ID" :visible="false" />
+                    <DxColumn
+                      :width="120"
+                      data-field="KOD"
+                      caption="Stok Kodu"
+                      :allow-editing="false"
+                    />
+                    <DxColumn
+                      data-field="AD"
+                      caption="Stok Adı"
+                      :allow-editing="false"
+                    />
+                    <DxColumn
+                      :width="90"
+                      data-field="MIKTAR"
+                      caption="Miktar"
+                      alignment="right"
+                      format="#,##0.###"
+                      dataType="number"
+                    >
+                    </DxColumn>
+                    <DxColumn
+                      :width="90"
+                      data-field="B_OR_FIYAT_1"
+                      format="#,##0.00"
+                      alignment="right"
+                      dataType="number"
+                      caption="Birim Fiyat"
+                    />
+                    <DxColumn
+                      :width="90"
+                      data-field="TUTAR"
+                      format="#,##0.00"
+                      alignment="right"
+                      dataType="number"
+                      caption="Tutar"
+                      :allow-editing="false"
+                      :calculate-cell-value="calcRowPrice"
+                    />
+                    <DxColumn
+                      :width="90"
+                      data-field="ISKONTO"
+                      format="#,##0.00"
+                      alignment="right"
+                      dataType="number"
+                      caption="İskonto"
+                    />
+                    <DxColumn
+                      :width="90"
+                      data-field="NET_TUTAR"
+                      format="#,##0.00"
+                      alignment="right"
+                      dataType="number"
+                      caption="Net Tutar"
+                      :allow-editing="false"
+                      :calculate-cell-value="calcRowNetPrice"
+                    />
+                  </DxDataGrid>
+                </div>
               </div>
-            </div>
-          </vx-card>
-        </div>
-        <div class="vx-col w-full lg:w-1/3">
-          <!-- style="" -->
-          <div id="printMe" style="margin: 10px; display: none">
-            <div
-              class="flex justify-between mb-2"
-              style="text-align: end; margin-right: 10px"
-            >
-              <span class="font-medium text-black"></span>
-              <span class="font-medium text-black">{{
-                formatDate(new Date())
-              }}</span>
-            </div>
-            <h3
-              style="
-                font-weight: 500 !important;
-                --text-opacity: 1 !important;
-                color: #22292f !important;
-                text-align: center;
-              "
-            >
-              SİPARİŞ FİŞİ
-            </h3>
-            <vs-divider />
-            <vs-table :data="siparisler">
-              <template slot="thead">
-                <vs-th>Ürün</vs-th>
-                <vs-th>Adet</vs-th>
-                <vs-th>Tutar</vs-th>
-              </template>
-              <template slot-scope="{ data }">
-                <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-                  <vs-td :data="data[indextr].AD">
-                    {{ data[indextr].AD }}
-                  </vs-td>
+            </vx-card>
+          </div>
+          <div class="vx-col w-full lg:w-1/3">
+            <!-- style="" -->
+            <div id="printMe" style="margin: 10px; display: none">
+              <div
+                class="flex justify-between mb-2"
+                style="text-align: end; margin-right: 10px"
+              >
+                <span class="font-medium text-black"></span>
+                <span class="font-medium text-black">{{
+                  formatDate(new Date())
+                }}</span>
+              </div>
+              <h3
+                style="
+                  font-weight: 500 !important;
+                  --text-opacity: 1 !important;
+                  color: #22292f !important;
+                  text-align: center;
+                "
+              >
+                SİPARİŞ FİŞİ
+              </h3>
+              <vs-divider />
+              <vs-table :data="siparisler">
+                <template slot="thead">
+                  <vs-th>Ürün</vs-th>
+                  <vs-th>Adet</vs-th>
+                  <vs-th>Tutar</vs-th>
+                </template>
+                <template slot-scope="{ data }">
+                  <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+                    <vs-td :data="data[indextr].AD">
+                      {{ data[indextr].AD }}
+                    </vs-td>
 
-                  <vs-td :data="data[indextr].MIKTAR">
-                    {{ data[indextr].MIKTAR }}
-                  </vs-td>
+                    <vs-td :data="data[indextr].MIKTAR">
+                      {{ data[indextr].MIKTAR }}
+                    </vs-td>
 
-                  <vs-td :data="data[indextr].NET_TUTAR">
-                    {{
-                      (data[indextr].MIKTAR * data[indextr].B_OR_FIYAT_1 -
-                        data[indextr].ISKONTO)
-                        | toCurrency
-                    }}
-                  </vs-td>
-                </vs-tr>
-              </template>
-            </vs-table>
+                    <vs-td :data="data[indextr].NET_TUTAR">
+                      {{
+                        (data[indextr].MIKTAR * data[indextr].B_OR_FIYAT_1 -
+                          data[indextr].ISKONTO)
+                          | toCurrency
+                      }}
+                    </vs-td>
+                  </vs-tr>
+                </template>
+              </vs-table>
 
-            <!-- <div
+              <!-- <div
           class="flex justify-between mb-3"
           :data="tr" :key="indextr" v-for="(tr, indextr) in siparisler"
         >
@@ -222,61 +225,69 @@
           <span class="font-medium text-black">{{ tr.MIKTAR }}</span>
           <span class="font-medium text-black">{{ tr.MIKTAR * tr.B_OR_FIYAT_1 - tr.ISKONTO | toCurrency}}</span>
         </div> -->
-            <vs-divider />
-            <div
-              class="flex justify-between mb-3"
-              style="text-align: end; margin-right: 10px"
-            >
-              <span class="font-medium text-black"></span>
-              <span class="font-semibold text-black">Tutar</span>
-              <span class="font-medium text-black">{{
-                prices.totalPrice | toCurrency
-              }}</span>
+              <vs-divider />
+              <div
+                class="flex justify-between mb-3"
+                style="text-align: end; margin-right: 10px"
+              >
+                <span class="font-medium text-black"></span>
+                <span class="font-semibold text-black">Tutar</span>
+                <span class="font-medium text-black">{{
+                  prices.totalPrice | toCurrency
+                }}</span>
+              </div>
             </div>
-          </div>
-          <vx-card class="mt-base">
-            <p class="font-semibold mb-3">Toplamlar</p>
-            <div class="flex justify-between mb-2">
-              <span class="font-medium text-grey">Tutar </span>
-              <span class="font-medium text-black">{{
-                prices.price | toCurrency
-              }}</span>
-            </div>
-            <div class="flex justify-between mb-2">
-              <span class="font-medium text-grey">İskonto</span>
-              <span class="font-medium text-success">{{
-                prices.discount | toCurrency
-              }}</span>
-            </div>
+            <vx-card class="mt-base">
+              <p class="font-semibold mb-3">Toplamlar</p>
+              <div class="flex justify-between mb-2">
+                <span class="font-medium text-grey">Tutar </span>
+                <span class="font-medium text-black">{{
+                  prices.price | toCurrency
+                }}</span>
+              </div>
+              <div class="flex justify-between mb-2">
+                <span class="font-medium text-grey">İskonto</span>
+                <span class="font-medium text-success">{{
+                  prices.discount | toCurrency
+                }}</span>
+              </div>
 
-            <vs-divider />
+              <vs-divider />
 
-            <div class="flex justify-between font-semibold mb-3">
-              <span>Toplam Tutar</span>
-              <span>{{ prices.totalPrice | toCurrency }}</span>
-            </div>
+              <div class="flex justify-between font-semibold mb-3">
+                <span>Toplam Tutar</span>
+                <span>{{ prices.totalPrice | toCurrency }}</span>
+              </div>
 
-            <!-- <vs-button class="w-full mb-3" @click="orderSave"
+              <!-- <vs-button class="w-full mb-3" @click="orderSave"
               >Siparişi Kaydet</vs-button
             > -->
 
-            <vs-button class="w-full" @click="ciktiAl"
-              >Siparişi Yazdır</vs-button
-            >
-          </vx-card>
+              <vs-button class="w-full" @click="ciktiAl"
+                >Grup Popup Deneme GK3</vs-button
+              >
+              <vs-divider />
+              <vs-button class="w-full" @click="ciktiAl2"
+                >Grup Popup Deneme GK2</vs-button
+              >
+            </vx-card>
+          </div>
         </div>
-      </div>
-    </tab-content>
-    <tab-content
-      title="Müşteri Bilgileri"
-      class="mb-5"
-      icon="feather icon-credit-card"
-    >
-      ASDASD
-    </tab-content>
-    <tab-content title="Ödeme Bilgileri" class="mb-5" icon="feather icon-check">
-    </tab-content>
-    <!-- <template slot="footer" slot-scope="props">
+      </tab-content>
+      <tab-content
+        title="Müşteri Bilgileri"
+        class="mb-5"
+        icon="feather icon-credit-card"
+      >
+        ASDASD
+      </tab-content>
+      <tab-content
+        title="Ödeme Bilgileri"
+        class="mb-5"
+        icon="feather icon-check"
+      >
+      </tab-content>
+      <!-- <template slot="footer" slot-scope="props">
        <div class="wizard-footer-left">
            <wizard-button  v-if="props.activeTabIndex > 0 && !props.isLastStep" @click.native="props.prevTab()" :style="props.fillButtonStyle">asdadasd</wizard-button>
         </div>
@@ -286,7 +297,27 @@
           <wizard-button v-else @click.native="alert('Done')" class="wizard-footer-right finish-button" :style="props.fillButtonStyle">  {{props.isLastStep ? 'Done' : 'Next'}}</wizard-button>
         </div>
 </template> -->
-  </form-wizard>
+    </form-wizard>
+    <grup-popup
+      class="holamundo"
+      title="grup 1"
+      tabloAdi="GECOUST"
+      kosul="CARGK3"
+      :veriler="grup1Veriler"
+      :active.sync="grup1PopupActive"
+      @veridegisimiemit="veridegisimi"
+    />
+    <!-- tabloAdi="GECOUST" kosul="CARGK2" :veriler="grup2Veriler" -->
+    <grup-popup
+      class="holamundo"
+      tabloAdi="GECOUST"
+      kosul="CARGK2"
+      :veriler="grup2Veriler"
+      title="grup 2"
+      :active.sync="grup2PopupActive"
+      @veridegisimiemit="veridegisimi"
+    />
+  </div>
 </template>
 
 <script>
@@ -342,6 +373,7 @@ import Item from "./customSelect/Item";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
+import GrupPopup from "../grupPopup.vue";
 
 import {
   DxValidator,
@@ -410,6 +442,7 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
+    GrupPopup,
   },
   data() {
     return {
@@ -426,6 +459,11 @@ export default {
         tax: 0,
         totalPrice: 0,
       },
+      grup1Veriler: [],
+      grup2Veriler: [],
+      grup1PopupActive: false,
+      grup2PopupActive: false,
+      popupActive: false,
       isFocus: false,
       sections: null,
       selectTextOnEditStart: true,
@@ -468,6 +506,14 @@ export default {
   },
 
   methods: {
+    veridegisimi(tablonunAdi,kosulu,verileri) {
+      //burası grup popupından gelen haber gibi
+      //bize gelen bu bilgilere göre verinin değiştiğini öğreneceğimiz için ekleme yapabiliriz.
+      //buradan gelen veriler değerinide iligli veri kümesine eklersek güncellemiş oluyoruz 
+      console.log(tablonunAdi);
+      console.log(kosulu);
+      console.log(verileri);
+    },
     setFocus(bool) {
       this.isFocus = bool;
     },
@@ -597,12 +643,49 @@ export default {
       //en son yazdırma kısmı
     },
     async ciktiAl() {
-      await this.$htmlToPaper("printMe");
+      this.grup1PopupActive = true;
+      //await this.$htmlToPaper("printMe");
+    },
+    async ciktiAl2() {
+      this.grup2PopupActive = true;
+      //await this.$htmlToPaper("printMe");
+    },
+    async initGrup1() {
+      const postFilter = {
+        queryKey: "DinamikGrupDataGetir",
+        metin1: "GECOUST",
+        metin2: "CARGK3",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        postFilter
+      );
+
+      const responseData = JSON.parse(response.data.data.dataJson);
+      this.grup1Veriler = responseData;
+    },
+    async initGrup2() {
+      const postFilter = {
+        queryKey: "DinamikGrupDataGetir",
+        metin1: "GECOUST",
+        metin2: "CARGK2",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        postFilter
+      );
+
+      const responseData = JSON.parse(response.data.data.dataJson);
+      this.grup2Veriler = responseData;
     },
   },
 
   created() {
     console.log(this.siparisler);
+    this.initGrup1();
+    this.initGrup2();
   },
 };
 

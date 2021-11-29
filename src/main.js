@@ -3,6 +3,7 @@ import App from "./App.vue";
 import { version } from "../package.json";
 // Vuesax Component Framework
 import Vuesax from "vuesax";
+
 import "material-icons/iconfont/material-icons.css"; //Material Icons
 import "vuesax/dist/vuesax.css"; // Vuesax
 

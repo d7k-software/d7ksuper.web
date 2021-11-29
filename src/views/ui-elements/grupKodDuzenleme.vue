@@ -1,13 +1,7 @@
 <template>
-  <vs-popup
-    class="holamundo"
-    title="İş Durumları"
-    :active.sync="popAcilsinMi"
-  >
+  <vs-popup class="holamundo" title="İş Durumları" :active.sync="popAcilsinMi" >
     <div id="data-list-list-view" class="data-list-container">
-
-        Serdar {{tabloAdi}}-- {{kosul}}
-
+      Serdar {{ tabloAdi }}-- {{ kosul }}
     </div>
   </vs-popup>
 </template>
@@ -15,16 +9,12 @@
 
 <script>
 export default {
-  props: ["tabloAdi", "kosul","popAcilsinMi"],
+  name: "grup-kod-duzenleme",
+  props: ["tabloAdi", "veriler", "kosul","popAcilsinMi"],
   components: {},
-  data() {
-    return {
-      popAcilsinMi,
-      kosul,
-      tabloAdi
-    };
-  },
   methods: {},
+  mounted() {},
+  created() {},
 };
 </script>
 
