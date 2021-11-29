@@ -1,0 +1,195 @@
+<template>
+  <div>
+    <div class="options">
+      <div class="vx-row mb-6">
+        <div class="vx-col sm:w-1/5 w-full">
+          <span>Stok Adı</span>
+        </div>
+        <div class="vx-col sm:w-2/5 w-full">
+          <vs-input
+            class="w-full"
+            style="width: 85% !important"
+            v-model="stockName"
+          />
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-2/5 w-full">
+            <span>Stok İşlem Birimi</span>
+          </div>
+          <div class="vx-col sm:w-2/5 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample"
+              label=""
+              v-model="birim"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.AD"
+                v-for="(item, index) in birimler"
+              />
+            </vs-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="option">
+        <vs-button
+          class="mr-3 mb-2"
+          width="100%"
+          @click="yeniKartBilgileriniGonder()"
+          >KAYDET</vs-button
+        >
+        {{this.comp.name}}
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+} from "devextreme-vue/data-grid";
+import { exportDataGrid } from "devextreme/excel_exporter";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
+import DxButton from "devextreme-vue/button";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+import services from "../../adminServices";
+
+import DxCheckBox from "devextreme-vue/check-box";
+
+import notify from "devextreme/ui/notify";
+import UsersVue from '../Users.vue';
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+export default {
+  props: ["comp"],
+  components: {
+    DxCheckBox,
+    DxPopup,
+    DxScrollView,
+    DxButton,
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+  },
+  data() {
+    return {
+      roleid:null,
+      url: "",
+      columns: null,
+      dataSource: null,
+      dataSub: null,
+      isMaster: false,
+      openCustomer: false,
+      selected: "",
+      selectedMusteri: null,
+      taskEndPopup: false,
+      selectedEndTask: [],
+      status: [],
+      birim: "",
+      birimler: null,
+      pageSizes: 10,
+      openPopup: false,
+      details: [],
+      requestData: {
+        stockCode: "",
+        stockName: "",
+        isOwner: false,
+        inStock: false,
+        mrpStock: false,
+      },
+    };
+  },
+  methods: {
+    async getBirim() {
+      // var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
+      // this.birimler = JSON.parse(response.data.data.dataJson);
+    },
+    async yeniKartBilgileriniGonder() {
+      // var rolesetting = localStorage.getItem("RoleSetting");
+      // console.log("rolesetting = " + rolesetting);
+      // const uData = JSON.parse(localStorage.getItem("UserData"));
+      // console.log(uData.roleId);
+      // var token = localStorage.getItem("UserToken");
+      // console.log(token);
+      // var response = await this.$http.get(
+      //     "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
+      //     token
+      //   );
+      //   console.log(response.data);
+
+      
+
+      // const uData = JSON.parse(localStorage.getItem("UserData"));
+      // condole.log(uData.email);
+      var kriterler1 = {
+          metin1: "BOBİN",  
+          queryKey: "MagazaMobilKodAdArama",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler1
+        );
+        console.log(JSON.parse(response.data.data.dataJson));
+
+    },
+  },
+  created() {
+    console.log(this.comp);
+  },
+};
+</script>
+
+<style scoped>
+.options {
+  padding: 20px;
+  margin-top: 20px;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+.caption {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.option {
+  width: 33%;
+  display: inline-block;
+  margin-top: 10px;
+}
+</style>

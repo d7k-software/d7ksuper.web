@@ -22,12 +22,24 @@
     <unsuitability-list v-if="type==0 && comp.key=='UnsuitabilityList'" :url="url" :comp="comp"></unsuitability-list>
     <add-unsuitability v-if="type==0 && comp.key=='CreateUnsuitability'" />
     <add-stokKartTanimlari v-if="type==0 && comp.key=='StokKartTanimlari'" />
+
+
+    <!-- YELDA TEKSTİL -->
     <tex-cariKartTanimlari v-if="type==0 && comp.key=='TexCariKartTanimlari'" :comp="comp" />
-    
+    <tex-stokKartTanimlariEkstrafor v-if="type==0 && comp.key=='TexStokKartTanimlariEkstrafor'" :comp="comp" />
+    <tex-stokKartTanimlariEkstraforUBOM v-if="type==0 && comp.key=='TexStokKartTanimlariEkstraforUBOM'" :comp="comp" />
+    <tex-stokKartTanimlariEkstraforPBOM v-if="type==0 && comp.key=='TexStokKartTanimlariEkstraforPBOM'" :comp="comp" />
+
+
+
+    <!-- SİNA TEKSTİL -->
     <rapor-sevkiyatRaporuTemel v-if="type==1801 && comp.key=='SevkiyatRaporuTemel'" :comp="comp" />
     <rapor-sevkiyatRaporuMusteri v-if="type==1802 && (comp.key=='SevkiyatRaporuMusteri')" :comp="comp" />
     <rapor-sevkiyatRaporuUrun v-if="type==1803 && comp.key=='SevkiyatRaporuUrun'" :comp="comp" />
     <rapor-sevkiyatRaporuTemsilci v-if="type==1804 && comp.key=='SevkiyatRaporuTemsilci'" :comp="comp" />
+
+
+
 
     <magazaSatis v-if="type==0 && comp.key=='MagazaSatis'" :comp="comp" />
 
@@ -53,7 +65,13 @@ import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
+
 import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
+import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
+import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
+import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
+
+
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
@@ -83,7 +101,12 @@ export default {
         "unsuitability-list": UnsuitabilityList,
         "add-unsuitability": CreateUnsuitability,
         "add-stokKartTanimlari": StokKartTanimlari,
+
         "tex-cariKartTanimlari": TexCariKartTanimlari,
+        "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
+        "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,
+        "tex-stokKartTanimlariEkstraforPBOM": TexStokKartTanimlariEkstraforPBOM,
+
 
         "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
         "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
