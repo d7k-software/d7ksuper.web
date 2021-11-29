@@ -65,7 +65,7 @@
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-          <template #KartTemplate="{ data }">
+          <template #kartTemplate="{ data }">
             <div class="flex flex-wrap">
               <vs-button
                 color="warning"
@@ -95,7 +95,7 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-trash-2"
-                  @click="KartSil(data)"
+                  @click="kartSil(data)"
                 />
               </vs-button>
             </div>
@@ -106,7 +106,7 @@
     <vs-popup
       fullscreen
       class="holamundo"
-      title="Cari Kart Tanımları"
+      title="Ekstrafor Kart Tanımları"
       :active.sync="popupAdd"
     >
       <div class="vx-row" style="margin: auto">
@@ -121,7 +121,7 @@
                 <span>Ürün Kodu</span>
               </div>
               <vs-input
-                v-model="requestKartAdd.AD"
+                v-model="requestKartAdd.aD"
                 label=""
                 :disabled="true"
                 icon-no-border
@@ -140,77 +140,77 @@
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
             </div>
-                <!--Desen -->
+            <!--Desen -->
             <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <div class="vx-col w-full">
-                  <span>Desen</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="KTA_DESENler"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.KTA_DESEN"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in KTA_DESENler"
-                    />
-                  </vs-select>
-                  <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
-                  >
-                    <span class="span-text-validation"> *Zorunlu alan</span>
-                  </div>
+              <div class="vx-col w-full">
+                <span>Desen</span>
+              </div>
+              <div class="vx-col w-full">
+                <vs-select
+                  :options="kTA_DESENler"
+                  autocomplete
+                  class="selectExample"
+                  label=""
+                  v-model="requestKartAdd.kTA_DESEN"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.AD"
+                    v-for="(item, index) in kTA_DESENler"
+                  />
+                </vs-select>
+                <div
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
+                >
+                  <span class="span-text-validation"> *Zorunlu alan</span>
                 </div>
               </div>
-                <!--Desen Varyant -->
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <div class="vx-col w-full">
-                  <span>Desen Varyant</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="KTA_DESENVRIlar"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.KTA_DESENVRI"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in KTA_DESENVRIlar"
-                    />
-                  </vs-select>
-                  <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
-                  >
-                    <span class="span-text-validation"> *Zorunlu alan </span>
-                  </div>
+            </div>
+            <!--Desen Varyant -->
+            <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+              <div class="vx-col w-full">
+                <span>Desen Varyant</span>
+              </div>
+              <div class="vx-col w-full">
+                <vs-select
+                  :options="kTA_DESENVRIlar"
+                  autocomplete
+                  class="selectExample"
+                  label=""
+                  v-model="requestKartAdd.kTA_DESENVRI"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.AD"
+                    v-for="(item, index) in kTA_DESENVRIlar"
+                  />
+                </vs-select>
+                <div
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
+                >
+                  <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>
               </div>
-                          <!--Ürün Tanımı -->
+            </div>
+            <!--Ürün Tanımı -->
             <div class="vx-col sm:w-2/5 w-full" style="margin-left: 0px">
               <div class="w-full">
                 <span>Ürün Tanımı</span>
               </div>
               <vs-input
-                v-model="requestKartAdd.TEXT_TECH_1"
+                v-model="requestKartAdd.tEXT_TECH_1"
                 label=""
                 class="w-full"
                 autocomplete="nope"
@@ -226,33 +226,31 @@
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
             </div>
-                              
-
           </div>
           <div
             class="vx-row options w-full"
             style="width: 100%; margin-top: 10px"
           >
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
-               <!--Birim -->
+              <!--Birim -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="vx-col w-full">
                   <span>Birim</span>
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
-                    :options="IUNITler"
+                    :options="iUNITler"
                     autocomplete
                     class="selectExample"
                     label=""
-                    v-model="requestKartAdd.IUNIT"
+                    v-model="requestKartAdd.iUNIT"
                     width="100%"
                   >
                     <vs-select-item
                       :key="index"
                       :value="item.KOD"
                       :text="item.AD"
-                      v-for="(item, index) in IUNITler"
+                      v-for="(item, index) in iUNITler"
                     />
                   </vs-select>
                   <div
@@ -266,53 +264,53 @@
                   </div>
                 </div>
               </div>
-               <!--Genişlik -->
-            <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+              <!--Genişlik -->
+              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
                   <span>Genişlik</span>
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.B_EN"
+                    v-model="requestKartAdd.b_EN"
                     label=""
                     class="w-full"
                     autocomplete="nope"
                   />
                 </div>
               </div>
-               <!--Paket Sayısı -->
+              <!--Paket Sayısı -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
                   <span>Paket Sayısı</span>
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.B_B_TECH_2"
+                    v-model="requestKartAdd.b_B_TECH_2"
                     label=""
                     class="w-full"
                     autocomplete="nope"
                   />
                 </div>
               </div>
-                <!--Tarak No -->
+              <!--Tarak No -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="vx-col w-full">
                   <span>Tarak No</span>
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
-                    :options="KTA_TARAKNOlar"
+                    :options="kTA_TARAKNOlar"
                     autocomplete
                     class="selectExample"
                     label=""
-                    v-model="requestKartAdd.KTA_TARAKNO"
+                    v-model="requestKartAdd.kTA_TARAKNO"
                     width="100%"
                   >
                     <vs-select-item
                       :key="index"
                       :value="item.KOD"
                       :text="item.AD"
-                      v-for="(item, index) in KTA_TARAKNOlar"
+                      v-for="(item, index) in kTA_TARAKNOlar"
                     />
                   </vs-select>
                   <div
@@ -333,25 +331,23 @@
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.B_B_TECH_3"
+                    v-model="requestKartAdd.b_B_TECH_3"
                     label=""
                     class="w-full"
                     autocomplete="nope"
                   />
                 </div>
               </div>
-
-
             </div>
-             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
-                <!--Atkı Sayısı -->
+            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+              <!--Atkı Sayısı -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="vx-col w-full">
                   <span>Atkı Sayısı</span>
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.B_B_TECH_4"
+                    v-model="requestKartAdd.b_B_TECH_4"
                     label=""
                     class="w-full"
                     autocomplete="nope"
@@ -365,7 +361,7 @@
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.B_B_TECH_1"
+                    v-model="requestKartAdd.b_B_TECH_1"
                     label=""
                     class="w-full"
                     autocomplete="nope"
@@ -379,7 +375,7 @@
                 </div>
                 <div class="w-full">
                   <vs-input
-                    v-model="requestKartAdd.KTA_PILEORANI"
+                    v-model="requestKartAdd.kTA_PILEORANI"
                     label=""
                     class="w-full"
                     autocomplete="nope"
@@ -392,113 +388,41 @@
                   <span>Numuneyi Talep Eden Müşteri</span>
                 </div>
                 <div class="w-full">
-                      <v-select
-                        label="AD"
-                        :filterable="false"
-                        :options="options"
-                        :getOptionLabel="(options) => options.AD"
-                        @search="onSearch"
-                        v-model="requestKartAdd.TEXT_TECH_2"
-                        style="width: 100%; height: 30px"
-                      >
-                        <template slot="no-options"> Müşteri ara.. </template>
-                        <template slot="option" slot-scope="option">
-                          <div class="d-center">
-                            {{ option["AD"] }}
-                          </div>
-                        </template>
-                        <template slot="selected-option" slot-scope="option">
-                          <div class="selected d-center">
-                            {{ option["AD"] }}
-                          </div>
-                        </template>
-                      </v-select>
-                    </div>
-              </div>
-            </div>
-          </div>
-          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
-            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <div class="w-full">
-                  <span>Muhasebe Kodu</span>
-                </div>
-                <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.muhasebeCode"
-                    label=""
-                    class="w-full"
-                    autocomplete="nope"
-                  />
-                </div>
-              </div>
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <!--Ödeme Türü -->
-                <div class="vx-col w-full">
-                  <span>Ödeme Türü</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="odemeTurleri"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.odemeTuru"
-                    width="100%"
+                  <v-select
+                    label="AD"
+                    :filterable="false"
+                    :options="options"
+                    :getOptionLabel="(options) => options.AD"
+                    @search="onSearch"
+                    v-model="requestKartAdd.tEXT_TECH_2"
+                    style="width: 100%; height: 30px"
                   >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in odemeTurleri"
-                    />
-                  </vs-select>
-                  <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
-                  >
-                    <span class="span-text-validation"> .</span>
-                  </div>
-                </div>
-              </div>
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <!--Para Birimi -->
-                <div class="vx-col w-full">
-                  <span>Para Birimi</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="paraBirimleri"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.paraBirimi"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in paraBirimleri"
-                    />
-                  </vs-select>
-                  <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
-                  >
-                    <span class="span-text-validation"> . </span>
-                  </div>
+                    <template slot="no-options"> Müşteri ara.. </template>
+                    <template slot="option" slot-scope="option">
+                      <div class="d-center">
+                        {{ option["AD"] }}
+                      </div>
+                    </template>
+                    <template slot="selected-option" slot-scope="option">
+                      <div class="selected d-center">
+                        {{ option["AD"] }}
+                      </div>
+                    </template>
+                  </v-select>
                 </div>
               </div>
             </div>
           </div>
-          <div class="flex flex-wrap" style="width: 170px;float: right;margin-top: 10px;margin-right: 13px;">
+
+          <div
+            class="flex flex-wrap"
+            style="
+              width: 170px;
+              float: right;
+              margin-top: 10px;
+              margin-right: 13px;
+            "
+          >
             <vs-button
               class="w-full"
               color="success"
@@ -544,6 +468,8 @@ import DxCheckBox from "devextreme-vue/check-box";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 
+import DxSelectBox from "devextreme-vue/select-box";
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -555,6 +481,7 @@ export default {
     DxScrollView,
     DxButton,
     DxDataGrid,
+    DxSelectBox,
     DxColumn,
     DxExport,
     DxSelection,
@@ -711,7 +638,7 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "KartTemplate",
+          cellTemplate: "kartTemplate",
         },
       ],
       dataSource: new DataSource({
@@ -721,56 +648,38 @@ export default {
         }),
       }),
       options: [],
-      dataSub: null,
-      isMaster: false,
       selected: "",
-      taskEndPopup: false,
-      selectedEndTask: [],
       pageSizes: 10,
-      openPopup: false,
-      isShowType: false,
-      isNavOpen: false,
-      newsData: [],
-      details: [],
-      wasSidebarOpen: null,
       pageSizes: [50, 100, 200, 500],
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 },
-      },
-      KTA_DESENler: null,
-      KTA_DESENVRIlar: null,
-      IUNITler: null,
-      KTA_TARAKNOlar: null,
-      ADDisable: true,
+      kTA_DESENler: null,
+      kTA_DESENVRIlar: null,
+      iUNITler: null,
+      kTA_TARAKNOlar: null,
       requestKartAdd: {
-        KOD: "",
-        AD: "",
-        KTA_DESEN: {},
-        KTA_DESENVRI: {},
-        TEXT_TECH_1: "",
-        IUNIT: {},
-        B_EN: 0,
-        B_B_TECH_2: 0,
-        KTA_TARAKNO: "",
-        B_B_TECH_3: 0,
-        B_B_TECH_4: 0,
-        B_B_TECH_1: 0,
-        KTA_PILEORANI: "",
-        TEXT_TECH_2: {},
-        REFTEXT01: "",
+        kOD: "",
+        aD: "",
+        kTA_DESEN: {},
+        kTA_DESENVRI: {},
+        tEXT_TECH_1: "",
+        iUNIT: {},
+        b_EN: 0,
+        b_B_TECH_2: 0,
+        kTA_TARAKNO: {},
+        b_B_TECH_3: 0,
+        b_B_TECH_4: 0,
+        b_B_TECH_1: 0,
+        kTA_PILEORANI: "",
+        tEXT_TECH_2: {},
+        rEFTEXT01: "",
         veritipi: "",
       },
-      popupActivo: false,
       popupAdd: false,
       kriterler1: {},
     };
   },
 
   methods: {
-        onSearch(search, loading) {
+    onSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
         this.search(loading, search, this);
@@ -779,7 +688,7 @@ export default {
     search(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "MagazakodAdSource",
+        queryKey: "CarikodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -807,18 +716,33 @@ export default {
       });
       e.cancel = true;
     },
-    async KartSil(deger) {
+    async kartSil(deger) {
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
-        queryKey: "TexCariKartTanimlariKartKontrol",
+        queryKey: "TexStokKartTanimlariKartKontrol",
       };
       var reskont1 = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       var geldat = JSON.parse(reskont1.data.data.dataJson);
-      if (geldat[0].HATA1 !== "" || geldat[0].HATA2 !== "") {
-        notify(geldat[0].HATA1 + "\n" + geldat[0].HATA2, "error", 3000);
+      if (
+        geldat[0].HATA1 !== "" ||
+        geldat[0].HATA2 !== "" ||
+        geldat[0].HATA3 !== "" ||
+        geldat[0].HATA4 !== ""
+      ) {
+        notify(
+          geldat[0].HATA1 +
+            "\n" +
+            geldat[0].HATA2 +
+            "\n" +
+            geldat[0].HATA3 +
+            "\n" +
+            geldat[0].HATA4,
+          "error",
+          3000
+        );
         return;
       }
 
@@ -845,29 +769,28 @@ export default {
         );
       }
     },
-    async KartDuzenle(deger) {
-      this.ADDisable = true;
+    async kartDuzenle(deger) {
       this.popupTemizle();
 
-      this.requestKartAdd.KOD = deger.data.KOD;
-      this.requestKartAdd.AD = deger.data.AD;
-      this.requestKartAdd.TEXT_TECH_1 = deger.data.TEXT_TECH_1;
-      this.requestKartAdd.B_EN = deger.data.B_EN;
-      this.requestKartAdd.B_B_TECH_2 = deger.data.B_B_TECH_2;
-      this.requestKartAdd.B_B_TECH_3 = deger.data.B_B_TECH_3;
-      this.requestKartAdd.B_B_TECH_4 = deger.data.B_B_TECH_4;
-      this.requestKartAdd.B_B_TECH_1 = deger.data.B_B_TECH_1;
-      this.requestKartAdd.KTA_PILEORANI = deger.data.KTA_PILEORANI;
-      this.requestKartAdd.TEXT_TECH_2 = deger.data.TEXT_TECH_2;
+      this.requestKartAdd.kOD = deger.data.KOD;
+      this.requestKartAdd.aD = deger.data.AD;
+      this.requestKartAdd.tEXT_TECH_1 = deger.data.TEXT_TECH_1;
+      this.requestKartAdd.b_EN = deger.data.B_EN;
+      this.requestKartAdd.b_B_TECH_2 = deger.data.B_B_TECH_2;
+      this.requestKartAdd.b_B_TECH_3 = deger.data.B_B_TECH_3;
+      this.requestKartAdd.b_B_TECH_4 = deger.data.B_B_TECH_4;
+      this.requestKartAdd.b_B_TECH_1 = deger.data.B_B_TECH_1;
+      this.requestKartAdd.kTA_PILEORANI = deger.data.KTA_PILEORANI;
+      this.requestKartAdd.tEXT_TECH_2 = deger.data.TEXT_TECH_2;
 
-      this.GetKTA_DESENler(
+      this.getKTA_DESENler(
         deger.data.KTA_DESEN !== "" ? deger.data.KTA_DESEN : null
       );
-      this.GetKTA_DESENVRIlar(
+      this.getKTA_DESENVRIlar(
         deger.data.KTA_DESENVRI !== "" ? deger.data.KTA_DESENVRI : null
       );
-      this.GetIUNITler(deger.data.IUNIT !== "" ? deger.data.IUNIT : null);
-      this.GetKTA_TARAKNOlar(
+      this.getIUNITler(deger.data.IUNIT !== "" ? deger.data.IUNIT : null);
+      this.getKTA_TARAKNOlar(
         deger.data.KTA_TARAKNO !== "" ? deger.data.KTA_TARAKNO : null
       );
 
@@ -875,88 +798,101 @@ export default {
 
       return;
     },
-    async popupTetikle(x) {
+    async popupTetikle() {
       this.$vs.loading();
-
       this.popupTemizle();
-      this.requestKartAdd.KOD = "";
-      this.GetKTA_DESENler(null);
-      this.GetKTA_DESENVRIlar(null);
-      this.GetIUNITler(null);
-      this.GetKTA_TARAKNOlar(null);
+      this.requestKartAdd.kOD = "";
+      this.getKTA_DESENler(null);
+      this.getKTA_DESENVRIlar(null);
+      this.getIUNITler(null);
+      this.getKTA_TARAKNOlar(null);
       this.requestKartAdd.veritipi = "create";
-
       this.$vs.loading.close();
     },
 
-    async GetKTA_DESENler(x) {
-      if (this.KTA_DESENler == null) {
+    async getKTA_DESENler(x) {
+      if (this.kTA_DESENler == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariFirmaTipiGetir",
+          metin1: "GECOUST",
+          metin2: "!GRUP01",
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
 
-        this.KTA_DESENler = JSON.parse(response.data.data.dataJson);
+        if (response !== null) {
+          this.kTA_DESENler = JSON.parse(response.data.data.dataJson);
+        }
       }
       if (x !== null) {
-        this.requestKartAdd.KTA_DESEN = this.KTA_DESENler.filter(
-          (s) => s.KOD == x
-        )[0].KOD.trim();
+        this.requestKartAdd.kTA_DESEN = this.kTA_DESENler
+          .filter((s) => s.KOD == x)[0]
+          .KOD.trim();
       }
     },
-    async GetKTA_DESENVRIlar(x) {
-      if (this.KTA_DESENVRIlar == null) {
+    async getKTA_DESENVRIlar(x) {
+      if (this.kTA_DESENVRIlar == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariNakliyeSekliGetir",
+          metin1: "GECOUST",
+          metin2: "!GRUP02",
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
 
-        this.KTA_DESENVRIlar = JSON.parse(response.data.data.dataJson);
+        if (response !== null) {
+          this.kTA_DESENVRIlar = JSON.parse(response.data.data.dataJson);
+        }
       }
       if (x !== null) {
-        this.requestKartAdd.KTA_DESENVRI = this.KTA_DESENVRIlar.filter(
-          (s) => s.KOD == x
-        )[0].KOD;
-      }
-    },
-    async GetIUNITler(x) {
-      if (this.IUNITler == null) {
-        this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariOdemeTuruGetir",
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-
-        this.IUNITler = JSON.parse(response.data.data.dataJson);
-      }
-      if (x !== null) {
-        this.requestKartAdd.IUNIT = this.IUNITler.filter(
+        this.requestKartAdd.kTA_DESENVRI = this.kTA_DESENVRIlar.filter(
           (s) => s.KOD == x
         )[0].KOD;
       }
     },
-    async GetKTA_TARAKNOlar(x) {
-      if (this.KTA_TARAKNOlar == null) {
+    async getIUNITler(x) {
+      if (this.iUNITler == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariParaBirimiGetir",
+          metin1: "GECOUST",
+          metin2: "STUNIT",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        if (response !== null) {
+          this.iUNITler = JSON.parse(response.data.data.dataJson);
+        }
+      }
+      if (x !== null) {
+        this.requestKartAdd.iUNIT = this.iUNITler.filter(
+          (s) => s.KOD == x
+        )[0].KOD;
+      }
+    },
+    async getKTA_TARAKNOlar(x) {
+      if (this.kTA_TARAKNOlar == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "!GRUP03",
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
 
-        this.KTA_TARAKNOlar = JSON.parse(response.data.data.dataJson);
+        if (response !== null) {
+          this.kTA_TARAKNOlar = JSON.parse(response.data.data.dataJson);
+        }
       }
       if (x !== null) {
-        this.requestKartAdd.KTA_TARAKNO = this.KTA_TARAKNOlar.filter(
+        this.requestKartAdd.kTA_TARAKNO = this.kTA_TARAKNOlar.filter(
           (s) => s.KOD == x
         )[0].KOD;
       }
@@ -993,7 +929,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "TexCariKartTanimlariListele",
+        queryKey: "TexStokKartTanimlariListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1011,68 +947,87 @@ export default {
       this.$vs.loading.close();
     },
     async popupTemizle() {
-      this.requestKartAdd.KOD = "";
-      this.requestKartAdd.AD = "";
-      this.requestKartAdd.KTA_DESEN = {};
-      this.requestKartAdd.KTA_DESENVRI = {};
-      this.requestKartAdd.TEXT_TECH_1 = "";
-      this.requestKartAdd.IUNIT = {};
-      this.requestKartAdd.B_EN = 0;
-      this.requestKartAdd.B_B_TECH_2 = 0;
-      this.requestKartAdd.KTA_TARAKNO = "";
-      this.requestKartAdd.B_B_TECH_3 = 0;
-      this.requestKartAdd.B_B_TECH_4 = 0;
-      this.requestKartAdd.B_B_TECH_1 = 0;
-      this.requestKartAdd.KTA_PILEORANI = "";
-      this.requestKartAdd.TEXT_TECH_2 = {};
+      this.requestKartAdd.kOD = "";
+      this.requestKartAdd.aD = "";
+      this.requestKartAdd.kTA_DESEN = {};
+      this.requestKartAdd.kTA_DESENVRI = {};
+      this.requestKartAdd.tEXT_TECH_1 = "";
+      this.requestKartAdd.iUNIT = {};
+      this.requestKartAdd.b_EN = 0;
+      this.requestKartAdd.b_B_TECH_2 = 0;
+      this.requestKartAdd.kTA_TARAKNO = "";
+      this.requestKartAdd.b_B_TECH_3 = 0;
+      this.requestKartAdd.b_B_TECH_4 = 0;
+      this.requestKartAdd.b_B_TECH_1 = 0;
+      this.requestKartAdd.kTA_PILEORANI = "";
+      this.requestKartAdd.tEXT_TECH_2 = {};
     },
     async addKart() {
       if (
-        this.requestKartAdd.KTA_DESEN == "" ||
-        this.requestKartAdd.KTA_DESENVRI == "" ||
-        this.requestKartAdd.IUNIT == "" ||
-        this.requestKartAdd.B_B_TECH_1 == ""
+        this.requestKartAdd.kTA_DESEN == "" ||
+        this.requestKartAdd.kTA_DESENVRI == "" ||
+        this.requestKartAdd.iUNIT == "" ||
+        this.requestKartAdd.b_B_TECH_1 == ""
       ) {
         notify("Zorunlu Alanları Doldurmanız Gerekmektedir.", "error", 1000);
         return;
       }
 
       var jsonmodel = {
-        KOD: this.requestKartAdd.KOD,
-        AD: this.requestKartAdd.AD,
-        KTA_DESEN: this.requestKartAdd.KTA_DESEN,
-        KTA_DESENVRI: this.requestKartAdd.KTA_DESENVRI,
-        TEXT_TECH_1: this.requestKartAdd.TEXT_TECH_1,
-        IUNIT: this.requestKartAdd.IUNIT,
-        B_EN: this.requestKartAdd.B_EN,
-        B_B_TECH_2: this.requestKartAdd.B_B_TECH_2,
-        KTA_TARAKNO: this.requestKartAdd.KTA_TARAKNO,
-        B_B_TECH_3: this.requestKartAdd.B_B_TECH_3,
-        B_B_TECH_4: this.requestKartAdd.B_B_TECH_4,
-        B_B_TECH_1: this.requestKartAdd.B_B_TECH_1,
-        KTA_PILEORANI: this.requestKartAdd.KTA_PILEORANI,
-        TEXT_TECH_2: this.requestKartAdd.TEXT_TECH_2,
-        REFTEXT01: this.requestKartAdd.REFTEXT01,
+        KOD: this.requestKartAdd.kOD,
+        AD: this.requestKartAdd.aD,
+        KTA_DESEN: this.requestKartAdd.kTA_DESEN,
+        KTA_DESENVRI: this.requestKartAdd.kTA_DESENVRI,
+        TEXT_TECH_1: this.requestKartAdd.tEXT_TECH_1,
+        IUNIT: this.requestKartAdd.iUNIT,
+        B_EN: this.requestKartAdd.b_EN,
+        B_B_TECH_2: this.requestKartAdd.b_B_TECH_2,
+        KTA_TARAKNO: this.requestKartAdd.kTA_TARAKNO,
+        B_B_TECH_3: this.requestKartAdd.b_B_TECH_3,
+        B_B_TECH_4: this.requestKartAdd.b_B_TECH_4,
+        B_B_TECH_1: this.requestKartAdd.b_B_TECH_1,
+        KTA_PILEORANI: this.requestKartAdd.kTA_PILEORANI,
+        TEXT_TECH_2: this.requestKartAdd.tEXT_TECH_2,
+        REFTEXT01: this.requestKartAdd.rEFTEXT01,
         veritipi: this.requestKartAdd.veritipi,
       };
 
       var grideklemodel = {
-        ID: this.requestKartAdd.KOD,
-        KOD: this.requestKartAdd.KOD,
-        AD: this.requestKartAdd.AD,
-        KTA_DESEN: this.requestKartAdd.KTA_DESEN !== ""? this.KTA_DESENler.filter((s) => s.KOD == this.requestKartAdd.KTA_DESEN)[0].AD: "",
-        KTA_DESENVRI: this.requestKartAdd.KTA_DESENVRI !== ""? this.KTA_DESENVRIlar.filter((s) => s.KOD == this.requestKartAdd.KTA_DESENVRI)[0].AD: "",
-        TEXT_TECH_1: this.requestKartAdd.TEXT_TECH_1,
-        IUNIT: this.requestKartAdd.IUNIT !== ""? this.IUNITler.filter((s) => s.KOD == this.requestKartAdd.IUNIT)[0].AD: "",
-        B_EN: this.requestKartAdd.B_EN,
-        B_B_TECH_2: this.requestKartAdd.B_B_TECH_2,
-        KTA_TARAKNO: this.requestKartAdd.KTA_TARAKNO !== ""? this.KTA_TARAKNOlar.filter((s) => s.KOD == this.requestKartAdd.KTA_TARAKNO)[0].AD: "",
-        B_B_TECH_3: this.requestKartAdd.B_B_TECH_3,
-        B_B_TECH_4: this.requestKartAdd.B_B_TECH_4,
-        B_B_TECH_1: this.requestKartAdd.B_B_TECH_1,
-        KTA_PILEORANI: this.requestKartAdd.KTA_PILEORANI,
-        TEXT_TECH_2: this.requestKartAdd.TEXT_TECH_2,
-        REFTEXT01: this.requestKartAdd.REFTEXT01,
+        ID: this.requestKartAdd.kOD,
+        KOD: this.requestKartAdd.kOD,
+        AD: this.requestKartAdd.aD,
+        KTA_DESEN:
+          this.requestKartAdd.kTA_DESEN !== ""
+            ? this.kTA_DESENler.filter(
+                (s) => s.KOD == this.requestKartAdd.kTA_DESEN
+              )[0].AD
+            : "",
+        KTA_DESENVRI:
+          this.requestKartAdd.kTA_DESENVRI !== ""
+            ? this.kTA_DESENVRIlar.filter(
+                (s) => s.KOD == this.requestKartAdd.kTA_DESENVRI
+              )[0].AD
+            : "",
+        TEXT_TECH_1: this.requestKartAdd.tEXT_TECH_1,
+        IUNIT:
+          this.requestKartAdd.iUNIT !== ""
+            ? this.iUNITler.filter((s) => s.KOD == this.requestKartAdd.iUNIT)[0]
+                .AD
+            : "",
+        B_EN: this.requestKartAdd.b_EN,
+        B_B_TECH_2: this.requestKartAdd.b_B_TECH_2,
+        KTA_TARAKNO:
+          this.requestKartAdd.kTA_TARAKNO !== ""
+            ? this.kTA_TARAKNOlar.filter(
+                (s) => s.KOD == this.requestKartAdd.kTA_TARAKNO
+              )[0].AD
+            : "",
+        B_B_TECH_3: this.requestKartAdd.b_B_TECH_3,
+        B_B_TECH_4: this.requestKartAdd.b_B_TECH_4,
+        B_B_TECH_1: this.requestKartAdd.b_B_TECH_1,
+        KTA_PILEORANI: this.requestKartAdd.kTA_PILEORANI,
+        TEXT_TECH_2: this.requestKartAdd.tEXT_TECH_2,
+        REFTEXT01: this.requestKartAdd.rEFTEXT01,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1099,10 +1054,10 @@ export default {
             .then(() => this.dataSource.reload());
         } else {
           console.log("guncelmeme0");
-          console.log(this.requestKartAdd.KOD);
+          console.log(this.requestKartAdd.kOD);
           this.dataSource
             .store()
-            .update(this.requestKartAdd.KOD, grideklemodel)
+            .update(this.requestKartAdd.kOD, grideklemodel)
             .then(() => this.dataSource.reload());
           console.log("guncelmeme1");
         }
@@ -1121,7 +1076,7 @@ export default {
     },
   },
   created() {
-    //this.initTable();
+    this.initTable();
   },
 };
 </script>
@@ -1145,6 +1100,30 @@ export default {
   width: 33%;
   display: inline-block;
   margin-top: 10px;
+}
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  z-index: 1;
+}
+
+/* Links inside the dropdown */
+.dropdown-content a {
+  text-decoration: none;
+  display: block;
+}
+
+/* Change color of dropdown links on hover */
+
+/* Show the dropdown menu on hover */
+.dropdown:hover .dropdown-content {
+  display: block;
 }
 </style>
 
