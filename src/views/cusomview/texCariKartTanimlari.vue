@@ -382,7 +382,6 @@
                     autocomplete
                     class="selectExample"
                     label=""
-                    @input="deneme"
                     v-model="requestKartAdd.ilce"
                     width="100%"
                   >
@@ -906,9 +905,7 @@ export default {
       });
       e.cancel = true;
     },
-    deneme(aaa) {
-      console.log(aaa);
-    },
+
     async cariKartSil(deger) {
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
