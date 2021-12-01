@@ -39,10 +39,9 @@
       :data-source="veriler"
       :allow-column-reordering="true"
       :show-borders="true"
-      :selected-row-keys="selectedItemKeys"
-      @selection-changed="selectionChanged"
       :show-row-lines="true"
       :onToolbarPreparing="duzenleButonlari"
+  
     >
     <DxEditing
         :allow-updating="true"
@@ -104,11 +103,7 @@ export default {
   },
   data() {
     return {
-      selectedItemKeys: [],
-      selectionChanged: (data) => {
-        this.selectedItemKeys = data.selectedRowKeys;
-      },
-      deleteRecords: () => {},
+      orjinal: [],
     };
   },
   name: "GrupPopup",
@@ -222,26 +217,66 @@ export default {
       document.body.insertBefore(elx, document.body.firstChild);
     },
     duzenleButonlari(e) {
-      let self = this;
-      e.toolbarOptions.items[1].options.onClick = function (x) {
-        e.component.saveEditData();
-        self.$emit(
-          "veridegisimiemit",
-          self.tabloAdi,
-          self.kosul,
-          self.veriler,
-          true
-        );
+      var self = this;
+      this.orjinal = JSON.parse(JSON.stringify(self.veriler));
 
-        let guncellemeModeli = {
-          tabloAdi: self.tabloAdi,
-          evrakNo: self.kosul,
-          data: self.veriler,
-        };
+      e.toolbarOptions.items[1].options.onClick = async function (x) {
+        try {
+          self.$vs.loading();
+          e.component.saveEditData();
 
-        console.log(guncellemeModeli);
-        //sunucya istek atacağız
-        //load bar açarız..
+          let guncellemeModeli = {
+            tabloAdi: self.tabloAdi,
+            evrakNo: self.kosul,
+            data: self.veriler,
+          };
+
+          var jsonconvert = JSON.stringify(guncellemeModeli);
+          var request = {
+            FunctionName: "GrupKodlariOlusturGuncelle",
+            MacroName: "D7KSUP010",
+            JsonParams: jsonconvert,
+          };
+
+          var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
+
+          var cevap = JSON.parse(yanit.data.data);
+          if (cevap.result == true) {
+            self.$emit(
+              "veridegisimiemit",
+              self.tabloAdi,
+              self.kosul,
+              self.veriler,
+              true
+            );
+
+            self.$vs.notify({
+              title: "Başarılı",
+              text: "Kayıt başarı ile gerçekleşti.",
+              color: "success",
+              position: "top-right",
+            });
+          } else {
+            self.$vs.notify({
+              title: "Hata",
+              text: cevap.message,
+              color: "danger",
+              position: "top-right",
+            });
+          }
+          self.$vs.loading.close();
+        } catch (x) {
+
+
+          self.$vs.loading.close();
+          self.$vs.notify({
+            title: "Hata",
+            text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
+            color: "danger",
+            position: "top-right",
+          });
+        }
+        self.$vs.loading.close();
       };
       e.toolbarOptions.items[0].showText = "always";
       e.toolbarOptions.items[0].options.text = "Yeni Satır Ekle";

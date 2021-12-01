@@ -885,6 +885,9 @@ export default {
           this.sehirler = verileri;
         }
       }
+      else{
+        
+      }
     },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();

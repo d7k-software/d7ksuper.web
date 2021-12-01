@@ -120,9 +120,6 @@ export default {
     props: ["type", "url", "comp"],
     data() {
         return {
-            type,
-            url,
-            comp,
             page: null,
         };
     },

@@ -50,6 +50,12 @@
             :allowed-page-sizes="pageSizes"
             :show-info="true"
           />
+          <!-- <DxEditing
+        :allow-updating="true"
+        :allow-adding="true"
+        :allow-deleting="true"
+        mode="cell"
+      /> -->
           <DxColumnFixing :enabled="true" />
           <DxStateStoring
             :enabled="true"
@@ -103,6 +109,15 @@
         </DxDataGrid>
       </div>
     </div>
+    <grup-popup
+      class="holamundo"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
     <vs-popup
       fullscreen
       class="holamundo"
@@ -146,21 +161,44 @@
                 <span>Desen</span>
               </div>
               <div class="vx-col w-full">
-                <vs-select
-                  :options="kTA_DESENler"
-                  autocomplete
-                  class="selectExample"
-                  label=""
-                  v-model="requestKartAdd.kTA_DESENKOD"
-                  width="100%"
+                <vx-input-group
+                  class="mb-base"
+                  prependClasses="border border-solid border-grey border-r-0"
                 >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.AD"
-                    v-for="(item, index) in kTA_DESENler"
-                  />
-                </vs-select>
+                  <template slot="prepend">
+                    <div class="prepend-text">
+                      <a
+                        href="#"
+                        @click="
+                          popupAc(
+                            'Desenler',
+                            'GECOUST',
+                            '!GRUP01',
+                            kTA_DESENler
+                          )
+                        "
+                        class="flex items-center text-sm"
+                      >
+                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                      </a>
+                    </div>
+                  </template>
+                  <vs-select
+                    :options="kTA_DESENler"
+                    autocomplete
+                    class="selectExample"
+                    label=""
+                    v-model="requestKartAdd.kTA_DESENKOD"
+                    width="100%"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.AD"
+                      v-for="(item, index) in kTA_DESENler"
+                    />
+                  </vs-select>
+                </vx-input-group>
                 <div
                   class="
                     con-text-validation
@@ -178,21 +216,44 @@
                 <span>Desen Varyant</span>
               </div>
               <div class="vx-col w-full">
-                <vs-select
-                  :options="kTA_DESENVRIlar"
-                  autocomplete
-                  class="selectExample"
-                  label=""
-                  v-model="requestKartAdd.kTA_DESENVRIKOD"
-                  width="100%"
+                <vx-input-group
+                  class="mb-base"
+                  prependClasses="border border-solid border-grey border-r-0"
                 >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.AD"
-                    v-for="(item, index) in kTA_DESENVRIlar"
-                  />
-                </vs-select>
+                  <template slot="prepend">
+                    <div class="prepend-text">
+                      <a
+                        href="#"
+                        @click="
+                          popupAc(
+                            'Desen Varyantlar',
+                            'GECOUST',
+                            '!GRUP02',
+                            kTA_DESENVRIlar
+                          )
+                        "
+                        class="flex items-center text-sm"
+                      >
+                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                      </a>
+                    </div>
+                  </template>
+                  <vs-select
+                    :options="kTA_DESENVRIlar"
+                    autocomplete
+                    class="selectExample"
+                    label=""
+                    v-model="requestKartAdd.kTA_DESENVRIKOD"
+                    width="100%"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.AD"
+                      v-for="(item, index) in kTA_DESENVRIlar"
+                    />
+                  </vs-select>
+                </vx-input-group>
                 <div
                   class="
                     con-text-validation
@@ -298,21 +359,44 @@
                   <span>Tarak No</span>
                 </div>
                 <div class="vx-col w-full">
-                  <vs-select
-                    :options="kTA_TARAKNOlar"
-                    autocomplete
-                    class="selectExample"
-                    label=""
-                    v-model="requestKartAdd.kTA_TARAKNOKOD"
-                    width="100%"
+                  <vx-input-group
+                    class="mb-base"
+                    prependClasses="border border-solid border-grey border-r-0"
                   >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in kTA_TARAKNOlar"
-                    />
-                  </vs-select>
+                    <template slot="prepend">
+                      <div class="prepend-text">
+                        <a
+                          href="#"
+                          @click="
+                            popupAc(
+                              'Taraklar',
+                              'GECOUST',
+                              '!GRUP03',
+                              kTA_TARAKNOlar
+                            )
+                          "
+                          class="flex items-center text-sm"
+                        >
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </a>
+                      </div>
+                    </template>
+                    <vs-select
+                      :options="kTA_TARAKNOlar"
+                      autocomplete
+                      class="selectExample"
+                      label=""
+                      v-model="requestKartAdd.kTA_TARAKNOKOD"
+                      width="100%"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.AD"
+                        v-for="(item, index) in kTA_TARAKNOlar"
+                      />
+                    </vs-select>
+                  </vx-input-group>
                   <div
                     class="
                       con-text-validation
@@ -451,6 +535,7 @@ import {
   DxDataGrid,
   DxColumn,
   DxExport,
+  DxScrolling,
   DxSelection,
   DxGroupPanel,
   DxGrouping,
@@ -476,7 +561,7 @@ import DxCheckBox from "devextreme-vue/check-box";
 
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-
+import GrupPopup from "../grupPopup.vue";
 import DxSelectBox from "devextreme-vue/select-box";
 import vSelect from "vue-select";
 
@@ -493,6 +578,8 @@ export default {
     DxButton,
     DxDataGrid,
     DxSelectBox,
+    DxScrolling,
+    GrupPopup,
     DxColumn,
     DxExport,
     DxSelection,
@@ -511,7 +598,6 @@ export default {
   },
   data() {
     return {
-      url: "",
       columns: [
         {
           visibleIndex: 0,
@@ -549,7 +635,7 @@ export default {
           caption: "Desen Kod",
           dataField: "KTA_DESENKOD",
           dataType: "string",
-          visible: false,
+          visible: true,
           width: "80px",
         },
         {
@@ -734,10 +820,36 @@ export default {
       popupActivo: false,
       popupAdd: false,
       kriterler1: {},
+      aktifPopupBaslik: "",
+      aktifPopupTablo: "",
+      aktifPopupEvrakNo: "",
+      aktifPopupVeriler: [],
+      aktifPopupAc: false,
     };
   },
 
   methods: {
+    popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
+      this.aktifPopupBaslik = popupBaslik;
+      this.aktifPopupTablo = popupTablo;
+      this.aktifPopupEvrakNo = popupEvrakNo;
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupAc = true;
+    },
+    veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
+      if (basariDurumu == true) {
+        if (kosulu == "!GRUP03") {
+          this.kTA_TARAKNOlar = verileri;
+          this.requestKartAdd.kTA_TARAKNOKOD = "";
+        } else if (kosulu == "!GRUP01") {
+          this.kTA_DESENler = verileri;
+          this.requestKartAdd.kTA_DESENKOD = "";
+        } else if (kosulu == "!GRUP02") {
+          this.kTA_DESENVRIlar = verileri;
+          this.requestKartAdd.kTA_DESENVRIKOD = "";
+        }
+      }
+    },
     onSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -835,34 +947,35 @@ export default {
         AD: deger.data.TEXT_TECH_2AD,
       };
 
-      this.getKTA_DESENler(
-        deger.data.KTA_DESENKOD !== "" ? deger.data.KTA_DESENKOD : null
-      );
-      this.getKTA_DESENVRIlar(
-        deger.data.KTA_DESENVRIKOD !== "" ? deger.data.KTA_DESENVRIKOD : null
-      );
-      this.getIUNITler(deger.data.IUNITKOD !== "" ? deger.data.IUNITKOD : null);
-      this.getKTA_TARAKNOlar(
-        deger.data.KTA_TARAKNOKOD !== "" ? deger.data.KTA_TARAKNOKOD : null
-      );
+      this.getKTA_DESENler();
+      this.requestKartAdd.kTA_DESENKOD = deger.data.KTA_DESENKOD;
+
+      this.getKTA_DESENVRIlar();
+      this.requestKartAdd.kTA_DESENVRIKOD = deger.data.KTA_DESENVRIKOD;
+
+      this.getIUNITler();
+      this.requestKartAdd.iUNITKOD = deger.data.IUNITKOD;
+
+      this.getKTA_TARAKNOlar();
+      this.requestKartAdd.kTA_TARAKNOKOD = deger.data.KTA_TARAKNOKOD;
 
       this.requestKartAdd.veritipi = "update";
 
       return;
     },
     async popupTetikle() {
-      // this.$vs.loading();
+    //  this.$vs.loading();
       this.popupTemizle();
       this.requestKartAdd.kOD = "";
-      this.getKTA_DESENler(null);
-      this.getKTA_DESENVRIlar(null);
-      this.getIUNITler(null);
-      this.getKTA_TARAKNOlar(null);
+      this.getKTA_DESENler();
+      this.getKTA_DESENVRIlar();
+      this.getIUNITler();
+      this.getKTA_TARAKNOlar();
       this.requestKartAdd.veritipi = "create";
-      // this.$vs.loading.close();
+      //this.$vs.loading.close();
     },
 
-    async getKTA_DESENler(x) {
+    async getKTA_DESENler() {
       if (this.kTA_DESENler == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
@@ -878,13 +991,8 @@ export default {
           this.kTA_DESENler = JSON.parse(response.data.data.dataJson);
         }
       }
-      if (x !== null) {
-        this.requestKartAdd.kTA_DESENKOD = this.kTA_DESENler
-          .filter((s) => s.KOD == x)[0]
-          .KOD.trim();
-      }
     },
-    async getKTA_DESENVRIlar(x) {
+    async getKTA_DESENVRIlar() {
       if (this.kTA_DESENVRIlar == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
@@ -900,13 +1008,8 @@ export default {
           this.kTA_DESENVRIlar = JSON.parse(response.data.data.dataJson);
         }
       }
-      if (x !== null) {
-        this.requestKartAdd.kTA_DESENVRIKOD = this.kTA_DESENVRIlar.filter(
-          (s) => s.KOD == x
-        )[0].KOD;
-      }
     },
-    async getIUNITler(x) {
+    async getIUNITler() {
       if (this.iUNITler == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
@@ -921,13 +1024,8 @@ export default {
           this.iUNITler = JSON.parse(response.data.data.dataJson);
         }
       }
-      if (x !== null) {
-        this.requestKartAdd.iUNITKOD = this.iUNITler.filter(
-          (s) => s.KOD == x
-        )[0].KOD;
-      }
     },
-    async getKTA_TARAKNOlar(x) {
+    async getKTA_TARAKNOlar() {
       if (this.kTA_TARAKNOlar == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
@@ -943,14 +1041,8 @@ export default {
           this.kTA_TARAKNOlar = JSON.parse(response.data.data.dataJson);
         }
       }
-      if (x !== null) {
-        this.requestKartAdd.kTA_TARAKNOKOD = this.kTA_TARAKNOlar.filter(
-          (s) => s.KOD == x
-        )[0].KOD;
-      }
     },
     async saveLayout(state) {
-      console.log("States", state);
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField
@@ -1025,6 +1117,21 @@ export default {
         return;
       }
 
+      var t_t_2kod = "";
+      if (
+        this.requestKartAdd.tEXT_TECH_2KOD != null ||
+        this.requestKartAdd.tEXT_TECH_2KOD != ""
+      ) {
+        if (this.requestKartAdd.tEXT_TECH_2KOD == null) {
+          t_t_2kod = "";
+          this.requestKartAdd.tEXT_TECH_2KOD = { AD: "", KOD: "" };
+        } else if (this.requestKartAdd.tEXT_TECH_2KOD.KOD === undefined) {
+          t_t_2kod = this.requestKartAdd.tEXT_TECH_2KOD;
+        } else {
+          t_t_2kod = this.requestKartAdd.tEXT_TECH_2KOD.KOD;
+        }
+      }
+
       var jsonmodel = {
         KOD: this.requestKartAdd.kOD,
         AD: this.requestKartAdd.aD,
@@ -1039,54 +1146,11 @@ export default {
         B_B_TECH_4: this.requestKartAdd.b_B_TECH_4,
         B_B_TECH_1: this.requestKartAdd.b_B_TECH_1,
         KTA_PILEORANI: this.requestKartAdd.kTA_PILEORANI,
-        TEXT_TECH_2KOD: this.requestKartAdd.tEXT_TECH_2KOD.KOD,
+        TEXT_TECH_2KOD: t_t_2kod,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
         veritipi: this.requestKartAdd.veritipi,
       };
 
-      console.log("gir1");
-      console.log(this.requestKartAdd.kTA_DESENKOD);
-      var d1 =
-        this.requestKartAdd.kTA_DESENKOD !== "" 
-          ? this.kTA_DESENler.filter(
-              (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENKOD
-            )[0].AD
-          : "";
-      console.log(d1);
-
-      console.log("gir2 = " + this.requestKartAdd.kTA_DESENVRIKOD);
-      console.log(this.kTA_DESENVRIlar);
-      var d2 =
-        this.requestKartAdd.kTA_DESENVRIKOD !== ""
-          ? this.kTA_DESENVRIlar.filter(
-              (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENVRIKOD
-            )[0].AD
-          : "";
-      console.log(d2);
-
-      console.log("gir3");
-      var d3 =
-        this.requestKartAdd.iUNITKOD !== ""
-          ? this.iUNITler.filter(
-              (s) => s.KOD.trim() == this.requestKartAdd.iUNITKOD
-            )[0].AD
-          : "";
-      console.log(d3);
-
-      console.log("gir4");
-      var d4 =
-        this.requestKartAdd.kTA_TARAKNOKOD !== ""
-          ? this.kTA_TARAKNOlar.filter(
-              (s) => s.KOD.trim() == this.requestKartAdd.kTA_TARAKNOKOD
-            )[0].AD
-          : "";
-      console.log(d4);
-
-      console.log("gir5");
-      console.log(this.requestKartAdd.tEXT_TECH_2KOD.KOD);
-
-      console.log("gir6");
-      console.log(this.requestKartAdd.tEXT_TECH_2KOD.AD);
 
       var grideklemodel = {
         ID: this.requestKartAdd.kOD,
@@ -1095,14 +1159,15 @@ export default {
         KTA_DESENAD:
           this.requestKartAdd.kTA_DESENKOD !== ""
             ? this.kTA_DESENler.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENKOD
+                (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENKOD.trim()
               )[0].AD
             : "",
         KTA_DESENKOD: this.requestKartAdd.kTA_DESENKOD,
         KTA_DESENVRIAD:
           this.requestKartAdd.kTA_DESENVRIKOD !== ""
             ? this.kTA_DESENVRIlar.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENVRIKOD
+                (s) =>
+                  s.KOD.trim() == this.requestKartAdd.kTA_DESENVRIKOD.trim()
               )[0].AD
             : "",
         KTA_DESENVRIKOD: this.requestKartAdd.kTA_DESENVRIKOD,
@@ -1110,7 +1175,7 @@ export default {
         IUNITAD:
           this.requestKartAdd.iUNITKOD !== ""
             ? this.iUNITler.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.iUNITKOD
+                (s) => s.KOD.trim() == this.requestKartAdd.iUNITKOD.trim()
               )[0].AD
             : "",
         IUNITKOD: this.requestKartAdd.iUNITKOD,
@@ -1119,7 +1184,7 @@ export default {
         KTA_TARAKNOAD:
           this.requestKartAdd.kTA_TARAKNOKOD !== ""
             ? this.kTA_TARAKNOlar.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.kTA_TARAKNOKOD
+                (s) => s.KOD.trim() == this.requestKartAdd.kTA_TARAKNOKOD.trim()
               )[0].AD
             : "",
         KTA_TARAKNOKOD: this.requestKartAdd.kTA_TARAKNOKOD,
@@ -1132,7 +1197,7 @@ export default {
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
       };
 
-      console.log("gir2");
+
 
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
@@ -1158,13 +1223,12 @@ export default {
             .insert(grideklemodel)
             .then(() => this.dataSource.reload());
         } else {
-          console.log("guncelmeme0");
-          console.log(this.requestKartAdd.kOD);
+        
+        
           this.dataSource
             .store()
             .update(this.requestKartAdd.kOD, grideklemodel)
             .then(() => this.dataSource.reload());
-          console.log("guncelmeme1");
         }
 
         //this.requestKartAdd = null;

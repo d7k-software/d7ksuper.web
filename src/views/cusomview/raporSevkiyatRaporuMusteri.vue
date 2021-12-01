@@ -510,7 +510,7 @@ function sleep(ms) {
 }
 
 export default {
-  props: ["url", "comp=1802"],
+  props: ["url", "comp"],
   components: {
     DxCheckBox,
     DxPopup,
@@ -541,429 +541,12 @@ export default {
   },
   data() {
     return {
-      url: "",
       now: null,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
-      columns: [
-        {
-          visibleIndex: 0,
-          caption: "Müşteri",
-          dataField: "MUSTERI",
-          dataType: "string",
-          //visible: true,
-        },
-
-        {
-          visibleIndex: 1,
-          caption: "Ülke",
-          dataField: "ULKE",
-          dataType: "string",
-          //visible: true,
-        },
-
-        {
-          visibleIndex: 2,
-          caption: "Sevk Metre",
-          dataField: "SEVK_METRE",
-          format: "#,##0.0",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 3,
-          caption: "Sevk Kg",
-          dataField: "SEVK_KG",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 4,
-          caption: "Sevk Rolik",
-          dataField: "SEVK_ROLIK",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-
-        {
-          visibleIndex: 5,
-          dataField: "ACTION_RAPOR2",
-          caption: "...",
-          dataType: "string",
-          width: 45,
-          visible: true,
-          fixed: true,
-          fixedPosition: "right",
-          cellTemplate: "raporSevkiyatRaporuMusteriDetayTemplate",
-        },
-        {
-          visibleIndex: 6,
-          caption: "Müşteri Kodu",
-          dataField: "MUSTERIKODU",
-          dataType: "string",
-          visible: false,
-        },
-      ],
-      columnsDetay1: [
-        {
-          visibleIndex: 0,
-          caption: "Müşteri",
-          dataField: "MUSTERI",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 1,
-          caption: "Ülke",
-          dataField: "ULKE",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 2,
-          caption: "Mamül Kodu",
-          dataField: "MAMUL_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 3,
-          caption: "Tip Kodu",
-          dataField: "TIP_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 4,
-          caption: "Desen",
-          dataField: "DESEN",
-          dataType: "string",
-          visible: true,
-          //width: "60px",
-        },
-        {
-          visibleIndex: 5,
-          caption: "Ham.Varyt",
-          dataField: "HAMVRY",
-          dataType: "string",
-          visible: true,
-          width: "60px",
-        },
-        {
-          visibleIndex: 6,
-          caption: "Renk Kodu",
-          dataField: "RENK_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 7,
-          caption: "Renk Kodu Tanımı",
-          dataField: "RENK_KODU_TANIMI",
-          dataType: "string",
-          visible: true,
-          width: "70px",
-        },
-        {
-          visibleIndex: 8,
-          caption: "Baskı Kodu",
-          dataField: "BASKI_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "90px",
-        },
-
-        {
-          visibleIndex: 9,
-          caption: "Sevk Metre",
-          dataField: "SEVK_METRE",
-          format: "#,##0.0",
-          dataType: "number",
-          visible: true,
-          // width: "80px",
-        },
-        {
-          visibleIndex: 10,
-          caption: "Sevk Kg",
-          dataField: "SEVK_KG",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 11,
-          caption: "Sevk Rolik",
-          dataField: "SEVK_ROLIK",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-      ],
-      columnsDetay2: [
-        {
-          visibleIndex: 0,
-          caption: "Mamül Kodu",
-          dataField: "MAMUL_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 1,
-          caption: "Sevk Tarihi",
-          dataField: "SEVKTARIHI",
-          dataType: "date",
-          format: "dd/MM/yyyy",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 2,
-          caption: "Satış Dökümanı",
-          dataField: "SATISDOKUMANI",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 3,
-          caption: "Müşteri",
-          dataField: "MUSTERI",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 4,
-          caption: "Müşteri Temsilcisi",
-          dataField: "MUSTERI_TEMSILCISI",
-          dataType: "string",
-          //visible: true,
-        },
-        {
-          visibleIndex: 5,
-          caption: "Tip Kodu",
-          dataField: "TIP_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 6,
-          caption: "Desen",
-          dataField: "DESEN",
-          dataType: "string",
-          visible: true,
-          //width: "60px",
-        },
-        {
-          visibleIndex: 7,
-          caption: "Ham.Varyt",
-          dataField: "HAMVRY",
-          dataType: "string",
-          visible: true,
-          width: "60px",
-        },
-        {
-          visibleIndex: 8,
-          caption: "Renk Kodu",
-          dataField: "RENK_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 9,
-          caption: "Renk Kodu Tanımı",
-          dataField: "RENK_KODU_TANIMI",
-          dataType: "string",
-          visible: true,
-          width: "70px",
-        },
-        {
-          visibleIndex: 10,
-          caption: "Baskı Kodu",
-          dataField: "BASKI_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "90px",
-        },
-        {
-          visibleIndex: 11,
-          caption: "Kalite Seviyesi",
-          dataField: "KALITE SEVIYESI",
-          format: "#,##0",
-          dataType: "number",
-          visible: true,
-          //width: "60px",
-        },
-
-        {
-          visibleIndex: 12,
-          caption: "Sevk Metre",
-          dataField: "SEVK_METRE",
-          format: "#,##0.0",
-          dataType: "number",
-          visible: true,
-          // width: "80px",
-        },
-        {
-          visibleIndex: 13,
-          caption: "Sevk Kg",
-          dataField: "SEVK_KG",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 14,
-          caption: "Sevk Rolik",
-          dataField: "SEVK_ROLIK",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-      ],
-      columnsDetay3: [
-        {
-          visibleIndex: 0,
-          caption: "Mamül Kodu",
-          dataField: "MAMUL_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 1,
-          caption: "Sevk Tarihi",
-          dataField: "SEVKTARIHI",
-          dataType: "date",
-          format: "dd/MM/yyyy",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 2,
-          caption: "Satış Dökümanı",
-          dataField: "SATISDOKUMANI",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 3,
-          caption: "Müşteri",
-          dataField: "MUSTERI",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 4,
-          caption: "Müşteri Temsilcisi",
-          dataField: "MUSTERI_TEMSILCISI",
-          dataType: "string",
-          //visible: true,
-        },
-        {
-          visibleIndex: 5,
-          caption: "Tip Kodu",
-          dataField: "TIP_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "100px",
-        },
-        {
-          visibleIndex: 6,
-          caption: "Desen",
-          dataField: "DESEN",
-          dataType: "string",
-          visible: true,
-          //width: "60px",
-        },
-        {
-          visibleIndex: 7,
-          caption: "Ham.Varyt",
-          dataField: "HAMVRY",
-          dataType: "string",
-          visible: true,
-          width: "60px",
-        },
-        {
-          visibleIndex: 8,
-          caption: "Renk Kodu",
-          dataField: "RENK_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 9,
-          caption: "Renk Kodu Tanımı",
-          dataField: "RENK_KODU_TANIMI",
-          dataType: "string",
-          visible: true,
-          width: "70px",
-        },
-        {
-          visibleIndex: 10,
-          caption: "Baskı Kodu",
-          dataField: "BASKI_KODU",
-          dataType: "string",
-          visible: true,
-          //width: "90px",
-        },
-        {
-          visibleIndex: 11,
-          caption: "Kalite Seviyesi",
-          dataField: "KALITE SEVIYESI",
-          format: "#,##0",
-          dataType: "number",
-          visible: true,
-          //width: "60px",
-        },
-        {
-          visibleIndex: 12,
-          caption: "Top Barkodu",
-          dataField: "TOPBARKODU",
-          dataType: "string",
-          visible: true,
-          //width: "80px",
-        },
-
-        {
-          visibleIndex: 13,
-          caption: "Sevk Metre",
-          dataField: "SEVK_METRE",
-          format: "#,##0.0",
-          dataType: "number",
-          visible: true,
-          // width: "80px",
-        },
-        {
-          visibleIndex: 14,
-          caption: "Sevk Kg",
-          dataField: "SEVK_KG",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-        {
-          visibleIndex: 15,
-          caption: "Sevk Rolik",
-          dataField: "SEVK_ROLIK",
-          dataType: "number",
-          visible: true,
-          //width: "80px",
-        },
-      ],
+      columns: [],
+      columnsDetay1: [],
+      columnsDetay2: [],
+      columnsDetay3: [],
       dataSource: null,
       dataSourceDetay1: null,
       dataSourceDetay2: null,
@@ -1039,12 +622,14 @@ export default {
         metin1: orgu,
         queryKey: "SevkiyatRaporuMusteriDetayListele1",
         compKey: "SevkiyatRaporuMusteriDetayListele1", //this.comp.key,
+        manuel: true,
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetAllKriter",
         kriterler1
       );
       this.dataSourceDetay1 = JSON.parse(response.data.data.dataJson);
+      this.columnsDetay1 = eval(response.data.data.userSetting);
       this.$vs.loading.close();
     },
     async popupDetay2(detay) {
@@ -1086,6 +671,7 @@ export default {
         kriterler1
       );
       this.dataSourceDetay2 = JSON.parse(response.data.data.dataJson);
+      this.columnsDetay2 = eval(response.data.data.userSetting);
       this.$vs.loading.close();
     },
     async popupDetay3(detay) {
@@ -1127,6 +713,7 @@ export default {
         kriterler1
       );
       this.dataSourceDetay3 = JSON.parse(response.data.data.dataJson);
+      this.columnsDetay3 = eval(response.data.data.userSetting);
       this.$vs.loading.close();
     },
     async ListeleClick() {
@@ -1162,23 +749,23 @@ export default {
         var kriterler1 = {
           metin1: orgu,
           queryKey: "SevkiyatRaporuMusteriListele",
-          compKey: "SevkiyatRaporuMusteriListele", //this.comp.key,
+          compKey: "SevkiyatRaporuMusteriListele",
+          manuel: true,
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetAllKriter",
           kriterler1
         );
         this.dataSource = JSON.parse(response.data.data.dataJson);
+        this.columns = eval(response.data.data.userSetting);
       } catch (error) {
-        console.log(
-          "SevkiyatRaporuMusteriListele = Data çekilemedi"
-        );
+        console.log("SevkiyatRaporuMusteriListele = Data çekilemedi");
       }
 
       this.$vs.loading.close();
     },
     async popupTemizle() {},
-
+    //MANUEL AYAR GETİR VE AYAR EKLE.
     async saveLayout(state) {
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
@@ -1221,11 +808,13 @@ export default {
           element.maxWidth = column_custom_ref.maxWidth;
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
+        if (column_custom_ref.groupIndex != null)
+          element.groupIndex = column_custom_ref.groupIndex;
       });
-      var compId = "SevkiyatRaporuMusteriDetayListele1";
+
       var request = {
         userId: "0",
-        componentKey: compId,
+        componentKey: "SevkiyatRaporuMusteriDetayListele1",
         settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(

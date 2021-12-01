@@ -9,7 +9,7 @@
           <vs-input
             class="w-full"
             style="width: 85% !important"
-            v-model="stockName"
+            v-model="requestData.stockName"
           />
         </div>
         <div class="vx-row mb-6">
@@ -165,12 +165,12 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           kriterler1
         );
-        console.log(JSON.parse(response.data.data.dataJson));
+
 
     },
   },
   created() {
-    console.log(this.comp);
+    
   },
 };
 </script>

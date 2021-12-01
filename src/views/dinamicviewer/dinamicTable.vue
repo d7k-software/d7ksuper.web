@@ -713,7 +713,6 @@ export default {
       showPaginationWork: false,
       showWorkStatus: false,
       lastPagination: 30,
-      url: "",
       languages: lang,
       comp: null,
       columns: null,
