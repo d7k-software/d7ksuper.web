@@ -138,7 +138,7 @@
               <vs-input
                 v-model="requestKartAdd.aD"
                 label=""
-                :disabled="false"
+                :disabled="true"
                 icon-no-border
                 class="w-full"
                 icon="icon-bookmark"
@@ -188,6 +188,7 @@
                     autocomplete
                     class="selectExample"
                     label=""
+                    v-on:change="adBirlestirCikis"
                     v-model="requestKartAdd.kTA_DESENKOD"
                     width="100%"
                   >
@@ -243,6 +244,7 @@
                     autocomplete
                     class="selectExample"
                     label=""
+                    v-on:change="adBirlestirCikis"
                     v-model="requestKartAdd.kTA_DESENVRIKOD"
                     width="100%"
                   >
@@ -505,6 +507,32 @@
                 </div>
               </div>
             </div>
+
+            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+              <div class="vx-col sm:w-5/5 w-full" style="margin-left: 0px">
+                <div class="vx-col w-full">
+                  <span>Açıklama</span>
+                </div>
+                <div class="w-full">
+                  <vs-textarea counter="250" label="Counter: 250" :counter-danger.sync="counterDanger" rows="5" v-model="requestKartAdd.rEFTEXT01" />
+                </div>
+              </div>
+            </div>
+
+            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+              <div class="vx-col sm:w-5/5 w-full">
+                <span>Eklenen Belgeler</span>
+              </div>
+              <div class="vx-col" style="margin-left: 120px">
+                <vs-upload
+                  ref="upload"
+                  :action="urlRequest"
+                  :show-upload-button="false"
+                  text="Belge Ekle"
+                  fileName="file"
+                />
+              </div>
+            </div>
           </div>
 
           <div
@@ -558,12 +586,14 @@ import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
+import DxTextArea from "devextreme-vue/text-area";
 
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue";
 import DxSelectBox from "devextreme-vue/select-box";
 import vSelect from "vue-select";
+import axios from "axios";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -571,6 +601,7 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
+    DxTextArea,
     vSelect,
     DxCheckBox,
     DxPopup,
@@ -611,7 +642,7 @@ export default {
           caption: "Erp Stok Kodu",
           dataField: "KOD",
           dataType: "string",
-          visible: true,
+          visible: false,
           width: "150px",
         },
         {
@@ -635,7 +666,7 @@ export default {
           caption: "Desen Kod",
           dataField: "KTA_DESENKOD",
           dataType: "string",
-          visible: true,
+          visible: false,
           width: "80px",
         },
         {
@@ -651,7 +682,7 @@ export default {
           caption: "Desen Varyantı Kod",
           dataField: "KTA_DESENVRIKOD",
           dataType: "string",
-          visible: true,
+          visible: false,
           width: "100px",
         },
         {
@@ -672,7 +703,7 @@ export default {
         },
         {
           visibleIndex: 7,
-          caption: "Adres",
+          caption: "Pile Oranı",
           dataField: "KTA_PILEORANI",
           dataType: "string",
           visible: true,
@@ -763,7 +794,7 @@ export default {
           caption: "Açıklama",
           dataField: "REFTEXT01",
           dataType: "string",
-          visible: false,
+          visible: true,
           width: "100px",
         },
         {
@@ -785,6 +816,11 @@ export default {
         }),
       }),
       options: [],
+
+      users: null,
+      urlRequest: "",
+      responseId: "",
+
       selected: "",
       pageSizes: 10,
       pageSizes: [50, 100, 200, 500],
@@ -829,6 +865,24 @@ export default {
   },
 
   methods: {
+    async setUpload() {
+      var firmSelected = this.users.firmSelected.split(" - ");
+      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=TexStokKartTanimlari&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
+      console.log(this.$refs.upload.filesx);
+      var files = this.$refs.upload.filesx;
+      var request = new FormData();
+      
+      var index=0;
+      files.forEach((element) => {
+        request.append("file["+index+"]", element);
+        index++;
+      });
+
+      var response = await axios
+        .post(this.urlRequest, request)
+        .then((resp) => console.log(resp));
+      //this.$refs.upload.upload();
+    },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -886,6 +940,21 @@ export default {
         });
       });
       e.cancel = true;
+    },
+    async adBirlestirCikis() {
+      if (
+        this.requestKartAdd.kTA_DESENKOD !== "" &&
+        this.requestKartAdd.kTA_DESENVRIKOD !== ""
+      ) {
+        this.requestKartAdd.aD =
+          this.requestKartAdd.kTA_DESENKOD +
+          " - " +
+          this.requestKartAdd.kTA_DESENVRIKOD;
+        this.requestKartAdd.tEXT_TECH_1 =
+          this.requestKartAdd.kTA_DESENKOD +
+          " - " +
+          this.requestKartAdd.kTA_DESENVRIKOD;
+      }
     },
     async kartSil(deger) {
       this.kriterler1 = {
@@ -946,6 +1015,7 @@ export default {
         KOD: deger.data.TEXT_TECH_2KOD,
         AD: deger.data.TEXT_TECH_2AD,
       };
+      this.requestKartAdd.rEFTEXT01 = deger.data.REFTEXT01;
 
       this.getKTA_DESENler();
       this.requestKartAdd.kTA_DESENKOD = deger.data.KTA_DESENKOD;
@@ -964,7 +1034,7 @@ export default {
       return;
     },
     async popupTetikle() {
-    //  this.$vs.loading();
+      //  this.$vs.loading();
       this.popupTemizle();
       this.requestKartAdd.kOD = "";
       this.getKTA_DESENler();
@@ -1105,6 +1175,7 @@ export default {
       this.requestKartAdd.b_B_TECH_1 = 0;
       this.requestKartAdd.kTA_PILEORANI = "";
       this.requestKartAdd.tEXT_TECH_2KOD = "";
+      this.requestKartAdd.rEFTEXT01 = "";
     },
     async addKart() {
       if (
@@ -1151,7 +1222,6 @@ export default {
         veritipi: this.requestKartAdd.veritipi,
       };
 
-
       var grideklemodel = {
         ID: this.requestKartAdd.kOD,
         KOD: this.requestKartAdd.kOD,
@@ -1197,8 +1267,6 @@ export default {
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
       };
 
-
-
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "TexStokKartOlustur",
@@ -1213,6 +1281,8 @@ export default {
       if (response.result == false) {
         notify(response.message, "error", 3000);
       } else {
+        this.responseId = response.data;
+        this.setUpload();
         notify("İşlem Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
         this.popupAdd = false;
         if (this.requestKartAdd.veritipi == "create") {
@@ -1223,8 +1293,6 @@ export default {
             .insert(grideklemodel)
             .then(() => this.dataSource.reload());
         } else {
-        
-        
           this.dataSource
             .store()
             .update(this.requestKartAdd.kOD, grideklemodel)
@@ -1245,6 +1313,7 @@ export default {
     },
   },
   created() {
+    this.users = JSON.parse(localStorage.getItem("UserData"));
     this.initTable();
   },
 };

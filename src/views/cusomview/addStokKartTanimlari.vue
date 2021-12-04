@@ -160,13 +160,36 @@ export default {
 
       // const uData = JSON.parse(localStorage.getItem("UserData"));
       // condole.log(uData.email);
-      var kriterler1 = {
-          metin1: "BOBİN",  
-          queryKey: "MagazaMobilKodAdArama",
+
+      var kriterler0 = {
+          metin1: "Y MA008 0108S",  //Stok Kodu
+          metin2: "xxxxxxxxx", //Müşteri Kodu yok ise XXXXXXX gönderilmeli 
+          metin3: "1010", //Feature No
+          queryKey: "FeatureSecenekleriniGetir", //key
         };
+
+      var kriterler1 = {
+          metin1: "Y MA008 0108S",  //Stok Kodu
+          metin2: "xxxxxxxxx", //Müşteri Kodu yok ise XXXXXXX gönderilmeli  
+          queryKey: "FeatureSecenekleriniGetir", //key
+        };
+
+        var kriterler2 = {
+          metin1: "000002", //FOKOD
+          queryKey: "FokodDoluSecenekleriniGetir", //key
+        };
+
+                var kriterler3 = {
+          queryKey: "murattest", //key
+        };
+
+
+        
+
+
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
-          kriterler1
+          kriterler3
         );
         console.log(JSON.parse(response.data.data.dataJson));
 
