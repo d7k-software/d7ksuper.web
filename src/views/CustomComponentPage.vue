@@ -1,8 +1,5 @@
 <template>
-  <vx-card
-    title-color="primary"
-    style="z-index: 6 !important"
-  >
+  <vx-card title-color="primary" style="z-index: 6 !important">
     <ozel-sihirbaz
       ref="sihirbaz"
       color="rgba(var(--vs-primary), 1)"
@@ -37,6 +34,7 @@
           :type="component.componentType"
           :url="component.endPoint"
           :comp="component"
+          @wizard-soyle="soyle"
         />
       </tab-content>
       <!-- <template slot="footer">
@@ -49,11 +47,12 @@
 
     
 <script>
+var emitter = require("tiny-emitter/instance");
 import DinamicViewer from "./dinamicviewer/dinamicViewer";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import OzelTab from "./ozelTab.vue";
-import OzelSihirbaz from './ozelSihirbaz.vue';
+import OzelSihirbaz from "./ozelSihirbaz.vue";
 export default {
   components: {
     "dinamic-viwer": DinamicViewer,
@@ -79,6 +78,11 @@ export default {
     };
   },
   methods: {
+    soyle(veri, hedefsayfa) {
+      console.log("Haber geldi tabı değişicez:" + hedefsayfa);
+      console.log(veri);
+      this.navigateToTab(hedefsayfa);
+    },
     getData() {
       var menus = JSON.parse(localStorage.getItem("UserMenu"));
       var mapped = [];
@@ -107,6 +111,11 @@ export default {
   },
   created() {
     this.getData();
+    var self = this;
+    //emitter.emit("SayfaDegis",1)
+    emitter.on("SayfaDegis", function (index) {
+      self.navigateToTab(index);
+    });
   },
   watch: {
     "$route.params.paramsId"() {
@@ -121,12 +130,12 @@ export default {
 </script>
 <style>
 [dir] .vue-form-wizard .wizard-header {
-    padding: 0px !important;
-    border-radius: 3px 3px 0 0;
-    text-align: center;
+  padding: 0px !important;
+  border-radius: 3px 3px 0 0;
+  text-align: center;
 }
 [dir] .vue-form-wizard .wizard-tab-content {
-    padding: 20px 0px 0px;
+  padding: 20px 0px 0px;
 }
 
 /* [dir] .vx-card .vx-card__collapsible-content .vx-card__body {

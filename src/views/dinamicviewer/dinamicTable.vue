@@ -1244,8 +1244,12 @@ export default {
         this.showPaginationWork = true;
       }
       this.$vs.loading();
+      if(compId=="MagazaGecmisSiparisler"){
+
+      }
+      else{
       var response = await this.$http.get(this.url);
-      await this.procData(response);
+      await this.procData(response);}
     },
     async procData(response) {
       console.clear();

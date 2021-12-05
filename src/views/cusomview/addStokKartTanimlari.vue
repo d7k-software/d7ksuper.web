@@ -179,17 +179,10 @@ export default {
           queryKey: "FokodDoluSecenekleriniGetir", //key
         };
 
-                var kriterler3 = {
-          queryKey: "murattest", //key
-        };
-
-
-        
-
 
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
-          kriterler3
+          kriterler2
         );
         console.log(JSON.parse(response.data.data.dataJson));
 

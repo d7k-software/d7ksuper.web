@@ -594,12 +594,13 @@ import GrupPopup from "../grupPopup.vue";
 import DxSelectBox from "devextreme-vue/select-box";
 import vSelect from "vue-select";
 import axios from "axios";
+var emitter = require('tiny-emitter/instance');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export default {
-  props: ["url", "comp"],
+  props: ["url", "comp","tasinacakveri"],
   components: {
     DxTextArea,
     vSelect,
@@ -1140,7 +1141,9 @@ export default {
       );
     },
     async ListeleClick() {
-      this.$vs.loading();
+      //emitter.emit("SayfaDegis",1)
+
+    this.$vs.loading();
 
       this.kriterler1 = {
         queryKey: "TexStokKartTanimlariListele",
@@ -1178,6 +1181,7 @@ export default {
       this.requestKartAdd.rEFTEXT01 = "";
     },
     async addKart() {
+     
       if (
         this.requestKartAdd.kTA_DESENKOD == "" ||
         this.requestKartAdd.kTA_DESENVRIKOD == "" ||
@@ -1265,8 +1269,11 @@ export default {
         TEXT_TECH_2KOD: this.requestKartAdd.tEXT_TECH_2KOD.KOD,
         TEXT_TECH_2AD: this.requestKartAdd.tEXT_TECH_2KOD.AD,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
+        data:[
+          'asdad','asd'
+        ]
       };
-
+//fotoğraf düzenleme listeleme gönderme
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "TexStokKartOlustur",
