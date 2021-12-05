@@ -8,7 +8,7 @@
         <vs-input
           disabled
           class="w-full"
-          style="width: 50% !important"
+          style="width: 60% !important"
           placeholder="Evrak No"
           v-model="SipNo"
         />
@@ -21,6 +21,7 @@
           label="AD"
           :filterable="false"
           :options="musteriler"
+          v-model="secilenMusteri"
           :getOptionLabel="(musteriler) => musteriler.AD"
           @search="musterionSearch"
         >
@@ -84,7 +85,7 @@
                       :getOptionLabel="(options) => options.AD"
                       @search="onSearch"
                       v-model="kriterler.kodAdSource"
-                      style="width: 100%; height: 30px"
+                      style="width: 80%; height: 30px"
                     >
                       <template slot="no-options"> Ürün ara.. </template>
                       <template slot="option" slot-scope="option">
@@ -181,6 +182,16 @@
                   :allow-editing="false"
                 />
                 <DxColumn
+                  :width="90"
+                  data-field="TL_TUTAR"
+                  format="#,##0.00"
+                  alignment="right"
+                  dataType="number"
+                  caption="TL Tutar"
+                  :allow-editing="false"
+                  :calculate-cell-value="tlTutarHesapla"
+                />
+                <DxColumn
                   :width="70"
                   data-field="ISKONTO"
                   format="#,##0.00"
@@ -197,16 +208,6 @@
                   caption="Net Tutar"
                   :allow-editing="false"
                   :calculate-cell-value="calcRowNetPrice"
-                />
-                <DxColumn
-                  :width="90"
-                  data-field="TL_TUTAR"
-                  format="#,##0.00"
-                  alignment="right"
-                  dataType="number"
-                  caption="TL Tutar"
-                  :allow-editing="false"
-                  :calculate-cell-value="tlTutarHesapla"
                 />
               </DxDataGrid>
             </div>
@@ -318,6 +319,8 @@
           <vs-button class="w-full" @click="irsaliyeOlustur"
             >Sevk İrsaliyesi Oluştur</vs-button
           >
+          <vs-divider />
+          <vs-button class="w-full" @click="yeniSiparis">Yeni Satış</vs-button>
         </vx-card>
       </div>
     </div>
@@ -542,16 +545,54 @@ export default {
           },
         ],
       },
+      secilenMusteri: null,
     };
   },
 
   methods: {
-    siparisiKaydet() {
+    async siparisiKaydet() {
       if (this.SipNo.length > 0) {
         notify("Kaydedilmiş Sipariş Tekrar Kaydedilemez.", "error", 1000);
       } else {
         //burada servis yazıp oradya istek atacağız
-        notify("Siparişiniz kaydedilmiştir.", "success", 1000);
+        if (this.secilenMusteri != null) {
+          if (this.secilenMusteri.KOD.length > 0) {
+            this.$vs.loading();
+            var orders = this.dataSource.store()._array;
+            const req = [];
+            orders.forEach((or) => {
+              const reqItem = {
+                kod: or.KOD,
+                ad: or.AD,
+                miktar: or.MIKTAR,
+                b_OR_FIYAT_1: or.B_OR_FIYAT_1,
+                tutar: or.MIKTAR * or.B_OR_FIYAT_1,
+                iskonto: or.ISKONTO,
+                neT_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR,
+                musteriKOD: this.secilenMusteri.KOD,
+                musteriAD: this.secilenMusteri.AD,
+                kur: or.KUR,
+                priceunit: or.PRICEUNIT,
+                tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
+                siparisKod:this.SipNo
+              };
+              req.push(reqItem);
+            });
+
+            var response = await this.$http.post(
+              "v2/Magaza/SiparisOlustur",
+              req
+            );
+            this.SipNo = response.data[0].siparisKod;
+            this.$vs.loading.close();
+
+            notify("Siparişiniz kaydedilmiştir.", "success", 1000);
+          } else {
+            notify("Önce müşteri seçiniz.", "error", 1000);
+          }
+        } else {
+          notify("Önce müşteri seçiniz.", "error", 1000);
+        }
       }
     },
     irsaliyeOlustur() {
@@ -562,8 +603,27 @@ export default {
         notify("Sevk irsaliyeniz oluşturulmuştur.", "success", 1000);
       }
     },
+    yeniSiparis() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.secilenMusteri = {
+        AD: "",
+        KOD: "",
+      };
+      this.SipNo = "";
+      this.prices = {
+        price: 0,
+        discount: 0,
+        tax: 0,
+        totalPrice: 0,
+      };
+    },
     tlTutarHesapla(row) {
-      return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR - row.ISKONTO;
+      return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
     },
     setFocus(bool) {
       this.isFocus = bool;
@@ -624,7 +684,6 @@ export default {
           data: JSON.parse(response.data.data.dataJson),
         }),
       });
-
       this.$vs.loading.close();
     },
 
@@ -676,7 +735,7 @@ export default {
       return calcResult;
     },
     calcRowNetPrice(row) {
-      var netPrice = row.MIKTAR * row.B_OR_FIYAT_1 - row.ISKONTO;
+      var netPrice = row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR - row.ISKONTO;
 
       return netPrice;
     },
@@ -698,6 +757,12 @@ export default {
         this.prices.discount += or.ISKONTO;
         this.siparisler.push(or);
       });
+
+      if (this.dataSource.store()._array.length == 0) {
+        console.log("Hiç Satır Yok");
+        this.secilenMusteri = {};
+        this.SipNo = "";
+      }
     },
     orderSave() {
       //postgre sql e ekleyelim
@@ -721,10 +786,35 @@ export default {
       //await this.$htmlToPaper("printMe");
     },
   },
-
+//AKTARMA AÇILACAK
+//Silme Açılacak
   created() {
     var self = this;
-    emitter.on("MagazaGecmisSiparisYukle", function (index) {
+    emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {
+      self.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      self.secilenMusteri = {
+        AD: gecmisSipDatasi[0].MusteriAD,
+        KOD: gecmisSipDatasi[0].MusteriKOD,
+      };
+      self.SipNo = gecmisSipDatasi[0].SiparisKod;
+      self.prices = {
+        price: 0,
+        discount: 0,
+        tax: 0,
+        totalPrice: 0,
+      };
+      gecmisSipDatasi.forEach((or) => {
+        self.dataSource
+          .store()
+          .insert(or)
+          .then(() => self.dataSource.reload());
+      });
+      self.calcTottal();
       //gridden sipariş seçince buraya gelecek.
       //burada siparisi yükleyip gridi kapatacak.
     });

@@ -205,7 +205,7 @@
       </template>
       <template #specialWorkTemp="{ data }">
         <div class="flex flex-wrap">
-          <vx-tooltip text="İş Onaylandı" v-if="data.data.WorkVerify===true">
+          <vx-tooltip text="İş Onaylandı" v-if="data.data.WorkVerify === true">
             <vs-button
               style="margin-left: 5px"
               radius
@@ -330,6 +330,51 @@
               @click="showCountingDetail(data)"
             ></vs-button>
           </vx-tooltip>
+        </div>
+      </template>
+      <template #magazaeditTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-button
+            color="warning"
+            style="
+              padding: 0.15rem 2rem !important;
+              padding-left: 0px !important;
+              width: 40px;
+            "
+          >
+            <vs-avatar
+              style="height: 100%"
+              icon-pack="feather"
+              icon="icon-edit"
+              @click="magazaGecmisSiparisSec(data)"
+            />
+          </vs-button>
+          <vs-button
+            color="danger"
+            style="
+              padding: 0.15rem 2rem !important;
+              margin-left: 10px;
+              padding-left: 0px !important;
+              width: 40px;
+            "
+          >
+            <vs-avatar
+              style="height: 100%"
+              icon-pack="feather"
+              icon="icon-trash-2"
+              @click="magazaGecmisSiparisSil(data)"
+            />
+          </vs-button>
+        </div>
+      </template>
+      <template #erpAktarildiMiTemplate="{ data }">
+        <div class="flex flex-wrap">
+          <vs-chip transparent color="success" v-if="data.data.ErpAktarildimi">
+            Aktarıldı
+          </vs-chip>
+          <vs-chip transparent color="danger" v-if="!data.data.ErpAktarildimi">
+            Aktarılmadı
+          </vs-chip>
         </div>
       </template>
     </DxDataGrid>
@@ -667,6 +712,7 @@ import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
 import Datepicker from "vuejs-datepicker";
+var emitter = require("tiny-emitter/instance");
 
 import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
@@ -763,6 +809,13 @@ export default {
     },
   },
   methods: {
+    magazaGecmisSiparisSec(data) {
+      emitter.emit("SayfaDegis", 0);
+      var siparisinDetaylari = this.dataSource.filter(
+        (s) => s.SiparisKod == data.data.SiparisKod
+      );
+      emitter.emit("MagazaGecmisSiparisYukle", siparisinDetaylari);
+    },
     openEdit(data) {
       this.selected = data.data;
       console.log(this.selected);
@@ -869,14 +922,13 @@ export default {
       this.selectedWork = data.data;
       console.log(this.selectedWork.WorkVerify);
       if (this.selectedWork.WorkVerify === false) {
-        this.selectedWork.WorkVerify=true;
+        this.selectedWork.WorkVerify = true;
         await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
 
         this.initData();
         notify("İş Onayı Güncellendi.", "success", 1000);
-      }
-      else{
-                this.selectedWork.WorkVerify=false;
+      } else {
+        this.selectedWork.WorkVerify = false;
         await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
 
         this.initData();
@@ -1244,12 +1296,11 @@ export default {
         this.showPaginationWork = true;
       }
       this.$vs.loading();
-      if(compId=="MagazaGecmisSiparisler"){
-
+      if (compId == "MagazaGecmisSiparisler") {
+      } else {
+        var response = await this.$http.get(this.url);
+        await this.procData(response);
       }
-      else{
-      var response = await this.$http.get(this.url);
-      await this.procData(response);}
     },
     async procData(response) {
       console.clear();
