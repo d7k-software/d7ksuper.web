@@ -162,28 +162,40 @@ export default {
       // condole.log(uData.email);
 
       var kriterler0 = {
-          metin1: "Y MA008 0108S",  //Stok Kodu
-          metin2: "xxxxxxxxx", //Müşteri Kodu yok ise XXXXXXX gönderilmeli 
+          metin1: "E AS133 0110S",  //Stok Kodu
+          metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli 
           metin3: "1010", //Feature No
-          queryKey: "FeatureSecenekleriniGetir", //key
+          queryKey: "FeatureNoOptionGetir", //key
         };
 
       var kriterler1 = {
-          metin1: "Y MA008 0108S",  //Stok Kodu
-          metin2: "xxxxxxxxx", //Müşteri Kodu yok ise XXXXXXX gönderilmeli  
+          metin1: "E AS133 0110S",  //Stok Kodu
+          metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli  
           queryKey: "FeatureSecenekleriniGetir", //key
         };
 
         var kriterler2 = {
-          metin1: "000002", //FOKOD
+          metin1: "001000", //FOKOD
           queryKey: "FokodDoluSecenekleriniGetir", //key
         };
 
+        var kriterler3 = {
+          metin1: "000001", //STOK KODU
+          queryKey: "StokKartiDokumanGetir", //key
+        };
+
+        var kriterler4 = {
+          metin1: "000001", //STOK KODU VE ADI İLE ARAMA
+          queryKey: "StokDuzenlemeKodAdArama", //key
+        };
 
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
-          kriterler2
+          kriterler0
         );
+
+
+        
         console.log(JSON.parse(response.data.data.dataJson));
 
     },

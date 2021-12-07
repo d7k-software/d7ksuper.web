@@ -1319,6 +1319,7 @@
 
   // Dialogs - This dialog need a dark layout claas
   .con-vs-dialog {
+    z-index: 99999 !important;
     .vs-dialog {
       background: $content-dark-bg;
       color: $white;

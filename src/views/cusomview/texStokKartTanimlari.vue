@@ -1,15 +1,31 @@
-<template>
+<template >
   <div id="profile-page">
     <!-- COL AREA -->
     <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <div
-          class="dropdown"
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-        >
+      <div
+        class="vx-row w-full"
+        style="width: 100%; margin-left: 0px; margin-top: 0px"
+      >
+        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="w-full" style="margin-top: -12px !important">
+            <span>Ürün Tanımı</span>
+          </div>
+          <div class="w-full">
+            <vs-input
+              v-model="stok00Krt.ad"
+              label=""
+              class="w-full"
+              autocomplete="nope"
+            />
+          </div>
+        </div>
+        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
+        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
+        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
+        <div class="vx-col sm:w-1/6 w-full" style="float: right"></div>
+        <div class="vx-col sm:w-1/6 w-full" style="float: right">
           <vs-button
-            style="width: 220px"
+            style="margin-left: 5px; float: right"
             class="dropbtn"
             color="primary"
             type="filled"
@@ -18,16 +34,15 @@
             @click="popupTetikle(), (popupAdd = true)"
             >Yeni Kart Ekle</vs-button
           >
+          <vs-button
+            style="margin-left: 5px; float: right"
+            width="100%"
+            @click="ListeleClick()"
+            >LİSTELE</vs-button
+          >
         </div>
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
       </div>
-      <!-- COL 2 -->
+
       <div class="vx-row options w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -72,22 +87,46 @@
           <DxExport :enabled="true" :allow-export-selected-data="true" />
 
           <template #kartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                  @click="kartDuzenle(data), (popupAdd = true)"
-                />
-              </vs-button>
+            <div class="dropdown-button-container" style="height: 20px">
+              <vs-dropdown vs-trigger-click style="height: 20px">
+                <div class="flex flex-wrap">
+                  <vs-button
+                    color="warning"
+                    style="
+                      padding: 0.35rem 2rem !important;
+                      padding-left: 0px !important;
+                      padding-top: 0px !important;
+                      padding-top: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="
+                        height: 100%;
+                        margin-left: 0px !important;
+                        margin-bottom: 3px !important;
+                      "
+                      icon-pack="feather"
+                      icon="icon-zoom-in"
+                    />
+                  </vs-button>
+                </div>
+                <vs-dropdown-menu>
+                  <vs-dropdown-item
+                    style="width: 200px"
+                    @click="kartDuzenle(data), (popupAdd = true)"
+                  >
+                    Düzenle
+                  </vs-dropdown-item>
+                  <vs-dropdown-item
+                    divider
+                    style="width: 200px"
+                    @click="urunAgaciGit(data)"
+                  >
+                    Ürün Ağacı
+                  </vs-dropdown-item>
+                </vs-dropdown-menu>
+              </vs-dropdown>
               <vs-button
                 color="danger"
                 style="
@@ -514,7 +553,13 @@
                   <span>Açıklama</span>
                 </div>
                 <div class="w-full">
-                  <vs-textarea counter="250" label="Counter: 250" :counter-danger.sync="counterDanger" rows="5" v-model="requestKartAdd.rEFTEXT01" />
+                  <vs-textarea
+                    counter="250"
+                    label="Counter: 250"
+                    :counter-danger.sync="counterDanger"
+                    rows="5"
+                    v-model="requestKartAdd.rEFTEXT01"
+                  />
                 </div>
               </div>
             </div>
@@ -534,7 +579,8 @@
               </div>
             </div>
           </div>
-
+        </div>
+        <div class="vx-col" style="width: 10%">
           <div
             class="flex flex-wrap"
             style="
@@ -594,13 +640,13 @@ import GrupPopup from "../grupPopup.vue";
 import DxSelectBox from "devextreme-vue/select-box";
 import vSelect from "vue-select";
 import axios from "axios";
-var emitter = require('tiny-emitter/instance');
+var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export default {
-  props: ["url", "comp","tasinacakveri"],
+  props: ["url", "comp", "tasinacakveri"],
   components: {
     DxTextArea,
     vSelect,
@@ -822,6 +868,8 @@ export default {
       urlRequest: "",
       responseId: "",
 
+      counterDanger: 250,
+
       selected: "",
       pageSizes: 10,
       pageSizes: [50, 100, 200, 500],
@@ -836,6 +884,11 @@ export default {
         offset: { y: 10 },
       },
       openPopup: false,
+      stok00Krt: {
+        gk_1:
+          this.comp.key == "TexStokKartTanimlariEkstrafor" ? "EKSTRAFOR" : "",
+        ad: "",
+      },
       requestKartAdd: {
         kOD: "",
         aD: "",
@@ -869,13 +922,12 @@ export default {
     async setUpload() {
       var firmSelected = this.users.firmSelected.split(" - ");
       this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=TexStokKartTanimlari&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
-      console.log(this.$refs.upload.filesx);
       var files = this.$refs.upload.filesx;
       var request = new FormData();
-      
-      var index=0;
+
+      var index = 0;
       files.forEach((element) => {
-        request.append("file["+index+"]", element);
+        request.append("file[" + index + "]", element);
         index++;
       });
 
@@ -883,6 +935,7 @@ export default {
         .post(this.urlRequest, request)
         .then((resp) => console.log(resp));
       //this.$refs.upload.upload();
+      return response;
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
@@ -957,6 +1010,15 @@ export default {
           this.requestKartAdd.kTA_DESENVRIKOD;
       }
     },
+    async urunAgaciGit(deger) {
+      var data = {
+        KOD: deger.data.KOD,
+        AD: deger.data.AD,
+        TEXT_TECH_1: deger.data.TEXT_TECH_1,
+      };
+      emitter.emit("UrunAgaciniYukle", data);
+      emitter.emit("SayfaDegis", 1);
+    },
     async kartSil(deger) {
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
@@ -968,7 +1030,13 @@ export default {
       );
       var geldat = JSON.parse(reskont1.data.data.dataJson);
       if (geldat[0].HATA1 !== "" || geldat[0].HATA2 !== "") {
-        notify(geldat[0].HATA1 + "\n" + geldat[0].HATA2, "error", 3000);
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: geldat[0].HATA1 + "\n" + geldat[0].HATA2,
+          acceptText: "Kapat",
+          accept: null,
+        });
         return;
       }
 
@@ -987,7 +1055,13 @@ export default {
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
-        notify(response.message, "error", 3000);
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
       } else {
         this.dataSource
           .store()
@@ -1143,10 +1217,15 @@ export default {
     async ListeleClick() {
       //emitter.emit("SayfaDegis",1)
 
-    this.$vs.loading();
+      this.$vs.loading();
+      var orgu = "AND GK_1 = '" + this.stok00Krt.gk_1.trim() + "'";
+      if (this.stok00Krt.ad != "") {
+        orgu = orgu + " and AD like '%" + this.stok00Krt.ad.trim() + "%' ";
+      }
 
       this.kriterler1 = {
-        queryKey: "TexStokKartTanimlariListele",
+        metin1: orgu,
+        queryKey: "TexStokKartTanimlariEkstraforListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1181,15 +1260,42 @@ export default {
       this.requestKartAdd.rEFTEXT01 = "";
     },
     async addKart() {
-     
       if (
         this.requestKartAdd.kTA_DESENKOD == "" ||
         this.requestKartAdd.kTA_DESENVRIKOD == "" ||
         this.requestKartAdd.iUNITKOD == "" ||
         this.requestKartAdd.b_B_TECH_1 == ""
       ) {
-        notify("Zorunlu Alanları Doldurmanız Gerekmektedir.", "error", 1000);
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Zorunlu Alanları Doldurmanız Gerekmektedir",
+          acceptText: "Kapat",
+          accept: null,
+        });
         return;
+      }
+
+      if (this.requestKartAdd.veritipi == "create") {
+        var kriterler5 = {
+          metin1: this.requestKartAdd.aD.trim(),
+          queryKey: "TexStokKartTanimlariAcilmismiKontrol",
+        };
+        var reskont5 = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriterler5
+        );
+        var geldat = JSON.parse(reskont5.data.data.dataJson);
+        if (geldat[0].SAYI > 0) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Daha önce Açılmış",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
       }
 
       var t_t_2kod = "";
@@ -1206,8 +1312,12 @@ export default {
           t_t_2kod = this.requestKartAdd.tEXT_TECH_2KOD.KOD;
         }
       }
-
+      var dondata = this.setUpload();
+      console.log("dondata");
+      console.log(dondata);
+ 
       var jsonmodel = {
+        GK_1: this.stok00Krt.gk_1,
         KOD: this.requestKartAdd.kOD,
         AD: this.requestKartAdd.aD,
         KTA_DESENKOD: this.requestKartAdd.kTA_DESENKOD,
@@ -1224,6 +1334,7 @@ export default {
         TEXT_TECH_2KOD: t_t_2kod,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
         veritipi: this.requestKartAdd.veritipi,
+        document: [],
       };
 
       var grideklemodel = {
@@ -1269,11 +1380,9 @@ export default {
         TEXT_TECH_2KOD: this.requestKartAdd.tEXT_TECH_2KOD.KOD,
         TEXT_TECH_2AD: this.requestKartAdd.tEXT_TECH_2KOD.AD,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
-        data:[
-          'asdad','asd'
-        ]
+        data: ["asdad", "asd"],
       };
-//fotoğraf düzenleme listeleme gönderme
+      //fotoğraf düzenleme listeleme gönderme
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "TexStokKartOlustur",
@@ -1285,12 +1394,34 @@ export default {
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
+      if (response == null) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Evrak İşlenirken Hata Oluştu.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+
       if (response.result == false) {
-        notify(response.message, "error", 3000);
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
       } else {
         this.responseId = response.data;
-        this.setUpload();
-        notify("İşlem Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
         this.popupAdd = false;
         if (this.requestKartAdd.veritipi == "create") {
           grideklemodel.ID = response.data;

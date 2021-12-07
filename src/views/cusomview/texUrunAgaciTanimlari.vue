@@ -1,49 +1,62 @@
-<template>
+<template >
   <div>
-    <div class="options">
-      <div class="vx-row mb-6">
-        <div class="vx-col sm:w-1/5 w-full">
-          <span>Stok Adı</span>
+    <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+      <!--Ürün Kodu -->
+      <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+        <div class="w-full">
+          <span>Ürün Kodu</span>
         </div>
-        <div class="vx-col sm:w-2/5 w-full">
-          <vs-input
-            class="w-full"
-            style="width: 85% !important"
-            v-model="requestData.stockName"
-          />
-        </div>
-        <div class="vx-row mb-6">
-          <div class="vx-col sm:w-2/5 w-full">
-            <span>Stok İşlem Birimi</span>
-          </div>
-          <div class="vx-col sm:w-2/5 w-full">
-            <vs-select
-              autocomplete
-              class="selectExample"
-              label=""
-              v-model="birim"
-              width="100%"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.AD"
-                v-for="(item, index) in birimler"
-              />
-            </vs-select>
-          </div>
-        </div>
-      </div>
-
-      <div class="option">
-        <vs-button
-          class="mr-3 mb-2"
-          width="100%"
-          @click="yeniKartBilgileriniGonder()"
-          >KAYDET</vs-button
+        <vs-input
+          v-model="requestData.aD"
+          label=""
+          :disabled="true"
+          icon-no-border
+          class="w-full"
+          icon="icon-bookmark"
+          icon-pack="feather"
+          autocomplete="nope"
+        />
+        <div
+          class="
+            con-text-validation
+            span-text-validation-danger
+            vs-input--text-validation-span
+          "
         >
-        {{this.comp.name}}
+          <span class="span-text-validation"> . </span>
+        </div>
       </div>
+      <!--Ürün Tanımı -->
+      <div class="vx-col sm:w-2/5 w-full" style="margin-left: 0px">
+        <div class="w-full">
+          <span>Ürün Tanımı</span>
+        </div>
+        <vs-input
+          v-model="requestData.tEXT_TECH_1"
+          label=""
+          :disabled="true"
+          class="w-full"
+          autocomplete="nope"
+        />
+
+        <div
+          class="
+            con-text-validation
+            span-text-validation-danger
+            vs-input--text-validation-span
+          "
+        >
+          <span class="span-text-validation"> . </span>
+        </div>
+      </div>
+    </div>
+    <!-- {{this.comp.key}} -->
+    <!-- {{this.stokKodu}} -->
+    <div v-if="comp.key == 'TexStokKartTanimlariEkstraforUBOM'">
+      {{ this.comp.key }}
+    </div>
+    <div v-if="comp.key == 'TexStokKartTanimlariEkstraforPBOM'">
+      {{ this.comp.key }}
     </div>
   </div>
 </template>
@@ -76,9 +89,8 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import services from "../../adminServices";
 
 import DxCheckBox from "devextreme-vue/check-box";
-
 import notify from "devextreme/ui/notify";
-import UsersVue from '../Users.vue';
+var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -109,68 +121,30 @@ export default {
   },
   data() {
     return {
-      roleid:null,
-      url: "",
       columns: null,
       dataSource: null,
-      dataSub: null,
-      isMaster: false,
-      openCustomer: false,
-      selected: "",
-      selectedMusteri: null,
-      taskEndPopup: false,
-      selectedEndTask: [],
-      status: [],
-      birim: "",
-      birimler: null,
       pageSizes: 10,
-      openPopup: false,
-      details: [],
       requestData: {
-        stockCode: "",
-        stockName: "",
-        isOwner: false,
-        inStock: false,
-        mrpStock: false,
+        evrakno: "",
+        kOD: "",
+        aD: "",
+        tEXT_TECH_1: "",
+        aCIKLAMA: "",
+        mAMULMIKTAR: 1,
+        aktif_pasif: "",
       },
     };
   },
-  methods: {
-    async getBirim() {
-      // var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=StokKartiBirimGetir");
-      // this.birimler = JSON.parse(response.data.data.dataJson);
-    },
-    async yeniKartBilgileriniGonder() {
-      // var rolesetting = localStorage.getItem("RoleSetting");
-      // console.log("rolesetting = " + rolesetting);
-      // const uData = JSON.parse(localStorage.getItem("UserData"));
-      // console.log(uData.roleId);
-      // var token = localStorage.getItem("UserToken");
-      // console.log(token);
-      // var response = await this.$http.get(
-      //     "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
-      //     token
-      //   );
-      //   console.log(response.data);
-
-      
-
-      // const uData = JSON.parse(localStorage.getItem("UserData"));
-      // condole.log(uData.email);
-      var kriterler1 = {
-          metin1: "BOBİN",  
-          queryKey: "MagazaMobilKodAdArama",
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          kriterler1
-        );
-
-
-    },
-  },
+  methods: {},
   created() {
-    
+    var self = this;
+
+    emitter.on("UrunAgaciniYukle", function (data) {
+      notify(data.KOD, "success", 1000);
+      self.requestData.kOD = data.KOD;
+      self.requestData.aD = data.AD;
+      self.requestData.tEXT_TECH_1 = data.TEXT_TECH_1;
+    });
   },
 };
 </script>

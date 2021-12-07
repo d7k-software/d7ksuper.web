@@ -115,6 +115,7 @@
 
 // COMPOSE MAIL DIALOG
 .con-vs-dialog.email-compose {
+    z-index: 99999 !important;
     .vs-dialog {
         max-width: 530px;
         // max-height: 95vh;
