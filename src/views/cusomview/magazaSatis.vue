@@ -320,6 +320,9 @@
             >Sevk İrsaliyesi Oluştur</vs-button
           >
           <vs-divider />
+          <vs-button class="w-full" @click="ciktiAl">Siparişi Yazdır</vs-button>
+          <vs-divider />
+
           <vs-button class="w-full" @click="yeniSiparis">Yeni Satış</vs-button>
         </vx-card>
       </div>
@@ -552,7 +555,44 @@ export default {
   methods: {
     async siparisiKaydet() {
       if (this.SipNo.length > 0) {
-        notify("Kaydedilmiş Sipariş Tekrar Kaydedilemez.", "error", 1000);
+        if (this.secilenMusteri != null) {
+          if (this.secilenMusteri.KOD.length > 0) {
+            this.$vs.loading();
+            var orders = this.dataSource.store()._array;
+            const req = [];
+            orders.forEach((or) => {
+              const reqItem = {
+                kod: or.KOD,
+                ad: or.AD,
+                miktar: or.MIKTAR,
+                b_OR_FIYAT_1: or.B_OR_FIYAT_1,
+                tutar: or.MIKTAR * or.B_OR_FIYAT_1,
+                iskonto: or.ISKONTO,
+                neT_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR,
+                musteriKOD: this.secilenMusteri.KOD,
+                musteriAD: this.secilenMusteri.AD,
+                kur: or.KUR,
+                priceunit: or.PRICEUNIT,
+                tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
+                siparisKod: this.SipNo,
+              };
+              req.push(reqItem);
+            });
+
+            var response = await this.$http.post(
+              "v2/Magaza/SiparisleriGuncelle",
+              req
+            );
+            this.SipNo = response.data[0].siparisKod;
+            this.$vs.loading.close();
+
+            notify("Siparişiniz güncellenmiştir.", "success", 1000);
+          } else {
+            notify("Önce müşteri seçiniz.", "error", 1000);
+          }
+        } else {
+          notify("Önce müşteri seçiniz.", "error", 1000);
+        }
       } else {
         //burada servis yazıp oradya istek atacağız
         if (this.secilenMusteri != null) {
@@ -574,7 +614,7 @@ export default {
                 kur: or.KUR,
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
-                siparisKod:this.SipNo
+                siparisKod: this.SipNo,
               };
               req.push(reqItem);
             });
@@ -595,12 +635,82 @@ export default {
         }
       }
     },
-    irsaliyeOlustur() {
+    async irsaliyeOlustur() {
       if (this.SipNo.length == 0) {
         notify("Lütfen önce siparişi kaydediniz.", "error", 1000);
       } else {
-        //burada siparisin içinde  for ile dönüp sevkIrsaliyesiRequesti modelini doldurup istek atacağız.
-        notify("Sevk irsaliyeniz oluşturulmuştur.", "success", 1000);
+        if (this.secilenMusteri != null) {
+          if (this.secilenMusteri.KOD.length > 0) {
+            this.$vs.loading();
+            var orders = this.dataSource.store()._array;
+            const req = [];
+            orders.forEach((or) => {
+              const reqItem = {
+                OrderArtNo: "",
+                WarehouseCode: "MA",
+                TargetWarehouseCode: null,
+                Code: or.KOD,
+                Name: or.AD,
+                FoCode: "",
+                LotNo: "",
+                SeriNo: "",
+                VriRecipe: "",
+                VriVrC: "",
+                VriVrR1: "",
+                VriVrR2: "",
+                VriVrR3: "",
+                VriNum1: "",
+                VriNum2: "",
+                Loc1: "",
+                Loc2: "",
+                Loc3: "",
+                Loc4: "",
+                Unit: or.MIKTAR,
+                UnitType: "AD",
+                AllocSysStatus: "",
+                AllocStatus: "",
+                AllocNon: "",
+                AllocOrderType: "",
+                AllocDocType: "",
+                AllocDocNo: "",
+                AllocOrderNo: "",
+                AllocOrderArtNo: "",
+                AllocMpNo: "",
+                AllocMpMustNo: "",
+              };
+              req.push(reqItem);
+            });
+            this.sevkIrsaliyesiRequesti = {
+              CustomerCode: this.secilenMusteri.KOD,
+              AddressCode: "",
+              TargetWarehouse: null,
+              Items: req,
+            };
+            if (orders[0].ErpAktarildimi === true) {
+              notify("Daha önce oluşturulmuş irsaliye.", "error", 1000);
+              return;
+            } else {
+              var response = await this.$http.post(
+                "InvoiceDispatch/Dispatch",
+                this.sevkIrsaliyesiRequesti
+              );
+              this.$vs.loading.close();
+
+              try {
+                await this.$http.get(
+                  "v2/Magaza/SiparislerERPAktarim?siparisKodu=" + this.SipNo
+                );
+              } catch {}
+              notify("Evrak Numarası: " + response.data.data, "success", 1000);
+            }
+            this.yeniSiparis();
+            this.$vs.loading.close();
+          } else {
+            notify("Önce müşteri seçiniz.", "error", 1000);
+          }
+        } else {
+          notify("Önce müşteri seçiniz.", "error", 1000);
+        }
       }
     },
     yeniSiparis() {
@@ -778,16 +888,15 @@ export default {
       //en son yazdırma kısmı
     },
     async ciktiAl() {
-      this.grup1PopupActive = true;
-      //await this.$htmlToPaper("printMe");
+      await this.$htmlToPaper("printMe");
     },
     async ciktiAl2() {
       this.grup2PopupActive = true;
       //await this.$htmlToPaper("printMe");
     },
   },
-//AKTARMA AÇILACAK
-//Silme Açılacak
+  //AKTARMA AÇILACAK
+  //Silme Açılacak
   created() {
     var self = this;
     emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {

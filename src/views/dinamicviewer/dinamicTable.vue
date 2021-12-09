@@ -72,6 +72,15 @@
         >
       </div>
     </div>
+
+    <div
+      class="flex flex-wrap right"
+      v-if="comp.key == 'MagazaGecmisSiparisler'"
+    >
+      <div class="btn-group">
+        <vs-button @click="MagazaSiparisListele">LİSTELE</vs-button>
+      </div>
+    </div>
     <DxDataGrid
       :data-source="dataSource"
       width="100%"
@@ -334,7 +343,7 @@
       </template>
       <template #magazaeditTemplate="{ data }">
         <div class="flex flex-wrap">
-          <vs-button
+          <vs-button v-if="!data.data.ErpAktarildimi"
             color="warning"
             style="
               padding: 0.15rem 2rem !important;
@@ -811,10 +820,19 @@ export default {
   methods: {
     magazaGecmisSiparisSec(data) {
       emitter.emit("SayfaDegis", 0);
-      var siparisinDetaylari = this.dataSource.filter(
-        (s) => s.SiparisKod == data.data.SiparisKod
-      );
-      emitter.emit("MagazaGecmisSiparisYukle", siparisinDetaylari);
+
+      emitter.emit("MagazaGecmisSiparisYukle", data.data.SubItems);
+    },
+    async magazaGecmisSiparisSil(data) {
+      this.$vs.loading();
+      var sipKod = data.data.SiparisKod;
+      try {
+        var response = await this.$http.get(
+          "v2/Magaza/SiparisleriSil?siparisKodu=" + sipKod
+        );
+      } catch {}
+      await this.MagazaSiparisListele();
+      this.$vs.loading.close();
     },
     openEdit(data) {
       this.selected = data.data;
@@ -1282,28 +1300,35 @@ export default {
       console.clear();
       await this.procData(response);
     },
+    async MagazaSiparisListele() {
+      this.$vs.loading();
+      var response = await this.$http.get(this.url);
+      await this.procData(response);
+      this.$vs.loading.close();
+    },
     async initData() {
       var compId = this.$route.params.paramsId;
       //console.log(this.compId);
       if (compId == "GetOpenOrders") {
         this.allowRowAlternative = false;
       }
-      console.log(compId);
+
       if (compId == "GetGraphics") {
         this.showPagination = true;
       }
       if (compId == "SpecialGetWork") {
         this.showPaginationWork = true;
       }
-      this.$vs.loading();
-      if (compId == "MagazaGecmisSiparisler") {
+
+      console.clear();
+      if (this.comp.key == "MagazaGecmisSiparisler") {
       } else {
+        this.$vs.loading();
         var response = await this.$http.get(this.url);
         await this.procData(response);
       }
     },
     async procData(response) {
-      console.clear();
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
 
