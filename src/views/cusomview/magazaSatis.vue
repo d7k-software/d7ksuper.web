@@ -1,19 +1,21 @@
 <template>
   <div>
-    <div class="options">
-      <div class="option">
-        <div class="vx-col w-full">
+    <div class="vx-row">
+    
+      <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-col w-full" style="margin-left: 3%">
           <span>Evrak No</span>
         </div>
         <vs-input
           disabled
+          
           class="w-full"
-          style="width: 60% !important"
+          style="width: 100% !important;margin-left: 3%"
           placeholder="Evrak No"
           v-model="SipNo"
         />
       </div>
-      <div class="option">
+      <div class="vx-col w-full lg:w-5/12" >
         <div class="vx-col w-full">
           <span>Müşteri Seçiniz</span>
         </div>
@@ -22,6 +24,7 @@
           :filterable="false"
           :options="musteriler"
           v-model="secilenMusteri"
+          style="width: 75% !important"
           :getOptionLabel="(musteriler) => musteriler.AD"
           @search="musterionSearch"
         >
@@ -38,14 +41,20 @@
           </template>
         </v-select>
       </div>
+       <div class="vx-col w-full lg:w-4/12">
+       
+        <vs-button style="float: right; margin-top: 3% !important" color="success" class="lg:w-5/12" @click="yeniSiparis">Yeni Satış</vs-button>
+       
+        
+      </div>
     </div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/3">
+      <div class="vx-col w-full lg:w-9/12">
         <vx-card class="mt-base">
           <div class="vx-row w-full">
             <div class="vx-col w-full">
               <div class="vx-row w-full">
-                <div class="vx-col sm:w-2/5 w-full">
+                <div class="vx-col sm:w-4/12 w-full">
                   <div class="w-full">
                     <span>Barkod</span>
                   </div>
@@ -72,7 +81,7 @@
                     <span class="span-text-validation"> . </span>
                   </div>
                 </div>
-                <div class="vx-col sm:w-3/5 w-full">
+                <div class="vx-col sm:w-8/12 w-full">
                   <div class="w-full">
                     <span>Stok Kodu / Stok Adı ile Arama </span>
                   </div>
@@ -85,7 +94,7 @@
                       :getOptionLabel="(options) => options.AD"
                       @search="onSearch"
                       v-model="kriterler.kodAdSource"
-                      style="width: 80%; height: 30px"
+                      style="width: 100%; height: 30px"
                     >
                       <template slot="no-options"> Ürün ara.. </template>
                       <template slot="option" slot-scope="option">
@@ -139,7 +148,7 @@
                   :allow-editing="false"
                 />
                 <DxColumn
-                  :width="60"
+                  :width="80"
                   data-field="MIKTAR"
                   caption="Miktar"
                   alignment="right"
@@ -156,7 +165,7 @@
                   caption="Birim Fiyat"
                 />
                 <DxColumn
-                  :width="70"
+                  :width="80"
                   data-field="TUTAR"
                   format="#,##0.00"
                   alignment="right"
@@ -166,7 +175,7 @@
                   :calculate-cell-value="calcRowPrice"
                 />
                 <DxColumn
-                  :width="50"
+                  :width="80"
                   data-field="KUR"
                   format="#,##0.00"
                   alignment="right"
@@ -192,7 +201,7 @@
                   :calculate-cell-value="tlTutarHesapla"
                 />
                 <DxColumn
-                  :width="70"
+                  :width="80"
                   data-field="ISKONTO"
                   format="#,##0.00"
                   alignment="right"
@@ -214,7 +223,7 @@
           </div>
         </vx-card>
       </div>
-      <div class="vx-col w-full lg:w-1/3">
+      <div class="vx-col w-full lg:w-3/12">
         <!-- display: none -->
         <div id="printMe" style="margin: 10px; display: none">
           <div
@@ -287,43 +296,50 @@
           </div>
         </div>
         <vx-card class="mt-base">
-          <p class="font-semibold mb-3">Toplamlar</p>
+          <h4 class="font-semibold mb-3">Toplamlar</h4>
+             <vs-divider />
           <div class="flex justify-between mb-2">
-            <span class="font-medium text-grey">Tutar </span>
-            <span class="font-medium text-black">{{
+            <h4 class="font-medium text-grey">Tutar </h4>
+            <h4 class="font-medium text-black">{{
               prices.price | toCurrency
-            }}</span>
+            }}</h4>
+            
           </div>
           <div class="flex justify-between mb-2">
-            <span class="font-medium text-grey">İskonto</span>
-            <span class="font-medium text-success">{{
+            <h4 class="font-medium text-grey">İskonto</h4>
+            <h4 class="font-medium text-success">{{
               prices.discount | toCurrency
-            }}</span>
+            }}</h4>
           </div>
 
           <vs-divider />
 
           <div class="flex justify-between font-semibold mb-3">
-            <span>Toplam Tutar</span>
-            <span>{{ prices.totalPrice | toCurrency }}</span>
+            <h4>Toplam Tutar</h4>
+            <h4>{{ prices.totalPrice | toCurrency }}</h4>
           </div>
+            <vs-divider />
 
           <!-- <vs-button class="w-full mb-3" @click="orderSave"
               >Siparişi Kaydet</vs-button
             > -->
 
-          <vs-button class="w-full" @click="siparisiKaydet"
+          <vs-button icon="icon-save"
+                    icon-pack="feather" class="w-full" @click="siparisiKaydet"
             >Siparişi Kaydet</vs-button
           >
           <vs-divider />
-          <vs-button class="w-full" @click="irsaliyeOlustur"
-            >Sevk İrsaliyesi Oluştur</vs-button
+               <vs-button class="w-full" @click="ciktiAl" icon="icon-printer" color="#7367F0"
+                    icon-pack="feather">Siparişi Yazdır</vs-button>
+          <vs-divider />
+          <vs-button color="warning" class="w-full" icon="icon-send"
+                    icon-pack="feather" @click="irsaliyeOlustur"
+            >ERP Sistemine Aktar</vs-button
           >
-          <vs-divider />
-          <vs-button class="w-full" @click="ciktiAl">Siparişi Yazdır</vs-button>
-          <vs-divider />
+        
+     
 
-          <vs-button class="w-full" @click="yeniSiparis">Yeni Satış</vs-button>
+          
         </vx-card>
       </div>
     </div>

@@ -73,12 +73,17 @@
       </div>
     </div>
 
-    <div
-      class="flex flex-wrap right"
-      v-if="comp.key == 'MagazaGecmisSiparisler'"
-    >
-      <div class="btn-group">
-        <vs-button @click="MagazaSiparisListele">LİSTELE</vs-button>
+    <div class="vx-row" v-if="comp.key == 'MagazaGecmisSiparisler'">
+      <!-- COL 2 -->
+      <div class="vx-col w-full">
+        <div
+          class="btn"
+          style="float: right !important; margin-bottom:1% !important; "
+        >
+       
+            <vs-button @click="MagazaSiparisListele" style="width: 220px">Satışları Listele</vs-button>
+          
+        </div>
       </div>
     </div>
     <DxDataGrid
@@ -343,7 +348,8 @@
       </template>
       <template #magazaeditTemplate="{ data }">
         <div class="flex flex-wrap">
-          <vs-button v-if="!data.data.ErpAktarildimi"
+          <vs-button
+            v-if="!data.data.ErpAktarildimi"
             color="warning"
             style="
               padding: 0.15rem 2rem !important;
