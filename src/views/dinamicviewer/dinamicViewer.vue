@@ -87,8 +87,14 @@
       v-if="type == 0 && comp.key == 'TexStokKartTanimlariEkstraforPBOM'"
       :comp="comp"
     />
-    
-      <!-- @dinamic-viewer-soyle="soyle" -->
+
+    <tex-stokKartTanimlariIplik
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariIplik'"
+      :comp="comp"
+    />
+
+    <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
     <rapor-sevkiyatRaporuTemel
@@ -137,6 +143,7 @@ import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
 import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
 import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
+import TexStokKartTanimlariIplik from "../cusomview/texStokKartTanimlari";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
@@ -170,6 +177,7 @@ export default {
     "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
     "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,
     "tex-stokKartTanimlariEkstraforPBOM": TexStokKartTanimlariEkstraforPBOM,
+    "tex-stokKartTanimlariIplik": TexStokKartTanimlariIplik,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
@@ -188,7 +196,6 @@ export default {
   },
   created() {
     this.page = this.$route.params.paramsId;
-    
   },
   methods: {
     // soyle(veri, hedefsayfa) {
