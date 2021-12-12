@@ -1,21 +1,19 @@
 <template>
   <div>
     <div class="vx-row">
-    
       <div class="vx-col w-full lg:w-3/12">
         <div class="vx-col w-full" style="margin-left: 3%">
           <span>Evrak No</span>
         </div>
         <vs-input
           disabled
-          
           class="w-full"
-          style="width: 100% !important;margin-left: 3%"
+          style="width: 100% !important; margin-left: 3%"
           placeholder="Evrak No"
           v-model="SipNo"
         />
       </div>
-      <div class="vx-col w-full lg:w-5/12" >
+      <div class="vx-col w-full lg:w-5/12">
         <div class="vx-col w-full">
           <span>Müşteri Seçiniz</span>
         </div>
@@ -41,11 +39,14 @@
           </template>
         </v-select>
       </div>
-       <div class="vx-col w-full lg:w-4/12">
-       
-        <vs-button style="float: right; margin-top: 3% !important" color="success" class="lg:w-5/12" @click="yeniSiparis">Yeni Satış</vs-button>
-       
-        
+      <div class="vx-col w-full lg:w-4/12">
+        <vs-button
+          style="float: right; margin-top: 3% !important"
+          color="success"
+          class="lg:w-5/12"
+          @click="yeniSiparis"
+          >Yeni Satış</vs-button
+        >
       </div>
     </div>
     <div class="vx-row">
@@ -297,19 +298,18 @@
         </div>
         <vx-card class="mt-base">
           <h4 class="font-semibold mb-3">Toplamlar</h4>
-             <vs-divider />
+          <vs-divider />
           <div class="flex justify-between mb-2">
-            <h4 class="font-medium text-grey">Tutar </h4>
-            <h4 class="font-medium text-black">{{
-              prices.price | toCurrency
-            }}</h4>
-            
+            <h4 class="font-medium text-grey">Tutar</h4>
+            <h4 class="font-medium text-black">
+              {{ prices.price | toCurrency }}
+            </h4>
           </div>
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">İskonto</h4>
-            <h4 class="font-medium text-success">{{
-              prices.discount | toCurrency
-            }}</h4>
+            <h4 class="font-medium text-success">
+              {{ prices.discount | toCurrency }}
+            </h4>
           </div>
 
           <vs-divider />
@@ -318,28 +318,37 @@
             <h4>Toplam Tutar</h4>
             <h4>{{ prices.totalPrice | toCurrency }}</h4>
           </div>
-            <vs-divider />
+          <vs-divider />
 
           <!-- <vs-button class="w-full mb-3" @click="orderSave"
               >Siparişi Kaydet</vs-button
             > -->
 
-          <vs-button icon="icon-save"
-                    icon-pack="feather" class="w-full" @click="siparisiKaydet"
+          <vs-button
+            icon="icon-save"
+            icon-pack="feather"
+            class="w-full"
+            @click="siparisiKaydet"
             >Siparişi Kaydet</vs-button
           >
           <vs-divider />
-               <vs-button class="w-full" @click="ciktiAl" icon="icon-printer" color="#7367F0"
-                    icon-pack="feather">Siparişi Yazdır</vs-button>
+          <vs-button
+            class="w-full"
+            @click="ciktiAl"
+            icon="icon-printer"
+            color="#7367F0"
+            icon-pack="feather"
+            >Siparişi Yazdır</vs-button
+          >
           <vs-divider />
-          <vs-button color="warning" class="w-full" icon="icon-send"
-                    icon-pack="feather" @click="irsaliyeOlustur"
+          <vs-button
+            color="warning"
+            class="w-full"
+            icon="icon-send"
+            icon-pack="feather"
+            @click="irsaliyeOlustur"
             >ERP Sistemine Aktar</vs-button
           >
-        
-     
-
-          
         </vx-card>
       </div>
     </div>
@@ -706,20 +715,45 @@ export default {
               notify("Daha önce oluşturulmuş irsaliye.", "error", 1000);
               return;
             } else {
-              var response = await this.$http.post(
-                "InvoiceDispatch/Dispatch",
-                this.sevkIrsaliyesiRequesti
-              );
-              this.$vs.loading.close();
+              var request = {
+                FunctionName: "IrsaliyeOlusturYILDIRIM",
+                MacroName: "D7KSUP010",
+                JsonParams: JSON.stringify(this.sevkIrsaliyesiRequesti),
+              };
 
-              try {
+              this.$vs.loading();
+              var response0 = await this.$http.post(
+                "Com/MacroRunnerWithAuth",
+                request
+              );
+              var response = JSON.parse(response0.data.data);
+              if (response.result == false) {
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata",
+                  text: response.message,
+                  acceptText: "Kapat",
+                  accept: null,
+                });
+              } else {
+                try {
                 await this.$http.get(
                   "v2/Magaza/SiparislerERPAktarim?siparisKodu=" + this.SipNo
                 );
               } catch {}
-              notify("Evrak Numarası: " + response.data.data, "success", 1000);
+                notify(
+                  "İşlem Başarılı Bir Şekilde Gerçekleştirildi -  Evrak Numarası: " + response.data,
+                  "success",
+                  1000
+                );
+                this.yeniSiparis();
+              }
+
+              // var response = await this.$http.post(
+              //   "InvoiceDispatch/Dispatch",
+              //   this.sevkIrsaliyesiRequesti
+              // );
             }
-            this.yeniSiparis();
             this.$vs.loading.close();
           } else {
             notify("Önce müşteri seçiniz.", "error", 1000);
