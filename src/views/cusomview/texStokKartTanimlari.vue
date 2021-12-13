@@ -921,7 +921,7 @@ export default {
   methods: {
     async setUpload() {
       var firmSelected = this.users.firmSelected.split(" - ");
-      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=TexStokKartTanimlari&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
+      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=123&uygulamaAdi=TexStokKartTanimlari&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
       var files = this.$refs.upload.filesx;
       var request = new FormData();
 
@@ -931,10 +931,7 @@ export default {
         index++;
       });
 
-      var response = await axios
-        .post(this.urlRequest, request)
-        .then((resp) => console.log(resp));
-      //this.$refs.upload.upload();
+      var response = await axios.post(this.urlRequest, request);
       return response;
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
@@ -1076,6 +1073,26 @@ export default {
     },
     async kartDuzenle(deger) {
       this.popupTemizle();
+
+      var kri = {
+        metin1: deger.data.KOD,
+        queryKey: "StokKartiDokumanGetir",
+      };
+      var dokumanResponse = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kri
+      );
+
+      JSON.parse(dokumanResponse.data.data.dataJson).forEach((element) => {
+        console.log(element);
+        this.$refs.upload.srcs.push({
+          src: element.FULLFILENAME1,
+          orientation: "w",
+          percent: null,
+          error: false,
+          remove: null,
+        });
+      });
 
       this.requestKartAdd.kOD = deger.data.KOD;
       this.requestKartAdd.aD = deger.data.AD;
@@ -1258,6 +1275,15 @@ export default {
       this.requestKartAdd.kTA_PILEORANI = "";
       this.requestKartAdd.tEXT_TECH_2KOD = "";
       this.requestKartAdd.rEFTEXT01 = "";
+      var files = this.$refs.upload.filesx;
+
+      //tek tek dönüyoruz içini silmek için
+      var index = 0;
+      files.forEach((element) => {
+        this.$refs.upload.removeFile(index);
+        index++;
+      });
+      this.$refs.upload.srcs = [];
     },
     async addKart() {
       if (
@@ -1312,10 +1338,8 @@ export default {
           t_t_2kod = this.requestKartAdd.tEXT_TECH_2KOD.KOD;
         }
       }
-      var dondata = this.setUpload();
-      console.log("dondata");
-      console.log(dondata);
- 
+      var dondata = await this.setUpload();
+
       var jsonmodel = {
         GK_1: this.stok00Krt.gk_1,
         KOD: this.requestKartAdd.kOD,
@@ -1336,6 +1360,19 @@ export default {
         veritipi: this.requestKartAdd.veritipi,
         document: [],
       };
+
+      dondata.data.Data.forEach((value, index) => {
+        jsonmodel.document.push(value.DocumentName);
+      });
+
+      this.$refs.upload.srcs.forEach((value, index) => {
+        console.log(value);
+        try {
+          if (value.src.includes("http")) {
+            jsonmodel.document.push(value.src);
+          }
+        } catch {}
+      });
 
       var grideklemodel = {
         ID: this.requestKartAdd.kOD,
@@ -1415,6 +1452,7 @@ export default {
         });
       } else {
         this.responseId = response.data;
+
         this.$vs.dialog({
           color: "success",
           title: "Başarılı",
@@ -1458,6 +1496,9 @@ export default {
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+.view-upload {
+  z-index: 59000 !important;
+}
 </style>
 
 <style scoped>
