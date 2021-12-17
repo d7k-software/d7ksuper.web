@@ -179,7 +179,7 @@
             :filterable="false"
             :options="sipialanlar"
             v-model="secilenSipiAlan"
-            style="width: 75% !important"
+           
             :getOptionLabel="(sipialanlar) => sipialanlar.AD"
             @search="sipialanonSearch"
           >
