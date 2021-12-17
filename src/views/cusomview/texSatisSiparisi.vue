@@ -73,6 +73,15 @@
         <vs-button
           style="float: right; margin-top: 3% !important"
           color="success"
+          icon="icon-chevrons-left"
+          icon-pack="feather"
+          class="lg:w-5/12"
+          @click="IlkEvrakaGit"
+        ></vs-button>
+
+        <vs-button
+          style="float: right; margin-top: 3% !important"
+          color="success"
           icon="icon-chevron-right"
           icon-pack="feather"
           class="lg:w-5/12"
@@ -90,7 +99,7 @@
         </vs-button>
       </div>
       <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
-        <div class="vx-col sm:w-2/5 w-full" style="margin-left: 0px">
+        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
           <div class="vx-col w-full">
             <span>Not 1</span>
           </div>
@@ -103,7 +112,7 @@
             />
           </div>
         </div>
-        <div class="vx-col sm:w-2/5 w-full" style="margin-left: 0px">
+        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
           <div class="vx-col w-full">
             <span>Not 2</span>
           </div>
@@ -116,7 +125,148 @@
             />
           </div>
         </div>
+        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+          <div class="vx-col w-full">
+            <span>Siparişi Veren</span>
+          </div>
+          <div class="w-full">
+            <vs-input
+              v-model="STOK40E.SIPIVEREN"
+              label=""
+              class="w-full"
+              autocomplete="nope"
+            />
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-1/5">
+          <div class="vx-col w-full">
+            <span>Siparişi Alan</span>
+          </div>
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="sipialanlar"
+            v-model="secilenSipiAlan"
+            style="width: 75% !important"
+            :getOptionLabel="(sipialanlar) => sipialanlar.AD"
+            @search="sipialanonSearch"
+          >
+            <template slot="no-options"> Ara.. </template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">
+                {{ option["AD"] }}
+              </div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                {{ option["AD"] }}
+              </div>
+            </template>
+          </v-select>
+        </div>
       </div>
+    </div>
+    <vs-divider />
+    <div class="vx-row w-full" style="width: 100%; margin: 0px">
+      <DxDataGrid
+        id="gridContainer"
+        :data-source="dataSource"
+        :show-borders="true"
+        @row-updated="calcTottal"
+        @row-removed="calcTottal"
+        :selected-row-keys="selectedItemKeys"
+        @selection-changed="selectionChanged"
+      >
+        <!-- <DxSummary>
+                <DxTotalItem column="TUTAR" summary-type="sum" />
+              </DxSummary> -->
+        <DxEditing
+          :allow-updating="true"
+          :allow-adding="true"
+          :allow-deleting="true"
+          mode="cell"
+        />
+        <DxPaging :enabled="false" />
+        <DxColumn data-field="ID" caption="ID" :visible="true" />
+        <DxColumn
+          :width="120"
+          data-field="KOD"
+          caption="Stok Kodu"
+          :allow-editing="false"
+        />
+        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+        <DxColumn
+          :width="80"
+          data-field="SF_MIKTAR"
+          caption="Miktar"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
+        >
+        </DxColumn>
+        <DxColumn
+          :width="90"
+          data-field="OR_FIYAT"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="Birim Fiyat"
+        />
+        <DxColumn
+          :width="80"
+          data-field="OR_TUTAR"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="Tutar"
+          :allow-editing="false"
+        />
+        <!-- :calculate-cell-value="calcRowPrice" -->
+        <DxColumn
+          :width="80"
+          data-field="KUR"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="Kur"
+        />
+        <DxColumn
+          :width="90"
+          data-field="PRICEUNIT"
+          alignment="center"
+          dataType="string"
+          caption="Para Birimi"
+          :allow-editing="false"
+        />
+        <DxColumn
+          :width="90"
+          data-field="TL_TUTAR"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="TL Tutar"
+          :allow-editing="false"
+          :calculate-cell-value="tlTutarHesapla"
+        />
+        <DxColumn
+          :width="80"
+          data-field="OR_TISKONTO_1"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="İskonto"
+        />
+        <DxColumn
+          :width="90"
+          data-field="OR_ISKONTOLU_TUTAR"
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          caption="Net Tutar"
+          :allow-editing="false"
+        />
+        <!-- :calculate-cell-value="calcRowNetPrice" -->
+      </DxDataGrid>
     </div>
   </div>
 </template>
@@ -256,8 +406,12 @@ export default {
         EVRAKNO: "",
         SIPLEILGILINOTLAR_1: "",
         SIPLEILGILINOTLAR_2: "",
+        SIPIALAN: {},
+        SIPIVEREN: "",
       },
+      oncekievrakno: "",
       musteriler: [],
+      sipialanlar: [],
       selected: "",
       kriterler: {
         barkod: "",
@@ -266,6 +420,18 @@ export default {
       options: [],
       languages: lang,
       secilenMusteri: null,
+      secilenSipiAlan: null,
+      selectedItemKeys: [],
+      selectionChanged: (data) => {
+        this.selectedItemKeys = data.selectedRowKeys;
+      },
+      deleteRecords: () => {
+        this.selectedItemKeys.forEach((key) => {
+          this.dataSource.store().remove(key);
+        });
+        this.selectedItemKeys = [];
+        this.dataSource.reload();
+      },
     };
   },
 
@@ -288,7 +454,26 @@ export default {
           loading(false);
         });
     },
+    sipialanonSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.sipialansearch(loading, search, this);
+      }
+    },
+    sipialansearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Pers00AdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.sipialanlar = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     async yeniSiparis() {
+      this.EkranTemizle();
       this.$vs.loading();
       var request15 = {
         FunctionName: "YeniEvrakOlustur",
@@ -314,12 +499,32 @@ export default {
       }
     },
     async kaydet() {
+      var satirdata = this.dataSource.store()._array;
+      const req = [];
+      satirdata.forEach((or) => {
+        const reqItem = {
+          ID: or.ID,
+          KOD: or.KOD,
+          AD: or.AD,
+          SF_MIKTAR: or.SF_MIKTAR,
+          OR_FIYAT: or.OR_FIYAT,
+          KUR: or.KUR,
+          PRICEUNIT: or.PRICEUNIT,
+          OR_TISKONTO_1: or.OR_TISKONTO_1,
+        };
+        req.push(reqItem);
+      });
+
       var jsonmodel = {
         EVRAKNO: this.STOK40E.EVRAKNO,
         MUSTERIKODU: this.secilenMusteri.KOD,
         SIPLEILGILINOTLAR_1: this.STOK40E.SIPLEILGILINOTLAR_1,
         SIPLEILGILINOTLAR_2: this.STOK40E.SIPLEILGILINOTLAR_2,
+        SIPIALAN: this.secilenSipiAlan.KOD,
+        SIPIVEREN: this.STOK40E.SIPIVEREN,
+        data: req,
       };
+
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -362,6 +567,7 @@ export default {
       }
     },
     async EvrakSil(deger) {
+      this.oncekievrakno = this.STOK40E.EVRAKNO;
       var kriterler2 = {
         ModulName: "STOK40",
         DocNo: this.STOK40E.EVRAKNO,
@@ -396,25 +602,55 @@ export default {
       };
       this.STOK40E.SIPLEILGILINOTLAR_1 = "";
       this.STOK40E.SIPLEILGILINOTLAR_2 = "";
+      this.secilenSipiAlan = {
+        AD: "",
+        KOD: "",
+      };
+      this.STOK40E.SIPIVEREN = "";
     },
-    //Stok40eSonEvrakNoGetir
-
+    async IlkEvrakaGit() {
+      this.EvrakYukle("", "ilkevrak");
+    },
     async SonEvrakaGit() {
       this.EvrakYukle("", "sonevrak");
     },
     async BirOncekiEvrakaGit() {
-      this.EvrakYukle(this.STOK40E.EVRAKNO, "bironceki");
+      var evrakno = this.STOK40E.EVRAKNO;
+      if (this.STOK40E.EVRAKNO == "") {
+        evrakno = this.oncekievrakno;
+      }
+      this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      this.EvrakYukle(this.STOK40E.EVRAKNO, "birsonraki");
+      var evrakno = this.STOK40E.EVRAKNO;
+      if (this.STOK40E.EVRAKNO == "") {
+        evrakno = this.oncekievrakno;
+      }
+      this.EvrakYukle(evrakno, "birsonraki");
     },
     async EvrakYukle(evrakno, islem) {
       this.$vs.loading();
+      this.EkranTemizle();
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "STOK40E",
           queryKey: "SonEvrakNoGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+      } else if (islem == "ilkevrak") {
+        this.kriterler1 = {
+          metin1: "STOK40E",
+          queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -445,7 +681,6 @@ export default {
       this.$vs.loading.close();
 
       var deger = JSON.parse(response.data.data.dataJson);
-      console.log(deger.EVRAKNO);
       this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
 
       this.kriterler1 = {
@@ -457,13 +692,35 @@ export default {
         this.kriterler1
       );
 
-      var deger = JSON.parse(response.data.data.dataJson);
+      var degerE = JSON.parse(response.data.data.dataJson);
       this.secilenMusteri = {
-        AD: deger[0].MUSTERIKODU_AD,
-        KOD: deger[0].MUSTERIKODU,
+        AD: degerE[0].MUSTERIKODU_AD,
+        KOD: degerE[0].MUSTERIKODU,
       };
-      this.STOK40E.SIPLEILGILINOTLAR_1 = deger[0].SIPLEILGILINOTLAR_1;
-      this.STOK40E.SIPLEILGILINOTLAR_2 = deger[0].SIPLEILGILINOTLAR_2;
+      this.secilenSipiAlan = {
+        AD: degerE[0].SIPIALAN,
+        KOD: degerE[0].SIPIALAN,
+      };
+      this.STOK40E.SIPIVEREN = degerE[0].SIPIVEREN;
+      this.STOK40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
+      this.STOK40E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
+
+      this.kriterler1 = {
+        metin1: this.STOK40E.EVRAKNO,
+        queryKey: "Stok40tSiparisBilgileriniGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      var degerT = JSON.parse(response.data.data.dataJson);
+      degerT.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
     },
   },
 };
