@@ -1,105 +1,137 @@
 <template>
-  <div>
+  <div class="">
+    <!-- butonlar grup -->
     <div class="vx-row">
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="orange"
+              icon="icon-chevrons-left"
+              icon-pack="feather"
+              class="lg:w-full"
+              @click="IlkEvrakaGit"
+            ></vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="orange"
+              icon="icon-chevrons-right"
+              icon-pack="feather"
+              class="lg:w-full"
+              @click="SonEvrakaGit"
+            ></vs-button>
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 3% !important">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="#ff7c00"
+              icon="icon-chevron-left"
+              icon-pack="feather"
+              class="lg:w-full"
+              @click="BirOncekiEvrakaGit"
+            ></vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="#ff7c00"
+              icon="icon-chevron-right"
+              icon-pack="feather"
+              class="lg:w-full"
+              @click="BirSonrakiEvrakaGit"
+            ></vs-button>
+          </div>
+        </div>
+      </div>
       <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-col w-full" style="margin-left: 3%">
-          <span>Sipariş No</span>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              color="success"
+              class="lg:w-full"
+              style="height: 83px"
+              @click="yeniSiparis"
+            >
+              <feather-icon icon="PlusCircleIcon"></feather-icon>
+              <br />
+              Yeni Satış</vs-button
+            >
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              color="success"
+              class="lg:w-full"
+              style="height: 83px"
+              @click="kaydet"
+            >
+              <feather-icon icon="SaveIcon"></feather-icon>
+              <br />Kaydet</vs-button
+            >
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              color="danger"
+              class="lg:w-full"
+              style="height: 83px !important"
+              @click="EvrakSil"
+              ><feather-icon icon="Trash2Icon"></feather-icon>
+              <br />Sil</vs-button
+            >
+          </div>
         </div>
-        <vs-input
-          disabled
-          class="w-full"
-          style="width: 100% !important; margin-left: 3%"
-          v-model="STOK40E.EVRAKNO"
-        />
       </div>
-      <div class="vx-col w-full lg:w-5/12">
-        <div class="vx-col w-full">
-          <span>Müşteri Seçiniz</span>
+      <div class="vx-col w-full lg:w-7/12">
+        <div class="vx-row">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Sipariş No</h4>
+              <br />
+            </div>
+            <vs-input
+              disabled
+              class="w-full"
+              style="width: 100% !important"
+              v-model="STOK40E.EVRAKNO"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-8/12">
+            <div class="vx-col w-full">
+              <h4>Müşteri Seçiniz</h4>
+              <br />
+            </div>
+            <v-select
+              label="AD"
+              :filterable="false"
+              :options="musteriler"
+              v-model="secilenMusteri"
+              :getOptionLabel="(musteriler) => musteriler.AD"
+              @search="musterionSearch"
+            >
+              <template slot="no-options"> Müşteri ara.. </template>
+              <template slot="option" slot-scope="option">
+                <div class="d-center">
+                  {{ option["AD"] }}
+                </div>
+              </template>
+              <template slot="selected-option" slot-scope="option">
+                <div class="selected d-center">
+                  {{ option["AD"] }}
+                </div>
+              </template>
+            </v-select>
+          </div>
         </div>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="musteriler"
-          v-model="secilenMusteri"
-          style="width: 75% !important"
-          :getOptionLabel="(musteriler) => musteriler.AD"
-          @search="musterionSearch"
-        >
-          <template slot="no-options"> Müşteri ara.. </template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">
-              {{ option["AD"] }}
-            </div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">
-              {{ option["AD"] }}
-            </div>
-          </template>
-        </v-select>
       </div>
-      <div class="vx-col w-full lg:w-4/12">
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          class="lg:w-5/12"
-          @click="yeniSiparis"
-          >Yeni Satış</vs-button
-        >
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          class="lg:w-5/12"
-          @click="kaydet"
-          >Kaydet</vs-button
-        >
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          class="lg:w-5/12"
-          @click="EvrakSil"
-          >Sil</vs-button
-        >
+    </div>
 
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          icon="icon-chevrons-right"
-          icon-pack="feather"
-          class="lg:w-5/12"
-          @click="SonEvrakaGit"
-        ></vs-button>
+   <vs-divider />
 
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          icon="icon-chevrons-left"
-          icon-pack="feather"
-          class="lg:w-5/12"
-          @click="IlkEvrakaGit"
-        ></vs-button>
-
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          icon="icon-chevron-right"
-          icon-pack="feather"
-          class="lg:w-5/12"
-          @click="BirSonrakiEvrakaGit"
-        ></vs-button>
-
-        <vs-button
-          style="float: right; margin-top: 3% !important"
-          color="success"
-          icon="icon-chevron-left"
-          icon-pack="feather"
-          class="lg:w-5/12"
-          @click="BirOncekiEvrakaGit"
-        >
-        </vs-button>
-      </div>
-      <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+      <div class="vx-row sm:w-12/12 w-full" style="margin-top: 1%">
+        <div class="vx-col sm:w-4/12 w-full " style="margin-left: 0px">
           <div class="vx-col w-full">
             <span>Not 1</span>
           </div>
@@ -112,7 +144,7 @@
             />
           </div>
         </div>
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+        <div class="vx-col sm:w-4/12 w-full " style="margin-left: 0px">
           <div class="vx-col w-full">
             <span>Not 2</span>
           </div>
@@ -125,7 +157,7 @@
             />
           </div>
         </div>
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+        <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
           <div class="vx-col w-full">
             <span>Siparişi Veren</span>
           </div>
@@ -138,7 +170,7 @@
             />
           </div>
         </div>
-        <div class="vx-col w-full sm:w-1/5">
+        <div class="vx-col sm:w-2/12 w-full">
           <div class="vx-col w-full">
             <span>Siparişi Alan</span>
           </div>
@@ -164,7 +196,7 @@
             </template>
           </v-select>
         </div>
-      </div>
+     
     </div>
     <vs-divider />
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
