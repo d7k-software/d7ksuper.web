@@ -189,14 +189,24 @@ export default {
           queryKey: "StokDuzenlemeKodAdArama", //key
         };
 
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          kriterler0
-        );
+        //var response = await this.$http.post(
+          //"v1/Dynamic/GetQueryReplaceData",
+          //kriterler0
+        //);
+        //console.log(JSON.parse(response.data.data.dataJson));
 
 
-        
-        console.log(JSON.parse(response.data.data.dataJson));
+
+      var request15 = {
+        FunctionName: "YeniEvrakOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: "STOK40",
+      };
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request15);
+      var responseM = JSON.parse(response0.data.data);
+      console.log(responseM);
+
+       
 
     },
   },

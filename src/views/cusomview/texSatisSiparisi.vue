@@ -128,75 +128,73 @@
       </div>
     </div>
 
-   <vs-divider />
+    <vs-divider />
 
-      <div class="vx-row sm:w-12/12 w-full" style="margin-top: 1%">
-        <div class="vx-col sm:w-4/12 w-full " style="margin-left: 0px">
-          <div class="vx-col w-full">
-            <span>Not 1</span>
-          </div>
-          <div class="w-full">
-            <vs-input
-              v-model="STOK40E.SIPLEILGILINOTLAR_1"
-              label=""
-              class="w-full"
-              autocomplete="nope"
-            />
-          </div>
+    <div class="vx-row sm:w-12/12 w-full" style="margin-top: 1%">
+      <div class="vx-col sm:w-4/12 w-full" style="margin-left: 0px">
+        <div class="vx-col w-full">
+          <span>Not 1</span>
         </div>
-        <div class="vx-col sm:w-4/12 w-full " style="margin-left: 0px">
-          <div class="vx-col w-full">
-            <span>Not 2</span>
-          </div>
-          <div class="w-full">
-            <vs-input
-              v-model="STOK40E.SIPLEILGILINOTLAR_2"
-              label=""
-              class="w-full"
-              autocomplete="nope"
-            />
-          </div>
+        <div class="w-full">
+          <vs-input
+            v-model="STOK40E.SIPLEILGILINOTLAR_1"
+            label=""
+            class="w-full"
+            autocomplete="nope"
+          />
         </div>
-        <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
-          <div class="vx-col w-full">
-            <span>Siparişi Veren</span>
-          </div>
-          <div class="w-full">
-            <vs-input
-              v-model="STOK40E.SIPIVEREN"
-              label=""
-              class="w-full"
-              autocomplete="nope"
-            />
-          </div>
+      </div>
+      <div class="vx-col sm:w-4/12 w-full" style="margin-left: 0px">
+        <div class="vx-col w-full">
+          <span>Not 2</span>
         </div>
-        <div class="vx-col sm:w-2/12 w-full">
-          <div class="vx-col w-full">
-            <span>Siparişi Alan</span>
-          </div>
-          <v-select
-            label="AD"
-            :filterable="false"
-            :options="sipialanlar"
-            v-model="secilenSipiAlan"
-           
-            :getOptionLabel="(sipialanlar) => sipialanlar.AD"
-            @search="sipialanonSearch"
-          >
-            <template slot="no-options"> Ara.. </template>
-            <template slot="option" slot-scope="option">
-              <div class="d-center">
-                {{ option["AD"] }}
-              </div>
-            </template>
-            <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">
-                {{ option["AD"] }}
-              </div>
-            </template>
-          </v-select>
+        <div class="w-full">
+          <vs-input
+            v-model="STOK40E.SIPLEILGILINOTLAR_2"
+            label=""
+            class="w-full"
+            autocomplete="nope"
+          />
         </div>
-     
+      </div>
+      <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
+        <div class="vx-col w-full">
+          <span>Siparişi Veren</span>
+        </div>
+        <div class="w-full">
+          <vs-input
+            v-model="STOK40E.SIPIVEREN"
+            label=""
+            class="w-full"
+            autocomplete="nope"
+          />
+        </div>
+      </div>
+      <div class="vx-col sm:w-2/12 w-full">
+        <div class="vx-col w-full">
+          <span>Siparişi Alan</span>
+        </div>
+        <v-select
+          label="AD"
+          :filterable="false"
+          :options="sipialanlar"
+          v-model="secilenSipiAlan"
+          :getOptionLabel="(sipialanlar) => sipialanlar.AD"
+          @search="sipialanonSearch"
+        >
+          <template slot="no-options"> Ara.. </template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">
+              {{ option["AD"] }}
+            </div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">
+              {{ option["AD"] }}
+            </div>
+          </template>
+        </v-select>
+      </div>
     </div>
     <vs-divider />
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
@@ -216,10 +214,12 @@
           :allow-updating="true"
           :allow-adding="true"
           :allow-deleting="true"
+          start-edit-action="dblClick"
           mode="cell"
         />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="true" />
+
         <DxColumn
           :width="120"
           data-field="KOD"
@@ -262,14 +262,23 @@
           dataType="number"
           caption="Kur"
         />
-        <DxColumn
+        <!-- <DxColumn
           :width="90"
           data-field="PRICEUNIT"
           alignment="center"
           dataType="string"
           caption="Para Birimi"
           :allow-editing="false"
-        />
+        /> -->
+
+        <DxColumn :width="90" data-field="PRICEUNIT" caption="Para Birimi">
+          <DxLookup
+            :data-source="parabirimleri"
+            display-expr="KOD"
+            value-expr="KOD"
+          />
+        </DxColumn>
+
         <DxColumn
           :width="90"
           data-field="TL_TUTAR"
@@ -348,6 +357,7 @@ import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
 
+import DxList from "devextreme-vue/list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
@@ -378,6 +388,7 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
+    DxList,
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -441,6 +452,21 @@ export default {
         SIPIALAN: {},
         SIPIVEREN: "",
       },
+      STOK40T: [
+        {
+          ID: "",
+          KOD: "",
+          AD: "",
+          SF_MIKTAR: 0,
+          OR_FIYAT: 0,
+          KUR: 0,
+          PRICEUNIT: "",
+          OR_TISKONTO_1: 0,
+        },
+      ],
+
+      parabirimleri: null,
+      kriterler1: {},
       oncekievrakno: "",
       musteriler: [],
       sipialanlar: [],
@@ -468,6 +494,23 @@ export default {
   },
 
   methods: {
+    async getParaBirimleri() {
+      if (this.parabirimleri == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "*PUNIT",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.parabirimleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
     musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -487,6 +530,7 @@ export default {
         });
     },
     sipialanonSearch(search, loading) {
+      console.log(search);
       if (search.length >= 4) {
         loading(true);
         this.sipialansearch(loading, search, this);
@@ -754,6 +798,9 @@ export default {
           .then(() => this.dataSource.reload());
       });
     },
+  },
+  created() {
+    this.getParaBirimleri();
   },
 };
 </script>
