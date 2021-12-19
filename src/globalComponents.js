@@ -23,7 +23,9 @@ Vue.component(VxBreadcrumb.name, VxBreadcrumb)
 Vue.component(FeatherIcon.name, FeatherIcon)
 Vue.component(VxInputGroup.name, VxInputGroup)
 
+import VeeValidate from 'vee-validate';
 
+Vue.use(VeeValidate);
 // v-select component
 import vSelect from 'vue-select'
 

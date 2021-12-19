@@ -149,7 +149,7 @@ import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
 import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
 import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
-import TexStokKartTanimlariIplik from "../cusomview/texStokKartTanimlari";
+import TexStokKartTanimlariIplik from "../cusomview/texStokKartlari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";

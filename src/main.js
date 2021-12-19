@@ -1,6 +1,8 @@
 import Vue from "vue";
 import App from "./App.vue";
-import { version } from "../package.json";
+import {
+  version
+} from "../package.json";
 // Vuesax Component Framework
 import Vuesax from "vuesax";
 
@@ -19,10 +21,10 @@ const options = {
     'scrollbars=yes'
   ],
   styles: [
-   'https://dev-panel.d7ksuper.com/assets/css/main.css',
-   'https://dev-panel.d7ksuper.com/assets/scss/main.css',
-   'https://dev-panel.d7ksuper.com/assets/css/iconfont.css',
-   'https://dev-panel.d7ksuper.com/assets/css/loader.css',
+    'https://dev-panel.d7ksuper.com/assets/css/main.css',
+    'https://dev-panel.d7ksuper.com/assets/scss/main.css',
+    'https://dev-panel.d7ksuper.com/assets/css/iconfont.css',
+    'https://dev-panel.d7ksuper.com/assets/css/loader.css',
     'https://unpkg.com/kidlat-css/css/kidlat.css',
     'https://dev-panel.d7ksuper.com/loader.css',
     'https://cdn.jsdelivr.net/npm/vuesax/dist/vuesax.css',
@@ -76,11 +78,15 @@ function LoadingRemoving() {
 axios.interceptors.response.use(null, async error => {
   if (error.response.status == 401) {
     localStorage.removeItem("UserToken");
-    router.push({ name: "pages/login" });
+    router.push({
+      name: "pages/login"
+    });
     LoadingRemoving();
   }
   if (error.response.status == 403) {
-    router.push({ name: "page-error-403" });
+    router.push({
+      name: "page-error-403"
+    });
     LoadingRemoving();
   }
   return Promise.reject(error);
@@ -110,14 +116,14 @@ import router from "./router";
 import VueMeta from 'vue-meta'
 Vue.filter('toCurrency', function (value) {
   if (typeof value !== "number") {
-      return value;
+    return value;
   }
-  
+
   var formatter = new Intl.NumberFormat('tr-TR', {
     style: 'currency',
     currency: 'TRY',
     minimumFractionDigits: 0
-});
+  });
   return formatter.format(value);
 });
 Vue.use(VueMeta)
@@ -125,7 +131,9 @@ Vue.use(VueMeta)
 import store from "./store/store";
 
 // Vuejs - Vue wrapper for hammerjs
-import { VueHammer } from "vue2-hammer";
+import {
+  VueHammer
+} from "vue2-hammer";
 Vue.use(VueHammer);
 
 // PrismJS
@@ -139,7 +147,9 @@ import * as firebase from "firebase/app";
 import 'firebase/messaging'
 import "firebase/firestore";
 import "firebase/analytics";
-import { metadata } from "core-js/fn/reflect";
+import {
+  metadata
+} from "core-js/fn/reflect";
 
 
 // Vue select css
@@ -159,10 +169,12 @@ var firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 firebase.analytics();
 
-navigator.serviceWorker.register('../firebase-messaging-sw.js',{scope:"../firebase-cloud-messaging-push-scope"}).then((register)=> {
-  const messaging=firebase.messaging();
+navigator.serviceWorker.register('../firebase-messaging-sw.js', {
+  scope: "../firebase-cloud-messaging-push-scope"
+}).then((register) => {
+  const messaging = firebase.messaging();
   messaging.useServiceWorker(register);
-}).catch(err=>{
+}).catch(err => {
   console.log(err);
 });
 Vue.config.productionTip = true;
@@ -170,13 +182,13 @@ Vue.config.productionTip = true;
 // alias
 Vue.prototype.$analytics = firebase.analytics();
 
-Vue.prototype.$logWrite = function(propertyName,meta_data,meta_value) {
-  var user =JSON.parse(localStorage.getItem("UserData"));
+Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
+  var user = JSON.parse(localStorage.getItem("UserData"));
   console.log(user);
   this.$analytics.setUserId(user.email);
   this.$analytics.setUserProperties(user);
   firebase.analytics().setCurrentScreen(page);
-  firebase.analytics().logEvent(propertyName,meta_data,meta_value);
+  firebase.analytics().logEvent(propertyName, meta_data, meta_value);
 };
 
 new Vue({

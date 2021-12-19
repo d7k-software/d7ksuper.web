@@ -564,7 +564,10 @@
               </div>
             </div>
 
-            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+            <div
+              class="vx-row sm:w-5/5 w-full"
+              style="margin-left: 0px; display: none"
+            >
               <div class="vx-col sm:w-5/5 w-full">
                 <span>Eklenen Belgeler</span>
               </div>

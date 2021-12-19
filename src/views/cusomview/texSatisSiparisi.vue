@@ -220,12 +220,7 @@
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="true" />
 
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-        />
+        <DxColumn :width="120" data-field="KOD" caption="Stok Kodu"> </DxColumn>
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
         <DxColumn
           :width="80"
@@ -366,6 +361,7 @@ import Item from "./customSelect/Item";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
+import { DxDropDownOptions } from "devextreme-vue/lookup";
 
 var emitter = require("tiny-emitter/instance");
 import {
@@ -392,6 +388,7 @@ export default {
     DxCheckBox,
     DxPopup,
     DxScrollView,
+    DxDropDownOptions,
     vSelect,
     Field,
     Item,
