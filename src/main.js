@@ -5,7 +5,15 @@ import {
 } from "../package.json";
 // Vuesax Component Framework
 import Vuesax from "vuesax";
-
+import notification from 'vue-notification-ui'
+Vue.use(notification, {
+  position: 'notification-top-right', // top, bottom, left, right
+  duration: 5000, // default
+  left: 20, // default
+  bottom: 20, // default
+  top: 20, // default
+  right: 40 // default
+})
 import "material-icons/iconfont/material-icons.css"; //Material Icons
 import "vuesax/dist/vuesax.css"; // Vuesax
 
