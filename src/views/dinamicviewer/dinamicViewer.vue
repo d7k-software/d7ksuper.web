@@ -94,6 +94,12 @@
       :comp="comp"
     />
 
+    <tex-stokKartTanimlariCozgu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariCozgu'"
+      :comp="comp"
+    />
+
     <tex-satisSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
@@ -150,6 +156,7 @@ import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
 import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
 import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
 import TexStokKartTanimlariIplik from "../cusomview/texStokKartlari";
+import TexStokKartTanimlariCozgu from "../cusomview/texStokKartlari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
@@ -185,6 +192,7 @@ export default {
     "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,
     "tex-stokKartTanimlariEkstraforPBOM": TexStokKartTanimlariEkstraforPBOM,
     "tex-stokKartTanimlariIplik": TexStokKartTanimlariIplik,
+    "tex-stokKartTanimlariCozgu": TexStokKartTanimlariCozgu,
     "tex-satisSiparisi": TexSatisSiparisi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

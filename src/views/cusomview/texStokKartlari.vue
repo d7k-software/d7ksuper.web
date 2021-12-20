@@ -58,7 +58,7 @@
               label="Ürün Adı"
               class="w-full"
               placeholder="Ürün Tanımı"
-              v-model="iplikIcinUrunKodu"
+              v-model="iplikRequestData.urunAdi"
             />
           </div>
           <div class="vx-col sm:w-1/3 w-full mb-3">
@@ -371,6 +371,107 @@
     </div>
     <!-- İPLİK ÖZEL POPUP -->
 
+    <!-- COZGU OZEL POPUP -->
+    <div v-if="comp.key == 'TexStokKartTanimlariCozgu'" class="vx-row">
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Çözgü Tanımlama"
+        :active.sync="cozguEditPopup"
+      >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-input
+              v-validate="'required'"
+              disabled
+              class="w-full"
+              name="cozguKodu"
+              label="Çözgü Kodu"
+              placeholder="Çözgü Kodu"
+              v-model="cozguIcinUrunKodu"
+            />
+            <span class="text-danger text-sm" v-show="errors.has('cozguKodu')"
+              >Doldurması zorunlu alan.</span
+            >
+          </div>
+
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-input
+              label="Çözgü Tanımı"
+              class="w-full"
+              placeholder="Çözgü Tanımı"
+              v-model="cozguRequestData.AD"
+            />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-input
+              label="Ürün Desen Kodu"
+              class="w-full"
+              placeholder="Ürün Desen Kodu"
+              v-model="cozguRequestData.DESEN"
+            />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">Birimler</label>
+            <vx-input-group
+              class="mb-base"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                placeholder="Birim Seçiniz"
+                :options="birimler"
+                :filterable="false"
+                class="w-full"
+                v-model="cozguRequestData.birim"
+              >
+              </v-select>
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click="popupAc('Birimler', 'GECOUST', '!GRUP04', birimler)"
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+            </vx-input-group>
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
+            <div class="vx-col w-full">
+              <div style="float: right">
+                <vs-button class="mr-3 mb-2" @click="cozguKaydet"
+                  >Kaydet</vs-button
+                >
+                <vs-button
+                  color="warning"
+                  type="border"
+                  class="mb-2"
+                  @click="cozguRequestTemizle"
+                  >Temizle</vs-button
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="vx-row"></div>
+        <div class="vx-row"></div>
+        <DxToast
+          style="z-index: 999"
+          :visible="isVisible"
+          :message="message"
+          :type="type"
+        />
+      </vs-popup>
+    </div>
+    <!-- COZGU OZEL POPUP -->
+
     <!-- GENEL KULLANIM İÇİN GRİD -->
     <DxDataGrid
       :data-source="dataSource"
@@ -484,6 +585,7 @@ export default {
     return {
       aktifDurum: "create",
       iplikEditPopup: false,
+      cozguEditPopup: false,
       birimler: [],
       iplikNumaralari: [],
       turSayilari: [],
@@ -517,9 +619,19 @@ export default {
         urunKodu: "",
         urunAdi: "",
       },
+      cozguRequestData: {
+        ID: "",
+        DESEN: "",
+        KOD: "",
+        AD: "",
+        BIRIM: null,
+      },
     };
   },
   computed: {
+    cozguIcinUrunKodu() {
+      return "a";
+    },
     iplikIcinUrunKodu() {
       var urunKodu = "";
       if (this.iplikRequestData.IPLIKNO != null)
@@ -577,17 +689,26 @@ export default {
       await this.gridAyarGetir(this.comp.key);
     },
     async iplikKaydet() {
-      this.iplikRequestData.urunAdi = this.iplikIcinUrunKodu;
       this.iplikRequestData.urunKodu = this.iplikIcinUrunKodu;
 
       const stokKartiRequest = {
         KOD: this.aktifDurum == "create" ? "" : this.iplikRequestData.ID,
         veritipi: this.aktifDurum,
+        STOK_KODU: this.iplikRequestData.urunKodu,
         STOK_ADI: this.iplikRequestData.urunAdi,
         IUNITKOD: this.bosMuKod(this.iplikRequestData.birim).KOD,
         KART_TIPI: "IPLIK",
         KTA_Listesi: [],
+        TEXT_Alanlari: [],
+        SAYI_Alanlari: [],
       };
+      stokKartiRequest.TEXT_Alanlari.push("Yazı Alanı 1");
+      stokKartiRequest.TEXT_Alanlari.push("Yazı Alanı 2");
+      stokKartiRequest.TEXT_Alanlari.push("Yazı Alanı 3");
+
+      stokKartiRequest.SAYI_Alanlari.push(1);
+      stokKartiRequest.SAYI_Alanlari.push(2);
+      stokKartiRequest.SAYI_Alanlari.push(3);
 
       if (this.iplikRequestData.IPLIKNO != null) {
         stokKartiRequest.KTA_Listesi.push({
@@ -663,11 +784,104 @@ export default {
 
       this.iplikEditPopup = true;
     },
+    cozguRequestTemizle() {
+      this.iplikRequestData = {
+        birim: null,
+        IPLIKNO: null,
+        TURSAYI: null,
+        PUNTA: null,
+        CEKIMSEKLI: null,
+        KOMP: null,
+        PARLAKLIK: null,
+        RENK: null,
+        FLAMANSAYI: "",
+        urunKodu: "",
+        urunAdi: "",
+      };
+    },
+    async cozguListele() {
+      const kosullar = {
+        metin1: "",
+        queryKey: "TexStokKartTanimlariIplikListele",
+      };
+      var sonuc = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kosullar
+      );
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: JSON.parse(sonuc.data.data.dataJson),
+          key: "ID",
+        }),
+      });
 
+      await this.gridAyarGetir(this.comp.key);
+    },
+    async cozguKaydet() {
+      // const stokKartiRequest = {
+      //   KOD: this.aktifDurum == "create" ? "" : this.cozguRequestData.ID,
+      //   veritipi: this.aktifDurum,
+      //   STOK_KODU: this.cozguRequestData.AD,
+      //   STOK_ADI: this.cozguRequestData.AD,
+      //   IUNITKOD: this.bosMuKod(this.cozguRequestData.birim).KOD,
+      //   KART_TIPI: "COZGU",
+      //   MIN_STOK:"15",
+      //   MIN_TEDARIK:"1",
+      //   TEDARIK_SURE:"10",
+      //   KTA_Listesi: [],
+      //   TEXT_Alanlari: [],
+      //   SAYI_Alanlari: [],
+      // };
+      const stokKartiRequest = {
+        KOD: this.aktifDurum == "create" ? "" : this.cozguRequestData.ID,
+        veritipi: this.aktifDurum,
+        STOK_KODU: this.cozguRequestData.AD,
+        STOK_ADI: this.cozguRequestData.AD,
+        IUNITKOD: this.bosMuKod(this.cozguRequestData.birim).KOD,
+        KART_TIPI: "COZGU",
+        MIN_STOK: null,
+        MIN_TEDARIK: null,
+        TEDARIK_SURE: null,
+        KTA_Listesi: [],
+        TEXT_Alanlari: null,
+        SAYI_Alanlari: null,
+      };
+
+      if (this.iplikRequestData.DESEN != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "COZGUDESEN",
+          Value: this.iplikRequestData.DESEN,
+        });
+      }
+      await this.stokKartiKaydet(stokKartiRequest, "Çözgü");
+      await this.iplikListele();
+    },
+    cozguYukle(satir) {
+      this.iplikRequestTemizle();
+      this.iplikRequestData = {
+        ID: satir.ID,
+        birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
+        IPLIKNO: { KOD: satir.KTA_IPLIKNO_KOD, AD: satir.KTA_IPLIKNO_AD },
+        TURSAYI: { KOD: satir.KTA_TURSAYI_KOD, AD: satir.KTA_TURSAYI_AD },
+        PUNTA: { KOD: satir.KTA_PUNTA_KOD, AD: satir.KTA_PUNTA_AD },
+        CEKIMSEKLI: {
+          KOD: satir.KTA_CEKIMSEKLI_KOD,
+          AD: satir.KTA_CEKIMSEKLI_AD,
+        },
+        KOMP: { KOD: satir.KTA_KOMP_KOD, AD: satir.KTA_KOMP_AD },
+        PARLAKLIK: { KOD: satir.KTA_PARLAKLIK_KOD, AD: satir.KTA_PARLAKLIK_AD },
+        RENK: { KOD: satir.KTA_RENK_KOD, AD: satir.KTA_RENK_AD },
+        FLAMANSAYI: satir.KTA_FLAMANSAYI.trim(),
+        urunKodu: satir.KOD,
+        urunAdi: satir.AD,
+      };
+
+      this.iplikEditPopup = true;
+    },
     //#region GENEL KODLAR
     async initPage() {
-      this.$vs.loading();
       if (this.comp.key == "TexStokKartTanimlariIplik") {
+        this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.iplikNumaralari = await this.grupGetir("GECOUST", "!GRUP04");
         this.turSayilari = await this.grupGetir("GECOUST", "!GRUP05");
@@ -676,8 +890,10 @@ export default {
         this.kompozisyonlar = await this.grupGetir("GECOUST", "!GRUP08");
         this.parlakliklar = await this.grupGetir("GECOUST", "!GRUP09");
         this.renkler = await this.grupGetir("GECOUST", "!GRUP10");
+        this.$vs.loading.close();
+      } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        this.birimler = await this.grupGetir("GECOUST", "STUNIT");
       }
-      this.$vs.loading.close();
     },
     async grupGetir(tablo, tip) {
       const args = {
@@ -748,12 +964,16 @@ export default {
       this.iplikRequestTemizle();
       if (this.comp.key == "TexStokKartTanimlariIplik") {
         this.iplikEditPopup = true;
+      } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        this.cozguEditPopup = true;
       }
     },
     async listele() {
       this.$vs.loading();
       if (this.comp.key == "TexStokKartTanimlariIplik") {
         await this.iplikListele();
+      } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        await this.cozguListele();
       }
       this.$vs.loading.close();
     },
@@ -820,6 +1040,8 @@ export default {
       this.aktifDurum = "update";
       if (this.comp.key == "TexStokKartTanimlariIplik") {
         this.iplikYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        this.cozguYukle();
       }
     },
     async stokKartiKaydet(reqData, message) {
