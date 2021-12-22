@@ -720,6 +720,8 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+        var deger = JSON.parse(response.data.data.dataJson);
+        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -729,6 +731,8 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+        var deger = JSON.parse(response.data.data.dataJson);
+        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
       } else if (islem == "bironceki") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -739,6 +743,8 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+        var deger = JSON.parse(response.data.data.dataJson);
+        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -749,12 +755,11 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+        var deger = JSON.parse(response.data.data.dataJson);
+        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+      } else if (islem == "") {
+        this.STOK40E.EVRAKNO = ("          " + evrakno).substr(-10);
       }
-
-      this.$vs.loading.close();
-
-      var deger = JSON.parse(response.data.data.dataJson);
-      this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
 
       this.kriterler1 = {
         metin1: this.STOK40E.EVRAKNO,
@@ -794,10 +799,17 @@ export default {
           .insert(or)
           .then(() => this.dataSource.reload());
       });
+
+      this.$vs.loading.close();
     },
   },
   created() {
     this.getParaBirimleri();
+    var self = this;
+
+    emitter.on("SiparisYukle", function (evrakno) {
+      self.EvrakYukle(evrakno, "");
+    });
   },
 };
 </script>
