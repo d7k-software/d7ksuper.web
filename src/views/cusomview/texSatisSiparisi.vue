@@ -46,7 +46,7 @@
       </div>
       <div class="vx-col w-full lg:w-3/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-button
               color="success"
               class="lg:w-full"
@@ -58,7 +58,19 @@
               Yeni Satış</vs-button
             >
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-button
+              color="orange"
+              class="lg:w-full"
+              style="height: 83px"
+              @click="satirEkle(''), (popupAdd = true)"
+            >
+              <feather-icon icon="PlusCircleIcon"></feather-icon>
+              <br />
+              Satır Ekle</vs-button
+            >
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
             <vs-button
               color="success"
               class="lg:w-full"
@@ -69,7 +81,7 @@
               <br />Kaydet</vs-button
             >
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-button
               color="danger"
               class="lg:w-full"
@@ -212,7 +224,7 @@
               </DxSummary> -->
         <DxEditing
           :allow-updating="true"
-          :allow-adding="true"
+          :allow-adding="false"
           :allow-deleting="true"
           start-edit-action="dblClick"
           mode="cell"
@@ -220,7 +232,13 @@
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="true" />
 
-        <DxColumn :width="120" data-field="KOD" caption="Stok Kodu"> </DxColumn>
+        <DxColumn
+          :width="120"
+          data-field="KOD"
+          caption="Stok Kodu"
+          :allow-editing="false"
+        >
+        </DxColumn>
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
         <DxColumn
           :width="80"
@@ -301,9 +319,61 @@
           caption="Net Tutar"
           :allow-editing="false"
         />
+        <DxColumn
+          :width="90"
+          data-field="RTESTARIH"
+          data-type="date"
+          caption="Teslim Tarihi"
+        />
         <!-- :calculate-cell-value="calcRowNetPrice" -->
       </DxDataGrid>
     </div>
+    <vs-popup
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
+      <div class="vx-col w-full">
+        <div class="vx-col w-full">
+          <div class="vx-row full">
+            <div class="vx-col lg:w-5/12">
+              <h4>Ürün Seçiniz</h4>
+            </div>
+            <div class="vx-col lg:w-7/12">
+              <vs-button
+                color="success"
+                style="margin-bottom: 10px"
+                icon-pack="feather"
+                class="lg:w-full"
+                @click="popupUrunGoster"
+                >Ekle</vs-button
+              >
+            </div>
+          </div>
+        </div>
+        <v-select
+          label="AD"
+          :filterable="false"
+          :options="urunler"
+          v-model="secilenUrun"
+          :getOptionLabel="(urunler) => urunler.AD"
+          @search="urunonSearch"
+        >
+          <template slot="no-options"> Ürün ara.. </template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">
+              {{ option["AD"] }}
+            </div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">
+              {{ option["AD"] }}
+            </div>
+          </template>
+        </v-select>
+      </div>
+      <div class="wx-row" style="height: 300px"></div>
+    </vs-popup>
   </div>
 </template>
 
@@ -351,7 +421,7 @@ import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
-
+import GrupPopup from "../grupPopup.vue";
 import DxList from "devextreme-vue/list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
@@ -387,6 +457,7 @@ export default {
     DxList,
     DxCheckBox,
     DxPopup,
+    GrupPopup,
     DxScrollView,
     DxDropDownOptions,
     vSelect,
@@ -461,11 +532,12 @@ export default {
           OR_TISKONTO_1: 0,
         },
       ],
-
+      popupAdd: false,
       parabirimleri: null,
       kriterler1: {},
       oncekievrakno: "",
       musteriler: [],
+      urunler: [],
       sipialanlar: [],
       selected: "",
       kriterler: {
@@ -475,6 +547,7 @@ export default {
       options: [],
       languages: lang,
       secilenMusteri: null,
+      secilenUrun: null,
       secilenSipiAlan: null,
       selectedItemKeys: [],
       selectionChanged: (data) => {
@@ -523,6 +596,24 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.musteriler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    urunonSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.urunsearch(loading, search, this);
+      }
+    },
+    urunsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "UrunkodAdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
     },
@@ -584,6 +675,7 @@ export default {
           KUR: or.KUR,
           PRICEUNIT: or.PRICEUNIT,
           OR_TISKONTO_1: or.OR_TISKONTO_1,
+          RTESTARIH: or.RTESTARIH,
         };
         req.push(reqItem);
       });
@@ -801,6 +893,16 @@ export default {
       });
 
       this.$vs.loading.close();
+    },
+    async satirEkle() {
+      this.popupAdd = true;
+    },
+    async popupUrunGoster() {
+      this.dataSource
+        .store()
+        .insert({ KOD: this.secilenUrun.KOD, AD: this.secilenUrun.AD })
+        .then(() => this.dataSource.reload());
+      this.popupAdd = false;
     },
   },
   created() {
