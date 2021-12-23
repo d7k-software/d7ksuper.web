@@ -100,6 +100,24 @@
       :comp="comp"
     />
 
+    <tex-stokKartTanimlariBoyaKimyasal
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariBoyaKimyasal'"
+      :comp="comp"
+    />
+
+     <tex-stokKartTanimlariApretan
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariApretan'"
+      :comp="comp"
+    />
+
+     <tex-stokKartTanimlariYardimciMalzeme
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexStokKartTanimlariYardimciMalzeme'"
+      :comp="comp"
+    />
+
     <tex-satisSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
@@ -157,6 +175,9 @@ import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlar
 import TexStokKartTanimlariEkstraforPBOM from "../cusomview/texUrunAgaciTanimlari";
 import TexStokKartTanimlariIplik from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariCozgu from "../cusomview/texStokKartlari";
+import TexStokKartTanimlariBoyaKimyasal from "../cusomview/texStokKartlari";
+import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
+import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
@@ -193,6 +214,9 @@ export default {
     "tex-stokKartTanimlariEkstraforPBOM": TexStokKartTanimlariEkstraforPBOM,
     "tex-stokKartTanimlariIplik": TexStokKartTanimlariIplik,
     "tex-stokKartTanimlariCozgu": TexStokKartTanimlariCozgu,
+    "tex-stokKartTanimlariBoyaKimyasal": TexStokKartTanimlariBoyaKimyasal,
+    "tex-stokKartTanimlariApretan": TexStokKartTanimlariApretan,
+    "tex-stokKartTanimlariYardimciMalzeme": TexStokKartTanimlariYardimciMalzeme,
     "tex-satisSiparisi": TexSatisSiparisi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
