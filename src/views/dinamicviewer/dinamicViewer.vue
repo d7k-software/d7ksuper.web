@@ -124,6 +124,12 @@
       :comp="comp"
     />
 
+    <tex-satisSiparisListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatisSiparisListesi'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -179,6 +185,7 @@ import TexStokKartTanimlariBoyaKimyasal from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
+import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
 
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
@@ -218,6 +225,7 @@ export default {
     "tex-stokKartTanimlariApretan": TexStokKartTanimlariApretan,
     "tex-stokKartTanimlariYardimciMalzeme": TexStokKartTanimlariYardimciMalzeme,
     "tex-satisSiparisi": TexSatisSiparisi,
+    "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
