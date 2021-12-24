@@ -766,7 +766,7 @@
               name="yardimciMalzemeKodu"
               label="Yardımcı Malzeme Kodu"
               placeholder="Yardımcı Malzeme Kodu"
-              v-model="apretanRequestData.KOD"
+              v-model="yardimciMalzemeRequestData.KOD"
             />
             <span
               class="text-danger text-sm"
@@ -783,10 +783,10 @@
               <v-select
                 label="AD"
                 placeholder="Malzeme Grubu Seçiniz"
-                :options="birimler"
+                :options="malzemeGruplari"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.MALZGRUBU"
               >
               </v-select>
               <template slot="prepend">
@@ -794,7 +794,12 @@
                   <a
                     href="#"
                     @click="
-                      popupAc('Malzeme Grupları', 'GECOUST', 'STUNIT', birimler)
+                      popupAc(
+                        'Malzeme Grupları',
+                        'GECOUST',
+                        '!GRUP13',
+                        malzemeGruplari
+                      )
                     "
                     class="flex items-center text-sm"
                   >
@@ -809,7 +814,7 @@
               label="Malzeme Tanımı"
               class="w-full"
               placeholder="Malzeme Tanımı"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.AD"
             />
           </div>
         </div>
@@ -827,7 +832,7 @@
                 :options="birimler"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.STNALMA"
               >
               </v-select>
               <template slot="prepend">
@@ -862,7 +867,7 @@
                 :options="birimler"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.SARF"
               >
               </v-select>
               <template slot="prepend">
@@ -882,11 +887,16 @@
           </div>
           <div class="vx-col sm:w-1/3 w-full mb-3">
             <vs-input
+              v-validate="'numeric'"
+              name="do"
               label="Dönüşüm Oranı"
               class="w-full"
               placeholder="Dönüşüm Oranı"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.DO"
             />
+            <span class="text-danger text-sm" v-show="errors.has('do')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
         </div>
 
@@ -900,10 +910,10 @@
               <v-select
                 label="AD"
                 placeholder="Malzeme Cinsi Seçiniz"
-                :options="birimler"
+                :options="malzemeCinsleri"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.MALZCINSI"
               >
               </v-select>
               <template slot="prepend">
@@ -911,7 +921,12 @@
                   <a
                     href="#"
                     @click="
-                      popupAc('Malzeme Cinsleri', 'GECOUST', 'STUNIT', birimler)
+                      popupAc(
+                        'Malzeme Cinsleri',
+                        'GECOUST',
+                        '!GRUP14',
+                        malzemeCinsleri
+                      )
                     "
                     class="flex items-center text-sm"
                   >
@@ -927,7 +942,7 @@
               label="Ölçüler"
               class="w-full"
               placeholder="Ölçüler"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.OLCU"
             />
           </div>
 
@@ -940,10 +955,10 @@
               <v-select
                 label="AD"
                 placeholder="Baskı Türü Seçiniz"
-                :options="birimler"
+                :options="baskiTurleri"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.BASKITURU"
               >
               </v-select>
               <template slot="prepend">
@@ -951,7 +966,12 @@
                   <a
                     href="#"
                     @click="
-                      popupAc('Baskı Türleri', 'GECOUST', 'STUNIT', birimler)
+                      popupAc(
+                        'Baskı Türleri',
+                        'GECOUST',
+                        '!GRUP15',
+                        baskiTurleri
+                      )
                     "
                     class="flex items-center text-sm"
                   >
@@ -969,7 +989,7 @@
               label="Kalite"
               class="w-full"
               placeholder="Kalite"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.KALITE"
             />
           </div>
 
@@ -978,12 +998,12 @@
               label="Kalınlık"
               class="w-full"
               placeholder="Kalınlık"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.KALINLIK"
             />
           </div>
 
           <div class="vx-col sm:w-1/3 w-full mb-3">
-           <label for="" class="vs-select--label">Renkler</label>
+            <label for="" class="vs-select--label">Renkler</label>
             <vx-input-group
               class="mb-base"
               prependClasses="border border-solid border-grey border-r-0"
@@ -991,19 +1011,17 @@
               <v-select
                 label="AD"
                 placeholder="Renk Seçiniz"
-                :options="birimler"
+                :options="renkler"
                 :filterable="false"
                 class="w-full"
-                v-model="apretanRequestData.birim"
+                v-model="yardimciMalzemeRequestData.RENK"
               >
               </v-select>
               <template slot="prepend">
                 <div class="prepend-text">
                   <a
                     href="#"
-                    @click="
-                      popupAc('Renkler', 'GECOUST', 'STUNIT', birimler)
-                    "
+                    @click="popupAc('Renkler', 'GECOUST', '!GRUP10', renkler)"
                     class="flex items-center text-sm"
                   >
                     <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
@@ -1013,76 +1031,115 @@
             </vx-input-group>
           </div>
         </div>
+
         <div class="vx-row">
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="İç ÇAP"
+              label="İç ÇAP (cm)"
               class="w-full"
+              v-validate="'min_value:0'"
+              name="iccap"
               placeholder="İç ÇAP"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.ICCAP"
             />
+            <span class="text-danger text-sm" v-show="errors.has('iccap')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="Dış ÇAP"
+              label="Dış ÇAP (cm)"
               class="w-full"
               placeholder="Dış ÇAP"
-              v-model="apretanRequestData.AD"
+              name="discap"
+              v-validate="'min_value:0'"
+              v-model="yardimciMalzemeRequestData.DISCAP"
             />
+            <span class="text-danger text-sm" v-show="errors.has('discap')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="Et Kalınlığı"
+              label="Et Kalınlığı (mm)"
               class="w-full"
+              name="etkalinligi"
+              v-validate="'min_value:0'"
               placeholder="Et Kalınlığı"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.ETKALINLIGI"
             />
+            <span class="text-danger text-sm" v-show="errors.has('etkalinligi')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="Min. Stok Seviyesi"
+              label="Min. Stok Seviyesi (Birim)"
               class="w-full"
+              name="minstokseviyesi"
+              v-validate="'min_value:0'"
               placeholder="Min. Stok Seviyesi"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.MIN_STOK"
             />
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('minstokseviyesi')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="Min. Tedarik Miktarı"
+              label="Min. Tedarik Miktarı (Birim)"
               class="w-full"
+              name="mintedarikmik"
+              v-validate="'min_value:0'"
               placeholder="Min. Tedarik Miktarı"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.MIN_TEDARIK_MIK"
             />
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('mintedarikmik')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
           <div class="vx-col sm:w-1/6 w-full mb-6">
             <vs-input
-              label="Min. Tedarik Süresi"
+              label="Min. Tedarik Süresi (Gün)"
               class="w-full"
+              name="mintedariksure"
+              v-validate="'min_value:0'"
               placeholder="Min. Tedarik Süresi (Gün)"
-              v-model="apretanRequestData.AD"
+              v-model="yardimciMalzemeRequestData.MIN_TEDARIK_SURESI"
             />
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('mintedariksure')"
+              >Bu alan sadece rakam kabul eder.</span
+            >
           </div>
         </div>
+
         <div class="vx-row">
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="apretanKaydet"
+                <vs-button class="mr-3 mb-2" @click="yardimciMalzemeKaydet"
                   >Kaydet</vs-button
                 >
                 <vs-button
                   color="warning"
                   type="border"
                   class="mb-2"
-                  @click="apretanRequestTemizle"
+                  @click="yardimciMalzemeRequestTemizle"
                   >Temizle</vs-button
                 >
               </div>
             </div>
           </div>
         </div>
+
         <div class="vx-row"></div>
         <DxToast
           style="z-index: 999"
@@ -1225,6 +1282,40 @@
           ></vs-button>
         </div>
       </template>
+
+      <template #yardimci-cell-template="{ data }">
+        <div class="vx-row" style="margin: auto">
+          <vs-button
+            radius
+            style="margin: auto"
+            size="small"
+            color="warning"
+            @click="satirYukle(data.data)"
+            type="filled"
+            icon-pack="feather"
+            icon="icon-edit"
+          ></vs-button>
+          <vs-button
+            radius
+            size="small"
+            style="margin: auto"
+            color="danger"
+            @click="satirSil(data.data)"
+            type="filled"
+            icon-pack="feather"
+            icon="icon-trash"
+          ></vs-button>
+        </div>
+      </template>
+      <template #iccap-cell-template="{ data }">
+        {{ data.data.ICCAP }} cm
+      </template>
+      <template #discap-cell-template="{ data }">
+        {{ data.data.DISCAP }} cm
+      </template>
+      <template #etKalinligi-cell-template="{ data }">
+        {{ data.data.ETKALINLIGI }} mm
+      </template>
     </DxDataGrid>
     <!-- GENEL KULLANIM İÇİN GRİD -->
   </div>
@@ -1294,6 +1385,9 @@ export default {
       turler: ["BOYA", "KİMYASAL"],
       boyalar: [],
       kimyasallar: [],
+      malzemeGruplari: [],
+      malzemeCinsleri: [],
+      baskiTurleri: [],
       dataSource: null,
       columns: null,
       pageSizes: [10, 25, 50, 100, 500],
@@ -1339,6 +1433,28 @@ export default {
         ID: "",
         KOD: "",
         AD: "",
+        birim: null,
+      },
+      yardimciMalzemeRequestData: {
+        ID: "",
+        KOD: "",
+        MALZGRUBU: null,
+        AD: "",
+        STNALMA: null,
+        SARF: null,
+        DO: null,
+        MALZCINSI: null,
+        OLCU: "",
+        BASKITURU: null,
+        KALITE: "",
+        KALINLIK: "",
+        RENK: null,
+        ICCAP: "",
+        DISCAP: "",
+        ETKALINLIGI: "",
+        MIN_STOK: "",
+        MIN_TEDARIK_MIK: "",
+        MIN_TEDARIK_SURESI: "",
         birim: null,
       },
     };
@@ -1421,13 +1537,10 @@ export default {
         STOK_ADI: this.iplikRequestData.urunKodu,
         IUNITKOD: this.bosMuKod(this.iplikRequestData.birim).KOD,
         KART_TIPI: "IPLIK",
-        MIN_STOK: null,
-        MIN_TEDARIK: null,
-        TEDARIK_SURE: null,
         KTA_Listesi: [],
         TEXT_Alanlari: null,
         SAYI_Alanlari: null,
-        OZEL_Alanlar:null
+        OZEL_Alanlar: null,
       };
 
       if (this.iplikRequestData.IPLIKNO != null) {
@@ -1529,13 +1642,10 @@ export default {
         STOK_ADI: this.cozguRequestData.AD,
         IUNITKOD: this.bosMuKod(this.cozguRequestData.birim).KOD,
         KART_TIPI: "COZGU",
-        MIN_STOK: null,
-        MIN_TEDARIK: null,
-        TEDARIK_SURE: null,
         KTA_Listesi: [],
         TEXT_Alanlari: null,
         SAYI_Alanlari: null,
-        OZEL_Alanlar:null
+        OZEL_Alanlar: null,
       };
 
       if (this.cozguRequestData.DESEN != null) {
@@ -1586,13 +1696,10 @@ export default {
         STOK_ADI: this.boyaKimyasalRequestData.AD,
         IUNITKOD: this.bosMuKod(this.boyaKimyasalRequestData.birim).KOD,
         KART_TIPI: "BOYAKIMYA",
-        MIN_STOK: null,
-        MIN_TEDARIK: null,
-        TEDARIK_SURE: null,
         KTA_Listesi: [],
         TEXT_Alanlari: null,
         SAYI_Alanlari: null,
-        OZEL_Alanlar:null
+        OZEL_Alanlar: null,
       };
 
       if (this.boyaKimyasalRequestData.TURU != null) {
@@ -1667,13 +1774,10 @@ export default {
         STOK_ADI: this.apretanRequestData.AD,
         IUNITKOD: this.bosMuKod(this.apretanRequestData.birim).KOD,
         KART_TIPI: "APRETAN",
-        MIN_STOK: null,
-        MIN_TEDARIK: null,
-        TEDARIK_SURE: null,
         KTA_Listesi: [],
         TEXT_Alanlari: null,
         SAYI_Alanlari: null,
-        OZEL_Alanlar:null
+        OZEL_Alanlar: null,
       };
 
       await this.stokKartiKaydet(stokKartiRequest, "Apretan");
@@ -1698,32 +1802,151 @@ export default {
       this.yardimciMalzemeRequestData = {
         ID: "",
         KOD: "",
+        MALZGRUBU: null,
         AD: "",
+        STNALMA: null,
+        SARF: null,
+        DO: null,
+        MALZCINSI: null,
+        OLCU: "",
+        BASKITURU: null,
+        KALITE: "",
+        KALINLIK: "",
+        RENK: null,
+        ICCAP: "",
+        DISCAP: "",
+        ETKALINLIGI: "",
+        MIN_STOK: "",
+        MIN_TEDARIK_MIK: "",
+        MIN_TEDARIK_SURESI: "",
         birim: null,
       };
     },
     async yardimciMalzemeListele() {
-      await this.gridDataGetir("TexStokKartTanimlariApretanListele");
+      await this.gridDataGetir("TexStokKartTanimlariYardimciMalzemeListele");
       await this.gridAyarGetir(this.comp.key);
     },
     async yardimciMalzemeKaydet() {
       const stokKartiRequest = {
-        KOD: this.aktifDurum == "create" ? "" : this.apretanRequestData.ID,
+        KOD:
+          this.aktifDurum == "create" ? "" : this.yardimciMalzemeRequestData.ID,
         veritipi: this.aktifDurum,
-        STOK_KODU: this.apretanRequestData.KOD,
-        STOK_ADI: this.apretanRequestData.AD,
-        IUNITKOD: this.bosMuKod(this.apretanRequestData.birim).KOD,
-        KART_TIPI: "APRETAN",
-        MIN_STOK: null,
-        MIN_TEDARIK: null,
-        TEDARIK_SURE: null,
+        STOK_KODU: this.yardimciMalzemeRequestData.KOD,
+        STOK_ADI: this.yardimciMalzemeRequestData.AD,
+        IUNITKOD: this.bosMuKod(this.yardimciMalzemeRequestData.STNALMA).KOD,
+        KART_TIPI: "YARDIMCI",
         KTA_Listesi: [],
-        TEXT_Alanlari: null,
-        SAYI_Alanlari: null,
-        OZEL_Alanlar:[]//BUNLARI DEĞERLLENDİRERİLİMMİMİ
+        TEXT_Alanlari: [],
+        SAYI_Alanlari: [],
+        OZEL_Alanlar: [], //BUNLARI DEĞERLLENDİRERİLİMMİMİ
       };
 
-      await this.stokKartiKaydet(stokKartiRequest, "Apretan");
+      if (this.yardimciMalzemeRequestData.MALZGRUBU != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "MALZGRUBU",
+          Value: this.yardimciMalzemeRequestData.MALZGRUBU.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.STNALMA != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "STNALMA",
+          Value: this.yardimciMalzemeRequestData.STNALMA.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.SARF != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "SARF",
+          Value: this.yardimciMalzemeRequestData.SARF.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.DO != null) {
+        stokKartiRequest.SAYI_Alanlari.push(this.yardimciMalzemeRequestData.DO);
+      }
+
+      if (this.yardimciMalzemeRequestData.MALZCINSI != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "MALZCINSI",
+          Value: this.yardimciMalzemeRequestData.MALZCINSI.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.RENK != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "RENK",
+          Value: this.yardimciMalzemeRequestData.RENK.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.OLCU != null) {
+        stokKartiRequest.TEXT_Alanlari.push(
+          this.yardimciMalzemeRequestData.OLCU
+        );
+      }
+
+      if (this.yardimciMalzemeRequestData.BASKITURU != null) {
+        stokKartiRequest.KTA_Listesi.push({
+          Key: "BASKITURU",
+          Value: this.yardimciMalzemeRequestData.BASKITURU.KOD,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.KALITE != null) {
+        stokKartiRequest.TEXT_Alanlari.push(
+          this.yardimciMalzemeRequestData.KALITE
+        );
+      }
+
+      if (this.yardimciMalzemeRequestData.KALINLIK != null) {
+        stokKartiRequest.TEXT_Alanlari.push(
+          this.yardimciMalzemeRequestData.KALINLIK
+        );
+      }
+
+      if (this.yardimciMalzemeRequestData.ICCAP != null) {
+        stokKartiRequest.OZEL_Alanlar.push({
+          Key: "ICCAP",
+          Value: this.yardimciMalzemeRequestData.ICCAP,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.DISCAP != null) {
+        stokKartiRequest.OZEL_Alanlar.push({
+          Key: "DISCAP",
+          Value: this.yardimciMalzemeRequestData.DISCAP,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.ETKALINLIGI != null) {
+        stokKartiRequest.SAYI_Alanlari.push(
+          this.yardimciMalzemeRequestData.ETKALINLIGI
+        );
+      }
+
+      if (this.yardimciMalzemeRequestData.MIN_STOK != null) {
+        stokKartiRequest.OZEL_Alanlar.push({
+          Key: "MIN_STOK",
+          Value: this.yardimciMalzemeRequestData.MIN_STOK,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK != null) {
+        stokKartiRequest.OZEL_Alanlar.push({
+          Key: "MIN_TEDARIK",
+          Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK,
+        });
+      }
+
+      if (this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI != null) {
+        stokKartiRequest.OZEL_Alanlar.push({
+          Key: "TEDARIK_SURE",
+          Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI,
+        });
+      }
+
+      await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
       //this.apretanRequestTemizle();
       await this.yardimciMalzemeListele();
     },
@@ -1734,6 +1957,28 @@ export default {
         birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
         KOD: satir.KOD,
         AD: satir.AD,
+        MALZGRUBU: {
+          KOD: satir.KTA_MALZEMEGRUBU_KOD,
+          AD: satir.KTA_MALZEMEGRUBU_AD,
+        },
+        STNALMA: { KOD: satir.KTA_SATINALMA_KOD, AD: satir.KTA_SATINALMA_AD },
+        SARF: { KOD: satir.KTA_SARF_KOD, AD: satir.KTA_SARF_AD },
+        DO: satir.DO,
+        MALZCINSI: {
+          KOD: satir.KTA_MALZEMECINSI_KOD,
+          AD: satir.KTA_MALZEMECINSI_AD,
+        },
+        OLCU: satir.OLCU,
+        BASKITURU: { KOD: satir.KTA_BASKITURU_KOD, AD: satir.KTA_BASKITURU_AD },
+        KALITE: satir.KALITE,
+        KALINLIK: satir.KALINLIK,
+        RENK: { KOD: satir.KTA_RENK_KOD, AD: satir.KTA_RENK_AD },
+        ICCAP: satir.ICCAP,
+        DISCAP: satir.DISCAP,
+        ETKALINLIGI: satir.ETKALINLIGI,
+        MIN_STOK: satir.MIN_STOK,
+        MIN_TEDARIK_MIK: satir.MIN_TEDARIK_MIK,
+        MIN_TEDARIK_SURESI: satir.MIN_TEDARIK_SURE,
       };
 
       this.yardimciMalzemeEditPopup = true;
@@ -1762,6 +2007,11 @@ export default {
       } else if (this.comp.key == "TexStokKartTanimlariApretan") {
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
+        this.birimler = await this.grupGetir("GECOUST", "STUNIT");
+        this.renkler = await this.grupGetir("GECOUST", "!GRUP10");
+        this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
+        this.malzemeCinsleri = await this.grupGetir("GECOUST", "!GRUP14");
+        this.baskiTurleri = await this.grupGetir("GECOUST", "!GRUP15");
       }
     },
     async grupGetir(tablo, tip) {
@@ -1909,6 +2159,12 @@ export default {
           this.boyalar = verileri;
         } else if (kosulu == "!GRUP12") {
           this.kimyasallar = verileri;
+        } else if (kosulu == "!GRUP13") {
+          this.malzemeGruplari = verileri;
+        } else if (kosulu == "!GRUP14") {
+          this.malzemeCinsleri = verileri;
+        } else if (kosulu == "!GRUP15") {
+          this.baskiTurleri = verileri;
         }
       }
     },
@@ -1935,11 +2191,7 @@ export default {
       const sonuc = await this.$http.post("Com/MacroRunnerWithAuth", request);
 
       if (sonuc.data.succeeded == true) {
-        if (sonuc.data.data.result == true) {
-          this.showToast(true, "Evrak Silindi.");
-        } else {
-          this.showToast(false, "Evrak Silinemedi.");
-        }
+        this.showToast(true, "Evrak Silindi.");
       } else {
         this.showToast(false, "Evrak Silinemedi.");
       }
