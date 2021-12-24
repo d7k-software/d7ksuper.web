@@ -118,6 +118,11 @@
       :comp="comp"
     />
 
+    <tex-stokKartlariUrunAgaciCozgu :tasinacakveri="tasinacakveri"
+      v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu'"
+      :comp="comp"
+    />
+
     <tex-satisSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
@@ -184,6 +189,7 @@ import TexStokKartTanimlariCozgu from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariBoyaKimyasal from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
+import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari"
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
 
@@ -195,6 +201,7 @@ import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
 import MagazaSatis from "../cusomview/magazaSatis";
 
 import Section17View from "../cusomview/section17View";
+import TexStokKartlariUrunAgaclari from '../cusomview/texStokKartlariUrunAgaclari.vue';
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -224,6 +231,7 @@ export default {
     "tex-stokKartTanimlariBoyaKimyasal": TexStokKartTanimlariBoyaKimyasal,
     "tex-stokKartTanimlariApretan": TexStokKartTanimlariApretan,
     "tex-stokKartTanimlariYardimciMalzeme": TexStokKartTanimlariYardimciMalzeme,
+    "tex-stokKartlariUrunAgaciCozgu":TexStokKartlariUrunAgaciCozgu,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
@@ -234,6 +242,7 @@ export default {
     magazaSatis: MagazaSatis,
 
     "section-view": Section17View,
+    TexStokKartlariUrunAgaclari,
   },
   props: ["type", "url", "comp", "tasinacakveri"],
   data() {

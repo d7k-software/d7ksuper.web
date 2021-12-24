@@ -1,0 +1,362 @@
+<template>
+  <div class="vx-row">
+    <!-- GENEL KULLANIM İÇİN Ekle  Kaydet -->
+    <div class="vx-col w-full">
+      <div style="float: left">
+        <vs-button color="primary" type="border" class="mb-2" @click="satirEkle"
+          >Satır Ekle</vs-button
+        >
+      </div>
+      <div style="float: right">
+        <vs-button class="mr-3 mb-2" @click="agaciKaydet"
+          >Ağacı Kaydet</vs-button
+        >
+      </div>
+    </div>
+    <!-- GENEL KULLANIM İÇİN Ekle Kaydet -->
+
+    <!-- COZGU AGACI -->
+    <div
+      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu'"
+      class="vx-col w-full"
+      style="margin-top: 15px"
+    >
+      <div
+        class="flex mb-8"
+        v-for="(satir, index) in cozguUrunAgaciRequest.satirlar"
+        :key="satir.id"
+      >
+        <div class="w-2/5" style="padding-right: 15px">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="Kullanım Yeri Seçiniz"
+              :options="kullanimYerleri"
+              v-validate="'required'"
+              :name="satir.id + 'kullanimYeri'"
+              :filterable="false"
+              class="w-full"
+              v-model="satir.kullanimYeri"
+            >
+            </v-select>
+          </vx-input-group>
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'kullanimYeri')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="w-3/5" style="padding-right: 15px">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikStokKartlari"
+              v-validate="'required'"
+              :name="satir.id + 'iplik'"
+              :filterable="false"
+              class="w-full"
+              v-model="satir.kullanilanIplik"
+            >
+            </v-select>
+          </vx-input-group>
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="w-1/5" style="padding-right: 15px">
+          <vs-input
+            class="w-full"
+            v-validate="'required'"
+            :name="satir.id + 'telSayisi'"
+            @keypress="isNumber($event)"
+            placeholder="Tel Sayısı Giriniz"
+            v-model="satir.telSayisi"
+          />
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'telSayisi')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+        <div class="w-1/5" style="padding-right: 15px">
+          <vs-input
+            class="w-full"
+            v-validate="'required'"
+            :name="satir.id + 'olcu'"
+            @keypress="isNumber($event)"
+            placeholder="Ölçü Giriniz"
+            v-model="satir.olcu"
+          />
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'olcu')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+        <div class="w-1/5" style="margin: auto">
+          <vx-tooltip text="Satır Sil" style="text-align: center; margin: auto">
+            <feather-icon
+              icon="TrashIcon"
+              svgClasses="w-5 h-5 hover:text-danger stroke-current"
+              class="ml-2"
+              @click.stop="satirSil(index)"
+            />
+          </vx-tooltip>
+        </div>
+      </div>
+    </div>
+    <!-- COZGU AGACI -->
+
+    <!-- BOSLUK -->
+    <div class="vx-col w-full">
+      <br />
+      <br />
+      <br />
+      <br />
+    </div>
+    <!-- BOSLUK -->
+  </div>
+</template>
+
+<script>
+var emitter = require("tiny-emitter/instance");
+import vSelect from "vue-select";
+export default {
+  props: ["url", "comp"],
+  components: {
+    "v-select": vSelect,
+  },
+  data() {
+    return {
+      kullanimYerleri: ["ZEMİN İPLİĞİ", "CEP İPLİĞİ", "HORTUM İPLİĞİ"],
+      iplikStokKartlari: [],
+      aktifDurum: "create",
+      cozguUrunAgaciRequest: {
+        KOD: "",
+        ANA_URUN_KOD: "",
+        ANA_URUN_MIKTAR: 1,
+        satirlar: [
+          {
+            id: new Date().getTime(),
+            erpId: "",
+            kullanimYeri: null,
+            kullanilanIplik: null,
+            telSayisi: "",
+            olcu: "",
+            SAYI_Alanlari: null,
+            TEXT_Alanlari: null,
+            KOD: "",
+            MIKTAR: 0,
+          },
+        ],
+      },
+    };
+  },
+  methods: {
+    //#region COZGU
+    async cozguIcinVeriGetir() {
+      this.iplikStokKartlari = await this.veriGetir(
+        "TexStokKartTanimlariIplikListele",
+        ""
+      );
+
+      var agactakiler = await this.veriGetir(
+        "TexStokKartlariUrunAgaciListeleCozgu",
+        this.cozguUrunAgaciRequest.ANA_URUN_KOD
+      );
+
+      this.cozguUrunAgaciRequest.satirlar = [];
+
+      agactakiler.forEach((agactaki) => {
+        this.aktifDurum = "update";
+        this.cozguUrunAgaciRequest.satirlar.push({
+          id: agactaki.ERP_KOD,
+          kullanimYeri: agactaki.KULLANIM_YERI,
+          kullanilanIplik: { KOD: agactaki.IPLIK_KOD, AD: agactaki.IPLIK_AD },
+          telSayisi: agactaki.TEL_SAYISI,
+          olcu: agactaki.OLCU,
+        });
+        this.cozguUrunAgaciRequest.KOD = agactaki.ID;
+      });
+
+      if (this.cozguUrunAgaciRequest.satirlar.length == 0) {
+        this.cozguUrunAgaciRequest.satirlar.push({
+          id: new Date().getTime(),
+          erpId: "",
+          kullanimYeri: null,
+          kullanilanIplik: null,
+          telSayisi: "",
+          olcu: "",
+          SAYI_Alanlari: null,
+          TEXT_Alanlari: null,
+          KOD: "",
+          MIKTAR: 0,
+        });
+      }
+    },
+    cozguUrunAgaciKaydet() {
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
+
+        const urunAgaciRequest = {
+          veritipi: this.aktifDurum,
+          KOD:
+            this.aktifDurum == "create" ? "" : this.cozguUrunAgaciRequest.KOD,
+          ANA_URUN_KOD: this.cozguUrunAgaciRequest.ANA_URUN_KOD,
+          ANA_URUN_MIKTAR: this.cozguUrunAgaciRequest.ANA_URUN_MIKTAR,
+          satirlar: [],
+        };
+
+        this.cozguUrunAgaciRequest.satirlar.forEach((satir) => {
+          var yeniSatir = {
+            KOD: satir.kullanilanIplik.ID,
+            MIKTAR: satir.olcu,
+            TEXT_Alanlari: [],
+            SAYI_Alanlari: [],
+          };
+          yeniSatir.TEXT_Alanlari.push(satir.kullanimYeri);
+          yeniSatir.SAYI_Alanlari.push(satir.telSayisi);
+          urunAgaciRequest.satirlar.push(yeniSatir);
+        });
+
+        this.urunAgaciMakroCalistir("Çözgü", urunAgaciRequest);
+      });
+    },
+    cozguUrunAgaciSatirEkle() {
+      this.cozguUrunAgaciRequest.satirlar.push({
+        id: new Date().getTime(),
+        kullanimYeri: null,
+        kullanilanIplik: null,
+        telSayisi: "",
+        olcu: "",
+      });
+    },
+    cozguUrunAgaciSatirSil(index) {
+      this.cozguUrunAgaciRequest.satirlar.splice(index, 1);
+    },
+    //#endregion COZGU
+
+    //#region GENEL
+    async veriGetir(key, parametre) {
+      const kosullar = {
+        metin1: parametre,
+        queryKey: key,
+      };
+      var sonuc = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kosullar
+      );
+      return JSON.parse(sonuc.data.data.dataJson);
+    },
+    satirEkle() {
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
+        this.cozguUrunAgaciSatirEkle();
+      }
+    },
+    satirSil(index) {
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
+        this.cozguUrunAgaciSatirSil(index);
+      }
+    },
+    agaciKaydet() {
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
+        this.cozguUrunAgaciKaydet();
+      }
+    },
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
+    async initPage() {
+      const self = this;
+      emitter.on("HangiSatir", async function (satir) {
+        self.aktifDurum = "create";
+        self.$vs.loading();
+        if (self.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
+          self.cozguUrunAgaciRequest.ANA_URUN_KOD = satir.ID;
+          await self.cozguIcinVeriGetir();
+        }
+        self.$vs.loading.close();
+      });
+    },
+    async urunAgaciMakroCalistir(message, reqData) {
+      var request = {
+        FunctionName: "DinamikAgacOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: JSON.stringify(reqData),
+      };
+      this.$vs.loading();
+      var sonuc = await this.$http.post("Com/MacroRunnerWithAuth", request);
+
+      if (sonuc.data.succeeded == true) {
+        this.showToast(true, message + " ürün ağacı başarıyla tanımlanmıştır.");
+      } else {
+        this.showToast(
+          false,
+          message + " ürün ağacı tanımlaması başarısız oldu."
+        );
+      }
+      this.$vs.loading.close();
+    },
+    showToast(tip, message) {
+      this.$vs.notify({
+        title: tip ? "Başarılı" : "Başarısız",
+        text: message,
+        color: tip ? "success" : "danger",
+        position: "top-center",
+        iconPack: "feather",
+        icon: tip ? "icon-check" : "icon-alert-circle",
+      });
+    },
+    //#endregion GENEL
+  },
+  async created() {
+    await this.initPage();
+  },
+};
+</script>
+
+<style>
+.vs__selected-options {
+  flex-wrap: nowrap !important;
+  white-space: nowrap;
+}
+.vs__dropdown-menu {
+  z-index: 10030 !important;
+}
+#vs4__listbox {
+  z-index: 10030 !important;
+}
+.dropdown-menu {
+  z-index: 10030 !important;
+}
+.ozel {
+  margin-bottom: 0rem !important;
+}
+.kırmızı-center-label {
+  color: red;
+  margin: auto;
+  text-align: center;
+  vertical-align: sub;
+}
+</style>

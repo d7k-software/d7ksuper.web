@@ -101,6 +101,14 @@ export default {
       //this.metaInfo(this.active_pages.caption);
     },
     navigateToTab(index) {
+      //component tip 41 i ekledim sisteme 41 olursa otomatik geçiş kapalı özel bir sayfa gibi işleyecek ve sadece özel gönderme ile geçer.
+      if (this.active_pages.components[index].componentType != 41) {
+        var wizard = this.$refs.sihirbaz;
+        wizard.changeTab(wizard.activeTabIndex, index);
+      }
+    },
+
+    navigateToTabHard(index) {
       var wizard = this.$refs.sihirbaz;
       wizard.changeTab(wizard.activeTabIndex, index);
     },
@@ -114,7 +122,7 @@ export default {
     var self = this;
     //emitter.emit("SayfaDegis",1)
     emitter.on("SayfaDegis", function (index) {
-      self.navigateToTab(index);
+      self.navigateToTabHard(index);
     });
   },
   watch: {

@@ -37,336 +37,414 @@
         title="İplik Tanımlama"
         :active.sync="iplikEditPopup"
       >
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-input
-              v-validate="'required'"
-              disabled
-              class="w-full"
-              name="urunKodu"
-              label="Ürün Kodu"
-              placeholder="Ürün Kodu"
-              v-model="iplikIcinUrunKodu"
-            />
-            <span class="text-danger text-sm" v-show="errors.has('urunKodu')"
-              >Doldurması zorunlu alan.</span
-            >
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-input
-              disabled
-              label="Ürün Adı"
-              class="w-full"
-              placeholder="Ürün Tanımı"
-              v-model="iplikRequestData.urunAdi"
-            />
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <label for="" class="vs-select--label">Birimler</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Birim Seçiniz"
-                :options="birimler"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.birim"
+        <form ref="iplikForm">
+          <!-- <div class="vx-row">
+            <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+            <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label"
+                ><span class="kırmızı-center-label"
+                  >* ile belirtilenler zorunlu alanlar.</span
+                ></label
               >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)"
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-        </div>
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <label for="" class="vs-select--label">İplik Numaraları</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="İplik Numarası Seçiniz"
-                :options="iplikNumaralari"
-                :filterable="false"
+            </div>
+          </div> -->
+          <div class="vx-row">
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label">Ürün Kodu</label>
+              <vs-input
+                disabled
                 class="w-full"
-                v-model="iplikRequestData.IPLIKNO"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc(
-                        'İplik Numaraları',
-                        'GECOUST',
-                        '!GRUP04',
-                        iplikNumaralari
-                      )
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <!-- Buradaki validasyonlar örnek amaçlı bırakılmıştır. -->
-            <vs-input
-              description-text="Zorunlu alan"
-              v-validate="'numeric'"
-              label="Flaman Sayısı"
-              name="numeric"
-              class="w-full"
-              placeholder="Sayı Giriniz"
-              v-model="iplikRequestData.FLAMANSAYI"
-            />
-            <span class="text-danger text-sm" v-show="errors.has('numeric')"
-              >Bu alan sadece rakam kabul eder.</span
-            >
-          </div>
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <label for="" class="vs-select--label">Tur Sayıları</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Tur Sayısı Seçiniz"
-                :options="turSayilari"
-                :filterable="false"
+                placeholder="Ürün Kodu"
+                v-model="iplikIcinUrunKodu"
+              />
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label"> Ürün Adı</label>
+              <vs-input
+                disabled
                 class="w-full"
-                v-model="iplikRequestData.TURSAYI"
+                placeholder="Ürün Tanımı"
+                v-model="iplikRequestData.urunAdi"
+              />
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label"
+                ><span class="kırmızı-center-label">*</span> Birimler</label
               >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc(
-                        'Tur Sayısı Seçiniz',
-                        'GECOUST',
-                        '!GRUP05',
-                        turSayilari
-                      )
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <label for="" class="vs-select--label">Puntalar</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Punta Seçiniz"
-                :options="puntalar"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.PUNTA"
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
               >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc('Punta Seçiniz', 'GECOUST', '!GRUP06', puntalar)
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <label for="" class="vs-select--label">Çekim Şekilleri</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Çekim Şekli Seçiniz"
-                :options="cekimSekilleri"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.CEKIMSEKLI"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc(
-                        'Çekim Şekli Seçiniz',
-                        'GECOUST',
-                        '!GRUP07',
-                        cekimSekilleri
-                      )
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/6 w-full mb-6">
-            <label for="" class="vs-select--label">Kompozisyonlar</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Kompozisyon Seçiniz"
-                :options="kompozisyonlar"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.KOMP"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc(
-                        'Kompozisyon Seçiniz',
-                        'GECOUST',
-                        '!GRUP08',
-                        kompozisyonlar
-                      )
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-        </div>
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <label for="" class="vs-select--label">Parlaklıklar</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Parlaklık Seçiniz"
-                :options="parlakliklar"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.PARLAKLIK"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc(
-                        'Parlaklık Seçiniz',
-                        'GECOUST',
-                        '!GRUP09',
-                        parlakliklar
-                      )
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <label for="" class="vs-select--label">Renkler</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Renk Seçiniz"
-                :options="renkler"
-                :filterable="false"
-                class="w-full"
-                v-model="iplikRequestData.RENK"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
-                      popupAc('Renk Seçiniz', 'GECOUST', '!GRUP10', renkler)
-                    "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
-            <div class="vx-col w-full">
-              <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="iplikKaydet"
-                  >Kaydet</vs-button
+                <v-select
+                  label="AD"
+                  v-validate="'required'"
+                  name="iplikBirimi"
+                  placeholder="Birim Seçiniz"
+                  :options="birimler"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.birim"
                 >
-                <vs-button
-                  color="warning"
-                  type="border"
-                  class="mb-2"
-                  @click="iplikRequestTemizle"
-                  >Temizle</vs-button
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span
+                class="text-danger text-sm"
+                v-show="errors.has('iplikBirimi')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <label for="" class="vs-select--label"
+                ><span class="kırmızı-center-label">*</span> İplik
+                Numaraları</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  placeholder="İplik Numarası Seçiniz"
+                  :options="iplikNumaralari"
+                  :filterable="false"
+                  v-validate="'required'"
+                  name="iplikNo"
+                  class="w-full"
+                  v-model="iplikRequestData.IPLIKNO"
                 >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'İplik Numaraları',
+                          'GECOUST',
+                          '!GRUP04',
+                          iplikNumaralari
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('iplikNo')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <!-- Buradaki validasyonlar örnek amaçlı bırakılmıştır. -->
+
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Flaman Sayısı</label
+              >
+              <vs-input
+                v-validate="'required'"
+                name="flamanS"
+                class="w-full"
+                @keypress="isNumber($event)"
+                placeholder="Sayı Giriniz"
+                v-model="iplikRequestData.FLAMANSAYI"
+              />
+              <span class="text-danger text-sm" v-show="errors.has('flamanS')"
+                >Doldurulması zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Tur Sayıları</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  v-validate="'required'"
+                  name="turSayi"
+                  placeholder="Tur Sayısı Seçiniz"
+                  :options="turSayilari"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.TURSAYI"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'Tur Sayısı Seçiniz',
+                          'GECOUST',
+                          '!GRUP05',
+                          turSayilari
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('turSayi')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Puntalar</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  placeholder="Punta Seçiniz"
+                  :options="puntalar"
+                  v-validate="'required'"
+                  name="punta"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.PUNTA"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('Punta Seçiniz', 'GECOUST', '!GRUP06', puntalar)
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('punta')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Çekim
+                Şekilleri</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  v-validate="'required'"
+                  name="cekimSekli"
+                  placeholder="Çekim Şekli Seçiniz"
+                  :options="cekimSekilleri"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.CEKIMSEKLI"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'Çekim Şekli Seçiniz',
+                          'GECOUST',
+                          '!GRUP07',
+                          cekimSekilleri
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span
+                class="text-danger text-sm"
+                v-show="errors.has('cekimSekli')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/6 w-full mb-6">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span>
+                Kompozisyonlar</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  placeholder="Kompozisyon Seçiniz"
+                  :options="kompozisyonlar"
+                  v-validate="'required'"
+                  name="komp"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.KOMP"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'Kompozisyon Seçiniz',
+                          'GECOUST',
+                          '!GRUP08',
+                          kompozisyonlar
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('komp')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Parlaklıklar</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  placeholder="Parlaklık Seçiniz"
+                  :options="parlakliklar"
+                  v-validate="'required'"
+                  :filterable="false"
+                  name="parlaklik"
+                  class="w-full"
+                  v-model="iplikRequestData.PARLAKLIK"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'Parlaklık Seçiniz',
+                          'GECOUST',
+                          '!GRUP09',
+                          parlakliklar
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('parlaklik')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Renkler</label
+              >
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  v-validate="'required'"
+                  name="renk"
+                  placeholder="Renk Seçiniz"
+                  :options="renkler"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="iplikRequestData.RENK"
+                >
+                </v-select>
+
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('Renk Seçiniz', 'GECOUST', '!GRUP10', renkler)
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span class="text-danger text-sm" v-show="errors.has('renk')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
+              <div class="vx-col w-full">
+                <div style="float: right">
+                  <vs-button class="mr-3 mb-2" @click="iplikKaydet"
+                    >Kaydet</vs-button
+                  >
+                  <vs-button
+                    color="warning"
+                    type="border"
+                    class="mb-2"
+                    @click="iplikRequestTemizle"
+                    >Temizle</vs-button
+                  >
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div class="vx-row"></div>
-        <DxToast
-          style="z-index: 999"
-          :visible="isVisible"
-          :message="message"
-          :type="type"
-        />
+          <div class="vx-row"></div>
+        </form>
       </vs-popup>
     </div>
     <!-- İPLİK ÖZEL POPUP -->
@@ -379,95 +457,109 @@
         title="Çözgü Tanımlama"
         :active.sync="cozguEditPopup"
       >
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-input
-              v-validate="'required'"
-              disabled
-              class="w-full"
-              name="cozguKodu"
-              label="Çözgü Kodu"
-              placeholder="Çözgü Kodu"
-              v-model="cozguRequestData.KOD"
-            />
-            <span class="text-danger text-sm" v-show="errors.has('cozguKodu')"
-              >Doldurması zorunlu alan.</span
-            >
-          </div>
-
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-input
-              label="Çözgü Tanımı"
-              class="w-full"
-              placeholder="Çözgü Tanımı"
-              v-model="cozguRequestData.AD"
-            />
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
-        </div>
-
-        <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-input
-              label="Ürün Desen Kodu"
-              class="w-full"
-              placeholder="Ürün Desen Kodu"
-              v-model="cozguRequestData.DESEN"
-            />
-          </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <label for="" class="vs-select--label">Birimler</label>
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <v-select
-                label="AD"
-                placeholder="Birim Seçiniz"
-                :options="birimler"
-                :filterable="false"
+        <form ref="cozguForm">
+          <div class="vx-row">
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <vs-input
+                disabled
                 class="w-full"
-                v-model="cozguRequestData.birim"
-              >
-              </v-select>
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)"
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-            </vx-input-group>
+                label="Çözgü Kodu"
+                placeholder="Çözgü Kodu"
+                v-model="cozguRequestData.KOD"
+              />
+            </div>
+
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <vs-input
+                label="Çözgü Tanımı"
+                class="w-full"
+                placeholder="Çözgü Tanımı"
+                v-model="cozguRequestData.AD"
+              />
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           </div>
-          <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
-            <div class="vx-col w-full">
-              <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="cozguKaydet"
-                  >Kaydet</vs-button
+
+          <div class="vx-row">
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label for="" class="vs-select--label">
+                <span class="kırmızı-center-label">*</span> Ürün Desen
+                Kodu</label
+              >
+              <vs-input
+                class="w-full"
+                v-validate="'required'"
+                name="cozguDesen"
+                placeholder="Ürün Desen Kodu"
+                v-model="cozguRequestData.DESEN"
+              />
+              <span
+                class="text-danger text-sm"
+                v-show="errors.has('cozguDesen')"
+                >Doldurulması zorunlu alan.</span
+              >
+              <span class="text-danger text-sm" v-show="cozguDesenKontrol"
+                >Girilen desen kodu için daha önce çözgü kodu
+                oluşturulmuş.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3">
+              <label><span class="kırmızı-center-label">*</span>Birimler</label>
+              <vx-input-group
+                class="mb-base ozel"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <v-select
+                  label="AD"
+                  placeholder="Birim Seçiniz"
+                  :options="birimler"
+                  v-validate="'required'"
+                  name="cozguDesen"
+                  :filterable="false"
+                  class="w-full"
+                  v-model="cozguRequestData.birim"
                 >
-                <vs-button
-                  color="warning"
-                  type="border"
-                  class="mb-2"
-                  @click="cozguRequestTemizle"
-                  >Temizle</vs-button
-                >
+                </v-select>
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+              </vx-input-group>
+              <span
+                class="text-danger text-sm"
+                v-show="errors.has('cozguDesen')"
+                >Seçilmesi zorunlu alan.</span
+              >
+            </div>
+            <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
+              <div class="vx-col w-full">
+                <div style="float: right">
+                  <vs-button class="mr-3 mb-2" @click="cozguKaydet"
+                    >Kaydet</vs-button
+                  >
+                  <vs-button
+                    color="warning"
+                    type="border"
+                    class="mb-2"
+                    @click="cozguRequestTemizle"
+                    >Temizle</vs-button
+                  >
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div class="vx-row"></div>
-        <div class="vx-row"></div>
-        <DxToast
-          style="z-index: 999"
-          :visible="isVisible"
-          :message="message"
-          :type="type"
-        />
+          <div class="vx-row"></div>
+          <div class="vx-row"></div>
+        </form>
       </vs-popup>
     </div>
     <!-- COZGU OZEL POPUP -->
@@ -1188,50 +1280,69 @@
 
       <template #iplik-cell-template="{ data }">
         <div class="vx-row" style="margin: auto">
-          <vs-button
-            radius
-            style="margin: auto"
-            size="small"
-            color="warning"
-            @click="satirYukle(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-edit"
-          ></vs-button>
-          <vs-button
-            radius
-            size="small"
-            style="margin: auto"
-            color="danger"
-            @click="satirSil(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-trash"
-          ></vs-button>
+          <vx-tooltip text="Evrak Düzenle" style="margin: auto">
+            <vs-button
+              radius
+              style="margin: auto"
+              size="small"
+              color="warning"
+              @click="satirYukle(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="Evrak Sil" style="margin: auto">
+            <vs-button
+              radius
+              size="small"
+              style="margin: auto"
+              color="danger"
+              @click="satirSil(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+            ></vs-button>
+          </vx-tooltip>
         </div>
       </template>
       <template #cozgu-cell-template="{ data }">
         <div class="vx-row" style="margin: auto">
-          <vs-button
-            radius
-            style="margin: auto"
-            size="small"
-            color="warning"
-            @click="satirYukle(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-edit"
-          ></vs-button>
-          <vs-button
-            radius
-            size="small"
-            style="margin: auto"
-            color="danger"
-            @click="satirSil(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-trash"
-          ></vs-button>
+          <vx-tooltip text="Evrak Düzenle" style="margin: auto">
+            <vs-button
+              radius
+              style="margin: auto"
+              size="small"
+              color="warning"
+              @click="satirYukle(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="Ürün Ağacı" style="margin: auto">
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="urunAgacinaGec(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-git-merge"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip text="Evrak Sil" style="margin: auto">
+            <vs-button
+              radius
+              size="small"
+              style="margin: auto"
+              color="danger"
+              @click="satirSil(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+            ></vs-button>
+          </vx-tooltip>
         </div>
       </template>
       <template #boya-kimyasal-cell-template="{ data }">
@@ -1282,7 +1393,6 @@
           ></vs-button>
         </div>
       </template>
-
       <template #yardimci-cell-template="{ data }">
         <div class="vx-row" style="margin: auto">
           <vs-button
@@ -1343,6 +1453,7 @@ import { DxToast } from "devextreme-vue/toast";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import vSelect from "vue-select";
 import GrupPopup from "../grupPopup.vue";
+var emitter = require("tiny-emitter/instance");
 
 export default {
   props: ["url", "comp"],
@@ -1397,6 +1508,7 @@ export default {
       aktifPopupVeriler: [],
       aktifPopupAc: false,
       isVisible: false,
+      cozguDesenKontrol: false,
       message: "",
       type: "info",
       iplikRequestData: {
@@ -1518,83 +1630,91 @@ export default {
         KOMP: null,
         PARLAKLIK: null,
         RENK: null,
-        FLAMANSAYI: "",
+        FLAMANSAYI: null,
         urunKodu: "",
         urunAdi: "",
       };
+      this.$validator.reset();
     },
     async iplikListele() {
       await this.gridDataGetir("TexStokKartTanimlariIplikListele");
       await this.gridAyarGetir(this.comp.key);
     },
     async iplikKaydet() {
+      const self = this;
+      this.iplikRequestData.urunAdi = this.iplikIcinUrunKodu;
       this.iplikRequestData.urunKodu = this.iplikIcinUrunKodu;
 
-      const stokKartiRequest = {
-        KOD: this.aktifDurum == "create" ? "" : this.iplikRequestData.ID,
-        veritipi: this.aktifDurum,
-        STOK_KODU: this.iplikRequestData.urunKodu,
-        STOK_ADI: this.iplikRequestData.urunKodu,
-        IUNITKOD: this.bosMuKod(this.iplikRequestData.birim).KOD,
-        KART_TIPI: "IPLIK",
-        KTA_Listesi: [],
-        TEXT_Alanlari: null,
-        SAYI_Alanlari: null,
-        OZEL_Alanlar: null,
-      };
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
 
-      if (this.iplikRequestData.IPLIKNO != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "IPLIKNO",
-          Value: this.iplikRequestData.IPLIKNO.KOD,
-        });
-      }
-      if (this.iplikRequestData.TURSAYI != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "TURSAYI",
-          Value: this.iplikRequestData.TURSAYI.KOD,
-        });
-      }
-      if (this.iplikRequestData.PUNTA != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "PUNTA",
-          Value: this.iplikRequestData.PUNTA.KOD,
-        });
-      }
-      if (this.iplikRequestData.CEKIMSEKLI != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "CEKIMSEKLI",
-          Value: this.iplikRequestData.CEKIMSEKLI.KOD,
-        });
-      }
-      if (this.iplikRequestData.KOMP != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "KOMP",
-          Value: this.iplikRequestData.KOMP.KOD,
-        });
-      }
-      if (this.iplikRequestData.PARLAKLIK != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "PARLAKLIK",
-          Value: this.iplikRequestData.PARLAKLIK.KOD,
-        });
-      }
-      if (this.iplikRequestData.RENK != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "RENK",
-          Value: this.iplikRequestData.RENK.KOD,
-        });
-      }
-      if (this.iplikRequestData.FLAMANSAYI != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "FLAMANSAYI",
-          Value: this.iplikRequestData.FLAMANSAYI,
-        });
-      }
+        const stokKartiRequest = {
+          KOD: this.aktifDurum == "create" ? "" : this.iplikRequestData.ID,
+          veritipi: this.aktifDurum,
+          STOK_KODU: this.iplikRequestData.urunKodu,
+          STOK_ADI: this.iplikRequestData.urunKodu,
+          IUNITKOD: this.bosMuKod(this.iplikRequestData.birim).KOD,
+          KART_TIPI: "IPLIK",
+          KTA_Listesi: [],
+          TEXT_Alanlari: null,
+          SAYI_Alanlari: null,
+          OZEL_Alanlar: null,
+        };
 
-      await this.stokKartiKaydet(stokKartiRequest, "İplik Kartı");
-      //   this.iplikRequestTemizle();
-      await this.iplikListele();
+        if (this.iplikRequestData.IPLIKNO != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "IPLIKNO",
+            Value: this.iplikRequestData.IPLIKNO.KOD,
+          });
+        }
+        if (this.iplikRequestData.TURSAYI != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "TURSAYI",
+            Value: this.iplikRequestData.TURSAYI.KOD,
+          });
+        }
+        if (this.iplikRequestData.PUNTA != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "PUNTA",
+            Value: this.iplikRequestData.PUNTA.KOD,
+          });
+        }
+        if (this.iplikRequestData.CEKIMSEKLI != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "CEKIMSEKLI",
+            Value: this.iplikRequestData.CEKIMSEKLI.KOD,
+          });
+        }
+        if (this.iplikRequestData.KOMP != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "KOMP",
+            Value: this.iplikRequestData.KOMP.KOD,
+          });
+        }
+        if (this.iplikRequestData.PARLAKLIK != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "PARLAKLIK",
+            Value: this.iplikRequestData.PARLAKLIK.KOD,
+          });
+        }
+        if (this.iplikRequestData.RENK != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "RENK",
+            Value: this.iplikRequestData.RENK.KOD,
+          });
+        }
+        if (this.iplikRequestData.FLAMANSAYI != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "FLAMANSAYI",
+            Value: this.iplikRequestData.FLAMANSAYI,
+          });
+        }
+
+        await this.stokKartiKaydet(stokKartiRequest, "İplik Kartı");
+        await this.iplikListele();
+      });
     },
     iplikYukle(satir) {
       this.iplikRequestTemizle();
@@ -1629,34 +1749,50 @@ export default {
         AD: "",
         birim: null,
       };
+      this.cozguDesenKontrol = false;
+      this.$validator.reset();
     },
     async cozguListele() {
       await this.gridDataGetir("TexStokKartTanimlariCozguListele");
       await this.gridAyarGetir(this.comp.key);
     },
     async cozguKaydet() {
-      const stokKartiRequest = {
-        KOD: this.aktifDurum == "create" ? "" : this.cozguRequestData.ID,
-        veritipi: this.aktifDurum,
-        STOK_KODU: this.cozguRequestData.KOD,
-        STOK_ADI: this.cozguRequestData.AD,
-        IUNITKOD: this.bosMuKod(this.cozguRequestData.birim).KOD,
-        KART_TIPI: "COZGU",
-        KTA_Listesi: [],
-        TEXT_Alanlari: null,
-        SAYI_Alanlari: null,
-        OZEL_Alanlar: null,
-      };
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
 
-      if (this.cozguRequestData.DESEN != null) {
-        stokKartiRequest.KTA_Listesi.push({
-          Key: "COZGUDESEN",
-          Value: this.cozguRequestData.DESEN,
-        });
-      }
-      await this.stokKartiKaydet(stokKartiRequest, "Çözgü");
-      // this.cozguRequestTemizle();
-      await this.cozguListele();
+        if (!(await this.cozguKontrol())) {
+          this.showToast(
+            false,
+            "Girilen desen kodu için daha önce çözgü kodu oluşturulmuş."
+          );
+          this.cozguDesenKontrol = true;
+          return;
+        }
+        this.cozguDesenKontrol = false;
+        const stokKartiRequest = {
+          KOD: this.aktifDurum == "create" ? "" : this.cozguRequestData.ID,
+          veritipi: this.aktifDurum,
+          STOK_KODU: this.cozguRequestData.KOD,
+          STOK_ADI: this.cozguRequestData.AD,
+          IUNITKOD: this.bosMuKod(this.cozguRequestData.birim).KOD,
+          KART_TIPI: "COZGU",
+          KTA_Listesi: [],
+          TEXT_Alanlari: null,
+          SAYI_Alanlari: null,
+          OZEL_Alanlar: null,
+        };
+
+        if (this.cozguRequestData.DESEN != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "COZGUDESEN",
+            Value: this.cozguRequestData.DESEN,
+          });
+        }
+        await this.stokKartiKaydet(stokKartiRequest, "Çözgü");
+        await this.cozguListele();
+      });
     },
     cozguYukle(satir) {
       this.cozguRequestTemizle();
@@ -1669,6 +1805,23 @@ export default {
       };
 
       this.cozguEditPopup = true;
+    },
+    async cozguKontrol() {
+      const args = {
+        metin1: this.cozguRequestData.DESEN,
+        queryKey: "CozguIcinDesenKontrolu",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        args
+      );
+      var data = JSON.parse(response.data.data.dataJson);
+
+      if (data[0].Count > 0) {
+        return false;
+      } else {
+        return true;
+      }
     },
     //#endregion
 
@@ -2094,6 +2247,19 @@ export default {
       });
       e.cancel = true;
     },
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
     async ekle() {
       this.aktifDurum = "create";
       if (this.comp.key == "TexStokKartTanimlariIplik") {
@@ -2212,6 +2378,10 @@ export default {
         this.yardimciMalzemeYukle(satir);
       }
     },
+    urunAgacinaGec(satir) {
+      emitter.emit("SayfaDegis", 1);
+      emitter.emit("HangiSatir", satir);
+    },
     async stokKartiKaydet(reqData, message) {
       var request = {
         FunctionName: "DinamikStokKartiOlustur",
@@ -2222,16 +2392,24 @@ export default {
       var sonuc = await this.$http.post("Com/MacroRunnerWithAuth", request);
 
       if (sonuc.data.succeeded == true) {
-        this.showToast(true, message + " Oluşturuldu.");
+        this.showToast(true, message + " stok kartı başarıyla tanımlanmıştır.");
       } else {
-        this.showToast(false, message + " Oluşturulamadı.");
+        this.showToast(
+          false,
+          message + " stok kartı tanımlaması başarısız oldu."
+        );
       }
       this.$vs.loading.close();
     },
     showToast(tip, message) {
-      this.type = tip ? "success" : "error";
-      this.message = message;
-      this.isVisible = true;
+      this.$vs.notify({
+        title: tip ? "Başarılı" : "Başarısız",
+        text: message,
+        color: tip ? "success" : "danger",
+        position: "top-center",
+        iconPack: "feather",
+        icon: tip ? "icon-check" : "icon-alert-circle",
+      });
     },
 
     //#endregion GENEL KODLAR
@@ -2246,5 +2424,14 @@ export default {
 .vs__selected-options {
   flex-wrap: nowrap !important;
   white-space: nowrap;
+}
+.ozel {
+  margin-bottom: 0rem !important;
+}
+.kırmızı-center-label {
+  color: red;
+  margin: auto;
+  text-align: center;
+  vertical-align: sub;
 }
 </style>
