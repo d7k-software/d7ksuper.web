@@ -24,7 +24,7 @@
       <div
         class="flex mb-8"
         v-for="(satir, index) in cozguUrunAgaciRequest.satirlar"
-        :key="satir.id"
+        :key="'Serdar' + index"
       >
         <div class="w-2/5" style="padding-right: 15px">
           <vx-input-group
@@ -116,6 +116,94 @@
     </div>
     <!-- COZGU AGACI -->
 
+    <!-- APRETAN AGACI -->
+    <div
+      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariApretan'"
+      class="vx-col w-full"
+      style="margin-top: 15px"
+    >
+      <div
+        class="flex mb-8"
+        v-for="(satir, index) in apretanUrunAgaciRequest.satirlar"
+        :key="'Serdar' + index"
+      >
+        <div class="w-2/5" style="padding-right: 15px">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="Bileşen Türü Seçiniz"
+              :options="bilesenTurleri"
+              @input="turuDegistirdi"
+              v-validate="'required'"
+              :name="satir.id + 'bilesenTuru'"
+              :filterable="false"
+              class="w-full"
+              v-model="satir.bilesenTuru"
+            >
+            </v-select>
+          </vx-input-group>
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'bilesenTuru')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="w-3/5" style="padding-right: 15px">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="Boya/Kimyasal Seçiniz"
+              :options="satir.boyaKimyasalListesi"
+              v-validate="'required'"
+              :disabled="satir.ac"
+              :name="satir.id + 'boyaKimyasal'"
+              :filterable="false"
+              class="w-full"
+              v-model="satir.boyaKimyasal"
+            >
+            </v-select>
+          </vx-input-group>
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'boyaKimyasal')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="w-1/5" style="padding-right: 15px">
+          <vs-input
+            class="w-full"
+            v-validate="'required'"
+            :name="satir.id + 'olcu'"
+            @keypress="isNumber($event)"
+            placeholder="Ölçü Giriniz"
+            v-model="satir.olcu"
+          />
+          <span
+            class="text-danger text-sm"
+            v-show="errors.has(satir.id + 'olcu')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+        <div class="w-1/5" style="margin: auto">
+          <vx-tooltip text="Satır Sil" style="text-align: center; margin: auto">
+            <feather-icon
+              icon="TrashIcon"
+              svgClasses="w-5 h-5 hover:text-danger stroke-current"
+              class="ml-2"
+              @click.stop="satirSil(index)"
+            />
+          </vx-tooltip>
+        </div>
+      </div>
+    </div>
+    <!-- APRETAN AGACI -->
+
     <!-- BOSLUK -->
     <div class="vx-col w-full">
       <br />
@@ -138,7 +226,9 @@ export default {
   data() {
     return {
       kullanimYerleri: ["ZEMİN İPLİĞİ", "CEP İPLİĞİ", "HORTUM İPLİĞİ"],
+      bilesenTurleri: ["BOYA", "KİMYASAL"],
       iplikStokKartlari: [],
+      boyaKimyasalListesiOrj: [],
       aktifDurum: "create",
       cozguUrunAgaciRequest: {
         KOD: "",
@@ -159,9 +249,130 @@ export default {
           },
         ],
       },
+      apretanUrunAgaciRequest: {
+        KOD: "",
+        ANA_URUN_KOD: "",
+        ANA_URUN_MIKTAR: 1,
+        satirlar: [
+          {
+            id: new Date().getTime(),
+            erpId: "",
+            bilesenTuru: null,
+            boyaKimyasal: null,
+            olcu: "",
+            TURU: "",
+            SAYI_Alanlari: null,
+            TEXT_Alanlari: null,
+            KOD: "",
+            MIKTAR: 0,
+            ac: true,
+            boyaKimyasalListesi: [],
+          },
+        ],
+      },
     };
   },
   methods: {
+    //#region APRETAN
+    async apretanIcinVeriGetir() {
+      this.boyaKimyasalListesiOrj = await this.veriGetir(
+        "TexStokKartTanimlariBoyaKimyasalListele",
+        ""
+      );
+
+      var agactakiler = await this.veriGetir(
+        "TexStokKartlariUrunAgaciListeleApretan",
+        this.apretanUrunAgaciRequest.ANA_URUN_KOD
+      );
+      this.apretanUrunAgaciRequest.satirlar = [];
+      agactakiler.forEach((agactaki) => {
+        this.aktifDurum = "update";
+        this.apretanUrunAgaciRequest.satirlar.push({
+          id: agactaki.ERP_KOD,
+          bilesenTuru: agactaki.TURU,
+          boyaKimyasal: {
+            KOD: agactaki.BOYAKIMYASAL_KOD,
+            AD: agactaki.BOYAKIMYASAL_AD,
+            ID: agactaki.ERP_KOD,
+          },
+          olcu: agactaki.OLCU,
+        });
+        this.turuDegistirdi(agactaki.TURU);
+        this.apretanUrunAgaciRequest.KOD = agactaki.ID;
+      });
+      if (this.apretanUrunAgaciRequest.satirlar.length == 0) {
+        this.apretanUrunAgaciSatirEkle();
+      }
+    },
+    apretanUrunAgaciKaydet() {
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
+
+        const urunAgaciRequest = {
+          veritipi: this.aktifDurum,
+          KOD:
+            this.aktifDurum == "create" ? "" : this.apretanUrunAgaciRequest.KOD,
+          ANA_URUN_KOD: this.apretanUrunAgaciRequest.ANA_URUN_KOD,
+          ANA_URUN_MIKTAR: this.apretanUrunAgaciRequest.ANA_URUN_MIKTAR,
+          satirlar: [],
+        };
+
+        this.apretanUrunAgaciRequest.satirlar.forEach((satir) => {
+          var yeniSatir = {
+            KOD: satir.boyaKimyasal.ID,
+            MIKTAR: satir.olcu,
+            TEXT_Alanlari: [],
+            SAYI_Alanlari: [],
+          };
+          yeniSatir.TEXT_Alanlari.push(satir.TURU);
+          urunAgaciRequest.satirlar.push(yeniSatir);
+        });
+        this.urunAgaciMakroCalistir("Apretan", urunAgaciRequest);
+      });
+    },
+    apretanUrunAgaciSatirEkle() {
+      this.apretanUrunAgaciRequest.satirlar.push({
+        id: new Date().getTime(),
+        erpId: "",
+        bilesenTuru: null,
+        boyaKimyasal: null,
+        olcu: "",
+        SAYI_Alanlari: null,
+        TEXT_Alanlari: null,
+        KOD: "",
+        MIKTAR: 0,
+        ac: true,
+        boyaKimyasalListesi: [],
+      });
+    },
+    apretanUrunAgaciSatirSil(index) {
+      this.apretanUrunAgaciRequest.satirlar.splice(index, 1);
+    },
+    turuDegistirdi(secilen) {
+      this.apretanUrunAgaciRequest.satirlar.forEach((satir) => {
+        if (satir.bilesenTuru == null || satir.bilesenTuru == "") {
+          satir.ac = true;
+        } else {
+          if (satir.bilesenTuru == "KİMYASAL") {
+            satir.boyaKimyasalListesi = this.boyaKimyasalListesiOrj.filter(
+              (s) => s.KTA_TURU == "KİMYASAL"
+            );
+            satir.TURU = "KİMYASAL";
+          } else if (satir.bilesenTuru == "BOYA") {
+            satir.boyaKimyasalListesi = this.boyaKimyasalListesiOrj.filter(
+              (s) => s.KTA_TURU == "BOYA"
+            );
+            satir.TURU = "BOYA";
+          }
+          satir.ac = false;
+        }
+      });
+    },
+
+    //#endregion COZGU
+
     //#region COZGU
     async cozguIcinVeriGetir() {
       this.iplikStokKartlari = await this.veriGetir(
@@ -181,7 +392,11 @@ export default {
         this.cozguUrunAgaciRequest.satirlar.push({
           id: agactaki.ERP_KOD,
           kullanimYeri: agactaki.KULLANIM_YERI,
-          kullanilanIplik: { KOD: agactaki.IPLIK_KOD, AD: agactaki.IPLIK_AD },
+          kullanilanIplik: {
+            KOD: agactaki.IPLIK_KOD,
+            AD: agactaki.IPLIK_AD,
+            ID: agactaki.ERP_KOD,
+          },
           telSayisi: agactaki.TEL_SAYISI,
           olcu: agactaki.OLCU,
         });
@@ -263,15 +478,24 @@ export default {
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
         this.cozguUrunAgaciSatirEkle();
       }
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+        this.apretanUrunAgaciSatirEkle();
+      }
     },
     satirSil(index) {
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
         this.cozguUrunAgaciSatirSil(index);
       }
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+        this.apretanUrunAgaciSatirSil(index);
+      }
     },
     agaciKaydet() {
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
         this.cozguUrunAgaciKaydet();
+      }
+      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+        this.apretanUrunAgaciKaydet();
       }
     },
     isNumber(evt) {
@@ -295,6 +519,10 @@ export default {
         if (self.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
           self.cozguUrunAgaciRequest.ANA_URUN_KOD = satir.ID;
           await self.cozguIcinVeriGetir();
+        }
+        if (self.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+          self.apretanUrunAgaciRequest.ANA_URUN_KOD = satir.ID;
+          await self.apretanIcinVeriGetir();
         }
         self.$vs.loading.close();
       });
