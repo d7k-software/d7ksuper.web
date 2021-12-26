@@ -4,7 +4,10 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               icon="icon-chevrons-left"
@@ -13,7 +16,10 @@
               @click="IlkEvrakaGit"
             ></vs-button>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               icon="icon-chevrons-right"
@@ -24,7 +30,10 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 3% !important">
-          <div class="vx-col w-full lg:w-6/12">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-left"
@@ -33,7 +42,10 @@
               @click="BirOncekiEvrakaGit"
             ></vs-button>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-right"
@@ -45,12 +57,15 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-row" style="">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="success"
               class="lg:w-full"
-              style="height: 83px"
+              style="height: 83px; padding: 0"
               @click="yeniSiparis"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
@@ -58,11 +73,14 @@
               Yeni Satış</vs-button
             >
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               class="lg:w-full"
-              style="height: 83px"
+              style="height: 83px; padding: 0"
               @click="satirEkle(''), (popupAdd = true)"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
@@ -70,22 +88,28 @@
               Satır Ekle</vs-button
             >
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="success"
               class="lg:w-full"
-              style="height: 83px"
+              style="height: 83px; padding: 0"
               @click="kaydet"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
               <br />Kaydet</vs-button
             >
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="danger"
               class="lg:w-full"
-              style="height: 83px !important"
+              style="height: 83px !important; padding: 0"
               @click="EvrakSil"
               ><feather-icon icon="Trash2Icon"></feather-icon>
               <br />Sil</vs-button
@@ -226,22 +250,37 @@
           :allow-updating="true"
           :allow-adding="false"
           :allow-deleting="true"
-          start-edit-action="dblClick"
           mode="cell"
         />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="true" />
+        <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+        <DxColumn
+          :width="50"
+          data-field="ACIKKAPALI"
+          caption="A/K"
+          :allow-editing="true"
+        >
+        </DxColumn>
 
         <DxColumn
           :width="120"
           data-field="KOD"
           caption="Stok Kodu"
           :allow-editing="false"
+          :visible="false"
+        >
+        </DxColumn>
+        <DxColumn
+          :width="120"
+          data-field="KOD2"
+          caption="Stok Kodu"
+          :allow-editing="false"
         >
         </DxColumn>
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
         <DxColumn
-          :width="80"
+          :width="120"
           data-field="SF_MIKTAR"
           caption="Miktar"
           alignment="right"
@@ -265,6 +304,7 @@
           dataType="number"
           caption="Tutar"
           :allow-editing="false"
+          :calculate-cell-value="orTutarHesapla"
         />
         <!-- :calculate-cell-value="calcRowPrice" -->
         <DxColumn
@@ -309,6 +349,7 @@
           alignment="right"
           dataType="number"
           caption="İskonto"
+          :visible="false"
         />
         <DxColumn
           :width="90"
@@ -318,13 +359,55 @@
           dataType="number"
           caption="Net Tutar"
           :allow-editing="false"
+          :visible="false"
+          :calculate-cell-value="iskontoluTutarHesapla"
         />
         <DxColumn
-          :width="90"
+          :width="110"
           data-field="RTESTARIH"
           data-type="date"
           caption="Teslim Tarihi"
         />
+
+        <DxColumn
+          :width="120"
+          data-field="SEVK_MIKTAR"
+          caption="Sevk Miktar"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
+          :allow-editing="false"
+        >
+        </DxColumn>
+
+        <DxColumn
+          :width="120"
+          data-field="BAKIYE_MIKTAR"
+          caption="Bakiye Miktar"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
+          :allow-editing="false"
+          :calculate-cell-value="bakiyeHesapla"
+        >
+        </DxColumn>
+
+        <DxSummary>
+          <DxTotalItem
+            column="OR_TUTAR"
+            value-format="#,##0.00"
+            summary-type="sum"
+            display-format="{0}"
+            alignment="right"
+          />
+          <DxTotalItem
+            column="TL_TUTAR"
+            value-format="#,##0.00"
+            summary-type="sum"
+            display-format="{0}"
+            alignment="right"
+          />
+        </DxSummary>
         <!-- :calculate-cell-value="calcRowNetPrice" -->
       </DxDataGrid>
     </div>
@@ -522,14 +605,18 @@ export default {
       },
       STOK40T: [
         {
+          ACIKKAPALI: "",
           ID: "",
           KOD: "",
+          KOD2: "",
           AD: "",
           SF_MIKTAR: 0,
           OR_FIYAT: 0,
           KUR: 0,
           PRICEUNIT: "",
           OR_TISKONTO_1: 0,
+          SEVK_MIKTAR: 0,
+          BAKIYE: 0,
         },
       ],
       popupAdd: false,
@@ -564,6 +651,18 @@ export default {
   },
 
   methods: {
+    orTutarHesapla(row) {
+      return row.SF_MIKTAR * row.OR_FIYAT;
+    },
+    tlTutarHesapla(row) {
+      return row.SF_MIKTAR * row.OR_FIYAT * row.KUR;
+    },
+    iskontoluTutarHesapla(row) {
+      return row.SF_MIKTAR * row.OR_FIYAT - row.OR_TISKONTO_1;
+    },
+    bakiyeHesapla(row) {
+      return row.SF_MIKTAR - row.SEVK_MIKTAR;
+    },
     async getParaBirimleri() {
       if (this.parabirimleri == null) {
         this.kriterler1 = {
@@ -667,8 +766,10 @@ export default {
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {
+          ACIKKAPALI: or.ACIKKAPALI,
           ID: or.ID,
           KOD: or.KOD,
+          KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
           OR_FIYAT: or.OR_FIYAT,
@@ -689,7 +790,7 @@ export default {
         SIPIVEREN: this.STOK40E.SIPIVEREN,
         data: req,
       };
-
+      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -729,6 +830,7 @@ export default {
           acceptText: "Kapat",
           accept: null,
         });
+        this.EvrakYukle(this.STOK40E.EVRAKNO, "");
       }
     },
     async EvrakSil(deger) {
@@ -772,6 +874,12 @@ export default {
         KOD: "",
       };
       this.STOK40E.SIPIVEREN = "";
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -900,9 +1008,24 @@ export default {
     async popupUrunGoster() {
       this.dataSource
         .store()
-        .insert({ KOD: this.secilenUrun.KOD, AD: this.secilenUrun.AD })
+        .insert({
+          ACIKKAPALI: "",
+          KOD: this.secilenUrun.KOD,
+          KOD2: this.secilenUrun.KOD2,
+          AD: this.secilenUrun.AD,
+          SF_MIKTAR: 0,
+          OR_FIYAT: 0,
+          KUR: 0,
+          PRICEUNIT: "",
+          OR_TISKONTO_1: 0,
+          RTESTARIH: this.formatDate(new Date()),
+          SEVK_MIKTAR: 0,
+        })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
+    },
+    formatDate(newDate) {
+      return moment(newDate).format("YYYY/MM/DD");
     },
   },
   created() {

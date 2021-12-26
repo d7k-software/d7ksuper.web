@@ -4,10 +4,27 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <div
-          class="dropdown"
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-        ></div>
+        <vs-radio
+          color="success"
+          v-model="acikkapali"
+          vs-value="A"
+          style="width: 70px"
+          >Açık</vs-radio
+        >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="K"
+          style="width: 80px"
+          >Kapalı</vs-radio
+        >
+        <vs-radio
+          color="dark"
+          v-model="acikkapali"
+          vs-value="T"
+          style="width: 70px"
+          >Tümü</vs-radio
+        >
 
         <vs-button
           style="margin-left: 5px; float: right; margin-top: -12px !important"
@@ -213,7 +230,60 @@ export default {
           width: "150px",
         },
         {
-          visibleIndex: 16,
+          visibleIndex: 8,
+          caption: "Miktar",
+          dataField: "SF_MIKTAR",
+          format: "#,##0.000",
+          dataType: "number",
+          visible: true,
+          width: "80px",
+        },
+        {
+          visibleIndex: 9,
+          caption: "Sevk Miktar",
+          dataField: "SF_NETKAPANANMIK",
+          format: "#,##0.000",
+          dataType: "number",
+          visible: true,
+          width: "80px",
+        },
+        {
+          visibleIndex: 10,
+          caption: "Bakiye Miktar",
+          dataField: "BAKIYE",
+          format: "#,##0.000",
+          dataType: "number",
+          visible: true,
+          width: "80px",
+        },
+        {
+          visibleIndex: 11,
+          caption: "Tutar",
+          dataField: "OR_TUTAR",
+          format: "#,##0.00",
+          dataType: "number",
+          visible: true,
+          width: "80px",
+        },
+        {
+          visibleIndex: 12,
+          caption: "Para Birimi",
+          dataField: "PRICEUNIT",
+          dataType: "string",
+          visible: true,
+          width: "60px",
+        },
+        {
+          visibleIndex: 13,
+          caption: "TL Tutar",
+          dataField: "TL_TUTAR",
+          format: "#,##0.00",
+          dataType: "number",
+          visible: true,
+          width: "80px",
+        },
+        {
+          visibleIndex: 14,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
@@ -230,6 +300,7 @@ export default {
           key: "ID",
         }),
       }),
+      acikkapali: "A",
       dataSub: null,
       isMaster: false,
       selected: "",
@@ -260,6 +331,7 @@ export default {
       paraBirimleri: null,
       firmaTipiDisable: true,
       firmaKoduDisable: false,
+      users: null,
       requestKartAdd: {
         firmaKodu: "",
         firmaAdi: "",
@@ -344,8 +416,21 @@ export default {
     },
     async ListeleClick() {
       this.$vs.loading();
+      var seciliKEy = localStorage.getItem("secilenFirmaKeyi");
+      var orgu = "";
+      if (this.acikkapali == "A") {
+        orgu =
+          orgu +
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NOT NULL `;
+      }
 
+      if (this.acikkapali == "K") {
+        orgu =
+          orgu +
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NULL `;
+      }
       this.kriterler1 = {
+        metin1: orgu,
         queryKey: "Stok40eSiparisBilgileriniGetirListele",
       };
       var response = await this.$http.post(
