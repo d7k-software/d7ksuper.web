@@ -70,7 +70,7 @@
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />
-              Yeni Satış</vs-button
+              Yeni Sipariş</vs-button
             >
           </div>
           <div
@@ -131,7 +131,7 @@
               disabled
               class="w-full"
               style="width: 100% !important"
-              v-model="STOK40E.EVRAKNO"
+              v-model="STOK46E.EVRAKNO"
             />
           </div>
           <div class="vx-col w-full lg:w-8/12">
@@ -173,7 +173,7 @@
         </div>
         <div class="w-full">
           <vs-input
-            v-model="STOK40E.SIPLEILGILINOTLAR_1"
+            v-model="STOK46E.SIPLEILGILINOTLAR_1"
             label=""
             class="w-full"
             autocomplete="nope"
@@ -186,7 +186,7 @@
         </div>
         <div class="w-full">
           <vs-input
-            v-model="STOK40E.SIPLEILGILINOTLAR_2"
+            v-model="STOK46E.SIPLEILGILINOTLAR_2"
             label=""
             class="w-full"
             autocomplete="nope"
@@ -195,11 +195,11 @@
       </div>
       <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
         <div class="vx-col w-full">
-          <span>Siparişi Veren</span>
+          <span>Siparişi Alan</span>
         </div>
         <div class="w-full">
           <vs-input
-            v-model="STOK40E.SIPIVEREN"
+            v-model="STOK46E.SIPIVEREN"
             label=""
             class="w-full"
             autocomplete="nope"
@@ -208,7 +208,7 @@
       </div>
       <div class="vx-col sm:w-2/12 w-full">
         <div class="vx-col w-full">
-          <span>Siparişi Alan</span>
+          <span>Siparişi Veren</span>
         </div>
         <v-select
           label="AD"
@@ -596,14 +596,14 @@ export default {
           key: "ID",
         }),
       }),
-      STOK40E: {
+      STOK46E: {
         EVRAKNO: "",
         SIPLEILGILINOTLAR_1: "",
         SIPLEILGILINOTLAR_2: "",
         SIPIALAN: {},
         SIPIVEREN: "",
       },
-      STOK40T: [
+      STOK46T: [
         {
           ACIKKAPALI: "",
           ID: "",
@@ -741,7 +741,7 @@ export default {
       var request15 = {
         FunctionName: "YeniEvrakOlustur",
         MacroName: "D7KSUP010",
-        JsonParams: "STOK40",
+        JsonParams: "STOK46",
       };
       var response0 = await this.$http.post(
         "Com/MacroRunnerWithAuth",
@@ -750,7 +750,7 @@ export default {
       var responseM = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (responseM.result == true) {
-        this.STOK40E.EVRAKNO = responseM.data;
+        this.STOK46E.EVRAKNO = responseM.data;
       } else {
         this.$vs.dialog({
           color: "danger",
@@ -763,6 +763,7 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
+      console.log(satirdata);
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {
@@ -782,19 +783,19 @@ export default {
       });
 
       var jsonmodel = {
-        EVRAKNO: this.STOK40E.EVRAKNO,
+        EVRAKNO: this.STOK46E.EVRAKNO,
         MUSTERIKODU: this.secilenMusteri.KOD,
-        SIPLEILGILINOTLAR_1: this.STOK40E.SIPLEILGILINOTLAR_1,
-        SIPLEILGILINOTLAR_2: this.STOK40E.SIPLEILGILINOTLAR_2,
+        SIPLEILGILINOTLAR_1: this.STOK46E.SIPLEILGILINOTLAR_1,
+        SIPLEILGILINOTLAR_2: this.STOK46E.SIPLEILGILINOTLAR_2,
         SIPIALAN: this.secilenSipiAlan.KOD,
-        SIPIVEREN: this.STOK40E.SIPIVEREN,
+        SIPIVEREN: this.STOK46E.SIPIVEREN,
         data: req,
       };
       console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "YeniSiparisOlustur",
+        FunctionName: "YeniSiparisOlusturSTOK46",
         MacroName: "D7KSUP010",
         JsonParams: jsonconvert,
       };
@@ -830,14 +831,14 @@ export default {
           acceptText: "Kapat",
           accept: null,
         });
-        this.EvrakYukle(this.STOK40E.EVRAKNO, "");
+        this.EvrakYukle(this.STOK46E.EVRAKNO, "");
       }
     },
     async EvrakSil(deger) {
-      this.oncekievrakno = this.STOK40E.EVRAKNO;
+      this.oncekievrakno = this.STOK46E.EVRAKNO;
       var kriterler2 = {
-        ModulName: "STOK40",
-        DocNo: this.STOK40E.EVRAKNO,
+        ModulName: "STOK46",
+        DocNo: this.STOK46E.EVRAKNO,
       };
 
       var request = {
@@ -862,18 +863,18 @@ export default {
       }
     },
     async EkranTemizle() {
-      this.STOK40E.EVRAKNO = "";
+      this.STOK46E.EVRAKNO = "";
       this.secilenMusteri = {
         AD: "",
         KOD: "",
       };
-      this.STOK40E.SIPLEILGILINOTLAR_1 = "";
-      this.STOK40E.SIPLEILGILINOTLAR_2 = "";
+      this.STOK46E.SIPLEILGILINOTLAR_1 = "";
+      this.STOK46E.SIPLEILGILINOTLAR_2 = "";
       this.secilenSipiAlan = {
         AD: "",
         KOD: "",
       };
-      this.STOK40E.SIPIVEREN = "";
+      this.STOK46E.SIPIVEREN = "";
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -888,15 +889,15 @@ export default {
       this.EvrakYukle("", "sonevrak");
     },
     async BirOncekiEvrakaGit() {
-      var evrakno = this.STOK40E.EVRAKNO;
-      if (this.STOK40E.EVRAKNO == "") {
+      var evrakno = this.STOK46E.EVRAKNO;
+      if (this.STOK46E.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      var evrakno = this.STOK40E.EVRAKNO;
-      if (this.STOK40E.EVRAKNO == "") {
+      var evrakno = this.STOK46E.EVRAKNO;
+      if (this.STOK46E.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "birsonraki");
@@ -913,7 +914,7 @@ export default {
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: "STOK40E",
+          metin1: "STOK46E",
           queryKey: "SonEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -922,11 +923,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+          this.STOK46E.EVRAKNO = (
+            "          " + deger[0].EVRAKNO.trim()
+          ).substr(-10);
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: "STOK40E",
+          metin1: "STOK46E",
           queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -935,11 +938,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+          this.STOK46E.EVRAKNO = (
+            "          " + deger[0].EVRAKNO.trim()
+          ).substr(-10);
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "STOK40E",
+          metin1: "STOK46E",
           metin2: evrakno,
           queryKey: "BirOncekiEvrakNoGetir",
         };
@@ -949,11 +954,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+          this.STOK46E.EVRAKNO = (
+            "          " + deger[0].EVRAKNO.trim()
+          ).substr(-10);
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "STOK40E",
+          metin1: "STOK46E",
           metin2: evrakno,
           queryKey: "BirSonrakiEvrakNoGetir",
         };
@@ -964,27 +971,28 @@ export default {
         var deger = JSON.parse(response.data.data.dataJson);
         console.log(deger.length);
         if (deger.length > 0) {
-          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+          this.STOK46E.EVRAKNO = (
+            "          " + deger[0].EVRAKNO.trim()
+          ).substr(-10);
         }
       } else if (islem == "") {
-        this.STOK40E.EVRAKNO = ("          " + evrakno).substr(-10);
+        this.STOK46E.EVRAKNO = ("          " + evrakno).substr(-10);
       }
 
-      if (evrakno != "" && this.STOK40E.EVRAKNO == "") {
-        this.STOK40E.EVRAKNO = evrakno;
+      if (evrakno != "" && this.STOK46E.EVRAKNO == "") {
+        this.STOK46E.EVRAKNO = evrakno;
       }
 
-      if (this.STOK40E.EVRAKNO != "") {
+      if (this.STOK46E.EVRAKNO != "") {
         this.kriterler1 = {
-          metin1: this.STOK40E.EVRAKNO,
-          queryKey: "Stok40eSiparisBilgileriniGetir",
+          metin1: this.STOK46E.EVRAKNO,
+          queryKey: "Stok46eSiparisBilgileriniGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
 
-        console.log("3 - " + response.data.data.dataJson);
         var degerE = JSON.parse(response.data.data.dataJson);
         this.secilenMusteri = {
           AD: degerE[0].MUSTERIKODU_AD,
@@ -994,13 +1002,13 @@ export default {
           AD: degerE[0].SIPIALAN,
           KOD: degerE[0].SIPIALAN,
         };
-        this.STOK40E.SIPIVEREN = degerE[0].SIPIVEREN;
-        this.STOK40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
-        this.STOK40E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
+        this.STOK46E.SIPIVEREN = degerE[0].SIPIVEREN;
+        this.STOK46E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
+        this.STOK46E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
 
         this.kriterler1 = {
-          metin1: this.STOK40E.EVRAKNO,
-          queryKey: "Stok40tSiparisBilgileriniGetir",
+          metin1: this.STOK46E.EVRAKNO,
+          queryKey: "Stok46tSiparisBilgileriniGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1048,7 +1056,7 @@ export default {
     this.getParaBirimleri();
     var self = this;
 
-    emitter.on("SiparisYukle", function (evrakno) {
+    emitter.on("SiparisYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
   },

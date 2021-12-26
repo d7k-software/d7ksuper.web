@@ -150,15 +150,15 @@
       :comp="comp"
     />
 
-    <tex-satinalmaSiparisi
+    <tex-satinAlmaSiparisi
       :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexSatinalmaSiparisi'"
+      v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisi'"
       :comp="comp"
     />
 
-    <tex-satinalmaSiparisListesi
+    <tex-satinAlmaSiparisListesi
       :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'TexSatinalmaSiparisListesi'"
+      v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisListesi'"
       :comp="comp"
     />
 
@@ -220,8 +220,8 @@ import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAga
 import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
-import TexSatinalmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
-import TexSatinalmaSiparisListesi from "../cusomview/texSatinalmaSiparisListesi.vue";
+import TexSatinAlmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
+import TexSatinAlmaSiparisListesi from "../cusomview/texSatinalmaSiparisListesi.vue";
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
@@ -263,8 +263,8 @@ export default {
       TexStokKartlariUrunAgaciEkstratorUretim,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
-    "tex-satinalmaSiparisi": TexSatinalmaSiparisi,
-    "tex-satinalmaSiparisListesi": TexSatinalmaSiparisListesi,
+    "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
+    "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,

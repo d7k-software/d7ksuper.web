@@ -179,23 +179,23 @@ export default {
           dataField: "EVRAKNO",
           dataType: "string",
           visible: true,
-          width: "100px",
+          //width: "100px",
         },
         {
           visibleIndex: 2,
-          caption: "Müşteri Kodu",
+          caption: "Tedarikçi Kodu",
           dataField: "MUSTERIKODU",
           dataType: "string",
           visible: true,
-          width: "100px",
+          //width: "100px",
         },
         {
           visibleIndex: 3,
-          caption: "Müşteri Adı",
+          caption: "Tedarikçi Adı",
           dataField: "MUSTERIKODU_AD",
           dataType: "string",
           visible: true,
-          width: "250px",
+          //width: "250px",
         },
         {
           visibleIndex: 4,
@@ -203,7 +203,7 @@ export default {
           dataField: "SIPLEILGILINOTLAR_1",
           dataType: "string",
           visible: true,
-          width: "100px",
+          //width: "100px",
         },
         {
           visibleIndex: 5,
@@ -211,7 +211,7 @@ export default {
           dataField: "SIPLEILGILINOTLAR_2",
           dataType: "string",
           visible: true,
-          width: "100px",
+          //width: "100px",
         },
         {
           visibleIndex: 6,
@@ -219,7 +219,7 @@ export default {
           dataField: "SIPIALAN",
           dataType: "string",
           visible: true,
-          width: "150px",
+          //width: "150px",
         },
         {
           visibleIndex: 7,
@@ -227,7 +227,7 @@ export default {
           dataField: "SIPIVEREN",
           dataType: "string",
           visible: true,
-          width: "150px",
+          //width: "150px",
         },
         {
           visibleIndex: 8,
@@ -236,7 +236,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px",
+          //width: "80px",
         },
         {
           visibleIndex: 9,
@@ -245,7 +245,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px",
+          //width: "80px",
         },
         {
           visibleIndex: 10,
@@ -254,7 +254,7 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          width: "80px",
+          //width: "80px",
         },
         {
           visibleIndex: 11,
@@ -263,7 +263,7 @@ export default {
           format: "#,##0.00",
           dataType: "number",
           visible: true,
-          width: "80px",
+          //width: "80px",
         },
         {
           visibleIndex: 12,
@@ -271,7 +271,7 @@ export default {
           dataField: "PRICEUNIT",
           dataType: "string",
           visible: true,
-          width: "60px",
+          //width: "60px",
         },
         {
           visibleIndex: 13,
@@ -280,7 +280,7 @@ export default {
           format: "#,##0.00",
           dataType: "number",
           visible: true,
-          width: "80px",
+          //width: "80px",
         },
         {
           visibleIndex: 14,
@@ -383,7 +383,7 @@ export default {
     },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
-      emitter.emit("SiparisYukle", evrakno);
+      emitter.emit("SiparisYukleSTOK46", evrakno);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {
@@ -421,17 +421,17 @@ export default {
       if (this.acikkapali == "A") {
         orgu =
           orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NOT NULL `;
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NOT NULL `;
       }
 
       if (this.acikkapali == "K") {
         orgu =
           orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NULL `;
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NULL `;
       }
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "Stok40eSiparisBilgileriniGetirListele",
+        queryKey: "Stok46eSiparisBilgileriniGetirListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
