@@ -1,178 +1,209 @@
 <template>
-<!-- NOTIFICATIONS -->
-<vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
-    <feather-icon icon="ApertureIcon" class="cursor-pointer mt-1 sm:mr-6 mr-2" badge="" />
+  <!-- NOTIFICATIONS -->
+  <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
+    <feather-icon
+      icon="ApertureIcon"
+      class="cursor-pointer mt-1 sm:mr-6 mr-2"
+      badge=""
+    />
 
-    <vs-dropdown-menu class="notification-dropdown dropdown-custom vx-navbar-dropdown">
-        <!-- 
+    <vs-dropdown-menu
+      class="notification-dropdown dropdown-custom vx-navbar-dropdown"
+    >
+      <!-- 
         <div class="notification-top text-center p-5 bg-primary text-white">
             <h3 class="text-white">{{ selectedFirm.firmSelected }}</h3>
             <p class="opacity-75">Aktif Firma</p>
         </div> -->
 
-        <component :is="scrollbarTag" ref="mainSidebarPs" class="scroll-area--nofications-dropdown p-0 mb-10" :settings="settings" :key="$vs.rtl">
-            <ul class="bordered-items">
-                <li v-for="ntf in firmList" :key="ntf.index" class="flex justify-between px-4 py-4 notification cursor-pointer" @click="changeFirm(ntf)">
-                    <div class="flex items-start">
-                        <feather-icon icon="PackageIcon" :svgClasses="[`text-${ntf.caption}`, 'stroke-current mr-1 h-6 w-6']"></feather-icon>
-                        <div class="mx-2">
-                            <span class="font-medium block notification-title" :class="[`text-${ntf.caption}`]">{{ ntf.caption }}</span>
-                            <small>{{ ntf.companyKey }}</small>
-                        </div>
-                    </div>
-                    <small class="mt-1 whitespace-no-wrap">{{ (selectedFirm.firmSelected==ntf.id+" - "+ntf.caption)?'AKTİF':'' }}</small>
-                </li>
-            </ul>
-        </component>
+      <component
+        :is="scrollbarTag"
+        ref="mainSidebarPs"
+        class="scroll-area--nofications-dropdown p-0 mb-10"
+        :settings="settings"
+        :key="$vs.rtl"
+      >
+        <ul class="bordered-items">
+          <li
+            v-for="ntf in firmList"
+            :key="ntf.index"
+            class="flex justify-between px-4 py-4 notification cursor-pointer"
+            @click="changeFirm(ntf)"
+          >
+            <div class="flex items-start">
+              <feather-icon
+                icon="PackageIcon"
+                :svgClasses="[
+                  `text-${ntf.caption}`,
+                  'stroke-current mr-1 h-6 w-6',
+                ]"
+              ></feather-icon>
+              <div class="mx-2">
+                <span
+                  class="font-medium block notification-title"
+                  :class="[`text-${ntf.caption}`]"
+                  >{{ ntf.caption }}</span
+                >
+                <small>{{ ntf.companyKey }}</small>
+              </div>
+            </div>
+            <small class="mt-1 whitespace-no-wrap">{{
+              selectedFirm.firmSelected == ntf.id + " - " + ntf.caption
+                ? "AKTİF"
+                : ""
+            }}</small>
+          </li>
+        </ul>
+      </component>
 
-        <div class="
-        checkout-footer
-        fixed
-        bottom-0
-        rounded-b-lg
-        text-primary
-        w-full
-        p-2
-        font-semibold
-        text-center
-        border
-        border-b-0
-        border-l-0
-        border-r-0
-        border-solid
-        d-theme-border-grey-light
-        cursor-pointer">
-            <span>Firma Seçim Alanı</span>
-        </div>
+      <div
+        class="
+          checkout-footer
+          fixed
+          bottom-0
+          rounded-b-lg
+          text-primary
+          w-full
+          p-2
+          font-semibold
+          text-center
+          border border-b-0 border-l-0 border-r-0 border-solid
+          d-theme-border-grey-light
+          cursor-pointer
+        "
+      >
+        <span>Firma Seçim Alanı</span>
+      </div>
     </vs-dropdown-menu>
-</vs-dropdown>
+  </vs-dropdown>
 </template>
 
 <script>
-import VuePerfectScrollbar from 'vue-perfect-scrollbar'
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import axios from "axios";
 export default {
-    components: {
-        VuePerfectScrollbar
+  components: {
+    VuePerfectScrollbar,
+  },
+  data() {
+    return {
+      settings: {
+        maxScrollbarLength: 60,
+        wheelSpeed: 0.6,
+      },
+      selectedFirm: [],
+      firmList: [],
+    };
+  },
+  mounted() {
+    this.getUserData();
+  },
+  computed: {
+    scrollbarTag() {
+      return this.$store.getters.scrollbarTag;
     },
-    data() {
-        return {
-            settings: {
-                maxScrollbarLength: 60,
-                wheelSpeed: .60
-            },
-            selectedFirm: [],
-            firmList: []
-        }
+  },
+  methods: {
+    getUserData() {
+      this.selectedFirm = JSON.parse(localStorage.getItem("UserData"));
+      this.firmList = this.selectedFirm.companies;
     },
-    mounted() {
-        this.getUserData();
+    elapsedTime(startTime) {
+      const x = new Date(startTime);
+      const now = new Date();
+      let timeDiff = now - x;
+      timeDiff /= 1000;
+
+      const seconds = Math.round(timeDiff);
+      timeDiff = Math.floor(timeDiff / 60);
+
+      const minutes = Math.round(timeDiff % 60);
+      timeDiff = Math.floor(timeDiff / 60);
+
+      const hours = Math.round(timeDiff % 24);
+      timeDiff = Math.floor(timeDiff / 24);
+
+      const days = Math.round(timeDiff % 365);
+      timeDiff = Math.floor(timeDiff / 365);
+
+      const years = timeDiff;
+
+      if (years > 0) {
+        return `${years + (years > 1 ? " Yıl " : " Yıl ")}önce`;
+      } else if (days > 0) {
+        return `${days + (days > 1 ? " Gün " : " Gün ")}önce`;
+      } else if (hours > 0) {
+        return `${hours + (hours > 1 ? " Saat " : " Saat ")}önce`;
+      } else if (minutes > 0) {
+        return `${minutes + (minutes > 1 ? " Dakika " : " Dakika ")}önce`;
+      } else if (seconds > 0) {
+        return seconds + (seconds > 1 ? " Saniye önce" : "şimdi");
+      }
+
+      return "şimdi";
     },
-    computed: {
-        scrollbarTag() { return this.$store.getters.scrollbarTag }
+    // Method for creating dummy notification time
+    randomDate({ hr, min, sec }) {
+      const date = new Date();
+
+      if (hr) date.setHours(date.getHours() - hr);
+      if (min) date.setMinutes(date.getMinutes() - min);
+      if (sec) date.setSeconds(date.getSeconds() - sec);
+
+      return date;
     },
-    methods: {
-        getUserData() {
-            this.selectedFirm = JSON.parse(localStorage.getItem("UserData"));
-            this.firmList = this.selectedFirm.companies;
+    getAuthentication() {
+      return {
+        headers: {
+          Authorization: "Bearer " + this.selectedFirm.firstToken,
         },
-        elapsedTime(startTime) {
-            const x = new Date(startTime)
-            const now = new Date()
-            let timeDiff = now - x
-            timeDiff /= 1000
+      };
+    },
+    changeFirm(firm) {
+      console.log(firm);
 
-            const seconds = Math.round(timeDiff)
-            timeDiff = Math.floor(timeDiff / 60)
+      this.$vs.loading();
+      const req = {
+        companyId: firm.id,
+      };
+      this.popupActive = false;
+      const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+      //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+      axios
+        .post(apiUr, req, this.getAuthentication())
+        .then(async (response) => {
+          localStorage.setItem("UserToken", response.data.data.jwToken);
+          localStorage.setItem(
+            "secilenFirmaKeyi",
+            this.firmList.filter((s) => s.id == firm.id)[0].companyKey
+          );
+          var userData = {
+            email: response.data.data.email,
+            roleId: response.data.data.roleId,
+            fullName: response.data.data.fullName,
+            id: response.data.data.id,
+            profileImgUrl: response.data.data.profileImgUrl,
+            title: response.data.data.title,
+            erpStaffNo: response.data.data.erpStaffNo,
+            erpUserName: response.data.data.erpUserName,
+            firmSelected: firm.id + " - " + firm.caption,
+            firstToken: this.selectedFirm.firstToken,
+            companies: this.firmList,
+          };
 
-            const minutes = Math.round(timeDiff % 60)
-            timeDiff = Math.floor(timeDiff / 60)
+          console.log(userData);
 
-            const hours = Math.round(timeDiff % 24)
-            timeDiff = Math.floor(timeDiff / 24)
+          localStorage.setItem("UserData", JSON.stringify(userData));
 
-            const days = Math.round(timeDiff % 365)
-            timeDiff = Math.floor(timeDiff / 365)
-
-            const years = timeDiff
-
-            if (years > 0) {
-                return `${years + (years > 1 ? ' Yıl ' : ' Yıl ')}önce`
-            } else if (days > 0) {
-                return `${days + (days > 1 ? ' Gün ' : ' Gün ')}önce`
-            } else if (hours > 0) {
-                return `${hours + (hours > 1 ? ' Saat ' : ' Saat ')}önce`
-            } else if (minutes > 0) {
-                return `${minutes + (minutes > 1 ? ' Dakika ' : ' Dakika ')}önce`
-            } else if (seconds > 0) {
-                return seconds + (seconds > 1 ? ' Saniye önce' : 'şimdi')
-            }
-
-            return 'şimdi'
-        },
-        // Method for creating dummy notification time
-        randomDate({ hr, min, sec }) {
-            const date = new Date()
-
-            if (hr) date.setHours(date.getHours() - hr)
-            if (min) date.setMinutes(date.getMinutes() - min)
-            if (sec) date.setSeconds(date.getSeconds() - sec)
-
-            return date
-        },
-        getAuthentication() {
-            return {
-                headers: {
-                    Authorization: "Bearer " + this.selectedFirm.firstToken,
-                },
-            };
-        },
-        changeFirm(firm) {
-            console.log(firm);
-
-            this.$vs.loading();
-            const req = {
-                companyId: firm.id,
-            };
-            this.popupActive = false;
-            const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
-            //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
-            axios
-                .post(
-                    apiUr,
-                    req,
-                    this.getAuthentication()
-                )
-                .then(async (response) => {
-                    localStorage.setItem("UserToken", response.data.data.jwToken);
-                    var userData = {
-                        email: response.data.data.email,
-                        roleId: response.data.data.roleId,
-                        fullName: response.data.data.fullName,
-                        id: response.data.data.id,
-                        profileImgUrl: response.data.data.profileImgUrl,
-                        title: response.data.data.title,
-                        erpStaffNo: response.data.data.erpStaffNo,
-                        erpUserName: response.data.data.erpUserName,
-                        firmSelected: firm.id + " - " + firm.caption,
-                        firstToken: this.selectedFirm.firstToken,
-                        companies: this.firmList
-                    };
-
-                    console.log(userData);
-
-                    localStorage.setItem("UserData", JSON.stringify(userData));
-
-                    this.$vs.loading.close();
-                    location.reload();
-                })
-                .catch((error) => {
-                    this.errorMessage = error.message;
-                    console.error("There was an error!", error);
-                    this.$vs.loading.close();
-                });
-
-        }
-    }
-}
+          this.$vs.loading.close();
+          location.reload();
+        })
+        .catch((error) => {
+          this.errorMessage = error.message;
+          console.error("There was an error!", error);
+          this.$vs.loading.close();
+        });
+    },
+  },
+};
 </script>

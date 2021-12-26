@@ -51,9 +51,6 @@
                     class="w-full mt-6"
                   />
                   <div class="flex flex-wrap justify-between my-5">
-                    <vs-checkbox v-model="checkbox_remember_me" class="mb-3"
-                      >Beni Hatırla</vs-checkbox
-                    >
                     <router-link to="/pages/forgotpassword"
                       >Şifremi Unuttum</router-link
                     >
@@ -295,6 +292,7 @@ export default {
                   erpStaffNo: data.data.data.erpStaffNo,
                   erpUserName: data.data.data.erpUserName,
                   firmSelected: 0 + " - " + "Sistem Firması",
+                  selectedFirmKey: "",
                   firstToken: this.token,
                   companies: this.companies,
                 };
@@ -366,6 +364,10 @@ export default {
         .post(apiUr, req, this.getAuthentication())
         .then(async (response) => {
           localStorage.setItem("UserToken", response.data.data.jwToken);
+          localStorage.setItem(
+            "secilenFirmaKeyi",
+            this.companies.filter((s) => s.id == firmId)[0].companyKey
+          );
           var userData = {
             email: response.data.data.email,
             roleId: response.data.data.roleId,
@@ -415,31 +417,33 @@ export default {
           this.$vs.loading.close();
 
           const uData = JSON.parse(localStorage.getItem("UserData"));
-          var response = await this.$http.get("v1/UserSetting/GetRoleSettingsId?id=" +uData.roleId,this.token);
+          var response = await this.$http.get(
+            "v1/UserSetting/GetRoleSettingsId?id=" + uData.roleId,
+            this.token
+          );
           localStorage.setItem("RoleSetting", response.data);
           if (response.data.length > 0) {
-            var ozelanasayfa = response.data.filter((x) => x.key == "WebOzelAnasayfa");
-            
+            var ozelanasayfa = response.data.filter(
+              (x) => x.key == "WebOzelAnasayfa"
+            );
+
             if (ozelanasayfa.length > 0) {
-            localStorage.setItem("WebOzelAnasayfa", ozelanasayfa[0].value);
-            this.$router.push({
-              name: ozelanasayfa[0].value,
-            });
-            }
-            else{
+              localStorage.setItem("WebOzelAnasayfa", ozelanasayfa[0].value);
+              this.$router.push({
+                name: ozelanasayfa[0].value,
+              });
+            } else {
               localStorage.setItem("WebOzelAnasayfa", "");
               this.$router.push({
-              name: "home",
+                name: "home",
               });
-            }  
-           
-          }else 
-          {
+            }
+          } else {
             localStorage.setItem("WebOzelAnasayfa", "");
             this.$router.push({
               name: "home",
             });
-          }  
+          }
         })
         .catch((error) => {
           this.errorMessage = error.message;
@@ -449,7 +453,6 @@ export default {
     },
   },
 };
-
 </script>
 
 <style lang="scss">
