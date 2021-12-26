@@ -150,6 +150,18 @@
       :comp="comp"
     />
 
+    <tex-satinalmaSiparisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatinalmaSiparisi'"
+      :comp="comp"
+    />
+
+    <tex-satinalmaSiparisListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexSatinalmaSiparisListesi'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -208,6 +220,8 @@ import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAga
 import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
+import TexSatinalmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
+import TexSatinalmaSiparisListesi from "../cusomview/texSatinalmaSiparisListesi.vue";
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
@@ -249,6 +263,8 @@ export default {
       TexStokKartlariUrunAgaciEkstratorUretim,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
+    "tex-satinalmaSiparisi": TexSatinalmaSiparisi,
+    "tex-satinalmaSiparisListesi": TexSatinalmaSiparisListesi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,

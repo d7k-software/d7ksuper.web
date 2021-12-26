@@ -921,7 +921,9 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        if (deger.length > 0) {
+          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -932,7 +934,9 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        if (deger.length > 0) {
+          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -944,7 +948,9 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        if (deger.length > 0) {
+          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
           metin1: "STOK40E",
@@ -956,49 +962,59 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        console.log(deger.length);
+        if (deger.length > 0) {
+          this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
+        }
       } else if (islem == "") {
         this.STOK40E.EVRAKNO = ("          " + evrakno).substr(-10);
       }
 
-      this.kriterler1 = {
-        metin1: this.STOK40E.EVRAKNO,
-        queryKey: "Stok40eSiparisBilgileriniGetir",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
+      if (evrakno != "" && this.STOK40E.EVRAKNO == "") {
+        this.STOK40E.EVRAKNO = evrakno;
+      }
 
-      var degerE = JSON.parse(response.data.data.dataJson);
-      this.secilenMusteri = {
-        AD: degerE[0].MUSTERIKODU_AD,
-        KOD: degerE[0].MUSTERIKODU,
-      };
-      this.secilenSipiAlan = {
-        AD: degerE[0].SIPIALAN,
-        KOD: degerE[0].SIPIALAN,
-      };
-      this.STOK40E.SIPIVEREN = degerE[0].SIPIVEREN;
-      this.STOK40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
-      this.STOK40E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
+      if (this.STOK40E.EVRAKNO != "") {
+        this.kriterler1 = {
+          metin1: this.STOK40E.EVRAKNO,
+          queryKey: "Stok40eSiparisBilgileriniGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
 
-      this.kriterler1 = {
-        metin1: this.STOK40E.EVRAKNO,
-        queryKey: "Stok40tSiparisBilgileriniGetir",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
+        console.log("3 - " + response.data.data.dataJson);
+        var degerE = JSON.parse(response.data.data.dataJson);
+        this.secilenMusteri = {
+          AD: degerE[0].MUSTERIKODU_AD,
+          KOD: degerE[0].MUSTERIKODU,
+        };
+        this.secilenSipiAlan = {
+          AD: degerE[0].SIPIALAN,
+          KOD: degerE[0].SIPIALAN,
+        };
+        this.STOK40E.SIPIVEREN = degerE[0].SIPIVEREN;
+        this.STOK40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
+        this.STOK40E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
 
-      var degerT = JSON.parse(response.data.data.dataJson);
-      degerT.forEach((or) => {
-        this.dataSource
-          .store()
-          .insert(or)
-          .then(() => this.dataSource.reload());
-      });
+        this.kriterler1 = {
+          metin1: this.STOK40E.EVRAKNO,
+          queryKey: "Stok40tSiparisBilgileriniGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        var degerT = JSON.parse(response.data.data.dataJson);
+        degerT.forEach((or) => {
+          this.dataSource
+            .store()
+            .insert(or)
+            .then(() => this.dataSource.reload());
+        });
+      }
 
       this.$vs.loading.close();
     },
