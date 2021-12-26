@@ -1011,13 +1011,15 @@ export default {
       }
     },
     async urunAgaciGit(deger) {
-      var data = {
-        KOD: deger.data.KOD,
-        AD: deger.data.AD,
-        TEXT_TECH_1: deger.data.TEXT_TECH_1,
-      };
-      emitter.emit("UrunAgaciniYukle", data);
+      // var data = {
+      //   KOD: deger.data.KOD,
+      //  AD: deger.data.AD,
+      //   TEXT_TECH_1: deger.data.TEXT_TECH_1,
+      // };
+      // emitter.emit("UrunAgaciniYukle", data);
+      // emitter.emit("SayfaDegis", 1);
       emitter.emit("SayfaDegis", 1);
+      emitter.emit("HangiSatir", deger);
     },
     async kartSil(deger) {
       this.kriterler1 = {

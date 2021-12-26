@@ -106,25 +106,35 @@
       :comp="comp"
     />
 
-     <tex-stokKartTanimlariApretan
+    <tex-stokKartTanimlariApretan
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexStokKartTanimlariApretan'"
       :comp="comp"
     />
 
-     <tex-stokKartTanimlariYardimciMalzeme
+    <tex-stokKartTanimlariYardimciMalzeme
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexStokKartTanimlariYardimciMalzeme'"
       :comp="comp"
     />
 
-    <tex-stokKartlariUrunAgaciCozgu :tasinacakveri="tasinacakveri"
+    <tex-stokKartlariUrunAgaciCozgu
+      :tasinacakveri="tasinacakveri"
       v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariCozgu'"
       :comp="comp"
     />
 
-     <tex-stokKartlariUrunAgaciApretan :tasinacakveri="tasinacakveri"
+    <tex-stokKartlariUrunAgaciApretan
+      :tasinacakveri="tasinacakveri"
       v-if="type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariApretan'"
+      :comp="comp"
+    />
+    <tex-stokKartlariUrunAgaciEkstratorUretim
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim'
+      "
       :comp="comp"
     />
 
@@ -184,7 +194,6 @@ import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
-
 import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
 import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
@@ -194,20 +203,18 @@ import TexStokKartTanimlariCozgu from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariBoyaKimyasal from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
-import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari"
-import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari"
+import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
+import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
+import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
-
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
 import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
 import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
-
 import MagazaSatis from "../cusomview/magazaSatis";
-
 import Section17View from "../cusomview/section17View";
-import TexStokKartlariUrunAgaclari from '../cusomview/texStokKartlariUrunAgaclari.vue';
+import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -227,7 +234,6 @@ export default {
     "unsuitability-list": UnsuitabilityList,
     "add-unsuitability": CreateUnsuitability,
     "add-stokKartTanimlari": StokKartTanimlari,
-
     "tex-cariKartTanimlari": TexCariKartTanimlari,
     "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
     "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,
@@ -237,17 +243,17 @@ export default {
     "tex-stokKartTanimlariBoyaKimyasal": TexStokKartTanimlariBoyaKimyasal,
     "tex-stokKartTanimlariApretan": TexStokKartTanimlariApretan,
     "tex-stokKartTanimlariYardimciMalzeme": TexStokKartTanimlariYardimciMalzeme,
-    "tex-stokKartlariUrunAgaciCozgu":TexStokKartlariUrunAgaciCozgu,
-    "tex-stokKartlariUrunAgaciApretan":TexStokKartlariUrunAgaciApretan,
+    "tex-stokKartlariUrunAgaciCozgu": TexStokKartlariUrunAgaciCozgu,
+    "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
+    "tex-stokKartlariUrunAgaciEkstratorUretim":
+      TexStokKartlariUrunAgaciEkstratorUretim,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
     "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
-
     magazaSatis: MagazaSatis,
-
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
   },

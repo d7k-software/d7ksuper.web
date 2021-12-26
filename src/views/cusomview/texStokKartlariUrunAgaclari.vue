@@ -151,7 +151,7 @@
             >Seçilmesi zorunlu alan.</span
           >
         </div>
-        <div class="w-3/5" style="padding-right: 15px">
+        <div class="w-3/5" style="padding-right: 15px" id="app">
           <vx-input-group
             class="mb-base ozel"
             prependClasses="border border-solid border-grey border-r-0"
@@ -167,6 +167,9 @@
               class="w-full"
               v-model="satir.boyaKimyasal"
             >
+              <template v-slot:option="option">
+                <b>{{ option.KOD }}</b> <b>|</b> {{ option.AD }}
+              </template>
             </v-select>
           </vx-input-group>
           <span
@@ -203,6 +206,88 @@
       </div>
     </div>
     <!-- APRETAN AGACI -->
+
+    <!-- ÜRETİM AGACI -->
+    <div
+      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim'"
+      class="vx-col w-full"
+      style="margin-top: 15px"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-3/5 w-full mb-5">
+          <label for="" class="vs-select--label"
+            ><span class="kırmızı-center-label">*</span> Çözgüler</label
+          >
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="Çözgü Seçiniz"
+              :options="cozguler"
+              v-validate="'required'"
+              :name="'cozgu'"
+              :filterable="false"
+              class="w-full"
+              v-model="uretimAgaciRequest.cozgu"
+            >
+              <template v-slot:option="option">
+                <b>{{ option.KOD }}</b> <b>|</b> {{ option.AD }}
+              </template>
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('cozgu')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-1/5 w-full mb-5">
+          <label for="" class="vs-select--label"
+            ><span class="kırmızı-center-label">*</span>Apreler</label
+          >
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="Apre Seçiniz"
+              :options="apreler"
+              v-validate="'required'"
+              :name="'apre'"
+              :filterable="false"
+              class="w-full"
+              v-model="uretimAgaciRequest.apre"
+            >
+              <template v-slot:option="option">
+                <b>{{ option.KOD }}</b> <b>|</b> {{ option.AD }}
+              </template>
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('apre')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-1/5 w-full mb-5">
+          <label for="" class="vs-select--label"
+            ><span class="kırmızı-center-label">*</span>Apre Sarf</label
+          >
+          <vs-input
+            class="w-full"
+            v-validate="'required'"
+            :name="'apreOlcu'"
+            @keypress="isNumber($event)"
+            placeholder="Sarf Giriniz"
+            v-model="uretimAgaciRequest.apreSarf"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('apreSarf')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!--ÜRETİM AGACI -->
 
     <!-- BOSLUK -->
     <div class="vx-col w-full">
@@ -270,9 +355,29 @@ export default {
           },
         ],
       },
+      uretimAgaciRequest: {
+        apre: null,
+        cozgu: null,
+      },
+      cozguler: [],
+      apreler: [],
     };
   },
   methods: {
+    //#region URETIMAGACI
+    async uretimAgaciIcinVeriGetir() {
+      this.cozguler = await this.veriGetir(
+        "TexStokKartTanimlariCozguListele",
+        ""
+      );
+      this.apreler = await this.veriGetir(
+        "TexStokKartTanimlariApretanListele",
+        ""
+      );
+    },
+
+    //#endregion URETIMAGACI
+
     //#region APRETAN
     async apretanIcinVeriGetir() {
       this.boyaKimyasalListesiOrj = await this.veriGetir(
@@ -477,17 +582,21 @@ export default {
     satirEkle() {
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
         this.cozguUrunAgaciSatirEkle();
-      }
-      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+      } else if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
         this.apretanUrunAgaciSatirEkle();
+      } else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorUretim"
+      ) {
       }
     },
     satirSil(index) {
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
         this.cozguUrunAgaciSatirSil(index);
-      }
-      if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+      } else if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
         this.apretanUrunAgaciSatirSil(index);
+      } else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorUretim"
+      ) {
       }
     },
     agaciKaydet() {
@@ -496,6 +605,9 @@ export default {
       }
       if (this.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
         this.apretanUrunAgaciKaydet();
+      } else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorUretim"
+      ) {
       }
     },
     isNumber(evt) {
@@ -519,10 +631,13 @@ export default {
         if (self.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
           self.cozguUrunAgaciRequest.ANA_URUN_KOD = satir.ID;
           await self.cozguIcinVeriGetir();
-        }
-        if (self.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
+        } else if (self.comp.key == "TexStokKartiUrunAgaciTanimlariApretan") {
           self.apretanUrunAgaciRequest.ANA_URUN_KOD = satir.ID;
           await self.apretanIcinVeriGetir();
+        } else if (
+          self.comp.key == "TexStokKartiUrunAgaciTanimlariEkstratorUretim"
+        ) {
+          await self.uretimAgaciIcinVeriGetir();
         }
         self.$vs.loading.close();
       });
