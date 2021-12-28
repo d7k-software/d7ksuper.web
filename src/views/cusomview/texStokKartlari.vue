@@ -2403,18 +2403,16 @@ export default {
         } else if (kosulu == "!GRUP04") {
           this.iplikNumaralari = verileri;
         } else if (kosulu == "!GRUP05") {
-          this.iplikNumaralari = verileri;
-        } else if (kosulu == "!GRUP06") {
           this.turSayilari = verileri;
-        } else if (kosulu == "!GRUP07") {
+        } else if (kosulu == "!GRUP06") {
           this.puntalar = verileri;
-        } else if (kosulu == "!GRUP08") {
+        } else if (kosulu == "!GRUP07") {
           this.cekimSekilleri = verileri;
-        } else if (kosulu == "!GRUP09") {
+        } else if (kosulu == "!GRUP08") {
           this.kompozisyonlar = verileri;
-        } else if (kosulu == "!GRUP10") {
+        } else if (kosulu == "!GRUP09") {
           this.parlakliklar = verileri;
-        } else if (kosulu == "!GRUP04") {
+        } else if (kosulu == "!GRUP10") {
           this.renkler = verileri;
         } else if (kosulu == "!GRUP11") {
           this.boyalar = verileri;
