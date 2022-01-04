@@ -444,6 +444,16 @@
             </div>
           </div>
           <div class="vx-row"></div>
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
         </form>
       </vs-popup>
     </div>
@@ -557,8 +567,16 @@
               </div>
             </div>
           </div>
-          <div class="vx-row"></div>
-          <div class="vx-row"></div>
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
+          <br />
         </form>
       </vs-popup>
     </div>
@@ -749,13 +767,16 @@
             </div>
           </div>
         </div>
-        <div class="vx-row"></div>
-        <DxToast
-          style="z-index: 999"
-          :visible="isVisible"
-          :message="message"
-          :type="type"
-        />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
       </vs-popup>
     </div>
     <!-- BOYA KİMYASAL OZEL POPUP -->
@@ -855,13 +876,16 @@
             </div>
           </div>
         </div>
-        <div class="vx-row"></div>
-        <DxToast
-          style="z-index: 999"
-          :visible="isVisible"
-          :message="message"
-          :type="type"
-        />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
       </vs-popup>
     </div>
     <!-- APRETAN OZEL POPUP -->
@@ -1037,6 +1061,7 @@
               name="do"
               v-validate="'required'"
               label="Dönüşüm Oranı"
+              :disabled="donusumKontrolEt"
               class="w-full"
               @keypress="isNumber($event)"
               placeholder="Dönüşüm Oranı"
@@ -1268,7 +1293,15 @@
         </div>
 
         <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-upload
+              ref="upload"
+              :action="urlRequest"
+              :show-upload-button="false"
+              text="Belge Ekle"
+              fileName="file"
+            />
+          </div>
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
@@ -1288,13 +1321,16 @@
           </div>
         </div>
 
-        <div class="vx-row"></div>
-        <DxToast
-          style="z-index: 999"
-          :visible="isVisible"
-          :message="message"
-          :type="type"
-        />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
       </vs-popup>
     </div>
     <!-- YARDIMCI MALZEME OZEL POPUP -->
@@ -1335,11 +1371,13 @@
       <DxExport :enabled="true" :allow-export-selected-data="true" />
 
       <template #iplik-cell-template="{ data }">
-        <div class="vx-row" style="margin: auto">
-          <vx-tooltip text="Evrak Düzenle" style="margin: auto">
+        <div class="vx-row" style="margin: auto; width: 120px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
-              style="margin: auto"
               size="small"
               color="warning"
               @click="satirYukle(data.data)"
@@ -1348,11 +1386,27 @@
               icon="icon-edit"
             ></vs-button>
           </vx-tooltip>
-          <vx-tooltip text="Evrak Sil" style="margin: auto">
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
               size="small"
-              style="margin: auto"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
               color="danger"
               @click="satirSil(data.data)"
               type="filled"
@@ -1363,11 +1417,13 @@
         </div>
       </template>
       <template #cozgu-cell-template="{ data }">
-        <div class="vx-row" style="margin: auto">
-          <vx-tooltip text="Evrak Düzenle" style="margin: auto">
+        <div class="vx-row" style="margin: auto; width: 160px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
-              style="margin: auto"
               size="small"
               color="warning"
               @click="satirYukle(data.data)"
@@ -1376,7 +1432,24 @@
               icon="icon-edit"
             ></vs-button>
           </vx-tooltip>
-          <vx-tooltip text="Ürün Ağacı" style="margin: auto">
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Ürün Ağacı"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
               size="small"
@@ -1387,11 +1460,13 @@
               icon="icon-git-merge"
             ></vs-button>
           </vx-tooltip>
-          <vx-tooltip text="Evrak Sil" style="margin: auto">
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
               size="small"
-              style="margin: auto"
               color="danger"
               @click="satirSil(data.data)"
               type="filled"
@@ -1402,35 +1477,13 @@
         </div>
       </template>
       <template #boya-kimyasal-cell-template="{ data }">
-        <div class="vx-row" style="margin: auto">
-          <vs-button
-            radius
-            style="margin: auto"
-            size="small"
-            color="warning"
-            @click="satirYukle(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-edit"
-          ></vs-button>
-          <vs-button
-            radius
-            size="small"
-            style="margin: auto"
-            color="danger"
-            @click="satirSil(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-trash"
-          ></vs-button>
-        </div>
-      </template>
-      <template #apretan-cell-template="{ data }">
-        <div class="vx-row" style="margin: auto">
-         <vx-tooltip text="Evrak Düzenle" style="margin: auto">
+        <div class="vx-row" style="margin: auto; width: 120px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
-              style="margin: auto"
               size="small"
               color="warning"
               @click="satirYukle(data.data)"
@@ -1439,7 +1492,70 @@
               icon="icon-edit"
             ></vs-button>
           </vx-tooltip>
-          <vx-tooltip text="Ürün Ağacı" style="margin: auto">
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="danger"
+              @click="satirSil(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+            ></vs-button>
+          </vx-tooltip>
+        </div>
+      </template>
+      <template #apretan-cell-template="{ data }">
+        <div class="vx-row" style="margin: auto; width: 160px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirYukle(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Ürün Ağacı"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
               size="small"
@@ -1450,11 +1566,13 @@
               icon="icon-git-merge"
             ></vs-button>
           </vx-tooltip>
-          <vx-tooltip text="Evrak Sil" style="margin: auto">
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
             <vs-button
               radius
               size="small"
-              style="margin: auto"
               color="danger"
               @click="satirSil(data.data)"
               type="filled"
@@ -1465,27 +1583,49 @@
         </div>
       </template>
       <template #yardimci-cell-template="{ data }">
-        <div class="vx-row" style="margin: auto">
-          <vs-button
-            radius
-            style="margin: auto"
-            size="small"
-            color="warning"
-            @click="satirYukle(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-edit"
-          ></vs-button>
-          <vs-button
-            radius
-            size="small"
-            style="margin: auto"
-            color="danger"
-            @click="satirSil(data.data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-trash"
-          ></vs-button>
+        <div class="vx-row" style="margin: auto; width: 120px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirYukle(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="danger"
+              @click="satirSil(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+            ></vs-button>
+          </vx-tooltip>
         </div>
       </template>
       <template #iccap-cell-template="{ data }">
@@ -1521,6 +1661,7 @@ import {
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import { DxToast } from "devextreme-vue/toast";
+
 import { exportDataGrid } from "devextreme/excel_exporter";
 import vSelect from "vue-select";
 import GrupPopup from "../grupPopup.vue";
@@ -1530,6 +1671,7 @@ export default {
   props: ["url", "comp"],
   components: {
     "v-select": vSelect,
+
     DxDataGrid,
     DxColumn,
     DxExport,
@@ -1554,6 +1696,7 @@ export default {
       iplikEditPopup: false,
       cozguEditPopup: false,
       boyaKimyasalEditPopup: false,
+      urlRequest: "",
       apretanEditPopup: false,
       yardimciMalzemeEditPopup: false,
       birimler: [],
@@ -1687,6 +1830,26 @@ export default {
       } else {
         return true;
       }
+    },
+    donusumKontrolEt() {
+      if (
+        this.yardimciMalzemeRequestData.STNALMA != null &&
+        this.yardimciMalzemeRequestData.SARF != null
+      ) {
+        if (
+          this.yardimciMalzemeRequestData.STNALMA.KOD ==
+          this.yardimciMalzemeRequestData.SARF.KOD
+        ) {
+          this.yardimciMalzemeRequestData.DO = 1;
+          return true;
+        } else {
+          this.yardimciMalzemeRequestData.DO = null;
+
+          return false;
+        }
+      }
+      this.yardimciMalzemeRequestData.DO = null;
+      return false;
     },
   },
   methods: {
@@ -1833,14 +1996,17 @@ export default {
           return;
         }
 
-        if (!(await this.cozguKontrol())) {
-          this.showToast(
-            false,
-            "Girilen desen kodu için daha önce çözgü kodu oluşturulmuş."
-          );
-          this.cozguDesenKontrol = true;
-          return;
+        if (this.aktifDurum == "create") {
+          if (!(await this.cozguKontrol())) {
+            this.showToast(
+              false,
+              "Girilen desen kodu için daha önce çözgü kodu oluşturulmuş."
+            );
+            this.cozguDesenKontrol = true;
+            return;
+          }
         }
+
         this.cozguDesenKontrol = false;
         const stokKartiRequest = {
           KOD: this.aktifDurum == "create" ? "" : this.cozguRequestData.ID,
@@ -2192,6 +2358,7 @@ export default {
           });
         }
 
+        await this.yardimciMalzemeMedyaYukle();
         await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
         //this.apretanRequestTemizle();
         await this.yardimciMalzemeListele();
@@ -2230,6 +2397,18 @@ export default {
 
       this.yardimciMalzemeEditPopup = true;
     },
+    async yardimciMalzemeMedyaYukle() {
+      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
+      var files = this.$refs.upload.filesx;
+      var request = new FormData();
+
+      var index = 0;
+      files.forEach((element) => {
+        request.append("file[" + index + "]", element);
+        index++;
+      });
+      await this.$http.post(this.urlRequest, request);
+    },
     //#endregion
 
     //#region GENEL KODLAR
@@ -2246,19 +2425,27 @@ export default {
         this.renkler = await this.grupGetir("GECOUST", "!GRUP10");
         this.$vs.loading.close();
       } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
+        this.$vs.loading.close();
       } else if (this.comp.key == "TexStokKartTanimlariBoyaKimyasal") {
+        this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.boyalar = await this.grupGetir("GECOUST", "!GRUP11");
         this.kimyasallar = await this.grupGetir("GECOUST", "!GRUP12");
+        this.$vs.loading.close();
       } else if (this.comp.key == "TexStokKartTanimlariApretan") {
+        this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
+        this.$vs.loading.close();
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
+        this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.renkler = await this.grupGetir("GECOUST", "!GRUP10");
         this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
         this.malzemeCinsleri = await this.grupGetir("GECOUST", "!GRUP14");
         this.baskiTurleri = await this.grupGetir("GECOUST", "!GRUP15");
+        this.$vs.loading.close();
       }
     },
     async grupGetir(tablo, tip) {
@@ -2301,6 +2488,7 @@ export default {
       var ayarlar = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + key
       );
+      console.log(ayarlar.data);
       var columsData = ayarlar.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);
@@ -2471,6 +2659,23 @@ export default {
         this.yardimciMalzemeYukle(satir);
       }
     },
+    satirKopyala(satir) {
+      this.aktifDurum = "create";
+      satir.ID = "";
+      satir.KOD = "";
+      satir.AD = "";
+      if (this.comp.key == "TexStokKartTanimlariIplik") {
+        this.iplikYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
+        this.cozguYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariBoyaKimyasal") {
+        this.boyaKimyasalYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariApretan") {
+        this.apretanYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
+        this.yardimciMalzemeYukle(satir);
+      }
+    },
     urunAgacinaGec(satir) {
       emitter.emit("SayfaDegis", 1);
       emitter.emit("HangiSatir", satir);
@@ -2504,7 +2709,13 @@ export default {
         icon: tip ? "icon-check" : "icon-alert-circle",
       });
     },
-
+    errorUpload() {
+      this.$vs.notify({
+        color: "success",
+        title: "Upload Success",
+        text: "Lorem ipsum dolor sit amet, consectetur",
+      });
+    },
     //#endregion GENEL KODLAR
   },
   created() {

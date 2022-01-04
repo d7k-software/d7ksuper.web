@@ -7,9 +7,20 @@
           >Satır Ekle</vs-button
         >
       </div>
+
       <div style="float: right">
         <vs-button class="mr-3 mb-2" @click="agaciKaydet"
           >Ağacı Kaydet</vs-button
+        >
+      </div>
+    </div>
+    <div class="vx-col w-full" style="text-align: center">
+      <div
+        style="border-radius: 10px; border: 0px black solid; overflow: hidden"
+      >
+        <label
+          style="background-color: #eeeeee; padding: 5px; font-size: medium"
+          ><b>{{ aktifSatir.KOD + " / " + aktifSatir.AD }}</b></label
         >
       </div>
     </div>
@@ -21,6 +32,21 @@
       class="vx-col w-full"
       style="margin-top: 15px"
     >
+      <div class="flex mb-8" style="margin: auto; text-align: center">
+        <div class="w-2/5" style="padding-right: 15px; margin: auto">
+          <label><b>Kullanım Yeri</b></label>
+        </div>
+        <div class="w-3/5" style="padding-right: 15px; margin: auto">
+          <label><b>Kullanılan İplik</b></label>
+        </div>
+        <div class="w-1/5" style="padding-right: 15px; margin: auto">
+          <label><b>Tel Sayısı</b></label>
+        </div>
+        <div class="w-1/5" style="padding-right: 15px; margin: auto">
+          <label><b>gr/metre</b></label>
+        </div>
+        <div class="w-1/5" style="margin: auto"></div>
+      </div>
       <div
         class="flex mb-8"
         v-for="(satir, index) in cozguUrunAgaciRequest.satirlar"
@@ -122,6 +148,18 @@
       class="vx-col w-full"
       style="margin-top: 15px"
     >
+      <div class="flex mb-8" style="margin: auto; text-align: center">
+        <div class="w-2/5" style="padding-right: 15px">
+          <label><b>Bileşen Türleri</b></label>
+        </div>
+        <div class="w-3/5" style="padding-right: 15px" id="app">
+          <label><b>Boya/Kimyasal</b></label>
+        </div>
+        <div class="w-1/5" style="padding-right: 15px">
+          <label><b>gr/metre</b></label>
+        </div>
+        <div class="w-1/5" style="margin: auto"></div>
+      </div>
       <div
         class="flex mb-8"
         v-for="(satir, index) in apretanUrunAgaciRequest.satirlar"
@@ -310,6 +348,7 @@ export default {
   },
   data() {
     return {
+      aktifSatir: null,
       kullanimYerleri: ["ZEMİN İPLİĞİ", "CEP İPLİĞİ", "HORTUM İPLİĞİ"],
       bilesenTurleri: ["BOYA", "KİMYASAL"],
       iplikStokKartlari: [],
@@ -626,6 +665,7 @@ export default {
     async initPage() {
       const self = this;
       emitter.on("HangiSatir", async function (satir) {
+        self.aktifSatir = satir;
         self.aktifDurum = "create";
         self.$vs.loading();
         if (self.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
