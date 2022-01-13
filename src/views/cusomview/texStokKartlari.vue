@@ -82,7 +82,7 @@
                   name="iplikBirimi"
                   placeholder="Birim Seçiniz"
                   :options="birimler"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.birim"
                 >
@@ -123,7 +123,7 @@
                   label="AD"
                   placeholder="İplik Numarası Seçiniz"
                   :options="iplikNumaralari"
-                  :filterable="false"
+                  :filterable="true"
                   v-validate="'required'"
                   name="iplikNo"
                   class="w-full"
@@ -186,7 +186,7 @@
                   name="turSayi"
                   placeholder="Tur Sayısı Seçiniz"
                   :options="turSayilari"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.TURSAYI"
                 >
@@ -229,7 +229,7 @@
                   :options="puntalar"
                   v-validate="'required'"
                   name="punta"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.PUNTA"
                 >
@@ -268,7 +268,7 @@
                   name="cekimSekli"
                   placeholder="Çekim Şekli Seçiniz"
                   :options="cekimSekilleri"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.CEKIMSEKLI"
                 >
@@ -314,7 +314,7 @@
                   :options="kompozisyonlar"
                   v-validate="'required'"
                   name="komp"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.KOMP"
                 >
@@ -358,7 +358,7 @@
                   placeholder="Parlaklık Seçiniz"
                   :options="parlakliklar"
                   v-validate="'required'"
-                  :filterable="false"
+                  :filterable="true"
                   name="parlaklik"
                   class="w-full"
                   v-model="iplikRequestData.PARLAKLIK"
@@ -402,7 +402,7 @@
                   name="renk"
                   placeholder="Renk Seçiniz"
                   :options="renkler"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="iplikRequestData.RENK"
                 >
@@ -429,8 +429,11 @@
             <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
               <div class="vx-col w-full">
                 <div style="float: right">
-                  <vs-button class="mr-3 mb-2" @click="iplikKaydet"
+                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="iplikKaydet"
                     >Kaydet</vs-button
+                  >
+                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="iplikKaydetKapat"
+                    >Kaydet & Kapat</vs-button
                   >
                   <vs-button
                     color="warning"
@@ -525,7 +528,7 @@
                   :options="birimler"
                   v-validate="'required'"
                   name="cozguDesen"
-                  :filterable="false"
+                  :filterable="true"
                   class="w-full"
                   v-model="cozguRequestData.birim"
                 >
@@ -553,8 +556,11 @@
             <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
               <div class="vx-col w-full">
                 <div style="float: right">
-                  <vs-button class="mr-3 mb-2" @click="cozguKaydet"
+                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="cozguKaydet"
                     >Kaydet</vs-button
+                  >
+                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="cozguKaydetKapat"
+                    >Kaydet & Kapat</vs-button
                   >
                   <vs-button
                     color="warning"
@@ -632,7 +638,7 @@
                 name="boyaKimyasalTanimi"
                 placeholder="Birim Seçiniz"
                 :options="birimler"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="boyaKimyasalRequestData.birim"
               >
@@ -663,7 +669,7 @@
                 label="Türü"
                 placeholder="Türü Seçiniz"
                 :options="turler"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-validate="'required'"
                 name="boyaKimyasalTuru"
@@ -690,7 +696,7 @@
                 placeholder="Boya Türü Seçiniz"
                 :options="boyalar"
                 :disabled="turuKonrolEtBoya"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="boyaKimyasalRequestData.BOYATURU"
               >
@@ -721,7 +727,7 @@
                 :disabled="turuKontrolEtKimyasal"
                 placeholder="Kimyasal Türü Seçiniz"
                 :options="kimyasallar"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="boyaKimyasalRequestData.KIMYATURU"
               >
@@ -753,9 +759,13 @@
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="boyaKimyasalKaydet"
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="boyaKimyasalKaydet"
                   >Kaydet</vs-button
                 >
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="boyaKimyasalKaydetKapat"
+                  >Kaydet & Kapat</vs-button
+                >
+
                 <vs-button
                   color="warning"
                   type="border"
@@ -831,7 +841,7 @@
                 :options="birimler"
                 v-validate="'required'"
                 name="apretanBirimi"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="apretanRequestData.birim"
               >
@@ -862,8 +872,11 @@
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="apretanKaydet"
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="apretanKaydet"
                   >Kaydet</vs-button
+                >
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="apretanKaydetKapat"
+                  >Kaydet & Kapat</vs-button
                 >
                 <vs-button
                   color="warning"
@@ -924,7 +937,7 @@
                 label="AD"
                 placeholder="Malzeme Grubu Seçiniz"
                 :options="malzemeGruplari"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-validate="'required'"
                 name="malzemeGrubu"
@@ -987,7 +1000,7 @@
                 label="AD"
                 placeholder="Satın Alma Birimi Seçiniz"
                 :options="birimler"
-                :filterable="false"
+                :filterable="true"
                 v-validate="'required'"
                 name="satinAlmaBirimi"
                 class="w-full"
@@ -1031,7 +1044,7 @@
                 label="AD"
                 placeholder="Sarf Birimi Seçiniz"
                 :options="birimler"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-validate="'required'"
                 name="sarfMalz"
@@ -1084,7 +1097,7 @@
                 label="AD"
                 placeholder="Malzeme Cinsi Seçiniz"
                 :options="malzemeCinsleri"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="yardimciMalzemeRequestData.MALZCINSI"
               >
@@ -1129,7 +1142,7 @@
                 label="AD"
                 placeholder="Baskı Türü Seçiniz"
                 :options="baskiTurleri"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="yardimciMalzemeRequestData.BASKITURU"
               >
@@ -1185,7 +1198,7 @@
                 label="AD"
                 placeholder="Renk Seçiniz"
                 :options="renkler"
-                :filterable="false"
+                :filterable="true"
                 class="w-full"
                 v-model="yardimciMalzemeRequestData.RENK"
               >
@@ -1293,21 +1306,16 @@
         </div>
 
         <div class="vx-row">
-          <div class="vx-col sm:w-1/3 w-full mb-3">
-            <vs-upload
-              ref="upload"
-              :action="urlRequest"
-              :show-upload-button="false"
-              text="Belge Ekle"
-              fileName="file"
-            />
-          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button class="mr-3 mb-2" @click="yardimciMalzemeKaydet"
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="yardimciMalzemeKaydet"
                   >Kaydet</vs-button
+                >
+                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="yardimciMalzemeKaydetKapat"
+                  >Kaydet & Kapat</vs-button
                 >
                 <vs-button
                   color="warning"
@@ -1692,6 +1700,7 @@ export default {
   },
   data() {
     return {
+      kaydedildi: false,
       aktifDurum: "create",
       iplikEditPopup: false,
       cozguEditPopup: false,
@@ -1843,12 +1852,12 @@ export default {
           this.yardimciMalzemeRequestData.DO = 1;
           return true;
         } else {
-          this.yardimciMalzemeRequestData.DO = null;
+          //this.yardimciMalzemeRequestData.DO = null;
 
           return false;
         }
       }
-      this.yardimciMalzemeRequestData.DO = null;
+      //this.yardimciMalzemeRequestData.DO = null;
       return false;
     },
   },
@@ -1874,7 +1883,12 @@ export default {
       await this.gridDataGetir("TexStokKartTanimlariIplikListele");
       await this.gridAyarGetir(this.comp.key);
     },
+    async iplikKaydetKapat() {
+      this.iplikKaydet();
+      this.iplikEditPopup = false;
+    },
     async iplikKaydet() {
+      this.kaydedildi = true;
       const self = this;
       this.iplikRequestData.urunAdi = this.iplikIcinUrunKodu;
       this.iplikRequestData.urunKodu = this.iplikIcinUrunKodu;
@@ -1949,6 +1963,7 @@ export default {
         await this.stokKartiKaydet(stokKartiRequest, "İplik Kartı");
         await this.iplikListele();
       });
+      this.kaydedildi = false;
     },
     iplikYukle(satir) {
       this.iplikRequestTemizle();
@@ -1990,7 +2005,12 @@ export default {
       await this.gridDataGetir("TexStokKartTanimlariCozguListele");
       await this.gridAyarGetir(this.comp.key);
     },
+    async cozguKaydetKapat() {
+      await this.cozguKaydet();
+      this.cozguEditPopup = false;
+    },
     async cozguKaydet() {
+      this.kaydedildi = true;
       this.$validator.validateAll().then(async (success) => {
         if (!success) {
           return;
@@ -2030,6 +2050,7 @@ export default {
         await this.stokKartiKaydet(stokKartiRequest, "Çözgü");
         await this.cozguListele();
       });
+      this.kaydedildi = false;
     },
     cozguYukle(satir) {
       this.cozguRequestTemizle();
@@ -2079,7 +2100,12 @@ export default {
       await this.gridDataGetir("TexStokKartTanimlariBoyaKimyasalListele");
       await this.gridAyarGetir(this.comp.key);
     },
+    async boyaKimyasalKaydetKapat() {
+      this.boyaKimyasalKaydet();
+      this.boyaKimyasalEditPopup = false;
+    },
     async boyaKimyasalKaydet() {
+      this.kaydedildi = true;
       this.$validator.validateAll().then(async (success) => {
         if (!success) {
           return;
@@ -2133,6 +2159,7 @@ export default {
         //this.boyaKimyasalRequestTemizle();
         await this.boyaKimyasalListele();
       });
+      this.kaydedildi = false;
     },
     boyaKimyasalYukle(satir) {
       this.boyaKimyasalRequestTemizle();
@@ -2164,7 +2191,12 @@ export default {
       await this.gridDataGetir("TexStokKartTanimlariApretanListele");
       await this.gridAyarGetir(this.comp.key);
     },
+    async apretanKaydetKapat() {
+      this.apretanKaydet();
+      this.apretanEditPopup = false;
+    },
     async apretanKaydet() {
+      this.kaydedildi = true;
       this.$validator.validateAll().then(async (success) => {
         if (!success) {
           return;
@@ -2186,6 +2218,7 @@ export default {
         //this.apretanRequestTemizle();
         await this.apretanListele();
       });
+      this.kaydedildi = false;
     },
     apretanYukle(satir) {
       this.apretanRequestTemizle();
@@ -2230,7 +2263,12 @@ export default {
       await this.gridDataGetir("TexStokKartTanimlariYardimciMalzemeListele");
       await this.gridAyarGetir(this.comp.key);
     },
+    async yardimciMalzemeKaydetKapat() {
+      this.yardimciMalzemeKaydet();
+      this.yardimciMalzemeEditPopup = false;
+    },
     async yardimciMalzemeKaydet() {
+      this.kaydedildi = true;
       this.$validator.validateAll().then(async (success) => {
         if (!success) {
           return;
@@ -2363,6 +2401,7 @@ export default {
         //this.apretanRequestTemizle();
         await this.yardimciMalzemeListele();
       });
+      this.kaydedildi = false;
     },
     yardimciMalzemeYukle(satir) {
       this.yardimciMalzemeRequestTemizle();

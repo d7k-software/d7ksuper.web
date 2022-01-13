@@ -63,7 +63,7 @@
               :options="kullanimYerleri"
               v-validate="'required'"
               :name="satir.id + 'kullanimYeri'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="satir.kullanimYeri"
             >
@@ -86,7 +86,7 @@
               :options="iplikStokKartlari"
               v-validate="'required'"
               :name="satir.id + 'iplik'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="satir.kullanilanIplik"
             >
@@ -139,6 +139,18 @@
           </vx-tooltip>
         </div>
       </div>
+
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
     </div>
     <!-- COZGU AGACI -->
 
@@ -156,7 +168,7 @@
           <label><b>Boya/Kimyasal</b></label>
         </div>
         <div class="w-1/5" style="padding-right: 15px">
-          <label><b>gr/metre</b></label>
+          <label><b>gr / 1000gr</b></label>
         </div>
         <div class="w-1/5" style="margin: auto"></div>
       </div>
@@ -177,7 +189,7 @@
               @input="turuDegistirdi"
               v-validate="'required'"
               :name="satir.id + 'bilesenTuru'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="satir.bilesenTuru"
             >
@@ -201,7 +213,7 @@
               v-validate="'required'"
               :disabled="satir.ac"
               :name="satir.id + 'boyaKimyasal'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="satir.boyaKimyasal"
             >
@@ -266,7 +278,7 @@
               :options="cozguler"
               v-validate="'required'"
               :name="'cozgu'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.cozgu"
             >
@@ -293,7 +305,7 @@
               :options="apreler"
               v-validate="'required'"
               :name="'apre'"
-              :filterable="false"
+              :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.apre"
             >
