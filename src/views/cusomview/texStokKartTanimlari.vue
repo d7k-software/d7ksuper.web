@@ -1,4 +1,4 @@
-<template >
+<template>
   <div id="profile-page">
     <!-- COL AREA -->
     <div class="vx-row">
@@ -123,7 +123,14 @@
                     style="width: 200px"
                     @click="urunAgaciGit(data)"
                   >
-                    Ürün Ağacı
+                    Ürün Üretim Ağacı
+                  </vs-dropdown-item>
+                  <vs-dropdown-item
+                    divider
+                    style="width: 200px"
+                    @click="urunPaketlemeAgaciGit(data)"
+                  >
+                    Ürün Paketleme Ağacı
                   </vs-dropdown-item>
                 </vs-dropdown-menu>
               </vs-dropdown>
@@ -185,11 +192,7 @@
                 autocomplete="nope"
               />
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -240,11 +243,7 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
                   <span class="span-text-validation"> *Zorunlu alan</span>
                 </div>
@@ -296,11 +295,7 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
                   <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>
@@ -319,11 +314,7 @@
               />
 
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -356,11 +347,7 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> *Zorunlu alan </span>
                   </div>
@@ -439,11 +426,7 @@
                     </vs-select>
                   </vx-input-group>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> .</span>
                   </div>
@@ -493,11 +476,7 @@
                   />
                 </div>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
                   <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>
@@ -1011,6 +990,10 @@ export default {
       }
     },
     async urunAgaciGit(deger) {
+      console.log(
+        "🚀 ~ file: texStokKartTanimlari.vue ~ line 1014 ~ urunAgaciGit ~ deger",
+        deger
+      );
       // var data = {
       //   KOD: deger.data.KOD,
       //  AD: deger.data.AD,
@@ -1019,7 +1002,20 @@ export default {
       // emitter.emit("UrunAgaciniYukle", data);
       // emitter.emit("SayfaDegis", 1);
       emitter.emit("SayfaDegis", 1);
-      emitter.emit("HangiSatir", deger);
+
+      emitter.emit("HangiSatir", deger.data);
+    },
+    async urunPaketlemeAgaciGit(deger) {
+      // var data = {
+      //   KOD: deger.data.KOD,
+      //  AD: deger.data.AD,
+      //   TEXT_TECH_1: deger.data.TEXT_TECH_1,
+      // };
+      // emitter.emit("UrunAgaciniYukle", data);
+      // emitter.emit("SayfaDegis", 1);
+      emitter.emit("SayfaDegis", 2);
+
+      emitter.emit("HangiSatir", deger.data);
     },
     async kartSil(deger) {
       this.kriterler1 = {
@@ -1548,8 +1544,3 @@ export default {
   display: block;
 }
 </style>
-
-
-
-
-

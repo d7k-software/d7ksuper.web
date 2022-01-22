@@ -429,10 +429,16 @@
             <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
               <div class="vx-col w-full">
                 <div style="float: right">
-                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="iplikKaydet"
+                  <vs-button
+                    :disabled="kaydedildi"
+                    class="mr-3 mb-2"
+                    @click="iplikKaydet"
                     >Kaydet</vs-button
                   >
-                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="iplikKaydetKapat"
+                  <vs-button
+                    :disabled="kaydedildi"
+                    class="mr-3 mb-2"
+                    @click="iplikKaydetKapat"
                     >Kaydet & Kapat</vs-button
                   >
                   <vs-button
@@ -556,10 +562,16 @@
             <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
               <div class="vx-col w-full">
                 <div style="float: right">
-                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="cozguKaydet"
+                  <vs-button
+                    :disabled="kaydedildi"
+                    class="mr-3 mb-2"
+                    @click="cozguKaydet"
                     >Kaydet</vs-button
                   >
-                  <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="cozguKaydetKapat"
+                  <vs-button
+                    :disabled="kaydedildi"
+                    class="mr-3 mb-2"
+                    @click="cozguKaydetKapat"
                     >Kaydet & Kapat</vs-button
                   >
                   <vs-button
@@ -759,10 +771,16 @@
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="boyaKimyasalKaydet"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="boyaKimyasalKaydet"
                   >Kaydet</vs-button
                 >
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="boyaKimyasalKaydetKapat"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="boyaKimyasalKaydetKapat"
                   >Kaydet & Kapat</vs-button
                 >
 
@@ -872,10 +890,16 @@
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="apretanKaydet"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="apretanKaydet"
                   >Kaydet</vs-button
                 >
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="apretanKaydetKapat"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="apretanKaydetKapat"
                   >Kaydet & Kapat</vs-button
                 >
                 <vs-button
@@ -1311,10 +1335,16 @@
           <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
             <div class="vx-col w-full">
               <div style="float: right">
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="yardimciMalzemeKaydet"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="yardimciMalzemeKaydet"
                   >Kaydet</vs-button
                 >
-                <vs-button :disabled="kaydedildi" class="mr-3 mb-2" @click="yardimciMalzemeKaydetKapat"
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="yardimciMalzemeKaydetKapat"
                   >Kaydet & Kapat</vs-button
                 >
                 <vs-button

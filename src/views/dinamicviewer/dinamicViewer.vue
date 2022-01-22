@@ -138,6 +138,15 @@
       :comp="comp"
     />
 
+    <tex-stokKartlariUrunAgaciEkstratorPaketleme
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme'
+      "
+      :comp="comp"
+    />
+
     <tex-satisSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
@@ -218,6 +227,7 @@ import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
 import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
+import TexStokKartlariUrunAgaciEkstratorPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
 import TexSatinAlmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
@@ -261,6 +271,8 @@ export default {
     "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
     "tex-stokKartlariUrunAgaciEkstratorUretim":
       TexStokKartlariUrunAgaciEkstratorUretim,
+    "tex-stokKartlariUrunAgaciEkstratorPaketleme":
+      TexStokKartlariUrunAgaciEkstratorPaketleme,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
