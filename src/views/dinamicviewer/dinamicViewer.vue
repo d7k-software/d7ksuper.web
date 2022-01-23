@@ -190,6 +190,10 @@
       v-if="type == 1804 && comp.key == 'SevkiyatRaporuTemsilci'"
       :comp="comp"
     />
+    <barkod-temelli
+      :comp="comp"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesi'"
+    />
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
 
@@ -239,9 +243,12 @@ import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
 import MagazaSatis from "../cusomview/magazaSatis";
 import Section17View from "../cusomview/section17View";
 import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
+import BarkodTemelli from "../cusomview/barkodTemelli";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
+    "barkod-temelli": BarkodTemelli,
     "dinamic-table": DinamicTable,
     "dinamic-stock": DinamicStock,
     "dinamic-pivot": DinamicPivot,
@@ -285,7 +292,7 @@ export default {
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
   },
-  props: ["type", "url", "comp", "tasinacakveri"],
+  props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
   data() {
     return {
       page: null,
