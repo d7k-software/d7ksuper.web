@@ -15,6 +15,27 @@
           >Satır Ekle</vs-button
         >
       </div>
+      <div
+        style="float: left"
+        v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim'"
+      >
+        <vs-button
+          color="primary"
+          type="border"
+          class="mb-2"
+          @click="paketlemeGec"
+          >Paketleme Ağacına Geç</vs-button
+        >
+      </div>
+
+      <div
+        style="float: left"
+        v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme'"
+      >
+        <vs-button color="primary" type="border" class="mb-2" @click="uretimGec"
+          >Üretim Ağacına Geç</vs-button
+        >
+      </div>
 
       <div style="float: right">
         <vs-button class="mr-3 mb-2" @click="agaciKaydet"
@@ -420,8 +441,6 @@
               label="AD"
               placeholder="İplik Seçiniz"
               :options="iplikler"
-              v-validate="'required'"
-              :name="'iplik2'"
               :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.iplikler[1].iplik"
@@ -431,22 +450,14 @@
               </template>
             </v-select>
           </vx-input-group>
-          <span class="text-danger text-sm" v-show="errors.has('iplik2')"
-            >Seçilmesi zorunlu alan.</span
-          >
         </div>
         <div class="vx-col sm:w-3/12 w-full mb-1">
           <vs-input
             class="w-full"
-            v-validate="'required'"
-            :name="'iplik1Sarf'"
             @keypress="isNumber($event)"
             placeholder="Sarf Giriniz"
             v-model="uretimAgaciRequest.iplikler[1].sarf"
           />
-          <span class="text-danger text-sm" v-show="errors.has('iplik1Sarf')"
-            >Doldurulması zorunlu alan.</span
-          >
         </div>
       </div>
       <br />
@@ -466,8 +477,6 @@
               label="AD"
               placeholder="İplik Seçiniz"
               :options="iplikler"
-              v-validate="'required'"
-              :name="'iplik3'"
               :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.iplikler[2].iplik"
@@ -477,22 +486,14 @@
               </template>
             </v-select>
           </vx-input-group>
-          <span class="text-danger text-sm" v-show="errors.has('iplik3')"
-            >Seçilmesi zorunlu alan.</span
-          >
         </div>
         <div class="vx-col sm:w-3/12 w-full mb-1">
           <vs-input
             class="w-full"
-            v-validate="'required'"
-            :name="'iplik1Sarf'"
             @keypress="isNumber($event)"
             placeholder="Sarf Giriniz"
             v-model="uretimAgaciRequest.iplikler[2].sarf"
           />
-          <span class="text-danger text-sm" v-show="errors.has('iplik1Sarf')"
-            >Doldurulması zorunlu alan.</span
-          >
         </div>
       </div>
       <br />
@@ -512,8 +513,6 @@
               label="AD"
               placeholder="İplik Seçiniz"
               :options="iplikler"
-              v-validate="'required'"
-              :name="'iplik4'"
               :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.iplikler[3].iplik"
@@ -523,22 +522,14 @@
               </template>
             </v-select>
           </vx-input-group>
-          <span class="text-danger text-sm" v-show="errors.has('iplik4')"
-            >Seçilmesi zorunlu alan.</span
-          >
         </div>
         <div class="vx-col sm:w-3/12 w-full mb-1">
           <vs-input
             class="w-full"
-            v-validate="'required'"
-            :name="'iplik1Sarf'"
             @keypress="isNumber($event)"
             placeholder="Sarf Giriniz"
             v-model="uretimAgaciRequest.iplikler[3].sarf"
           />
-          <span class="text-danger text-sm" v-show="errors.has('iplik1Sarf')"
-            >Doldurulması zorunlu alan.</span
-          >
         </div>
       </div>
       <br />
@@ -557,8 +548,6 @@
               label="AD"
               placeholder="İplik Seçiniz"
               :options="iplikler"
-              v-validate="'required'"
-              :name="'iplik5'"
               :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.iplikler[4].iplik"
@@ -568,22 +557,14 @@
               </template>
             </v-select>
           </vx-input-group>
-          <span class="text-danger text-sm" v-show="errors.has('iplik5')"
-            >Seçilmesi zorunlu alan.</span
-          >
         </div>
         <div class="vx-col sm:w-3/12 w-full mb-1">
           <vs-input
             class="w-full"
-            v-validate="'required'"
-            :name="'iplik1Sarf'"
             @keypress="isNumber($event)"
             placeholder="Sarf Giriniz"
             v-model="uretimAgaciRequest.iplikler[4].sarf"
           />
-          <span class="text-danger text-sm" v-show="errors.has('iplik1Sarf')"
-            >Doldurulması zorunlu alan.</span
-          >
         </div>
       </div>
       <br />
@@ -602,8 +583,6 @@
               label="AD"
               placeholder="İplik Seçiniz"
               :options="iplikler"
-              v-validate="'required'"
-              :name="'iplik6'"
               :filterable="true"
               class="w-full"
               v-model="uretimAgaciRequest.iplikler[5].iplik"
@@ -613,22 +592,14 @@
               </template>
             </v-select>
           </vx-input-group>
-          <span class="text-danger text-sm" v-show="errors.has('iplik6')"
-            >Seçilmesi zorunlu alan.</span
-          >
         </div>
         <div class="vx-col sm:w-3/12 w-full mb-1">
           <vs-input
             class="w-full"
-            v-validate="'required'"
-            :name="'iplik1Sarf'"
             @keypress="isNumber($event)"
             placeholder="Sarf Giriniz"
             v-model="uretimAgaciRequest.iplikler[5].sarf"
           />
-          <span class="text-danger text-sm" v-show="errors.has('iplik1Sarf')"
-            >Doldurulması zorunlu alan.</span
-          >
         </div>
       </div>
     </div>
@@ -876,6 +847,7 @@ export default {
   },
   data() {
     return {
+      hangiSatir: null,
       aktifSatir: null,
       kullanimYerleri: ["ZEMİN İPLİĞİ", "CEP İPLİĞİ", "HORTUM İPLİĞİ"],
       bilesenTurleri: ["BOYA", "KİMYASAL"],
@@ -984,6 +956,10 @@ export default {
   },
   methods: {
     //#region PAKETLEMEAGACI
+    uretimGec() {
+      emitter.emit("SayfaDegis", 1);
+      emitter.emit("HangiSatir", this.hangiSatir);
+    },
     async paketlemeAgaciIcinVeriGetir() {
       this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
       this.malzemeler = await this.veriGetir(
@@ -1084,6 +1060,10 @@ export default {
     //#endregion
 
     //#region URETIMAGACI
+    paketlemeGec() {
+      emitter.emit("SayfaDegis", 2);
+      emitter.emit("HangiSatir", this.hangiSatir);
+    },
     async uretimAgaciIcinVeriGetir() {
       this.cozguler = await this.veriGetir(
         "TexStokKartTanimlariCozguListele",
@@ -1143,27 +1123,83 @@ export default {
       agactakiler = agactakiler.filter((s) => s.TURU.trim() == "URETIM");
       if (agactakiler.length > 0) {
         var agactakiApre = agactakiler.find((s) => s.TIPI.trim() == "APRE");
-        this.uretimAgaciRequest.apre = this.apreler.filter(
-          (s) => s.ID == agactakiApre.ERP_KOD
-        )[0];
-        this.uretimAgaciRequest.apreSarf = agactakiApre.OLCU;
+        if (agactakiApre != null) {
+          this.uretimAgaciRequest.apre = this.apreler.filter(
+            (s) => s.ID == agactakiApre.ERP_KOD
+          )[0];
+          this.uretimAgaciRequest.apreSarf = agactakiApre.OLCU;
+        }
 
         var agactakiCozgu = agactakiler.find((s) => s.TIPI.trim() == "COZGU");
-
-        this.uretimAgaciRequest.cozgu = this.cozguler.filter(
-          (s) => s.ID == agactakiCozgu.ERP_KOD
-        )[0];
-        this.uretimAgaciRequest.iplikler = [];
+        if (agactakiCozgu) {
+          this.uretimAgaciRequest.cozgu = this.cozguler.filter(
+            (s) => s.ID == agactakiCozgu.ERP_KOD
+          )[0];
+        }
+        //this.uretimAgaciRequest.iplikler = [];
+        var satirIndex = 1;
         agactakiler
           .filter((s) => s.SIRA != 0)
           .sort((a, b) => a.SIRA - b.SIRA)
           .forEach((agactaki) => {
             this.aktifDurum = "update";
-            this.uretimAgaciRequest.KOD = agactaki.ID;
-            this.uretimAgaciRequest.iplikler.push({
-              iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
-              sarf: agactaki.OLCU,
-            });
+            try {
+              this.uretimAgaciRequest.KOD = agactaki.ID;
+
+              if (agactaki.TIPI.trim() == "HORTUM_IPLIGI") {
+                console.log("1");
+                this.uretimAgaciRequest.iplikler[4] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+              } else if (agactaki.TIPI.trim() == "CEP_IPLIGI") {
+                console.log("2");
+                this.uretimAgaciRequest.iplikler[5] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+              } else if (
+                agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
+                this.uretimAgaciRequest.iplikler[0].iplik == null
+              ) {
+                this.uretimAgaciRequest.iplikler[0] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+                console.log(this.uretimAgaciRequest.iplikler[0]);
+              } else if (
+                agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
+                this.uretimAgaciRequest.iplikler[1].iplik == null
+              ) {
+                console.log("4");
+
+                this.uretimAgaciRequest.iplikler[1] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+              } else if (
+                agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
+                this.uretimAgaciRequest.iplikler[2].iplik == null
+              ) {
+                console.log("5");
+
+                this.uretimAgaciRequest.iplikler[2] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+              } else if (
+                agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
+                this.uretimAgaciRequest.iplikler[3].iplik == null
+              ) {
+                console.log("6");
+
+                this.uretimAgaciRequest.iplikler[3] = {
+                  iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
+                  sarf: agactaki.OLCU,
+                };
+              }
+            } catch {}
+            satirIndex++;
           });
       }
 
@@ -1187,21 +1223,24 @@ export default {
         var satirIndex = 1;
 
         this.uretimAgaciRequest.iplikler.forEach((satir) => {
-          var yeniSatir = {
-            KOD: satir.iplik.ID,
-            MIKTAR: satir.sarf,
-            TEXT_Alanlari: ["URETIM"],
-            SAYI_Alanlari: [],
-          };
-          yeniSatir.SAYI_Alanlari.push(satirIndex);
-          if (satirIndex == 5) {
-            yeniSatir.TEXT_Alanlari.push("CEP_IPLIGI");
-          } else if (satirIndex == 6) {
-            yeniSatir.TEXT_Alanlari.push("HORTUM_IPLIGI");
-          } else {
-            yeniSatir.TEXT_Alanlari.push("ATKI_IPLIGI");
-          }
-          urunAgaciRequest.satirlar.push(yeniSatir);
+          console.log();
+          try {
+            var yeniSatir = {
+              KOD: satir.iplik.ID,
+              MIKTAR: satir.sarf,
+              TEXT_Alanlari: ["URETIM"],
+              SAYI_Alanlari: [],
+            };
+            yeniSatir.SAYI_Alanlari.push(satirIndex);
+            if (satirIndex == 5) {
+              yeniSatir.TEXT_Alanlari.push("CEP_IPLIGI");
+            } else if (satirIndex == 6) {
+              yeniSatir.TEXT_Alanlari.push("HORTUM_IPLIGI");
+            } else {
+              yeniSatir.TEXT_Alanlari.push("ATKI_IPLIGI");
+            }
+            urunAgaciRequest.satirlar.push(yeniSatir);
+          } catch {}
           satirIndex++;
         });
         urunAgaciRequest.satirlar.push({
@@ -1492,6 +1531,7 @@ export default {
     async initPage() {
       const self = this;
       emitter.on("HangiSatir", async function (satir) {
+        self.hangiSatir = satir;
         self.aktifSatir = satir;
         console.clear();
         self.aktifDurum = "create";

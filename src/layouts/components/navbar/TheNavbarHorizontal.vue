@@ -25,13 +25,13 @@
             key="onlineImg"
             :src="customer.logoUrl"
             alt="logo"
-            width="50"
+            width="200"
             height="50"
-            class="rounded-full shadow-md cursor-pointer block"
+            class="shadow-md cursor-pointer block"
           />
         </div>
 
-        <label style="margin-left: 20px"
+        <label style="margin-left: 20px; font-size: large"
           ><b> {{ customer.description }}</b></label
         >
         <router-link
