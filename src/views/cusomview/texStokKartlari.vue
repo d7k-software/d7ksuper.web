@@ -2467,6 +2467,7 @@ export default {
       this.yardimciMalzemeEditPopup = true;
     },
     async yardimciMalzemeMedyaYukle() {
+      return;
       this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
       var files = this.$refs.upload.filesx;
       var request = new FormData();
@@ -2510,7 +2511,7 @@ export default {
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
         this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
-        this.renkler = await this.grupGetir("GECOUST", "!GRUP10");
+        this.renkler = await this.grupGetir("GECOUST", "!GRUP16");
         this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
         this.malzemeCinsleri = await this.grupGetir("GECOUST", "!GRUP14");
         this.baskiTurleri = await this.grupGetir("GECOUST", "!GRUP15");
