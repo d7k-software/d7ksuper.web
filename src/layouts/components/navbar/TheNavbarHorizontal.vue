@@ -27,7 +27,8 @@
             alt="logo"
             width="200"
             height="50"
-            class="shadow-md cursor-pointer block"
+            class="cursor-pointer block"
+            style="border-radius:10px !important"
           />
         </div>
 
