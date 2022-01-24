@@ -1,5 +1,7 @@
 <template>
+
   <div id="profile-page">
+     
     <div class="vx-row" v-if="isTrue">
       <div class="vx-col w-full lg:w-1/3">
         <statistics-card-line
