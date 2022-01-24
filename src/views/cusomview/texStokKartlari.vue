@@ -2682,6 +2682,8 @@ export default {
           this.malzemeCinsleri = verileri;
         } else if (kosulu == "!GRUP15") {
           this.baskiTurleri = verileri;
+        } else if (kosulu == "!GRUP16") {
+          this.renkler = verileri;
         }
       }
     },

@@ -171,6 +171,11 @@
       :comp="comp"
     />
 
+    <operator-tanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OperatorTanimlari'"
+      :comp="comp"
+    />
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -244,6 +249,7 @@ import MagazaSatis from "../cusomview/magazaSatis";
 import Section17View from "../cusomview/section17View";
 import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
 import BarkodTemelli from "../cusomview/barkodTemelli";
+import OperatorTanimlari from "../cusomview/GenelKartTanimlari";
 
 export default {
   components: {
@@ -284,6 +290,8 @@ export default {
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
     "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
+    "operator-tanimlari": OperatorTanimlari,
+
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
