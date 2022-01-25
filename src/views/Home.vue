@@ -1,7 +1,5 @@
 <template>
-
   <div id="profile-page">
-     
     <div class="vx-row" v-if="isTrue">
       <div class="vx-col w-full lg:w-1/3">
         <statistics-card-line
@@ -144,20 +142,6 @@ export default {
       this.newsData = notices.data.data;
       this.$vs.loading.close();
     },
-    async getCurrency() {
-      this.$vs.loading();
-      fetch("https://api.genelpara.com/embed/doviz.json")
-        .then((res) => res.json())
-        .then((out) => {
-          this.currency = out;
-          this.isTrue = true;
-          console.table(out);
-        })
-        .catch((err) => {
-          throw err;
-        });
-      this.$vs.loading.close();
-    },
     async getProfile() {
       var response = await this.$http.get("v1/User/GetProfileInfo");
       this.profileInfo = response.data.data;
@@ -182,7 +166,6 @@ export default {
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
-    this.getCurrency();
     this.getProfile();
   },
   beforeDestroy() {
@@ -190,7 +173,7 @@ export default {
   },
   created() {
     const response = localStorage.getItem("WebOzelAnasayfa");
-console.log("response = " + response)
+    console.log("response = " + response);
     if (response != "") {
       this.$router.push({
         name: response,
