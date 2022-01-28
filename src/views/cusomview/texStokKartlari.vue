@@ -1231,7 +1231,7 @@
                 <div class="prepend-text">
                   <a
                     href="#"
-                    @click="popupAc('Renkler', 'GECOUST', '!GRUP10', renkler)"
+                    @click="popupAc('Renkler', 'GECOUST', '!GRUP16', renkler)"
                     class="flex items-center text-sm"
                   >
                     <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
@@ -2355,7 +2355,7 @@ export default {
 
         if (this.yardimciMalzemeRequestData.RENK != null) {
           stokKartiRequest.KTA_Listesi.push({
-            Key: "RENK",
+            Key: "RENK_YRDM",
             Value: this.yardimciMalzemeRequestData.RENK.KOD,
           });
         }
