@@ -32,6 +32,11 @@ const router = new Router({
           component: () => import("./views/Home.vue")
         },
         {
+          path: "/finansHome",
+          name: "finansHome",
+          component: () => import("./views/FinansHome.vue")
+        },
+        {
           path: "/finans",
           name: "finans",
           component: () => import("./views/Finans.vue")
