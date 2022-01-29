@@ -66,11 +66,11 @@
               color="success"
               class="lg:w-full"
               style="height: 83px; padding: 0"
-              @click="yeniSiparis"
+              @click="yeniKart"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />
-              Yeni Operatör</vs-button
+              Yeni {{ degiskenBaslik }}</vs-button
             >
           </div>
           <div
@@ -109,24 +109,24 @@
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
-              <h4>Operatör Numarası</h4>
+              <h4>{{ degiskenBaslik }} Kodu</h4>
               <br />
             </div>
             <vs-input
               disabled
               class="w-full"
               style="width: 100% !important"
-              v-model="PERS00I.KOD"
+              v-model="TABLE.KOD"
             />
           </div>
           <div class="vx-col w-full lg:w-8/12">
             <div class="vx-col w-full">
-              <h4>Operatör Adı</h4>
+              <h4>{{ degiskenBaslik }} Adı</h4>
               <br />
             </div>
             <div class="w-full">
               <vs-input
-                v-model="PERS00I.AD"
+                v-model="TABLE.AD"
                 label=""
                 class="w-full"
                 autocomplete="nope"
@@ -138,6 +138,24 @@
     </div>
 
     <vs-divider />
+    <div v-if="comp.key == 'DepoTanimlari'">
+      <vs-button
+        color="success"
+        class="lg:w-full"
+        @click="VarsayilanAta('AMBCODE')"
+      >
+        Bu Depoyu Üretim Fişinde Varsayılan Üretim Deposu Olarak Ata
+      </vs-button>
+      <br />
+      <vs-button
+        style="margin-top: 10px"
+        color="orange"
+        class="lg:w-full"
+        @click="VarsayilanAta('IMALATAMBCODE')"
+      >
+        Bu Depoyu Üretim Fişinde Varsayılan Tüketim Deposu Olarak Ata
+      </vs-button>
+    </div>
   </div>
 </template>
 
@@ -271,7 +289,7 @@ export default {
   },
   data() {
     return {
-      PERS00I: {
+      TABLE: {
         KOD: "",
         AD: "",
       },
@@ -279,7 +297,11 @@ export default {
       kriterler1: {},
       oncekievrakno: "",
       selected: "",
-
+      modul: this.comp.key == "OperatorTanimlari" ? "PERS00I" : "GDEF00",
+      sorguicinmodul:
+        this.comp.key == "OperatorTanimlari" ? "PERS00" : "GDEF00",
+      degiskenBaslik:
+        this.comp.key == "OperatorTanimlari" ? "Operatör" : "Depo",
       options: [],
       languages: lang,
       selectedItemKeys: [],
@@ -287,13 +309,13 @@ export default {
   },
 
   methods: {
-    async yeniSiparis() {
+    async yeniKart() {
       this.EkranTemizle();
       this.$vs.loading();
       var request15 = {
         FunctionName: "YeniKartOlustur",
         MacroName: "D7KSUP010",
-        JsonParams: "PERS00I",
+        JsonParams: this.modul,
       };
       var response0 = await this.$http.post(
         "Com/MacroRunnerWithAuth",
@@ -302,7 +324,7 @@ export default {
       var responseM = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (responseM.result == true) {
-        this.PERS00I.KOD = responseM.data;
+        this.TABLE.KOD = responseM.data;
       } else {
         this.$vs.dialog({
           color: "danger",
@@ -315,9 +337,9 @@ export default {
     },
     async kaydet() {
       var jsonmodel = {
-        modul: "PERS00I",
-        KOD: this.PERS00I.KOD,
-        AD: this.PERS00I.AD,
+        modul: this.modul,
+        KOD: this.TABLE.KOD,
+        AD: this.TABLE.AD,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -358,14 +380,59 @@ export default {
           acceptText: "Kapat",
           accept: null,
         });
-        this.EvrakYukle(this.PERS00I.KOD, "");
+        this.EvrakYukle(this.TABLE.KOD, "");
+      }
+    },
+    async VarsayilanAta(deger0) {
+      if (this.TABLE.KOD == "") {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Önce atama yapmak istediğiniz depoyu seçiniz.",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+      var kriterler78 = {
+        modul: "STOK20",
+        talep: deger0,
+        deger: this.TABLE.KOD,
+      };
+
+      var request = {
+        FunctionName: "VarsayilanAta",
+        MacroName: "D7KSUP010",
+        JsonParams: JSON.stringify(kriterler78),
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response = JSON.parse(response0.data.data);
+      this.$vs.loading.close();
+      if (response.result == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
       }
     },
     async EvrakSil(deger) {
-      this.oncekievrakno = this.PERS00I.KOD;
+      this.oncekievrakno = this.TABLE.KOD;
       var kriterler2 = {
-        ModulName: "PERS00I",
-        DocNo: this.PERS00I.KOD,
+        ModulName: this.modul,
+        DocNo: this.TABLE.KOD,
       };
 
       var request = {
@@ -390,8 +457,8 @@ export default {
       }
     },
     async EkranTemizle() {
-      this.PERS00I.KOD = "";
-      this.PERS00I.AD = "";
+      this.TABLE.KOD = "";
+      this.TABLE.AD = "";
     },
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
@@ -400,15 +467,15 @@ export default {
       this.EvrakYukle("", "sonevrak");
     },
     async BirOncekiEvrakaGit() {
-      var evrakno = this.PERS00I.KOD;
-      if (this.PERS00I.KOD == "") {
+      var evrakno = this.TABLE.KOD;
+      if (this.TABLE.KOD == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      var evrakno = this.PERS00I.KOD;
-      if (this.PERS00I.KOD == "") {
+      var evrakno = this.TABLE.KOD;
+      if (this.TABLE.KOD == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "birsonraki");
@@ -419,7 +486,7 @@ export default {
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: "PERS00",
+          metin1: this.sorguicinmodul,
           queryKey: "SonKodGetir",
         };
         var response = await this.$http.post(
@@ -428,11 +495,11 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.PERS00I.KOD = deger[0].KOD.trim();
+          this.TABLE.KOD = deger[0].KOD.trim();
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: "PERS00",
+          metin1: this.sorguicinmodul,
           queryKey: "IlkKodGetir",
         };
         var response = await this.$http.post(
@@ -441,11 +508,11 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.PERS00I.KOD = deger[0].KOD.trim();
+          this.TABLE.KOD = deger[0].KOD.trim();
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "PERS00",
+          metin1: this.sorguicinmodul,
           metin2: evrakno,
           queryKey: "BirOncekiKodGetir",
         };
@@ -455,11 +522,11 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.PERS00I.KOD = deger[0].KOD.trim();
+          this.TABLE.KOD = deger[0].KOD.trim();
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "PERS00",
+          metin1: this.sorguicinmodul,
           metin2: evrakno,
           queryKey: "BirSonrakiKodGetir",
         };
@@ -470,20 +537,21 @@ export default {
         var deger = JSON.parse(response.data.data.dataJson);
         console.log(deger.length);
         if (deger.length > 0) {
-          this.PERS00I.KOD = deger[0].KOD.trim();
+          this.TABLE.KOD = deger[0].KOD.trim();
         }
       } else if (islem == "") {
-        this.PERS00I.KOD = evrakno;
+        this.TABLE.KOD = evrakno;
       }
 
-      if (evrakno != "" && this.PERS00I.KOD == "") {
-        this.PERS00I.KOD = evrakno;
+      if (evrakno != "" && this.TABLE.KOD == "") {
+        this.TABLE.KOD = evrakno;
       }
 
-      if (this.PERS00I.KOD != "") {
+      if (this.TABLE.KOD != "") {
         this.kriterler1 = {
-          metin1: this.PERS00I.KOD,
-          queryKey: "PERS00Getir",
+          metin1: this.TABLE.KOD,
+          metin2: this.sorguicinmodul,
+          queryKey: this.sorguicinmodul + "Getir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -491,7 +559,7 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
-        this.PERS00I.AD = degerE[0].AD;
+        this.TABLE.AD = degerE[0].AD;
       }
 
       this.$vs.loading.close();
