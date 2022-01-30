@@ -176,16 +176,22 @@
       v-if="type == 0 && comp.key == 'OperatorTanimlari'"
       :comp="comp"
     />
-<depo-tanimlari
+    <depo-tanimlari
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'DepoTanimlari'"
       :comp="comp"
     />
-        <uretim-fisiGirisi
+    <uretim-fisiGirisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'UretimFisiGirisi'"
       :comp="comp"
     />
+    <stok-acilisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokAcilisFisi'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -262,6 +268,7 @@ import BarkodTemelli from "../cusomview/barkodTemelli";
 import OperatorTanimlari from "../cusomview/GenelKartTanimlari";
 import DepoTanimlari from "../cusomview/GenelKartTanimlari";
 import UretimFisiGirisi from "../cusomview/UretimFisiGirisi";
+import StokAcilisFisi from "../cusomview/StokAcilisFisi";
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -304,6 +311,7 @@ export default {
     "operator-tanimlari": OperatorTanimlari,
     "depo-tanimlari": DepoTanimlari,
     "uretim-fisiGirisi": UretimFisiGirisi,
+    "stok-acilisFisi": StokAcilisFisi,
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,

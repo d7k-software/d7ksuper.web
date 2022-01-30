@@ -242,7 +242,7 @@
         >
         </DxColumn>
         <DxColumn
-          :width="120"
+          :width="400"
           data-field="KOD2"
           caption="Stok Kodu"
           :allow-editing="false"
@@ -259,6 +259,13 @@
         >
         </DxColumn>
 
+        <DxColumn
+          :width="60"
+          data-field="SF_SF_UNIT"
+          caption="Birim"
+          :allow-editing="false"
+        >
+        </DxColumn>
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -469,6 +476,7 @@ export default {
           KOD2: "",
           AD: "",
           SF_MIKTAR: 0,
+          SF_SF_UNIT: "",
         },
       ],
       popupAdd: false,
@@ -586,6 +594,7 @@ export default {
           KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: or.SF_SF_UNIT,
         };
         req.push(reqItem);
       });
@@ -600,7 +609,7 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "YeniUretimOlustur",
+        FunctionName: "YeniUretimFisiOlustur",
         MacroName: "D7KSUP010",
         JsonParams: jsonconvert,
       };
@@ -828,6 +837,7 @@ export default {
           KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
+          SF_SF_UNIT: this.secilenUrun.IUNIT,
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
