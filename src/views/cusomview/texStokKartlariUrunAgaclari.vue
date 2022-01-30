@@ -501,7 +501,7 @@
         <div class="vx-col sm:w-2/12 w-full mb-1">
           <label for="" class="label"
             ><span class="kırmızı-center-label">*</span
-            ><b>4. Atkı İplik</b></label
+            ><b>Çekme İpi</b></label
           >
         </div>
         <div class="vx-col sm:w-7/12 w-full mb-1">
