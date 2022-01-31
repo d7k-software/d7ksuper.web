@@ -2,11 +2,8 @@
   <div id="profile-page">
     <!-- COL AREA -->
     <div class="vx-row">
-      <div
-        class="vx-row w-full"
-        style="width: 100%; margin-left: 0px; margin-top: 0px"
-      >
-        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+      <div class="vx-col w-full">
+        <div style="float: left">
           <div class="w-full" style="margin-top: -12px !important">
             <span>Ürün Tanımı</span>
           </div>
@@ -19,26 +16,16 @@
             />
           </div>
         </div>
-        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
-        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
-        <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
-        <div class="vx-col sm:w-1/6 w-full" style="float: right"></div>
-        <div class="vx-col sm:w-1/6 w-full" style="float: right">
-          <vs-button
-            style="margin-left: 5px; float: right"
-            class="dropbtn"
-            color="primary"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-plus"
-            @click="popupTetikle(), (popupAdd = true)"
-            >Yeni Kart Ekle</vs-button
+        <div style="float: right">
+          <vs-button class="mr-3 mb-2" @click="ListeleClick()"
+            >Listele</vs-button
           >
           <vs-button
-            style="margin-left: 5px; float: right"
-            width="100%"
-            @click="ListeleClick()"
-            >LİSTELE</vs-button
+            color="primary"
+            type="border"
+            class="mb-2"
+            @click="popupTetikle(), (popupAdd = true)"
+            >Yeni Ekle</vs-button
           >
         </div>
       </div>

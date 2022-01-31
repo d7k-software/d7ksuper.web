@@ -500,8 +500,7 @@
       <div class="vx-row">
         <div class="vx-col sm:w-2/12 w-full mb-1">
           <label for="" class="label"
-            ><span class="kırmızı-center-label">*</span
-            ><b>Çekme İpi</b></label
+            ><span class="kırmızı-center-label">*</span><b>Çekme İpi</b></label
           >
         </div>
         <div class="vx-col sm:w-7/12 w-full mb-1">
@@ -1533,6 +1532,7 @@ export default {
       emitter.on("HangiSatir", async function (satir) {
         self.hangiSatir = satir;
         self.aktifSatir = satir;
+        console.log(self.aktifSatir);
         console.clear();
         self.aktifDurum = "create";
 

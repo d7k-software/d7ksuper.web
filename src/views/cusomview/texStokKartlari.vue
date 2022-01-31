@@ -1328,6 +1328,17 @@
             >
           </div>
         </div>
+        <div class="vx-row">
+          <div class="vx-col sm:w-6/6 w-full mb-6">
+            <ozel-yukleyici
+              ref="upload"
+              :action="urlRequest"
+              :show-upload-button="false"
+              text="Belge Ekle"
+              fileName="file"
+            />
+          </div>
+        </div>
 
         <div class="vx-row">
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
@@ -1699,7 +1710,7 @@ import {
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import { DxToast } from "devextreme-vue/toast";
-
+import OzelYukleyici from "../../components/ozelYukleyici/ozelYukleyici.vue";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import vSelect from "vue-select";
 import GrupPopup from "../grupPopup.vue";
@@ -1709,7 +1720,7 @@ export default {
   props: ["url", "comp"],
   components: {
     "v-select": vSelect,
-
+    OzelYukleyici,
     DxDataGrid,
     DxColumn,
     DxExport,
@@ -1730,6 +1741,7 @@ export default {
   },
   data() {
     return {
+      aktifSatir: null,
       kaydedildi: false,
       aktifDurum: "create",
       iplikEditPopup: false,
@@ -1821,6 +1833,7 @@ export default {
         MIN_TEDARIK_MIK: "",
         MIN_TEDARIK_SURESI: "",
         birim: null,
+        medias: [],
       },
     };
   },
@@ -1939,6 +1952,7 @@ export default {
           TEXT_Alanlari: null,
           SAYI_Alanlari: null,
           OZEL_Alanlar: null,
+          MEDYALAR: null,
         };
 
         if (this.iplikRequestData.IPLIKNO != null) {
@@ -2069,6 +2083,7 @@ export default {
           TEXT_Alanlari: null,
           SAYI_Alanlari: null,
           OZEL_Alanlar: null,
+          MEDYALAR: null,
         };
 
         if (this.cozguRequestData.DESEN != null) {
@@ -2152,6 +2167,7 @@ export default {
           TEXT_Alanlari: null,
           SAYI_Alanlari: null,
           OZEL_Alanlar: null,
+          MEDYALAR: null,
         };
 
         if (this.boyaKimyasalRequestData.TURU != null) {
@@ -2242,6 +2258,7 @@ export default {
           TEXT_Alanlari: null,
           SAYI_Alanlari: null,
           OZEL_Alanlar: null,
+          MEDYALAR: null,
         };
 
         await this.stokKartiKaydet(stokKartiRequest, "Apretan");
@@ -2286,6 +2303,7 @@ export default {
         MIN_TEDARIK_MIK: "",
         MIN_TEDARIK_SURESI: "",
         birim: null,
+        medias: [],
       };
       this.$validator.reset();
     },
@@ -2303,6 +2321,9 @@ export default {
         if (!success) {
           return;
         }
+
+        var medyaYuklemeSonucu = await this.yardimciMalzemeMedyaKaydet();
+
         const stokKartiRequest = {
           KOD:
             this.aktifDurum == "create"
@@ -2311,13 +2332,22 @@ export default {
           veritipi: this.aktifDurum,
           STOK_KODU: this.yardimciMalzemeRequestData.KOD,
           STOK_ADI: this.yardimciMalzemeRequestData.AD,
-          IUNITKOD: this.bosMuKod(this.yardimciMalzemeRequestData.STNALMA).KOD,
+          IUNITKOD: this.bosMuKod(this.yardimciMalzemeRequestData.SARF).KOD,
           KART_TIPI: "YARDIMCI",
           KTA_Listesi: [],
           TEXT_Alanlari: [],
           SAYI_Alanlari: [],
           OZEL_Alanlar: [], //BUNLARI DEĞERLLENDİRERİLİMMİMİ
+          MEDYALAR: [],
         };
+
+        stokKartiRequest.MEDYALAR = [];
+
+        if (this.yardimciMalzemeRequestData.medias.length > 0) {
+          this.yardimciMalzemeRequestData.medias.forEach((media) => {
+            stokKartiRequest.MEDYALAR.push(media);
+          });
+        }
 
         if (this.yardimciMalzemeRequestData.MALZGRUBU != null) {
           stokKartiRequest.KTA_Listesi.push({
@@ -2426,15 +2456,18 @@ export default {
           });
         }
 
-        await this.yardimciMalzemeMedyaYukle();
         await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
         //this.apretanRequestTemizle();
         await this.yardimciMalzemeListele();
+        await this.yardimciMalzemeMedyaYukle(
+          this.yardimciMalzemeRequestData.ID
+        );
       });
       this.kaydedildi = false;
     },
-    yardimciMalzemeYukle(satir) {
+    async yardimciMalzemeYukle(satir) {
       this.yardimciMalzemeRequestTemizle();
+
       this.yardimciMalzemeRequestData = {
         ID: satir.ID,
         birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
@@ -2462,27 +2495,91 @@ export default {
         MIN_STOK: satir.MIN_STOK,
         MIN_TEDARIK_MIK: satir.MIN_TEDARIK_MIK,
         MIN_TEDARIK_SURESI: satir.MIN_TEDARIK_SURE,
+        medias: [],
       };
-
+      await this.yardimciMalzemeMedyaYukle(satir.ID);
       this.yardimciMalzemeEditPopup = true;
     },
-    async yardimciMalzemeMedyaYukle() {
-      return;
-      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
-      var files = this.$refs.upload.filesx;
-      var request = new FormData();
+    async yardimciMalzemeMedyaYukle(satirId) {
+      var medyalar = await this.medyaGetir(satirId);
+      this.yardimciMalzemeRequestData.medias = [];
+      console.log(medyalar);
+      this.$refs.upload.srcs = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.yukluMedyalar = [];
+      this.$refs.upload.itemRemove = [];
 
-      var index = 0;
-      files.forEach((element) => {
-        request.append("file[" + index + "]", element);
-        index++;
-      });
-      await this.$http.post(this.urlRequest, request);
+      for (const medya of medyalar) {
+        var medyaSatir = {
+          url: medya.FULLFILENAME1,
+          type: medya.FULLFILENAME1.split(".").pop(),
+        };
+
+        if (
+          medyaSatir.type == "jpg" ||
+          medyaSatir.type == "png" ||
+          medyaSatir.type == "jpeg"
+        ) {
+          medyaSatir.type = "image";
+        }
+
+        this.yardimciMalzemeRequestData.medias.push(medyaSatir);
+        this.$refs.upload.srcs.push({
+          error: false,
+          orientation: "h",
+          percent: null,
+          remove: null,
+          src: medyaSatir.url,
+          type: medyaSatir.type,
+        });
+      }
+    },
+    async yardimciMalzemeMedyaKaydet() {
+      this.$vs.loading();
+      var yuklenecekMedyalar = this.$refs.upload.filesx;
+      var yukluMedyalar = this.$refs.upload.yukluMedyalar;
+
+      this.yardimciMalzemeRequestData.medias = [];
+
+      if (yuklenecekMedyalar.length > 0) {
+        var request = new FormData();
+        var index = 0;
+        for (const medya of yuklenecekMedyalar) {
+          var mediaRow = {
+            type: "",
+            url: "",
+          };
+          mediaRow.type = medya.type;
+          request.append("file[" + index + "]", medya);
+          var fileUrl = await this.$http.post(this.urlRequest, request);
+
+          mediaRow.url = fileUrl.data;
+          index++;
+          request = new FormData();
+
+          this.yardimciMalzemeRequestData.medias.push(mediaRow);
+        }
+      }
+      if (yukluMedyalar.length > 0) {
+        for (const medya of yukluMedyalar) {
+          var mediaRow = {
+            type: medya.type,
+            url: medya.src,
+          };
+          this.yardimciMalzemeRequestData.medias.push(mediaRow);
+        }
+      }
+
+      console.log(this.yardimciMalzemeRequestData.medias);
+      console.log(this.yardimciMalzemeRequestData.medias.length);
+      return true;
     },
     //#endregion
 
     //#region GENEL KODLAR
     async initPage() {
+      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
+
       if (this.comp.key == "TexStokKartTanimlariIplik") {
         this.$vs.loading();
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
@@ -2558,7 +2655,6 @@ export default {
       var ayarlar = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + key
       );
-      console.log(ayarlar.data);
       var columsData = ayarlar.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);
@@ -2579,6 +2675,14 @@ export default {
           key: "ID",
         }),
       });
+    },
+    async medyaGetir(arg) {
+      const args = {
+        metin1: arg,
+        queryKey: "StokKartiDokumanGetir",
+      };
+      var veri = await this.$http.post("v1/Dynamic/GetQueryReplaceData", args);
+      return JSON.parse(veri.data.data.dataJson);
     },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
@@ -2781,13 +2885,7 @@ export default {
         icon: tip ? "icon-check" : "icon-alert-circle",
       });
     },
-    errorUpload() {
-      this.$vs.notify({
-        color: "success",
-        title: "Upload Success",
-        text: "Lorem ipsum dolor sit amet, consectetur",
-      });
-    },
+
     //#endregion GENEL KODLAR
   },
   created() {
