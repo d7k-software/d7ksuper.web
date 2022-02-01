@@ -530,15 +530,12 @@
               </div>
             </div>
 
-            <div
-              class="vx-row sm:w-5/5 w-full"
-              style="margin-left: 0px; display: none"
-            >
+            <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <div class="vx-col sm:w-5/5 w-full">
                 <span>Eklenen Belgeler</span>
               </div>
-              <div class="vx-col" style="margin-left: 120px">
-                <vs-upload
+              <div class="vx-col">
+                <ozel-yukleyici
                   ref="upload"
                   :action="urlRequest"
                   :show-upload-button="false"
@@ -597,6 +594,8 @@ import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
+import OzelYukleyici from "../../components/ozelYukleyici/ozelYukleyici.vue";
+
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
@@ -620,6 +619,7 @@ export default {
     DxTextArea,
     vSelect,
     DxCheckBox,
+    OzelYukleyici,
     DxPopup,
     DxScrollView,
     DxButton,
@@ -875,6 +875,8 @@ export default {
         tEXT_TECH_2KOD: { KOD: "", AD: "" },
         rEFTEXT01: "",
         veritipi: "",
+
+        medias: [],
       },
       popupActivo: false,
       popupAdd: false,
@@ -888,21 +890,6 @@ export default {
   },
 
   methods: {
-    async setUpload() {
-      var firmSelected = this.users.firmSelected.split(" - ");
-      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=123&uygulamaAdi=TexStokKartTanimlari&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
-      var files = this.$refs.upload.filesx;
-      var request = new FormData();
-
-      var index = 0;
-      files.forEach((element) => {
-        request.append("file[" + index + "]", element);
-        index++;
-      });
-
-      var response = await axios.post(this.urlRequest, request);
-      return response;
-    },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -1061,26 +1048,7 @@ export default {
     },
     async kartDuzenle(deger) {
       this.popupTemizle();
-
-      var kri = {
-        metin1: deger.data.KOD,
-        queryKey: "StokKartiDokumanGetir",
-      };
-      var dokumanResponse = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kri
-      );
-
-      JSON.parse(dokumanResponse.data.data.dataJson).forEach((element) => {
-        console.log(element);
-        this.$refs.upload.srcs.push({
-          src: element.FULLFILENAME1,
-          orientation: "w",
-          percent: null,
-          error: false,
-          remove: null,
-        });
-      });
+      await this.yardimciMalzemeMedyaYukle(deger.data.KOD);
 
       this.requestKartAdd.kOD = deger.data.KOD;
       this.requestKartAdd.aD = deger.data.AD;
@@ -1124,7 +1092,46 @@ export default {
       this.requestKartAdd.veritipi = "create";
       //this.$vs.loading.close();
     },
+    async yardimciMalzemeMedyaKaydet() {
+      this.$vs.loading();
+      var yuklenecekMedyalar = this.$refs.upload.filesx;
+      var yukluMedyalar = this.$refs.upload.yukluMedyalar;
 
+      this.requestKartAdd.medias = [];
+
+      if (yuklenecekMedyalar.length > 0) {
+        var request = new FormData();
+        var index = 0;
+        for (const medya of yuklenecekMedyalar) {
+          var mediaRow = {
+            type: "",
+            url: "",
+          };
+          mediaRow.type = medya.type;
+          request.append("file[" + index + "]", medya);
+          var fileUrl = await this.$http.post(this.urlRequest, request);
+
+          mediaRow.url = fileUrl.data;
+          index++;
+          request = new FormData();
+
+          this.requestKartAdd.medias.push(mediaRow);
+        }
+      }
+      if (yukluMedyalar.length > 0) {
+        for (const medya of yukluMedyalar) {
+          var mediaRow = {
+            type: medya.type,
+            url: medya.src,
+          };
+          this.requestKartAdd.medias.push(mediaRow);
+        }
+      }
+
+      console.log(this.requestKartAdd.medias);
+      console.log(this.requestKartAdd.medias.length);
+      return true;
+    },
     async getKTA_DESENler() {
       if (this.kTA_DESENler == null) {
         this.kriterler1 = {
@@ -1273,6 +1280,40 @@ export default {
       });
       this.$refs.upload.srcs = [];
     },
+    async yardimciMalzemeMedyaYukle(satirId) {
+      var medyalar = await this.medyaGetir(satirId);
+      this.requestKartAdd.medias = [];
+      console.log(medyalar);
+      this.$refs.upload.srcs = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.yukluMedyalar = [];
+      this.$refs.upload.itemRemove = [];
+
+      for (const medya of medyalar) {
+        var medyaSatir = {
+          url: medya.FULLFILENAME1,
+          type: medya.FULLFILENAME1.split(".").pop(),
+        };
+
+        if (
+          medyaSatir.type == "jpg" ||
+          medyaSatir.type == "png" ||
+          medyaSatir.type == "jpeg"
+        ) {
+          medyaSatir.type = "image";
+        }
+
+        this.requestKartAdd.medias.push(medyaSatir);
+        this.$refs.upload.srcs.push({
+          error: false,
+          orientation: "h",
+          percent: null,
+          remove: null,
+          src: medyaSatir.url,
+          type: medyaSatir.type,
+        });
+      }
+    },
     async addKart() {
       if (
         this.requestKartAdd.kTA_DESENKOD == "" ||
@@ -1289,7 +1330,7 @@ export default {
         });
         return;
       }
-
+      await this.yardimciMalzemeMedyaKaydet();
       if (this.requestKartAdd.veritipi == "create") {
         var kriterler5 = {
           metin1: this.requestKartAdd.aD.trim(),
@@ -1326,7 +1367,6 @@ export default {
           t_t_2kod = this.requestKartAdd.tEXT_TECH_2KOD.KOD;
         }
       }
-      var dondata = await this.setUpload();
 
       var jsonmodel = {
         GK_1: this.stok00Krt.gk_1,
@@ -1349,17 +1389,8 @@ export default {
         document: [],
       };
 
-      dondata.data.Data.forEach((value, index) => {
-        jsonmodel.document.push(value.DocumentName);
-      });
-
-      this.$refs.upload.srcs.forEach((value, index) => {
-        console.log(value);
-        try {
-          if (value.src.includes("http")) {
-            jsonmodel.document.push(value.src);
-          }
-        } catch {}
+      this.requestKartAdd.medias.forEach((media) => {
+        jsonmodel.document.push(media.url);
       });
 
       var grideklemodel = {
@@ -1466,7 +1497,17 @@ export default {
         //this.requestKartAdd = null;
       }
     },
+    async medyaGetir(arg) {
+      const args = {
+        metin1: arg,
+        queryKey: "StokKartiDokumanGetir",
+      };
+      var veri = await this.$http.post("v1/Dynamic/GetQueryReplaceData", args);
+      return JSON.parse(veri.data.data.dataJson);
+    },
     async initTable() {
+      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
+
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
