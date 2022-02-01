@@ -1,20 +1,20 @@
 <template>
   <transition name="view-upload">
     <div ref="view" class="view-upload" @click="closeView">
-      <VueDocPreview
+      <!-- <VueDocPreview
         :url="src"
         type="office"
         style="width: inherit; margin: 50px"
-      />
+      /> -->
     </div>
   </transition>
 </template>
 <script>
-import VueDocPreview from "vue-doc-preview";
+// import VueDocPreview from "vue-doc-preview";
 
 export default {
   components: {
-    VueDocPreview,
+    // VueDocPreview,
   },
   name: "DocYuklemeGoruntuleyici",
   props: {

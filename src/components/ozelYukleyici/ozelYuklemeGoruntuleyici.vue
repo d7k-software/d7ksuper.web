@@ -6,11 +6,11 @@
   </transition>
 </template>
 <script>
-import VueDocPreview from "vue-doc-preview";
+// import VueDocPreview from "vue-doc-preview";
 
 export default {
   components: {
-    VueDocPreview,
+    // VueDocPreview,
   },
   name: "OzelYuklemeGoruntuleyici",
   props: {
