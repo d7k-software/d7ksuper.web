@@ -13,10 +13,11 @@ const router = new Router({
   scrollBehavior() {
     return {
       x: 0,
-      y: 0
+      y: 0,
     };
   },
-  routes: [{
+  routes: [
+    {
       // =============================================================================
       // MAIN LAYOUT ROUTES
       // =============================================================================
@@ -29,161 +30,169 @@ const router = new Router({
         {
           path: "/",
           name: "home",
-          component: () => import("./views/Home.vue")
+          component: () => import("./views/Home.vue"),
         },
         {
           path: "/finansHome",
           name: "finansHome",
-          component: () => import("./views/FinansHome.vue")
+          component: () => import("./views/FinansHome.vue"),
         },
         {
           path: "/finans",
           name: "finans",
-          component: () => import("./views/Finans.vue")
+          component: () => import("./views/Finans.vue"),
         },
         {
           path: "/priceList",
           name: "priceList",
-          component: () => import("./views/dinamicviewer/priceListView")
+          component: () => import("./views/dinamicviewer/priceListView"),
         },
         {
           path: "/countingResults",
           name: "countingResult",
-          component: () => import("./views/dinamicviewer/countingResultView")
+          component: () => import("./views/dinamicviewer/countingResultView"),
         },
         {
           path: "/countingSumResults",
           name: "countingSumResult",
-          component: () => import("./views/dinamicviewer/countingSumResultView")
+          component: () =>
+            import("./views/dinamicviewer/countingSumResultView"),
         },
         {
           path: "/orderList",
           name: "orderList",
-          component: () => import("./views/dinamicviewer/orderListView")
+          component: () => import("./views/dinamicviewer/orderListView"),
         },
         {
           path: "/modules/:paramsId",
           name: "home",
           props: true,
-          component: () => import("./views/CustomComponentPage.vue")
+          component: () => import("./views/CustomComponentPage.vue"),
         },
         //system logs
         {
           path: "/system/logs",
           name: "system_logs",
-          component: () => import("./views/system/system_logs.vue")
+          component: () => import("./views/system/system_logs.vue"),
         },
         {
           path: "/system/notifyView",
           name: "notifyView",
-          component: () => import("./views/system/notifyView.vue")
+          component: () => import("./views/system/notifyView.vue"),
         },
         {
           path: "/system/printer",
           name: "system_printer_label",
-          component: () => import("./views/system/system_printer_label.vue")
+          component: () => import("./views/system/system_printer_label.vue"),
         },
         {
           path: "/system/requestlogs",
           name: "system_requestlogs",
-          component: () => import("./views/system/system_request_logs.vue")
+          component: () => import("./views/system/system_request_logs.vue"),
         },
         {
           path: "/system/customer",
           name: "system_customer",
-          component: () => import("./views/system/system_customer.vue")
+          component: () => import("./views/system/system_customer.vue"),
         },
         {
           path: "/system/company/:customerId",
           name: "system_company",
-          component: () => import("./views/system/system_company.vue")
+          component: () => import("./views/system/system_company.vue"),
         },
         {
           path: "/system/users/:customerId",
           name: "system_users",
-          component: () => import("./views/system/system_users.vue")
+          component: () => import("./views/system/system_users.vue"),
         },
         {
           path: "/system/rolmodul",
           name: "system_rol_modul",
-          component: () => import("./views/system/system_rol_modul.vue")
+          component: () => import("./views/system/system_rol_modul.vue"),
         },
         {
           path: "/system/notificationView",
           name: "notificationView",
-          component: () => import("./views/system/notificationView.vue")
+          component: () => import("./views/system/notificationView.vue"),
         },
         {
           path: "/system/system_otpLog",
           name: "system_otpLog",
-          component: () => import("./views/system/system_otpLog.vue")
+          component: () => import("./views/system/system_otpLog.vue"),
         },
         {
           path: "/system/system_profile",
           name: "system_profile",
-          component: () => import("./views/system/system_profile.vue")
+          component: () => import("./views/system/system_profile.vue"),
         },
         {
           path: "/system/system_userCompany/:customerId/:Id",
           name: "system_userCompany",
-          component: () => import("./views/system/system_userCompany.vue")
+          component: () => import("./views/system/system_userCompany.vue"),
         },
         {
           path: "/system/system_contactUs",
           name: "system_contactUs",
-          component: () => import("./views/system/system_contactUs.vue")
+          component: () => import("./views/system/system_contactUs.vue"),
         },
         {
           path: "/system/system_componentSettings/:customerId",
           name: "system_componentSettings",
-          component: () => import("./views/system/system_componentSettings.vue")
+          component: () =>
+            import("./views/system/system_componentSettings.vue"),
         },
         {
           path: "/system/system_roleView",
           name: "system_roleView",
-          component: () => import("./views/system/system_roleView.vue")
+          component: () => import("./views/system/system_roleView.vue"),
         },
         {
           path: "/system/system_permissionview/:roleId",
           name: "system_permissionview",
-          component: () => import("./views/system/system_permissionview.vue")
+          component: () => import("./views/system/system_permissionview.vue"),
         },
         {
           path: "/system/system_permissionSettingsView/:roleId",
           name: "system_permissionSettingsView",
-          component: () => import("./views/system/system_permissionSettingsView.vue")
+          component: () =>
+            import("./views/system/system_permissionSettingsView.vue"),
         },
         {
           path: "/system/system_alluser",
           name: "system_alluser",
-          component: () => import("./views/system/system_alluser.vue")
+          component: () => import("./views/system/system_alluser.vue"),
         },
         {
           path: "/system/system_allPermission",
           name: "system_allPermission",
-          component: () => import("./views/system/system_allPermission.vue")
+          component: () => import("./views/system/system_allPermission.vue"),
         },
         {
           path: "/system/system_modulview",
           name: "system_modulview",
-          component: () => import("./views/system/system_modulview.vue")
+          component: () => import("./views/system/system_modulview.vue"),
         },
         {
           path: "/system/system_pageview/:moduleId",
           name: "system_pageview",
-          component: () => import("./views/system/system_pageview.vue")
+          component: () => import("./views/system/system_pageview.vue"),
         },
         {
           path: "/system/system_component/:pageId",
           name: "system_component",
-          component: () => import("./views/system/system_component.vue")
+          component: () => import("./views/system/system_component.vue"),
         },
         {
           path: "/system/system_queries",
           name: "system_queries",
-          component: () => import("./views/system/system_queries.vue")
-        }
-      ]
+          component: () => import("./views/system/system_queries.vue"),
+        },
+        {
+          path: "/system/system_macros",
+          name: "system_macros",
+          component: () => import("./views/system/system_macros.vue"),
+        },
+      ],
     },
     // =============================================================================
     // FULL PAGE LAYOUTS
@@ -200,53 +209,53 @@ const router = new Router({
           path: "/m/pivotViewer",
           name: "m-stock",
           component: () =>
-            import("@/views/dinamicviewer/mobilePivotProduct.vue")
+            import("@/views/dinamicviewer/mobilePivotProduct.vue"),
         },
         {
           path: "/pages/login",
           name: "page-login",
-          component: () => import("@/views/pages/Login.vue")
+          component: () => import("@/views/pages/Login.vue"),
         },
         {
           path: "/pages/forgotpassword",
           name: "page-forgot-password",
-          component: () => import("@/views/pages/ForgotPassword.vue")
+          component: () => import("@/views/pages/ForgotPassword.vue"),
         },
         {
           path: "/pages/resetpassword/:code",
           name: "page-reset-password",
           props: true,
-          component: () => import("@/views/pages/ResetPassword.vue")
+          component: () => import("@/views/pages/ResetPassword.vue"),
         },
         {
           path: "/pages/register",
           name: "page-register",
-          component: () => import("@/views/pages/Register.vue")
+          component: () => import("@/views/pages/Register.vue"),
         },
         {
           path: "/pages/error-404",
           name: "page-error-404",
-          component: () => import("@/views/pages/Error404.vue")
+          component: () => import("@/views/pages/Error404.vue"),
         },
         {
           path: "/pages/error-403",
           name: "page-error-403",
-          component: () => import("@/views/pages/NotAuthorized.vue")
-        }
-      ]
+          component: () => import("@/views/pages/NotAuthorized.vue"),
+        },
+      ],
     },
     {
       path: "/printerService",
       name: "printer",
       props: true,
-      component: () => import("./views/dinamicviewer/graphicPrintPage.vue")
+      component: () => import("./views/dinamicviewer/graphicPrintPage.vue"),
     },
     // Redirect to 404 page, if no match found
     {
       path: "*",
-      redirect: "/pages/error-404"
-    }
-  ]
+      redirect: "/pages/error-404",
+    },
+  ],
 });
 
 router.afterEach(() => {
@@ -256,7 +265,6 @@ router.afterEach(() => {
     appLoading.style.display = "none";
   }
 });
-
 
 router.beforeEach((to, from, next) => {
   //console.log("RouterName: " + to.name);

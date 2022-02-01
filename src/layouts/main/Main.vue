@@ -35,7 +35,7 @@
       :navMenuItems="navMenuItems"
       title="D7KSUPER"
       parent=".layout--main"
-      style="z-index:7 !important;"
+      style="z-index: 7 !important"
     />
 
     <div
@@ -84,8 +84,6 @@
                 v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
                 class="router-header flex flex-wrap items-center mb-6"
               >
-        
-              
                 <div
                   class="content-area__heading"
                   :class="{
@@ -484,13 +482,20 @@ export default {
         slug: "/system/system_modulview",
         icon: "TargetIcon",
       };
-       var sub_menu_itemsRole3 = {
+      var sub_menu_itemsRole3 = {
         url: "/system/system_queries",
         name: "SORGU İŞLEMLERİ",
         slug: "/system/system_queries",
         icon: "TargetIcon",
       };
+      var sub_menu_itemsRole4 = {
+        url: "/system/system_macros",
+        name: "MAKRO İŞLEMLERİ",
+        slug: "/system/system_macros",
+        icon: "TargetIcon",
+      };
       menu_addedRoles.items.push(sub_menu_itemsRole);
+      menu_addedRoles.items.push(sub_menu_itemsRole4);
       menu_addedRoles.items.push(sub_menu_itemsRole2);
       menu_addedRoles.items.push(sub_menu_itemsRole3);
       returnedMenu.push(menu_addedRoles);
