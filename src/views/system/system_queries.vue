@@ -17,18 +17,22 @@
           <DxDataGrid
             :data-source="tempQuerys"
             :remote-operations="false"
+            :allow-column-resizing="true"
             :allow-column-reordering="true"
+            column-resizing-mode="widget"
             :row-alternation-enabled="true"
+            :column-min-width="50"
             :show-borders="true"
           >
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn data-field="id" caption="Sorgu Id" :width="100" />
+            <DxColumn data-field="id" caption="Id" align="center" :width="75" />
 
-            <DxColumn data-field="caption" caption="Sorgu Adı" :width="350" />
+            <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
             <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
+            <DxColumn data-field="component.caption" caption="Bağlı Modül" />
 
             <DxColumn
               data-field="customer"
@@ -103,7 +107,6 @@
               :width="160"
             />
 
-            
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -118,11 +121,23 @@
                       () => {
                         detailsQueryPopup = true;
                         selectedQuery = data.data;
+                        console.log(selectedQuery);
                       }
                     "
                   ></vs-button>
                 </vx-tooltip>
-                 <vx-tooltip text="Sorgu Sil">
+                <vx-tooltip text="Sorgu Kopyala">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="kopyala(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Sorgu Sil">
                   <vs-button
                     style="margin-left: 5px"
                     radius
@@ -140,7 +155,7 @@
                 </vx-tooltip>
               </div>
             </template>
-             
+
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
@@ -186,6 +201,21 @@
         class="w-full"
         style="margin-top: 10px"
       />
+
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        label="Bağlı Komponent"
+        v-model="selectedQuery.componentId"
+      >
+        <vs-select-item
+          :value="compo.id"
+          :text="compo.caption"
+          v-for="compo in components"
+          :key="compo.id"
+        />
+      </vs-select>
+
       <vs-select
         autocomplete
         class="selectExample w-full"
@@ -257,7 +287,6 @@
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
         <vs-select-item :value="2" text="IBMDB2" />
-
       </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
@@ -301,6 +330,7 @@
         class="w-full"
         style="margin-top: 10px"
       />
+
       <br />
       <div id="account-manage-buttons" class="vx-col w-full flex">
         <button
@@ -321,6 +351,19 @@
         </button>
       </div>
       <br />
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        label="Bağlı Komponent"
+        v-model="requestQueryAdd.componentId"
+      >
+        <vs-select-item
+          :value="compo.id"
+          :text="compo.caption"
+          v-for="compo in components"
+          :key="compo.id"
+        />
+      </vs-select>
       <vs-select
         autocomplete
         class="selectExample w-full"
@@ -415,27 +458,30 @@
       >
     </vs-popup>
 
-     <vs-popup
+    <vs-popup
       class="holamundo"
       title="Uyarı"
       height="auto"
       :active.sync="popupDeleteQueries"
-    ><div class="text" style=" margin:5% !important;"> 
-      <p style="text-align:center !important;"> <b>  Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b></p></div>
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
 
-      <div class="vx-row" style=" margin:5% !important;"> 
-        <div class="vx-col sm:w-1/2 w-full"  >
-          <vs-button            
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
             color="success"
             type="border"
             class="w-full"
             @click="deleteQuery()"
             >Evet</vs-button
-          >         
+          >
         </div>
-        <div class="vx-col sm:w-1/2 w-full" >        
-          <vs-button            
-            class="w-full"           
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
             color="danger"
             type="border"
             @click="closePopup()"
@@ -443,7 +489,6 @@
           >
         </div>
       </div>
-      
     </vs-popup>
   </div>
 </template>
@@ -485,12 +530,15 @@ export default {
       isNavOpen: false,
       newsData: [],
       wasSidebarOpen: null,
+      selectedComponent: [],
+      components: [],
       pageSizes: [50, 100, 200, 500],
       cmOptions: {
-        styleActiveLine: true,
+        styleActiveLine: false,
         lineNumbers: true,
-        tabSize: 5,
-        mode: "text/x-mysql",
+        tabSize: 4,
+        mode: "text/x-sql",
+        lineWrapping: true,
         theme: "solarized light",
         line: true,
       },
@@ -519,7 +567,7 @@ export default {
           dbTypeValue: "ORACLE",
           id: 1,
         },
-         {
+        {
           dbTypeValue: "IBMDB2",
           id: 2,
         },
@@ -535,10 +583,11 @@ export default {
         customerId: null,
         companyId: null,
         userId: null,
+        componentId: null,
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
-      popupDeleteQueries:false,
+      popupDeleteQueries: false,
     };
   },
   metaInfo() {
@@ -551,14 +600,21 @@ export default {
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
     },
+    kopyala(sorgu) {
+      this.addQueryPopup = true;
+      this.requestQueryAdd.caption = sorgu.caption;
+      this.requestQueryAdd.queryKey = sorgu.queryKey;
+      this.requestQueryAdd.queryText = sorgu.queryText;
+      this.requestQueryAdd.queryAccessType = sorgu.queryAccessType;
+    },
     async addQuery() {
       this.requestQueryAdd.erpType = this.requestQueryAdd.erpType.id;
       this.requestQueryAdd.erpDbType = this.requestQueryAdd.erpDbType.id;
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
-        .then((response) => {
+        .then(async (response) => {
           this.addQueryPopup = false;
-          this.getData();
+          await this.getData();
           notify(response.data.message, "success", 1500);
         });
       this.requestQueryAdd.caption = "";
@@ -570,6 +626,7 @@ export default {
     async getData() {
       this.modules = await services.get("Module/GetModules", this);
       this.tempModules = this.modules;
+      this.components = await services.get("Component/GetComponents", this);
     },
     async getCustomers() {
       this.customers = await services.get("Customer/GetCustomers", this);
@@ -577,9 +634,9 @@ export default {
     async updateQuery() {
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
-        .then((response) => {
+        .then(async (response) => {
           this.detailsQueryPopup = false;
-          this.getData();
+          await this.getData();
           notify(response.data.message, "success", 1500);
         });
     },
@@ -607,19 +664,16 @@ export default {
       this.companys = await services.get("Company/GetCompany", this);
     },
     async deleteQuery() {
-       this.$vs.loading();
-      await services.get(
-        "Query/DeleteQuery/" + this.selectedQuery.id,
-        this
-      );
+      this.$vs.loading();
+      await services.get("Query/DeleteQuery/" + this.selectedQuery.id, this);
       notify("Sorgu Başarıyla Silindi", "success", 1500);
-      this.popupDeleteQueries=false;
+      this.popupDeleteQueries = false;
       this.getRoles();
       this.$vs.loading.close();
     },
-    closePopup(){
-      this.popupDeleteQueries=false;
-    }
+    closePopup() {
+      this.popupDeleteQueries = false;
+    },
   },
   components: {
     DxDataGrid,
@@ -630,6 +684,7 @@ export default {
     DxPaging,
     DxSearchPanel,
     DxHeaderFilter,
+
     DxFilterRow,
     DxFilterPanel,
     DxFilterBuilderPopup,
