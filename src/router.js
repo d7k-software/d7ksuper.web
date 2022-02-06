@@ -37,6 +37,7 @@ const router = new Router({
           name: "finansHome",
           component: () => import("./views/FinansHome.vue"),
         },
+         
         {
           path: "/finans",
           name: "finans",
@@ -210,6 +211,11 @@ const router = new Router({
           name: "m-stock",
           component: () =>
             import("@/views/dinamicviewer/mobilePivotProduct.vue"),
+        },
+        {
+          path: "/testPage",
+          name: "testPage",
+          component: () => import("./views/testPage.vue"),
         },
         {
           path: "/pages/login",
