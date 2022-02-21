@@ -142,7 +142,7 @@
       <vs-button
         color="success"
         class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE')"
+        @click="VarsayilanAta('AMBCODE', 'STOK20')"
       >
         Bu Depoyu Üretim Fişinde Varsayılan Üretim Deposu Olarak Ata
       </vs-button>
@@ -151,9 +151,29 @@
         style="margin-top: 10px"
         color="orange"
         class="lg:w-full"
-        @click="VarsayilanAta('IMALATAMBCODE')"
+        @click="VarsayilanAta('IMALATAMBCODE', 'STOK20')"
       >
         Bu Depoyu Üretim Fişinde Varsayılan Tüketim Deposu Olarak Ata
+      </vs-button>
+
+      <br />
+      <vs-button
+        style="margin-top: 10px"
+        color="blue"
+        class="lg:w-full"
+        @click="VarsayilanAta('AMBCODE', 'STOK60')"
+      >
+        Bu Depoyu Varsayılan Sevkiyat Deposu Olarak Ata
+      </vs-button>
+
+      <br />
+      <vs-button
+        style="margin-top: 10px"
+        color="green"
+        class="lg:w-full"
+        @click="VarsayilanAta('AMBCODE', 'STOK29')"
+      >
+        Bu Depoyu Varsayılan Satınalma Deposu Olarak Ata
       </vs-button>
     </div>
   </div>
@@ -383,7 +403,7 @@ export default {
         this.EvrakYukle(this.TABLE.KOD, "");
       }
     },
-    async VarsayilanAta(deger0) {
+    async VarsayilanAta(deger0, table) {
       if (this.TABLE.KOD == "") {
         this.$vs.dialog({
           color: "danger",
@@ -395,7 +415,7 @@ export default {
         return;
       }
       var kriterler78 = {
-        modul: "STOK20",
+        modul: table,
         talep: deger0,
         deger: this.TABLE.KOD,
       };

@@ -208,16 +208,14 @@
       </div>
     </div>
 
-    <vs-divider />
+    <!-- <vs-divider />
 
-    <vs-divider />
+    <vs-divider /> -->
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
       <DxDataGrid
         id="gridContainer"
         :data-source="dataSource"
         :show-borders="true"
-        @row-updated="calcTottal"
-        @row-removed="calcTottal"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
@@ -232,7 +230,20 @@
         />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="false" />
-
+        <DxColumn
+          :width="100"
+          data-field="SIPARISNO"
+          caption="Sipariş No"
+          :allow-editing="false"
+        >
+        </DxColumn>
+        <DxColumn
+          :width="180"
+          data-field="MUSTERIKODU_AD"
+          caption="Müşteri"
+          :allow-editing="false"
+        >
+        </DxColumn>
         <DxColumn
           :width="120"
           data-field="KOD"
@@ -477,6 +488,9 @@ export default {
           AD: "",
           SF_MIKTAR: 0,
           SF_SF_UNIT: "",
+          MUSTERIKODU_AD: "",
+          SIPARTNO: "",
+          SIPARISNO: "",
         },
       ],
       popupAdd: false,
@@ -585,7 +599,6 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-      console.log(satirdata);
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {
@@ -595,6 +608,7 @@ export default {
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
+          SIPARTNO: or.SIPARTNO,
         };
         req.push(reqItem);
       });
@@ -605,7 +619,6 @@ export default {
         IMALATAMBCODE: this.STOK20E.IMALATAMBCODE,
         data: req,
       };
-      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -774,7 +787,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.STOK20E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
@@ -838,6 +850,8 @@ export default {
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
           SF_SF_UNIT: this.secilenUrun.IUNIT,
+          MUSTERIKODU_AD: "",
+          SIPARTNO: "",
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
@@ -850,8 +864,31 @@ export default {
     this.getAMBCODE();
     this.getIMALATAMBCODE();
     var self = this;
-    emitter.on("EvrakYukleSTOK20", function (evrakno) {
+
+    emitter.on("EvragiYukle", function (evrakno) {
       self.EvrakYukle(evrakno, "");
+    });
+
+    emitter.on("SiparisYukle", function (satirdata) {
+      const data = satirdata;
+
+      data.forEach((or) => {
+        self.dataSource
+          .store()
+          .insert({
+            KOD: or.KOD,
+            KOD2: or.KOD2,
+            AD: or.AD,
+            SF_MIKTAR: or.SF_MIKTAR,
+            SF_SF_UNIT: or.SF_SF_UNIT,
+            MUSTERIKODU_AD: or.MUSTERIKODU_AD,
+            SIPARTNO: or.ARTNO,
+            SIPARISNO: or.ARTNO !== "" ? or.ARTNO.substr(1, 10) : "",
+          })
+          .then(() => self.dataSource.reload());
+      });
+
+      //self.EvrakYukle(evrakno, "");
     });
   },
 };

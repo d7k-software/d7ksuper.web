@@ -159,6 +159,12 @@
       :comp="comp"
     />
 
+    <satis-akibetRaporu01
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatisAkibetRaporu01'"
+      :comp="comp"
+    />
+
     <tex-satinAlmaSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatinAlmaSiparisi'"
@@ -186,6 +192,55 @@
       v-if="type == 0 && comp.key == 'UretimFisiGirisi'"
       :comp="comp"
     />
+
+    <uretim-fisiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimFisiSiparisSecimEkrani'"
+      :comp="comp"
+    />
+
+    <uretim-fisiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimFisiListele'"
+      :comp="comp"
+    />
+
+    <sevk-irsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesi'"
+      :comp="comp"
+    />
+
+    <sevk-irsaliyesiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesiSiparisSecimEkrani'"
+      :comp="comp"
+    />
+
+    <sevk-irsaliyesiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SevkIrsaliyesiListele'"
+      :comp="comp"
+    />
+
+    <satinalma-irsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesi'"
+      :comp="comp"
+    />
+
+    <satinalma-irsaliyesiSiparisSecimEkrani
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiSiparisSecimEkrani'"
+      :comp="comp"
+    />
+
+    <satinalma-irsaliyesiListele
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIrsaliyesiListele'"
+      :comp="comp"
+    />
+
     <stok-acilisFisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'StokAcilisFisi'"
@@ -211,10 +266,11 @@
       v-if="type == 1804 && comp.key == 'SevkiyatRaporuTemsilci'"
       :comp="comp"
     />
-    <barkod-temelli
+
+    <!-- <barkod-temelli
       :comp="comp"
       v-if="type == 0 && comp.key == 'SevkIrsaliyesi'"
-    />
+    /> -->
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
 
@@ -253,8 +309,11 @@ import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgacl
 import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciEkstratorPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
+
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
+import SatisAkibetRaporu01 from "../cusomview/satisAkibetRaporu01.vue";
+
 import TexSatinAlmaSiparisi from "../cusomview/texSatinalmaSiparisi.vue";
 import TexSatinAlmaSiparisListesi from "../cusomview/texSatinalmaSiparisListesi.vue";
 import SevkiyatRaporuTemel from "../cusomview/raporSevkiyatRaporuTemel";
@@ -267,7 +326,19 @@ import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclar
 import BarkodTemelli from "../cusomview/barkodTemelli";
 import OperatorTanimlari from "../cusomview/GenelKartTanimlari";
 import DepoTanimlari from "../cusomview/GenelKartTanimlari";
+
 import UretimFisiGirisi from "../cusomview/UretimFisiGirisi";
+import UretimFisiSiparisSecimEkrani from "../cusomview/UretimFisiSiparisSecimEkrani";
+import UretimFisiListele from "../cusomview/UretimFisiListele";
+
+import SevkIrsaliyesi from "../cusomview/SevkIrsaliyesi";
+import SevkIrsaliyesiSiparisSecimEkrani from "../cusomview/SevkIrsaliyesiSiparisSecimEkrani";
+import SevkIrsaliyesiListele from "../cusomview/SevkIrsaliyesiListele";
+
+import SatinalmaIrsaliyesi from "../cusomview/SatinalmaIrsaliyesi";
+import SatinalmaIrsaliyesiSiparisSecimEkrani from "../cusomview/SatinalmaIrsaliyesiSiparisSecimEkrani";
+import SatinalmaIrsaliyesiListele from "../cusomview/SatinalmaIrsaliyesiListele";
+
 import StokAcilisFisi from "../cusomview/StokAcilisFisi";
 export default {
   components: {
@@ -304,14 +375,31 @@ export default {
       TexStokKartlariUrunAgaciEkstratorUretim,
     "tex-stokKartlariUrunAgaciEkstratorPaketleme":
       TexStokKartlariUrunAgaciEkstratorPaketleme,
+
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
+    "satis-akibetRaporu01": SatisAkibetRaporu01,
+
     "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
     "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
     "operator-tanimlari": OperatorTanimlari,
     "depo-tanimlari": DepoTanimlari,
+
     "uretim-fisiGirisi": UretimFisiGirisi,
+    "uretim-fisiSiparisSecimEkrani": UretimFisiSiparisSecimEkrani,
+    "uretim-fisiListele": UretimFisiListele,
+
+    "sevk-irsaliyesi": SevkIrsaliyesi,
+    "sevk-irsaliyesiSiparisSecimEkrani": SevkIrsaliyesiSiparisSecimEkrani,
+    "sevk-irsaliyesiListele": SevkIrsaliyesiListele,
+
+    "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
+    "satinalma-irsaliyesiSiparisSecimEkrani":
+      SatinalmaIrsaliyesiSiparisSecimEkrani,
+    "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
+
     "stok-acilisFisi": StokAcilisFisi,
+
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
