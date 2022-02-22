@@ -47,7 +47,10 @@
         <span>Açıklama</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-       <vs-textarea placeholder="Açıklama" v-model="requestGraphic.description" />         
+        <vs-textarea
+          placeholder="Açıklama"
+          v-model="requestGraphic.description"
+        />
       </div>
     </div>
     <div class="vx-row mb-6">
@@ -63,7 +66,7 @@
         <span>Tarih</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-         <flat-pickr v-model="requestGraphic.workDate" />
+        <flat-pickr v-model="requestGraphic.workDate" />
       </div>
     </div>
     <vs-row>
@@ -135,8 +138,8 @@ import DxSelectBox from "devextreme-vue/select-box";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
 import vSelect from "vue-select";
-import flatPickr from 'vue-flatpickr-component';
-import 'flatpickr/dist/flatpickr.css';
+import flatPickr from "vue-flatpickr-component";
+import "flatpickr/dist/flatpickr.css";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxTextArea from "devextreme-vue/text-area";
@@ -169,7 +172,7 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
-    flatPickr
+    flatPickr,
   },
   props: {
     requestGraphic: {
@@ -221,7 +224,7 @@ export default {
       requestGraphic: [],
       openUserModel: false,
       openCustomer: false,
-       date: null,
+      date: null,
     };
   },
   watch: {
@@ -256,7 +259,7 @@ export default {
     async saveSpecialCustomer() {
       this.openCustomer = false;
     },
-    async saveWork() {      
+    async saveWork() {
       if (
         this.requestGraphic.customerName == null ||
         this.requestGraphic.customerName == ""
@@ -286,11 +289,12 @@ export default {
       });
 
       this.requestGraphic.productName = "";
-      this.requestGraphic.customerName = "";
+      this.requestGraphic.customerName = null;
       this.requestGraphic.description = "";
       this.requestGraphic.workTime = "";
       this.requestGraphic.workDate = "";
       this.selectedStatus = null;
+      this.selected = null;
 
       notify(
         "Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",

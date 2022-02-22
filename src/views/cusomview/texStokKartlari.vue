@@ -1384,6 +1384,58 @@
     </div>
     <!-- YARDIMCI MALZEME OZEL POPUP -->
 
+    <!-- YARDIMCI MALZEME OZEL POPUP -->
+    <div v-if="comp.key == 'TexStokKartTanimlariSacak'" class="vx-row">
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Saçak Tanımlama"
+        :active.sync="sacakEditPopup"
+      >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+          <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
+            <div class="vx-col w-full">
+              <div style="float: right">
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="sacakKaydet"
+                  >Kaydet</vs-button
+                >
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="sacakKaydetKapat"
+                  >Kaydet & Kapat</vs-button
+                >
+                <vs-button
+                  color="warning"
+                  type="border"
+                  class="mb-2"
+                  @click="sacakRequestTemizle"
+                  >Temizle</vs-button
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+      </vs-popup>
+    </div>
+    <!-- YARDIMCI MALZEME OZEL POPUP -->
+
     <!-- GENEL KULLANIM İÇİN GRİD -->
     <DxDataGrid
       :data-source="dataSource"
@@ -1750,6 +1802,7 @@ export default {
       urlRequest: "",
       apretanEditPopup: false,
       yardimciMalzemeEditPopup: false,
+      sacakEditPopup: false,
       birimler: [],
       iplikNumaralari: [],
       turSayilari: [],
@@ -2576,6 +2629,226 @@ export default {
     },
     //#endregion
 
+    //#region YARDIMCI MALZEME
+    sacakRequestTemizle() {
+      this.sacakRequestData = {
+        ID: "",
+        KOD: "",
+        MALZGRUBU: null,
+        AD: "",
+        STNALMA: null,
+        SARF: null,
+        DO: null,
+        MALZCINSI: null,
+        OLCU: "",
+        BASKITURU: null,
+        KALITE: "",
+        KALINLIK: "",
+        RENK: null,
+        ICCAP: "",
+        DISCAP: "",
+        ETKALINLIGI: "",
+        MIN_STOK: "",
+        MIN_TEDARIK_MIK: "",
+        MIN_TEDARIK_SURESI: "",
+        birim: null,
+        medias: [],
+      };
+      this.$validator.reset();
+    },
+    async sacakListele() {
+      await this.gridDataGetir("TexStokKartTanimlariSacakListele");
+      await this.gridAyarGetir(this.comp.key);
+    },
+    async sacakKaydetKapat() {
+      this.sacakKaydet();
+      this.sacakEditPopup = false;
+    },
+    async sacakKaydet() {
+      this.kaydedildi = true;
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
+        const stokKartiRequest = {
+          KOD:
+            this.aktifDurum == "create"
+              ? ""
+              : this.yardimciMalzemeRequestData.ID,
+          veritipi: this.aktifDurum,
+          STOK_KODU: this.yardimciMalzemeRequestData.KOD,
+          STOK_ADI: this.yardimciMalzemeRequestData.AD,
+          IUNITKOD: this.bosMuKod(this.yardimciMalzemeRequestData.SARF).KOD,
+          KART_TIPI: "YARDIMCI",
+          KTA_Listesi: [],
+          TEXT_Alanlari: [],
+          SAYI_Alanlari: [],
+          OZEL_Alanlar: [], //BUNLARI DEĞERLLENDİRERİLİMMİMİ
+          MEDYALAR: [],
+        };
+
+        stokKartiRequest.MEDYALAR = [];
+
+        if (this.yardimciMalzemeRequestData.medias.length > 0) {
+          this.yardimciMalzemeRequestData.medias.forEach((media) => {
+            stokKartiRequest.MEDYALAR.push(media);
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.MALZGRUBU != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "MALZGRUBU",
+            Value: this.yardimciMalzemeRequestData.MALZGRUBU.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.STNALMA != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "STNALMA",
+            Value: this.yardimciMalzemeRequestData.STNALMA.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.SARF != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "SARF",
+            Value: this.yardimciMalzemeRequestData.SARF.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.DO != null) {
+          stokKartiRequest.SAYI_Alanlari.push(
+            this.yardimciMalzemeRequestData.DO
+          );
+        }
+
+        if (this.yardimciMalzemeRequestData.MALZCINSI != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "MALZCINSI",
+            Value: this.yardimciMalzemeRequestData.MALZCINSI.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.RENK != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "RENK_YRDM",
+            Value: this.yardimciMalzemeRequestData.RENK.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.OLCU != null) {
+          stokKartiRequest.TEXT_Alanlari.push(
+            this.yardimciMalzemeRequestData.OLCU
+          );
+        }
+
+        if (this.yardimciMalzemeRequestData.BASKITURU != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "BASKITURU",
+            Value: this.yardimciMalzemeRequestData.BASKITURU.KOD,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.KALITE != null) {
+          stokKartiRequest.TEXT_Alanlari.push(
+            this.yardimciMalzemeRequestData.KALITE
+          );
+        }
+
+        if (this.yardimciMalzemeRequestData.KALINLIK != null) {
+          stokKartiRequest.TEXT_Alanlari.push(
+            this.yardimciMalzemeRequestData.KALINLIK
+          );
+        }
+
+        if (this.yardimciMalzemeRequestData.ICCAP != null) {
+          stokKartiRequest.OZEL_Alanlar.push({
+            Key: "ICCAP",
+            Value: this.yardimciMalzemeRequestData.ICCAP,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.DISCAP != null) {
+          stokKartiRequest.OZEL_Alanlar.push({
+            Key: "DISCAP",
+            Value: this.yardimciMalzemeRequestData.DISCAP,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.ETKALINLIGI != null) {
+          stokKartiRequest.SAYI_Alanlari.push(
+            this.yardimciMalzemeRequestData.ETKALINLIGI
+          );
+        }
+
+        if (this.yardimciMalzemeRequestData.MIN_STOK != null) {
+          stokKartiRequest.OZEL_Alanlar.push({
+            Key: "MIN_STOK",
+            Value: this.yardimciMalzemeRequestData.MIN_STOK,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK != null) {
+          stokKartiRequest.OZEL_Alanlar.push({
+            Key: "MIN_TEDARIK",
+            Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK,
+          });
+        }
+
+        if (this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI != null) {
+          stokKartiRequest.OZEL_Alanlar.push({
+            Key: "TEDARIK_SURE",
+            Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI,
+          });
+        }
+
+        await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
+        //this.apretanRequestTemizle();
+        await this.yardimciMalzemeListele();
+        await this.yardimciMalzemeMedyaYukle(
+          this.yardimciMalzemeRequestData.ID
+        );
+      });
+      this.kaydedildi = false;
+    },
+    async sacakYukle(satir) {
+      this.sacakRequestTemizle();
+
+      this.sacakRequestData = {
+        ID: satir.ID,
+        birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
+        KOD: satir.KOD,
+        AD: satir.AD,
+        MALZGRUBU: {
+          KOD: satir.KTA_MALZEMEGRUBU_KOD,
+          AD: satir.KTA_MALZEMEGRUBU_AD,
+        },
+        STNALMA: { KOD: satir.KTA_SATINALMA_KOD, AD: satir.KTA_SATINALMA_AD },
+        SARF: { KOD: satir.KTA_SARF_KOD, AD: satir.KTA_SARF_AD },
+        DO: satir.DO,
+        MALZCINSI: {
+          KOD: satir.KTA_MALZEMECINSI_KOD,
+          AD: satir.KTA_MALZEMECINSI_AD,
+        },
+        OLCU: satir.OLCU,
+        BASKITURU: { KOD: satir.KTA_BASKITURU_KOD, AD: satir.KTA_BASKITURU_AD },
+        KALITE: satir.KALITE,
+        KALINLIK: satir.KALINLIK,
+        RENK: { KOD: satir.KTA_RENK_KOD, AD: satir.KTA_RENK_AD },
+        ICCAP: satir.ICCAP,
+        DISCAP: satir.DISCAP,
+        ETKALINLIGI: satir.ETKALINLIGI,
+        MIN_STOK: satir.MIN_STOK,
+        MIN_TEDARIK_MIK: satir.MIN_TEDARIK_MIK,
+        MIN_TEDARIK_SURESI: satir.MIN_TEDARIK_SURE,
+        medias: [],
+      };
+      await this.yardimciMalzemeMedyaYukle(satir.ID);
+      this.yardimciMalzemeEditPopup = true;
+    },
+
+    //#endregion
+
     //#region GENEL KODLAR
     async initPage() {
       this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
@@ -2612,6 +2885,10 @@ export default {
         this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
         this.malzemeCinsleri = await this.grupGetir("GECOUST", "!GRUP14");
         this.baskiTurleri = await this.grupGetir("GECOUST", "!GRUP15");
+        this.$vs.loading.close();
+      } else if (this.comp.key == "TexStokKartTanimlariSacak") {
+        this.$vs.loading();
+        this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.$vs.loading.close();
       }
     },
@@ -2733,6 +3010,9 @@ export default {
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
         this.yardimciMalzemeRequestTemizle();
         this.yardimciMalzemeEditPopup = true;
+      } else if (this.comp.key == "TexStokKartTanimlariSacak") {
+        this.sacakRequestTemizle();
+        this.sacakEditPopup = true;
       }
       this.$validator.reset();
     },
@@ -2748,6 +3028,8 @@ export default {
         await this.apretanListele();
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
         await this.yardimciMalzemeListele();
+      } else if (this.comp.key == "TexStokKartTanimlariSacak") {
+        await this.sacakListele();
       }
       this.$vs.loading.close();
     },
@@ -2833,6 +3115,8 @@ export default {
         this.apretanYukle(satir);
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
         this.yardimciMalzemeYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariSacak") {
+        this.sacakYukle(satir);
       }
     },
     satirKopyala(satir) {
@@ -2850,6 +3134,8 @@ export default {
         this.apretanYukle(satir);
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
         this.yardimciMalzemeYukle(satir);
+      } else if (this.comp.key == "TexStokKartTanimlariSacak") {
+        this.sacakYukle(satir);
       }
     },
     urunAgacinaGec(satir) {

@@ -35,7 +35,7 @@
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
 
             <DxColumn
-              data-field="customer"
+              data-field="customer.caption"
               cell-template="caption"
               caption="Müşteri"
             />
@@ -103,9 +103,12 @@
 
             <DxColumn
               caption="İşlem"
+              :fixed="true"
+              fixedPosition="right"
               cell-template="settingTemplate"
               :width="160"
             />
+            <DxColumnFixing :enabled="true" />
 
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -502,6 +505,7 @@ import {
   DxGroupPanel,
   DxPager,
   DxPaging,
+  DxColumnFixing,
   DxSearchPanel,
   DxHeaderFilter,
   DxFilterRow,
@@ -678,6 +682,7 @@ export default {
   components: {
     DxDataGrid,
     DxColumn,
+    DxColumnFixing,
     DxGrouping,
     DxGroupPanel,
     DxPager,
