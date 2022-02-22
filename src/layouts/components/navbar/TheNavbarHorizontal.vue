@@ -28,7 +28,7 @@
             width="200"
             height="50"
             class="cursor-pointer block"
-            style="border-radius:10px !important"
+            style="border-radius: 10px !important"
           />
         </div>
 
@@ -46,7 +46,43 @@
             class="w-24 mr-4 fill-current text-primary"
           />
         </router-link>
-
+        <vs-dropdown
+          v-if="paraBirimiGoster"
+          vs-custom-content
+          vs-trigger-click
+          class="cursor-pointer"
+          style="margin-right: 10px"
+        >
+          <span class="cursor-pointer flex items-center i18n-locale">
+            <img class="h-4 w-5" :src="i18n_locale_img" />
+            <span class="hidden sm:block ml-2">{{
+              getCurrentLocaleData.lang
+            }}</span>
+          </span>
+          <vs-dropdown-menu class="w-48 i18n-dropdown vx-navbar-dropdown">
+            <vs-dropdown-item @click="updateLocale('$')"
+              ><img
+                class="h-4 w-5 mr-1"
+                src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/USDTRY.png"
+                alt="$"
+              />Dolar &nbsp;</vs-dropdown-item
+            >
+            <vs-dropdown-item @click="updateLocale('€')"
+              ><img
+                class="h-4 w-5 mr-1"
+                src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/EURTRY.png"
+                alt="€"
+              />Euro &nbsp;</vs-dropdown-item
+            >
+            <vs-dropdown-item @click="updateLocale('₺')"
+              ><img
+                class="h-4 w-5 mr-1"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/640px-Flag_of_Turkey.svg.png"
+                alt="₺"
+              />Türk Lirası &nbsp;</vs-dropdown-item
+            >
+          </vs-dropdown-menu>
+        </vs-dropdown>
         <asked-questions />
         <nav-contact-us />
         <!-- <search-bar class="mr-4" /> -->
@@ -69,6 +105,7 @@ import NavContactUs from "./components/NavContactUs.vue";
 import ProfileDropDown from "./components/ProfileDropDown.vue";
 import Logo from "../Logo.vue";
 import AskedQuestions from "./components/askedQuestions.vue";
+var emitter = require("tiny-emitter/instance");
 
 export default {
   name: "the-navbar-horizontal",
@@ -84,12 +121,15 @@ export default {
       customer: {
         logoUrl: "",
       },
+      locale: "$",
+      paraBirimiGoster: false,
     };
   },
   components: {
     Logo,
     Bookmarks,
     SearchBar,
+
     NotificationDropDown,
     ProfileDropDown,
     CompanySelectDropDown,
@@ -138,10 +178,42 @@ export default {
     windowWidth() {
       return this.$store.state.windowWidth;
     },
+    i18n_locale_img() {
+      if (this.locale === "$")
+        return "https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/USDTRY.png";
+      else if (this.locale === "€")
+        return "https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/EURTRY.png";
+      else
+        return "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/640px-Flag_of_Turkey.svg.png";
+    },
+    getCurrentLocaleData() {
+      if (this.locale === "$") return { flag: "$", lang: "Dolar" };
+      else if (this.locale === "€") return { flag: "€", lang: "Euro" };
+      else return { flag: "₺", lang: "Türk Lirası" };
+    },
   },
   async created() {
     var customerJson = await this.$http.get("v1/User/GetUserInfo");
     this.customer = customerJson.data;
+    if (this.$route.name == "finansHome") {
+      this.paraBirimiGoster = true;
+    } else {
+      this.paraBirimiGoster = false;
+    }
+  },
+  mounted() {
+    var self = this;
+    this.locale = localStorage.getItem("seciliPara");
+    emitter.on("ParaBirimiGoster", function (goster) {
+      self.paraBirimiGoster = goster;
+    });
+  },
+  methods: {
+    updateLocale(l) {
+      this.locale = l;
+      localStorage.setItem("seciliPara", l);
+      emitter.emit("ParaBirimiDegisti", l);
+    },
   },
 };
 </script>

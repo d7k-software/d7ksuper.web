@@ -4,29 +4,29 @@
       <div class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base">
         <statistics-card-line
           icon="ActivityIcon"
-          statistic="15.000 ₺"
-          statisticTitle="Bugün Yapılan Satışlar (₺)"
+          :statistic="birinciSatirGunluk | toCurrency(aktifParaBirimi)"
+          statisticTitle="Bugün Yapılan Satışlar"
         />
       </div>
       <div class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base">
         <statistics-card-line
           icon="ActivityIcon"
-          statistic="420.000 ₺"
-          statisticTitle="Bu Ay Yapılan Satışlar (₺)"
+          :statistic="birinciSatirHaftalik | toCurrency(aktifParaBirimi)"
+          statisticTitle="Bu Hafta Yapılan Satışlar"
         />
       </div>
       <div class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base">
         <statistics-card-line
           icon="ActivityIcon"
-          statistic="5.020.010 ₺"
-          statisticTitle="Bu Yıl Yapılan Satışlar (₺)"
+          :statistic="birinciSatirAylik | toCurrency(aktifParaBirimi)"
+          statisticTitle="Bu Ay Yapılan Satışlar"
         />
       </div>
       <div class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base">
         <statistics-card-line
           icon="FlagIcon"
-          statistic="4.020.010 ₺"
-          statisticTitle="Bu Yılın Hedefi (₺)"
+          :statistic="birinciSatirYillik | toCurrency(aktifParaBirimi)"
+          statisticTitle="Bu Yıl Yapılan Satışlar"
         />
       </div>
     </div>
@@ -280,12 +280,21 @@
 <script>
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
 import VueApexCharts from "vue-apexcharts";
+var emitter = require("tiny-emitter/instance");
 
 export default {
   name: "FinansHome",
-  components: { StatisticsCardLine, VueApexCharts },
+  components: {
+    StatisticsCardLine,
+    VueApexCharts,
+  },
   data() {
     return {
+      aktifParaBirimi: "$",
+      birinciSatirGunluk: 0,
+      birinciSatirHaftalik: 0,
+      birinciSatirAylik: 0,
+      birinciSatirYillik: 0,
       monthSalesTarget: {
         series: [84],
         chartOptions: {
@@ -648,7 +657,52 @@ export default {
       },
     };
   },
-  methods: {},
+  async created() {
+    var self = this;
+    emitter.on("ParaBirimiDegisti", function (paraBirimi) {
+      self.aktifParaBirimi = paraBirimi;
+      self.Load();
+    });
+    await this.Load();
+  },
+  methods: {
+    async BirinciSatirVerileri() {
+      var gunlukSatislar = await this.Select("PanelGunBazliSatisTutarlari");
+      var haftalikSatislar = await this.Select("PanelHaftaBazliSatisTutarlari");
+      var aylikSatislar = await this.Select("PanelAyBazliSatisTutarlari");
+      var yillikSatislar = await this.Select("PanelYilBazliSatisTutarlari");
+      this.birinciSatirGunluk = this.TutarGetir(gunlukSatislar);
+      this.birinciSatirHaftalik = this.TutarGetir(haftalikSatislar);
+      this.birinciSatirAylik = this.TutarGetir(aylikSatislar);
+      this.birinciSatirYillik = this.TutarGetir(yillikSatislar);
+    },
+    TutarGetir(liste) {
+      if (this.aktifParaBirimi == "$") {
+        return liste[0].USD_TUTAR;
+      } else if (this.aktifParaBirimi == "€") {
+        return liste[0].EUR_TUTAR;
+      } else {
+        return liste[0].TL_TUTAR;
+      }
+    },
+    async Select(sorguKeyi) {
+      const kosullar = {
+        metin1: "",
+        queryKey: sorguKeyi,
+      };
+      var sonuc = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kosullar
+      );
+      return JSON.parse(sonuc.data.data.dataJson);
+    },
+    async Load() {
+      this.$vs.loading();
+      this.aktifParaBirimi = localStorage.getItem("seciliPara");
+      await this.BirinciSatirVerileri();
+      this.$vs.loading.close();
+    },
+  },
 };
 </script>
 

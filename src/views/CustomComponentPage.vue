@@ -45,7 +45,6 @@
   </vx-card>
 </template>
 
-    
 <script>
 var emitter = require("tiny-emitter/instance");
 import DinamicViewer from "./dinamicviewer/dinamicViewer";

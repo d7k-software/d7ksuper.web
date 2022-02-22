@@ -117,6 +117,8 @@
 <script>
 import { Tweet, Moment, Timeline } from "vue-tweet-embed";
 import VxTimeline from "@/components/VxTimeline";
+var emitter = require("tiny-emitter/instance");
+
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
 export default {
   data() {
@@ -175,6 +177,11 @@ export default {
     const response = localStorage.getItem("WebOzelAnasayfa");
     console.log("response = " + response);
     if (response != "") {
+      if (response == "finansHome") {
+        emitter.emit("ParaBirimiGoster", true);
+      } else {
+        emitter.emit("ParaBirimiGoster", false);
+      }
       this.$router.push({
         name: response,
       });
