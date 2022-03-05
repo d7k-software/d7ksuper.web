@@ -216,6 +216,9 @@
         id="gridContainer"
         :data-source="dataSource"
         :show-borders="true"
+        :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >

@@ -41,11 +41,15 @@
           :word-wrap-enabled="false"
           :columns="columns"
           :show-borders="true"
+          
           :show-row-lines="true"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :column-auto-width="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
           @exporting="onExporting"
         >
           <DxPaging :page-size="10" />

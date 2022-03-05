@@ -11,7 +11,8 @@
             :remote-operations="false"
             :allow-column-reordering="true"
             :allow-column-resizing="true"
-            column-resizing-mode="nextColumn"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :row-alternation-enabled="true"
             :show-borders="true"
           >
@@ -134,8 +135,8 @@ export default {
     DxScrolling,
   },
   mounted() {
-   const uData = JSON.parse(localStorage.getItem("UserData"));
-   switch (uData.email) {
+    const uData = JSON.parse(localStorage.getItem("UserData"));
+    switch (uData.email) {
       case "becoca_25@hotmail.com":
         console.log("bec");
         break;

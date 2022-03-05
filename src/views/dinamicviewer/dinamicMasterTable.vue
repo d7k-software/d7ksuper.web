@@ -8,7 +8,14 @@
             <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
         </div>
     </div>
-    <DxDataGrid :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :word-wrap-enabled="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="ID">
+    <DxDataGrid :data-source="dataSource" width="100%" 
+    :columns="columns" :show-borders="true" :show-row-lines="true" 
+    :word-wrap-enabled="true" :row-alternation-enabled="true"
+    :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50" 
+    :allow-column-reordering="true" :allow-column-resizing="true" 
+    :column-auto-width="true" @exporting="onExporting" key-expr="ID">
         <DxPaging :page-size="10" />
         <DxPager :show-page-size-selector="true" allowed-page-sizes="10" :show-info="true" />
         <DxColumnFixing :enabled="true" />

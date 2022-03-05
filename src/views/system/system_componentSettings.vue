@@ -17,6 +17,8 @@
           <DxDataGrid
             :data-source="componentSettings"
             :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"

@@ -41,7 +41,9 @@
       :show-borders="true"
       :show-row-lines="true"
       :onToolbarPreparing="duzenleButonlari"
-  
+      :remote-operations="false"
+      column-resizing-mode="widget"
+      :column-min-width="50"
     >
     <DxEditing
         :allow-updating="true"
@@ -266,8 +268,6 @@ export default {
           }
           self.$vs.loading.close();
         } catch (x) {
-
-
           self.$vs.loading.close();
           self.$vs.notify({
             title: "Hata",

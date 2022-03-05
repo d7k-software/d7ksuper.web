@@ -142,6 +142,8 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <!-- :page-size="15" -->
@@ -247,6 +249,8 @@
           :column-auto-width="true"
           :remote-operations="false"
           :hover-state-enabled="true"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <DxScrolling column-rendering-mode="virtual" />

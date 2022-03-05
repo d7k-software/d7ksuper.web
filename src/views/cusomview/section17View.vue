@@ -73,7 +73,14 @@
     </div>
 
     <vx-card class="mt-base">
-        <DxDataGrid class="flex" :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :word-wrap-enabled="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="id">
+        <DxDataGrid class="flex" :data-source="dataSource" 
+        width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" 
+        :word-wrap-enabled="true" :row-alternation-enabled="true" 
+        :allow-column-reordering="true" :allow-column-resizing="true" 
+        :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+        :column-auto-width="true" @exporting="onExporting" key-expr="id">
             <DxPaging :page-size="10" />
             <DxPager :show-page-size-selector="true" allowed-page-sizes="10" :show-info="true" />
             <DxColumnFixing :enabled="true" />

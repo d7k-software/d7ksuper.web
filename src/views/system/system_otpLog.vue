@@ -9,8 +9,9 @@
             :data-source="logs"
             :remote-operations="false"
             :allow-column-reordering="true"
+          column-resizing-mode="widget"
+          :column-min-width="50"
             :allow-column-resizing="true"
-            column-resizing-mode="nextColumn"
             :row-alternation-enabled="true"
             :show-borders="true"
           >

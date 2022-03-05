@@ -17,6 +17,8 @@
           <DxDataGrid
             :data-source="labels"
             :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
             :word-wrap-enabled="true"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"

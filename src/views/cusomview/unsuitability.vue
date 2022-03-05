@@ -1,6 +1,13 @@
 <template>
 <div>
-    <DxDataGrid class="flex" :data-source="dataSource" width="100%" :columns="columns" :show-borders="true" :show-row-lines="true" :word-wrap-enabled="true" :row-alternation-enabled="true" :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" key-expr="id">
+    <DxDataGrid class="flex" :data-source="dataSource" width="100%" 
+    :columns="columns" :show-borders="true" :show-row-lines="true" 
+    :word-wrap-enabled="true" :row-alternation-enabled="true" 
+    :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+    :allow-column-reordering="true" :allow-column-resizing="true" 
+    :column-auto-width="true" @exporting="onExporting" key-expr="id">
         <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
         <DxPaging :page-size="10" />
         <DxPager :show-page-size-selector="true" allowed-page-sizes="10" :show-info="true" />

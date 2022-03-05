@@ -1,11 +1,14 @@
 <template>
   <div>
-      <DxDataGrid
+    <DxDataGrid
       :data-source="dataSource"
       width="100%"
       :word-wrap-enabled="true"
       :columns="columns"
       :show-borders="true"
+      :remote-operations="false"
+      column-resizing-mode="widget"
+      :column-min-width="50"
       :show-row-lines="true"
       :allow-column-reordering="true"
       :allow-column-resizing="true"
@@ -56,7 +59,7 @@ import {
   DxTotalItem,
   DxSummary,
   DxGroupItem,
-  DxSortByGroupSummaryInfo
+  DxSortByGroupSummaryInfo,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -96,7 +99,7 @@ export default {
     DxTotalItem,
     DxSummary,
     DxGroupItem,
-    DxSortByGroupSummaryInfo
+    DxSortByGroupSummaryInfo,
   },
   data() {
     return {
@@ -168,7 +171,7 @@ export default {
     async initData() {
       var compId = "GetCountingProductsSumm";
 
-        document.title="Sayım Özeti";
+      document.title = "Sayım Özeti";
 
       if (this.$route.query.Id == null) {
         window.close();
@@ -185,14 +188,11 @@ export default {
       console.log(this.$route.query.Id);
       this.$vs.loading();
       var response = await this.$http.get(
-        "v2/Counting/GetCountingProductsSumm?countingId=" +
-          this.$route.query.Id
+        "v2/Counting/GetCountingProductsSumm?countingId=" + this.$route.query.Id
       );
 
-        if(response.status != 200)
-        {
-
-        }
+      if (response.status != 200) {
+      }
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();

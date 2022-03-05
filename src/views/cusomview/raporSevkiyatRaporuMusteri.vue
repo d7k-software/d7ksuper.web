@@ -132,6 +132,8 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <DxScrolling column-rendering-mode="virtual" />
@@ -260,6 +262,8 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <DxScrolling column-rendering-mode="virtual" />
@@ -338,6 +342,8 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <DxScrolling column-rendering-mode="virtual" />
@@ -416,6 +422,8 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         >
           <DxPaging :enabled="false" />
           <DxScrolling column-rendering-mode="virtual" />

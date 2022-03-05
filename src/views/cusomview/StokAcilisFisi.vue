@@ -180,6 +180,9 @@
       <DxDataGrid
         id="gridContainer"
         :data-source="dataSource"
+        :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
         :show-borders="true"
         @row-updated="calcTottal"
         @row-removed="calcTottal"

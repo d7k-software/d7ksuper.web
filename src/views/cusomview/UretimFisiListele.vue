@@ -16,6 +16,9 @@
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
           :word-wrap-enabled="false"
           :columns="columns"
           :selected-row-keys="selectedRowKeys"

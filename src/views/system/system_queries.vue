@@ -18,6 +18,7 @@
             :data-source="tempQuerys"
             :remote-operations="false"
             :allow-column-resizing="true"
+            
             :allow-column-reordering="true"
             column-resizing-mode="widget"
             :row-alternation-enabled="true"

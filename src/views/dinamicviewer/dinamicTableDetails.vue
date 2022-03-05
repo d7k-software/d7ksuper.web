@@ -1,6 +1,11 @@
 <template>
 <div style="width:100%">
-    <DxDataGrid :data-source="dataSource" :show-borders="true" :show-row-lines="true" :column-auto-width="true" :columns="columns">
+    <DxDataGrid :data-source="dataSource" :show-borders="true" 
+    :show-row-lines="true" 
+    :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+    :column-auto-width="true" :columns="columns">
         <template #crmStatus="{data}">
             <div class="flex flex-wrap">
                 <div class="btn-group flex-1">

@@ -38,6 +38,9 @@
           :columns="columns"
           :show-borders="true"
           :show-row-lines="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
@@ -179,7 +182,11 @@
                 autocomplete="nope"
               />
               <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -230,7 +237,11 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
                 >
                   <span class="span-text-validation"> *Zorunlu alan</span>
                 </div>
@@ -282,7 +293,11 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
                 >
                   <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>
@@ -301,7 +316,11 @@
               />
 
               <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -334,7 +353,11 @@
                     />
                   </vs-select>
                   <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                    class="
+                      con-text-validation
+                      span-text-validation-danger
+                      vs-input--text-validation-span
+                    "
                   >
                     <span class="span-text-validation"> *Zorunlu alan </span>
                   </div>
@@ -413,7 +436,11 @@
                     </vs-select>
                   </vx-input-group>
                   <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                    class="
+                      con-text-validation
+                      span-text-validation-danger
+                      vs-input--text-validation-span
+                    "
                   >
                     <span class="span-text-validation"> .</span>
                   </div>
@@ -463,7 +490,11 @@
                   />
                 </div>
                 <div
-                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                  class="
+                    con-text-validation
+                    span-text-validation-danger
+                    vs-input--text-validation-span
+                  "
                 >
                   <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>

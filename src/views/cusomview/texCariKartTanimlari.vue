@@ -54,6 +54,9 @@
           width="100%"
           :word-wrap-enabled="false"
           :columns="columns"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
           :show-borders="true"
           :show-row-lines="true"
           :row-alternation-enabled="true"
@@ -637,13 +640,13 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
-    VueContext,
     DxCheckBox,
-    GrupPopup,
     DxPopup,
     DxScrollView,
     DxButton,
     DxDataGrid,
+    VueContext,
+    GrupPopup,
     DxColumn,
     DxExport,
     DxSelection,
@@ -884,9 +887,7 @@ export default {
         } else if (kosulu == "SEHIR") {
           this.sehirler = verileri;
         }
-      }
-      else{
-        
+      } else {
       }
     },
     onExporting(e) {
