@@ -880,6 +880,7 @@ export default {
           });
           hatasay = hatasay + 1;
         }
+        self.getAMBCODE(or.AMBCODE !== "" ? or.AMBCODE : null);
       });
 
       if (hatasay == 0) {
@@ -894,7 +895,7 @@ export default {
               SF_SF_UNIT: or.SF_SF_UNIT,
               CH_KODU_AD: or.CH_KODU_AD,
               SIPARTNO: or.ARTNO,
-              SIPARISNO: or.ARTNO !== "" ? or.ARTNO.substr(1, 10) : "",
+              SIPARISNO: or.EVRAKNO,
             })
             .then(() => self.dataSource.reload());
         });

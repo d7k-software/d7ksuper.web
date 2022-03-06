@@ -120,7 +120,7 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row">
           <div
-            class="vx-col w-full lg:w-3/12"
+            class="vx-col w-full lg:w-2/12"
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -135,7 +135,7 @@
             />
           </div>
           <div
-            class="vx-col w-full lg:w-4/12"
+            class="vx-col w-full lg:w-3/12"
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -170,7 +170,7 @@
             </div>
           </div>
           <div
-            class="vx-col w-full lg:w-4/12"
+            class="vx-col w-full lg:w-3/12"
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -202,6 +202,26 @@
               >
                 <span class="span-text-validation"> . </span>
               </div>
+            </div>
+          </div>
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="margin-left: 1% !important"
+          >
+            <div
+              class="vx-col w-full"
+              style="padding-left: 3px; padding-right: 3px"
+            >
+              <vs-button
+                color="success"
+                class="lg:w-full"
+                style="font-size: 18px; height: 83px; padding: 0"
+                @click="tekrarUret()"
+              >
+                <feather-icon icon="CodesandboxIcon"></feather-icon>
+                <br />
+                Tekrar Üret</vs-button
+              >
             </div>
           </div>
         </div>
@@ -843,6 +863,47 @@ export default {
     },
     async satirEkle() {
       this.popupAdd = true;
+    },
+    async tekrarUret() {
+      var satirdata = await this.dataSource.store()._array;
+      const req = [];
+      var AMBCODE = await this.STOK20E.AMBCODE;
+      var IMALATAMBCODE = await this.STOK20E.IMALATAMBCODE;
+      await satirdata.forEach((or) => {
+        const reqItem = {
+          ID: or.ID,
+          KOD: or.KOD,
+          KOD2: or.KOD2,
+          AD: or.AD,
+          SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: or.SF_SF_UNIT,
+          SIPARTNO: or.SIPARTNO,
+        };
+        req.push(reqItem);
+      });
+
+      await this.yeniUretim();
+
+      await this.getAMBCODE(AMBCODE !== "" ? AMBCODE : null);
+      await this.getIMALATAMBCODE(IMALATAMBCODE !== "" ? IMALATAMBCODE : null);
+
+      await req.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert({
+            KOD: or.KOD,
+            KOD2: or.KOD2,
+            AD: or.AD,
+            SF_MIKTAR: or.SF_MIKTAR,
+            SF_SF_UNIT: or.SF_SF_UNIT,
+            MUSTERIKODU_AD: or.MUSTERIKODU_AD,
+            SIPARTNO: or.SIPARTNO,
+            SIPARISNO: or.SIPARISNO,
+          })
+          .then(() => this.dataSource.reload());
+      });
+
+      this.kaydet();
     },
     async popupUrunGoster() {
       this.dataSource

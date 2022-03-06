@@ -120,7 +120,7 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row">
           <div
-            class="vx-col w-full lg:w-3/12"
+            class="vx-col w-full lg:w-2/12"
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -134,7 +134,7 @@
               v-model="STOK46E.EVRAKNO"
             />
           </div>
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-6/12">
             <div class="vx-col w-full">
               <h4>Müşteri Seçiniz</h4>
               <br />
@@ -159,6 +159,42 @@
                 </div>
               </template>
             </v-select>
+          </div>
+
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Satınalma Deposu</h4>
+              <br />
+            </div>
+            <div class="vx-col w-full" style="width: 100% !important">
+              <vs-select
+                :options="AMBCODEler"
+                autocomplete
+                class="selectExample"
+                label=""
+                v-model="STOK46E.AMBCODE"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in AMBCODEler"
+                />
+              </vs-select>
+              <div
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
+              >
+                <span class="span-text-validation"> . </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -239,8 +275,8 @@
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
         @row-updated="calcTottal"
         @row-removed="calcTottal"
         :selected-row-keys="selectedItemKeys"
@@ -605,7 +641,9 @@ export default {
         SIPLEILGILINOTLAR_2: "",
         SIPIALAN: {},
         SIPIVEREN: "",
+        AMBCODE: {},
       },
+      AMBCODEler: null,
       STOK46T: [
         {
           ACIKKAPALI: "",
@@ -654,6 +692,21 @@ export default {
   },
 
   methods: {
+    async getAMBCODE(x) {
+      if (this.AMBCODEler == null) {
+        this.kriterler1 = {
+          queryKey: "STOK29AMBCODEGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.AMBCODEler = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.STOK46E.AMBCODE = this.AMBCODEler.filter((s) => s.KOD == x)[0].KOD;
+      }
+    },
     orTutarHesapla(row) {
       return row.SF_MIKTAR * row.OR_FIYAT;
     },
@@ -792,6 +845,7 @@ export default {
         SIPLEILGILINOTLAR_2: this.STOK46E.SIPLEILGILINOTLAR_2,
         SIPIALAN: this.secilenSipiAlan.KOD,
         SIPIVEREN: this.STOK46E.SIPIVEREN,
+        AMBCODE: this.STOK46E.AMBCODE,
         data: req,
       };
       console.log(jsonmodel);
@@ -877,6 +931,7 @@ export default {
         AD: "",
         KOD: "",
       };
+      this.STOK46E.AMBCODE = "";
       this.STOK46E.SIPIVEREN = "";
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -997,6 +1052,8 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
+        console.clear();
+        console.log(degerE);
         this.secilenMusteri = {
           AD: degerE[0].MUSTERIKODU_AD,
           KOD: degerE[0].MUSTERIKODU,
@@ -1006,6 +1063,7 @@ export default {
           KOD: degerE[0].SIPIALAN,
         };
         this.STOK46E.SIPIVEREN = degerE[0].SIPIVEREN;
+        this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
         this.STOK46E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
         this.STOK46E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
 
@@ -1057,6 +1115,7 @@ export default {
   },
   created() {
     this.getParaBirimleri();
+    this.getAMBCODE();
     var self = this;
 
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
