@@ -217,8 +217,8 @@
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
@@ -868,11 +868,11 @@ export default {
     this.getIMALATAMBCODE();
     var self = this;
 
-    emitter.on("EvragiYukle", function (evrakno) {
+    emitter.on("EvragiYukleSTOK20", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
 
-    emitter.on("SiparisYukle", function (satirdata) {
+    emitter.on("EvragaEkleSTOK20", function (satirdata) {
       const data = satirdata;
 
       data.forEach((or) => {

@@ -149,6 +149,7 @@ export default {
           dataField: "ID",
           dataType: "string",
           visible: false,
+          width: "100px",
         },
         {
           visibleIndex: 1,
@@ -158,9 +159,8 @@ export default {
           visible: true,
           width: "100px",
         },
-
         {
-          visibleIndex: 1,
+          visibleIndex: 2,
           caption: "Sipariş No",
           dataField: "SIPNO",
           dataType: "string",
@@ -168,7 +168,7 @@ export default {
           width: "100px",
         },
         {
-          visibleIndex: 2,
+          visibleIndex: 3,
           caption: "ArtNo",
           dataField: "ARTNO",
           dataType: "string",
@@ -176,14 +176,14 @@ export default {
           width: "100px",
         },
         {
-          visibleIndex: 3,
+          visibleIndex: 4,
           caption: "Müşteri Adı",
           dataField: "CH_KODU_AD",
           dataType: "string",
           visible: true,
         },
         {
-          visibleIndex: 4,
+          visibleIndex: 5,
           caption: "Stok Kodu",
           dataField: "KOD",
           dataType: "string",
@@ -191,7 +191,7 @@ export default {
           width: "100px",
         },
         {
-          visibleIndex: 4,
+          visibleIndex: 6,
           caption: "Stok Kodu",
           dataField: "KOD2",
           dataType: "string",
@@ -199,14 +199,14 @@ export default {
           width: "100px",
         },
         {
-          visibleIndex: 5,
+          visibleIndex: 7,
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
           visible: true,
         },
         {
-          visibleIndex: 7,
+          visibleIndex: 8,
           caption: "Miktar",
           dataField: "SF_MIKTAR",
           format: "#,##0.###",
@@ -223,11 +223,11 @@ export default {
           width: "60px",
         },
         {
-          visibleIndex: 14,
+          visibleIndex: 10,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
-          width: 60,
+          width: "60px",
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -325,7 +325,7 @@ export default {
     },
     async EvragiYukle(data) {
       var evrakno = data.data.EVRAKNO;
-      emitter.emit("EvragiYukle", evrakno);
+      emitter.emit("EvragiYukleSTOK60", evrakno);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {

@@ -182,7 +182,6 @@ export default {
           dataField: "EVRAKNO",
           dataType: "string",
           visible: true,
-          //width: "100px",
         },
         {
           visibleIndex: 2,
@@ -190,7 +189,6 @@ export default {
           dataField: "MUSTERIKODU",
           dataType: "string",
           visible: true,
-          //width: "100px",
         },
         {
           visibleIndex: 3,
@@ -198,7 +196,6 @@ export default {
           dataField: "MUSTERIKODU_AD",
           dataType: "string",
           visible: true,
-          //width: "250px",
         },
         {
           visibleIndex: 4,
@@ -206,7 +203,6 @@ export default {
           dataField: "SIPLEILGILINOTLAR_1",
           dataType: "string",
           visible: true,
-          //width: "100px",
         },
         {
           visibleIndex: 5,
@@ -214,7 +210,6 @@ export default {
           dataField: "SIPLEILGILINOTLAR_2",
           dataType: "string",
           visible: true,
-          //width: "100px",
         },
         {
           visibleIndex: 6,
@@ -222,7 +217,6 @@ export default {
           dataField: "SIPIALAN",
           dataType: "string",
           visible: true,
-          //width: "150px",
         },
         {
           visibleIndex: 7,
@@ -230,7 +224,6 @@ export default {
           dataField: "SIPIVEREN",
           dataType: "string",
           visible: true,
-          //width: "150px",
         },
         {
           visibleIndex: 8,
@@ -239,7 +232,6 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          //width: "80px",
         },
         {
           visibleIndex: 9,
@@ -248,7 +240,6 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          //width: "80px",
         },
         {
           visibleIndex: 10,
@@ -257,7 +248,6 @@ export default {
           format: "#,##0.000",
           dataType: "number",
           visible: true,
-          //width: "80px",
         },
         {
           visibleIndex: 11,
@@ -266,7 +256,6 @@ export default {
           format: "#,##0.00",
           dataType: "number",
           visible: true,
-          //width: "80px",
         },
         {
           visibleIndex: 12,
@@ -274,7 +263,6 @@ export default {
           dataField: "PRICEUNIT",
           dataType: "string",
           visible: true,
-          //width: "60px",
         },
         {
           visibleIndex: 13,
@@ -283,7 +271,6 @@ export default {
           format: "#,##0.00",
           dataType: "number",
           visible: true,
-          //width: "80px",
         },
         {
           visibleIndex: 14,
@@ -386,7 +373,7 @@ export default {
     },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
-      emitter.emit("SiparisYukleSTOK46", evrakno);
+      emitter.emit("EvragiYukleSTOK46", evrakno);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {

@@ -860,11 +860,11 @@ export default {
     this.getAMBCODE();
     var self = this;
 
-    emitter.on("EvragiYukle", function (evrakno) {
+    emitter.on("EvragiYukleSTOK60", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
 
-    emitter.on("SiparisYukle", function (satirdata) {
+    emitter.on("EvragaEkleSTOK60", function (satirdata) {
       const data = satirdata;
       console.clear();
       var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;

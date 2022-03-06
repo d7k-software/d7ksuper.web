@@ -41,7 +41,6 @@
           :word-wrap-enabled="false"
           :columns="columns"
           :show-borders="true"
-          
           :show-row-lines="true"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
@@ -387,7 +386,7 @@ export default {
     },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
-      emitter.emit("SiparisYukle", evrakno);
+      emitter.emit("EvragiYukleSTOK40", evrakno);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {

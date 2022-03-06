@@ -212,8 +212,8 @@
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
@@ -860,11 +860,11 @@ export default {
     this.getAMBCODE();
     var self = this;
 
-    emitter.on("EvragiYukle", function (evrakno) {
+    emitter.on("EvragiYukleSTOK29", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
 
-    emitter.on("SiparisYukle", function (satirdata) {
+    emitter.on("EvragaEkleSTOK29", function (satirdata) {
       const data = satirdata;
       console.clear();
       var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;

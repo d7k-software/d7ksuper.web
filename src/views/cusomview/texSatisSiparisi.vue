@@ -1051,7 +1051,7 @@ export default {
     this.getParaBirimleri();
     var self = this;
 
-    emitter.on("SiparisYukle", function (evrakno) {
+    emitter.on("EvragiYukleSTOK40", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
   },

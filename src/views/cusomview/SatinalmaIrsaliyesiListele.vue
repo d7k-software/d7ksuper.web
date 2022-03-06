@@ -325,7 +325,7 @@ export default {
     },
     async EvragiYukle(data) {
       var evrakno = data.data.EVRAKNO;
-      emitter.emit("EvragiYukle", evrakno);
+      emitter.emit("EvragiYukleSTOK29", evrakno);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {

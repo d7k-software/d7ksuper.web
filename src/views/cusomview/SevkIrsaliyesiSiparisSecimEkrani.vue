@@ -158,104 +158,7 @@ export default {
   data() {
     return {
       url: "",
-      columns: [
-        {
-          visibleIndex: 0,
-          caption: "ID",
-          dataField: "ID",
-          dataType: "string",
-          visible: false,
-        },
-        {
-          visibleIndex: 1,
-          caption: "Sipariş No",
-          dataField: "EVRAKNO",
-          dataType: "string",
-          visible: true,
-          width: "100px",
-        },
-        {
-          visibleIndex: 2,
-          caption: "ArtNo",
-          dataField: "ARTNO",
-          dataType: "string",
-          visible: false,
-          width: "100px",
-        },
-        {
-          visibleIndex: 2,
-          caption: "Müşteri Kodu",
-          dataField: "MUSTERIKODU",
-          dataType: "string",
-          visible: false,
-          width: "100px",
-        },
-        {
-          visibleIndex: 3,
-          caption: "Müşteri Adı",
-          dataField: "MUSTERIKODU_AD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 4,
-          caption: "Stok Kodu",
-          dataField: "KOD",
-          dataType: "string",
-          visible: false,
-          width: "100px",
-        },
-        {
-          visibleIndex: 4,
-          caption: "Stok Kodu",
-          dataField: "KOD2",
-          dataType: "string",
-          visible: true,
-          width: "100px",
-        },
-        {
-          visibleIndex: 5,
-          caption: "Stok Adı",
-          dataField: "AD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 6,
-          caption: "Sipariş Miktarı",
-          dataField: "SF_MIKTAR",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-          width: "80px",
-        },
-        {
-          visibleIndex: 7,
-          caption: "Sevk Miktar",
-          dataField: "SF_NETKAPANANMIK",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-          width: "80px",
-        },
-        {
-          visibleIndex: 8,
-          caption: "Bakiye Miktar",
-          dataField: "BAKIYE_MIKTAR",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-          width: "80px",
-        },
-        {
-          visibleIndex: 9,
-          caption: "Birim",
-          dataField: "SF_SF_UNIT",
-          dataType: "string",
-          visible: true,
-          width: "60px",
-        },
-      ],
+      columns: null,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -356,7 +259,7 @@ export default {
     },
     async AtamakIcinSecim() {
       var satirdata = this.secilililer;
-      emitter.emit("SiparisYukle", satirdata);
+      emitter.emit("EvragaEkleSTOK60", satirdata);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {

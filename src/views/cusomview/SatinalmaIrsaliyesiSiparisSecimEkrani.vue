@@ -356,7 +356,7 @@ export default {
     },
     async AtamakIcinSecim() {
       var satirdata = this.secilililer;
-      emitter.emit("SiparisYukle", satirdata);
+      emitter.emit("EvragaEkleSTOK29", satirdata);
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {
