@@ -2,15 +2,124 @@
   <div id="profile-page">
     <!-- COL AREA -->
     <div class="vx-row">
+      <div
+        class="vx-row options w-full"
+        style="
+          width: 100%;
+          margin: auto;
+          margin-top: 0px;
+          padding-top: 5px;
+          padding-bottom: 5px;
+        "
+      >
+        <div
+          class="vx-row w-full"
+          style="width: 100%; margin-left: 0px; margin-top: 0px"
+        >
+          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span>Müşteri Adı</span>
+            </div>
+            <div class="w-full">
+              <vs-input
+                v-model="musteriadi"
+                label=""
+                class="w-full"
+                autocomplete="nope"
+              />
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+            <!--Ödeme Türü -->
+            <div class="vx-col w-full">
+              <span>Başlangıç Tarihi</span>
+            </div>
+
+            <div class="vx-col w-full">
+              <DxDateBox
+                :value="now"
+                type="date"
+                v-model="tarih1"
+                style="width: 85% !important"
+                :format="kriterDateFormat"
+              />
+
+              <div
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
+              >
+                <span class="span-text-validation"> .</span>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+            <!--Ödeme Türü -->
+            <div class="vx-col w-full">
+              <span>Bitiş Tarihi</span>
+            </div>
+
+            <div class="vx-col w-full">
+              <DxDateBox
+                :value="now"
+                type="date"
+                v-model="tarih2"
+                style="width: 85% !important"
+                :format="kriterDateFormat"
+              />
+
+              <div
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
+              >
+                <span class="span-text-validation"> .</span>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span>Ürün Adı</span>
+            </div>
+            <div class="w-full">
+              <vs-input
+                v-model="stokadi"
+                label=""
+                class="w-full"
+                autocomplete="nope"
+              />
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full" style="float: right">
+            <div class="w-full">
+              <span> . </span>
+            </div>
+            <vs-button
+              style="
+                margin-left: 5px;
+                float: right;
+                margin-top: -12px !important;
+              "
+              width="100%"
+              @click="ListeleClick()"
+              >LİSTELE</vs-button
+            >
+          </div>
+        </div>
+      </div>
       <!-- COL 2 -->
-      <div class="vx-col w-full">
+      <!-- <div class="vx-col w-full">
         <vs-button
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
           @click="ListeleClick()"
           >LİSTELE</vs-button
         >
-      </div>
+      </div> -->
       <!-- COL 2 -->
       <div class="vx-row options w-full">
         <DxDataGrid
@@ -109,6 +218,13 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 var emitter = require("tiny-emitter/instance");
+import * as lang from "vuejs-datepicker/src/locale";
+import "flatpickr/dist/flatpickr.css";
+import DxDateBox from "devextreme-vue/date-box";
+import DatePicker from "vue2-datepicker";
+import "vue2-datepicker/index.css";
+import DateBox from "devextreme/ui/date_box";
+import moment from "moment";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -116,6 +232,10 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
+    moment,
+    DateBox,
+    DxDateBox,
+    DatePicker,
     VueContext,
     DxCheckBox,
     GrupPopup,
@@ -142,6 +262,7 @@ export default {
   data() {
     return {
       url: "",
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       columns: null,
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -199,6 +320,10 @@ export default {
         paraBirimi: {},
         veritipi: "",
       },
+      musteriadi: "",
+      stokadi: "",
+      tarih1: null,
+      tarih2: null,
       popupActivo: false,
       popupAdd: false,
       kriterler1: {},
@@ -209,6 +334,7 @@ export default {
       aktifPopupAc: false,
       selectedRowKeys: [],
       secilililer: [],
+      languages: lang,
     };
   },
 
@@ -267,13 +393,33 @@ export default {
     async ListeleClick() {
       this.$vs.loading();
 
+      var orgu = "1 = 1 ";
+      console.log("0");
+      if (this.musteriadi != "") {
+        orgu = orgu + " and CARI00.AD like '%" + this.musteriadi.trim() + "%' ";
+      }
+      console.log("1");
+      if (this.tarih1 != "" && this.tarih1 != null) {
+        orgu =
+          orgu + " and STOK20T.TARIH >= '" + dateConvert(this.tarih1) + "' ";
+      }
+      if (this.tarih2 != "" && this.tarih2 != null) {
+        orgu =
+          orgu + " and STOK20T.TARIH <= '" + dateConvert(this.tarih2) + "' ";
+      }
+      if (this.stokadi != "") {
+        orgu = orgu + " and STOK00.AD like '%" + this.stokadi.trim() + "%' ";
+      }
+
       this.kriterler1 = {
+        metin1: orgu,
         queryKey: "UretimFisiListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
+
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
@@ -298,6 +444,52 @@ export default {
     this.initTable();
   },
 };
+
+function dateConvert(deger) {
+  deger = String(deger);
+  var ayc = "";
+
+  if (deger.substr(4, 3) == "Jan") {
+    ayc = "01";
+  }
+  if (deger.substr(4, 3) == "Feb") {
+    ayc = "02";
+  }
+  if (deger.substr(4, 3) == "Mar") {
+    ayc = "03";
+  }
+  if (deger.substr(4, 3) == "Apr") {
+    ayc = "04";
+  }
+  if (deger.substr(4, 3) == "May") {
+    ayc = "05";
+  }
+  if (deger.substr(4, 3) == "Jun") {
+    ayc = "06";
+  }
+  if (deger.substr(4, 3) == "Jul") {
+    ayc = "07";
+  }
+  if (deger.substr(4, 3) == "Aug") {
+    ayc = "08";
+  }
+  if (deger.substr(4, 3) == "Sep") {
+    ayc = "09";
+  }
+  if (deger.substr(4, 3) == "Oct") {
+    ayc = "10";
+  }
+  if (deger.substr(4, 3) == "Nov") {
+    ayc = "11";
+  }
+  if (deger.substr(4, 3) == "Dec") {
+    ayc = "12";
+  }
+  var ay = ayc;
+  var gun = deger.substr(8, 2);
+  var yil = deger.substr(11, 4);
+  return yil + "/" + ay + "/" + gun;
+}
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
