@@ -207,23 +207,7 @@
           <div
             class="vx-col w-full lg:w-2/12"
             style="margin-left: 1% !important"
-          >
-            <div
-              class="vx-col w-full"
-              style="padding-left: 3px; padding-right: 3px"
-            >
-              <vs-button
-                color="success"
-                class="lg:w-full"
-                style="font-size: 18px; height: 83px; padding: 0"
-                @click="tekrarUret()"
-              >
-                <feather-icon icon="CodesandboxIcon"></feather-icon>
-                <br />
-                Tekrar Üret</vs-button
-              >
-            </div>
-          </div>
+          ></div>
         </div>
       </div>
     </div>
@@ -249,6 +233,7 @@
           :allow-updating="true"
           :allow-adding="false"
           :allow-deleting="true"
+          :use-icons="true"
           mode="cell"
         />
         <DxPaging :enabled="false" />
@@ -300,6 +285,55 @@
           :allow-editing="false"
         >
         </DxColumn>
+        <DxColumn :width="100" cellTemplate="cariKartTemplate"></DxColumn>
+
+        <template #cariKartTemplate="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: #6c7b8b !important;
+                width: 40px;
+              "
+            >
+              <vx-tooltip
+                text="Yazdır"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-printer"
+                  @click="yazdirClick(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+
+            <vs-button
+              style="
+                margin-left: 1px;
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: #6c7b8b !important;
+                width: 40px;
+              "
+            >
+              <vx-tooltip
+                text="Tekrar Üret & Yazdır"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-box"
+                  @click="TekrarUretYazdirClick(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
+
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -311,6 +345,7 @@
         </DxSummary>
       </DxDataGrid>
     </div>
+
     <vs-popup
       class="holamundo"
       title="Stok Kartı Seçim Ekranı"
@@ -429,6 +464,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
+import { database } from "firebase";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -543,6 +579,27 @@ export default {
   },
 
   methods: {
+    async yazdirClick(data) {
+      yazdir(data);
+    },
+
+    async TekrarUretYazdirClick(data) {
+      this.dataSource
+        .store()
+        .insert({
+          KOD: data.data.KOD,
+          KOD2: data.data.KOD2,
+          AD: data.data.AD,
+          SF_MIKTAR: data.data.SF_MIKTAR,
+          SF_SF_UNIT: data.data.SF_SF_UNIT,
+          MUSTERIKODU_AD: data.data.MUSTERIKODU_AD,
+          SIPARTNO: data.data.SIPARTNO,
+          SIPARISNO: data.data.SIPARISNO,
+        })
+        .then(() => this.dataSource.reload());
+      await this.kaydet();
+      yazdir(data);
+    },
     async getAMBCODE(x) {
       if (this.AMBCODEler == null) {
         this.kriterler1 = {
@@ -864,47 +921,6 @@ export default {
     async satirEkle() {
       this.popupAdd = true;
     },
-    async tekrarUret() {
-      var satirdata = await this.dataSource.store()._array;
-      const req = [];
-      var AMBCODE = await this.STOK20E.AMBCODE;
-      var IMALATAMBCODE = await this.STOK20E.IMALATAMBCODE;
-      await satirdata.forEach((or) => {
-        const reqItem = {
-          ID: or.ID,
-          KOD: or.KOD,
-          KOD2: or.KOD2,
-          AD: or.AD,
-          SF_MIKTAR: or.SF_MIKTAR,
-          SF_SF_UNIT: or.SF_SF_UNIT,
-          SIPARTNO: or.SIPARTNO,
-        };
-        req.push(reqItem);
-      });
-
-      await this.yeniUretim();
-
-      await this.getAMBCODE(AMBCODE !== "" ? AMBCODE : null);
-      await this.getIMALATAMBCODE(IMALATAMBCODE !== "" ? IMALATAMBCODE : null);
-
-      await req.forEach((or) => {
-        this.dataSource
-          .store()
-          .insert({
-            KOD: or.KOD,
-            KOD2: or.KOD2,
-            AD: or.AD,
-            SF_MIKTAR: or.SF_MIKTAR,
-            SF_SF_UNIT: or.SF_SF_UNIT,
-            MUSTERIKODU_AD: or.MUSTERIKODU_AD,
-            SIPARTNO: or.SIPARTNO,
-            SIPARISNO: or.SIPARISNO,
-          })
-          .then(() => this.dataSource.reload());
-      });
-
-      this.kaydet();
-    },
     async popupUrunGoster() {
       this.dataSource
         .store()
@@ -956,7 +972,26 @@ export default {
     });
   },
 };
+
+function yazdir(data) {
+  var printContent = ` <div style="border: 2px solid black;width:200px;height:100px;"
+               "> ${data.data.KOD} </div>`;
+
+  var disp_setting =
+    "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=200, height=100";
+  var myWindow = window.open("", "", disp_setting);
+  myWindow.document.open();
+  myWindow.document.write(printContent);
+  myWindow.document.close();
+  myWindow.focus();
+  setTimeout(function () {
+    myWindow.print();
+    myWindow.close();
+  }, 500);
+}
 </script>
+
+
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
