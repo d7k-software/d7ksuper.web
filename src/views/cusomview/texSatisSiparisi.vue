@@ -120,7 +120,7 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row">
           <div
-            class="vx-col w-full lg:w-3/12"
+            class="vx-col w-full lg:w-2/12"
             style="margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -134,7 +134,7 @@
               v-model="STOK40E.EVRAKNO"
             />
           </div>
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-6/12">
             <div class="vx-col w-full">
               <h4>Müşteri Seçiniz</h4>
               <br />
@@ -159,6 +159,42 @@
                 </div>
               </template>
             </v-select>
+          </div>
+
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Etiket Tipi</h4>
+              <br />
+            </div>
+            <div class="vx-col w-full" style="width: 100% !important">
+              <vs-select
+                :options="etiketTipleri"
+                autocomplete
+                class="selectExample"
+                label=""
+                v-model="STOK40E.ETIKET_TIPI"
+                width="100%"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in etiketTipleri"
+                />
+              </vs-select>
+              <div
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
+              >
+                <span class="span-text-validation"> . </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -239,8 +275,8 @@
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
         @row-updated="calcTottal"
         @row-removed="calcTottal"
         :selected-row-keys="selectedItemKeys"
@@ -291,6 +327,13 @@
           dataType="number"
         >
         </DxColumn>
+        <DxColumn
+          :width="60"
+          data-field="SF_SF_UNIT"
+          caption="Birim"
+          :allow-editing="false"
+        />
+
         <DxColumn
           :width="90"
           data-field="OR_FIYAT"
@@ -605,7 +648,9 @@ export default {
         SIPLEILGILINOTLAR_2: "",
         SIPIALAN: {},
         SIPIVEREN: "",
+        ETIKET_TIPI: {},
       },
+      etiketTipleri: null,
       STOK40T: [
         {
           ACIKKAPALI: "",
@@ -614,6 +659,7 @@ export default {
           KOD2: "",
           AD: "",
           SF_MIKTAR: 0,
+          SF_SF_UNIT: "",
           OR_FIYAT: 0,
           KUR: 0,
           PRICEUNIT: "",
@@ -654,6 +700,25 @@ export default {
   },
 
   methods: {
+    async getEtiketTipleri(x) {
+      if (this.etiketTipleri == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "*PUNIT",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.etiketTipleri = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.STOK40E.ETIKET_TIPI = this.etiketTipleri.filter(
+          (s) => s.KOD == x
+        )[0].KOD;
+      }
+    },
     orTutarHesapla(row) {
       return row.SF_MIKTAR * row.OR_FIYAT;
     },
@@ -775,6 +840,7 @@ export default {
           KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: or.SF_SF_UNIT,
           OR_FIYAT: or.OR_FIYAT,
           KUR: or.KUR,
           PRICEUNIT: or.PRICEUNIT,
@@ -783,17 +849,16 @@ export default {
         };
         req.push(reqItem);
       });
-
       var jsonmodel = {
         EVRAKNO: this.STOK40E.EVRAKNO,
         MUSTERIKODU: this.secilenMusteri.KOD,
         SIPLEILGILINOTLAR_1: this.STOK40E.SIPLEILGILINOTLAR_1,
         SIPLEILGILINOTLAR_2: this.STOK40E.SIPLEILGILINOTLAR_2,
-        SIPIALAN: this.secilenSipiAlan.KOD,
+        SIPIALAN: this.secilenSipiAlan == null ? "" : this.secilenSipiAlan.KOD,
         SIPIVEREN: this.STOK40E.SIPIVEREN,
+        ETIKET_TIPI: this.STOK40E.ETIKET_TIPI,
         data: req,
       };
-      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -998,6 +1063,9 @@ export default {
           KOD: degerE[0].SIPIALAN,
         };
         this.STOK40E.SIPIVEREN = degerE[0].SIPIVEREN;
+        this.getEtiketTipleri(
+          degerE[0].ETIKET_TIPI !== "" ? degerE[0].ETIKET_TIPI : null
+        );
         this.STOK40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
         this.STOK40E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
 
@@ -1033,6 +1101,7 @@ export default {
           KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
+          SF_SF_UNIT: this.secilenUrun.IUNIT,
           OR_FIYAT: 0,
           KUR: 0,
           PRICEUNIT: "",
@@ -1048,6 +1117,7 @@ export default {
     },
   },
   created() {
+    this.getEtiketTipleri(null);
     this.getParaBirimleri();
     var self = this;
 

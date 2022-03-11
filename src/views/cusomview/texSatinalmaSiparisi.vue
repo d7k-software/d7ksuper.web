@@ -328,6 +328,12 @@
         >
         </DxColumn>
         <DxColumn
+          :width="60"
+          data-field="SF_SF_UNIT"
+          caption="Birim"
+          :allow-editing="false"
+        />
+        <DxColumn
           :width="90"
           data-field="OR_FIYAT"
           format="#,##0.00"
@@ -652,6 +658,7 @@ export default {
           KOD2: "",
           AD: "",
           SF_MIKTAR: 0,
+          SF_SF_UNIT: "",
           OR_FIYAT: 0,
           KUR: 0,
           PRICEUNIT: "",
@@ -829,6 +836,7 @@ export default {
           KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: or.SF_SF_UNIT,
           OR_FIYAT: or.OR_FIYAT,
           KUR: or.KUR,
           PRICEUNIT: or.PRICEUNIT,
@@ -1099,6 +1107,7 @@ export default {
           KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
+          SF_SF_UNIT: this.secilenUrun.IUNIT,
           OR_FIYAT: 0,
           KUR: 0,
           PRICEUNIT: "",

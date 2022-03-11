@@ -199,6 +199,11 @@
       :comp="comp"
     />
 
+    <texuretim-fisiGirisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'TexUretimFisiGirisi'"
+      :comp="comp"
+    />
     <uretim-fisiSiparisSecimEkrani
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'UretimFisiSiparisSecimEkrani'"
@@ -336,6 +341,7 @@ import OperatorTanimlari from "../cusomview/GenelKartTanimlari";
 import DepoTanimlari from "../cusomview/GenelKartTanimlari";
 
 import UretimFisiGirisi from "../cusomview/UretimFisiGirisi";
+import TexUretimFisiGirisi from "../cusomview/texUretimFisiGirisi";
 import UretimFisiSiparisSecimEkrani from "../cusomview/UretimFisiSiparisSecimEkrani";
 import UretimFisiListele from "../cusomview/UretimFisiListele";
 
@@ -395,6 +401,7 @@ export default {
     "depo-tanimlari": DepoTanimlari,
 
     "uretim-fisiGirisi": UretimFisiGirisi,
+    "texuretim-fisiGirisi": TexUretimFisiGirisi,
     "uretim-fisiSiparisSecimEkrani": UretimFisiSiparisSecimEkrani,
     "uretim-fisiListele": UretimFisiListele,
 
