@@ -170,6 +170,66 @@
               <br />
             </div>
             <div class="vx-col w-full" style="width: 100% !important">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc(
+                          'Etiket Tipleri',
+                          'GECOSST',
+                          'ST4GK3',
+                          etiketTipleri
+                        )
+                      "
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="etiketTipleri"
+                  :value="id"
+                  autocomplete
+                  class="selectExample"
+                  label=""
+                  v-model="STOK40E.ETIKET_TIPI"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.AD"
+                    v-for="(item, index) in etiketTipleri"
+                  />
+                </vs-select>
+              </vx-input-group>
+              <div
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
+              >
+                <span class="span-text-validation"> *Zorunlu alan </span>
+              </div>
+            </div>
+          </div>
+          <!--
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Etiket Tipi</h4>
+              <br />
+            </div>
+            <div class="vx-col w-full" style="width: 100% !important">
               <vs-select
                 :options="etiketTipleri"
                 autocomplete
@@ -195,7 +255,7 @@
                 <span class="span-text-validation"> . </span>
               </div>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
@@ -457,6 +517,16 @@
         <!-- :calculate-cell-value="calcRowNetPrice" -->
       </DxDataGrid>
     </div>
+
+    <grup-popup
+      class="holamundo"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
     <vs-popup
       class="holamundo"
       title="Stok Kartı Seçim Ekranı"
@@ -696,15 +766,38 @@ export default {
         this.selectedItemKeys = [];
         this.dataSource.reload();
       },
+      aktifPopupBaslik: "",
+      aktifPopupTablo: "",
+      aktifPopupEvrakNo: "",
+      aktifPopupVeriler: [],
+      aktifPopupAc: false,
     };
   },
 
   methods: {
+    popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
+      this.aktifPopupBaslik = popupBaslik;
+      this.aktifPopupTablo = popupTablo;
+      this.aktifPopupEvrakNo = popupEvrakNo;
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupAc = true;
+    },
+    veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
+      //grup popupdan sana gelen cevap
+      if (basariDurumu == true) {
+        if (kosulu == "ST4GK3") {
+          this.etiketTipleri = verileri;
+        } else if (kosulu == "XXXXXXX") {
+          this.etiketTipleri = verileri;
+        }
+      } else {
+      }
+    },
     async getEtiketTipleri(x) {
       if (this.etiketTipleri == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
-          metin2: "*PUNIT",
+          metin2: "ST4GK3",
           queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(

@@ -157,6 +157,7 @@ export default {
   },
   data() {
     return {
+      checkBoxesMode: "always",
       url: "",
       columns: null,
       dataSource: new DataSource({
@@ -249,13 +250,7 @@ export default {
       e.cancel = true;
     },
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
-      if (!this.selectionChangedBySelectBox) {
-        this.prefix = null;
-      }
-
       this.secilililer = selectedRowsData;
-
-      this.selectionChangedBySelectBox = false;
     },
     async AtamakIcinSecim() {
       var satirdata = this.secilililer;

@@ -285,7 +285,7 @@
         <DxColumn :width="120" data-field="ETIKET_TIPI" caption="Etiket Tipi">
           <DxLookup
             :data-source="etikettipleri"
-            display-expr="KOD"
+            display-expr="AD"
             value-expr="KOD"
           />
         </DxColumn>
@@ -643,7 +643,7 @@ export default {
       if (this.etikettipleri == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
-          metin2: "*PUNIT",
+          metin2: "ST4GK3",
           queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(

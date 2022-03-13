@@ -210,10 +210,17 @@
       <DxDataGrid
         id="gridContainer"
         :data-source="dataSource"
+        width="100%"
         :show-borders="true"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
+        :row-alternation-enabled="true"
+        :allow-column-resizing="true"
+        :allow-column-reordering="true"
+        :word-wrap-enabled="false"
+        :show-row-lines="true"
+        :column-auto-width="true"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
@@ -252,6 +259,13 @@
         </DxColumn>
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
         <DxColumn
+          data-field="SERINO"
+          caption="Ambalaj No (KOLİ/ÇUVAL)"
+          :allow-editing="false"
+          :width="180"
+        />
+
+        <DxColumn
           :width="120"
           data-field="SF_MIKTAR"
           caption="Miktar"
@@ -268,6 +282,38 @@
           :allow-editing="false"
         >
         </DxColumn>
+
+        <DxColumn
+          :width="60"
+          :fixed="true"
+          fixedPosition="right"
+          cellTemplate="stoktanBulTemplate"
+        ></DxColumn>
+
+        <template #stoktanBulTemplate="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: #6c7b8b !important;
+                width: 40px;
+              "
+            >
+              <vx-tooltip
+                text="Stok Seç"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-box"
+                  @click="stokBulClick(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -324,6 +370,86 @@
         </v-select>
       </div>
       <div class="wx-row" style="height: 300px"></div>
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Stok Seçim Ekranı"
+      :active.sync="popupAdd2"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="margin: auto">
+        <div class="vx-col" style="width: 90%; margin: 0px !important">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
+            <DxDataGrid
+              :data-source="dataSourceDetay1"
+              width="100%"
+              height="650px"
+              :word-wrap-enabled="false"
+              :columns="columnsDetay1"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              @selection-changed="onSelectionChanged"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :enabled="false" />
+              <DxScrolling column-rendering-mode="virtual" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxStateStoring
+                :enabled="true"
+                type="custom"
+                storage-key="storage"
+              />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" style="z-index: 10 !important" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" />
+              <DxSelection
+                :select-all-mode="allMode"
+                :show-check-boxes-mode="checkBoxesMode"
+                mode="multiple"
+                :fixed="true"
+                fixedPosition="right"
+              />
+              <DxSummary>
+                <DxTotalItem
+                  column="SF_MIKTAR"
+                  value-format="#,##0.###"
+                  summary-type="sum"
+                  display-format="{0}"
+                  alignment="right"
+                />
+              </DxSummary>
+            </DxDataGrid>
+          </div>
+        </div>
+        <div class="vx-col" style="width: 10%; margin: 0px; margin-top: 10px">
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="secilenStoklariEkle()"
+            >Siçilenleri Ekle</vs-button
+          >
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -458,6 +584,8 @@ export default {
   },
   data() {
     return {
+      checkBoxesMode: "always",
+      allMode: "allPages",
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -476,6 +604,7 @@ export default {
           KOD: "",
           KOD2: "",
           AD: "",
+          SERINO: "",
           SF_MIKTAR: 0,
           SF_SF_UNIT: "",
           CH_KODU_AD: "",
@@ -483,7 +612,54 @@ export default {
           SIPARISNO: "",
         },
       ],
+      columnsDetay1: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false,
+        },
+        {
+          visibleIndex: 1,
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          visibleIndex: 2,
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          visibleIndex: 3,
+          caption: "Ambalaj No (KOLİ/ÇUVAL)",
+          dataField: "SERINO",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          visibleIndex: 8,
+          caption: "Miktar",
+          dataField: "SF_MIKTAR",
+          format: "#,##0.000",
+          dataType: "number",
+          visible: true,
+        },
+        {
+          visibleIndex: 12,
+          caption: "Birim",
+          dataField: "SF_UNIT",
+          dataType: "string",
+          visible: true,
+        },
+      ],
+      dataSourceDetay1: null,
       popupAdd: false,
+      popupAdd2: false,
       kriterler1: {},
       oncekievrakno: "",
       urunler: [],
@@ -494,9 +670,14 @@ export default {
         barkod: "",
         kodAdSource: {},
       },
+      pageSizes: 20,
       options: [],
       languages: lang,
       secilenUrun: null,
+
+      selectedRowKeys: [],
+      secilililer: [],
+      popupacilandata: null,
       selectedItemKeys: [],
       selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
@@ -512,6 +693,104 @@ export default {
   },
 
   methods: {
+    onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
+      this.secilililer = selectedRowsData;
+    },
+    async secilenStoklariEkle() {
+      var satirdata = this.secilililer;
+      var miktar = this.popupacilandata.data.SF_MIKTAR;
+      const req = [];
+      satirdata.forEach((or) => {
+        const reqItem = {
+          KOD: this.popupacilandata.data.KOD,
+          KOD2: this.popupacilandata.data.KOD2,
+          AD: this.popupacilandata.data.AD,
+          SERINO: or.SERINO,
+          SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT,
+          SIPARTNO: this.popupacilandata.data.SIPARTNO,
+          SIPARISNO: this.popupacilandata.data.SIPARISNO,
+        };
+        miktar = miktar - or.SF_MIKTAR;
+        req.push(reqItem);
+      });
+      if (miktar < 0) {
+        this.dataSource.store().remove(this.popupacilandata.data.ID);
+      } else if (miktar > 0 && miktar !== this.popupacilandata.data.SF_MIKTAR) {
+        const reqItem = {
+          ID: this.popupacilandata.data.ID,
+          KOD: this.popupacilandata.data.KOD,
+          KOD2: this.popupacilandata.data.KOD2,
+          AD: this.popupacilandata.data.AD,
+          SERINO: "",
+          SF_MIKTAR: miktar,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT,
+          SIPARTNO: this.popupacilandata.data.SIPARTNO,
+          SIPARISNO: this.popupacilandata.data.SIPARISNO,
+        };
+        req.push(reqItem);
+        this.dataSource.store().remove(this.popupacilandata.data.ID);
+      }
+      req.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert({
+            KOD: or.KOD,
+            KOD2: or.KOD2,
+            AD: or.AD,
+            SERINO: or.SERINO,
+            SF_MIKTAR: or.SF_MIKTAR,
+            SF_SF_UNIT: or.SF_SF_UNIT,
+            SIPARTNO: or.SIPARTNO,
+            SIPARISNO: or.SIPARISNO,
+          })
+          .then(() => this.dataSource.reload());
+      });
+
+      this.popupAdd2 = false;
+    },
+
+    async stokBulClick(data) {
+      this.popupacilandata = data;
+      console.clear();
+      console.log(data.data.SERINO);
+      if (data.data.SERINO !== undefined && data.data.SERINO !== "") {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Ambalaj No seçilmemiş Satırlara Stok Eklenebilir.",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.popupAdd2 = true;
+        this.$vs.loading();
+        var orgu = "STOK01.KOD = '" + data.data.KOD + "' ";
+
+        if (this.STOK60E.AMBCODE != "") {
+          orgu =
+            orgu +
+            " and STOK01.AMBCODE = '" +
+            this.STOK60E.AMBCODE.trim() +
+            "' ";
+        }
+
+        this.kriterler1 = {
+          metin1: orgu,
+          queryKey: "SevkSecimIcinStoklariGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.dataSourceDetay1 = JSON.parse(response.data.data.dataJson);
+        }
+        this.$vs.loading.close();
+      }
+    },
+
     musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -600,6 +879,7 @@ export default {
           KOD: or.KOD,
           KOD2: or.KOD2,
           AD: or.AD,
+          SERINO: or.SERINO,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
           SIPARTNO: or.SIPARTNO,
@@ -867,10 +1147,12 @@ export default {
     emitter.on("EvragaEkleSTOK60", function (satirdata) {
       const data = satirdata;
       console.clear();
+      console.log(self.secilenMusteri);
       var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;
+      console.log(secmus);
       var hatasay = 0;
       data.forEach((or) => {
-        if (or.MUSTERIKODU !== secmus) {
+        if (or.MUSTERIKODU.trim() !== secmus.trim()) {
           self.$vs.dialog({
             color: "danger",
             title: "Hata",
