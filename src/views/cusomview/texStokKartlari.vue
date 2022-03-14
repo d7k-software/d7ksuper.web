@@ -1384,7 +1384,7 @@
     </div>
     <!-- YARDIMCI MALZEME OZEL POPUP -->
 
-    <!-- YARDIMCI MALZEME OZEL POPUP -->
+    <!-- SACAK -->
     <div v-if="comp.key == 'TexStokKartTanimlariSacak'" class="vx-row">
       <vs-popup
         fullscreen
@@ -1392,6 +1392,186 @@
         title="Saçak Tanımlama"
         :active.sync="sacakEditPopup"
       >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-input
+              disabled
+              class="w-full"
+              name="sacakKodu"
+              label="Saçak Kodu"
+              placeholder="Saçak Kodu"
+              v-model="sacakRequestData.KOD"
+            />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span>Saçak Tanımı</label
+            >
+            <vs-input
+              class="w-full"
+              v-validate="'required'"
+              name="sacakTanimi"
+              placeholder="Saçak Tanımı"
+              v-model="sacakRequestData.AD"
+            />
+            <span class="text-danger text-sm" v-show="errors.has('sacakTanimi')"
+              >Doldurması zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span>Kategori</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                placeholder="Kategori Seçiniz"
+                :options="kategoriler"
+                v-validate="'required'"
+                name="kategori"
+                :filterable="true"
+                class="w-full"
+                v-model="sacakRequestData.KATEGORI"
+              >
+              </v-select>
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click="
+                      popupAc('Kategoriler', 'GECOUST', '!GRUP17', kategoriler)
+                    "
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+            </vx-input-group>
+            <span class="text-danger text-sm" v-show="errors.has('kategori')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span> Genişlik (ürün çapı)
+              cm</label
+            >
+            <vs-input
+              v-validate="'required'"
+              name="genislik"
+              class="w-full"
+              @keypress="isNumber($event)"
+              placeholder="Genişlik Giriniz"
+              v-model="sacakRequestData.GENISLIK"
+            />
+            <span class="text-danger text-sm" v-show="errors.has('genislik')"
+              >Doldurulması zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label"
+              ><span class="kırmızı-center-label">*</span> Birimler</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                v-validate="'required'"
+                name="sacakBirimi"
+                placeholder="Birim Seçiniz"
+                :options="birimler"
+                :filterable="true"
+                class="w-full"
+                v-model="sacakRequestData.birim"
+              >
+              </v-select>
+
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click="popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)"
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+            </vx-input-group>
+            <span class="text-danger text-sm" v-show="errors.has('sacakBirimi')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label"
+              ><span class="kırmızı-center-label"></span> Numuneyi Talep Eden
+              Müşteri</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                v-validate="'required'"
+                name="musteri"
+                placeholder="Müşteri Seçiniz"
+                :options="musteriler"
+                :filterable="false"
+                class="w-full"
+                :getOptionLabel="(musteriler) => musteriler.AD"
+                v-model="sacakRequestData.MUSTERI"
+                @search="musteriAra"
+              >
+                <template slot="no-options"> Müşteri Ara.. </template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+            </vx-input-group>
+            <span class="text-danger text-sm" v-show="errors.has('musteri')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-3/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span> Açıklama</label
+            >
+            <vs-textarea v-model="sacakRequestData.ACIKLAMA" height="200px" />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-6/6 w-full mb-6">
+            <ozel-yukleyici
+              ref="upload"
+              :action="urlRequest"
+              :show-upload-button="false"
+              text="Belge Ekle"
+              fileName="file"
+            />
+          </div>
+        </div>
+
         <div class="vx-row">
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
           <div class="vx-col sm:w-1/3 w-full mb-3"></div>
@@ -1434,7 +1614,7 @@
         <br />
       </vs-popup>
     </div>
-    <!-- YARDIMCI MALZEME OZEL POPUP -->
+    <!-- SACAK -->
 
     <!-- GENEL KULLANIM İÇİN GRİD -->
     <DxDataGrid
@@ -1732,6 +1912,66 @@
           </vx-tooltip>
         </div>
       </template>
+      <template #sacak-cell-template="{ data }">
+        <div class="vx-row" style="margin: auto; width: 160px">
+          <vx-tooltip
+            text="Evrak Düzenle"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirYukle(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-edit"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Kopyala"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="satirKopyala(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-copy"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Ürün Ağacı"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="warning"
+              @click="urunAgacinaGec(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-git-merge"
+            ></vs-button>
+          </vx-tooltip>
+          <vx-tooltip
+            text="Evrak Sil"
+            style="margin-left: 5px; margin-right: 5px"
+          >
+            <vs-button
+              radius
+              size="small"
+              color="danger"
+              @click="satirSil(data.data)"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-trash"
+            ></vs-button>
+          </vx-tooltip>
+        </div>
+      </template>
       <template #iccap-cell-template="{ data }">
         {{ data.data.ICCAP }} cm
       </template>
@@ -1807,6 +2047,7 @@ export default {
       yardimciMalzemeEditPopup: false,
       sacakEditPopup: false,
       birimler: [],
+      kategoriler: [],
       iplikNumaralari: [],
       turSayilari: [],
       puntalar: [],
@@ -1816,6 +2057,7 @@ export default {
       renkler: [],
       turler: ["BOYA", "KİMYASAL"],
       boyalar: [],
+      musteriler: [],
       kimyasallar: [],
       malzemeGruplari: [],
       malzemeCinsleri: [],
@@ -1889,6 +2131,17 @@ export default {
         MIN_TEDARIK_MIK: "",
         MIN_TEDARIK_SURESI: "",
         birim: null,
+        medias: [],
+      },
+      sacakRequestData: {
+        ID: "",
+        KOD: "",
+        AD: "",
+        GENISLIK: null,
+        birim: null,
+        KATEGORI: null,
+        MUSTERI: null,
+        ACIKLAMA: "",
         medias: [],
       },
     };
@@ -2573,8 +2826,11 @@ export default {
 
         if (
           medyaSatir.type == "jpg" ||
+          medyaSatir.type == "JPG" ||
           medyaSatir.type == "png" ||
-          medyaSatir.type == "jpeg"
+          medyaSatir.type == "PNG" ||
+          medyaSatir.type == "jpeg" ||
+          medyaSatir.type == "JPEG"
         ) {
           medyaSatir.type = "image";
         }
@@ -2632,29 +2888,17 @@ export default {
     },
     //#endregion
 
-    //#region YARDIMCI MALZEME
+    //#region SACAK
     sacakRequestTemizle() {
       this.sacakRequestData = {
         ID: "",
         KOD: "",
-        MALZGRUBU: null,
         AD: "",
-        STNALMA: null,
-        SARF: null,
-        DO: null,
-        MALZCINSI: null,
-        OLCU: "",
-        BASKITURU: null,
-        KALITE: "",
-        KALINLIK: "",
-        RENK: null,
-        ICCAP: "",
-        DISCAP: "",
-        ETKALINLIGI: "",
-        MIN_STOK: "",
-        MIN_TEDARIK_MIK: "",
-        MIN_TEDARIK_SURESI: "",
+        GENISLIK: null,
         birim: null,
+        KATEGORI: null,
+        MUSTERI: null,
+        ACIKLAMA: "",
         medias: [],
       };
       this.$validator.reset();
@@ -2673,16 +2917,16 @@ export default {
         if (!success) {
           return;
         }
+
+        var medyaYuklemeSonucu = await this.sacakMedyaKaydet();
+
         const stokKartiRequest = {
-          KOD:
-            this.aktifDurum == "create"
-              ? ""
-              : this.yardimciMalzemeRequestData.ID,
+          KOD: this.aktifDurum == "create" ? "" : this.sacakRequestData.ID,
           veritipi: this.aktifDurum,
-          STOK_KODU: this.yardimciMalzemeRequestData.KOD,
-          STOK_ADI: this.yardimciMalzemeRequestData.AD,
-          IUNITKOD: this.bosMuKod(this.yardimciMalzemeRequestData.SARF).KOD,
-          KART_TIPI: "YARDIMCI",
+          STOK_KODU: this.sacakRequestData.KOD,
+          STOK_ADI: this.sacakRequestData.AD,
+          IUNITKOD: this.bosMuKod(this.sacakRequestData.birim).KOD,
+          KART_TIPI: "SACAK",
           KTA_Listesi: [],
           TEXT_Alanlari: [],
           SAYI_Alanlari: [],
@@ -2692,125 +2936,40 @@ export default {
 
         stokKartiRequest.MEDYALAR = [];
 
-        if (this.yardimciMalzemeRequestData.medias.length > 0) {
-          this.yardimciMalzemeRequestData.medias.forEach((media) => {
+        if (this.sacakRequestData.medias.length > 0) {
+          this.sacakRequestData.medias.forEach((media) => {
             stokKartiRequest.MEDYALAR.push(media);
           });
         }
 
-        if (this.yardimciMalzemeRequestData.MALZGRUBU != null) {
+        if (this.sacakRequestData.KATEGORI != null) {
           stokKartiRequest.KTA_Listesi.push({
-            Key: "MALZGRUBU",
-            Value: this.yardimciMalzemeRequestData.MALZGRUBU.KOD,
+            Key: "KATEGORI",
+            Value: this.sacakRequestData.KATEGORI.KOD,
           });
         }
 
-        if (this.yardimciMalzemeRequestData.STNALMA != null) {
-          stokKartiRequest.KTA_Listesi.push({
-            Key: "STNALMA",
-            Value: this.yardimciMalzemeRequestData.STNALMA.KOD,
-          });
+        if (this.sacakRequestData.GENISLIK != null) {
+          stokKartiRequest.SAYI_Alanlari.push(this.sacakRequestData.GENISLIK);
         }
 
-        if (this.yardimciMalzemeRequestData.SARF != null) {
-          stokKartiRequest.KTA_Listesi.push({
-            Key: "SARF",
-            Value: this.yardimciMalzemeRequestData.SARF.KOD,
-          });
+        if (this.sacakRequestData.ACIKLAMA != null) {
+          stokKartiRequest.TEXT_Alanlari.push(this.sacakRequestData.ACIKLAMA);
         }
 
-        if (this.yardimciMalzemeRequestData.DO != null) {
-          stokKartiRequest.SAYI_Alanlari.push(
-            this.yardimciMalzemeRequestData.DO
-          );
-        }
-
-        if (this.yardimciMalzemeRequestData.MALZCINSI != null) {
-          stokKartiRequest.KTA_Listesi.push({
-            Key: "MALZCINSI",
-            Value: this.yardimciMalzemeRequestData.MALZCINSI.KOD,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.RENK != null) {
-          stokKartiRequest.KTA_Listesi.push({
-            Key: "RENK_YRDM",
-            Value: this.yardimciMalzemeRequestData.RENK.KOD,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.OLCU != null) {
+        if (this.sacakRequestData.MUSTERI != null) {
           stokKartiRequest.TEXT_Alanlari.push(
-            this.yardimciMalzemeRequestData.OLCU
+            this.sacakRequestData.MUSTERI.KOD
           );
         }
-
-        if (this.yardimciMalzemeRequestData.BASKITURU != null) {
-          stokKartiRequest.KTA_Listesi.push({
-            Key: "BASKITURU",
-            Value: this.yardimciMalzemeRequestData.BASKITURU.KOD,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.KALITE != null) {
-          stokKartiRequest.TEXT_Alanlari.push(
-            this.yardimciMalzemeRequestData.KALITE
-          );
-        }
-
-        if (this.yardimciMalzemeRequestData.KALINLIK != null) {
-          stokKartiRequest.TEXT_Alanlari.push(
-            this.yardimciMalzemeRequestData.KALINLIK
-          );
-        }
-
-        if (this.yardimciMalzemeRequestData.ICCAP != null) {
-          stokKartiRequest.OZEL_Alanlar.push({
-            Key: "ICCAP",
-            Value: this.yardimciMalzemeRequestData.ICCAP,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.DISCAP != null) {
-          stokKartiRequest.OZEL_Alanlar.push({
-            Key: "DISCAP",
-            Value: this.yardimciMalzemeRequestData.DISCAP,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.ETKALINLIGI != null) {
-          stokKartiRequest.SAYI_Alanlari.push(
-            this.yardimciMalzemeRequestData.ETKALINLIGI
-          );
-        }
-
-        if (this.yardimciMalzemeRequestData.MIN_STOK != null) {
-          stokKartiRequest.OZEL_Alanlar.push({
-            Key: "MIN_STOK",
-            Value: this.yardimciMalzemeRequestData.MIN_STOK,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK != null) {
-          stokKartiRequest.OZEL_Alanlar.push({
-            Key: "MIN_TEDARIK",
-            Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_MIK,
-          });
-        }
-
-        if (this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI != null) {
-          stokKartiRequest.OZEL_Alanlar.push({
-            Key: "TEDARIK_SURE",
-            Value: this.yardimciMalzemeRequestData.MIN_TEDARIK_SURESI,
-          });
+        if (this.sacakRequestData.MUSTERI != null) {
+          stokKartiRequest.TEXT_Alanlari.push(this.sacakRequestData.MUSTERI.AD);
         }
 
         await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
         //this.apretanRequestTemizle();
-        await this.yardimciMalzemeListele();
-        await this.yardimciMalzemeMedyaYukle(
-          this.yardimciMalzemeRequestData.ID
-        );
+        await this.sacakListele();
+        await this.sacakMedyaYukle(this.yardimciMalzemeRequestData.ID);
       });
       this.kaydedildi = false;
     },
@@ -2822,34 +2981,98 @@ export default {
         birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
         KOD: satir.KOD,
         AD: satir.AD,
-        MALZGRUBU: {
-          KOD: satir.KTA_MALZEMEGRUBU_KOD,
-          AD: satir.KTA_MALZEMEGRUBU_AD,
+        KATEGORI: {
+          KOD: satir.KTA_KATEGORI_KOD,
+          AD: satir.KTA_KATEGORI_AD,
         },
-        STNALMA: { KOD: satir.KTA_SATINALMA_KOD, AD: satir.KTA_SATINALMA_AD },
-        SARF: { KOD: satir.KTA_SARF_KOD, AD: satir.KTA_SARF_AD },
-        DO: satir.DO,
-        MALZCINSI: {
-          KOD: satir.KTA_MALZEMECINSI_KOD,
-          AD: satir.KTA_MALZEMECINSI_AD,
+        GENISLIK: satir.GENISLIK,
+        MUSTERI: {
+          KOD: satir.KTA_MUSTERI_KOD,
+          AD: satir.KTA_MUSTERI_AD,
         },
-        OLCU: satir.OLCU,
-        BASKITURU: { KOD: satir.KTA_BASKITURU_KOD, AD: satir.KTA_BASKITURU_AD },
-        KALITE: satir.KALITE,
-        KALINLIK: satir.KALINLIK,
-        RENK: { KOD: satir.KTA_RENK_KOD, AD: satir.KTA_RENK_AD },
-        ICCAP: satir.ICCAP,
-        DISCAP: satir.DISCAP,
-        ETKALINLIGI: satir.ETKALINLIGI,
-        MIN_STOK: satir.MIN_STOK,
-        MIN_TEDARIK_MIK: satir.MIN_TEDARIK_MIK,
-        MIN_TEDARIK_SURESI: satir.MIN_TEDARIK_SURE,
+        ACIKLAMA: satir.ACIKLAMA,
         medias: [],
       };
-      await this.yardimciMalzemeMedyaYukle(satir.ID);
-      this.yardimciMalzemeEditPopup = true;
+      await this.sacakMedyaYukle(satir.ID);
+      this.sacakEditPopup = true;
     },
+    async sacakMedyaYukle(satirId) {
+      var medyalar = await this.medyaGetir(satirId);
+      this.sacakRequestData.medias = [];
+      console.log(medyalar);
+      this.$refs.upload.srcs = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.yukluMedyalar = [];
+      this.$refs.upload.itemRemove = [];
 
+      for (const medya of medyalar) {
+        var medyaSatir = {
+          url: medya.FULLFILENAME1,
+          type: medya.FULLFILENAME1.split(".").pop(),
+        };
+
+        if (
+          medyaSatir.type == "jpg" ||
+          medyaSatir.type == "JPG" ||
+          medyaSatir.type == "png" ||
+          medyaSatir.type == "PNG" ||
+          medyaSatir.type == "jpeg" ||
+          medyaSatir.type == "JPEG"
+        ) {
+          medyaSatir.type = "image";
+        }
+
+        this.sacakRequestData.medias.push(medyaSatir);
+        this.$refs.upload.srcs.push({
+          error: false,
+          orientation: "h",
+          percent: null,
+          remove: null,
+          src: medyaSatir.url,
+          type: medyaSatir.type,
+        });
+      }
+    },
+    async sacakMedyaKaydet() {
+      this.$vs.loading();
+      var yuklenecekMedyalar = this.$refs.upload.filesx;
+      var yukluMedyalar = this.$refs.upload.yukluMedyalar;
+
+      this.sacakRequestData.medias = [];
+
+      if (yuklenecekMedyalar.length > 0) {
+        var request = new FormData();
+        var index = 0;
+        for (const medya of yuklenecekMedyalar) {
+          var mediaRow = {
+            type: "",
+            url: "",
+          };
+          mediaRow.type = medya.type;
+          request.append("file[" + index + "]", medya);
+          var fileUrl = await this.$http.post(this.urlRequest, request);
+
+          mediaRow.url = fileUrl.data;
+          index++;
+          request = new FormData();
+
+          this.sacakRequestData.medias.push(mediaRow);
+        }
+      }
+      if (yukluMedyalar.length > 0) {
+        for (const medya of yukluMedyalar) {
+          var mediaRow = {
+            type: medya.type,
+            url: medya.src,
+          };
+          this.sacakRequestData.medias.push(mediaRow);
+        }
+      }
+
+      console.log(this.sacakRequestData.medias);
+      console.log(this.sacakRequestData.medias.length);
+      return true;
+    },
     //#endregion
 
     //#region GENEL KODLAR
@@ -2891,6 +3114,7 @@ export default {
         this.$vs.loading.close();
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
         this.$vs.loading();
+        this.kategoriler = await this.grupGetir("GECOUST", "!GRUP17");
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.$vs.loading.close();
       }
@@ -2955,6 +3179,17 @@ export default {
           key: "ID",
         }),
       });
+    },
+    async dataGetir(key, arg) {
+      const kosullar = {
+        metin1: arg,
+        queryKey: key,
+      };
+      var sonuc = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        kosullar
+      );
+      return JSON.parse(sonuc.data.data.dataJson);
     },
     async medyaGetir(arg) {
       const args = {
@@ -3073,6 +3308,8 @@ export default {
           this.baskiTurleri = verileri;
         } else if (kosulu == "!GRUP16") {
           this.renkler = verileri;
+        } else if (kosulu == "!GRUP17") {
+          this.kategoriler = verileri;
         }
       }
     },
@@ -3124,21 +3361,22 @@ export default {
     },
     satirKopyala(satir) {
       this.aktifDurum = "create";
-      satir.ID = "";
-      satir.KOD = "";
-      satir.AD = "";
+      var yeniSatir = JSON.parse(JSON.stringify(satir));
+      yeniSatir.ID = "";
+      yeniSatir.KOD = "";
+      yeniSatir.AD = "";
       if (this.comp.key == "TexStokKartTanimlariIplik") {
-        this.iplikYukle(satir);
+        this.iplikYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariCozgu") {
-        this.cozguYukle(satir);
+        this.cozguYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariBoyaKimyasal") {
-        this.boyaKimyasalYukle(satir);
+        this.boyaKimyasalYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariApretan") {
-        this.apretanYukle(satir);
+        this.apretanYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariYardimciMalzeme") {
-        this.yardimciMalzemeYukle(satir);
+        this.yardimciMalzemeYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
-        this.sacakYukle(satir);
+        this.sacakYukle(yeniSatir);
       }
     },
     urunAgacinaGec(satir) {
@@ -3174,7 +3412,24 @@ export default {
         icon: tip ? "icon-check" : "icon-alert-circle",
       });
     },
-
+    musteriAra(musteriAdi, loading) {
+      if (musteriAdi.length >= 4) {
+        loading(true);
+        this.aramaIcinMusteriGetir(loading, musteriAdi, this);
+      }
+    },
+    aramaIcinMusteriGetir(loading, musteriAdi, vm) {
+      const kosullar = {
+        metin1: musteriAdi,
+        queryKey: "CarikodAdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kosullar)
+        .then((res) => {
+          vm.musteriler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
     //#endregion GENEL KODLAR
   },
   created() {
