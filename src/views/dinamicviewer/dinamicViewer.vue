@@ -153,6 +153,22 @@
       :comp="comp"
     />
 
+    <tex-stokKartlariUrunAgaciSacakUretim
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'
+      "
+      :comp="comp"
+    />
+
+    <tex-stokKartlariUrunAgaciSacakPaketleme
+      :tasinacakveri="tasinacakveri"
+      v-if="
+        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'
+      "
+      :comp="comp"
+    />
+
     <tex-satisSiparisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexSatisSiparisi'"
@@ -320,8 +336,12 @@ import TexStokKartTanimlariSacak from "../cusomview/texStokKartlari";
 
 import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
+
 import TexStokKartlariUrunAgaciEkstratorUretim from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciEkstratorPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
+
+import TexStokKartlariUrunAgaciSacakUretim from "../cusomview/texStokKartlariUrunAgaclari";
+import TexStokKartlariUrunAgaciSacakPaketleme from "../cusomview/texStokKartlariUrunAgaclari";
 
 import TexSatisSiparisi from "../cusomview/texSatisSiparisi.vue";
 import TexSatisSiparisListesi from "../cusomview/texSatisSiparisListesi.vue";
@@ -386,10 +406,15 @@ export default {
     "tex-stokKartTanimlariSacak": TexStokKartTanimlariSacak,
     "tex-stokKartlariUrunAgaciCozgu": TexStokKartlariUrunAgaciCozgu,
     "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
+
     "tex-stokKartlariUrunAgaciEkstratorUretim":
       TexStokKartlariUrunAgaciEkstratorUretim,
     "tex-stokKartlariUrunAgaciEkstratorPaketleme":
       TexStokKartlariUrunAgaciEkstratorPaketleme,
+
+    "tex-stokKartlariUrunAgaciSacakUretim": TexStokKartlariUrunAgaciSacakUretim,
+    "tex-stokKartlariUrunAgaciSacakPaketleme":
+      TexStokKartlariUrunAgaciSacakPaketleme,
 
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,

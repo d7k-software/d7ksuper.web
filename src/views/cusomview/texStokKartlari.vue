@@ -1946,15 +1946,35 @@
             text="Ürün Ağacı"
             style="margin-left: 5px; margin-right: 5px"
           >
-            <vs-button
-              radius
-              size="small"
-              color="warning"
-              @click="urunAgacinaGec(data.data)"
-              type="filled"
-              icon-pack="feather"
-              icon="icon-git-merge"
-            ></vs-button>
+            <vs-dropdown vs-trigger-click style="height: 20px">
+              <div class="flex flex-wrap">
+                <vs-button
+                  radius
+                  size="small"
+                  color="warning"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-git-merge"
+                >
+                </vs-button>
+              </div>
+              <vs-dropdown-menu>
+                <vs-dropdown-item
+                  divider
+                  style="width: 200px"
+                  @click="urunAgacinaGec(data.data)"
+                >
+                  Ürün Üretim Ağacı
+                </vs-dropdown-item>
+                <vs-dropdown-item
+                  divider
+                  style="width: 200px"
+                  @click="urunPaketAgacinaGec(data.data)"
+                >
+                  Ürün Paketleme Ağacı
+                </vs-dropdown-item>
+              </vs-dropdown-menu>
+            </vs-dropdown>
           </vx-tooltip>
           <vx-tooltip
             text="Evrak Sil"
@@ -2966,7 +2986,7 @@ export default {
           stokKartiRequest.TEXT_Alanlari.push(this.sacakRequestData.MUSTERI.AD);
         }
 
-        await this.stokKartiKaydet(stokKartiRequest, "Yardımcı Malzeme");
+        await this.stokKartiKaydet(stokKartiRequest, "Saçak");
         //this.apretanRequestTemizle();
         await this.sacakListele();
         await this.sacakMedyaYukle(this.yardimciMalzemeRequestData.ID);
@@ -3381,6 +3401,10 @@ export default {
     },
     urunAgacinaGec(satir) {
       emitter.emit("SayfaDegis", 1);
+      emitter.emit("HangiSatir", satir);
+    },
+    urunPaketAgacinaGec(satir) {
+      emitter.emit("SayfaDegis", 2);
       emitter.emit("HangiSatir", satir);
     },
     async stokKartiKaydet(reqData, message) {
