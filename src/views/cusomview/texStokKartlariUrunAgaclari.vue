@@ -1043,9 +1043,9 @@
 
     <!--ÜRETİM AGACI -->
 
-     <!--SAÇAK ÜRETİM AGACI -->
+     <!--Kordon ÜRETİM AGACI -->
     <div
-      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'"
+      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariKordonUretim'"
       class="vx-col w-full"
       style="margin-top: 15px"
     >
