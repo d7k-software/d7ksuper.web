@@ -1522,7 +1522,6 @@
             >
               <v-select
                 label="AD"
-                v-validate="'required'"
                 name="musteri"
                 placeholder="Müşteri Seçiniz"
                 :options="musteriler"
@@ -1595,6 +1594,250 @@
                   type="border"
                   class="mb-2"
                   @click="sacakRequestTemizle"
+                  >Temizle</vs-button
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+      </vs-popup>
+    </div>
+    <!-- SACAK -->
+
+    <!-- SACAK -->
+    <div v-if="comp.key == 'TexStokKartTanimlariKordon'" class="vx-row">
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Kordon Tanımlama"
+        :active.sync="kordonEditPopup"
+      >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <vs-input
+              disabled
+              class="w-full"
+              name="kordonKodu"
+              label="Kordon Kodu"
+              placeholder="Kordon Kodu"
+              v-model="kordonRequestData.KOD"
+            />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span>Kordon Tanımı</label
+            >
+            <vs-input
+              class="w-full"
+              v-validate="'required'"
+              name="kordonTanimi"
+              placeholder="Kordon Tanımı"
+              v-model="kordonRequestData.AD"
+            />
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('kordonTanimi')"
+              >Doldurması zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span>Kategori</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                placeholder="Kategori Seçiniz"
+                :options="kategoriler"
+                v-validate="'required'"
+                name="kordonkategori"
+                :filterable="true"
+                class="w-full"
+                v-model="kordonRequestData.KATEGORI"
+              >
+              </v-select>
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click="
+                      popupAc(
+                        'Kategoriler',
+                        'GECOUST',
+                        '!GRUP18',
+                        kategoriler
+                      )
+                    "
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+            </vx-input-group>
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('kordonkategori')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span> Genişlik (ürün çapı)
+              cm</label
+            >
+            <vs-input
+              v-validate="'required'"
+              name="genislikKordon"
+              class="w-full"
+              @keypress="isNumber($event)"
+              placeholder="Genişlik Giriniz"
+              v-model="kordonRequestData.GENISLIK"
+            />
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('genislikKordon')"
+              >Doldurulması zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label"
+              ><span class="kırmızı-center-label">*</span> Birimler</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                v-validate="'required'"
+                name="kordonBirimi"
+                placeholder="Birim Seçiniz"
+                :options="birimler"
+                :filterable="true"
+                class="w-full"
+                v-model="kordonRequestData.birim"
+              >
+              </v-select>
+
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a
+                    href="#"
+                    @click="popupAc('Birimler', 'GECOUST', 'STUNIT', birimler)"
+                    class="flex items-center text-sm"
+                  >
+                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+            </vx-input-group>
+            <span
+              class="text-danger text-sm"
+              v-show="errors.has('kordonBirimi')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+          <div class="vx-col sm:w-1/3 w-full mb-3">
+            <label for="" class="vs-select--label"
+              ><span class="kırmızı-center-label"></span> Numuneyi Talep Eden
+              Müşteri</label
+            >
+            <vx-input-group
+              class="mb-base ozel"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <v-select
+                label="AD"
+                name="musteriX"
+                placeholder="Müşteri Seçiniz"
+                :options="musteriler"
+                :filterable="false"
+                class="w-full"
+                :getOptionLabel="(musteriler) => musteriler.AD"
+                v-model="kordonRequestData.MUSTERI"
+                @search="musteriAra"
+              >
+                <template slot="no-options"> Müşteri Ara.. </template>
+                <template slot="option" slot-scope="option">
+                  <div class="d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+                <template slot="selected-option" slot-scope="option">
+                  <div class="selected d-center">
+                    {{ option["AD"] }}
+                  </div>
+                </template>
+              </v-select>
+            </vx-input-group>
+            <span class="text-danger text-sm" v-show="errors.has('musteri')"
+              >Seçilmesi zorunlu alan.</span
+            >
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-3/3 w-full mb-3">
+            <label for="" class="vs-select--label">
+              <span class="kırmızı-center-label">*</span> Açıklama</label
+            >
+            <vs-textarea v-model="kordonRequestData.ACIKLAMA" height="200px" />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-6/6 w-full mb-6">
+            <ozel-yukleyici
+              ref="upload"
+              :action="urlRequest"
+              :show-upload-button="false"
+              text="Belge Ekle"
+              fileName="file"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+          <div class="vx-col sm:w-1/3 w-full mb-3"></div>
+          <div class="vx-col sm:w-1/3 w-full mb-3" style="margin-top: 20px">
+            <div class="vx-col w-full">
+              <div style="float: right">
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="kordonKaydet"
+                  >Kaydet</vs-button
+                >
+                <vs-button
+                  :disabled="kaydedildi"
+                  class="mr-3 mb-2"
+                  @click="kordonKaydetKapat"
+                  >Kaydet & Kapat</vs-button
+                >
+                <vs-button
+                  color="warning"
+                  type="border"
+                  class="mb-2"
+                  @click="kordonRequestTemizle"
                   >Temizle</vs-button
                 >
               </div>
@@ -1992,6 +2235,7 @@
           </vx-tooltip>
         </div>
       </template>
+
       <template #iccap-cell-template="{ data }">
         {{ data.data.ICCAP }} cm
       </template>
@@ -2066,6 +2310,7 @@ export default {
       apretanEditPopup: false,
       yardimciMalzemeEditPopup: false,
       sacakEditPopup: false,
+      kordonEditPopup: false,
       birimler: [],
       kategoriler: [],
       iplikNumaralari: [],
@@ -2154,6 +2399,17 @@ export default {
         medias: [],
       },
       sacakRequestData: {
+        ID: "",
+        KOD: "",
+        AD: "",
+        GENISLIK: null,
+        birim: null,
+        KATEGORI: null,
+        MUSTERI: null,
+        ACIKLAMA: "",
+        medias: [],
+      },
+      kordonRequestData: {
         ID: "",
         KOD: "",
         AD: "",
@@ -2989,7 +3245,7 @@ export default {
         await this.stokKartiKaydet(stokKartiRequest, "Saçak");
         //this.apretanRequestTemizle();
         await this.sacakListele();
-        await this.sacakMedyaYukle(this.yardimciMalzemeRequestData.ID);
+        await this.sacakMedyaYukle(this.sacakRequestData.ID);
       });
       this.kaydedildi = false;
     },
@@ -3095,6 +3351,193 @@ export default {
     },
     //#endregion
 
+    //#region KORDON
+    kordonRequestTemizle() {
+      this.kordonRequestData = {
+        ID: "",
+        KOD: "",
+        AD: "",
+        GENISLIK: null,
+        birim: null,
+        KATEGORI: null,
+        MUSTERI: null,
+        ACIKLAMA: "",
+        medias: [],
+      };
+      this.$validator.reset();
+    },
+    async kordonListele() {
+      await this.gridDataGetir("TexStokKartTanimlariKordonListele");
+      await this.gridAyarGetir(this.comp.key);
+    },
+    async kordonKaydetKapat() {
+      this.kordonKaydet();
+      this.kordonEditPopup = false;
+    },
+    async kordonKaydet() {
+      this.kaydedildi = true;
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
+
+        var medyaYuklemeSonucu = await this.kordonMedyaKaydet();
+
+        const stokKartiRequest = {
+          KOD: this.aktifDurum == "create" ? "" : this.kordonRequestData.ID,
+          veritipi: this.aktifDurum,
+          STOK_KODU: this.kordonRequestData.KOD,
+          STOK_ADI: this.kordonRequestData.AD,
+          IUNITKOD: this.bosMuKod(this.kordonRequestData.birim).KOD,
+          KART_TIPI: "KORDON",
+          KTA_Listesi: [],
+          TEXT_Alanlari: [],
+          SAYI_Alanlari: [],
+          OZEL_Alanlar: [], //BUNLARI DEĞERLLENDİRERİLİMMİMİ
+          MEDYALAR: [],
+        };
+
+        stokKartiRequest.MEDYALAR = [];
+
+        if (this.kordonRequestData.medias.length > 0) {
+          this.kordonRequestData.medias.forEach((media) => {
+            stokKartiRequest.MEDYALAR.push(media);
+          });
+        }
+
+        if (this.kordonRequestData.KATEGORI != null) {
+          stokKartiRequest.KTA_Listesi.push({
+            Key: "KATEGORIK",
+            Value: this.kordonRequestData.KATEGORI.KOD,
+          });
+        }
+
+        if (this.kordonRequestData.GENISLIK != null) {
+          stokKartiRequest.SAYI_Alanlari.push(this.kordonRequestData.GENISLIK);
+        }
+
+        if (this.kordonRequestData.ACIKLAMA != null) {
+          stokKartiRequest.TEXT_Alanlari.push(this.kordonRequestData.ACIKLAMA);
+        }
+
+        if (this.kordonRequestData.MUSTERI != null) {
+          stokKartiRequest.TEXT_Alanlari.push(
+            this.kordonRequestData.MUSTERI.KOD
+          );
+        }
+        if (this.kordonRequestData.MUSTERI != null) {
+          stokKartiRequest.TEXT_Alanlari.push(
+            this.kordonRequestData.MUSTERI.AD
+          );
+        }
+
+        await this.stokKartiKaydet(stokKartiRequest, "Kordon");
+        //this.apretanRequestTemizle();
+        await this.kordonListele();
+        await this.kordonMedyaYukle(this.kordonRequestData.ID);
+      });
+      this.kaydedildi = false;
+    },
+    async kordonYukle(satir) {
+      this.kordonRequestTemizle();
+
+      this.kordonRequestData = {
+        ID: satir.ID,
+        birim: { KOD: satir.BIRIM_KOD, AD: satir.BIRIM_AD },
+        KOD: satir.KOD,
+        AD: satir.AD,
+        KATEGORI: {
+          KOD: satir.KTA_KATEGORI_KOD,
+          AD: satir.KTA_KATEGORI_AD,
+        },
+        GENISLIK: satir.GENISLIK,
+        MUSTERI: {
+          KOD: satir.KTA_MUSTERI_KOD,
+          AD: satir.KTA_MUSTERI_AD,
+        },
+        ACIKLAMA: satir.ACIKLAMA,
+        medias: [],
+      };
+      await this.kordonMedyaYukle(satir.ID);
+      this.kordonEditPopup = true;
+    },
+    async kordonMedyaYukle(satirId) {
+      var medyalar = await this.medyaGetir(satirId);
+      this.kordonRequestData.medias = [];
+
+      this.$refs.upload.srcs = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.yukluMedyalar = [];
+      this.$refs.upload.itemRemove = [];
+
+      for (const medya of medyalar) {
+        var medyaSatir = {
+          url: medya.FULLFILENAME1,
+          type: medya.FULLFILENAME1.split(".").pop(),
+        };
+
+        if (
+          medyaSatir.type == "jpg" ||
+          medyaSatir.type == "JPG" ||
+          medyaSatir.type == "png" ||
+          medyaSatir.type == "PNG" ||
+          medyaSatir.type == "jpeg" ||
+          medyaSatir.type == "JPEG"
+        ) {
+          medyaSatir.type = "image";
+        }
+
+        this.kordonRequestData.medias.push(medyaSatir);
+        this.$refs.upload.srcs.push({
+          error: false,
+          orientation: "h",
+          percent: null,
+          remove: null,
+          src: medyaSatir.url,
+          type: medyaSatir.type,
+        });
+      }
+    },
+    async kordonMedyaKaydet() {
+      this.$vs.loading();
+      var yuklenecekMedyalar = this.$refs.upload.filesx;
+      var yukluMedyalar = this.$refs.upload.yukluMedyalar;
+
+      this.kordonRequestData.medias = [];
+
+      if (yuklenecekMedyalar.length > 0) {
+        var request = new FormData();
+        var index = 0;
+        for (const medya of yuklenecekMedyalar) {
+          var mediaRow = {
+            type: "",
+            url: "",
+          };
+          mediaRow.type = medya.type;
+          request.append("file[" + index + "]", medya);
+          var fileUrl = await this.$http.post(this.urlRequest, request);
+
+          mediaRow.url = fileUrl.data;
+          index++;
+          request = new FormData();
+
+          this.kordonRequestData.medias.push(mediaRow);
+        }
+      }
+      if (yukluMedyalar.length > 0) {
+        for (const medya of yukluMedyalar) {
+          var mediaRow = {
+            type: medya.type,
+            url: medya.src,
+          };
+          this.kordonRequestData.medias.push(mediaRow);
+        }
+      }
+
+      return true;
+    },
+    //#endregion
+
     //#region GENEL KODLAR
     async initPage() {
       this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
@@ -3135,6 +3578,12 @@ export default {
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
         this.$vs.loading();
         this.kategoriler = await this.grupGetir("GECOUST", "!GRUP17");
+        this.birimler = await this.grupGetir("GECOUST", "STUNIT");
+        this.$vs.loading.close();
+      }
+      else if (this.comp.key == "TexStokKartTanimlariKordon") {
+        this.$vs.loading();
+        this.kategoriler = await this.grupGetir("GECOUST", "!GRUP18");
         this.birimler = await this.grupGetir("GECOUST", "STUNIT");
         this.$vs.loading.close();
       }
@@ -3272,6 +3721,10 @@ export default {
         this.sacakRequestTemizle();
         this.sacakEditPopup = true;
       }
+       else if (this.comp.key == "TexStokKartTanimlariKordon") {
+        this.kordonRequestTemizle();
+        this.kordonEditPopup = true;
+      }
       this.$validator.reset();
     },
     async listele() {
@@ -3288,6 +3741,9 @@ export default {
         await this.yardimciMalzemeListele();
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
         await this.sacakListele();
+      }
+      else if (this.comp.key == "TexStokKartTanimlariKordon") {
+        await this.kordonListele();
       }
       this.$vs.loading.close();
     },
@@ -3329,6 +3785,9 @@ export default {
         } else if (kosulu == "!GRUP16") {
           this.renkler = verileri;
         } else if (kosulu == "!GRUP17") {
+          this.kategoriler = verileri;
+        }
+        else if (kosulu == "!GRUP18") {
           this.kategoriler = verileri;
         }
       }
@@ -3377,6 +3836,8 @@ export default {
         this.yardimciMalzemeYukle(satir);
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
         this.sacakYukle(satir);
+      }else if (this.comp.key == "TexStokKartTanimlariKordon") {
+        this.kordonYukle(satir);
       }
     },
     satirKopyala(satir) {
@@ -3397,6 +3858,9 @@ export default {
         this.yardimciMalzemeYukle(yeniSatir);
       } else if (this.comp.key == "TexStokKartTanimlariSacak") {
         this.sacakYukle(yeniSatir);
+      }
+       else if (this.comp.key == "TexStokKartTanimlariKordon") {
+        this.kordonYukle(yeniSatir);
       }
     },
     urunAgacinaGec(satir) {

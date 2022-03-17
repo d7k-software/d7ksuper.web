@@ -15,6 +15,12 @@
             <div
               v-if="comp.key != 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'"
             >
+            <div
+              v-if="comp.key != 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'"
+            >
+            <div
+              v-if="comp.key != 'TexStokKartiUrunAgaciTanimlariKordonUretim'"
+            >
               <vs-button
                 color="primary"
                 type="border"
@@ -23,6 +29,8 @@
                 >Satır Ekle</vs-button
               >
             </div>
+            </div>
+            </div>
           </div>
         </div>
       </div>
@@ -30,7 +38,8 @@
         style="float: left"
         v-if="
           comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorUretim' ||
-          comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'
+          comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'||
+          comp.key == 'TexStokKartiUrunAgaciTanimlariKordonUretim'
         "
       >
         <vs-button
@@ -46,7 +55,8 @@
         style="float: left"
         v-if="
           comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme' ||
-          comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'
+          comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme' ||
+          comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
         "
       >
         <vs-button color="primary" type="border" class="mb-2" @click="uretimGec"
@@ -626,7 +636,8 @@
     <div
       v-if="
         comp.key == 'TexStokKartiUrunAgaciTanimlariEkstratorPaketleme' ||
-        comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'
+        comp.key == 'TexStokKartiUrunAgaciTanimlariSacakPaketleme'||
+        comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
       "
       class="vx-col w-full"
       style="margin-top: 15px"
@@ -1032,6 +1043,307 @@
 
     <!--ÜRETİM AGACI -->
 
+     <!--SAÇAK ÜRETİM AGACI -->
+    <div
+      v-if="comp.key == 'TexStokKartiUrunAgaciTanimlariSacakUretim'"
+      class="vx-col w-full"
+      style="margin-top: 15px"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b></b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4"><b>İplik Adı</b></div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <b>İplik Sarf (gr/metre)</b>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4">
+          <b style="color: red">1. Zemin İpi</b>
+        </div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              v-validate="'required'"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[0]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            v-validate="'required'"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[0]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>2. Zemin İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[1]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[1]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>3. Zemin İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[2]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[2]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>4. Zemin İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[3]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[3]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>1. Efekt İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[4]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[4]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+        <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>2. Efekt İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[5]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[5]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+        <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>3. Efekt İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[6]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[6]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+        <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full mb-4"><b>4. Efekt İpi</b></div>
+        <div class="vx-col sm:w-6/12 w-full mb-4">
+          <vx-input-group
+            class="mb-base ozel"
+            prependClasses="border border-solid border-grey border-r-0"
+          >
+            <v-select
+              label="AD"
+              placeholder="İplik Seçiniz"
+              :options="iplikler"
+              name="1iplik"
+              :filterable="true"
+              class="w-full"
+              v-model="kordonUretimAgaciRequest.bilesenler[7]"
+            >
+            </v-select>
+          </vx-input-group>
+          <span class="text-danger text-sm" v-show="errors.has('1iplik')"
+            >Seçilmesi zorunlu alan.</span
+          >
+        </div>
+        <div class="vx-col sm:w-4/12 w-full mb-4">
+          <vs-input
+            class="w-full"
+            name="birim"
+            @keypress="isNumber($event)"
+            placeholder="Birim"
+            v-model="kordonUretimAgaciRequest.birimler[7]"
+          />
+          <span class="text-danger text-sm" v-show="errors.has('birim')"
+            >Doldurulması zorunlu alan.</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!--ÜRETİM AGACI -->
+
     <!-- BOSLUK -->
     <div class="vx-col w-full">
       <br />
@@ -1173,6 +1485,13 @@ export default {
         ANA_URUN_MIKTAR: 1,
       },
       sacakUretimAgaciRequest: {
+        KOD: "",
+        ANA_URUN_KOD: "",
+        ANA_URUN_MIKTAR: 1,
+        bilesenler: [],
+        birimler: [],
+      },
+       kordonUretimAgaciRequest: {
         KOD: "",
         ANA_URUN_KOD: "",
         ANA_URUN_MIKTAR: 1,
@@ -1753,7 +2072,83 @@ export default {
       });
     },
     //#endregion
+//#region Kordon Üretime
+    async kordonUretimAgaciIcinVeriGetir() {
+      this.iplikler = await this.veriGetir(
+        "TexStokKartTanimlariIplikListele",
+        ""
+      );
 
+      var agactakiler = await this.veriGetir(
+        "TexStokKartlariUrunAgaciListeleUretim",
+        this.kordonUretimAgaciRequest.ANA_URUN_KOD
+      );
+
+      console.log(agactakiler);
+      var AUK = this.kordonUretimAgaciRequest.ANA_URUN_KOD;
+
+      this.kordonUretimAgaciRequest = {
+        bilesenler: [],
+        birimler: [],
+        KOD: "",
+        ANA_URUN_KOD: AUK,
+        ANA_URUN_MIKTAR: 1,
+      };
+
+      agactakiler = agactakiler.filter((s) => s.TURU.trim() == "URETIM");
+      if (agactakiler.length > 0) {
+        var satirIndex = 0;
+        agactakiler
+          .filter((s) => s.SIRA != 0)
+          .sort((a, b) => a.SIRA - b.SIRA)
+          .forEach((agactaki) => {
+            this.aktifDurum = "update";
+            try {
+              this.kordonUretimAgaciRequest.KOD = agactaki.ID;
+              this.kordonUretimAgaciRequest.bilesenler.push(
+                this.iplikler.find((s) => s.ID == agactaki.ERP_KOD)
+              );
+              this.kordonUretimAgaciRequest.birimler.push(agactaki.OLCU);
+            } catch {}
+            satirIndex++;
+          });
+      }
+    },
+    kordonUretimAgaciKaydet() {
+      this.$validator.validateAll().then(async (success) => {
+        if (!success) {
+          return;
+        }
+
+        const urunAgaciRequest = {
+          veritipi: this.aktifDurum,
+          KOD:
+            this.aktifDurum == "create" ? "" : this.kordonUretimAgaciRequest.KOD,
+          ANA_URUN_KOD: this.kordonUretimAgaciRequest.ANA_URUN_KOD,
+          ANA_URUN_MIKTAR: this.kordonUretimAgaciRequest.ANA_URUN_MIKTAR,
+          satirlar: [],
+          TIP: "URETIM",
+        };
+
+        var satirIndex = 0;
+        this.kordonUretimAgaciRequest.bilesenler.forEach((satir) => {
+          try {
+            var yeniSatir = {
+              KOD: satir.ID,
+              MIKTAR: this.kordonUretimAgaciRequest.birimler[satirIndex],
+              TEXT_Alanlari: ["URETIM"],
+              SAYI_Alanlari: [],
+            };
+            yeniSatir.SAYI_Alanlari.push(satirIndex + 1);
+            urunAgaciRequest.satirlar.push(yeniSatir);
+          } catch {}
+          satirIndex++;
+        });
+
+        this.urunAgaciMakroCalistir("Kordon Üretim", urunAgaciRequest);
+      });
+    },
+    //#endregion
     //#region SACAK PAKETLEME
     async sacakPaketlemeAgaciIcinVeriGetir() {
       this.malzemeGruplari = await this.grupGetir("GECOUST", "!GRUP13");
@@ -1801,6 +2196,10 @@ export default {
         this.comp.key == "TexStokKartiUrunAgaciTanimlariSacakPaketleme"
       ) {
         this.paketlemeAgaciSatirEkle();
+      }else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariKordonPaketleme"
+      ) {
+        this.paketlemeAgaciSatirEkle();
       }
     },
     satirSil(index) {
@@ -1814,6 +2213,11 @@ export default {
         this.paketlemeUrunAgaciSatirSil(index);
       } else if (
         this.comp.key == "TexStokKartiUrunAgaciTanimlariSacakPaketleme"
+      ) {
+        this.paketlemeUrunAgaciSatirSil(index);
+      }
+      else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariKordonPaketleme"
       ) {
         this.paketlemeUrunAgaciSatirSil(index);
       }
@@ -1834,12 +2238,18 @@ export default {
         this.paketlemeAgaciKaydet();
       } else if (this.comp.key == "TexStokKartiUrunAgaciTanimlariSacakUretim") {
         this.sacakUretimAgaciKaydet();
-      } else if (
+      } else if (this.comp.key == "TexStokKartiUrunAgaciTanimlariKordonUretim") {
+        this.kordonUretimAgaciKaydet();
+      }else if (
         this.comp.key == "TexStokKartiUrunAgaciTanimlariSacakPaketleme"
       ) {
         this.paketlemeAgaciKaydet();
       }
-
+else if (
+        this.comp.key == "TexStokKartiUrunAgaciTanimlariKordonPaketleme"
+      ) {
+        this.paketlemeAgaciKaydet();
+      }
       console.log(this.comp.key);
     },
     isNumber(evt) {
@@ -1889,8 +2299,21 @@ export default {
         ) {
           self.sacakUretimAgaciRequest.ANA_URUN_KOD = satir.ID;
           await self.sacakUretimAgaciIcinVeriGetir();
-        } else if (
+        } 
+        else if (
+          self.comp.key == "TexStokKartiUrunAgaciTanimlariKordonUretim"
+        ) {
+          self.kordonUretimAgaciRequest.ANA_URUN_KOD = satir.ID;
+          await self.kordonUretimAgaciIcinVeriGetir();
+        }
+        else if (
           self.comp.key == "TexStokKartiUrunAgaciTanimlariSacakPaketleme"
+        ) {
+          self.paketlemeAgaciRequest.ANA_URUN_KOD = satir.ID;
+          await self.paketlemeAgaciIcinVeriGetir();
+        }
+         else if (
+          self.comp.key == "TexStokKartiUrunAgaciTanimlariKordonPaketleme"
         ) {
           self.paketlemeAgaciRequest.ANA_URUN_KOD = satir.ID;
           await self.paketlemeAgaciIcinVeriGetir();
