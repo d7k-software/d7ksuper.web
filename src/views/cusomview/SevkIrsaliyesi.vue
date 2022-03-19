@@ -134,6 +134,33 @@
               v-model="STOK60E.EVRAKNO"
             />
           </div>
+
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Tarih</h4>
+              <br />
+            </div>
+            <DxDateBox
+              :value="bugun"
+              type="date"
+              v-model="STOK60E.TARIH"
+              :format="kriterDateFormat"
+            />
+
+            <div
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
+            >
+              <span class="span-text-validation"> .</span>
+            </div>
+          </div>
+
           <div
             class="vx-col w-full lg:w-2/12"
             style="padding: 0px; margin-left: 1% !important"
@@ -171,7 +198,7 @@
           </div>
 
           <div
-            class="vx-col w-full lg:w-6/12"
+            class="vx-col w-full lg:w-4/12"
             style="float: right; padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -592,8 +619,15 @@ export default {
           key: "ID",
         }),
       }),
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      bugun: {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        day: new Date().getDay(),
+      },
       STOK60E: {
         EVRAKNO: "",
+        TARIH: null,
         AMBCODE: {},
       },
       AMBCODEler: null,
@@ -890,6 +924,7 @@ export default {
       var jsonmodel = {
         EVRAKNO: this.STOK60E.EVRAKNO,
         AMBCODE: this.STOK60E.AMBCODE,
+        TARIH: this.STOK60E.TARIH,
         CH_KODU: this.secilenMusteri.KOD,
         data: req,
       };
@@ -1089,6 +1124,7 @@ export default {
 
         var degerE = JSON.parse(response.data.data.dataJson);
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
+        this.STOK60E.TARIH = degerE[0].TARIH;
         this.secilenMusteri = {
           AD: degerE[0].CH_KODU_AD,
           KOD: degerE[0].CH_KODU,

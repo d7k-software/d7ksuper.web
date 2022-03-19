@@ -135,6 +135,31 @@
             />
           </div>
           <div
+            class="vx-col w-full lg:w-2/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Tarih</h4>
+              <br />
+            </div>
+            <DxDateBox
+              :value="bugun"
+              type="date"
+              v-model="TABLEE.TARIH"
+              :format="kriterDateFormat"
+            />
+
+            <div
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
+            >
+              <span class="span-text-validation"> .</span>
+            </div>
+          </div>
+          <div
             class="vx-col w-full lg:w-4/12"
             style="margin-left: 1% !important"
           >
@@ -181,8 +206,8 @@
         id="gridContainer"
         :data-source="dataSource"
         :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+        column-resizing-mode="widget"
+        :column-min-width="50"
         :show-borders="true"
         @row-updated="calcTottal"
         @row-removed="calcTottal"
@@ -429,8 +454,15 @@ export default {
           key: "ID",
         }),
       }),
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      bugun: {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        day: new Date().getDay(),
+      },
       TABLEE: {
         EVRAKNO: "",
+        TARIH: null,
         AMBCODE: {},
       },
       AMBCODEler: null,
@@ -551,6 +583,7 @@ export default {
       var jsonmodel = {
         modul: "STOK2A",
         EVRAKNO: this.TABLEE.EVRAKNO,
+        TARIH: this.TABLEE.TARIH,
         AMBCODE: this.TABLEE.AMBCODE,
         data: req,
       };
@@ -747,6 +780,7 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
+        this.TABLEE.TARIH = degerE[0].TARIH;
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
 
         this.kriterler1 = {

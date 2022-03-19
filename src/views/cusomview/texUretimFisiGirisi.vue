@@ -134,6 +134,33 @@
               v-model="STOK20E.EVRAKNO"
             />
           </div>
+
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full">
+              <h4>Tarih</h4>
+              <br />
+            </div>
+            <DxDateBox
+              :value="bugun"
+              type="date"
+              v-model="STOK20E.TARIH"
+              :format="kriterDateFormat"
+            />
+
+            <div
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
+            >
+              <span class="span-text-validation"> .</span>
+            </div>
+          </div>
+
           <div
             class="vx-col w-full lg:w-3/12"
             style="margin-left: 1% !important"
@@ -587,8 +614,15 @@ export default {
           key: "ID",
         }),
       }),
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      bugun: {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        day: new Date().getDay(),
+      },
       STOK20E: {
         EVRAKNO: "",
+        TARIH: null,
         AMBCODE: {},
         IMALATAMBCODE: {},
       },
@@ -798,6 +832,7 @@ export default {
       var jsonmodel = {
         EVRAKNO: this.STOK20E.EVRAKNO,
         AMBCODE: this.STOK20E.AMBCODE,
+        TARIH: this.STOK20E.TARIH,
         IMALATAMBCODE: this.STOK20E.IMALATAMBCODE,
         data: req,
       };
@@ -997,6 +1032,7 @@ export default {
         this.getIMALATAMBCODE(
           degerE[0].IMALATAMBCODE !== "" ? degerE[0].IMALATAMBCODE : null
         );
+        this.STOK20E.TARIH = degerE[0].TARIH;
         //this.STOK20E.AMBCODE = degerE[0].AMBCODE;
         //this.STOK20E.IMALATAMBCODE = degerE[0].IMALATAMBCODE;
 
@@ -1085,11 +1121,11 @@ export default {
 };
 
 function yazdir(data) {
-  var printContent = ` <div style="border: 2px solid black;width:200px;height:100px;"
+  var printContent = ` <div style="border: 2px solid black;width:1000px;height:1000px;"
                "> ${data.data.KOD} </div>`;
 
   var disp_setting =
-    "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=200, height=100";
+    "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
   var myWindow = window.open("", "", disp_setting);
   myWindow.document.open();
   myWindow.document.write(printContent);
