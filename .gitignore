@@ -9,7 +9,6 @@ temp/
 versions/
 *.zip
 /bin
-package-lock.json
 docs/.vuepress/dist/
 yarn-error.log
 vuexy-shell-scripts
