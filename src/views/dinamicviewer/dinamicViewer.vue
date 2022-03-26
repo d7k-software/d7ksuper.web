@@ -124,7 +124,7 @@
       :comp="comp"
     />
 
-     <tex-stokKartTanimlariKordon
+    <tex-stokKartTanimlariKordon
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexStokKartTanimlariKordon'"
       :comp="comp"
@@ -186,7 +186,8 @@
     <tex-stokKartlariUrunAgaciKordonPaketleme
       :tasinacakveri="tasinacakveri"
       v-if="
-        type == 41 && comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
+        type == 41 &&
+        comp.key == 'TexStokKartiUrunAgaciTanimlariKordonPaketleme'
       "
       :comp="comp"
     />
@@ -296,6 +297,18 @@
       :comp="comp"
     />
 
+    <stok-durumRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokDurumRaporu'"
+      :comp="comp"
+    />
+
+    <stok-hareketleriRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -400,6 +413,10 @@ import SatinalmaIrsaliyesiSiparisSecimEkrani from "../cusomview/SatinalmaIrsaliy
 import SatinalmaIrsaliyesiListele from "../cusomview/SatinalmaIrsaliyesiListele";
 
 import StokAcilisFisi from "../cusomview/StokAcilisFisi";
+
+import StokDurumRaporu from "../cusomview/StokDurumRaporu";
+import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -443,7 +460,8 @@ export default {
     "tex-stokKartlariUrunAgaciSacakPaketleme":
       TexStokKartlariUrunAgaciSacakPaketleme,
 
- "tex-stokKartlariUrunAgaciKordonUretim": TexStokKartlariUrunAgaciKordonUretim,
+    "tex-stokKartlariUrunAgaciKordonUretim":
+      TexStokKartlariUrunAgaciKordonUretim,
     "tex-stokKartlariUrunAgaciKordonPaketleme":
       TexStokKartlariUrunAgaciKordonPaketleme,
 
@@ -471,6 +489,9 @@ export default {
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
 
     "stok-acilisFisi": StokAcilisFisi,
+
+    "stok-durumRaporu": StokDurumRaporu,
+    "stok-hareketleriRaporu": StokHareketleriRaporu,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

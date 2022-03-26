@@ -1,7 +1,7 @@
 <template>
   <div class="">
     <!-- butonlar grup -->
-    <div class="vx-row">
+    <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row">
           <div
@@ -209,60 +209,13 @@
                   />
                 </vs-select>
               </vx-input-group>
-              <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
-              >
-                <span class="span-text-validation"> *Zorunlu alan </span>
-              </div>
             </div>
           </div>
-          <!--
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="margin-left: 1% !important"
-          >
-            <div class="vx-col w-full">
-              <h4>Etiket Tipi</h4>
-              <br />
-            </div>
-            <div class="vx-col w-full" style="width: 100% !important">
-              <vs-select
-                :options="etiketTipleri"
-                autocomplete
-                class="selectExample"
-                label=""
-                v-model="STOK40E.ETIKET_TIPI"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.AD"
-                  v-for="(item, index) in etiketTipleri"
-                />
-              </vs-select>
-              <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
-              >
-                <span class="span-text-validation"> . </span>
-              </div>
-            </div>
-          </div> -->
         </div>
       </div>
     </div>
 
-    <vs-divider />
-
-    <div class="vx-row sm:w-12/12 w-full" style="margin-top: 1%">
+    <div class="vx-row sm:w-12/12 w-full" style="margin-top: 0">
       <div class="vx-col sm:w-4/12 w-full" style="margin-left: 0px">
         <div class="vx-col w-full">
           <span>Not 1</span>
