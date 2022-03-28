@@ -140,7 +140,8 @@ Vue.filter("toCurrency", function (value, paraBirimi) {
 Vue.use(VueMeta);
 // Vuex Store
 import store from "./store/store";
-
+import VueQRCodeComponent from "vue-qr-generator";
+Vue.component("qr-code", VueQRCodeComponent);
 // Vuejs - Vue wrapper for hammerjs
 import { VueHammer } from "vue2-hammer";
 Vue.use(VueHammer);
