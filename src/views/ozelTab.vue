@@ -38,6 +38,23 @@
                 <span :style="aktifSitil">
                   {{ tab.title }}
                 </span>
+                <vs-dropdown vs-trigger-click style="height: 20px">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    type="flat"
+                    icon-pack="feather"
+                    icon="icon-more-vertical"
+                  >
+                  </vs-button>
+
+                  <vs-dropdown-menu>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
+                      Evrak Yazdır
+                    </vs-dropdown-item>
+                  </vs-dropdown-menu>
+                </vs-dropdown>
               </slot>
             </slot>
             <span :style="stylex" class="line-vs-tabs" />
@@ -76,19 +93,26 @@ export default {
     index: {
       type: Number,
       default: 0,
-    }
+    },
   },
   data: () => ({
     widthx: "",
     stylexText: "",
   }),
+  methods: {
+    EvrakYazdir(componentKey) {
+      console.clear();
+      console.log(componentKey);
+    },
+  },
+  mounted() {},
   computed: {
     stylex() {
       return {
         height: `2px`,
         transform: `scaleX(1)`,
         top: `31px`,
-        width: "-webkit-fill-available"
+        width: "-webkit-fill-available",
       };
     },
     iconActiveStyle() {
