@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="labels"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :word-wrap-enabled="true"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
@@ -34,12 +34,18 @@
               caption="Müşteri Adı"
               :width="150"
             />
+            <DxColumn
+              data-field="bagliComponent"
+              caption="Baglı Komponent"
+              :width="150"
+            />
             <DxColumn data-field="labelData" caption="Etiket" />
             <DxColumn
               data-field="wrapCount"
               caption="Karakter Sayısı"
               :width="80"
             />
+
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -146,6 +152,20 @@
         />
       </vs-select>
 
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        label="Komponent"
+        v-model="selectedLabel.bagliComponent"
+      >
+        <vs-select-item
+          :value="kopm.componentKey"
+          :text="kopm.caption"
+          v-for="(kopm, index) in kopms"
+          :key="index"
+        />
+      </vs-select>
+
       <vs-input
         style="width: 100%"
         label="Karakter Sayısı"
@@ -199,6 +219,17 @@
         label="caption"
       >
       </v-select>
+
+      <span>Komponent</span>
+      <v-select
+        autocomplete
+        v-model="requestLabel.bagliComponent"
+        :options="kopms"
+        :value="componentKey"
+        label="caption"
+      >
+      </v-select>
+
       <vs-input
         style="width: 100%"
         label="Karakter Sayısı"
@@ -243,6 +274,7 @@ export default {
       selectedCustomerId: 0,
       isNavOpen: false,
       newsData: [],
+      kopms: [],
       wasSidebarOpen: null,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
@@ -255,6 +287,7 @@ export default {
         key: "",
         customerId: 0,
         labelData: "",
+        bagliComponent: "",
         wrapCount: 0,
       },
       popupActivo: false,
@@ -269,13 +302,17 @@ export default {
   methods: {
     async getData() {
       this.labels = await services.get("Printer/GetPrinterLabel", this);
-      this.getCustomer();
+      await this.getCustomer();
+      await this.getKomps();
     },
     async getCustomer() {
       this.labelCustomers = await services.get(
         "Printer/GetPrinterLabelCustomer",
         this
       );
+    },
+    async getKomps() {
+      this.kopms = await services.get("Component/GetComponents", this);
     },
     async addLabel() {
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
@@ -288,7 +325,7 @@ export default {
       this.requestLabel.customerId = "";
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);
-      this.getData();
+      this.labels = await services.get("Printer/GetPrinterLabel", this);
     },
     selectLabel(val) {
       this.popupActivo = true;

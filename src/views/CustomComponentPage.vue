@@ -28,6 +28,7 @@
           (x) => x.componentType != 8 && x.componentType != 9
         )"
         :key="component.key"
+        :icon="component.key"
         class="mb-5"
       >
         <dinamic-viwer

@@ -38,6 +38,23 @@
                 <span :style="aktifSitil">
                   {{ tab.title }}
                 </span>
+                <vs-dropdown vs-trigger-click style="height: 20px">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    type="flat"
+                    icon-pack="feather"
+                    icon="icon-more-vertical"
+                  >
+                  </vs-button>
+
+                  <vs-dropdown-menu>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
+                      Evrak Yazdır
+                    </vs-dropdown-item>
+                  </vs-dropdown-menu>
+                </vs-dropdown>
               </slot>
             </slot>
             <span :style="stylex" class="line-vs-tabs" />
@@ -62,6 +79,7 @@
 </template>
 <script>
 import { defaults } from "chart.js";
+import etiket from "../components/etiket";
 export default {
   name: "wizard-step",
   props: {
@@ -76,19 +94,30 @@ export default {
     index: {
       type: Number,
       default: 0,
-    }
+    },
   },
   data: () => ({
     widthx: "",
     stylexText: "",
+    etiketler: [],
   }),
+  methods: {
+    async EvrakYazdir(componentKey) {
+      console.clear();
+      var etiketResult = await this.$http.get(
+        "v1/User/GetLabelByKomps?kompKey=" + componentKey
+      );
+      this.etiketler = etiketResult.data.data;
+    },
+  },
+  mounted() {},
   computed: {
     stylex() {
       return {
         height: `2px`,
         transform: `scaleX(1)`,
         top: `31px`,
-        width: "-webkit-fill-available"
+        width: "-webkit-fill-available",
       };
     },
     iconActiveStyle() {
