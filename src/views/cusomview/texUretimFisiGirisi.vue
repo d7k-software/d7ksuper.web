@@ -557,6 +557,7 @@ import {
 import vSelect from "vue-select";
 import axios from "axios";
 import { database } from "firebase";
+import _etiket from "../../components/etiket";
 import VueQRCodeComponent from "vue-qr-generator";
 
 function sleep(ms) {
@@ -1095,45 +1096,33 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
     //bu etiket getir etiket alıp getirmesi için
-    async etiketGetir(etiketAdi) {
-      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
-      if (response.status == 200) {
-        var etiketMetni = response.data.data.labelData;
-        return etiketMetni;
-      } else {
-        return "HATA";
-      }
-    },
+    // async etiketGetir(etiketAdi) {
+    //   var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+    //   if (response.status == 200) {
+    //     var etiketMetni = response.data.data.labelData;
+    //     return etiketMetni;
+    //   } else {
+    //     return "HATA";
+    //   }
+    // },
     //buda örnek data değiştirme
-    etiketDoldur(etiket, data) {
-      etiket = etiket.replace(
-        "@QrBarcodeBase64",
+    etiketeGonder(etiket, data) {
+      etiket = _etiket.etiketDoldur(
+        etiket,
+        data,
         this.$refs.qrGenerator.$el.children[1].src
       );
-      etiket = etiket.replace("@SipNo", data.SIPARISNO);
-      etiket = etiket.replace("@Tarih", this.formatDate(this.bugun));
-
-      etiket = etiket.replace("@MüsteriAdi", data.MUSTERIKODU_AD);
-      etiket = etiket.replace("AmbalajNo", data.SERINO);
-
-      etiket = etiket.replace("@PaketAdet", data.PAKET_MIKTARI);
-      etiket = etiket.replace("@AdetMetre", data.PAKET_ICI_MIKTARI);
-
-      etiket = etiket.replace("@StokKodu", data.KOD2);
-      etiket = etiket.replace("@StokAdi", data.AD);
-
-      etiket = etiket.replace("@Miktar", data.SF_MIKTAR);
-      etiket = etiket.replace("@ToplamMiktar", data.SF_MIKTAR);
-
       return etiket;
     },
+
     //bu yazdırma zaten çalışıyor.
     async yazdir(data) {
       this.anlikQr = data.data.KOD;
 
       var etiket = await this.etiketGetir("HTML_TestEtiketi");
-      var printContent = this.etiketDoldur(etiket, data.data);
-      printContent = this.etiketDoldur(etiket, data.data);
+      var printContent = this.etiketeGonder(etiket, data.data);
+      //var printContent = this.etiketDoldur(etiket, data.data);
+      //printContent = this.etiketDoldur(etiket, data.data);
 
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
