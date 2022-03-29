@@ -151,7 +151,11 @@
             />
 
             <div
-              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
             >
               <span class="span-text-validation"> .</span>
             </div>
@@ -182,7 +186,11 @@
                 />
               </vs-select>
               <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
               >
                 <span class="span-text-validation"> . </span>
               </div>
@@ -213,7 +221,11 @@
                 />
               </vs-select>
               <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+                class="
+                  con-text-validation
+                  span-text-validation-danger
+                  vs-input--text-validation-span
+                "
               >
                 <span class="span-text-validation"> . </span>
               </div>
@@ -730,7 +742,7 @@ export default {
         .then(() => this.dataSource.reload());
 
       await this.kaydet();
-      yazdir(data);
+      await this.yazdir(data);
     },
     async getAMBCODE(x) {
       if (this.AMBCODEler == null) {

@@ -635,6 +635,8 @@ export default {
   },
   data() {
     return {
+      printkey: STOK46E.EVRAKNO,
+
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
