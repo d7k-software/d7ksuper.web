@@ -1096,15 +1096,15 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
     //bu etiket getir etiket alıp getirmesi için
-    // async etiketGetir(etiketAdi) {
-    //   var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
-    //   if (response.status == 200) {
-    //     var etiketMetni = response.data.data.labelData;
-    //     return etiketMetni;
-    //   } else {
-    //     return "HATA";
-    //   }
-    // },
+    async etiketGetir(etiketAdi) {
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
     //buda örnek data değiştirme
     etiketeGonder(etiket, data) {
       etiket = _etiket.etiketDoldur(
@@ -1118,8 +1118,7 @@ export default {
     //bu yazdırma zaten çalışıyor.
     async yazdir(data) {
       this.anlikQr = data.data.KOD;
-
-      var etiket = await this.etiketGetir("HTML_TestEtiketi");
+      var etiket = await this.etiketGetir(data.data.ETIKET_TIPI);
       var printContent = this.etiketeGonder(etiket, data.data);
       //var printContent = this.etiketDoldur(etiket, data.data);
       //printContent = this.etiketDoldur(etiket, data.data);
