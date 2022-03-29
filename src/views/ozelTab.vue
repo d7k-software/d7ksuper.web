@@ -79,6 +79,7 @@
 </template>
 <script>
 import { defaults } from "chart.js";
+import etiket from "../components/etiket";
 export default {
   name: "wizard-step",
   props: {
@@ -98,11 +99,15 @@ export default {
   data: () => ({
     widthx: "",
     stylexText: "",
+    etiketler: [],
   }),
   methods: {
-    EvrakYazdir(componentKey) {
+    async EvrakYazdir(componentKey) {
       console.clear();
-      console.log(componentKey);
+      var etiketResult = await this.$http.get(
+        "v1/User/GetLabelByKomps?kompKey=" + componentKey
+      );
+      this.etiketler = etiketResult.data.data;
     },
   },
   mounted() {},
