@@ -22,6 +22,20 @@
         :show-info="true"
       />
       <DxColumnFixing :enabled="true" />
+
+      <template #sayimSatirSil="{ data }">
+        <div class="row">
+          <vs-button
+            radius
+            size="small"
+            color="danger"
+            @click="deleteRow(data)"
+            type="filled"
+            icon-pack="feather"
+            icon="icon-trash"
+          ></vs-button>
+        </div>
+      </template>
       <DxStateStoring
         :enabled="true"
         type="custom"
@@ -197,6 +211,41 @@ export default {
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
+    },
+    async deleteRow(data) {
+      var self = this;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Sayım Satırı Silme`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          self.$vs.loading();
+          var response = await self.$http.get(
+            "v2/Counting/DeleteProductCounting?id=" + data.data.Id
+          );
+          await this.initData();
+          if (response.status == 200) {
+            self.$vs.dialog({
+              color: "success",
+              title: "Başarılı",
+              text: "Silme başarılı",
+              acceptText: "Kapat",
+              accept: null,
+            });
+          } else {
+            self.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "Silme başarısız",
+              acceptText: "Kapat",
+              accept: null,
+            });
+          }
+        },
+      });
     },
   },
   async created() {

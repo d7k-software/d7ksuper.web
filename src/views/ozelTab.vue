@@ -38,7 +38,7 @@
                 <span :style="aktifSitil">
                   {{ tab.title }}
                 </span>
-                <vs-dropdown vs-trigger-click style="height: 20px">
+                <!-- <vs-dropdown vs-trigger-click style="height: 20px">
                   <vs-button
                     radius
                     size="small"
@@ -54,7 +54,8 @@
                       Evrak Yazdır
                     </vs-dropdown-item>
                   </vs-dropdown-menu>
-                </vs-dropdown>
+                </vs-dropdown> -->
+                <!-- TODO -->
               </slot>
             </slot>
             <span :style="stylex" class="line-vs-tabs" />
