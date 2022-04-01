@@ -40,6 +40,7 @@
 
     <div
       id="content-area"
+      style="margin-top: 40px"
       :class="[contentAreaClass, { 'show-overlay': bodyOverlay }]"
     >
       <div id="content-overlay" />
