@@ -212,6 +212,17 @@ export default {
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
     },
+    removeByKey(array, params) {
+      array.some(function (item, index) {
+        if (array[index][params.key] === params.value) {
+          array.splice(index, 1);
+          return true;
+        }
+        return false;
+      });
+
+      return array;
+    },
     async deleteRow(data) {
       var self = this;
       this.$vs.dialog({
@@ -226,7 +237,11 @@ export default {
           var response = await self.$http.get(
             "v2/Counting/DeleteProductCounting?id=" + data.data.Id
           );
-          await this.initData();
+          var index = self.dataSource.indexOf(
+            self.dataSource.filter((s) => s.Id == data.data.Id)[0]
+          );
+          self.dataSource.splice(index, 1);
+          this.removeByKey(this.dataSource, { key: "Id", value: data.data.Id });
           if (response.status == 200) {
             self.$vs.dialog({
               color: "success",

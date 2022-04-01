@@ -168,7 +168,7 @@
 
       <vs-input
         style="width: 100%"
-        label="Karakter Sayısı"
+        label="Karakter Sayısı - HTML ise maximum satır sayısı"
         v-model="selectedLabel.wrapCount"
       />
       <vs-button
@@ -232,7 +232,7 @@
 
       <vs-input
         style="width: 100%"
-        label="Karakter Sayısı"
+        label="Karakter Sayısı - HTML ise maximum satır sayısı"
         v-model="requestLabel.wrapCount"
       />
       <vs-button
