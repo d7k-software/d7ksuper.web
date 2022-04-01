@@ -1,0 +1,314 @@
+<template lang="html">
+  <transition name="popup-t">
+    <div
+      v-show="active"
+      ref="con"
+      :class="[`vs-popup-${color}`, { fullscreen: fullscreen }]"
+      class="vs-component con-vs-popup"
+      @click="close($event, true)"
+    >
+      <div :style="styleCon" class="vs-popup--background" />
+      <div ref="popupx" :style="stylePopup" class="vs-popup">
+        <header :style="styleHeader" class="vs-popup--header">
+          <div class="vs-popup--title">
+            <h3>{{ title }}</h3>
+          </div>
+          <vs-icon
+            v-if="!buttonCloseHidden"
+            ref="btnclose"
+            :icon-pack="iconPack"
+            :icon="iconClose"
+            :style="stylePopup"
+            class="vs-popup--close vs-popup--close--icon"
+            @click="close"
+          />
+        </header>
+        <div
+          :style="styleContent"
+          :class="classContent"
+          class="vs-popup--content"
+        >
+          <div id="data-grid-demo">
+            <DxDataGrid
+              id="gridContainer"
+              :data-source="veriler"
+              :allow-column-reordering="true"
+              :show-borders="true"
+              key-expr="id"
+              :show-row-lines="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxSelection mode="none" />
+              <DxSearchPanel :visible="false" />
+              <DxColumn width="%100" data-field="key" caption="Anahtar" />
+              <DxColumn
+                width="150"
+                data-field="labelData"
+                caption="Önizle"
+                alignment="center"
+                cell-template="html-onizleme-temasi"
+              />
+              <template #html-onizleme-temasi="{ data }">
+                <vs-button
+                  color="primary"
+                  type="filled"
+                  @click="showHtml(data.data.labelData)"
+                  >Görüntüle</vs-button
+                >
+              </template>
+              <DxColumn
+                width="140"
+                data-field="labelData"
+                caption="İşlem"
+                alignment="center"
+                cell-template="html-yazdirma-temasi"
+              />
+              <template #html-yazdirma-temasi="{ data }">
+                <vs-button
+                  color="primary"
+                  type="filled"
+                  @click="printHtml(data.data.labelData)"
+                  >Yazdır</vs-button
+                >
+              </template>
+            </DxDataGrid>
+            <div v-html="sampleHtml" style="zoom: 0.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </transition>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxPaging,
+  DxEditing,
+  DxSelection,
+  DxSearchPanel,
+  DxLookup,
+} from "devextreme-vue/data-grid";
+import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
+import { DxButton } from "devextreme-vue/button";
+import "devextreme/dist/css/dx.light.css";
+
+import _color from "../components/color.js";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+export default {
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxPaging,
+    DxEditing,
+    DxSelection,
+    DxLookup,
+    DxButton,
+    DxSearchPanel,
+
+    DxToolbar,
+    DxItem,
+  },
+  data() {
+    return {
+      orjinal: [],
+      sampleHtml: "",
+    };
+  },
+  name: "EtiketSecmePopup",
+  props: {
+    color: {
+      default: "primary",
+      type: String,
+    },
+    active: {
+      default: false,
+      type: Boolean,
+    },
+    title: {
+      default: "popup",
+      type: String,
+    },
+    buttonCloseHidden: {
+      default: false,
+      type: Boolean,
+    },
+    fullscreen: {
+      default: false,
+      type: Boolean,
+    },
+    backgroundColor: {
+      default: null,
+      type: String,
+    },
+    backgroundColorPopup: {
+      default: "rgb(255,255,255)",
+      type: String,
+    },
+    styleContent: {
+      default: null,
+      type: String,
+    },
+    classContent: {
+      default: null,
+      type: String,
+    },
+    iconPack: {
+      default: "material-icons",
+      type: String,
+    },
+    iconClose: {
+      default: "close",
+      type: String,
+    },
+    veriler: {
+      type: Array,
+      default: [],
+    },
+  },
+  computed: {
+    styleHeader() {
+      return {
+        color: _color.getColor(this.color, 1),
+      };
+    },
+    styleAfter() {
+      return {
+        background: _color.getColor(this.color, 1),
+      };
+    },
+    styleCon() {
+      return {
+        background: _color.getColor(this.backgroundColor, 1),
+      };
+    },
+    stylePopup() {
+      return {
+        background: _color.getColor(this.backgroundColorPopup, 1),
+      };
+    },
+  },
+  mounted() {
+    this.insertBody();
+  },
+  methods: {
+    giveColor(color) {
+      return _color.rColor(color);
+    },
+    showHtml(html) {
+      this.sampleHtml = html;
+    },
+    printHtml(html) {
+      //buradan devam
+    },
+    close(event, con) {
+      if (con) {
+        if (
+          event.target.className &&
+          event.target.className.indexOf &&
+          event.target.className.indexOf("vs-popup--background") != -1
+        ) {
+          this.$emit("update:active", false);
+          this.$emit("close", false);
+        } else if (
+          !this.buttonCloseHidden &&
+          event.srcElement == this.$refs.btnclose.$el
+        ) {
+          this.$emit("update:active", false);
+          this.$emit("close", false);
+        }
+      }
+    },
+    insertBody() {
+      let elx = this.$refs.con;
+      document.body.insertBefore(elx, document.body.firstChild);
+    },
+    duzenleButonlari(e) {
+      var self = this;
+      this.orjinal = JSON.parse(JSON.stringify(self.veriler));
+
+      e.toolbarOptions.items[1].options.onClick = async function (x) {
+        try {
+          self.$vs.loading();
+          e.component.saveEditData();
+
+          let guncellemeModeli = {
+            tabloAdi: self.tabloAdi,
+            evrakNo: self.kosul,
+            data: self.veriler,
+          };
+
+          var jsonconvert = JSON.stringify(guncellemeModeli);
+          var request = {
+            FunctionName: "GrupKodlariOlusturGuncelle",
+            MacroName: "D7KSUP010",
+            JsonParams: jsonconvert,
+          };
+
+          var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
+
+          var cevap = JSON.parse(yanit.data.data);
+          if (cevap.result == true) {
+            self.$emit(
+              "veridegisimiemit",
+              self.tabloAdi,
+              self.kosul,
+              self.veriler,
+              true
+            );
+
+            self.$vs.notify({
+              title: "Başarılı",
+              text: "Kayıt başarı ile gerçekleşti.",
+              color: "success",
+              position: "top-right",
+            });
+          } else {
+            self.$vs.notify({
+              title: "Hata",
+              text: cevap.message,
+              color: "danger",
+              position: "top-right",
+            });
+          }
+          self.$vs.loading.close();
+        } catch (x) {
+          self.$vs.loading.close();
+          self.$vs.notify({
+            title: "Hata",
+            text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
+            color: "danger",
+            position: "top-right",
+          });
+        }
+        self.$vs.loading.close();
+      };
+      e.toolbarOptions.items[0].showText = "always";
+      e.toolbarOptions.items[0].options.text = "Yeni Satır Ekle";
+      e.toolbarOptions.items[0].options.hint = "Satır Ekle";
+      e.toolbarOptions.items[1].showText = "always";
+      e.toolbarOptions.items[1].options.text = "Kaydet";
+      e.toolbarOptions.items[1].options.hint = "Kaydet";
+    },
+  },
+};
+</script>
+<style>
+#data-grid-demo {
+}
+#gridDeleteSelected {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  margin: 1px;
+  top: 0;
+}
+
+#gridDeleteSelected .dx-button-text {
+  line-height: 0;
+}
+</style>

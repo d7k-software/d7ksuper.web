@@ -38,7 +38,7 @@
                 <span :style="aktifSitil">
                   {{ tab.title }}
                 </span>
-                <!-- <vs-dropdown vs-trigger-click style="height: 20px">
+                <vs-dropdown vs-trigger-click style="height: 20px">
                   <vs-button
                     radius
                     size="small"
@@ -54,7 +54,14 @@
                       Evrak Yazdır
                     </vs-dropdown-item>
                   </vs-dropdown-menu>
-                </vs-dropdown> -->
+                </vs-dropdown>
+
+                <etiket-secme-popup
+                  class="holamundo"
+                  title="Etiketler"
+                  :veriler="etiketler"
+                  :active.sync="aktifPopupAc"
+                />
                 <!-- TODO -->
               </slot>
             </slot>
@@ -81,8 +88,12 @@
 <script>
 import { defaults } from "chart.js";
 import etiket from "../components/etiket";
+import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
 export default {
   name: "wizard-step",
+  components: {
+    EtiketSecmePopup,
+  },
   props: {
     tab: {
       type: Object,
@@ -101,6 +112,7 @@ export default {
     widthx: "",
     stylexText: "",
     etiketler: [],
+    aktifPopupAc: false,
   }),
   methods: {
     async EvrakYazdir(componentKey) {
@@ -109,6 +121,7 @@ export default {
         "v1/User/GetLabelByKomps?kompKey=" + componentKey
       );
       this.etiketler = etiketResult.data.data;
+      this.aktifPopupAc = true;
     },
   },
   mounted() {},
