@@ -1117,7 +1117,7 @@ export default {
 
     //bu yazdırma zaten çalışıyor.
     async yazdir(data) {
-      this.anlikQr = data.data.KOD;
+      this.anlikQr = data.data.SERINO;
       var etiket = await this.etiketGetir(data.data.ETIKET_TIPI);
       var printContent = this.etiketeGonder(etiket, data.data);
       //var printContent = this.etiketDoldur(etiket, data.data);

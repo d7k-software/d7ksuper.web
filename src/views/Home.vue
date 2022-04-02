@@ -48,6 +48,7 @@
       <div class="vx-col w-full lg:w-2/3">
         <vx-card
           class="mt-base"
+          style="margin-top: 0 !important"
           v-for="(post, index) in newsData.filter((x) => x.isCover == true)"
           :key="index"
         >
@@ -94,7 +95,11 @@
         </vx-card>
       </div>
       <div class="vx-col w-full lg:w-1/3">
-        <vx-card title="Duyurular" class="mt-base">
+        <vx-card
+          title="Duyurular"
+          class="mt-base"
+          style="margin-top: 0 !important"
+        >
           <div class="vx-row pt-2">
             <div class="vx-col w-full">
               <vx-timeline

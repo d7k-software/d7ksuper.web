@@ -309,6 +309,18 @@
       :comp="comp"
     />
 
+    <stok-girisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokGirisFisi'"
+      :comp="comp"
+    />
+
+    <stok-cikisFisi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokCikisFisi'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -417,6 +429,9 @@ import StokAcilisFisi from "../cusomview/StokAcilisFisi";
 import StokDurumRaporu from "../cusomview/StokDurumRaporu";
 import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
 
+import StokGirisFisi from "../cusomview/StokGirisFisi";
+import StokCikisFisi from "../cusomview/StokCikisFisi";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -492,6 +507,9 @@ export default {
 
     "stok-durumRaporu": StokDurumRaporu,
     "stok-hareketleriRaporu": StokHareketleriRaporu,
+
+    "stok-girisFisi": StokGirisFisi,
+    "stok-cikisFisi": StokCikisFisi,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

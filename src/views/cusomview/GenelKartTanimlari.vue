@@ -175,6 +175,25 @@
       >
         Bu Depoyu Varsayılan Satınalma Deposu Olarak Ata
       </vs-button>
+      <br />
+      <vs-button
+        style="margin-top: 10px"
+        color="green"
+        class="lg:w-full"
+        @click="VarsayilanAta('AMBCODE', 'STOK24')"
+      >
+        Bu Depoyu Varsayılan Stok Giriş Deposu Olarak Ata
+      </vs-button>
+
+      <br />
+      <vs-button
+        style="margin-top: 10px"
+        color="green"
+        class="lg:w-full"
+        @click="VarsayilanAta('AMBCODE', 'STOK21')"
+      >
+        Bu Depoyu Varsayılan Stok Çıkış Deposu Olarak Ata
+      </vs-button>
     </div>
   </div>
 </template>

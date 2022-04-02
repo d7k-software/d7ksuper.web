@@ -197,10 +197,8 @@
         </div>
       </div>
     </div>
-
-    <vs-divider />
-
-    <vs-divider />
+    <!--
+    <vs-divider /> -->
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
       <DxDataGrid
         id="gridContainer"
@@ -242,6 +240,12 @@
         >
         </DxColumn>
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+        <DxColumn
+          :width="180"
+          data-field="SERINO"
+          caption="Ambalaj No (KOLİ/ÇUVAL)"
+          :allow-editing="true"
+        />
         <DxColumn
           :width="120"
           data-field="SF_MIKTAR"
@@ -472,6 +476,7 @@ export default {
           KOD: "",
           KOD2: "",
           AD: "",
+          SERINO: "",
           SF_MIKTAR: 0,
           SF_SF_UNIT: "",
         },
@@ -574,6 +579,7 @@ export default {
           KOD: or.KOD,
           KOD2: or.KOD2,
           AD: or.AD,
+          SERINO: or.SERINO,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
         };
