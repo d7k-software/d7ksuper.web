@@ -137,39 +137,21 @@
 
           <div
             class="vx-col w-full lg:w-2/12"
-            style="margin-left: 1% !important"
-          >
-            <div class="vx-col w-full">
-              <h4>Tarih</h4>
-              <br />
-            </div>
-            <DxDateBox
-              :value="bugun"
-              type="date"
-              v-model="STOK29E.TARIH"
-              :format="kriterDateFormat"
-            />
-
-            <div
-              class="
-                con-text-validation
-                span-text-validation-danger
-                vs-input--text-validation-span
-              "
-            >
-              <span class="span-text-validation"> .</span>
-            </div>
-          </div>
-          <div
-            class="vx-col w-full lg:w-2/12"
             style="padding: 0px; margin-left: 1% !important"
           >
-            <div class="vx-col w-full">
-              <h4>Depo</h4>
-              <br />
+            <div class="vx-col w-full" style="padding-bottom: 7px">
+              <DxDateBox
+                placeholder="Tarih"
+                :value="bugun"
+                type="date"
+                v-model="STOK29E.TARIH"
+                :format="kriterDateFormat"
+              />
             </div>
+
             <div class="vx-col w-full" style="width: 100% !important">
               <vs-select
+                placeholder="Depo"
                 :options="AMBCODEler"
                 autocomplete
                 class="selectExample"
@@ -195,7 +177,35 @@
               </div>
             </div>
           </div>
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="margin-left: 1% !important"
+          >
+            <div class="vx-col w-full" style="padding-bottom: 7px">
+              <vs-input
+                placeholder="İrsaliye Sıra No"
+                class="w-full"
+                style="width: 100% !important"
+                v-model="STOK29E.OREVRAKSN"
+              />
+            </div>
+            <vs-input
+              placeholder="İrsaliye Seri No"
+              class="w-full"
+              style="width: 100% !important"
+              v-model="STOK29E.XIRSALIYENO"
+            />
 
+            <div
+              class="
+                con-text-validation
+                span-text-validation-danger
+                vs-input--text-validation-span
+              "
+            >
+              <span class="span-text-validation"> .</span>
+            </div>
+          </div>
           <div
             class="vx-col w-full lg:w-4/12"
             style="float: right; padding: 0px; margin-left: 1% !important"
@@ -500,6 +510,8 @@ export default {
         EVRAKNO: "",
         TARIH: null,
         AMBCODE: {},
+        XIRSALIYENO: "",
+        OREVRAKSN: "",
       },
       AMBCODEler: null,
 
@@ -645,6 +657,8 @@ export default {
         AMBCODE: this.STOK29E.AMBCODE,
         TARIH: this.STOK29E.TARIH,
         CH_KODU: this.secilenMusteri.KOD,
+        XIRSALIYENO: this.STOK29E.XIRSALIYENO,
+        OREVRAKSN: this.STOK29E.OREVRAKSN,
         data: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -720,10 +734,12 @@ export default {
     async EkranTemizle() {
       this.STOK29E.EVRAKNO = "";
       this.STOK29E.AMBCODE = "";
-      this.secilenMusteri = {
-        AD: "",
-        KOD: "",
-      };
+      (this.STOK29E.XIRSALIYENO = ""),
+        (this.STOK29E.OREVRAKSN = ""),
+        (this.secilenMusteri = {
+          AD: "",
+          KOD: "",
+        });
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -844,6 +860,8 @@ export default {
         var degerE = JSON.parse(response.data.data.dataJson);
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
         this.STOK29E.TARIH = degerE[0].TARIH;
+        this.STOK29E.XIRSALIYENO = degerE[0].XIRSALIYENO;
+        this.STOK29E.OREVRAKSN = degerE[0].OREVRAKSN;
         this.secilenMusteri = {
           AD: degerE[0].CH_KODU_AD,
           KOD: degerE[0].CH_KODU,
