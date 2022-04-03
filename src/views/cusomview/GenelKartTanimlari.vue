@@ -139,61 +139,91 @@
 
     <vs-divider />
     <div v-if="comp.key == 'DepoTanimlari'">
-      <vs-button
-        color="success"
-        class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE', 'STOK20')"
-      >
-        Bu Depoyu Üretim Fişinde Varsayılan Üretim Deposu Olarak Ata
-      </vs-button>
+      <div class="vx-row">
+        <vs-button
+          color="success"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK20')"
+        >
+          Bu Depoyu Üretim Fişinde Varsayılan Üretim Deposu Olarak Ata
+        </vs-button>
+        <feather-icon
+          class="vx-col lg:w-1/9"
+          icon="MoreHorizontalIcon"
+        ></feather-icon>
+        <vs-button
+          color="orange"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('IMALATAMBCODE', 'STOK20')"
+        >
+          Bu Depoyu Üretim Fişinde Varsayılan Tüketim Deposu Olarak Ata
+        </vs-button>
+      </div>
       <br />
-      <vs-button
-        style="margin-top: 10px"
-        color="orange"
-        class="lg:w-full"
-        @click="VarsayilanAta('IMALATAMBCODE', 'STOK20')"
-      >
-        Bu Depoyu Üretim Fişinde Varsayılan Tüketim Deposu Olarak Ata
-      </vs-button>
+      <div class="vx-row">
+        <vs-button
+          color="blue"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK60')"
+        >
+          Bu Depoyu Varsayılan Sevkiyat Deposu Olarak Ata
+        </vs-button>
 
-      <br />
-      <vs-button
-        style="margin-top: 10px"
-        color="blue"
-        class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE', 'STOK60')"
-      >
-        Bu Depoyu Varsayılan Sevkiyat Deposu Olarak Ata
-      </vs-button>
+        <feather-icon
+          class="vx-col lg:w-1/9"
+          icon="MoreHorizontalIcon"
+        ></feather-icon>
 
+        <vs-button
+          color="red"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK29I')"
+        >
+          Bu Depoyu Varsayılan Satış İade Deposu Olarak Ata
+        </vs-button>
+      </div>
       <br />
-      <vs-button
-        style="margin-top: 10px"
-        color="green"
-        class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE', 'STOK29')"
-      >
-        Bu Depoyu Varsayılan Satınalma Deposu Olarak Ata
-      </vs-button>
+      <div class="vx-row">
+        <vs-button
+          color="green"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK29')"
+        >
+          Bu Depoyu Varsayılan Satınalma Deposu Olarak Ata
+        </vs-button>
+        <feather-icon
+          class="vx-col lg:w-1/9"
+          icon="MoreHorizontalIcon"
+        ></feather-icon>
+        <vs-button
+          color="red"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK60I')"
+        >
+          Bu Depoyu Varsayılan Satınalma İade Deposu Olarak Ata
+        </vs-button>
+      </div>
       <br />
-      <vs-button
-        style="margin-top: 10px"
-        color="green"
-        class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE', 'STOK24')"
-      >
-        Bu Depoyu Varsayılan Stok Giriş Deposu Olarak Ata
-      </vs-button>
-
-      <br />
-      <vs-button
-        style="margin-top: 10px"
-        color="green"
-        class="lg:w-full"
-        @click="VarsayilanAta('AMBCODE', 'STOK21')"
-      >
-        Bu Depoyu Varsayılan Stok Çıkış Deposu Olarak Ata
-      </vs-button>
+      <div class="vx-row">
+        <vs-button
+          color="green"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK24')"
+        >
+          Bu Depoyu Varsayılan Stok Giriş Deposu Olarak Ata
+        </vs-button>
+        <feather-icon
+          class="vx-col lg:w-1/9"
+          icon="MoreHorizontalIcon"
+        ></feather-icon>
+        <vs-button
+          color="green"
+          class="vx-col lg:w-4/9"
+          @click="VarsayilanAta('AMBCODE', 'STOK21')"
+        >
+          Bu Depoyu Varsayılan Stok Çıkış Deposu Olarak Ata
+        </vs-button>
+      </div>
     </div>
   </div>
 </template>

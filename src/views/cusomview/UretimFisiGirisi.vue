@@ -842,7 +842,7 @@ export default {
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "STOK20E",
+          metin1: "STOK20E WHERE",
           metin2: evrakno,
           queryKey: "BirOncekiEvrakNoGetir",
         };
@@ -858,7 +858,7 @@ export default {
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "STOK20E",
+          metin1: "STOK20E WHERE",
           metin2: evrakno,
           queryKey: "BirSonrakiEvrakNoGetir",
         };

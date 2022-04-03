@@ -1044,7 +1044,7 @@ export default {
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: "STOK60E",
+          metin1: "STOK60E WHERE IADEMI = 0",
           queryKey: "SonEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -1059,7 +1059,7 @@ export default {
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: "STOK60E",
+          metin1: "STOK60E WHERE IADEMI = 0",
           queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -1074,7 +1074,7 @@ export default {
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "STOK60E",
+          metin1: "STOK60E WHERE IADEMI = 0 AND",
           metin2: evrakno,
           queryKey: "BirOncekiEvrakNoGetir",
         };
@@ -1090,7 +1090,7 @@ export default {
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "STOK60E",
+          metin1: "STOK60E WHERE IADEMI = 0 AND",
           metin2: evrakno,
           queryKey: "BirSonrakiEvrakNoGetir",
         };

@@ -321,6 +321,18 @@
       :comp="comp"
     />
 
+    <satinalma-iadeIrsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaIadeIrsaliyesi'"
+      :comp="comp"
+    />
+
+    <satis-iadeIrsaliyesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatisIadeIrsaliyesi'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -432,6 +444,9 @@ import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
 import StokGirisFisi from "../cusomview/StokGirisFisi";
 import StokCikisFisi from "../cusomview/StokCikisFisi";
 
+import SatinalmaIadeIrsaliyesi from "../cusomview/SatinalmaIadeIrsaliyesi";
+import SatisIadeIrsaliyesi from "../cusomview/SatisIadeIrsaliyesi";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -510,6 +525,9 @@ export default {
 
     "stok-girisFisi": StokGirisFisi,
     "stok-cikisFisi": StokCikisFisi,
+
+    "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
+    "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
