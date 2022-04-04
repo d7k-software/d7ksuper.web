@@ -1093,12 +1093,8 @@ export default {
 
       //bunu kullanmak için yukarıya import edilmesi gerekiyot yaziciServisinin
       //evrak numarası ve aktif komponent key iletmek evrak yüklendiğinde bu olması şart
-      yaziciServisi.evrakSec(
-        this.STOK46E.EVRAKNO,
-        this.comp.key,
-        "SatinAlmaSiparisYazdirmaEvrak",
-        this.$http
-      );
+      //yazdırılacak belge için evrak no sorguya göre burada başka bir şeyde gidebilir ama şuan için tek bir parametre
+      yaziciServisi.evrakSec(this.STOK46E.EVRAKNO, this.comp.key, this.$http);
 
       this.$vs.loading.close();
     },
@@ -1139,16 +1135,6 @@ export default {
 
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
-    });
-
-    emitter.on("YazdirmaDinleyicisi", function (html, selectedComp) {
-      if (self.comp.key == selectedComp) {
-        if (self.STOK46E != null || self.STOK46E != undefined) {
-          if (self.STOK46E.EVRAKNO != null || self.STOK46E.EVRAKNO != "") {
-            self.formuYazdir(html);
-          }
-        }
-      }
     });
   },
 };

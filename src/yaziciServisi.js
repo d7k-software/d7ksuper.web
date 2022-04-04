@@ -1,15 +1,13 @@
 const aktifEvrakNo = "";
 const aktifKomponent = "";
-const aktifTasarimSorgusu = "";
 const aktifVueHttp = null;
 
 export default {
   //Evrak için gerekli bilgilieri sisteme yüklüyoruz
-  evrakSec(evrakNo, komponent, sorgu, vueHttp) {
+  evrakSec(evrakNo, komponent, vueHttp) {
     console.clear();
     this.aktifEvrakNo = evrakNo;
     this.aktifKomponent = komponent;
-    this.aktifTasarimSorgusu = sorgu;
     this.aktifVueHttp = vueHttp;
     console.log("Evrak Seçildi.");
   },
@@ -29,12 +27,10 @@ export default {
       return true;
     }
   },
-  async yazdir(html, rowHtml) {
-    var evrakBilgisi = await this.dataGetir(this.aktifTasarimSorgusu);
+  async yazdir(html, rowHtml, key) {
+    var evrakBilgisi = await this.dataGetir(key + "HtmlSorgu");
 
-    var satirBilgileri = await this.dataGetir(
-      this.aktifTasarimSorgusu + "Satir"
-    );
+    var satirBilgileri = await this.dataGetir(key + "HtmlSorguSatir");
 
     for (const [key, value] of Object.entries(evrakBilgisi[0])) {
       html = html.replace(new RegExp("@" + key, "g"), value);
@@ -53,8 +49,6 @@ export default {
     });
 
     html = html.replace("@YeniSatir", "");
-
-    console.log(html);
 
     var disp_setting =
       "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
