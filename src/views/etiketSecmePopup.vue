@@ -70,7 +70,11 @@
                   color="primary"
                   type="filled"
                   @click="
-                    printHtml(data.data.labelData, data.data.rowLabelData)
+                    printHtml(
+                      data.data.labelData,
+                      data.data.rowLabelData,
+                      data.data.key
+                    )
                   "
                   >Yazdır</vs-button
                 >
@@ -223,7 +227,7 @@ export default {
     showHtml(html) {
       this.sampleHtml = html;
     },
-    printHtml(html, rowHtml) {
+    printHtml(html, rowHtml, key) {
       var kontrol = yaziciServisi.evrakKontrol(this.compKey);
       if (kontrol == false) {
         this.type = "warning";
@@ -234,7 +238,7 @@ export default {
           self.isVisible = false;
         }, 1500);
       } else {
-        yaziciServisi.yazdir(html, rowHtml);
+        yaziciServisi.yazdir(html, rowHtml, key);
       }
       //buradan devam
       //emitter.emit("YazdirmaDinleyicisi", html, this.compKey);
