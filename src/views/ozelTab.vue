@@ -59,6 +59,7 @@
                 <etiket-secme-popup
                   class="holamundo"
                   title="Etiketler"
+                  :compKey="tab.icon"
                   :veriler="etiketler"
                   :active.sync="aktifPopupAc"
                 />

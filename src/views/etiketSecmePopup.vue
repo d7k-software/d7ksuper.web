@@ -74,6 +74,12 @@
                 >
               </template>
             </DxDataGrid>
+            <DxToast
+              :visible="isVisible"
+              :message="message"
+              :type="type"
+              style="z-index: 999999 !important"
+            />
             <div v-html="sampleHtml" style="zoom: 0.5"></div>
           </div>
         </div>
@@ -95,10 +101,15 @@ import {
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
 import "devextreme/dist/css/dx.light.css";
-
+var emitter = require("tiny-emitter/instance");
 import _color from "../components/color.js";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import { DxToast } from "devextreme-vue/toast";
+import notify from "devextreme/ui/notify";
+
+import yaziciServisi from "../yaziciServisi.js";
+
 export default {
   components: {
     DxDataGrid,
@@ -109,7 +120,7 @@ export default {
     DxLookup,
     DxButton,
     DxSearchPanel,
-
+    DxToast,
     DxToolbar,
     DxItem,
   },
@@ -117,6 +128,9 @@ export default {
     return {
       orjinal: [],
       sampleHtml: "",
+      isVisible: false,
+      message: "",
+      type: "info",
     };
   },
   name: "EtiketSecmePopup",
@@ -169,6 +183,10 @@ export default {
       type: Array,
       default: [],
     },
+    compKey: {
+      type: String,
+      default: "",
+    },
   },
   computed: {
     styleHeader() {
@@ -203,7 +221,20 @@ export default {
       this.sampleHtml = html;
     },
     printHtml(html) {
+      var kontrol = yaziciServisi.evrakKontrol(this.compKey);
+      if (kontrol == false) {
+        this.type = "warning";
+        this.message = "Lütfen önce evrak seçiniz.";
+        this.isVisible = true;
+        const self = this;
+        setTimeout(function () {
+          self.isVisible = false;
+        }, 1500);
+      } else {
+        yaziciServisi.yazdir(html, "EVRAK");
+      }
       //buradan devam
+      //emitter.emit("YazdirmaDinleyicisi", html, this.compKey);
     },
     close(event, con) {
       if (con) {
@@ -310,5 +341,9 @@ export default {
 
 #gridDeleteSelected .dx-button-text {
   line-height: 0;
+}
+
+#dx-overlay-wrapper dx-toast-wrapper {
+  z-index: 99999 !important;
 }
 </style>

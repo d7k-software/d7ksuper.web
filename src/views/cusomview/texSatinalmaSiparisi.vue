@@ -186,11 +186,7 @@
                 />
               </vs-select>
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
                 <span class="span-text-validation"> . </span>
               </div>
@@ -280,8 +276,6 @@
         :remote-operations="false"
         column-resizing-mode="widget"
         :column-min-width="50"
-        @row-updated="calcTottal"
-        @row-removed="calcTottal"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
@@ -577,6 +571,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
+import yaziciServisi from "../../yaziciServisi";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -603,6 +598,7 @@ export default {
     DxDataGrid,
     DxDateBox,
     DateBox,
+    DxScrolling,
     DxColumn,
     DxSummary,
     DxTotalItem,
@@ -1063,8 +1059,7 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
-        console.clear();
-        console.log(degerE);
+
         this.secilenMusteri = {
           AD: degerE[0].MUSTERIKODU_AD,
           KOD: degerE[0].MUSTERIKODU,
@@ -1096,6 +1091,15 @@ export default {
         });
       }
 
+      //bunu kullanmak için yukarıya import edilmesi gerekiyot yaziciServisinin
+      //evrak numarası ve aktif komponent key iletmek evrak yüklendiğinde bu olması şart
+      yaziciServisi.evrakSec(
+        this.STOK46E.EVRAKNO,
+        this.comp.key,
+        "SatinAlmaSiparisYazdirmaEvrak",
+        this.$http
+      );
+
       this.$vs.loading.close();
     },
     async satirEkle() {
@@ -1124,6 +1128,9 @@ export default {
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
+    formuYazdir(html) {
+      //BU NOKTARA HTML İÇİN ÖZEL OLMASI BİZİ YORAR DİYE BÖYLE BİR AYAR ÇEKİYORUM BUNA BİR YOL BULUCAZ
+    },
   },
   created() {
     this.getParaBirimleri();
@@ -1132,6 +1139,16 @@ export default {
 
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
+    });
+
+    emitter.on("YazdirmaDinleyicisi", function (html, selectedComp) {
+      if (self.comp.key == selectedComp) {
+        if (self.STOK46E != null || self.STOK46E != undefined) {
+          if (self.STOK46E.EVRAKNO != null || self.STOK46E.EVRAKNO != "") {
+            self.formuYazdir(html);
+          }
+        }
+      }
     });
   },
 };
@@ -1227,7 +1244,3 @@ export default {
   display: inline-block;
 }
 </style>
-
-
-
-
