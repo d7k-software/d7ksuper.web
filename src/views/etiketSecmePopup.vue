@@ -69,7 +69,9 @@
                 <vs-button
                   color="primary"
                   type="filled"
-                  @click="printHtml(data.data.labelData)"
+                  @click="
+                    printHtml(data.data.labelData, data.data.rowLabelData)
+                  "
                   >Yazdır</vs-button
                 >
               </template>
@@ -128,6 +130,7 @@ export default {
     return {
       orjinal: [],
       sampleHtml: "",
+      rowHtml: "",
       isVisible: false,
       message: "",
       type: "info",
@@ -220,7 +223,7 @@ export default {
     showHtml(html) {
       this.sampleHtml = html;
     },
-    printHtml(html) {
+    printHtml(html, rowHtml) {
       var kontrol = yaziciServisi.evrakKontrol(this.compKey);
       if (kontrol == false) {
         this.type = "warning";
@@ -231,7 +234,7 @@ export default {
           self.isVisible = false;
         }, 1500);
       } else {
-        yaziciServisi.yazdir(html, "EVRAK");
+        yaziciServisi.yazdir(html, rowHtml);
       }
       //buradan devam
       //emitter.emit("YazdirmaDinleyicisi", html, this.compKey);

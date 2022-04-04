@@ -29,7 +29,7 @@ export default {
       return true;
     }
   },
-  async yazdir(html) {
+  async yazdir(html, rowHtml) {
     var evrakBilgisi = await this.dataGetir(this.aktifTasarimSorgusu);
 
     var satirBilgileri = await this.dataGetir(
@@ -37,14 +37,24 @@ export default {
     );
 
     for (const [key, value] of Object.entries(evrakBilgisi[0])) {
-      html = html.replace("@" + key, value);
+      html = html.replace(new RegExp("@" + key, "g"), value);
     }
 
     satirBilgileri.forEach((satir) => {
+      var yeniSatirHtml = rowHtml;
       for (const [key, value] of Object.entries(satir)) {
-        html = html.replace("@" + key, value);
+        yeniSatirHtml = yeniSatirHtml.replace(
+          new RegExp("@" + key, "g"),
+          value
+        );
       }
+
+      html = html.replace("@YeniSatir", yeniSatirHtml + " \n @YeniSatir");
     });
+
+    html = html.replace("@YeniSatir", "");
+
+    console.log(html);
 
     var disp_setting =
       "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";

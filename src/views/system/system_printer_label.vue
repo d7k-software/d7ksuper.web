@@ -40,6 +40,8 @@
               :width="150"
             />
             <DxColumn data-field="labelData" caption="Etiket" />
+
+            <DxColumn data-field="rowLabelData" caption="Etiket Satırı" />
             <DxColumn
               data-field="wrapCount"
               caption="Karakter Sayısı"
@@ -129,6 +131,8 @@
       <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
       <br />
       <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
+
+       <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
       <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
@@ -188,6 +192,7 @@
       <vs-input style="width: 100%" label="Key" v-model="requestLabel.key" />
       <br />
       <vs-textarea label="Etiket" v-model="requestLabel.labelData" />
+      <vs-textarea label="Etiket Satırı" v-model="requestLabel.rowLabelData" />
       <!-- <vs-select
         class="selectExample w-full"
         label="Müşteri"
@@ -289,6 +294,7 @@ export default {
         labelData: "",
         bagliComponent: "",
         wrapCount: 0,
+        rowLabelData:""
       },
       popupActivo: false,
       popupAdd: false,
@@ -322,6 +328,7 @@ export default {
       this.popupAdd = false;
       this.requestLabel.key = "";
       this.requestLabel.labelData = "";
+      this.requestLabel.rowLabelData="";
       this.requestLabel.customerId = "";
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);
