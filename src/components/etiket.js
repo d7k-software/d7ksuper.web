@@ -49,12 +49,15 @@ export default {
 
     etiket = etiket.replace("@PaketAdet", data.PAKET_MIKTARI);
     etiket = etiket.replace("@AdetMetre", data.PAKET_ICI_MIKTARI);
+    etiket = etiket.replace("@AdetMetre", data.PAKET_ICI_MIKTARI);
 
     etiket = etiket.replace("@StokKodu", data.KOD2);
     etiket = etiket.replace("@StokAdi", data.AD);
 
     etiket = etiket.replace("@Miktar", data.SF_MIKTAR);
     etiket = etiket.replace("@ToplamMiktar", data.SF_MIKTAR);
+
+    etiket = etiket.replace("@Sf_Unit", data.SF_SF_UNIT);
 
     etiket = etiket.replace("@QrBarcodeBase64", qrbase64);
 
