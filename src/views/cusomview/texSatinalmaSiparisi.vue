@@ -1133,6 +1133,8 @@ export default {
     this.getAMBCODE();
     var self = this;
 
+    //TEST
+
     emitter.on("EvragiYukleSTOK46", function (evrakno) {
       self.EvrakYukle(evrakno, "");
     });
