@@ -148,6 +148,7 @@ export default {
       var notices = await this.$http.get("v1/Notice/GetNotices");
       this.newsData = notices.data.data;
       this.$vs.loading.close();
+      console.clear();
     },
     async getProfile() {
       var response = await this.$http.get("v1/User/GetProfileInfo");
@@ -178,7 +179,7 @@ export default {
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
   },
-  created() {
+  async created() {
     const response = localStorage.getItem("WebOzelAnasayfa");
     console.log("response = " + response);
     if (response != "") {
