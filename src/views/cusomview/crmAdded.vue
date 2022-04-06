@@ -428,48 +428,117 @@ export default {
         return;
       }
       this.$vs.loading();
-      var request = {
-        daC_KODU: this.daC_KODU,
-        tuR_KODU: this.tuR_KODU,
-        kim: this.users.erpStaffNo,
-        musterI_KOD: this.musterI_KOD,
-        kontaK_KOD: this.kontaK_KOD,
-        sureC_STAT: this.sureC_STAT,
-        aciklama: this.aciklama,
-        isFinish: this.isFinish,
-        activityType: this.activityType,
-        mainActivityNo: this.mainActivityNo,
+
+      var jsonmodel = {
+        DAC: this.daC_KODU,
+        TURU: this.tuR_KODU,
+        KIM: this.users.erpStaffNo,
+        MUSTERI: this.musterI_KOD,
+        KONTAKT: this.kontaK_KOD,
+        SUREC_STATUSU: this.sureC_STAT,
+        OZET_ACIKLAMA: this.aciklama,
+        TMM_ISGORMEDI: this.isFinish,
+        REFTEXT01: this.activityType == 1 ? "SUB" : "MAIN",
+        REFTEXT02: this.mainActivityNo,
       };
-      var response = await this.$http.post("v1/Crm/AddSalesActivity", request);
-      notify(
-        "Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",
-        "success",
-        1000
-      );
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "CrmAktiviteOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: jsonconvert,
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response = JSON.parse(response0.data.data);
+      this.$vs.loading.close();
+      if (response == null) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Evrak İşlenirken Hata Oluştu.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+
+      if (response.result == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
       this.clearText();
       this.$emit("addedCrmEvent", "Added");
       this.$vs.loading.close();
     },
     async saveUser() {
       this.$vs.loading();
-      this.requestUser.cH_Code = this.musterI_KOD;
-      var response = await this.$http.post(
-        "v1/Crm/AddContact",
-        this.requestUser
-      );
-      console.log(response);
-      if (response.data.data == true) {
-        notify(
-          "Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",
-          "success",
-          600
-        );
-        this.getContacts();
-      } else {
-        notify("Ekleme İşlemi Sırasında Hata Oluştu.", "error", 600);
-      }
-      this.openUserModel = false;
+
+      var jsonmodel = {
+        AD_SOYAD: this.requestUser.fullName,
+        SIRKET_EMAIL_1: this.requestUser.email,
+        IS_TELEFONU: this.requestUser.phone,
+        SIRKET_CH_KODU: this.musterI_KOD,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "KontaktOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: jsonconvert,
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
+      if (response == null) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Evrak İşlenirken Hata Oluştu.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+
+      if (response.result == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
+
+        this.getContacts();
+
+        this.openUserModel = false;
+        this.$vs.loading.close();
+      }
     },
     clearText() {
       this.daC_KODU = "";

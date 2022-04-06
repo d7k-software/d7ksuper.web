@@ -157,56 +157,86 @@ export default {
       // const uData = JSON.parse(localStorage.getItem("UserData"));
       // condole.log(uData.email);
 
-      var kriterler0 = {
-        metin1: "E AS133 0110S", //Stok Kodu
-        metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli
-        metin3: "1010", //Feature No
-        queryKey: "FeatureNoOptionGetir", //key
+      // var kriterler0 = {
+      //   metin1: "E AS133 0110S", //Stok Kodu
+      //   metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli
+      //   metin3: "1010", //Feature No
+      //   queryKey: "FeatureNoOptionGetir", //key
+      // };
+
+      // var kriterler1 = {
+      //   metin1: "E AS133 0110S", //Stok Kodu
+      //   metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli
+      //   queryKey: "FeatureSecenekleriniGetir", //key
+      // };
+
+      // var kriterler2 = {
+      //   metin1: "001000", //FOKOD
+      //   queryKey: "FokodDoluSecenekleriniGetir", //key
+      // };
+
+      // var kriterler3 = {
+      //   metin1: "000001", //STOK KODU
+      //   queryKey: "StokKartiDokumanGetir", //key
+      // };
+
+      // var kriterler4 = {
+      //   metin1: "000001", //STOK KODU VE ADI İLE ARAMA
+      //   queryKey: "StokDuzenlemeKodAdArama", //key
+      // };
+
+      // var kriterler5 = {
+      //   queryKey: "AsilPanelEvyeToplamAcikSiparisTutarlaride", //key
+      // };
+
+      // var response = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   kriterler5
+      // );
+      // console.log(JSON.parse(response.data.data.dataJson));
+      // return;
+
+      // var request15 = {
+      //   FunctionName: "KaliteOnayUretimFisi",
+      //   MacroName: "D7KSUP010",
+      //   JsonParams: "1991",
+      // };
+      // var response0 = await this.$http.post(
+      //   "Com/MacroRunnerWithAuth",
+      //   request15
+      // );
+      // var responseM = JSON.parse(response0.data.data);
+
+      //       console.log(responseM);
+
+      console.clear();
+
+      // let requestModel = {
+      //   taskId: 5229,
+      //   designRefId: 0,
+      //   filterRefId: 0,
+      // };
+
+      let requestModel = {
+        taskId: 5230,
+        designRefId: 161,
+        filterRefId: 114,
       };
 
-      var kriterler1 = {
-        metin1: "E AS133 0110S", //Stok Kodu
-        metin2: "M01101", //Müşteri Kodu yok ise XXXXXXX gönderilmeli
-        queryKey: "FeatureSecenekleriniGetir", //key
-      };
-
-      var kriterler2 = {
-        metin1: "001000", //FOKOD
-        queryKey: "FokodDoluSecenekleriniGetir", //key
-      };
-
-      var kriterler3 = {
-        metin1: "000001", //STOK KODU
-        queryKey: "StokKartiDokumanGetir", //key
-      };
-
-      var kriterler4 = {
-        metin1: "000001", //STOK KODU VE ADI İLE ARAMA
-        queryKey: "StokDuzenlemeKodAdArama", //key
-      };
-
-      var kriterler5 = {
-        queryKey: "AsilPanelEvyeToplamAcikSiparisTutarlaride", //key
-      };
-
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler5
-      );
-      console.log(JSON.parse(response.data.data.dataJson));
-      return;
-
-      var request15 = {
-        FunctionName: "KaliteOnayUretimFisi",
+      var jsonconvert = JSON.stringify(requestModel);
+      var request = {
+        FunctionName: "RaporCalistirGetir",
         MacroName: "D7KSUP010",
-        JsonParams: "1991",
+        JsonParams: jsonconvert,
       };
-      var response0 = await this.$http.post(
+
+      var raporSonucJson = await this.$http.post(
         "Com/MacroRunnerWithAuth",
-        request15
+        request
       );
-      var responseM = JSON.parse(response0.data.data);
-      console.log(responseM);
+      var raporSonucTemizJson = JSON.parse(raporSonucJson.data.data);
+      var raporSonuc = JSON.parse(raporSonucTemizJson.data);
+      console.log("Rapor Sonucu", raporSonuc);
     },
   },
   created() {
