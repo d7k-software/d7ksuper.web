@@ -218,6 +218,11 @@ export default {
     async Load() {
       this.$vs.loading();
       this.aktifParaBirimi = localStorage.getItem("seciliPara");
+      if (this.aktifParaBirimi == null) {
+        this.aktifParaBirimi = "₺";
+      } else if (this.aktifParaBirimi == undefined) {
+        this.aktifParaBirimi = "₺";
+      }
       await this.BirinciSatirVerileri();
       this.$vs.loading.close();
     },
