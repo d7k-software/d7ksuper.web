@@ -219,14 +219,14 @@ export default {
 
       let requestModel = {
         taskId: 5230,
-        designRefId: 161,
-        filterRefId: 114,
+        designRefId: 119,
+        filterRefId: 24,
       };
 
       var jsonconvert = JSON.stringify(requestModel);
       var request = {
         FunctionName: "RaporCalistirGetir",
-        MacroName: "D7KSUP010",
+        MacroName: "3",
         JsonParams: jsonconvert,
       };
 
