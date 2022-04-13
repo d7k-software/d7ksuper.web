@@ -333,6 +333,12 @@
       :comp="comp"
     />
 
+    <sistem-OnGorulenGiderler
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OnGorulenGiderler'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -447,6 +453,8 @@ import StokCikisFisi from "../cusomview/StokCikisFisi";
 import SatinalmaIadeIrsaliyesi from "../cusomview/SatinalmaIadeIrsaliyesi";
 import SatisIadeIrsaliyesi from "../cusomview/SatisIadeIrsaliyesi";
 
+import OnGorulenGiderler from "../cusomview/OnGorulenGiderler";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -528,6 +536,8 @@ export default {
 
     "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
     "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
+
+    "sistem-OnGorulenGiderler": OnGorulenGiderler,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
