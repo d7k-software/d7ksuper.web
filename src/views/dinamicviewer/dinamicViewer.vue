@@ -339,11 +339,11 @@
       :comp="comp"
     />
 
-    <rapor-AlacakYaslandirma
+    <!-- <rapor-AlacakYaslandirma
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'AlacakYaslandirma'"
       :comp="comp"
-    />
+    /> -->
 
     <onay-SatinalmaSiparisiOnay
       :tasinacakveri="tasinacakveri"

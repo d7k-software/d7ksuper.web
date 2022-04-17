@@ -5192,6 +5192,12 @@ export default {
       }),
     };
   },
+  async created() {
+    var sonuc = await this.$http.get(
+      "Report/GetReportResults?key=AlacakYaslandirma"
+    );
+    return JSON.parse(sonuc.data);
+  },
 };
 </script>
 <style scoped>
