@@ -339,6 +339,18 @@
       :comp="comp"
     />
 
+    <rapor-AlacakYaslandirma
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'AlacakYaslandirma'"
+      :comp="comp"
+    />
+
+    <onay-SatinalmaSiparisiOnay
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SatinalmaSiparisiOnay'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -455,6 +467,10 @@ import SatisIadeIrsaliyesi from "../cusomview/SatisIadeIrsaliyesi";
 
 import OnGorulenGiderler from "../cusomview/OnGorulenGiderler";
 
+import AlacakYaslandirma from "../cusomview/AlacakYaslandirma";
+
+import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -538,6 +554,10 @@ export default {
     "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
 
     "sistem-OnGorulenGiderler": OnGorulenGiderler,
+
+    "rapor-AlacakYaslandirma": AlacakYaslandirma,
+
+    "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

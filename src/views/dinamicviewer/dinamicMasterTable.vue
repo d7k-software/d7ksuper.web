@@ -810,6 +810,16 @@ export default {
       var response = await this.$http.get(
         "v1/Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
       );
+
+      // const kosullar = {
+      //   metin1: data.data.EVRAKNO,
+      //   queryKey: "GetPurchasesDetail",
+      // };
+      // var response = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   kosullar
+      // );
+      //GetPurchasesDeepDetail2
       this.pandingDetails = JSON.parse(response.data.data.dataJson);
       this.openPandingPurchasesPopup = true;
       this.$vs.loading.close();
