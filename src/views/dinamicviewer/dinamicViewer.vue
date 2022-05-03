@@ -351,6 +351,12 @@
       :comp="comp"
     />
 
+    <satis-FoSatisTeklif
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'FoSatisTeklif'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -470,6 +476,7 @@ import OnGorulenGiderler from "../cusomview/OnGorulenGiderler";
 import AlacakYaslandirma from "../cusomview/AlacakYaslandirma";
 
 import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
+import FoSatisTeklif from "../cusomview/FoSatisTeklif";
 
 export default {
   components: {
@@ -558,6 +565,8 @@ export default {
     "rapor-AlacakYaslandirma": AlacakYaslandirma,
 
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
+
+    "satis-FoSatisTeklif": FoSatisTeklif,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
