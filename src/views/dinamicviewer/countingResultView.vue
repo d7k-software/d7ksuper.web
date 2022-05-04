@@ -206,6 +206,9 @@ export default {
           this.$route.query.Id
       );
 
+    
+      console.log(mmsss.data.data);
+
       if (response.status != 200) {
       }
       this.columns = eval(response.data.data.userSetting);
