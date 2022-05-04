@@ -648,7 +648,6 @@ export default {
     },
     async RedHariciTumunuOnayla() {
       console.clear();
-
       this.$refs.detayGridi.dataSource._items.forEach((or) => {
         if (or.STATUS != "R") {
           or.STATUS = "O";

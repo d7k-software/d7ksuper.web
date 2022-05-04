@@ -58,7 +58,7 @@
 
                 <etiket-secme-popup
                   class="holamundo"
-                  title="Etiketler"
+                  title="Yazıcı Formları"
                   :compKey="tab.icon"
                   :veriler="etiketler"
                   :active.sync="aktifPopupAc"

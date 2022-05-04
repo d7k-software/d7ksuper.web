@@ -7,6 +7,7 @@
       :columns="columns"
       :show-borders="true"
       :show-row-lines="true"
+      :show-column-lines="true"
       :row-alternation-enabled="true"
       :allow-column-reordering="true"
       :allow-column-resizing="true"
@@ -197,3 +198,9 @@ export default {
   },
 };
 </script>
+<style >
+.dx-datagrid-headers .dx-header-row {
+  background-color: #f8f8ff;
+  color: black;
+}
+</style>
