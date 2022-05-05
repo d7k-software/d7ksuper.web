@@ -336,6 +336,7 @@
               @click="showCountingSum(data)"
             ></vs-button>
           </vx-tooltip>
+          
           <vx-tooltip text="Sayımı İncele">
             <vs-button
               style="margin-left: 5px"
@@ -345,6 +346,18 @@
               icon-pack="feather"
               icon="icon-book-open"
               @click="showCountingDetail(data)"
+            ></vs-button>
+          </vx-tooltip>
+
+          <vx-tooltip text="Mukayese Görüntüle">
+            <vs-button
+              style="margin-left: 5px"
+              radius
+              color="warning"
+              type="filled"
+              icon-pack="feather"
+              icon="icon-git-commit"
+              @click="mukayeseListesiAc(data)"
             ></vs-button>
           </vx-tooltip>
         </div>
@@ -1212,6 +1225,15 @@ export default {
     async showCountingSum(data) {
       let routeData = this.$router.resolve({
         name: "countingSumResult",
+        query: { Id: data.data.Id },
+      });
+      console.log(routeData.href);
+      window.open(routeData.href, "_blank");
+    },
+
+    async mukayeseListesiAc(data) {
+      let routeData = this.$router.resolve({
+        name: "mukayeseListesi",
         query: { Id: data.data.Id },
       });
       console.log(routeData.href);

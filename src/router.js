@@ -54,6 +54,11 @@ const router = new Router({
           component: () => import("./views/dinamicviewer/countingResultView"),
         },
         {
+          path: "/mukayeseListesi",
+          name: "mukayeseListesi",
+          component: () => import("./views/dinamicviewer/mukayeseListesi"),
+        },
+        {
           path: "/countingSumResults",
           name: "countingSumResult",
           component: () =>
