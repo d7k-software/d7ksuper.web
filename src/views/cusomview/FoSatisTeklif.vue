@@ -1457,15 +1457,15 @@ export default {
 
       this.popupacilandata = data;
       this.$vs.loading();
-      if (data.data.FOKOD !== "") {
-        this.kriterler1 = {
-          metin1: data.data.FOKOD,
-          queryKey: "FeatureSecenekleriniGetirGruplaKasikFull",
-        };
-      } else {
+      if (data.data.FOKOD == "" || data.data.FOKOD == undefined) {
         this.kriterler1 = {
           metin1: data.data.KOD,
           queryKey: "FeatureSecenekleriniGetirGruplaKasik",
+        };
+      } else {
+        this.kriterler1 = {
+          metin1: data.data.FOKOD,
+          queryKey: "FeatureSecenekleriniGetirGruplaKasikFull",
         };
       }
 
