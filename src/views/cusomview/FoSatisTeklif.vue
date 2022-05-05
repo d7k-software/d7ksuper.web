@@ -278,21 +278,22 @@
             class="vx-col w-full lg:w-2/12"
             style="padding: 0px; margin-left: 1% !important"
           >
-            <div class="vx-col w-full" style="padding-bottom: 7px">
-              <div class="vx-col w-full">
+            <div class="vx-col w-full">
+              <div class="vx-col w-full" style="display : none;">
                 <DxDateBox
                   placeholder="Sevk Tarihi"
                   :value="bugun"
                   type="date"
                   v-model="TEKL40E.REFTARIH1"
                   :format="kriterDateFormat"
+                  
                 />
               </div>
             </div>
             <vs-input
               placeholder="Sevk Adresi"
               class="w-full"
-              style="width: 100% !important"
+              style="padding:0px !important; width: 100% !important"
               v-model="TEKL40E.SHIPTO_UNVAN_1"
             />
 
@@ -1360,39 +1361,64 @@ export default {
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
+
+      if (response0.succeeded == false) {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Hata Oluştu.! Tekrar denermisiniz.!",
+          text: response0.message,
           acceptText: "Kapat",
           accept: null,
         });
+        this.$vs.loading.close();
+
         return;
       }
+      try {
+        var response = JSON.parse(response0.data.data);
+        this.$vs.loading.close();
+        if (response == null) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Hata Oluştu.! Tekrar denermisiniz.!",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
 
-      if (response.result == false) {
+        if (response.result == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        } else {
+          this.$refs["DetayGridi"].instance
+            .getDataSource()
+            ._items.forEach((or) => {
+              if (or.ID == this.popupacilandata.data.ID) {
+                or.FOKOD = response.data;
+                or.FOACIKLAMA = orgu;
+              }
+            });
+
+          this.$refs["DetayGridi"].instance.getDataSource().load();
+          this.popupAdd1 = false;
+        }
+      } catch {
+        this.$vs.loading.close();
+
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: response.message,
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
           accept: null,
         });
-      } else {
-        this.$refs["DetayGridi"].instance
-          .getDataSource()
-          ._items.forEach((or) => {
-            if (or.ID == this.popupacilandata.data.ID) {
-              or.FOKOD = response.data;
-              or.FOACIKLAMA = orgu;
-            }
-          });
-
-        this.$refs["DetayGridi"].instance.getDataSource().load();
-        this.popupAdd1 = false;
       }
     },
     async optionSecimClick2(data) {
@@ -1662,27 +1688,53 @@ export default {
 
       var request15 = {
         FunctionName: "YeniEvrakOlustur2",
-        MacroName: "D7KSUP010",
+        MacroName: "D7KSUP009",
         JsonParams: jsonconvert,
       };
       var response0 = await this.$http.post(
         "Com/MacroRunnerWithAuth",
         request15
       );
-      var responseM = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (responseM.result == true) {
-        this.EkranTemizle();
-        this.TEKL40E.EVRAKNO = responseM.data;
-        this.secilenMusteri = {
-          KOD: jsonmodel.MUSTERIKODU,
-          AD: jsonmodel.MUSTERIKODU_AD,
-        };
-      } else {
+
+      if (response0.succeeded == false) {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: responseM.message,
+          text: response0.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+        this.$vs.loading.close();
+
+        return;
+      }
+
+      try {
+        var responseM = JSON.parse(response0.data.data);
+        this.$vs.loading.close();
+        if (responseM.result == true) {
+          this.EkranTemizle();
+          this.TEKL40E.EVRAKNO = responseM.data;
+          this.secilenMusteri = {
+            KOD: jsonmodel.MUSTERIKODU,
+            AD: jsonmodel.MUSTERIKODU_AD,
+          };
+        } else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: responseM.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        }
+      } catch {
+        this.$vs.loading.close();
+
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
           accept: null,
         });
@@ -1776,36 +1828,62 @@ export default {
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
+
+      if (response0.succeeded == false) {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
+          text: response0.message,
           acceptText: "Kapat",
           accept: null,
         });
+        this.$vs.loading.close();
+
         return;
       }
 
-      if (response.result == false) {
+      try {
+        var response = JSON.parse(response0.data.data);
+        this.$vs.loading.close();
+        if (response == null) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Evrak İşlenirken Hata Oluştu.!",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        if (response.result == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        } else {
+          this.$vs.dialog({
+            color: "success",
+            title: "Başarılı",
+            text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.EvrakYukle(this.TEKL40E.EVRAKNO, "");
+        }
+      } catch {
+        this.$vs.loading.close();
+
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: response.message,
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
           accept: null,
         });
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        this.EvrakYukle(this.TEKL40E.EVRAKNO, "");
       }
     },
     async EvrakSil(deger) {
@@ -1821,19 +1899,49 @@ export default {
         JsonParams: JSON.stringify(kriterler2),
       };
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
+      try {
+        var response0 = await this.$http.post(
+          "Com/MacroRunnerWithAuth",
+          request
+        );
+
+        if (response0.succeeded == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response0.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.$vs.loading.close();
+
+          return;
+        }
+
+        var response = JSON.parse(response0.data.data);
+
+        this.$vs.loading.close();
+        if (response.result == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        } else {
+          this.EkranTemizle();
+        }
+      } catch {
+        this.$vs.loading.close();
+
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: response.message,
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
           accept: null,
         });
-      } else {
-        this.EkranTemizle();
       }
     },
     async EkranTemizle() {
