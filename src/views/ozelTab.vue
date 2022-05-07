@@ -49,9 +49,13 @@
                   >
                   </vs-button>
 
-                  <vs-dropdown-menu>
+                  <vs-dropdown-menu style="width: 180px">
                     <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
                       Evrak Yazdır
+                    </vs-dropdown-item>
+                    <vs-divider style="margin: 0; padding: 0" />
+                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">
+                      Grid Ayarlarını Temizle
                     </vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
@@ -90,6 +94,8 @@
 import { defaults } from "chart.js";
 import etiket from "../components/etiket";
 import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
+import services from "../adminServices";
+import notify from "devextreme/ui/notify";
 export default {
   name: "wizard-step",
   components: {
@@ -122,6 +128,17 @@ export default {
       );
       this.etiketler = etiketResult.data.data;
       this.aktifPopupAc = true;
+    },
+
+    async GridAyarlariniTemizle(componentKey) {
+      this.$vs.loading();
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      await services.get(
+        `Component/UserSettingsRemove?componentKey=${componentKey}&id=${uData.id}`,
+        this
+      );
+      this.$vs.loading.close();
+      notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
     },
   },
   mounted() {},

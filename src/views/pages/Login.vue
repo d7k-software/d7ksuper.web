@@ -164,8 +164,7 @@ export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
   },
-  onEnter: function () {
-  },
+  onEnter: function () {},
   data() {
     return {
       email: "",
@@ -223,9 +222,10 @@ export default {
                 firmSelected: 0 + " - " + "Sistem Firması",
                 firstToken: this.token,
                 companies: this.companies,
+                IsAdmin: data.data.data.IsAdmin,
+                IsDemo: data.data.data.IsDemo,
+                IsUser: data.data.data.IsUser,
               };
-              console.log(9999991);
-              console.log(data.data.data);
 
               localStorage.setItem("UserData", JSON.stringify(userData));
 
@@ -241,8 +241,6 @@ export default {
               this.token = data.data.data.jwToken;
             }
           }
-          // localStorage.setItem("UserToken", data.data.data.jwToken);
-          // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
         })
         .catch((error) => {
           this.$vs.loading.close();
@@ -293,6 +291,9 @@ export default {
                   selectedFirmKey: "",
                   firstToken: this.token,
                   companies: this.companies,
+                  IsAdmin: data.data.data.IsAdmin,
+                  IsDemo: data.data.data.IsDemo,
+                  IsUser: data.data.data.IsUser,
                 };
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
@@ -377,6 +378,9 @@ export default {
             firmSelected: firmId + " - " + firmName,
             firstToken: this.token,
             companies: this.companies,
+            IsAdmin: response.data.data.IsAdmin,
+            IsDemo: response.data.data.IsDemo,
+            IsUser: response.data.data.IsUser,
           };
 
           localStorage.setItem("UserData", JSON.stringify(userData));

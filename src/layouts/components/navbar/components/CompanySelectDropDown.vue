@@ -160,7 +160,6 @@ export default {
       };
     },
     changeFirm(firm) {
-
       this.$vs.loading();
       const req = {
         companyId: firm.id,
@@ -188,6 +187,9 @@ export default {
             firmSelected: firm.id + " - " + firm.caption,
             firstToken: this.selectedFirm.firstToken,
             companies: this.firmList,
+            IsAdmin: response.data.data.IsAdmin,
+            IsDemo: response.data.data.IsDemo,
+            IsUser: response.data.data.IsUser,
           };
 
           localStorage.setItem("UserData", JSON.stringify(userData));
