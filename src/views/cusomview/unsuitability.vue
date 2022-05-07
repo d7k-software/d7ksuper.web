@@ -15,6 +15,7 @@
       :remote-operations="false"
       column-resizing-mode="widget"
       :column-min-width="50"
+
       @exporting="onExporting"
       key-expr="id"
     >
@@ -39,6 +40,28 @@
       <DxGrouping :auto-expand-all="true" />
       <DxExport :enabled="true" :allow-export-selected-data="true" />
       <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
+
+      <template #writerowcell="{ data }">
+        <div class="row">
+          <vs-button
+            style="
+              padding: 0.15rem 2rem !important;
+              padding-left: 0px !important;
+              background-color: #6c7b8b !important;
+              width: 40px;
+            "
+          >
+            <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
+              <vs-avatar
+                style="height: 100%"
+                icon-pack="feather"
+                icon="icon-printer"
+                @click="yazdirClick(data)"
+              />
+            </vx-tooltip>
+          </vs-button>
+        </div>
+      </template>
       <template #masterDetailTemplate="{ data }" v-if="isMaster">
         <unsibilityImageView :Id="data.data.id" />
       </template>
@@ -80,6 +103,9 @@ import CrmAdded from "../cusomview/crmAdded";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 
+import _etiket from "../../components/etiket";
+import axios from "axios";
+
 import unsibilityImageView from "./unsibilityImageView";
 export default {
   props: ["url", "comp"],
@@ -110,6 +136,7 @@ export default {
   data() {
     return {
       url: "",
+      user: null,
       columns: [
         { dataField: "id", caption: "Referans" },
         { dataField: "orderDate", caption: "Sipariş Tarihi" },
@@ -126,6 +153,17 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
+        {
+          visibleIndex: 15,
+          dataField: "button",
+          caption: "",
+          dataType: "string",
+          width: 80,
+          visible: true,
+          fixed: true,
+          fixedPosition: "right",
+          cellTemplate: "writerowcell",
+        },
       ],
       dataSource: null,
       isMaster: false,
@@ -192,9 +230,92 @@ export default {
         request
       );
     },
+    async yazdirClick(data) {
+      await this.yazdir(data);
+    },
+    async etiketGetir(etiketAdi) {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=uygunsuzlukyaz"
+      );
+
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    async etiketeGonder(etiket, data) {
+     // console.log(data);
+      // console.log(data.sourceOfError.name);
+      etiket = etiket.replaceAll(
+        "{{unsuitability.customerName}}",
+        data.customerName
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.createDate}}",
+        data.createDate.substring(0, 10)
+      );
+      etiket = etiket.replaceAll("{{unsuitability.id}}", data.id);
+      etiket = etiket.replaceAll(
+        "{{unsuitability.nitelik}}",
+        data.nitelik.name
+      );
+      etiket = etiket.replaceAll(
+        "{{sourceError.name}}",
+        data.sourceOfError.name
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.errorDefinition}}",
+        data.errorDefinition
+      );
+      
+      
+      etiket = etiket.replaceAll("{{cevapveren}}", data.responsive == null ? "":data.responsive);
+      etiket = etiket.replaceAll("{{unsuitability.cevap}}", data.answer == null ? "":data.answer);
+      etiket = etiket.replaceAll("{{unsuitability.stockCode}}", data.stockCode == null ? "":data.stockCode);
+      etiket = etiket.replaceAll("{{unsuitability.stockName}}", data.stockName  == null ? "":data.stockName);
+
+      var firmSelected = this.users.firmSelected.split(" - ");
+
+      var images = await axios.get(
+        `https://document.d7ksuper.com/api/ApiDocument/getDocumentsById?gelenId=${data.id}&uygulamaAdi=Uygunsuzluk&firmaAdi=${firmSelected[1]}`
+      );
+     
+      var safimage = `<a href="#" target="blank"  style="width:90px;padding:5px;"><img src="@documentname" style="width:100%;height: 100%;"/></a>`
+      var orgu = "";
+      if (images !== null) {
+
+        images.data.forEach((item) => {
+          orgu = orgu + safimage.replace("@documentname", item.DocumentName); 
+        });
+      };
+      etiket = etiket.replaceAll("@refdocumentimagesatag", orgu);     
+
+      return etiket;
+    },
+    async yazdir(data) {
+      var etiket = await this.etiketGetir(data.data);
+
+      var printContent = await this.etiketeGonder(etiket, data.data);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+      setTimeout(function () {
+        myWindow.print();
+        myWindow.close();
+      }, 500);
+    },
   },
   async created() {
     this.initData();
+    this.users = JSON.parse(localStorage.getItem("UserData"));
   },
 };
 </script>
