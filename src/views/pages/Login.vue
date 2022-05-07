@@ -222,9 +222,9 @@ export default {
                 firmSelected: 0 + " - " + "Sistem Firması",
                 firstToken: this.token,
                 companies: this.companies,
-                IsAdmin: data.data.data.IsAdmin,
-                IsDemo: data.data.data.IsDemo,
-                IsUser: data.data.data.IsUser,
+                isAdmin: data.data.data.isAdmin,
+                isDemo: data.data.data.isDemo,
+                isUser: data.data.data.isUser,
               };
 
               localStorage.setItem("UserData", JSON.stringify(userData));
@@ -291,9 +291,9 @@ export default {
                   selectedFirmKey: "",
                   firstToken: this.token,
                   companies: this.companies,
-                  IsAdmin: data.data.data.IsAdmin,
-                  IsDemo: data.data.data.IsDemo,
-                  IsUser: data.data.data.IsUser,
+                  isAdmin: data.data.data.isAdmin,
+                  isDemo: data.data.data.isDemo,
+                  isUser: data.data.data.isUser,
                 };
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
@@ -378,9 +378,9 @@ export default {
             firmSelected: firmId + " - " + firmName,
             firstToken: this.token,
             companies: this.companies,
-            IsAdmin: response.data.data.IsAdmin,
-            IsDemo: response.data.data.IsDemo,
-            IsUser: response.data.data.IsUser,
+            isAdmin: response.data.data.isAdmin,
+            isDemo: response.data.data.isDemo,
+            isUser: response.data.data.isUser,
           };
 
           localStorage.setItem("UserData", JSON.stringify(userData));
