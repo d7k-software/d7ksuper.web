@@ -49,7 +49,6 @@ export default {
                 })
                 .catch(error => {
                     this.$vs.loading.close();
-                    console.log(error.response);
                     this.$vs.notify({
                         title: 'Hata',
                         text: error.response.data.Message,

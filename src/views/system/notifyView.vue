@@ -199,9 +199,7 @@ export default {
   },
   computed: {
     searchResultNotices(data) {
-      console.log(data.searchNotices);
       if (data.searchNotices.length > 2) {
-        console.log(data.searchNotices.length);
         this.tempNotices = this.tempNotices.filter((item) => {
           return item.caption
             .toLowerCase()
@@ -224,25 +222,20 @@ export default {
         this
       );
       notify("Bildirim Eklendi", "success", 1500);
-      console.log(this.eklemeCevap);
       this.uploadUrl = `https://admin.api.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
       this.addNoticePopup = false;
       this.addNoticeImagePopup = true;
     },
     async updateNotice() {
-      console.log(this.selectedNotice);
       this.duzenlemeCevap = await services.post(
         "Notify/UpdateNotice",
         this.selectedNotice,
         this
       );
       notify("Bildirim Düzenlendi", "success", 1500);
-      console.log(this.duzenlemeCevap);
       this.updateNoticePopup = false;
     },
     handleFileChange(evt) {
-      console.log(evt);
-      console.log(evt.target);
       this.file = evt.target.files[0];
     },
     async addImageUpload() {
@@ -257,7 +250,6 @@ export default {
     },
     selectNotice(val) {
       this.selectedNotice = val;
-      console.log(this.selectedNotice);
       this.updateNoticePopup = true;
     },
     async deleteNotice() {
@@ -272,10 +264,8 @@ export default {
 
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

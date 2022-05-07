@@ -321,8 +321,6 @@ export default {
       this.getNotificationAccess();
     },
     handleFileChange(evt) {
-      console.log(evt);
-      console.log(evt.target);
       this.file = evt.target.files[0];
     },
     async addProfileImageUpload() {

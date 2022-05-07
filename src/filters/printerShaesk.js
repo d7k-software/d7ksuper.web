@@ -71,7 +71,6 @@ const VueShaeskToPaper = {
       specs = specs.length ? specs.join(",") : "";
 
       const element = window.document.getElementsByClassName(el);
-      console.log(element);
       if (!element) {
         alert(`Element to print #${el} not found!`);
         return;

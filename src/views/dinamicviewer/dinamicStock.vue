@@ -256,7 +256,6 @@ export default {
     },
     async openDetails(data) {
       var stock_kod = data.data.KOD;
-      console.log(stock_kod);
       var response = await this.$http.post("v1/Stock/GetStockDetail", {
         stockCode: stock_kod,
         isOwner: this.requestData.isOwner,

@@ -32,8 +32,6 @@ export default {
     },
   },
   mounted() {
-    console.log(this.tipi);
-    console.log(this.docTip);
     this.insertBody(this.$refs.view);
   },
   upload() {

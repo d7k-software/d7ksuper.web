@@ -271,7 +271,6 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateRole() {
-      console.log(this.selectedRole);
       if (this.selectedRole.roleAccessType === 0) {
         this.selectedRole.customerId = null;
       }
@@ -315,10 +314,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

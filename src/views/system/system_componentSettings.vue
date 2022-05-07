@@ -232,7 +232,6 @@ export default {
     async addComponentSetting() {
       this.addComponentReq.customerId = parseInt(this.$route.params.customerId);
       this.addComponentReq.componentId = this.addComponentReq.componentId.id;
-      console.log(this.componentSettings.customerId);
       await this.$http.post(
         "v1/User/AddComponentSetting",
         this.addComponentReq,
@@ -283,10 +282,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

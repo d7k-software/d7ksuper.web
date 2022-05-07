@@ -468,7 +468,6 @@ export default {
         "v2/Unsuitability/GetFirstCategories"
       );
       this.categoryOne = response.data.data;
-      console.log(this.categoryOne);
     },
     async getCategoryTwo() {
       var response = await this.$http.get(
@@ -495,7 +494,6 @@ export default {
     async getProducts() {
       var response = await this.getDatawithServer("UygunsuzlukStokGetir");
       this.products = JSON.parse(response.data.data.dataJson);
-      console.log(this.products);
     },
     async getDatawithServer(code) {
       var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
@@ -533,7 +531,6 @@ export default {
       );
       this.responseId = response.data.data.id;
       this.setUpload();
-      console.log(response);
       notify(
         "Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",
         "success",
@@ -544,7 +541,6 @@ export default {
     async setUpload() {
       var firmSelected = this.users.firmSelected.split(" - ");
       this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=Uygunsuzluk&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
-      console.log(this.$refs.upload.filesx);
       var files = this.$refs.upload.filesx;
       var request = new FormData();
       

@@ -1690,13 +1690,11 @@ export default {
               this.uretimAgaciRequest.KOD = agactaki.ID;
 
               if (agactaki.TIPI.trim() == "HORTUM_IPLIGI") {
-                console.log("1");
                 this.uretimAgaciRequest.iplikler[4] = {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
                   sarf: agactaki.OLCU,
                 };
               } else if (agactaki.TIPI.trim() == "CEP_IPLIGI") {
-                console.log("2");
                 this.uretimAgaciRequest.iplikler[5] = {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
                   sarf: agactaki.OLCU,
@@ -1709,12 +1707,10 @@ export default {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
                   sarf: agactaki.OLCU,
                 };
-                console.log(this.uretimAgaciRequest.iplikler[0]);
               } else if (
                 agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
                 this.uretimAgaciRequest.iplikler[1].iplik == null
               ) {
-                console.log("4");
 
                 this.uretimAgaciRequest.iplikler[1] = {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
@@ -1724,7 +1720,6 @@ export default {
                 agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
                 this.uretimAgaciRequest.iplikler[2].iplik == null
               ) {
-                console.log("5");
 
                 this.uretimAgaciRequest.iplikler[2] = {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
@@ -1734,7 +1729,6 @@ export default {
                 agactaki.TIPI.trim() == "ATKI_IPLIGI" &&
                 this.uretimAgaciRequest.iplikler[3].iplik == null
               ) {
-                console.log("6");
 
                 this.uretimAgaciRequest.iplikler[3] = {
                   iplik: this.iplikler.find((s) => s.ID == agactaki.ERP_KOD),
@@ -1766,7 +1760,6 @@ export default {
         var satirIndex = 1;
 
         this.uretimAgaciRequest.iplikler.forEach((satir) => {
-          console.log();
           try {
             var yeniSatir = {
               KOD: satir.iplik.ID,
@@ -2007,7 +2000,6 @@ export default {
         this.sacakUretimAgaciRequest.ANA_URUN_KOD
       );
 
-      console.log(agactakiler);
       var AUK = this.sacakUretimAgaciRequest.ANA_URUN_KOD;
 
       this.sacakUretimAgaciRequest = {
@@ -2084,7 +2076,6 @@ export default {
         this.kordonUretimAgaciRequest.ANA_URUN_KOD
       );
 
-      console.log(agactakiler);
       var AUK = this.kordonUretimAgaciRequest.ANA_URUN_KOD;
 
       this.kordonUretimAgaciRequest = {
@@ -2250,7 +2241,6 @@ else if (
       ) {
         this.paketlemeAgaciKaydet();
       }
-      console.log(this.comp.key);
     },
     isNumber(evt) {
       evt = evt ? evt : window.event;
@@ -2275,8 +2265,7 @@ else if (
         self.hangiSatir = satir;
         self.aktifSatir = satir;
         self.aktifDurum = "create";
-        console.clear();
-        console.log(satir);
+        
         self.$vs.loading();
         if (self.comp.key == "TexStokKartiUrunAgaciTanimlariCozgu") {
           self.cozguUrunAgaciRequest.ANA_URUN_KOD = satir.ID;

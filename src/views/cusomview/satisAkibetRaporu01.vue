@@ -324,11 +324,9 @@ export default {
     async ListeleClick2() {
       this.dataSource = null;
       var orgu = "1 = 1 ";
-      console.log("0");
       if (this.musteriadi != "") {
         orgu = orgu + " and CARI00.AD like '%" + this.musteriadi.trim() + "%' ";
       }
-      console.log("1");
       if (this.tarih1 != "" && this.tarih1 != null) {
         orgu = orgu + " and TARIH >= '" + dateConvert(this.tarih1) + "' ";
       }
@@ -338,7 +336,6 @@ export default {
       if (this.stokadi != "") {
         orgu = orgu + " and STOK00.AD like '%" + this.stokadi.trim() + "%' ";
       }
-      console.log("3");
       if (this.acikkapali2 == "A") {
         orgu = orgu + " and STOK40T.ACIKKAPALI <> 'K' ";
       }
@@ -346,8 +343,6 @@ export default {
       if (this.acikkapali2 == "K") {
         orgu = orgu + " and STOK40T.ACIKKAPALI = 'K' ";
       }
-      console.clear();
-      console.log(orgu);
       this.kriterler1 = {
         metin1: orgu,
         queryKey: "SatisAkibetRaporu01",

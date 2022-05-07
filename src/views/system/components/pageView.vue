@@ -246,7 +246,6 @@ export default {
   methods: {
     async initValues() {
       if (this.moduleId == 0) {
-        console.log("ModuleId Not Found");
         return;
       }
       this.pages = await services.get(

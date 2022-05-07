@@ -356,7 +356,8 @@ export default {
     /*
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
-    if (
+
+if (
       user.email == "becoca_25@hotmail.com" ||
       user.email == "d7ksuper@shaesk.com"
     ) {

@@ -714,7 +714,6 @@ export default {
         );
         this.dataSourceDetay = JSON.parse(response.data.data.dataJson);
       } catch (error) {
-        console.log("SevkiyatRaporuTemelDetayListele = Data gelmiyor.");
       }
 
       this.$vs.loading.close();
@@ -767,7 +766,6 @@ export default {
         );
         this.dataSource = JSON.parse(response.data.data.dataJson);
       } catch (error) {
-        console.log("SevkiyatRaporuTemel = Data Gelmiyor.");
       }
 
       this.$vs.loading.close();
@@ -839,7 +837,6 @@ export default {
           this.columns = eval(columsData);
         }
       } catch (error) {
-        console.log("SevkiyatRaporuTemel " + " = Grid ayarları çekilemedi");
       }
     },
     async initTableDetay() {
@@ -852,9 +849,7 @@ export default {
           this.columnsDetay = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log(
-          "SevkiyatRaporuTemelDetayListele = Grid ayarları çekilemedi"
-        );
+
       }
     },
   },

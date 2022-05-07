@@ -194,7 +194,6 @@ Vue.prototype.$analytics = firebase.analytics();
 
 Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
   var user = JSON.parse(localStorage.getItem("UserData"));
-  console.log(user);
   this.$analytics.setUserId(user.email);
   this.$analytics.setUserProperties(user);
   firebase.analytics().setCurrentScreen(page);

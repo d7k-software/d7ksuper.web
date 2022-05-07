@@ -858,7 +858,6 @@ export default {
     },
     openEdit(data) {
       this.selected = data.data;
-      console.log(this.selected);
       this.selected = {
         id: null,
         secondaryId: 0,
@@ -926,7 +925,6 @@ export default {
       window.open(routeData.href, "_blank");
     },
     editCounting(data) {
-      console.log(data);
       this.selectedCount = data.data;
       this.editCount = true;
     },
@@ -943,7 +941,6 @@ export default {
       )[0];
 
       this.selectedTodo.StatusId = this.selectedStatus.id;
-      console.log(this.selectedTodo.StatusId);
 
       this.editTodo = true;
     },
@@ -954,13 +951,11 @@ export default {
       // )[0];
 
       // this.selectedTodo.StatusId = this.selectedStatus.id;
-      // console.log(this.selectedTodo.StatusId);
 
       this.editWork = true;
     },
     async editWorkVerifyClick(data) {
       this.selectedWork = data.data;
-      console.log(this.selectedWork.WorkVerify);
       if (this.selectedWork.WorkVerify === false) {
         this.selectedWork.WorkVerify = true;
         await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
@@ -1042,7 +1037,6 @@ export default {
       this.$vs.loading();
       var response = await this.getDatawithServer("GetCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
-      //console.log(this.customer);
       this.$vs.loading.close();
     },
     async getDatawithServer(code) {
@@ -1174,7 +1168,6 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
-          console.log(data);
           var response = await this.$http.get(
             "v2/ToDo/DeleteToDoStatus?id=" + data
           );
@@ -1187,7 +1180,6 @@ export default {
     },
     async deleteWorkStat(data) {
       this.showWorkStatus = false;
-      //console.log(data);
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -1197,7 +1189,6 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
-          //console.log(data);
           var response = await this.$http.get(
             "v2/SpecialWork/DeleteStatus?id=" + data
           );
@@ -1209,17 +1200,14 @@ export default {
       });
     },
     async updateWorkStat(data) {
-      console.log(data);
       this.editWorkStatus = true;
       this.selectedEditWork = data;
-      console.log(this.selectedEditWork);
     },
     async showCountingDetail(data) {
       let routeData = this.$router.resolve({
         name: "countingResult",
         query: { Id: data.data.Id },
       });
-      console.log(routeData.href);
       window.open(routeData.href, "_blank");
     },
     async showCountingSum(data) {
@@ -1227,7 +1215,6 @@ export default {
         name: "countingSumResult",
         query: { Id: data.data.Id },
       });
-      console.log(routeData.href);
       window.open(routeData.href, "_blank");
     },
 
@@ -1236,7 +1223,6 @@ export default {
         name: "mukayeseListesi",
         query: { Id: data.data.Id },
       });
-      console.log(routeData.href);
       window.open(routeData.href, "_blank");
     },
     async removeTask(data) {
@@ -1248,7 +1234,6 @@ export default {
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
-          console.log(data.data);
           var response = await this.$http.get(
             "v1/Graphic/Delete/" + data.data.Id
           );
@@ -1288,13 +1273,11 @@ export default {
       this.lastPagination = page;
       this.url = newUrl;
       this.initData();
-      console.log(newUrl);
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
     async applyFilter() {
-      console.clear();
       var formattedFilters = {};
       for (let f of this.filters) {
         if (f.requ) {
@@ -1320,7 +1303,6 @@ export default {
         }
       }
 
-      console.log(formattedFilters);
 
       var newUrl = this.url.replace(
         "JsonParams=",
@@ -1328,7 +1310,6 @@ export default {
       );
       this.$vs.loading();
       var response = await this.$http.get(newUrl);
-      console.clear();
       await this.procData(response);
     },
     async MagazaSiparisListele() {
@@ -1339,7 +1320,6 @@ export default {
     },
     async initData() {
       var compId = this.$route.params.paramsId;
-      //console.log(this.compId);
       if (compId == "GetOpenOrders") {
         this.allowRowAlternative = false;
       }
@@ -1351,7 +1331,6 @@ export default {
         this.showPaginationWork = true;
       }
 
-      console.clear();
       if (this.comp.key == "MagazaGecmisSiparisler") {
       } else {
         this.$vs.loading();
@@ -1368,7 +1347,6 @@ export default {
         this.filters = fs.sort((a, b) => a.index - b.index);
 
         for (let f of this.filters) {
-          console.log(f.dataUrl);
           if (f.dataUrl != undefined && f.dataUrl != null) {
             let dataResponse = await this.$http.get(f.dataUrl);
             f.data = JSON.parse(dataResponse.data.data.dataJson);

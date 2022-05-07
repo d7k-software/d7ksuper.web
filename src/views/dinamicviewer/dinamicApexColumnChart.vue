@@ -91,7 +91,6 @@ export default {
           this.columnChart.chartOptions.xaxis.categories.push(item.MonText);
         }
       });
-      console.log(this.columnChart.chartOptions.xaxis.categories);
       this.$vs.loading.close();
     });
   },

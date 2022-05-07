@@ -571,7 +571,6 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-      console.log(satirdata);
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {
@@ -593,7 +592,6 @@ export default {
         AMBCODE: this.TABLEE.AMBCODE,
         data: req,
       };
-      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -761,7 +759,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.TABLEE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
             -10

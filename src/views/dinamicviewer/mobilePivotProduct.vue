@@ -92,7 +92,6 @@ export default {
         
         
         var response = await this.$http.get(this.url);
-        console.log(response.data);
         var data = JSON.parse(response.data.data.dataJson);
         if (response.data.data.userSetting == null) {
             var keyNames = Object.keys(data[0]);

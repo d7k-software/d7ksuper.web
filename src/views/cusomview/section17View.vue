@@ -320,7 +320,6 @@ export default {
             this.$vs.loading.close();
         },
         selectDetails(item) {
-            console.log(item);
             if (this.comp.key == 'UnsuitabilityQualification') {
                 this.addQualificationRequest = item;
             }
@@ -366,7 +365,6 @@ export default {
         }
     },
     async created() {
-        console.log(this.comp);
         if (this.comp.key == 'UnsuitabilityQualification') {
             this.columns = [
                 { dataField: "id", caption: "Referans", width: 100 },

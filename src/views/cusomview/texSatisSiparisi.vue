@@ -831,7 +831,6 @@ export default {
         });
     },
     sipialanonSearch(search, loading) {
-      console.log(search);
       if (search.length >= 4) {
         loading(true);
         this.sipialansearch(loading, search, this);
@@ -1076,7 +1075,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.STOK40E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
         }
@@ -1098,7 +1096,6 @@ export default {
           this.kriterler1
         );
 
-        console.log("3 - " + response.data.data.dataJson);
         var degerE = JSON.parse(response.data.data.dataJson);
         this.secilenMusteri = {
           AD: degerE[0].MUSTERIKODU_AD,

@@ -394,11 +394,9 @@ export default {
       this.$vs.loading();
 
       var orgu = "1 = 1 ";
-      console.log("0");
       if (this.musteriadi != "") {
         orgu = orgu + " and CARI00.AD like '%" + this.musteriadi.trim() + "%' ";
       }
-      console.log("1");
       if (this.tarih1 != "" && this.tarih1 != null) {
         orgu =
           orgu + " and STOK20T.TARIH >= '" + dateConvert(this.tarih1) + "' ";

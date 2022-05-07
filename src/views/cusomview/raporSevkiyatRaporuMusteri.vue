@@ -767,7 +767,6 @@ export default {
         this.dataSource = JSON.parse(response.data.data.dataJson);
         this.columns = eval(response.data.data.userSetting);
       } catch (error) {
-        console.log("SevkiyatRaporuMusteriListele = Data çekilemedi");
       }
 
       this.$vs.loading.close();
@@ -894,7 +893,6 @@ export default {
           this.columns = eval(columsData);
         }
       } catch (error) {
-        console.log("SevkiyatRaporuMusteri = Grid ayarları çekilemedi");
       }
     },
     async initTableDetay1() {
@@ -907,9 +905,7 @@ export default {
           this.columnsDetay1 = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log(
-          "SevkiyatRaporuMusteriDetayListele1 = Grid ayarları çekilemedi"
-        );
+
         //hata
       }
     },
@@ -923,9 +919,7 @@ export default {
           this.columnsDetay2 = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log(
-          "SevkiyatRaporuMusteriDetayListele2 = Grid ayarları çekilemedi"
-        );
+
       }
     },
     async initTableDetay3() {
@@ -938,9 +932,7 @@ export default {
           this.columnsDetay3 = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log(
-          "SevkiyatRaporuMusteriDetayListele3 = Grid ayarları çekilemedi"
-        );
+
       }
     },
   },

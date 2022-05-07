@@ -176,8 +176,6 @@ export default {
           this.SonAlimFiyat3 = or.OR_FIYAT + " " + or.PRICEUNIT;
         }
       });
-      console.clear();
-      console.log(this.SonAlimTarih1);
       return list;
     },
     getTeklfiler(key) {
@@ -200,7 +198,6 @@ export default {
         }
       });
 
-      console.log(list);
       return list;
     },
     formatDate(newDate) {

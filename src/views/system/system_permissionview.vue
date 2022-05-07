@@ -193,7 +193,6 @@ export default {
   },
   methods: {
     async getPermissionsById() {
-      console.log(this.$route.params.roleId);
       var response = await services.get(
         "RolePermission/GetPermissionWithRole/" + this.$route.params.roleId,
         this
@@ -217,13 +216,11 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updatePermission() {
-      console.log(this.selectedRole);
       this.requUpdatePer.Id=this.selectedRole.permission.id;
       this.requUpdatePer.caption=this.selectedRole.permission.caption;
       this.requUpdatePer.permissionKey=this.selectedRole.permission.permissionKey;
       this.requUpdatePer.subPermissionId=null;
       this.requUpdatePer.queryId=null;
-      console.log(this.requUpdatePer);
       await services.post("Permission/UpdatePermission", this.requUpdatePer, this);
       notify("İzin Güncellendi", "success", 1500);
       this.popupActivo = false;
@@ -249,7 +246,6 @@ export default {
           this
         )
         .then((response) => {
-          console.log(response);
           notify(response.message, "success", 1500);
         });
       this.getPermissionsById();
@@ -281,10 +277,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

@@ -185,7 +185,6 @@ export default {
         window.close();
       }
 
-      console.log(this.$route.query.Id);
       this.$vs.loading();
       var response = await this.$http.get(
         "v2/Counting/GetCountingProductsSumm?countingId=" + this.$route.query.Id

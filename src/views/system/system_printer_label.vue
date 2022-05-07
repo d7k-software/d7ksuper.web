@@ -350,7 +350,6 @@ export default {
       notify("Etiketler Güncellendi", "success", 1500);
     },
     async deleteLabel() {
-      console.log(this.selectedLabel.id);
       await services.get(
         `Printer/DeletePrinterLabel?id=${this.selectedLabel.id}`,
         this
@@ -383,10 +382,8 @@ export default {
 
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

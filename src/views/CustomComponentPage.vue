@@ -79,8 +79,6 @@ export default {
   },
   methods: {
     soyle(veri, hedefsayfa) {
-      console.log("Haber geldi tabı değişicez:" + hedefsayfa);
-      console.log(veri);
       this.navigateToTab(hedefsayfa);
     },
     getData() {

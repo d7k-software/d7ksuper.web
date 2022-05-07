@@ -279,21 +279,20 @@
             style="padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
-              <div class="vx-col w-full" style="display : none;">
+              <div class="vx-col w-full" style="display: none">
                 <DxDateBox
                   placeholder="Sevk Tarihi"
                   :value="bugun"
                   type="date"
                   v-model="TEKL40E.REFTARIH1"
                   :format="kriterDateFormat"
-                  
                 />
               </div>
             </div>
             <vs-input
               placeholder="Sevk Adresi"
               class="w-full"
-              style="padding:0px !important; width: 100% !important"
+              style="padding: 0px !important; width: 100% !important"
               v-model="TEKL40E.SHIPTO_UNVAN_1"
             />
 
@@ -601,9 +600,9 @@
           data-field="RTESTARIH"
           data-type="date"
           caption="Teslim Tarihi"
-          :visible="false"
+          :visible="false" 
         />
-
+  
         <DxColumn
           :width="120"
           data-field="SEVK_MIKTAR"

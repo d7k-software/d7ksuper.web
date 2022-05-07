@@ -216,7 +216,6 @@ export default {
         this.filters = fs.sort((a, b) => a.index - b.index);
 
         for (let f of this.filters) {
-          console.log(f.dataUrl);
           if (f.dataUrl != undefined && f.dataUrl != null) {
             let dataResponse = await this.$http.get(f.dataUrl);
             f.data = JSON.parse(dataResponse.data.data.dataJson);
@@ -230,7 +229,7 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
     async applyFilter() {
-      console.clear();
+  
       var formattedFilters = {};
       for (let f of this.filters) {
         if (f.requ) {
@@ -257,7 +256,6 @@ export default {
         }
       }
 
-      console.log(formattedFilters);
 
       var newUrl = this.url.replace(
         "JsonParams=",
@@ -265,7 +263,6 @@ export default {
       );
       this.$vs.loading();
       var response = await this.$http.get(newUrl);
-      console.clear();
       await this.procData(response);
     }
   },

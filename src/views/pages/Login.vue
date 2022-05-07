@@ -165,7 +165,6 @@ export default {
     ItemGridView: () => import("./components/ItemGridView.vue"),
   },
   onEnter: function () {
-    console.log("SA");
   },
   data() {
     return {
@@ -225,8 +224,8 @@ export default {
                 firstToken: this.token,
                 companies: this.companies,
               };
-
-              console.log(userData);
+              console.log(9999991);
+              console.log(data.data.data);
 
               localStorage.setItem("UserData", JSON.stringify(userData));
 
@@ -261,7 +260,6 @@ export default {
           smsCode: this.smsCode,
         })
         .then((data) => {
-          console.log(data);
           if (data.data.data.isActive === false) {
             this.$vs.loading.close();
             this.popupActiveSms = false;
@@ -296,8 +294,6 @@ export default {
                   firstToken: this.token,
                   companies: this.companies,
                 };
-
-                console.log(userData);
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
 
@@ -408,7 +404,6 @@ export default {
           var menuResponse = await this.$http.get("v1/User/GetMyMenus");
           var menu = menuResponse.data.data;
           localStorage.setItem("UserMenu", JSON.stringify(menu));
-          console.log(localStorage.getItem("NotifiToken"));
 
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +

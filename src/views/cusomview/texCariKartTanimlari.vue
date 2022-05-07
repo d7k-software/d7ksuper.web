@@ -1143,7 +1143,6 @@ export default {
       }
     },
     async saveLayout(state) {
-      console.log("States", state);
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField
@@ -1307,20 +1306,16 @@ export default {
       } else {
         notify("İşlem Başarılı Bir Şekilde Gerçekleştirildi", "success", 1000);
         this.popupAdd = false;
-        console.log(this.requestKartAdd.veritipi);
         if (this.requestKartAdd.veritipi == "create") {
           this.dataSource
             .store()
             .insert(grideklemodel)
             .then(() => this.dataSource.reload());
         } else {
-          console.log("guncelmeme0");
-          console.log(this.requestKartAdd.firmaKodu);
           this.dataSource
             .store()
             .update(this.requestKartAdd.firmaKodu, grideklemodel)
             .then(() => this.dataSource.reload());
-          console.log("guncelmeme1");
         }
 
         //this.requestKartAdd = null;

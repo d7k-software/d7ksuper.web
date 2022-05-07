@@ -58,7 +58,6 @@ export default {
             //         });
             //     });
             // } catch (e) {
-            //     console.log(e);
             // }
         },
         toggleClassInBody(className) {
@@ -114,7 +113,6 @@ export default {
                 window.location.href =
                 "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
         } else {
-            console.log("Pc");
         }
     },
     async created() {
@@ -130,13 +128,11 @@ export default {
             .messaging()
             .requestPermission()
             .then(() => {
-                console.log("Granted");
                 return firebase
                     .messaging()
                     .getToken()
                     .then((token) => {
                         localStorage.setItem("NotifiToken", token);
-                        //console.log("TOKENİM: "+token);
 
                         var userData = localStorage.getItem("UserData");
                         if (userData != null)
@@ -151,7 +147,6 @@ export default {
                             if (response.status < 200 || response.status >= 400) {
                                 throw 'Error subscribing to topic: ' + response.status + ' - ' + response.text();
                             }
-                            console.log('Subscribed to "General"');
                         }).catch(error => {
                             console.error(error);
                         })

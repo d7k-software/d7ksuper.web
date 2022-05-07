@@ -253,7 +253,6 @@ export default {
       this.getData();
     },
     async deleteCustomer() {
-      console.log(this.selectedCustomer);
       await services.get(
         "Customer/DeleteCustomer/" + this.selectedCustomer.id,
         this
@@ -285,10 +284,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

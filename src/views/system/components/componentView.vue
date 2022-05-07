@@ -469,7 +469,6 @@ export default {
   methods: {
     async initValues() {
       if (this.pageId == 0) {
-        console.log("PageId not found");
         return;
       }
       this.components = await services.get(
@@ -526,7 +525,6 @@ export default {
       notify("Komponent Eklendi", "success", 1500);
     },
     async updateComponent() {
-      // console.log(this.selectedComponent);
       this.selectedComponent.componentAccessType = 0;
       await services.post(
         "Component/UpdateComponent",

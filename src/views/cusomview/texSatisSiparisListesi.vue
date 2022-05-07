@@ -262,7 +262,6 @@ export default {
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {
-      console.log("States", state);
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField
@@ -312,7 +311,6 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-      console.log(JSON.parse(response.data.data.dataJson));
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),

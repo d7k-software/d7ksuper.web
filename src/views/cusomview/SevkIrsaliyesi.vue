@@ -786,8 +786,7 @@ export default {
 
     async stokBulClick(data) {
       this.popupacilandata = data;
-      console.clear();
-      console.log(data.data.SERINO);
+
       if (data.data.SERINO !== undefined && data.data.SERINO !== "") {
         this.$vs.dialog({
           color: "danger",
@@ -1182,10 +1181,7 @@ export default {
 
     emitter.on("EvragaEkleSTOK60", function (satirdata) {
       const data = satirdata;
-      console.clear();
-      console.log(self.secilenMusteri);
       var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;
-      console.log(secmus);
       var hatasay = 0;
       data.forEach((or) => {
         if (or.MUSTERIKODU.trim() !== secmus.trim()) {

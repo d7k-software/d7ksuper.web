@@ -117,7 +117,6 @@ export default {
   }),
   methods: {
     async EvrakYazdir(componentKey) {
-      console.clear();
       var etiketResult = await this.$http.get(
         "v1/User/GetLabelByKomps?kompKey=" + componentKey
       );

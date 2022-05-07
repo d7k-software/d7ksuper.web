@@ -97,7 +97,6 @@ export default {
       };
     },
     changeFirm(firm) {
-      console.log(firm);
 
       this.$vs.loading();
       const req = {
@@ -124,7 +123,6 @@ export default {
             companies: this.firmList,
           };
 
-          console.log(userData);
 
           localStorage.setItem("UserData", JSON.stringify(userData));
 

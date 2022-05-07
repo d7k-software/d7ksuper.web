@@ -199,7 +199,6 @@ export default {
         window.close();
       }
 
-      console.log(this.$route.query.Id);
       this.$vs.loading();
       var response = await this.$http.get(
         "v2/Counting/GetCountingProductsReport?countingId=" +
@@ -207,7 +206,6 @@ export default {
       );
 
     
-      console.log(mmsss.data.data);
 
       if (response.status != 200) {
       }

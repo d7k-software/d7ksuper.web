@@ -171,10 +171,8 @@ export default {
     async addUserCompany() {
       this.addUserCompanyReq.userId=parseInt(this.$route.params.Id);
       this.addUserCompanyReq.companyId=this.addUserCompanyReq.companyId.id;
-      console.log(this.addUserCompanyReq.userId);
       await this.$http.post("v1/User/AddCompanyUser", this.addUserCompanyReq, this)
       .then((response)=>{
-          console.log(response.data.message);
            notify(response.data.message, "success", 1500);
       });
       this.addUserCompanyReq.companyId = "";      
@@ -209,10 +207,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

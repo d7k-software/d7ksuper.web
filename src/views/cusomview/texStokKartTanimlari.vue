@@ -995,10 +995,7 @@ export default {
       }
     },
     async urunAgaciGit(deger) {
-      console.log(
-        "🚀 ~ file: texStokKartTanimlari.vue ~ line 1014 ~ urunAgaciGit ~ deger",
-        deger
-      );
+
       // var data = {
       //   KOD: deger.data.KOD,
       //  AD: deger.data.AD,
@@ -1159,8 +1156,7 @@ export default {
         }
       }
 
-      console.log(this.requestKartAdd.medias);
-      console.log(this.requestKartAdd.medias.length);
+
       return true;
     },
     async getKTA_DESENler() {
@@ -1314,7 +1310,6 @@ export default {
     async yardimciMalzemeMedyaYukle(satirId) {
       var medyalar = await this.medyaGetir(satirId);
       this.requestKartAdd.medias = [];
-      console.log(medyalar);
       this.$refs.upload.srcs = [];
       this.$refs.upload.filesx = [];
       this.$refs.upload.yukluMedyalar = [];

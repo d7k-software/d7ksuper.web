@@ -686,7 +686,6 @@ export default {
       this.lastPagination = page;
       this.url = newUrl;
       this.initData();
-      console.log(newUrl);
     },
     addedCrm(status) {
       this.openCustomer = false;
@@ -773,7 +772,6 @@ export default {
         name: "priceList",
         query: { Id: data.data.ID },
       });
-      console.log(routeData.href);
       window.open(routeData.href, "_parent");
 
       /*
@@ -781,7 +779,6 @@ export default {
                     "Purchasing/GetPendingPriceDetail?evrakNo=" + data.data.ID
                   );
                   var v_data = eval(response.data.data.dataJson);
-                  console.log(v_data);
                   this.pandingPricesDetails = v_data;
                   this.openPandingPricePopup = true;
                   */
@@ -798,7 +795,6 @@ export default {
                     "Purchasing/GetPendingPriceDetail?evrakNo=" + data.data.ID
                   );
                   var v_data = eval(response.data.data.dataJson);
-                  console.log(v_data);
                   this.pandingPricesDetails = v_data;
                   this.openPandingPricePopup = true;
                   */
@@ -806,7 +802,6 @@ export default {
     async openPandingPurchases(data) {
       this.$vs.loading();
       this.selectedPandingPush = data.data;
-      console.log(data.data.EVRAKNO);
       var response = await this.$http.get(
         "v1/Purchasing/GetPurchasesDetail?evrakNo=" + data.data.EVRAKNO
       );
@@ -972,7 +967,6 @@ export default {
       //     this.columns.push(colum);
       // });
       // this.dataSource = response.data;
-      // console.log(keyNames);
     },
   },
   async created() {

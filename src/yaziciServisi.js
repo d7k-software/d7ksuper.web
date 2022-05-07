@@ -5,11 +5,9 @@ const aktifVueHttp = null;
 export default {
   //Evrak için gerekli bilgilieri sisteme yüklüyoruz
   evrakSec(evrakNo, komponent, vueHttp) {
-    console.clear();
     this.aktifEvrakNo = evrakNo;
     this.aktifKomponent = komponent;
     this.aktifVueHttp = vueHttp;
-    console.log("Evrak Seçildi.");
   },
   //Seçili menü ile seçili evrağın doğruluğunu kontrol ediyoruz
   evrakKontrol(komponent) {
