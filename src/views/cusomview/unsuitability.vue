@@ -31,6 +31,13 @@
         allowed-page-sizes="10"
         :show-info="true"
       />
+       <DxSummary>              
+              <DxTotalItem
+                column="createDate"
+                summary-type="sum"
+                value-format="#00.00.00"
+              />
+            </DxSummary>
       <DxColumnFixing :enabled="true" />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
@@ -153,6 +160,7 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
+        { dataField: "createDate", caption: "Tarih"},         
         {
           visibleIndex: 15,
           dataField: "button",
@@ -200,7 +208,8 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-      this.isMaster = true;
+       
+      this.isMaster = true;  
       this.$vs.loading.close();
     },
     async saveLayout(state) {
@@ -247,7 +256,7 @@ export default {
       }
     },
     async etiketeGonder(etiket, data) {
-     // console.log(data);
+         //console.log(data);
       // console.log(data.sourceOfError.name);
       etiket = etiket.replaceAll(
         "{{unsuitability.customerName}}",
