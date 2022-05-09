@@ -779,7 +779,6 @@ export default {
         });
     },
     sipialanonSearch(search, loading) {
-      console.log(search);
       if (search.length >= 4) {
         loading(true);
         this.sipialansearch(loading, search, this);
@@ -825,7 +824,6 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-      console.log(satirdata);
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {
@@ -855,7 +853,6 @@ export default {
         AMBCODE: this.STOK46E.AMBCODE,
         data: req,
       };
-      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -1034,7 +1031,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.STOK46E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()

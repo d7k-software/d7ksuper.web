@@ -136,7 +136,6 @@ export default {
     },
     getTasks(key) {
       var dat = this.subData.filter((x) => x.REFTEXT02.trim() == key.trim());
-      console.log(this.columns);
       return new DataSource({
         store: dat,
       });

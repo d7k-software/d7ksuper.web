@@ -2,12 +2,12 @@
   <!-- NOTIFICATIONS -->
   <vx-tooltip text="Bize Ulaşın" position="bottom">
     <feather-icon
-        icon="MailIcon"
-        class="cursor-pointer mt-1 sm:mr-6 mr-2"
-        badge=""
-        @click="contactUsPage"
-      />
-  </vx-tooltip>  
+      icon="MailIcon"
+      class="cursor-pointer mt-1 sm:mr-6 mr-2"
+      badge=""
+      @click="contactUsPage"
+    />
+  </vx-tooltip>
 </template>
 
 <script>
@@ -97,8 +97,6 @@ export default {
       };
     },
     changeFirm(firm) {
-      console.log(firm);
-
       this.$vs.loading();
       const req = {
         companyId: firm.id,
@@ -122,9 +120,10 @@ export default {
             firmSelected: firm.id + " - " + firm.caption,
             firstToken: this.selectedFirm.firstToken,
             companies: this.firmList,
+            isAdmin: response.data.data.isAdmin,
+            isDemo: response.data.data.isDemo,
+            isUser: response.data.data.isUser,
           };
-
-          console.log(userData);
 
           localStorage.setItem("UserData", JSON.stringify(userData));
 

@@ -604,7 +604,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.TABLE.KOD = deger[0].KOD.trim();
         }

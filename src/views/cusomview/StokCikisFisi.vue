@@ -744,8 +744,7 @@ export default {
     },
     async stokBulClick(data) {
       this.popupacilandata = data;
-      console.clear();
-      console.log(data.data.SERINO);
+
       if (data.data.SERINO !== undefined && data.data.SERINO !== "") {
         this.$vs.dialog({
           color: "danger",

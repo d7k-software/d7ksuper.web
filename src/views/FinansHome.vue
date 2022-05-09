@@ -733,9 +733,7 @@ export default {
           this.columnsmusteridetay = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log(
-          "FinansHomeMusteriDetaySatislar = Grid ayarları çekilemedi"
-        );
+
         //hata
       }
     },
@@ -776,8 +774,7 @@ export default {
           this.columnsurundetay = eval(columsDataDetay);
         }
       } catch (error) {
-        console.log("FinansHomeUrunDetaySatislar = Grid ayarları çekilemedi");
-        //hata
+
       }
     },
   },

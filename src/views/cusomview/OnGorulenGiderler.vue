@@ -502,7 +502,6 @@ export default {
           ACIKKAPALI: or.ACIKKAPALI == undefined ? "" : or.ACIKKAPALI,
           GELIRGIDERLER: or.GELIRGIDERLER,
         };
-        console.log(or.ACIKKAPALI);
         req.push(reqItem);
       });
       var jsonmodel = {
@@ -670,7 +669,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log(deger.length);
         if (deger.length > 0) {
           this.STOK19E.EVRAKNO = ("          " + deger[0].EVRAKNO).substr(-10);
         }

@@ -824,7 +824,6 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-      console.log(satirdata);
       const req = [];
       satirdata.forEach((or) => {
         const reqItem = {

@@ -169,7 +169,6 @@ export default {
   methods: {
     async initValues() {
       if (this.roleId == 0) {
-        console.log("ModuleId Not Found");
         return;
       }
       this.permission = await services.get(
@@ -204,13 +203,10 @@ export default {
     },
     addPermissonArray(val) {
       var index = this.addedPermissonRequest.indexOf(val);
-      console.log("index");
       if (index >= 0) {
         this.$delete(this.addedPermissonRequest, index);
-        console.log("Deleted", val);
       } else {
         this.addedPermissonRequest.push(val);
-        console.log("Added", val);
       }
     },
   },

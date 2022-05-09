@@ -278,7 +278,6 @@ router.afterEach(() => {
 });
 
 router.beforeEach((to, from, next) => {
-  //console.log("RouterName: " + to.name);
   if (to.name != "m-stock") {
     var userToken = localStorage.getItem("UserToken");
 

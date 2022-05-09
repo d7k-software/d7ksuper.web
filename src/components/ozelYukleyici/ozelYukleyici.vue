@@ -218,7 +218,6 @@ export default {
           ? "touchstart"
           : "click";
 
-      console.log(src.split(".").pop());
       if (eventx == "click") {
         if (
           src.split(".").pop() == "txt" ||
@@ -252,14 +251,11 @@ export default {
       }
     },
     removeFile(index) {
-      console.log("removeFile");
       this.itemRemove.push(index);
       if (this.yukluMedyalar.length == 1) {
-        console.log("tekli");
         this.yukluMedyalar = [];
       }
       if (this.yukluMedyalar.length > 1) {
-        console.log("çoklu");
         this.yukluMedyalar.splice(index, 1);
       }
 
@@ -272,13 +268,11 @@ export default {
           }, 250);
         } catch {}
       }
-      console.log(this.yukluMedyalar.length);
       // const medyalar = JSON.parse(JSON.stringify(this.getFilesFilter));
       // medyalar.splice(index, 1);
       // this.yukluMedyalar = medyalar.filter((s) => s.src.includes("https"));
     },
     getFiles(e) {
-      console.log("getFiles");
       this.$emit("update:vsFile", e.target.value);
       let _this = this;
       function uploadImage(e) {
@@ -355,7 +349,6 @@ export default {
       }
     },
     upload(index) {
-      console.log("upload");
       const formData = new FormData();
       let postFiles = Array.prototype.slice.call(this.filesx);
       if (typeof index == "number") {
@@ -389,7 +382,6 @@ export default {
       }
     },
     uploadx(index, formData) {
-      console.log("uploadx");
       let self = this;
       const xhr = new XMLHttpRequest();
 

@@ -143,16 +143,12 @@ export default {
     },
     async yeniKartBilgileriniGonder() {
       // var rolesetting = localStorage.getItem("RoleSetting");
-      // console.log("rolesetting = " + rolesetting);
       // const uData = JSON.parse(localStorage.getItem("UserData"));
-      // console.log(uData.roleId);
       // var token = localStorage.getItem("UserToken");
-      // console.log(token);
       // var response = await this.$http.get(
       //     "v1/UserSetting/GetRoleSettingsIdKey?id="+uData.roleId+"&key=WebOzelAnasayfa",
       //     token
       //   );
-      //   console.log(response.data);
 
       // const uData = JSON.parse(localStorage.getItem("UserData"));
       // condole.log(uData.email);
@@ -193,7 +189,6 @@ export default {
       //   "v1/Dynamic/GetQueryReplaceData",
       //   kriterler5
       // );
-      // console.log(JSON.parse(response.data.data.dataJson));
       // return;
 
       // var request15 = {
@@ -207,9 +202,7 @@ export default {
       // );
       // var responseM = JSON.parse(response0.data.data);
 
-      //       console.log(responseM);
 
-      console.clear();
 
       // let requestModel = {
       //   taskId: 5229,
@@ -236,7 +229,6 @@ export default {
       );
       var raporSonucTemizJson = JSON.parse(raporSonucJson.data.data);
       var raporSonuc = JSON.parse(raporSonucTemizJson.data);
-      console.log("Rapor Sonucu", raporSonuc);
     },
   },
   created() {

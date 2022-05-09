@@ -172,7 +172,6 @@ export default {
   },
   methods: {
     evrakGetir(hangisini) {
-      console.log(hangisini);
     },
   },
 };

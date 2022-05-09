@@ -288,9 +288,7 @@ export default {
 
   methods: {
     async getData() {
-      console.log(this.$route.params.moduleId);
       if (this.$route.params.moduleId == 0) {
-        console.log("ModuleId Not Found");
         return;
       }
       this.pages = await services.get(
@@ -319,7 +317,6 @@ export default {
       )[0];
     },
     async openPermission(selectedPage) {
-      console.log(selectedPage);
       this.$router.push({
         name: "system_component",
         params: {
@@ -371,10 +368,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

@@ -356,6 +356,28 @@ export default {
     /*
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
+
+    console.clear();
+    console.log("uData");
+    console.log(user);
+
+    if (user.isAdmin == true) {
+      var menu_addedAdminUser = {
+        header: "KULLANICI İŞLEMLERİ",
+        icon: "UserIcon",
+        items: [],
+      };
+      var sub_menu_itemsUser1 = {
+        url: "/system/notifyView",
+        name: "KULLANICILAR",
+        slug: "home",
+        icon: "PhoneIcon",
+      };
+
+      menu_addedAdminUser.items.push(sub_menu_itemsUser1);
+      returnedMenu.push(menu_addedAdminUser);
+    }
+
     if (
       user.email == "becoca_25@hotmail.com" ||
       user.email == "d7ksuper@shaesk.com"

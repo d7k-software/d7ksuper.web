@@ -194,7 +194,6 @@ export default {
     async SaveCommand() {
       this.$vs.loading();
       this.req.point = parseInt(this.req.point);
-      console.log(this.req);
 
       var saveResponse = await this.$http.post(
         "v2/ProductionControl/CreateCheckPoint",

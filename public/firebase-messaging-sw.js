@@ -14,7 +14,6 @@ try {
   const messaging = firebase.messaging();
 
   messaging.setBackgroundMessageHandler(function(payload) {
-    //console.log(payload);
     const title = payload.data.username;
     let iconPath = "";
     const options = {

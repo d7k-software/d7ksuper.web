@@ -451,7 +451,6 @@ export default {
   methods: {
     async getData() {
       if (this.$route.params.pageId == 0) {
-        console.log("PageId not found");
         return;
       }
       this.components = await services.get(
@@ -480,7 +479,6 @@ export default {
       // )[0];
     },
     async openPermission(selectedCustomer) {
-      console.log(selectedCustomer);
       this.$router.push({
         name: "system_userCompany",
         params: {
@@ -501,7 +499,6 @@ export default {
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
       this.componentRequest.componentType = this.componentRequest.componentType.id;
-      console.log(this.selectedComponentKey);
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
       await services
@@ -553,10 +550,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

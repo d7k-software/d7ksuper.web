@@ -812,7 +812,6 @@ export default {
   },
   methods: {
     searchResultQuerys(data) {
-      console.log(data);
       if (data.length > 2) {
         this.querys = this.tempQuerys.filter((item) => {
           return (
@@ -826,7 +825,6 @@ export default {
       //   return tempRecipes
     },
     searchResultModule(data) {
-      console.log(data);
       if (data.length > 2) {
         this.modules = this.tempModules.filter((item) => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
@@ -846,7 +844,6 @@ export default {
       window.open(url, "_blank");
     },
     searchResultRole(data) {
-      console.log(data);
       if (data.length > 2) {
         this.roles = this.tempRoles.filter((item) => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
@@ -996,10 +993,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

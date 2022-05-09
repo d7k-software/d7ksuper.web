@@ -562,7 +562,6 @@ export default {
 
   method: {
     async odemelerTetikle() {
-      console.log("girdi");
     },
   },
 };

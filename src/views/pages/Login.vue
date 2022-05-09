@@ -164,9 +164,7 @@ export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
   },
-  onEnter: function () {
-    console.log("SA");
-  },
+  onEnter: function () {},
   data() {
     return {
       email: "",
@@ -224,9 +222,10 @@ export default {
                 firmSelected: 0 + " - " + "Sistem Firması",
                 firstToken: this.token,
                 companies: this.companies,
+                isAdmin: data.data.data.isAdmin,
+                isDemo: data.data.data.isDemo,
+                isUser: data.data.data.isUser,
               };
-
-              console.log(userData);
 
               localStorage.setItem("UserData", JSON.stringify(userData));
 
@@ -242,8 +241,6 @@ export default {
               this.token = data.data.data.jwToken;
             }
           }
-          // localStorage.setItem("UserToken", data.data.data.jwToken);
-          // localStorage.setItem("UserData", JSON.stringify(data.data.data.user));
         })
         .catch((error) => {
           this.$vs.loading.close();
@@ -261,7 +258,6 @@ export default {
           smsCode: this.smsCode,
         })
         .then((data) => {
-          console.log(data);
           if (data.data.data.isActive === false) {
             this.$vs.loading.close();
             this.popupActiveSms = false;
@@ -295,9 +291,10 @@ export default {
                   selectedFirmKey: "",
                   firstToken: this.token,
                   companies: this.companies,
+                  isAdmin: data.data.data.isAdmin,
+                  isDemo: data.data.data.isDemo,
+                  isUser: data.data.data.isUser,
                 };
-
-                console.log(userData);
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
 
@@ -381,6 +378,9 @@ export default {
             firmSelected: firmId + " - " + firmName,
             firstToken: this.token,
             companies: this.companies,
+            isAdmin: response.data.data.isAdmin,
+            isDemo: response.data.data.isDemo,
+            isUser: response.data.data.isUser,
           };
 
           localStorage.setItem("UserData", JSON.stringify(userData));
@@ -408,7 +408,6 @@ export default {
           var menuResponse = await this.$http.get("v1/User/GetMyMenus");
           var menu = menuResponse.data.data;
           localStorage.setItem("UserMenu", JSON.stringify(menu));
-          console.log(localStorage.getItem("NotifiToken"));
 
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +

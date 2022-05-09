@@ -402,7 +402,6 @@ export default {
       )[0];
     },
     async openPermission(selectedCustomer) {
-      console.log(selectedCustomer);
       this.$router.push({
         name: "system_userCompany",
         params: {
@@ -414,7 +413,6 @@ export default {
       this.roles = await services.get("Role/GetRoles", this);
     },
     async updateUser() {
-      console.log(this.selectedCustomer);
       this.selectedCustomer.gender = this.selectedGender.id;
       this.selectedCustomer.roleId = this.selectedRole.id;
       await services.post("User/UpdateUser", this.selectedCustomer, this);
@@ -459,10 +457,8 @@ export default {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
       case "becoca_25@hotmail.com":
-        console.log("bec");
         break;
       case "d7ksuper@shaesk.com":
-        console.log("sha");
         break;
       default:
         window.location.href = "/";

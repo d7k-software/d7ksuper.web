@@ -520,8 +520,6 @@ export default {
 
   methods: {
     veridegisimi(tablonunAdi, kosulu, verileri) {
-      console.log(tablonunAdi);
-      console.log(kosulu);
       if (kosulu == "CARGK3") {
         this.grup1Veriler = verileri;
       } else if (kosulu == "CARGK2") {

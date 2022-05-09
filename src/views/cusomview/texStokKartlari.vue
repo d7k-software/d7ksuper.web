@@ -3088,7 +3088,6 @@ export default {
     async yardimciMalzemeMedyaYukle(satirId) {
       var medyalar = await this.medyaGetir(satirId);
       this.yardimciMalzemeRequestData.medias = [];
-      console.log(medyalar);
       this.$refs.upload.srcs = [];
       this.$refs.upload.filesx = [];
       this.$refs.upload.yukluMedyalar = [];
@@ -3158,8 +3157,7 @@ export default {
         }
       }
 
-      console.log(this.yardimciMalzemeRequestData.medias);
-      console.log(this.yardimciMalzemeRequestData.medias.length);
+
       return true;
     },
     //#endregion
@@ -3275,7 +3273,6 @@ export default {
     async sacakMedyaYukle(satirId) {
       var medyalar = await this.medyaGetir(satirId);
       this.sacakRequestData.medias = [];
-      console.log(medyalar);
       this.$refs.upload.srcs = [];
       this.$refs.upload.filesx = [];
       this.$refs.upload.yukluMedyalar = [];
@@ -3345,8 +3342,6 @@ export default {
         }
       }
 
-      console.log(this.sacakRequestData.medias);
-      console.log(this.sacakRequestData.medias.length);
       return true;
     },
     //#endregion

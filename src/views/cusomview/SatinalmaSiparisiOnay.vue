@@ -647,7 +647,6 @@ export default {
       this.$vs.loading.close();
     },
     async RedHariciTumunuOnayla() {
-      console.clear();
       this.$refs.detayGridi.dataSource._items.forEach((or) => {
         if (or.STATUS != "R") {
           or.STATUS = "O";
@@ -726,7 +725,6 @@ export default {
         ._array.filter((s) => s.STATUS == "O" && s.STATUS == "R");
     },
     async saveLayout(state) {
-      console.log("States", state);
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField

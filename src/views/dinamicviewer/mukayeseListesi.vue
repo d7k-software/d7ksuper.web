@@ -156,7 +156,6 @@ export default {
   },
   methods: {
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
-      console.log(selectedRowsData);
       this.secilenSatirlar = selectedRowsData;
       this.selectedRowKeys = selectedRowKeys;
     },
@@ -180,7 +179,6 @@ export default {
       e.cancel = true;
     },
     async saveLayout(state) {
-      console.log(state.columns);
 
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(

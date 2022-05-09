@@ -169,7 +169,6 @@ export default {
                         isVisited: true
                     });
                 });
-                //console.log(x.data.data);
             });
         }
     },

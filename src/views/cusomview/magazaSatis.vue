@@ -922,7 +922,6 @@ export default {
       });
 
       if (this.dataSource.store()._array.length == 0) {
-        console.log("Hiç Satır Yok");
         this.secilenMusteri = {};
         this.SipNo = "";
       }

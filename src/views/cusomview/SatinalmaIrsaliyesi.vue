@@ -919,7 +919,6 @@ export default {
 
     emitter.on("EvragaEkleSTOK29", function (satirdata) {
       const data = satirdata;
-      console.clear();
       var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;
       var hatasay = 0;
       data.forEach((or) => {

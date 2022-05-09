@@ -367,7 +367,6 @@ export default {
         this.openCustomer = false;
         this.musterI_KOD = val.KOD;
         this.musterI_AD = val.AD;
-        console.log(this.musterI_KOD);
         this.getContacts();
       }
     },
@@ -395,7 +394,6 @@ export default {
     async getStatus() {
       var response = await this.getDatawithServer("GetStats");
       this.status = JSON.parse(response.data.data.dataJson);
-      console.log(this.status);
     },
     async getContacts() {
       var request = [
@@ -409,7 +407,6 @@ export default {
         request
       );
       this.contacts = JSON.parse(response.data.data.dataJson);
-      console.log(this.contacts);
     },
     async getDatawithServer(code) {
       var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
