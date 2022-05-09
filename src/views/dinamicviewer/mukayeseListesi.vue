@@ -246,6 +246,10 @@ export default {
       return array;
     },
     async isle() {
+
+//aynı evrakta hem eksiler hem artılar gitmediği için onları ayırmak gerekecek gibi duruyor
+//ayrıca aynı evrakta farklı depolar için işlem yapacaksak evrağa girilen depo kodunun etkisi ne olacak.
+
       if (this.secilenSatirlar.length == 0) {
         this.$vs.dialog({
           color: "danger",
@@ -266,23 +270,31 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           self.$vs.loading();
-          var response = await self.$http.get(
-            "v2/Counting/DeleteProductCounting?id=" + data.data.Id
+
+          //önce makroya ekleme isteği ardından
+          let satirlar = [];
+
+          //satirlar.push //eklenecek
+
+          let istekModeli = {
+            SrcWarehouseCode: "", //depo kodu
+            IsMore: "", //fazla ise true eksik ise false
+            Lines: satirlar,
+          };
+
+          var jsonconvert = JSON.stringify(istekModeli);
+          var request = {
+            FunctionName: "SayimGirisFisiOlustur",
+            MacroName: "2", //logo özel işlem olduğu için firma kodu
+            JsonParams: jsonconvert,
+          };
+
+          var response = await self.$http.post(
+            "Com/MacroRunnerWithAuth",
+            request
           );
-          var index = self.dataSource.indexOf(
-            self.dataSource.filter((s) => s.Id == data.data.Id)[0]
-          );
-          self.dataSource.splice(index, 1);
-          this.removeByKey(this.dataSource, { key: "Id", value: data.data.Id });
-          if (response.status == 200) {
-            self.$vs.dialog({
-              color: "success",
-              title: "Başarılı",
-              text: "Onay başarılı",
-              acceptText: "Kapat",
-              accept: null,
-            });
-          } else {
+
+          if (response.status != 200) {
             self.$vs.dialog({
               color: "danger",
               title: "Hata",
@@ -290,7 +302,10 @@ export default {
               acceptText: "Kapat",
               accept: null,
             });
+            return;
           }
+
+          //count apiye bildiri işlem başarılı ise
         },
         cancel: () => {
           const dataGrid = self.$refs[self.dataGridRefName].instance;
