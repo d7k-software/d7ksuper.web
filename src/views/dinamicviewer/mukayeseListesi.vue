@@ -156,8 +156,22 @@ export default {
   },
   methods: {
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
-      this.secilenSatirlar = selectedRowsData;
-      this.selectedRowKeys = selectedRowKeys;
+      var cleanList = [];
+      var cleanKeyList = [];
+      selectedRowsData.forEach((key) => {
+        if (key.Durumu != true) {
+          cleanList.push(key);
+        }
+      });
+
+      selectedRowKeys.forEach((key) => {
+        if (key.Durumu != true) {
+          cleanKeyList.push(key);
+        }
+      });
+
+      this.secilenSatirlar = cleanList;
+      this.selectedRowKeys = cleanKeyList;
     },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
@@ -179,6 +193,7 @@ export default {
       e.cancel = true;
     },
     async saveLayout(state) {
+      console.log(state.columns);
 
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
@@ -244,9 +259,19 @@ export default {
       return array;
     },
     async isle() {
+      console.clear();
 
-//aynı evrakta hem eksiler hem artılar gitmediği için onları ayırmak gerekecek gibi duruyor
-//ayrıca aynı evrakta farklı depolar için işlem yapacaksak evrağa girilen depo kodunun etkisi ne olacak.
+      var fazlalar = [];
+      var eksikler = [];
+      this.secilenSatirlar.forEach((s) => {
+        if (s.Fark > 0) {
+          fazlalar.push(s);
+        } else {
+          eksikler.push(s);
+        }
+      });
+
+      var response = {};
 
       if (this.secilenSatirlar.length == 0) {
         this.$vs.dialog({
@@ -258,59 +283,148 @@ export default {
         });
         return;
       }
-      var self = this;
-      this.$vs.dialog({
-        type: "confirm",
-        color: "danger",
-        title: `Dikkat`,
-        text: "Bu işlem geri alınamaz eminmisiniz?",
-        acceptText: "Onayla",
-        cancelText: "Vazgeç",
-        accept: async () => {
-          self.$vs.loading();
 
-          //önce makroya ekleme isteği ardından
-          let satirlar = [];
+      this.$vs.loading();
 
-          //satirlar.push //eklenecek
+      if (fazlalar.length > 0) {
+        //sayım fazlası için gönderim.
 
-          let istekModeli = {
-            SrcWarehouseCode: "", //depo kodu
-            IsMore: "", //fazla ise true eksik ise false
-            Lines: satirlar,
-          };
+        var req = {
+          SrcWarehouseCode: fazlalar[0].DepoKodu,
+          IsMore: true,
+          Lines: [],
+          DocNo: "TEST",
+          CountingId: parseInt(this.$route.query.Id),
+        };
+        fazlalar.forEach((q) => {
+          req.Lines.push({
+            SrcWarehouseCode: q.DepoKodu,
+            Code: q.UrunKodu,
+            LotOrSeriNo: q.UrunLotu,
+            Unit: q.Fark,
+            UnitType: q.BirimTipi,
+          });
+        });
 
-          var jsonconvert = JSON.stringify(istekModeli);
-          var request = {
-            FunctionName: "SayimGirisFisiOlustur",
-            MacroName: "2", //logo özel işlem olduğu için firma kodu
-            JsonParams: jsonconvert,
-          };
+        //#region Macro
+        var jsonconvert = JSON.stringify(req);
+        var request = {
+          FunctionName: "SayimGirisFisiOlustur",
+          MacroName: "2", //logo özel işlem olduğu için firma kodu
+          JsonParams: jsonconvert,
+        };
 
-          var response = await self.$http.post(
-            "Com/MacroRunnerWithAuth",
-            request
-          );
+        var macroResponse = await this.$http.post(
+          "Com/MacroRunnerWithAuth",
+          request
+        );
 
-          if (response.status != 200) {
-            self.$vs.dialog({
-              color: "danger",
-              title: "Hata",
-              text: "Onay başarısız",
-              acceptText: "Kapat",
-              accept: null,
-            });
-            return;
-          }
+        if (macroResponse.status != 200) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Bir hata oluştu lütfen daha sonra tekrar deneyiniz.",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.$vs.loading.close();
+          return;
+        }
 
-          //count apiye bildiri işlem başarılı ise
-        },
-        cancel: () => {
-          const dataGrid = self.$refs[self.dataGridRefName].instance;
+        if (!macroResponse.data.succeeded) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: macroResponse.data.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.$vs.loading.close();
+          return;
+        }
 
-          dataGrid.clearSelection();
-        },
-      });
+        var result = JSON.parse(macroResponse.data.data);
+        req.DocNo = result.data;
+        //#endregion
+
+        var fazlaResponse = await this.$http.post(
+          "v2/Counting/MukayeseSonucuEkle",
+          req
+        );
+        response = fazlaResponse;
+      }
+
+      if (eksikler.length > 0) {
+        //eksikler için ekleme yapılacak.
+        var req = {
+          SrcWarehouseCode: eksikler[0].DepoKodu,
+          IsMore: false,
+          Lines: [],
+          DocNo: "TEST",
+          CountingId: parseInt(this.$route.query.Id),
+        };
+        eksikler.forEach((q) => {
+          req.Lines.push({
+            SrcWarehouseCode: q.DepoKodu,
+            Code: q.UrunKodu,
+            LotOrSeriNo: q.UrunLotu,
+            Unit: Math.abs(q.Fark),
+            UnitType: q.BirimTipi,
+          });
+        });
+
+        //#region Macro
+        var jsonconvert = JSON.stringify(req);
+        var request = {
+          FunctionName: "SayimGirisFisiOlustur",
+          MacroName: "2", //logo özel işlem olduğu için firma kodu
+          JsonParams: jsonconvert,
+        };
+
+        var macroResponse = await this.$http.post(
+          "Com/MacroRunnerWithAuth",
+          request
+        );
+
+        console.log(macroResponse);
+
+        if (macroResponse.status != 200) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Bir hata oluştu lütfen daha sonra tekrar deneyiniz.",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.$vs.loading.close();
+          return;
+        }
+
+        if (!macroResponse.data.succeeded) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: macroResponse.data.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+          this.$vs.loading.close();
+          return;
+        }
+
+        var result = JSON.parse(macroResponse.data.data);
+        req.DocNo = result.data;
+        //#endregion
+        var eksikResponse = await this.$http.post(
+          "v2/Counting/MukayeseSonucuEkle",
+          req
+        );
+        response = eksikResponse;
+      }
+
+      this.columns = eval(response.data.data.userSetting);
+      this.dataSource = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading.close();
     },
   },
   async created() {
