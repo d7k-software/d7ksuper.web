@@ -272,7 +272,7 @@ export default {
       });
 
       var response = {};
-
+//marslan@almesan.com.tr //20042022
       if (this.secilenSatirlar.length == 0) {
         this.$vs.dialog({
           color: "danger",

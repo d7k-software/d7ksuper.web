@@ -109,6 +109,9 @@ export default {
     DxColumn,
     DxExport,
     DxSelection,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
@@ -201,28 +204,80 @@ export default {
       title: "Kullanıcılar",
     };
   },
-  created() {},
-  methods: {
-    async getData() {
-      this.$vs.loading();
-      var response = await this.$http.get("Management/MyUsers");
-      this.users = response.data.data;
-      this.$vs.loading.close();
-    },
+  async created() {
+    await this.InitUsers();
   },
-  components: {
-    DxDataGrid,
-    DxColumn,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
+  methods: {
+    async InitUsers() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get("Management/MyUsers");
+        if (response.status == 200) {
+          this.users = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Bir Sorun Oluştu",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Bir Sorun Oluştu",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    //#region GENEL İŞLEMLER
+    onExporting(e) {
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Data");
+      exportDataGrid({
+        component: e.component,
+        worksheet: worksheet,
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
+          saveAs(
+            new Blob([buffer], {
+              type: "application/octet-stream",
+            }),
+            "DataGrid.xlsx"
+          );
+        });
+      });
+      e.cancel = true;
+    },
+    async gridAyarlariKaydet(state) {
+      state.columns.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compId = "system_alluser"; //this.comp.key;
+      var request = {
+        userId: "0",
+        componentKey: compId,
+        settingText: JSON.stringify(state.columns),
+      };
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    //#endregion GENEL İŞLEMLER
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -231,7 +286,6 @@ export default {
       $this.$vs.loading.close();
       return;
     }
-    this.getData();
   },
 };
 </script>
