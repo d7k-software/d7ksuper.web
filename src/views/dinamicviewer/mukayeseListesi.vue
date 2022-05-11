@@ -263,6 +263,7 @@ export default {
 
       var fazlalar = [];
       var eksikler = [];
+      var ikisiAyniAndaVarmi = false;
       this.secilenSatirlar.forEach((s) => {
         if (s.Fark > 0) {
           fazlalar.push(s);
@@ -271,8 +272,18 @@ export default {
         }
       });
 
+      if (fazlalar.length > 0 && eksikler.length > 0) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sayım eksiği ve Sayım fazlası aynı anda gönderilemez.",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
       var response = {};
-//marslan@almesan.com.tr //20042022
+
       if (this.secilenSatirlar.length == 0) {
         this.$vs.dialog({
           color: "danger",
