@@ -414,7 +414,7 @@
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
         <DxColumn
-          :width="50"
+          :width="40"
           data-field="ACIKKAPALI"
           caption="A/K"
           :allow-editing="true"
@@ -422,7 +422,7 @@
         </DxColumn>
 
         <DxColumn
-          :width="80"
+          :width="70"
           data-field="FOKOD"
           caption="FoKod"
           :allow-editing="false"
@@ -442,7 +442,7 @@
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
 
         <DxColumn
-          :width="80"
+          :width="70"
           data-field="SGK_1"
           caption="Uzunluk"
           :visible="true"
@@ -453,7 +453,7 @@
             value-expr="KOD"
           />
         </DxColumn>
-        <DxColumn :width="90" data-field="SGK_2" caption="En" :visible="true">
+        <DxColumn :width="50" data-field="SGK_2" caption="En" :visible="true">
           <DxLookup
             :data-source="sgk2leri"
             display-expr="KOD"
@@ -474,14 +474,14 @@
         </DxColumn>
 
         <DxColumn
-          :width="90"
+          :width="80"
           data-field="REFTEXT01"
           caption="İç Renk"
           :allow-editing="true"
         />
 
         <DxColumn
-          :width="90"
+          :width="80"
           data-field="REFTEXT02"
           caption="Dış Renk"
           :allow-editing="true"
@@ -497,7 +497,14 @@
         </DxColumn>
 
         <DxColumn
-          :width="80"
+          :width="190"
+          data-field="NOTES"
+          caption="Ek Notlar"
+          :allow-editing="true"
+        />
+
+        <DxColumn
+          :width="60"
           data-field="SF_MIKTAR"
           caption="Miktar"
           alignment="right"
@@ -506,7 +513,7 @@
         >
         </DxColumn>
         <DxColumn
-          :width="60"
+          :width="40"
           data-field="SF_SF_UNIT"
           caption="Birim"
           :allow-editing="false"
@@ -600,9 +607,9 @@
           data-field="RTESTARIH"
           data-type="date"
           caption="Teslim Tarihi"
-          :visible="false" 
+          :visible="false"
         />
-  
+
         <DxColumn
           :width="120"
           data-field="SEVK_MIKTAR"
@@ -1256,6 +1263,7 @@ export default {
           SGK_3: "",
           REFTEXT01: "",
           REFTEXT02: "",
+          NOTES: "",
         },
       ],
       popupAdd: false,
@@ -1793,6 +1801,7 @@ export default {
           SGK_3: or.SGK_3,
           REFTEXT01: or.REFTEXT01,
           REFTEXT02: or.REFTEXT02,
+          NOTES: or.NOTES,
         };
         req.push(reqItem);
       });
@@ -2133,6 +2142,7 @@ export default {
           SGK_3: "",
           REFTEXT01: "",
           REFTEXT02: "",
+          NOTES: "",
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;

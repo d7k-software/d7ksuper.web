@@ -198,6 +198,11 @@ const router = new Router({
           name: "system_macros",
           component: () => import("./views/system/system_macros.vue"),
         },
+        {
+          path: "/localadmin/localadmin_kullanicilar",
+          name: "localadmin_kullanicilar",
+          component: () => import("./views/localadmin/kullanicilar.vue"),
+        },
       ],
     },
     // =============================================================================
@@ -253,6 +258,7 @@ const router = new Router({
           name: "page-error-403",
           component: () => import("@/views/pages/NotAuthorized.vue"),
         },
+
       ],
     },
     {

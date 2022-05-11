@@ -362,20 +362,20 @@ export default {
     console.log(user);
 
     if (user.isAdmin == true) {
-      var menu_addedAdminUser = {
-        header: "KULLANICI İŞLEMLERİ",
-        icon: "UserIcon",
+      var menu_addedLocalAdminUser = {
+        header: "SİSTEM",
+        icon: "SettingsIcon",
         items: [],
       };
-      var sub_menu_itemsUser1 = {
-        url: "/system/notifyView",
+      var sub_menu_itemslocal1 = {
+        url: "/localadmin/localadmin_kullanicilar",
         name: "KULLANICILAR",
-        slug: "home",
-        icon: "PhoneIcon",
+        slug: "/localadmin/localadmin_kullanicilar",
+        icon: "UserPlusIcon",
       };
 
-      menu_addedAdminUser.items.push(sub_menu_itemsUser1);
-      returnedMenu.push(menu_addedAdminUser);
+      menu_addedLocalAdminUser.items.push(sub_menu_itemslocal1);
+      returnedMenu.push(menu_addedLocalAdminUser);
     }
 
     if (
