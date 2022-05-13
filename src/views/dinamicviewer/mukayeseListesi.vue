@@ -3,40 +3,17 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <div
-          class="btn"
-          style="float: right !important; margin-bottom: 1% !important"
-        >
-          <vs-button @click="isle" style="width: 220px"
-            >Seçilenleri İşle</vs-button
-          >
+        <div class="btn" style="float: right !important; margin-bottom: 1% !important">
+          <vs-button @click="isle" style="width: 220px">Seçilenleri İşle</vs-button>
         </div>
       </div>
     </div>
-    <DxDataGrid
-      :data-source="dataSource"
-      width="100%"
-      :ref="dataGridRefName"
-      @selection-changed="onSelectionChanged"
-      :selected-row-keys="selectedRowKeys"
-      :word-wrap-enabled="true"
-      :columns="columns"
-      :show-borders="true"
-      :remote-operations="false"
-      column-resizing-mode="widget"
-      :column-min-width="50"
-      :show-row-lines="true"
-      :allow-column-reordering="true"
-      :allow-column-resizing="true"
-      :column-auto-width="true"
-      @exporting="onExporting"
-    >
+    <DxDataGrid :data-source="dataSource" width="100%" :ref="dataGridRefName" @selection-changed="onSelectionChanged"
+      :selected-row-keys="selectedRowKeys" :word-wrap-enabled="true" :columns="columns" :show-borders="true"
+      :remote-operations="false" column-resizing-mode="widget" :column-min-width="50" :show-row-lines="true"
+      :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting">
       <DxPaging :page-size="10" />
-      <DxPager
-        :show-page-size-selector="true"
-        :allowed-page-sizes="pageSizes"
-        :show-info="true"
-      />
+      <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
       <DxColumnFixing :enabled="true" />
 
       <template #islenmeTemplate="{ data }">
@@ -47,17 +24,8 @@
           <vs-chip transparent color="success"> İşlenmiş </vs-chip>
         </div>
       </template>
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
-      <DxSelection
-        select-all-mode="page"
-        show-check-boxes-mode="always"
-        mode="multiple"
-      />
+      <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
+      <DxSelection select-all-mode="page" show-check-boxes-mode="always" mode="multiple" />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
       <DxHeaderFilter :visible="true" />
@@ -263,7 +231,9 @@ export default {
 
       var fazlalar = [];
       var eksikler = [];
-      var ikisiAyniAndaVarmi = false;
+
+      var sonDurum = false;
+      var fisNo = "";
       this.secilenSatirlar.forEach((s) => {
         if (s.Fark > 0) {
           fazlalar.push(s);
@@ -354,15 +324,21 @@ export default {
           return;
         }
 
-        var result = JSON.parse(macroResponse.data.data);
-        req.DocNo = result.data;
-        //#endregion
-
-        var fazlaResponse = await this.$http.post(
-          "v2/Counting/MukayeseSonucuEkle",
-          req
-        );
-        response = fazlaResponse;
+        var erpResponse = JSON.parse(macroResponse.data.data);
+        this.$vs.loading.close();
+        if (erpResponse.result) {
+          sonDurum = true;
+          fisNo = erpResponse.message;
+        }
+        else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: erpResponse.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        }
       }
 
       if (eksikler.length > 0) {
@@ -397,8 +373,6 @@ export default {
           request
         );
 
-        console.log(macroResponse);
-
         if (macroResponse.status != 200) {
           this.$vs.dialog({
             color: "danger",
@@ -423,23 +397,40 @@ export default {
           return;
         }
 
-        var result = JSON.parse(macroResponse.data.data);
-        req.DocNo = result.data;
-        //#endregion
-        var eksikResponse = await this.$http.post(
-          "v2/Counting/MukayeseSonucuEkle",
-          req
-        );
-        response = eksikResponse;
-      }
+        var erpResponse = JSON.parse(macroResponse.data.data);
+        this.$vs.loading.close();
+        if (erpResponse.result) {
+          sonDurum = true;
+          fisNo = erpResponse.message;
+        }
+        else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: erpResponse.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        }
 
-      this.columns = eval(response.data.data.userSetting);
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+      }
+      await this.initData();
+
       this.$vs.loading.close();
+
+      if (sonDurum) {
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "Sayım Fişi Oluşturuldu. \n Fiş No: " + fisNo,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
     },
   },
   async created() {
-    this.initData();
+    await this.initData();
   },
 };
 </script>

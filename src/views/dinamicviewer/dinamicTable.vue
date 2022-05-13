@@ -349,7 +349,9 @@
             ></vs-button>
           </vx-tooltip>
 
-          <vx-tooltip text="Mukayese Görüntüle">
+<!-- //AÇIK SAYIMDA Mukayese olmaz -->
+ <!-- <vx-tooltip text="Mukayese Görüntüle" v-if="!data.data.IsStart"> -->
+          <vx-tooltip text="Mukayese Görüntüle" >
             <vs-button
               style="margin-left: 5px"
               radius
