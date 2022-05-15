@@ -15,6 +15,7 @@
             :show-row-lines="true"
             :row-alternation-enabled="true"
             :allow-column-reordering="true"
+            @row-inserting="newRecordBefore"
             @row-inserted="newRecord"
             @row-updated="editRecord"
             @row-removed="removeRecord"
@@ -51,7 +52,6 @@
                     <DxRequiredRule />
                   </DxItem>
                   <DxItem data-field="phoneNumber">
-                    
                     <DxPatternRule
                       :pattern="phonePattern"
                       message="5551112233 şeklinde giriniz."
@@ -81,7 +81,7 @@
             <DxColumn data-field="lastName" caption="Soyad" />
             <DxColumn data-field="email" caption="E-Posta" />
             <DxColumn data-field="password" caption="Parola" />
-            <DxColumn data-field="role.id" caption="Rol" >
+            <DxColumn data-field="role.id" caption="Rol">
               <DxLookup
                 :data-source="roles"
                 value-expr="id"
@@ -224,6 +224,7 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
+      control: false,
     };
   },
   metaInfo() {
@@ -236,13 +237,42 @@ export default {
     await this.InitRoles();
   },
   methods: {
+    async newRecordBefore(e) {
+      this.$vs.loading();
+      if (!this.control) {
+        e.cancel = true;
+        var response = await this.$http.get(
+          "Management/CheckEmail?email=" + e.data.email
+        );
+        e.cancel = response.data;
+        if (!response.data) {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Kontrol",
+            text: "Kontrol başarılı tekrar kaydet tuşuna dokunun.",
+            color: "success",
+            position: "top-center",
+          });
+          this.control = true;
+        } else {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "E-Posta adresi kayıtlı lütfen değiştirin.",
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      }
+    },
     async newRecord(e) {
-      console.log("Yeni Kayıt Ekleniyor.");
+      this.control = false;
+      this.$vs.loading();
+
       if (!e.data.id.includes("-")) {
         this.editRecord(e);
         return;
       }
-
 
       let newRecordRequest = {
         Email: e.data.email,
@@ -280,11 +310,11 @@ export default {
             color: "danger",
             position: "top-center",
           });
+          this.InitUsers();
         });
     },
     async editRecord(e) {
-      console.log("Kayıt Düzenleniyor.");
-      console.log(e);
+      this.$vs.loading();
 
       let newRecordRequest = {
         Id: e.data.id,
@@ -317,15 +347,20 @@ export default {
           this.InitUsers();
         })
         .catch((error) => {
+          window.setTimeout(function () {
+            e.component.cancelEditData();
+          }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
             position: "top-center",
           });
+          this.InitUsers();
         });
     },
     async removeRecord(e) {
+      this.$vs.loading();
       this.$http
         .get("Management/DeleteUser?userId=" + e.data.id)
         .then((response) => {
@@ -335,6 +370,7 @@ export default {
             color: "success",
             position: "top-center",
           });
+          this.InitUsers();
         })
         .catch((error) => {
           this.$vs.notify({
@@ -343,6 +379,7 @@ export default {
             color: "danger",
             position: "top-center",
           });
+          this.InitUsers();
         });
     },
     async InitUsers() {
@@ -372,6 +409,7 @@ export default {
     },
     async InitRoles() {
       this.$vs.loading();
+      this.control = false;
       try {
         var response = await this.$http.get("Management/MyRoles");
         if (response.status == 200) {
@@ -395,8 +433,6 @@ export default {
         });
       }
     },
-
-    //#region GENEL İŞLEMLER
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -416,7 +452,6 @@ export default {
       });
       e.cancel = true;
     },
-    //#endregion GENEL İŞLEMLER
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
