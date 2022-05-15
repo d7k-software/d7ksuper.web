@@ -1333,14 +1333,14 @@ export default {
         ._array.filter((s) => s.OPTIONKOD == "" || s.OPTIONKOD == undefined);
 
       if (data.length > 0) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Lütfen tüm seçenekleri doldurunuz.!",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
+        // this.$vs.dialog({
+        //   color: "danger",
+        //   title: "Hata",
+        //   text: "Lütfen tüm seçenekleri doldurunuz.!",
+        //   acceptText: "Kapat",
+        //   accept: null,
+        // });
+        // return;
       }
 
       var dataoption = this.$refs["Detay1Gridi"].instance
@@ -1721,11 +1721,12 @@ export default {
         this.$vs.loading.close();
         if (responseM.result == true) {
           this.EkranTemizle();
-          this.TEKL40E.EVRAKNO = responseM.data;
-          this.secilenMusteri = {
-            KOD: jsonmodel.MUSTERIKODU,
-            AD: jsonmodel.MUSTERIKODU_AD,
-          };
+          this.EvrakYukle(responseM.data, "");
+          // this.TEKL40E.EVRAKNO = responseM.data;
+          // this.secilenMusteri = {
+          //   KOD: jsonmodel.MUSTERIKODU,
+          //   AD: jsonmodel.MUSTERIKODU_AD,
+          // };
         } else {
           this.$vs.dialog({
             color: "danger",
