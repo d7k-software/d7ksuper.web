@@ -7,7 +7,7 @@
             :data-source="users"
             width="100%"
             :word-wrap-enabled="false"
-            :columns="columns"
+            key-expr="id"
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
@@ -15,10 +15,89 @@
             :show-row-lines="true"
             :row-alternation-enabled="true"
             :allow-column-reordering="true"
+            @row-inserted="newRecord"
+            @row-updated="editRecord"
+            @row-removed="removeRecord"
             :allow-column-resizing="true"
             :column-auto-width="true"
             @exporting="onExporting"
           >
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="true"
+              :allow-deleting="true"
+              mode="popup"
+            >
+              <DxPopup
+                :show-title="true"
+                :width="800"
+                :height="600"
+                title="Kullanıcı Bilgileri"
+              />
+              <DxForm>
+                <DxItem :col-count="2" :col-span="2" item-type="group">
+                  <DxItem data-field="firstName">
+                    <DxRequiredRule />
+                  </DxItem>
+                  <DxItem data-field="lastName">
+                    <DxRequiredRule />
+                  </DxItem>
+                  <DxItem data-field="email">
+                    <DxRequiredRule />
+                    <DxEmailRule />
+                  </DxItem>
+
+                  <DxItem data-field="password">
+                    <DxRequiredRule />
+                  </DxItem>
+                  <DxItem data-field="phoneNumber">
+                    
+                    <DxPatternRule
+                      :pattern="phonePattern"
+                      message="5551112233 şeklinde giriniz."
+                    />
+                  </DxItem>
+                  <DxItem data-field="role.id">
+                    <DxRequiredRule />
+                  </DxItem>
+                  <DxItem data-field="title">
+                    <DxRequiredRule />
+                  </DxItem>
+                </DxItem>
+
+                <DxItem
+                  :col-count="2"
+                  :col-span="2"
+                  item-type="group"
+                  caption="Aktivasyonlar"
+                >
+                  <DxItem data-field="isActive" />
+                  <DxItem data-field="isVerification" />
+                </DxItem>
+              </DxForm>
+            </DxEditing>
+
+            <DxColumn data-field="firstName" caption="Ad" />
+            <DxColumn data-field="lastName" caption="Soyad" />
+            <DxColumn data-field="email" caption="E-Posta" />
+            <DxColumn data-field="password" caption="Parola" />
+            <DxColumn data-field="role.id" caption="Rol" >
+              <DxLookup
+                :data-source="roles"
+                value-expr="id"
+                display-expr="caption"
+              />
+            </DxColumn>
+
+            <DxColumn data-field="title" caption="Ünvan" />
+            <DxColumn data-field="phoneNumber" caption="Telefon" />
+            <DxColumn data-field="isActive" caption="Aktif" :width="100" />
+            <DxColumn
+              data-field="isVerification"
+              caption="Doğrulama"
+              :width="120"
+            />
+
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -31,12 +110,7 @@
               :show-info="true"
             />
             <DxColumnFixing :enabled="true" />
-            <DxStateStoring
-              :enabled="true"
-              type="custom"
-              storage-key="storage"
-              :customSave="gridAyarlariKaydet"
-            />
+
             <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
             <DxGrouping :auto-expand-all="true" />
@@ -74,23 +148,28 @@ import {
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
+  DxEditing,
+  DxPopup,
+  DxLookup,
+  DxForm,
   DxPaging,
   DxSearchPanel,
   DxFilterBuilderPopup,
   DxScrolling,
+  DxRequiredRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxAsyncRule,
 } from "devextreme-vue/data-grid";
-import notify from "devextreme/ui/notify";
-import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
+import { DxItem } from "devextreme-vue/form";
+
 import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
-import DataSource from "devextreme/data/data_source";
-import ArrayStore from "devextreme/data/array_store";
-import services from "../../adminServices";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
 function sleep(ms) {
@@ -99,8 +178,11 @@ function sleep(ms) {
 export default {
   props: ["url", "comp"],
   components: {
+    DxRequiredRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxAsyncRule,
     DxCheckBox,
-    DxPopup,
     DxScrollView,
     DxButton,
     DxDataGrid,
@@ -111,8 +193,13 @@ export default {
     DxSelection,
     DxSearchPanel,
     DxFilterBuilderPopup,
+    DxItem,
     DxScrolling,
     DxGroupPanel,
+    DxEditing,
+    DxPopup,
+    DxLookup,
+    DxForm,
     DxGrouping,
     DxFilterRow,
     DxLoadPanel,
@@ -127,62 +214,9 @@ export default {
   },
   data() {
     return {
-      columns: [
-        {
-          caption: "id",
-          dataField: "id",
-          dataType: "string",
-        },
-        {
-          caption: "Ad",
-          dataField: "firstName",
-        },
-        {
-          caption: "Soyad",
-          dataField: "lastName",
-        },
-
-        {
-          caption: "Eposta",
-          dataField: "email",
-        },
-        {
-          caption: "Şifre",
-          dataField: "password",
-        },
-        {
-          caption: "Müşteri Adı",
-          dataField: "customer.caption",
-        },
-        {
-          caption: "Rol",
-          dataField: "role.caption",
-        },
-        {
-          caption: "Unvan",
-          dataField: "title",
-        },
-
-        {
-          caption: "Telefon",
-          dataField: "phoneNumber",
-        },
-
-        {
-          dataField: "smsVerification",
-          caption: "Sms Doğrulama",
-        },
-        {
-          dataField: "isActive",
-          caption: "Aktiflik",
-        },
-      ],
-      selectedCustomer: [],
-      customers: [],
+      phonePattern: "^5[0-9]{9}$",
       users: [],
-      isNavOpen: false,
-      newsData: [],
-      wasSidebarOpen: null,
+      roles: [],
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -190,13 +224,6 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
-      requestCustomer: {
-        caption: "",
-        customerCode: "",
-      },
-      popupActivo: false,
-      popupAdd: false,
-      selectedUser: [],
     };
   },
   metaInfo() {
@@ -206,8 +233,120 @@ export default {
   },
   async created() {
     await this.InitUsers();
+    await this.InitRoles();
   },
   methods: {
+    async newRecord(e) {
+      console.log("Yeni Kayıt Ekleniyor.");
+      if (!e.data.id.includes("-")) {
+        this.editRecord(e);
+        return;
+      }
+
+      e.data.role.id = 1;
+
+      let newRecordRequest = {
+        Email: e.data.email,
+        FirstName: e.data.firstName,
+        LastName: e.data.lastName,
+        ErpPassword: "",
+        ErpStaffNo: "",
+        ErpUserName: "",
+        Gender: 0,
+        IsActive: e.data.isActive,
+        IsVerification: true,
+        Title: e.data.title,
+        RoleId: e.data.role.id,
+        ProfileImgUrl:
+          "https://png.pngtree.com/png-vector/20190909/ourmid/pngtree-outline-user-icon-png-image_1727916.jpg",
+        PhoneNumber: e.data.phoneNumber,
+        Password: e.data.password,
+      };
+
+      this.$http
+        .post("Management/AddUser", newRecordRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kullanıcı kaydı başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          this.InitUsers();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async editRecord(e) {
+      console.log("Kayıt Düzenleniyor.");
+      console.log(e);
+      e.data.role.id = 1;
+
+      let newRecordRequest = {
+        Id: e.data.id,
+        Email: e.data.email,
+        FirstName: e.data.firstName,
+        LastName: e.data.lastName,
+        ErpPassword: "",
+        ErpStaffNo: "",
+        ErpUserName: "",
+        Gender: 0,
+        IsActive: e.data.isActive,
+        IsVerification: true,
+        Title: e.data.title,
+        RoleId: e.data.role.id,
+        ProfileImgUrl:
+          "https://png.pngtree.com/png-vector/20190909/ourmid/pngtree-outline-user-icon-png-image_1727916.jpg",
+        PhoneNumber: e.data.phoneNumber,
+        Password: e.data.password,
+      };
+
+      this.$http
+        .post("Management/UpdateUser", newRecordRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kullanıcı güncellendi.",
+            color: "success",
+            position: "top-center",
+          });
+          this.InitUsers();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async removeRecord(e) {
+      this.$http
+        .get("Management/DeleteUser?userId=" + e.data.id)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kullanıcı silindi.",
+            color: "success",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
     async InitUsers() {
       this.$vs.loading();
       try {
@@ -216,7 +355,7 @@ export default {
           this.users = response.data;
         } else {
           this.$vs.notify({
-            title: "Bir Sorun Oluştu",
+            title: "Hata",
             text: response.data,
             color: "danger",
             position: "top-center",
@@ -226,13 +365,39 @@ export default {
       } catch (e) {
         this.$vs.loading.close();
         this.$vs.notify({
-          title: "Bir Sorun Oluştu",
+          title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
           position: "top-center",
         });
       }
     },
+    async InitRoles() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get("Management/MyRoles");
+        if (response.status == 200) {
+          this.roles = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+
     //#region GENEL İŞLEMLER
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
@@ -252,30 +417,6 @@ export default {
         });
       });
       e.cancel = true;
-    },
-    async gridAyarlariKaydet(state) {
-      state.columns.forEach((element) => {
-        var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
-        )[0];
-        if (column_custom_ref.cellTemplate != null)
-          element.cellTemplate = column_custom_ref.cellTemplate;
-        if (column_custom_ref.format != null)
-          element.format = column_custom_ref.format;
-        if (column_custom_ref.minWidth != null)
-          element.minWidth = column_custom_ref.minWidth;
-        if (column_custom_ref.maxWidth != null)
-          element.maxWidth = column_custom_ref.maxWidth;
-        if (column_custom_ref.caption != null)
-          element.caption = column_custom_ref.caption;
-      });
-      var compId = "system_alluser"; //this.comp.key;
-      var request = {
-        userId: "0",
-        componentKey: compId,
-        settingText: JSON.stringify(state.columns),
-      };
-      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
     },
     //#endregion GENEL İŞLEMLER
   },
