@@ -243,7 +243,6 @@ export default {
         return;
       }
 
-      e.data.role.id = 1;
 
       let newRecordRequest = {
         Email: e.data.email,
@@ -286,7 +285,6 @@ export default {
     async editRecord(e) {
       console.log("Kayıt Düzenleniyor.");
       console.log(e);
-      e.data.role.id = 1;
 
       let newRecordRequest = {
         Id: e.data.id,
