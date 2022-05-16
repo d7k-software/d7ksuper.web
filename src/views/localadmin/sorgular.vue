@@ -78,6 +78,87 @@
         </vx-card>
       </div>
     </div>
+
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Sorgu Sihirbazı"
+      :active.sync="showQueryEditorPopupActive"
+    >
+      <div>
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
+            <vs-input
+              class="w-full"
+              label="Sorgu Adı"
+              icon-pack="feather"
+              icon="icon-align-center"
+              style="margin-right: 10px"
+              placeholder="Kısa Açıklama X modülü için detay getirme gibi."
+              v-model="selectedQuery.caption"
+            />
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
+            <vs-input
+              class="w-full"
+              label="Sorgu Keyi"
+              icon-pack="feather"
+              icon="icon-shield"
+              style="margin-left: 10px"
+              placeholder="Boşluksuz ve türkçe karakter olmadan tekrar edemez"
+              v-model="selectedQuery.key"
+            />
+          </vs-col>
+        </vs-row>
+        <br />
+        <vs-row>
+          <vs-col
+            vs-type="flex"
+            vs-justify="center"
+            vs-align="center"
+            vs-w="12"
+          >
+            <div
+              class="vs-component vs-con-textarea vs-textarea-primary"
+              style="
+                min-height: 300px;
+                border: 1px solid rgba(0, 0, 0, 0.08);
+                background-color: #e0e0e0;
+              "
+            >
+              <h4 style="color: black"><b>Sorgu Metni</b></h4>
+              <textarea
+                class="vs-textarea"
+                style="width: %100; color: black"
+                v-model="selectedQuery.queryText"
+              ></textarea
+              ><!---->
+            </div>
+          </vs-col>
+        </vs-row>
+
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="12">
+            <label for="" style="" class="vs-input--label">Kısayollar</label>
+          </vs-col>
+        </vs-row>
+        <br />
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="1">
+            <vs-button color="primary" type="filled">Şirket Adı</vs-button>
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="1">
+            <vs-button color="primary" type="filled">Şirket Yılı</vs-button>
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="1">
+            <vs-button color="primary" type="filled">Evrak No</vs-button>
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="9">
+             <label style="color:black" >Parametre belirtmek için @ işareti ile başlayıp türkçe karakter içermeden büyük harfler ile belirtmelisiniz. @TARIH @PARAMETRE @KRITER1 @KRITER2 gibi...</label>
+          </vs-col>
+        </vs-row>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -118,7 +199,6 @@ import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import vSelect from "vue-select";
-
 import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
@@ -166,6 +246,10 @@ export default {
   },
   data() {
     return {
+      selectedQuery: {
+        queryText: "SELECT * FROM Users",
+      },
+      showQueryEditorPopupActive: false,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -180,7 +264,9 @@ export default {
       title: "Sorgular",
     };
   },
-  async created() {},
+  async created() {
+    this.showQueryEditorPopupActive = true;
+  },
   methods: {
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
@@ -216,4 +302,12 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+
+<style>
+.vs-input--label {
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.7);
+  font-weight: bold;
+}
 </style>
