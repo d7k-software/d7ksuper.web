@@ -374,7 +374,15 @@ export default {
         icon: "UserPlusIcon",
       };
 
+      var sub_menu_itemslocal2 = {
+        url: "/localadmin/localadmin_roller",
+        name: "ROLLER",
+        slug: "/localadmin/localadmin_roller",
+        icon: "ApertureIcon",
+      };
+
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal1);
+      menu_addedLocalAdminUser.items.push(sub_menu_itemslocal2);
       returnedMenu.push(menu_addedLocalAdminUser);
     }
 

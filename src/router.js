@@ -203,6 +203,11 @@ const router = new Router({
           name: "localadmin_kullanicilar",
           component: () => import("./views/localadmin/kullanicilar.vue"),
         },
+        {
+          path: "/localadmin/localadmin_roller",
+          name: "localadmin_roller",
+          component: () => import("./views/localadmin/roller.vue"),
+        },
       ],
     },
     // =============================================================================
