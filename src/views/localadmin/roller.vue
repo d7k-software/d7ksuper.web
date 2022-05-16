@@ -441,6 +441,9 @@ export default {
     },
     addRolePermission() {
       if (this.selectedRolePermission != null) {
+        if (this.rolePermissions == null) {
+          this.rolePermissions = [];
+        }
         var items = this.rolePermissions.filter(
           (s) => s.permissionKey == this.selectedRolePermission.permissionKey
         );
@@ -528,6 +531,9 @@ export default {
     //#region YENİ ROL EKLEME
     addTempPermission() {
       if (this.selectedTempPermission != null) {
+        if (this.tempPermissions == null) {
+          this.tempPermissions = [];
+        }
         var items = this.tempPermissions.filter(
           (s) => s.permissionKey == this.selectedTempPermission.permissionKey
         );
