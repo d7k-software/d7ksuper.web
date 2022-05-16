@@ -1345,7 +1345,8 @@ export default {
 
       var dataoption = this.$refs["Detay1Gridi"].instance
         .getDataSource()
-        .store()._array;
+        .store()._array.filter((s) => s.OPTIONKOD !== "" && s.OPTIONKOD !== undefined);
+
       var orgu = "";
       dataoption.forEach((or) => {
         if (orgu !== "") {
