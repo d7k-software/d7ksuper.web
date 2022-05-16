@@ -146,13 +146,15 @@
         <vs-row>
           <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="8">
             <v-select
-              :options="permissions"
+              :options="customPermissions"
               label="caption"
               class="w-full"
               :filterable="true"
               v-model="selectedRolePermission"
               placeholder="Eklemek İzin Seçiniz"
-            />
+            >
+              <template slot="no-options"> İzin bulunamadı.. </template>
+            </v-select>
           </vs-col>
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
             <vs-button
@@ -210,7 +212,9 @@
               :filterable="true"
               v-model="selectedTempPermission"
               placeholder="Eklemek İzin Seçiniz"
-            />
+            >
+              <template slot="no-options"> İzin bulunamadı.. </template>
+            </v-select>
           </vs-col>
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
             <vs-button
@@ -366,6 +370,7 @@ export default {
       selectedTempPermission: null,
       showPermissionTitle: "",
       rolePermissions: [],
+      customPermissions: [],
       addPermissionTitle: "Rol Ekle",
       selectedRole: null,
       showPermissionPopupActive: false,
@@ -483,6 +488,13 @@ export default {
               });
               this.InitRoles();
             });
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Daha önce eklenmiş izin tekrar eklenemez.",
+            color: "warning",
+            position: "top-center",
+          });
         }
         this.selectedRolePermission = null;
       }
@@ -492,7 +504,7 @@ export default {
         type: "confirm",
         color: "danger",
         title: `Rol Silme`,
-        text: "Rolü silmek istediğinize emin misiniz?",
+        text: "İzni silmek istediğinize emin misiniz?",
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
@@ -539,8 +551,22 @@ export default {
         );
         if (items.length == 0) {
           this.tempPermissions.push(this.selectedTempPermission);
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Daha önce eklenmiş izin tekrar eklenemez.",
+            color: "warning",
+            position: "top-center",
+          });
         }
         this.selectedTempPermission = null;
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce izin seçiniz.",
+          color: "warning",
+          position: "top-center",
+        });
       }
     },
     removeTempPermission(item) {
@@ -550,11 +576,17 @@ export default {
       }
     },
     saveTempPermission() {
-      if (
-        this.tempPermissions != null &&
-        this.tempRoleName.length > 0 &&
-        this.tempPermissions.length > 0
-      ) {
+      if (this.tempRoleName == "" || this.tempRoleName.length == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen rol adı giriniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.tempPermissions != null && this.tempPermissions.length > 0) {
         this.$vs.loading();
 
         let createRoleRequest = {
@@ -589,6 +621,13 @@ export default {
             });
             this.InitRoles();
           });
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce izin ekleyiniz.",
+          color: "warning",
+          position: "top-center",
+        });
       }
     },
     //#endregion YENİ ROL EKLEME
@@ -652,6 +691,19 @@ export default {
         );
         if (response.status == 200) {
           this.rolePermissions = response.data;
+
+          var customPermissions = [];
+          this.permissions.forEach((item) => {
+            var foundedPermission = this.rolePermissions.filter(
+              (s) => s.permissionKey == item.permissionKey
+            )[0];
+
+            if (foundedPermission == null) {
+              customPermissions.push(item);
+            }
+          });
+
+          this.customPermissions = customPermissions;
         } else {
           this.$vs.notify({
             title: "Hata",
