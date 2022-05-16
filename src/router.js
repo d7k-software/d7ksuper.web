@@ -208,6 +208,11 @@ const router = new Router({
           name: "localadmin_roller",
           component: () => import("./views/localadmin/roller.vue"),
         },
+        {
+          path: "/localadmin/localadmin_sorgular",
+          name: "localadmin_sorgular",
+          component: () => import("./views/localadmin/sorgular.vue"),
+        },
       ],
     },
     // =============================================================================

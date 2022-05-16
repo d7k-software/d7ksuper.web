@@ -381,8 +381,16 @@ export default {
         icon: "ApertureIcon",
       };
 
+      var sub_menu_itemslocal3 = {
+        url: "/localadmin/localadmin_sorgular",
+        name: "SORGULAR",
+        slug: "/localadmin/localadmin_sorgular",
+        icon: "GitPullRequestIcon",
+      };
+
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal1);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal2);
+      menu_addedLocalAdminUser.items.push(sub_menu_itemslocal3);
       returnedMenu.push(menu_addedLocalAdminUser);
     }
 
