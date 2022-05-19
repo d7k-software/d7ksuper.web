@@ -260,6 +260,7 @@ export default {
               accept: null,
             });
           }
+          self.$vs.loading.close();
         },
       });
     },
