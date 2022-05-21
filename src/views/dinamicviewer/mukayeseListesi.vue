@@ -12,7 +12,7 @@
       :selected-row-keys="selectedRowKeys" :word-wrap-enabled="true" :columns="columns" :show-borders="true"
       :remote-operations="false" column-resizing-mode="widget" :column-min-width="50" :show-row-lines="true"
       :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting">
-      <DxPaging :page-size="10" />
+      <DxPaging :page-size="300" />
       <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
       <DxColumnFixing :enabled="true" />
 
@@ -115,7 +115,7 @@ export default {
       selectedEndTask: [],
       status: [],
       sureC_STAT: "",
-      pageSizes: 10,
+      pageSizes: 300,
       allowRowAlternative: true,
       dataGridRefName: "dataGrid",
       selectedRowKeys: [],
