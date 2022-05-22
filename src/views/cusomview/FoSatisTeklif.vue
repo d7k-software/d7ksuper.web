@@ -411,7 +411,9 @@
           mode="cell"
         />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
+        <DxColumn data-field="ID" caption="ID"  :visible="false" />
+
+        <DxColumn :width="10" data-field="SRNUM"  alignment="center" caption="NO" :visible="true" />
 
         <DxColumn
           :width="40"
@@ -731,34 +733,59 @@
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
-            v-model="TEKL40E.SIPLEILGILINOTLAR_1"
+            v-model="TEKL40E.NOT1"
           >
           </vs-input>
           <vs-input
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
-            v-model="TEKL40E.SIPLEILGILINOTLAR_2"
+            v-model="TEKL40E.NOT2"
           >
           </vs-input>
           <vs-input
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
-            v-model="TEKL40E.SIPLEILGILINOTLAR_3"
+            v-model="TEKL40E.NOT3"
           >
           </vs-input>
           <vs-input
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important"
-            v-model="TEKL40E.SIPLEILGILINOTLAR_4"
+            v-model="TEKL40E.NOT4"
           >
           </vs-input>
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px"></div>
       <div class="vx-col sm:w-2/12 w-full"></div>
+    </div>
+
+    <div class="vx-row sm:w-12/12 w-full" style="margin: 0px !important">
+      <div
+        class="vx-col sm:w-12/12 w-full"
+        style="margin-left: 0px; padding: 0px !important"
+      >
+        <div class="vx-col w-full">
+          <span>Revizyon Açıklaması</span>
+        </div>
+        <div class="w-full">
+          <vs-input
+            placeholder="Revizyon Açıklaması"
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="TEKL40E.RNOT1"
+          />
+          <vs-input
+            placeholder="Revizyon Açıklaması"
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="TEKL40E.RNOT2"
+          />
+        </div>
+      </div>
     </div>
 
     <grup-popup
@@ -1242,11 +1269,18 @@ export default {
         SEVKADRESI_1: "",
         SEVKADRESI_2: "",
         SEVKADRESI_3: "",
+        NOT1: "",
+        NOT2: "",
+        NOT3: "",
+        NOT4: "",
+        RNOT1: "",
+        RNOT2: "",
       },
       gk_1_leri: null,
       TEKL40T: [
         {
           ACIKKAPALI: "",
+          SRNUM: 0,
           ID: "",
           KOD: "",
           AD: "",
@@ -1345,7 +1379,8 @@ export default {
 
       var dataoption = this.$refs["Detay1Gridi"].instance
         .getDataSource()
-        .store()._array.filter((s) => s.OPTIONKOD !== "" && s.OPTIONKOD !== undefined);
+        .store()
+        ._array.filter((s) => s.OPTIONKOD !== "" && s.OPTIONKOD !== undefined);
 
       var orgu = "";
       dataoption.forEach((or) => {
@@ -1825,6 +1860,13 @@ export default {
         SEVKADRESI_1: this.TEKL40E.SEVKADRESI_1.trim(),
         SEVKADRESI_2: this.TEKL40E.SEVKADRESI_2.trim(),
         SEVKADRESI_3: this.TEKL40E.SEVKADRESI_3.trim(),
+
+        NOT1: this.TEKL40E.NOT1.trim(),
+        NOT2: this.TEKL40E.NOT2.trim(),
+        NOT3: this.TEKL40E.NOT3.trim(),
+        NOT4: this.TEKL40E.NOT4.trim(),
+        RNOT1: this.TEKL40E.RNOT1.trim(),
+        RNOT2: this.TEKL40E.RNOT2.trim(),
         data: req,
       };
 
@@ -1967,6 +2009,14 @@ export default {
       this.TEKL40E.SEVKADRESI_2 = "";
       this.TEKL40E.SEVKADRESI_3 = "";
       this.TEKL40E.GK_1 = "";
+
+      this.TEKL40E.NOT1 = "";
+      this.TEKL40E.NOT2 = "";
+      this.TEKL40E.NOT3 = "";
+      this.TEKL40E.NOT4 = "";
+      this.TEKL40E.RNOT1 = "";
+      this.TEKL40E.RNOT2 = "";
+
       this.secilenSipiAlan = null;
       this.TEKL40E.SIPIVEREN = "";
       this.dataSource = new DataSource({
@@ -2101,6 +2151,14 @@ export default {
         this.TEKL40E.SEVKADRESI_1 = degerE[0].SEVKADRESI_1.trim();
         this.TEKL40E.SEVKADRESI_2 = degerE[0].SEVKADRESI_2.trim();
         this.TEKL40E.SEVKADRESI_3 = degerE[0].SEVKADRESI_3.trim();
+
+        this.TEKL40E.NOT1 = degerE[0].NOT1.trim();
+        this.TEKL40E.NOT2 = degerE[0].NOT2.trim();
+        this.TEKL40E.NOT3 = degerE[0].NOT3.trim();
+        this.TEKL40E.NOT4 = degerE[0].NOT4.trim();
+        this.TEKL40E.RNOT1 = degerE[0].RNOT1.trim();
+        this.TEKL40E.RNOT2 = degerE[0].RNOT2.trim();
+
         this.kriterler1 = {
           metin1: this.TEKL40E.EVRAKNO,
           queryKey: "Tekl40tTeklifBilgileriniGetir",
@@ -2128,6 +2186,7 @@ export default {
       this.dataSource
         .store()
         .insert({
+          SRNUM: 0,
           ACIKKAPALI: "",
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
