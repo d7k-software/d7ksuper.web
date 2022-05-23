@@ -427,7 +427,7 @@
           :width="70"
           data-field="FOKOD"
           caption="FoKod"
-          :allow-editing="false"
+          :allow-editing="true"
           :visible="true"
         >
         </DxColumn>
@@ -2188,6 +2188,7 @@ export default {
         .insert({
           SRNUM: 0,
           ACIKKAPALI: "",
+          FOKOD:"",
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,

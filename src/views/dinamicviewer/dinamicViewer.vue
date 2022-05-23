@@ -357,6 +357,12 @@
       :comp="comp"
     />
 
+    <uretim-SiparisFormu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimSiparisFormu'"
+      :comp="comp"
+    />
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -477,6 +483,7 @@ import AlacakYaslandirma from "../cusomview/AlacakYaslandirma";
 
 import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
 import FoSatisTeklif from "../cusomview/FoSatisTeklif";
+import UretimSiparisFormu from "../cusomview/UretimSiparisFormu";
 
 export default {
   components: {
@@ -543,30 +550,22 @@ export default {
     "sevk-irsaliyesi": SevkIrsaliyesi,
     "sevk-irsaliyesiSiparisSecimEkrani": SevkIrsaliyesiSiparisSecimEkrani,
     "sevk-irsaliyesiListele": SevkIrsaliyesiListele,
-
     "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
     "satinalma-irsaliyesiSiparisSecimEkrani":
       SatinalmaIrsaliyesiSiparisSecimEkrani,
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
-
     "stok-acilisFisi": StokAcilisFisi,
-
     "stok-durumRaporu": StokDurumRaporu,
     "stok-hareketleriRaporu": StokHareketleriRaporu,
-
     "stok-girisFisi": StokGirisFisi,
     "stok-cikisFisi": StokCikisFisi,
-
     "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
     "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
-
     "sistem-OnGorulenGiderler": OnGorulenGiderler,
-
     "rapor-AlacakYaslandirma": AlacakYaslandirma,
-
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
-
     "satis-FoSatisTeklif": FoSatisTeklif,
+    "uretim-SiparisFormu": UretimSiparisFormu,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
