@@ -57,7 +57,7 @@
                 <DxColumn
                   data-field="id"
                   caption="İşlemler"
-                  width="160"
+                  width="180"
                   cell-template="detail-cell"
                 />
 
@@ -67,7 +67,7 @@
                       vs-type="flex"
                       vs-justify="center"
                       vs-align="center"
-                      vs-w="4"
+                      vs-w="3"
                     >
                       <vx-tooltip text="İncele">
                         <vs-button
@@ -86,7 +86,7 @@
                       vs-type="flex"
                       vs-justify="center"
                       vs-align="center"
-                      vs-w="4"
+                      vs-w="3"
                     >
                       <vx-tooltip text="Düzenle">
                         <vs-button
@@ -105,7 +105,26 @@
                       vs-type="flex"
                       vs-justify="center"
                       vs-align="center"
-                      vs-w="4"
+                      vs-w="3"
+                    >
+                      <vx-tooltip text="Kopyala">
+                        <vs-button
+                          radius
+                          color="warning"
+                          style="margin-left: 5px"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-copy"
+                          @click="copyQuery(data.data)"
+                        ></vs-button>
+                      </vx-tooltip>
+                    </vs-col>
+
+                    <vs-col
+                      vs-type="flex"
+                      vs-justify="center"
+                      vs-align="center"
+                      vs-w="3"
                     >
                       <vx-tooltip text="Sil">
                         <vs-button
@@ -121,7 +140,9 @@
                     </vs-col>
                   </vs-row>
                 </template>
-
+                <DxSummary>
+                  <DxTotalItem column="caption" summary-type="count" />
+                </DxSummary>
                 <DxFilterRow :visible="true" />
                 <DxFilterPanel :visible="true" />
                 <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -261,6 +282,70 @@
           </vs-col>
         </vs-row>
         <br />
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="left" vs-align="left" vs-w="4">
+            <v-select
+              name="queryTypeElement"
+              :options="queryTypes"
+              label="text"
+              class="w-full"
+              style="margin-right: 10px"
+              :filterable="true"
+              @input="queryTypeChanged"
+              v-model="selectedQueryType"
+              placeholder="Sorgu Tipi Seçiniz."
+            >
+              <template slot="no-options"> Tip bulunamadı.. </template>
+            </v-select>
+          </vs-col>
+          <vs-col
+            vs-type="flex"
+            vs-justify="center"
+            vs-align="center"
+            vs-w="4"
+            style="align-items: center"
+          >
+            <v-select
+              :options="companies"
+              label="caption"
+              class="w-full"
+              :disabled="companySelect"
+              style="margin-left: 10px; margin-right: 10px"
+              :filterable="true"
+              v-model="selectedCompany"
+              placeholder="Firma Seçiniz."
+            >
+              <template slot="no-options"> Firma bulunamadı.. </template>
+            </v-select>
+          </vs-col>
+          <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
+            <v-select
+              :options="users"
+              label="fullName"
+              class="w-full"
+              :disabled="userSelect"
+              style="margin-left: 10px"
+              :filterable="true"
+              v-model="selectedUser"
+              placeholder="Kullanıcı Seçiniz."
+            >
+              <template slot="no-options"> Kullanıcı bulunamadı.. </template>
+            </v-select>
+          </vs-col>
+        </vs-row>
+        <br />
+        <vs-row>
+          <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="12">
+            <div class="btn-group">
+              <vs-button color="primary" type="border" @click="saveAndClose"
+                >Kaydet Ve Kapat</vs-button
+              >
+              <vs-button color="primary" type="border" @click="saveQuery"
+                >Kaydet</vs-button
+              >
+            </div>
+          </vs-col>
+        </vs-row>
       </div>
     </vs-popup>
 
@@ -332,6 +417,8 @@
 import {
   DxDataGrid,
   DxColumn,
+  DxSummary,
+  DxTotalItem,
   DxExport,
   DxSelection,
   DxGroupPanel,
@@ -379,6 +466,8 @@ export default {
   components: {
     "v-select": vSelect,
     DataSource,
+    DxSummary,
+    DxTotalItem,
     ArrayStore,
     DxRequiredRule,
     DxEmailRule,
@@ -421,13 +510,25 @@ export default {
         caption: "",
         queryKey: "",
       },
+      selectedUser: null,
+      selectedCompany: null,
       dataSourceQueryResult: new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
         }),
       }),
+      queryTypes: [
+        { key: "CUSTOMER", text: "Genel" },
+        { key: "COMPANY", text: "Firma Özel" },
+        { key: "USER", text: "Kullanıcı Özel" },
+      ],
+      selectedQueryType: null,
       queries: [],
+      users: [],
+      userSelect: true,
+      companySelect: true,
+      companies: [],
       saveType: "insert",
       showQueryDetailPopupActive: false,
       showQueryEditorPopupActive: false,
@@ -448,8 +549,19 @@ export default {
   },
   async created() {
     await this.InitQueries();
+    await this.InitUsers();
+    await this.InitCompanies();
   },
   methods: {
+    queryTypeChanged(e) {
+      this.userSelect = true;
+      this.companySelect = true;
+      if (e.key == "USER") {
+        this.userSelect = false;
+      } else if (e.key == "COMPANY") {
+        this.companySelect = false;
+      }
+    },
     runQuery() {
       this.queryResultPopupActive = true;
       this.$vs.loading();
@@ -480,6 +592,26 @@ export default {
           });
         });
     },
+    copyQuery(data) {
+      this.selectedQuery = data;
+      this.showQueryEditorPopupActive = true;
+      if (data.userId != null) {
+        this.userSelect = false;
+        this.companySelect = true;
+        this.selectedUser = this.users.filter((s) => s.id == data.userId)[0];
+        this.selectedQueryType = { key: "USER", text: "Kullanıcı Özel" };
+      } else if (data.companyId != null) {
+        this.userSelect = true;
+        this.companySelect = false;
+        this.selectedCompany = this.companies.filter(
+          (s) => s.id == data.companyId
+        )[0];
+        this.selectedQueryType = { key: "COMPANY", text: "Firma Özel" };
+      } else {
+        this.selectedQueryType = { key: "CUSTOMER", text: "Genel" };
+      }
+      this.saveType = "insert";
+    },
     showQueryEditor(data) {
       this.showQueryEditorPopupActive = true;
       if (data == null) {
@@ -492,17 +624,157 @@ export default {
       } else {
         this.saveType = "edit";
         this.selectedQuery = data;
+        if (data.userId != null) {
+          this.userSelect = false;
+          this.companySelect = true;
+          this.selectedUser = this.users.filter((s) => s.id == data.userId)[0];
+          this.selectedQueryType = { key: "USER", text: "Kullanıcı Özel" };
+        } else if (data.companyId != null) {
+          this.userSelect = true;
+          this.companySelect = false;
+          this.selectedCompany = this.companies.filter(
+            (s) => s.id == data.companyId
+          )[0];
+          this.selectedQueryType = { key: "COMPANY", text: "Firma Özel" };
+        } else {
+          this.selectedQueryType = { key: "CUSTOMER", text: "Genel" };
+        }
       }
     },
     showQueryDetail(data) {
       this.showQueryDetailPopupActive = true;
       this.selectedQuery = data;
     },
-    saveQuery() {
+    async saveAndClose() {
+      await this.saveQuery();
+      this.showQueryDetailPopupActive = false;
+      this.showQueryEditorPopupActive = false;
+    },
+
+    async saveQuery() {
+      if (this.selectedQueryType == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce sorgu tipi seçiniz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (this.selectedQuery == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce gerekli alanları doldurunuz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (
+        this.selectedQuery.queryKey == null ||
+        this.selectedQuery.queryKey == ""
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce gerekli alanları doldurunuz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (
+        this.selectedQuery.caption == null ||
+        this.selectedQuery.caption == ""
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen önce gerekli alanları doldurunuz.",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      if (!this.userSelect) {
+        if (this.selectedUser != null) {
+          this.selectedQuery.userId = this.selectedUser.id;
+          this.selectedCompany.companyId = null;
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Lütfen kullanıcı seçiniz.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+
+      if (!this.companySelect) {
+        if (this.selectedCompany != null) {
+          this.selectedQuery.userId = null;
+          this.selectedCompany.companyId = this.selectedCompany.id;
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Litfen firma seçiniz.",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+
+      this.$vs.loading();
       if (this.saveType == "insert") {
         //insert
+        this.$http
+          .post("Management/AddQuery", this.selectedQuery)
+          .then((response) => {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Sorgu kaydı başarılı",
+              color: "success",
+              position: "top-center",
+            });
+            this.InitQueries();
+
+            this.$vs.loading.close();
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
       } else {
-        //edit
+        this.$http
+          .post("Management/EditQuery", this.selectedQuery)
+          .then((response) => {
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Sorgu güncelleme başarılı",
+              color: "success",
+              position: "top-center",
+            });
+            this.InitQueries();
+            this.$vs.loading.close();
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
       }
     },
     deleteQuery() {
@@ -522,6 +794,56 @@ export default {
         var response = await this.$http.get("Management/MyQueries");
         if (response.status == 200) {
           this.queries = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async InitUsers() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get("Management/MyUsers");
+        if (response.status == 200) {
+          this.users = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async InitCompanies() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get("Management/MyCompanies");
+        if (response.status == 200) {
+          this.companies = response.data;
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -581,9 +903,5 @@ export default {
   font-size: 0.85rem;
   color: rgba(0, 0, 0, 0.7);
   font-weight: bold;
-}
-.con-vs-popup.fullscreen .vs-popup {
-  width: 100%;
-  height: auto;
 }
 </style>
