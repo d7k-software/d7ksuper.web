@@ -388,9 +388,17 @@ export default {
         icon: "GitPullRequestIcon",
       };
 
+       var sub_menu_itemslocal4 = {
+        url: "/localadmin/localadmin_makrolar",
+        name: "MAKROLAR",
+        slug: "/localadmin/localadmin_makrolar",
+        icon: "CodeIcon",
+      };
+
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal1);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal2);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal3);
+      menu_addedLocalAdminUser.items.push(sub_menu_itemslocal4);
       returnedMenu.push(menu_addedLocalAdminUser);
     }
 

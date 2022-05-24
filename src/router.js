@@ -213,6 +213,11 @@ const router = new Router({
           name: "localadmin_sorgular",
           component: () => import("./views/localadmin/sorgular.vue"),
         },
+        {
+          path: "/localadmin/localadmin_makrolar",
+          name: "localadmin_makrolar",
+          component: () => import("./views/localadmin/makrolar.vue"),
+        },
       ],
     },
     // =============================================================================
