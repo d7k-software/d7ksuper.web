@@ -621,6 +621,9 @@ export default {
           caption: "",
           queryKey: "",
         };
+        this.userSelect = true;
+        this.companySelect = true;
+        this.selectedQueryType = { key: "CUSTOMER", text: "Genel" };
       } else {
         this.saveType = "edit";
         this.selectedQuery = data;
