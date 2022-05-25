@@ -704,7 +704,7 @@ export default {
       if (!this.userSelect) {
         if (this.selectedUser != null) {
           this.selectedQuery.userId = this.selectedUser.id;
-          this.selectedCompany.companyId = null;
+          this.selectedQuery.companyId = null;
         } else {
           this.$vs.notify({
             title: "Uyarı",
@@ -719,7 +719,7 @@ export default {
       if (!this.companySelect) {
         if (this.selectedCompany != null) {
           this.selectedQuery.userId = null;
-          this.selectedCompany.companyId = this.selectedCompany.id;
+          this.selectedQuery.companyId = this.selectedCompany.id;
         } else {
           this.$vs.notify({
             title: "Uyarı",
