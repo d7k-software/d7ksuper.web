@@ -58,7 +58,6 @@
         </div>
       </div>
 
-
       <div class="vx-col w-full lg:w-10/12 sm:w-10/12 md:w-10/12">
         <div class="vx-row" style="margin: 0px !important">
           <div
@@ -81,10 +80,10 @@
             class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
             style="padding: 0px; margin-left: 1% !important"
           >
+          Sipariş Tarihi
             <div class="vx-col w-full" style="padding-bottom: 7px">
               <DxDateBox
-              disabled
-                placeholder="Tarih"
+                disabled
                 :value="bugun"
                 type="date"
                 v-model="TEKL40E.TARIH"
@@ -93,9 +92,9 @@
             </div>
 
             <div class="vx-col w-full" style="width: 100% !important">
+            Nakliye Şekli
               <vs-select
-              disabled
-                placeholder="Nakliye Şekli"
+                disabled
                 :options="gk_1_leri"
                 autocomplete
                 class="selectExample"
@@ -126,10 +125,13 @@
             style="padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
-              <div class="vx-col w-full" style="display: none">
+              <div
+                class="vx-col w-full"
+                style="display: block; padding-bottom: 7px"
+              >
+                Sevk Tarihi
                 <DxDateBox
-                disabled
-                  placeholder="Sevk Tarihi"
+                  disabled
                   :value="bugun"
                   type="date"
                   v-model="TEKL40E.REFTARIH1"
@@ -137,9 +139,9 @@
                 />
               </div>
             </div>
+            Sevk Adresi
             <vs-input
-            disabled
-              placeholder="Sevk Adresi"
+              disabled
               class="w-full"
               style="padding: 0px !important; width: 100% !important"
               v-model="TEKL40E.SHIPTO_UNVAN_1"
@@ -162,10 +164,10 @@
           >
             <div class="vx-col w-full" style="padding-bottom: 7px">
               <div class="vx-col w-full">
+                Müşteri
                 <v-select
-                disabled
+                  disabled
                   label="AD"
-                  placeholder="Müşteri Seçiniz.."
                   :filterable="false"
                   :options="musteriler"
                   v-model="secilenMusteri"
@@ -187,31 +189,32 @@
               </div>
             </div>
             <div class="vx-row" style="margin: 0px !important">
-              <v-select
-              disabled
-                label="AD"
-                :filterable="false"
-                :options="sipialanlar"
-                v-model="secilenSipiAlan"
-                placeholder="Siparişi Alan"
-                class="vx-col w-full lg:w-6/12"
-                style="padding: 0px;padding-right:4px; margin:0px; !important"
-                :getOptionLabel="(sipialanlar) => sipialanlar.AD"
-                @search="sipialanonSearch"
-              >
-                <template slot="no-options"> Ara.. </template>
-                <template slot="option" slot-scope="option">
-                  <div class="d-center">
-                    {{ option["AD"] }}
-                  </div>
-                </template>
-                <template slot="selected-option" slot-scope="option">
-                  <div class="selected d-center">
-                    {{ option["AD"] }}
-                  </div>
-                </template>
-              </v-select>
-
+              <div class="vx-col w-full" style="padding: 0px; margin-left: 1% !important">
+                Müşteri Temsilcisi
+                <v-select
+                  disabled
+                  label="AD"
+                  :filterable="false"
+                  :options="sipialanlar"
+                  v-model="secilenSipiAlan"
+                  class="vx-col w-full lg:w-6/12"
+                  style="padding: 0px;padding-right:4px; margin:0px; !important"
+                  :getOptionLabel="(sipialanlar) => sipialanlar.AD"
+                  @search="sipialanonSearch"
+                >
+                  <template slot="no-options"> Ara.. </template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center">
+                      {{ option["AD"] }}
+                    </div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center">
+                      {{ option["AD"] }}
+                    </div>
+                  </template>
+                </v-select>
+              </div>
             </div>
 
             <div
@@ -243,16 +246,14 @@
         :remote-operations="false"
         :word-wrap-enabled="true"
         :column-min-width="50"
-              :allow-column-reordering="true"
-      :allow-column-resizing="true"
-      :column-auto-width="true"
-      column-resizing-mode="widget"
-
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        column-resizing-mode="widget"
       >
+        <!-- column-resizing-mode="widget" -->
 
-              <!-- column-resizing-mode="widget" -->
-
-      <DxScrolling column-rendering-mode="virtual"/>
+        <DxScrolling column-rendering-mode="virtual" />
         <!-- <DxSummary>
                 <DxTotalItem column="TUTAR" summary-type="sum" />
               </DxSummary> -->
@@ -264,9 +265,15 @@
           mode="cell"
         />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID"  :visible="false" />
+        <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-        <DxColumn :width="10" data-field="SRNUM"  alignment="center" caption="NO" :visible="true" />
+        <DxColumn
+          :width="10"
+          data-field="SRNUM"
+          alignment="center"
+          caption="NO"
+          :visible="true"
+        />
 
         <DxColumn
           :width="40"
@@ -307,11 +314,16 @@
           <DxLookup
             :data-source="sgk1leri"
             display-expr="KOD"
-
             value-expr="KOD"
           />
         </DxColumn>
-        <DxColumn :width="50" data-field="SGK_2" caption="En" :visible="true" :allow-editing="false">
+        <DxColumn
+          :width="50"
+          data-field="SGK_2"
+          caption="En"
+          :visible="true"
+          :allow-editing="false"
+        >
           <DxLookup
             :data-source="sgk2leri"
             display-expr="KOD"
@@ -557,28 +569,28 @@
         </div>
         <div class="w-full">
           <vs-input
-          disabled
+            disabled
             placeholder="Sevk Adresi"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
             v-model="TEKL40E.SHIPTO_UNVAN_2"
           />
           <vs-input
-          disabled
+            disabled
             placeholder="Sevk Adresi"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
             v-model="TEKL40E.SEVKADRESI_1"
           />
           <vs-input
-          disabled
+            disabled
             placeholder="Sevk Adresi"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
             v-model="TEKL40E.SEVKADRESI_2"
           />
           <vs-input
-          disabled
+            disabled
             placeholder="Sevk Adresi"
             class="w-full"
             style="width: 100% !important"
@@ -592,7 +604,7 @@
         </div>
         <div class="w-full">
           <vs-input
-          disabled
+            disabled
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
@@ -600,7 +612,7 @@
           >
           </vs-input>
           <vs-input
-          disabled
+            disabled
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
@@ -608,7 +620,7 @@
           >
           </vs-input>
           <vs-input
-          disabled
+            disabled
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
@@ -616,7 +628,7 @@
           >
           </vs-input>
           <vs-input
-          disabled
+            disabled
             placeholder="Sipariş Notları"
             class="w-full"
             style="width: 100% !important"
@@ -639,14 +651,14 @@
         </div>
         <div class="w-full">
           <vs-input
-          disabled
+            disabled
             placeholder="Revizyon Açıklaması"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
             v-model="TEKL40E.RNOT1"
           />
           <vs-input
-          disabled
+            disabled
             placeholder="Revizyon Açıklaması"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
@@ -2056,7 +2068,7 @@ export default {
         .insert({
           SRNUM: 0,
           ACIKKAPALI: "",
-          FOKOD:"",
+          FOKOD: "",
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
@@ -2185,16 +2197,12 @@ export default {
   width: 33%;
   display: inline-block;
 }
-
-
 </style>
 <style scoped>
-
-  .vs-input {
-    color:brown;
-    font-size:1.5rem !important;
-  }
-
+.vs-input {
+  color: brown;
+  font-size: 1.5rem !important;
+}
 </style>
 
 
