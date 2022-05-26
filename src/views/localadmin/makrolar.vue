@@ -6,19 +6,45 @@
           <vs-row>
             <vs-col
               vs-type="flex"
-              vs-justify="right"
-              vs-align="right"
-              vs-w="12"
-            >
-              <vs-button
-                style="margin-right: 5px; margin-bottom: 10px"
-                color="success"
-                type="filled"
-                icon-pack="feather"
-                @click="syncMacros"
-                icon="icon-refresh-cw"
-                >Senkronize Et</vs-button
-              >
+              vs-justify="left"
+              vs-align="left"
+              vs-w="6"
+            ></vs-col>
+            <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="6">
+              <vs-row>
+                <vs-col
+                  vs-type="flex"
+                  vs-justify="right"
+                  vs-align="right"
+                  vs-w="6"
+                >
+                  <vs-button
+                    style="margin-right: 5px; margin-bottom: 10px"
+                    color="success"
+                    type="filled"
+                    icon-pack="feather"
+                    @click="syncMacros"
+                    icon="icon-refresh-cw"
+                    >Senkronize Et</vs-button
+                  >
+                </vs-col>
+                <vs-col
+                  vs-type="flex"
+                  vs-justify="right"
+                  vs-align="right"
+                  vs-w="6"
+                >
+                  <vs-button
+                    style="margin-right: 5px; margin-bottom: 10px"
+                    color="success"
+                    type="filled"
+                    icon-pack="feather"
+                    @click="addMacro"
+                    icon="icon-plus"
+                    >Makro Ekle</vs-button
+                  >
+                </vs-col>
+              </vs-row>
               <br />
             </vs-col>
 
@@ -58,7 +84,7 @@
                 <DxColumn
                   data-field="id"
                   caption="İşlemler"
-                  width="100"
+                  width="120"
                   cell-template="detail-cell"
                 />
 
@@ -68,7 +94,7 @@
                       vs-type="flex"
                       vs-justify="center"
                       vs-align="center"
-                      vs-w="12"
+                      vs-w="6"
                     >
                       <vx-tooltip text="Düzenle">
                         <vs-button
@@ -79,6 +105,24 @@
                           icon-pack="feather"
                           icon="icon-edit"
                           @click="showMacroEditor(data.data)"
+                        ></vs-button>
+                      </vx-tooltip>
+                    </vs-col>
+                    <vs-col
+                      vs-type="flex"
+                      vs-justify="center"
+                      vs-align="center"
+                      vs-w="6"
+                    >
+                      <vx-tooltip text="Sil">
+                        <vs-button
+                          radius
+                          color="danger"
+                          style="margin-left: 5px"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-trash"
+                          @click="deleteMacro(data.data)"
                         ></vs-button>
                       </vx-tooltip>
                     </vs-col>
@@ -135,7 +179,6 @@
               class="w-full"
               label="Makro Adı"
               icon-pack="feather"
-              readonly
               icon="icon-align-center"
               style="margin-right: 10px"
               placeholder="Kısa Açıklama X modülü için detay getirme gibi."
@@ -144,7 +187,6 @@
           </vs-col>
           <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
             <vs-input
-              readonly
               class="w-full"
               label="Makro Keyi"
               icon-pack="feather"
@@ -295,6 +337,7 @@ export default {
   data() {
     return {
       macros: [],
+      macroSaveType: "insert",
       selectedMacro: {
         caption: "",
         macroAccessType: 1,
@@ -312,7 +355,7 @@ export default {
       editorSettings: {
         styleActiveLine: false,
         lineNumbers: true,
-        tabSize: 4,
+        tabSize: 6,
         mode: "text/vbscript",
         lineWrapping: true,
         theme: "solarized light",
@@ -330,6 +373,7 @@ export default {
   },
   methods: {
     showMacroEditor(data) {
+      this.macroSaveType = "edit";
       this.showMacroEditorPopup = true;
       this.selectedMacro = data;
     },
@@ -373,9 +417,17 @@ export default {
         });
         return;
       }
+      this.$vs.loading();
+      var endpoint = "Management/EditMacro";
+
+      if (this.macroSaveType == "insert") {
+        endpoint = "Management/AddMacro";
+      } else {
+        endpoint = "Management/EditMacro";
+      }
 
       this.$http
-        .post("Management/EditMacro", this.selectedMacro)
+        .post(endpoint, this.selectedMacro)
         .then((response) => {
           this.$vs.notify({
             title: "Bilgi",
@@ -383,7 +435,9 @@ export default {
             color: "success",
             position: "top-center",
           });
-          InitMacros();
+          this.InitMacros();
+          this.showMacroEditorPopup = false;
+
           this.$vs.loading.close();
         })
         .catch((error) => {
@@ -395,6 +449,52 @@ export default {
             position: "top-center",
           });
         });
+    },
+    addMacro() {
+      this.macroSaveType = "insert";
+      this.showMacroEditorPopup = true;
+      this.selectedMacro = {
+        caption: "",
+        macroAccessType: 1,
+        macroKey: "",
+        macroText: "",
+      };
+    },
+    deleteMacro(data) {
+      let self = this;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Macro Silme`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          self.$vs.loading();
+          var response = await self.$http.get(
+            "Management/DeleteMacro?id=" + data.id
+          );
+          if (response.status == 200) {
+            self.$vs.dialog({
+              color: "success",
+              title: "Başarılı",
+              text: "Silme başarılı",
+              acceptText: "Kapat",
+              accept: null,
+            });
+            await self.InitMacros();
+          } else {
+            self.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "Silme başarısız",
+              acceptText: "Kapat",
+              accept: null,
+            });
+          }
+          self.$vs.loading.close();
+        },
+      });
     },
     async InitMacros() {
       this.$vs.loading();
