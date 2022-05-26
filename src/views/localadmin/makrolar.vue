@@ -6,6 +6,24 @@
           <vs-row>
             <vs-col
               vs-type="flex"
+              vs-justify="right"
+              vs-align="right"
+              vs-w="12"
+            >
+              <vs-button
+                style="margin-right: 5px; margin-bottom: 10px"
+                color="success"
+                type="filled"
+                icon-pack="feather"
+                @click="syncMacros"
+                icon="icon-refresh-cw"
+                >Senkronize Et</vs-button
+              >
+              <br />
+            </vs-col>
+
+            <vs-col
+              vs-type="flex"
               vs-justify="center"
               vs-align="center"
               vs-w="12"
@@ -153,6 +171,26 @@
             />
           </vs-col>
         </vs-row>
+        <br />
+        <vs-row>
+          <vs-col
+            vs-type="flex"
+            vs-justify="center"
+            vs-align="center"
+            vs-w="12"
+          >
+            <vs-button
+              style="margin-right: 5px; margin-bottom: 10px"
+              color="success"
+              type="filled"
+              icon-pack="feather"
+              @click="editMacro"
+              icon="icon-save"
+              >Makroyu Kaydet</vs-button
+            >
+            <br />
+          </vs-col>
+        </vs-row>
       </div>
     </vs-popup>
   </div>
@@ -204,7 +242,7 @@ import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
 import { codemirror } from "vue-codemirror";
-import "codemirror/mode/sql/sql.js";
+import "codemirror/mode/vbscript/vbscript.js";
 import "codemirror/lib/codemirror.css";
 import "codemirror/theme/solarized.css";
 
@@ -275,7 +313,7 @@ export default {
         styleActiveLine: false,
         lineNumbers: true,
         tabSize: 4,
-        mode: "text/x-sql",
+        mode: "text/vbscript",
         lineWrapping: true,
         theme: "solarized light",
         line: true,
@@ -295,7 +333,69 @@ export default {
       this.showMacroEditorPopup = true;
       this.selectedMacro = data;
     },
+    editMacro() {
+      if (this.selectedMacro == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen bir makro seçiniz.",
+          color: "danger",
+          position: "top-right",
+        });
+        return;
+      }
 
+      if (this.selectedMacro.macroKey == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen makro anahtarını giriniz.",
+          color: "danger",
+          position: "top-right",
+        });
+        return;
+      }
+
+      if (this.selectedMacro.macroText == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen makro içeriğini giriniz.",
+          color: "danger",
+          position: "top-right",
+        });
+        return;
+      }
+
+      if (this.selectedMacro.caption == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen makro başlığını giriniz.",
+          color: "danger",
+          position: "top-right",
+        });
+        return;
+      }
+
+      this.$http
+        .post("Management/EditMacro", this.selectedMacro)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Bilgi",
+            text: "Makro kaydedildi.",
+            color: "success",
+            position: "top-center",
+          });
+          InitMacros();
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
     async InitMacros() {
       this.$vs.loading();
       try {
@@ -339,6 +439,36 @@ export default {
         });
       });
       e.cancel = true;
+    },
+    syncMacros() {
+      this.$vs.notify({
+        title: "Uyarı",
+        text: "Aktif değil",
+        color: "danger",
+        position: "top-center",
+      });
+
+      // this.$vs.loading();
+      // this.$http
+      //   .post("Management/MacroSyncs")
+      //   .then((response) => {
+      //     this.$vs.notify({
+      //       title: "Bilgi",
+      //       text: "Makrolar başarıyla eşitlendi.",
+      //       color: "success",
+      //       position: "top-center",
+      //     });
+      //     this.$vs.loading.close();
+      //   })
+      //   .catch((error) => {
+      //     this.$vs.loading.close();
+      //     this.$vs.notify({
+      //       title: "Hata",
+      //       text: error.response.data,
+      //       color: "danger",
+      //       position: "top-center",
+      //     });
+      //   });
     },
   },
   mounted() {
