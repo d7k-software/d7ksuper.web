@@ -541,34 +541,28 @@ export default {
       e.cancel = true;
     },
     syncMacros() {
-      this.$vs.notify({
-        title: "Uyarı",
-        text: "Aktif değil",
-        color: "danger",
-        position: "top-center",
-      });
-
-      // this.$vs.loading();
-      // this.$http
-      //   .post("Management/MacroSyncs")
-      //   .then((response) => {
-      //     this.$vs.notify({
-      //       title: "Bilgi",
-      //       text: "Makrolar başarıyla eşitlendi.",
-      //       color: "success",
-      //       position: "top-center",
-      //     });
-      //     this.$vs.loading.close();
-      //   })
-      //   .catch((error) => {
-      //     this.$vs.loading.close();
-      //     this.$vs.notify({
-      //       title: "Hata",
-      //       text: error.response.data,
-      //       color: "danger",
-      //       position: "top-center",
-      //     });
-      //   });
+    
+      this.$vs.loading();
+      this.$http
+        .post("Com/MacroSync")
+        .then((response) => {
+          this.$vs.notify({
+            title: "Bilgi",
+            text: "Makrolar başarıyla eşitlendi.",
+            color: "success",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
   },
   mounted() {
