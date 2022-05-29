@@ -80,7 +80,7 @@
             class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
             style="padding: 0px; margin-left: 1% !important"
           >
-          Sipariş Tarihi
+            Sipariş Tarihi
             <div class="vx-col w-full" style="padding-bottom: 7px">
               <DxDateBox
                 disabled
@@ -92,7 +92,7 @@
             </div>
 
             <div class="vx-col w-full" style="width: 100% !important">
-            Nakliye Şekli
+              Nakliye Şekli
               <vs-select
                 disabled
                 :options="gk_1_leri"
@@ -189,7 +189,10 @@
               </div>
             </div>
             <div class="vx-row" style="margin: 0px !important">
-              <div class="vx-col w-full" style="padding: 0px; margin-left: 1% !important">
+              <div
+                class="vx-col w-full"
+                style="padding: 0px; margin-left: 1% !important"
+              >
                 Müşteri Temsilcisi
                 <v-select
                   disabled
@@ -507,12 +510,12 @@
         >
         </DxColumn>
 
-        <!-- <DxColumn
+        <DxColumn
           :width="60"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="template1"
-        ></DxColumn> -->
+        ></DxColumn>
 
         <template #template1="{ data }">
           <div class="row">
@@ -532,7 +535,7 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-more-horizontal"
-                  @click="foSecim(data)"
+                  @click="degerSecim(data)"
                 />
               </vx-tooltip>
             </vs-button>
@@ -723,14 +726,22 @@
     </vs-popup>
 
     <vs-popup
-      fullscreen
       class="holamundo"
       title="Özellik Seçim Ekranı"
       :active.sync="popupAdd1"
       style="z-index: 9 !important"
     >
       <div class="vx-row" style="margin: auto">
-        <div class="vx-col" style="width: 90%; margin: 0px !important">
+        <div class="vx-col" style="width: 100%; margin: 0px; margin-top: 10px">
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="secenekleriKaydet()"
+            >KAYDET</vs-button
+          >
+        </div>
+        <div class="vx-col" style="width: 100%; margin: 0px !important">
           <div
             class="vx-row options w-full"
             style="width: 100%; margin-top: 10px"
@@ -744,7 +755,7 @@
               :word-wrap-enabled="false"
               :show-borders="true"
               :show-row-lines="true"
-              :row-alternation-enabled="true"
+              :row-alternation-enabled="false"
               :allow-column-reordering="true"
               :allow-column-resizing="true"
               :column-auto-width="true"
@@ -752,8 +763,15 @@
               column-resizing-mode="widget"
               :column-min-width="50"
               :columns="columnsDetay1"
+              @selection-changed="onSelectionChanged"
+              :selected-row-keys="selectedRowKeys"
               key-expr="ID"
             >
+              <DxSelection
+                select-all-mode="none"
+                show-check-boxes-mode="always"
+                mode="multiple"
+              />
               <DxPaging :enabled="false" />
               <DxScrolling column-rendering-mode="virtual" />
               <DxPager :show-page-size-selector="true" :show-info="true" />
@@ -764,154 +782,16 @@
                 storage-key="storage"
               />
               <DxColumnChooser :enabled="false" />
-              <DxGroupPanel :visible="false" />
+              <DxGroupPanel :visible="true" :allow-column-dragging="true" />
               <DxHeaderFilter :visible="false" />
               <DxFilterRow :visible="false" />
               <DxFilterPanel :visible="false" style="z-index: 10 !important" />
               <DxGrouping :auto-expand-all="true" />
               <DxExport :enabled="false" />
-
-              <template #template2="{ data }">
-                <div class="row">
-                  <vs-button
-                    style="
-                      padding: 0.15rem 2rem !important;
-                      padding-left: 0px !important;
-                      background-color: #6c7b8b !important;
-                      width: 40px;
-                    "
-                  >
-                    <vx-tooltip
-                      text="Option Seçim"
-                      style="text-align: center; margin: auto"
-                    >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-chevron-right"
-                        @click="optionSecimClick(data)"
-                      />
-                    </vx-tooltip>
-                  </vs-button>
-                </div>
-              </template>
-
-              <template #template3="{ data }">
-                <div class="row">
-                  <vs-button
-                    style="
-                      padding: 0.15rem 2rem !important;
-                      padding-left: 0px !important;
-                      background-color: #ff6a6a !important;
-                      width: 40px;
-                    "
-                  >
-                    <vx-tooltip
-                      text="Option Silme"
-                      style="text-align: center; margin: auto"
-                    >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-trash"
-                        @click="optionSilmeClick(data)"
-                      />
-                    </vx-tooltip>
-                  </vs-button>
-                </div>
-              </template>
             </DxDataGrid>
           </div>
         </div>
-        <div class="vx-col" style="width: 10%; margin: 0px; margin-top: 10px">
-          <vs-button
-            class="w-full"
-            color="success"
-            type="border"
-            @click="secilenOzellikleriEkle()"
-            >Özellik Seçimlerini Ekle</vs-button
-          >
-        </div>
       </div>
-    </vs-popup>
-
-    <vs-popup
-      class="holamundo"
-      title="Option Seçim Ekranı"
-      :active.sync="popupAdd2"
-      style="z-index: 11 !important"
-    >
-      <DxDataGrid
-        :data-source="dataSourceDetay2"
-        width="100%"
-        height="650px"
-        :word-wrap-enabled="false"
-        :show-borders="true"
-        :show-row-lines="true"
-        :row-alternation-enabled="true"
-        :allow-column-reordering="true"
-        :allow-column-resizing="true"
-        :column-auto-width="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-      >
-        <DxPaging :enabled="false" />
-        <DxScrolling column-rendering-mode="virtual" />
-        <DxPager :show-page-size-selector="true" :show-info="true" />
-        <DxColumnFixing :enabled="false" />
-        <DxStateStoring :enabled="false" type="custom" storage-key="storage" />
-        <DxColumnChooser :enabled="false" />
-        <DxGroupPanel :visible="false" />
-        <DxHeaderFilter :visible="false" />
-        <DxFilterRow :visible="false" />
-        <DxFilterPanel :visible="false" style="z-index: 12 !important" />
-        <DxGrouping :auto-expand-all="true" />
-        <DxExport :enabled="false" />
-
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
-        <DxColumn
-          :width="160"
-          data-field="OPTIONKOD"
-          caption="Option"
-          :allow-editing="false"
-          :visible="true"
-        />
-
-        <DxColumn
-          :width="560"
-          data-field="OPTIONAD"
-          caption="Option Adı"
-          :allow-editing="false"
-        />
-
-        <DxColumn
-          :width="60"
-          :fixed="true"
-          fixedPosition="right"
-          cellTemplate="template4"
-        ></DxColumn>
-
-        <template #template4="{ data }">
-          <div class="row">
-            <vs-button
-              style="
-                padding: 0.15rem 2rem !important;
-                padding-left: 0px !important;
-                background-color: succcess !important;
-                width: 40px;
-              "
-            >
-              <vs-avatar
-                style="height: 100%"
-                icon-pack="feather"
-                icon="icon-check"
-                @click="optionSecimClick2(data)"
-              />
-            </vs-button>
-          </div>
-        </template>
-      </DxDataGrid>
     </vs-popup>
   </div>
 </template>
@@ -1064,6 +944,7 @@ export default {
           key: "ID",
         }),
       }),
+      checkBoxesMode: "always",
       columnsDetay1: [
         {
           visibleIndex: 0,
@@ -1074,55 +955,45 @@ export default {
         },
         {
           visibleIndex: 1,
-          caption: "Feature",
-          dataField: "FEATURE",
+          caption: "Modül",
+          dataField: "MODUL",
           dataType: "string",
-          visible: true,
+          visible: false,
           width: "160px",
         },
         {
           visibleIndex: 2,
-          caption: "Feature Adı",
-          dataField: "FEATUREAD",
+          caption: "Alan",
+          dataField: "ALAN",
+          dataType: "string",
+          visible: false,
+          width: "120px",
+        },
+        {
+          visibleIndex: 2,
+          caption: "Grup",
+          dataField: "GRUP",
+          dataType: "string",
+          visible: true,
+          width: "120px",
+
+        },
+        //groupIndex: 0,
+        {
+          visibleIndex: 2,
+          caption: "Açıklama",
+          dataField: "ACIKLAMA",
           dataType: "string",
           visible: true,
           width: "560px",
         },
         {
-          visibleIndex: 3,
-          dataField: "ACTION_01",
-          caption: "İşlem",
+          visibleIndex: 2,
+          caption: "Değer",
+          dataField: "DEGER",
           dataType: "string",
-          width: 70,
-          visible: true,
-          fixed: false,
-          cellTemplate: "template2",
-        },
-        {
-          visibleIndex: 4,
-          caption: "Option Kodu",
-          dataField: "OPTIONKOD",
-          dataType: "string",
-          visible: true,
-          width: "160px",
-        },
-        {
-          visibleIndex: 5,
-          caption: "Option Adı",
-          dataField: "OPTIONAD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 6,
-          dataField: "ACTION_02",
-          caption: "İşlem",
-          dataType: "string",
-          width: 70,
-          visible: true,
-          fixed: true,
-          fixedPosition: "right",
-          cellTemplate: "template3",
+          visible: false,
+          width: "100px",
         },
       ],
       sevkcounterDanger: 50,
@@ -1205,7 +1076,7 @@ export default {
       secilenUrun: null,
       secilenSipiAlan: null,
       selectedItemKeys: [],
-
+      selectedRowKeys: [],
       deleteRecords: () => {
         this.selectedItemKeys.forEach((key) => {
           this.dataSource.store().remove(key);
@@ -1217,11 +1088,17 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
+      secilililer: [],
       aktifPopupAc: false,
     };
   },
 
   methods: {
+    onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
+      this.secilililer = selectedRowsData;
+      this.selectedRowKeys = selectedRowKeys;
+    },
+
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -1240,44 +1117,36 @@ export default {
       } else {
       }
     },
-    async secilenOzellikleriEkle() {
-      var data = this.$refs["Detay1Gridi"].instance
-        .getDataSource()
-        .store()
-        ._array.filter((s) => s.OPTIONKOD == "" || s.OPTIONKOD == undefined);
+    async secenekleriKaydet() {
 
-      if (data.length > 0) {
-        // this.$vs.dialog({
-        //   color: "danger",
-        //   title: "Hata",
-        //   text: "Lütfen tüm seçenekleri doldurunuz.!",
-        //   acceptText: "Kapat",
-        //   accept: null,
-        // });
-        // return;
-      }
+      this.$vs.loading();
 
-      var dataoption = this.$refs["Detay1Gridi"].instance
-        .getDataSource()
-        .store()
-        ._array.filter((s) => s.OPTIONKOD !== "" && s.OPTIONKOD !== undefined);
+      var artno = this.TEKL40E.EVRAKNO.trim() + this.popupacilandata.data.ID;
 
-      var orgu = "";
-      dataoption.forEach((or) => {
-        if (orgu !== "") {
-          orgu = orgu + " / ";
-        }
-        orgu = orgu + or.OPTIONAD;
+      var satirdata = this.dataSourceDetay1.store()._array;
+      const req = [];
+      satirdata.forEach((or) => {
+        const reqItem = {
+          ARTNO: artno,
+          MODUL: or.MODUL,
+          ALAN: or.ALAN,
+          GRUP: or.GRUP,
+          ACIKLAMA: or.ACIKLAMA,
+          DEGER:
+            this.secilililer.filter((s) => s.ID.trim() === or.ID.trim()).length > 0 ? "E" : "",
+        };
+        req.push(reqItem);
       });
 
       var jsonmodel = {
-        data: dataoption,
+        data: req,
       };
+
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "FoOlustur",
+        FunctionName: "stok40tKtaKaydet",
         MacroName: "D7KSUP009",
         JsonParams: jsonconvert,
       };
@@ -1320,16 +1189,6 @@ export default {
             accept: null,
           });
         } else {
-          this.$refs["DetayGridi"].instance
-            .getDataSource()
-            ._items.forEach((or) => {
-              if (or.ID == this.popupacilandata.data.ID) {
-                or.FOKOD = response.data;
-                or.FOACIKLAMA = orgu;
-              }
-            });
-
-          this.$refs["DetayGridi"].instance.getDataSource().load();
           this.popupAdd1 = false;
         }
       } catch {
@@ -1357,29 +1216,21 @@ export default {
       this.$refs["Detay1Gridi"].instance.getDataSource().load();
       this.popupAdd2 = false;
     },
+    async degerSecim(data) {
+      this.secilililer = [];
+      this.selectedRowKeys = [];
 
-    async optionSilmeClick(data) {
-      this.$refs["Detay1Gridi"].instance
-        .getDataSource()
-        ._items.forEach((or) => {
-          if (or.ID == data.data.ID) {
-            or.OPTIONKOD = "";
-            or.OPTIONAD = "";
-          }
-        });
+      this.popupAdd1 = true;
 
-      this.$refs["Detay1Gridi"].instance.getDataSource().load();
-    },
-    async optionSecimClick(data) {
-      this.popupacilandata2 = data;
+      var users = JSON.parse(localStorage.getItem("UserData"));
 
-      this.popupAdd2 = true;
-
+      this.popupacilandata = data;
       this.$vs.loading();
+
       this.kriterler1 = {
-        metin1: this.popupacilandata.data.KOD,
-        metin2: data.data.FEATURE,
-        queryKey: "FeatureNoOptionGetirKlasik",
+        metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
+        metin2: users.erpUserName,
+        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri",
       };
 
       var response = await this.$http.post(
@@ -1388,43 +1239,18 @@ export default {
       );
 
       if (response !== null) {
-        this.dataSourceDetay2 = JSON.parse(response.data.data.dataJson);
-      } else {
-        this.dataSourceDetay2 = new DataSource({
+        this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
-            data: null,
+            data: JSON.parse(response.data.data.dataJson),
             key: "ID",
           }),
         });
-      }
-
-      this.$vs.loading.close();
-    },
-
-    async foSecim(data) {
-      this.popupAdd1 = true;
-
-      this.popupacilandata = data;
-      this.$vs.loading();
-      if (data.data.FOKOD == "" || data.data.FOKOD == undefined) {
-        this.kriterler1 = {
-          metin1: data.data.KOD,
-          queryKey: "FeatureSecenekleriniGetirGruplaKasik",
-        };
-      } else {
-        this.kriterler1 = {
-          metin1: data.data.FOKOD,
-          queryKey: "FeatureSecenekleriniGetirGruplaKasikFull",
-        };
-      }
-
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-
-      if (response !== null) {
-        this.dataSourceDetay1 = JSON.parse(response.data.data.dataJson);
+        this.secilililer = this.dataSourceDetay1
+          .store()
+          ._array.filter((s) => s.DEGER.trim() === "E");
+        this.secilililer.forEach((s) => {
+          this.selectedRowKeys.push(s.ID);
+        });
       } else {
         this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
