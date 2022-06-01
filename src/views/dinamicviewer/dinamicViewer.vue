@@ -363,6 +363,13 @@
       :comp="comp"
     />
 
+    <satis-ProformaInvoice
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaInvoice'"
+      :comp="comp"
+    />
+
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -485,6 +492,10 @@ import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
 import FoSatisTeklif from "../cusomview/FoSatisTeklif";
 import UretimSiparisFormu from "../cusomview/UretimSiparisFormu";
 
+import ProformaInvoice from "../cusomview/ProformaInvoice";
+
+
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -566,6 +577,8 @@ export default {
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
     "satis-FoSatisTeklif": FoSatisTeklif,
     "uretim-SiparisFormu": UretimSiparisFormu,
+
+    "satis-ProformaInvoice": ProformaInvoice,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
