@@ -89,40 +89,152 @@
     >
       <div class="vx-row">
         <!-- COL 2 -->
-        <div class="vx-col w-full">
+        <div class="vx-col w-full" style="margin: 0px">
           <div
-            class="dropdown"
-            style="
-              margin-left: 5px;
-              margin-bottom: 5px;
-              float: right;
-              margin-top: -12px !important;
-            "
+            class="vx-row options w-full"
+            style="width: 100%; margin: 0px; padding: 0px"
           >
-            <vs-button
-              style="width: 220px"
-              class="dropbtn"
-              color="success"
-              type="filled"
-              icon-pack="feather"
-              icon="icon-save"
-              @click="ErpKaydet()"
-              >Kaydet</vs-button
+            <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0"
             >
-          </div>
+              <div class="w-full">
+                <span>Sipariş No</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.EVRAKNO"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+            <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Tarih</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.TARIH"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+            <div
+              class="vx-col sm:w-3/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Tedarikçi</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.TEDARIKCI"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
 
-          <vs-button
-            style="
-              width: 350px;
-              margin-left: 5px;
-              float: right;
-              margin-top: -12px !important;
-            "
-            width="100%"
-            color="warning"
-            @click="RedHariciTumunuOnayla()"
-            >Red Seçilen Harici Tümünü Onayla</vs-button
-          >
+            <div
+              class="vx-col sm:w-2/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Siparişi Veren</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.SIPIVEREN"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+            <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Tutar</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.TUTAR"
+                  type="string"
+                  value-format="#,##0.###"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+
+            <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Para Birimi</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.PRICEUNIT"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+
+            <div
+              class="vx-col sm:w-2/12 w-full"
+              style="margin: 0px; padding: 0; text-align: center"
+            >
+              <div class="w-full">
+                <span></span>
+              </div>
+              <vs-button
+                width="100%"
+                color="warning"
+                @click="RedHariciTumunuOnayla()"
+              >
+                <span> Red Seçilen Harici Tümünü </span>
+                <br />
+                <span> Onayla & Kaydet </span>
+              </vs-button>
+            </div>
+
+            <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0; text-align: center"
+            >
+              <vs-button
+                class="dropbtn"
+                color="success"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-save"
+                @click="ErpKaydet()"
+              >
+                <span> Kaydet </span>
+              </vs-button>
+            </div>
+          </div>
         </div>
       </div>
       <!-- <div class="vx-row">
@@ -180,8 +292,8 @@
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" style="z-index: 11 !important" />
-          <DxFilterPanel :visible="true" style="z-index: 11 !important" />
+          <DxFilterRow :visible="false" style="z-index: 11 !important" />
+          <DxFilterPanel :visible="false" style="z-index: 11 !important" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <!-- <DxColumn
@@ -278,8 +390,30 @@
         </DxDataGrid>
       </div>
     </vs-popup>
+
+    <vs-prompt
+      @cancel="clearValMultiple"
+      @accept="acceptAlert"
+      @close="close"
+      is-valid="true"
+      accept-text="Reddet"
+      cancel-text="Vazgeç"
+      title="Red Açıklaması"
+      :active.sync="activePrompt"
+    >
+      <div class="con-exemple-prompt">
+        <b>Red</b> için bir açıklama girebilirsiniz.
+        <vs-input
+          placeholder="Açıklama"
+          v-model="valMultipe.value1"
+          class="mt-4 mb-2 w-full"
+        />
+      </div>
+    </vs-prompt>
   </div>
 </template>
+
+
 <script>
 //import vSelect from "vue-select";
 import satinalmaonayDetailView from "./satinalmaonayDetailView.vue";
@@ -313,6 +447,7 @@ import { VueContext } from "vue-context";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import moment from "moment";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -396,6 +531,7 @@ export default {
           visible: true,
           width: "150px",
         },
+
         {
           visibleIndex: 6,
           caption: "Tutar",
@@ -520,6 +656,14 @@ export default {
         },
         {
           visibleIndex: 10,
+          caption: "Açıklama",
+          dataField: "REFTEXT02",
+          dataType: "string",
+          visible: true,
+          width: "150px",
+        },
+        {
+          visibleIndex: 11,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
@@ -555,10 +699,39 @@ export default {
       kriterler1: {},
       sonAlimlar: [],
       sonTeklifler: [],
+      STOK46E: {
+        EVRAKNO: "",
+        TEDARIKCI: "",
+        TARIH: "",
+        SIPIVEREN: "",
+        TUTAR: "",
+        PRICEUNIT: "",
+      },
+      activePrompt: false,
+      val: "",
+      valMultipe: {
+        value1: "",
+      },
+      odaklansatirdataid: "",
     };
   },
-
   methods: {
+    formatDate(newDate) {
+      return moment(newDate).format("DD/MM/YYYY");
+    },
+    acceptAlert() {
+      this.$refs.detayGridi.dataSource._items.forEach((or) => {
+        if (or.ID.trim() === this.odaklansatirdataid.trim()) {
+          or.REFTEXT02 = this.valMultipe.value1;
+        }
+      });
+
+        this.$refs.detayGridi.dataSource.reload();
+    },
+    close() {},
+    clearValMultiple() {
+      this.valMultipe.value1 = "";
+    },
     contentReady(e) {
       if (!e.component.getSelectedRowKeys().length) {
         e.component.selectRowsByIndexes(0);
@@ -590,6 +763,12 @@ export default {
     },
     async detay(data) {
       this.$vs.loading();
+      this.STOK46E.EVRAKNO = data.data.EVRAKNO.trim();
+      this.STOK46E.TARIH = this.formatDate(data.data.TARIH.trim());
+      this.STOK46E.TEDARIKCI = data.data.CH_KODU_AD.trim();
+      this.STOK46E.SIPIVEREN = data.data.SIPIVEREN.trim();
+      this.STOK46E.TUTAR = data.data.OR_TUTAR;
+      this.STOK46E.PRICEUNIT = data.data.PRICEUNIT.trim();
 
       this.popupAdd = true;
       this.evrakno = ("          " + data.data.EVRAKNO.trim()).substr(-10);
@@ -652,6 +831,7 @@ export default {
           or.STATUS = "O";
         }
       });
+      this.ErpKaydet();
     },
     async ErpKaydet() {
       var satirdata = this.dataSourceDetay.store()._array;
@@ -660,6 +840,7 @@ export default {
         const reqItem = {
           ARTNO: or.ARTNO,
           STATUS: or.STATUS,
+          REFTEXT02: or.REFTEXT02,
         };
         req.push(reqItem);
       });
@@ -717,7 +898,10 @@ export default {
     },
 
     red(data) {
+      this.activePrompt = true;
+      this.valMultipe.value1 = data.data.REFTEXT02;
       data.data.STATUS = "R";
+      this.odaklansatirdataid = data.data.ID;
     },
     tamamla() {
       var sonListe = this.dataSourceDetay
@@ -859,7 +1043,13 @@ export default {
   display: block;
 }
 </style>
-
+<style scoped>
+.vs-input {
+  color: brown;
+  font-size: 1.5rem !important;
+  background-color: white !important;
+}
+</style>
 
 
 
