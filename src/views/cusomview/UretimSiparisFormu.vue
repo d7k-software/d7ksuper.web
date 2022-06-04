@@ -511,7 +511,7 @@
         </DxColumn>
 
         <DxColumn
-          :width="60"
+          :width="100"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="template1"
@@ -536,6 +536,27 @@
                   icon-pack="feather"
                   icon="icon-more-horizontal"
                   @click="degerSecim(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+            <vs-button
+              style="
+                margin-left: 3px;
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: #006400 !important;
+                width: 40px;
+              "
+            >
+              <vx-tooltip
+                text="Üretim Aşamaları"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-check-square"
+                  @click="degerSecim3(data)"
                 />
               </vx-tooltip>
             </vs-button>
@@ -793,6 +814,75 @@
         </div>
       </div>
     </vs-popup>
+
+     <vs-popup
+      class="holamundo"
+      title="Üretim Aşamaları"
+      :active.sync="popupAdd3"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="margin: auto">
+        <div class="vx-col" style="width: 100%; margin: 0px; margin-top: 10px">
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="secenekleriKaydet3()"
+            >KAYDET</vs-button
+          >
+        </div>
+        <div class="vx-col" style="width: 100%; margin: 0px !important">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
+            <DxDataGrid
+              :data-source="dataSourceDetay3"
+              width="100%"
+              height="650px"
+              id="grid3Container"
+              ref="Detay3Gridi"
+              :word-wrap-enabled="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="false"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :columns="columnsDetay3"
+              @selection-changed="onSelectionChanged"
+              :selected-row-keys="selectedRowKeys"
+              key-expr="ID"
+            >
+              <DxSelection
+                select-all-mode="none"
+                show-check-boxes-mode="always"
+                mode="multiple"
+              />
+              <DxPaging :enabled="false" />
+              <DxScrolling column-rendering-mode="virtual" />
+              <DxPager :show-page-size-selector="true" :show-info="true" />
+              <DxColumnFixing :enabled="false" />
+              <DxStateStoring
+                :enabled="false"
+                type="custom"
+                storage-key="storage"
+              />
+              <DxColumnChooser :enabled="false" />
+              <DxGroupPanel :visible="true" :allow-column-dragging="true" />
+              <DxHeaderFilter :visible="false" />
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" style="z-index: 10 !important" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="false" />
+            </DxDataGrid>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -944,6 +1034,12 @@ export default {
           key: "ID",
         }),
       }),
+      dataSourceDetay3: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       checkBoxesMode: "always",
       columnsDetay1: [
         {
@@ -976,9 +1072,49 @@ export default {
           dataType: "string",
           visible: true,
           width: "120px",
-
         },
         //groupIndex: 0,
+        {
+          visibleIndex: 2,
+          caption: "Açıklama",
+          dataField: "ACIKLAMA",
+          dataType: "string",
+          visible: true,
+          width: "560px",
+        },
+        {
+          visibleIndex: 2,
+          caption: "Değer",
+          dataField: "DEGER",
+          dataType: "string",
+          visible: false,
+          width: "100px",
+        },
+      ],
+       columnsDetay3: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false,
+        },
+        {
+          visibleIndex: 1,
+          caption: "Modül",
+          dataField: "MODUL",
+          dataType: "string",
+          visible: false,
+          width: "160px",
+        },
+        {
+          visibleIndex: 2,
+          caption: "Alan",
+          dataField: "ALAN",
+          dataType: "string",
+          visible: false,
+          width: "120px",
+        },
         {
           visibleIndex: 2,
           caption: "Açıklama",
@@ -1054,6 +1190,7 @@ export default {
       popupAdd: false,
       popupAdd1: false,
       popupAdd2: false,
+      popupAdd3: false,
       popupacilandata: null,
       popupacilandata2: null,
       parabirimleri: null,
@@ -1118,7 +1255,6 @@ export default {
       }
     },
     async secenekleriKaydet() {
-
       this.$vs.loading();
 
       var artno = this.TEKL40E.EVRAKNO.trim() + this.popupacilandata.data.ID;
@@ -1133,7 +1269,10 @@ export default {
           GRUP: or.GRUP,
           ACIKLAMA: or.ACIKLAMA,
           DEGER:
-            this.secilililer.filter((s) => s.ID.trim() === or.ID.trim()).length > 0 ? "E" : "",
+            this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
+              .length > 0
+              ? "E"
+              : "",
         };
         req.push(reqItem);
       });
@@ -1141,7 +1280,6 @@ export default {
       var jsonmodel = {
         data: req,
       };
-
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -1190,6 +1328,96 @@ export default {
           });
         } else {
           this.popupAdd1 = false;
+          this.popupAdd3 = false;
+        }
+      } catch {
+        this.$vs.loading.close();
+
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
+    },
+    async secenekleriKaydet3() {
+      this.$vs.loading();
+
+
+      var artno = this.TEKL40E.EVRAKNO.trim() + this.popupacilandata.data.ID;
+      var satirdata = this.dataSourceDetay3.store()._array;
+      const req = [];
+
+
+      satirdata.forEach((or) => {
+        const reqItem = {
+          ARTNO: artno,
+          MODUL: or.MODUL.trim(),
+          ALAN: or.ALAN,
+          GRUP: "",
+          ACIKLAMA: or.ACIKLAMA,
+          DEGER:
+            this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
+              .length > 0
+              ? "E"
+              : "",
+        };
+        req.push(reqItem);
+      });
+
+      var jsonmodel = {
+        data: req,
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "stok40tKtaKaydet",
+        MacroName: "D7KSUP009",
+        JsonParams: jsonconvert,
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+
+      if (response0.succeeded == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response0.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+        this.$vs.loading.close();
+
+        return;
+      }
+      try {
+        var response = JSON.parse(response0.data.data);
+        this.$vs.loading.close();
+        if (response == null) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Hata Oluştu.! Tekrar denermisiniz.!",
+            acceptText: "Kapat",
+            accept: null,
+          });
+          return;
+        }
+
+        if (response.result == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        } else {
+          this.popupAdd3 = false;
         }
       } catch {
         this.$vs.loading.close();
@@ -1253,6 +1481,52 @@ export default {
         });
       } else {
         this.dataSourceDetay1 = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        });
+      }
+
+      this.$vs.loading.close();
+    },
+    async degerSecim3(data) {
+      this.secilililer = [];
+      this.selectedRowKeys = [];
+
+      this.popupAdd3 = true;
+
+      var users = JSON.parse(localStorage.getItem("UserData"));
+
+      this.popupacilandata = data;
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
+        metin2: users.erpUserName,
+        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri3",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      if (response !== null) {
+        this.dataSourceDetay3 = new DataSource({
+          store: new ArrayStore({
+            data: JSON.parse(response.data.data.dataJson),
+            key: "ID",
+          }),
+        });
+        this.secilililer = this.dataSourceDetay3
+          .store()
+          ._array.filter((s) => s.DEGER.trim() === "E");
+        this.secilililer.forEach((s) => {
+          this.selectedRowKeys.push(s.ID);
+        });
+      } else {
+        this.dataSourceDetay3 = new DataSource({
           store: new ArrayStore({
             data: null,
             key: "ID",
