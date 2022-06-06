@@ -129,7 +129,7 @@
               </div>
             </div>
             <div
-              class="vx-col sm:w-3/12 w-full"
+              class="vx-col sm:w-2/12 w-full"
               style="margin: 0px; padding: 0; padding-left: 3px"
             >
               <div class="w-full">
@@ -147,7 +147,7 @@
             </div>
 
             <div
-              class="vx-col sm:w-2/12 w-full"
+              class="vx-col sm:w-1/12 w-full"
               style="margin: 0px; padding: 0; padding-left: 3px"
             >
               <div class="w-full">
@@ -156,6 +156,24 @@
               <div class="w-full">
                 <vs-input
                   v-model="STOK46E.SIPIVEREN"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+
+            <div
+              class="vx-col sm:w-2/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Onay Geçmişi</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.ONAY_GECMISI"
                   label=""
                   class="w-full"
                   autocomplete="nope"
@@ -448,6 +466,7 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 import moment from "moment";
+import TheNavbarHorizontalVue from "../../layouts/components/navbar/TheNavbarHorizontal.vue";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -531,7 +550,6 @@ export default {
           visible: true,
           width: "150px",
         },
-
         {
           visibleIndex: 6,
           caption: "Tutar",
@@ -706,6 +724,7 @@ export default {
         SIPIVEREN: "",
         TUTAR: "",
         PRICEUNIT: "",
+        ONAY_GECMISI: "",
       },
       activePrompt: false,
       val: "",
@@ -726,7 +745,7 @@ export default {
         }
       });
 
-        this.$refs.detayGridi.dataSource.reload();
+      this.$refs.detayGridi.dataSource.reload();
     },
     close() {},
     clearValMultiple() {
@@ -769,6 +788,27 @@ export default {
       this.STOK46E.SIPIVEREN = data.data.SIPIVEREN.trim();
       this.STOK46E.TUTAR = data.data.OR_TUTAR;
       this.STOK46E.PRICEUNIT = data.data.PRICEUNIT.trim();
+      var orgu = "";
+      if (data.data.ARTIKEL_REF_NUM_2 > 0) {
+        if (orgu !== "") {
+          orgu = orgu + " / ";
+        }
+        orgu = orgu + data.data.ARTIKEL_REF_REF_2.trim();
+      }
+      if (data.data.ARTIKEL_REF_NUM_3 > 0) {
+        if (orgu !== "") {
+          orgu = orgu + " / ";
+        }
+        orgu = orgu + data.data.ARTIKEL_REF_REF_3.trim();
+      }
+      if (data.data.ARTIKEL_REF_NUM_4 > 0) {
+        if (orgu !== "") {
+          orgu = orgu + " / ";
+        }
+        orgu = orgu + data.data.ARTIKEL_REF_REF_4.trim();
+      }
+
+      this.STOK46E.ONAY_GECMISI = orgu;
 
       this.popupAdd = true;
       this.evrakno = ("          " + data.data.EVRAKNO.trim()).substr(-10);
