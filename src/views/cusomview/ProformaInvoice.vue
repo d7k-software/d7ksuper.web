@@ -689,6 +689,11 @@ export default {
       this.EvrakYukle(evrakno, "birsonraki");
     },
     async Yazdir() {
+      ///api/Import/ProformaInvoice?evrakNo=0000000005&compKey=ProformaInvoice
+      var response = await this.$http.get("Import/ProformaInvoice?evrakNo="+this.TEKL40E.EVRAKNO+"&compKey=ProformaInvoice");
+      console.log(response);
+      console.log(response.data);
+       window.open(response.data, '_blank');
       //var result = await this.$http.get("v2/Unsuitability/DeleteSections?id=" + this.removeItem);
     },
     async EvrakYukle(evrakno, islem) {
