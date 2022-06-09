@@ -61,7 +61,7 @@
       <div class="vx-col w-full lg:w-10/12 sm:w-10/12 md:w-10/12">
         <div class="vx-row" style="margin: 0px !important">
           <div
-            class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
+            class="vx-col w-full lg:w-1/12 sm:w-1/12 md:w-1/12"
             style="padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
@@ -77,12 +77,12 @@
           </div>
 
           <div
-            class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
+            class="vx-col w-full lg:w-1/12 sm:w-1/12 md:w-1/12"
             style="padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
               <div class="vx-col w-full">
-                <h4>Sipariş Tarihi</h4>
+                <h4>Tarih</h4>
                 <br />
               </div>
               <vs-input
@@ -125,6 +125,22 @@
               v-model="TEKL40E.MUSTERIKODU_AD"
             />
           </div>
+
+          <div
+            class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
+            style="height: %100px; padding-left: 3px; padding-right: 3px"
+          >
+              <vs-button
+                color="success"
+                icon="icon-print"
+                icon-pack="feather"
+                class="lg:w-full"
+                style="height: %100px;"
+                @click="Yazdir"
+              >
+                Excel Proforma</vs-button
+              >
+          </div>
         </div>
       </div>
     </div>
@@ -166,32 +182,6 @@
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
         <DxColumn
-          :width="10"
-          data-field="SRNUM"
-          alignment="center"
-          caption="NO"
-          :visible="true"
-        />
-
-        <DxColumn
-          :width="40"
-          data-field="ACIKKAPALI"
-          caption="A/K"
-          :allow-editing="false"
-          :visible="false"
-        >
-        </DxColumn>
-
-        <DxColumn
-          :width="70"
-          data-field="FOKOD"
-          caption="FoKod"
-          :allow-editing="false"
-          :visible="false"
-        >
-        </DxColumn>
-
-        <DxColumn
           :width="120"
           data-field="KOD"
           caption="Stok Kodu"
@@ -203,79 +193,31 @@
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
 
         <DxColumn
-          :width="70"
-          data-field="SGK_1"
-          caption="Uzunluk"
-          :allow-editing="false"
-          :visible="true"
-        >
-          <DxLookup
-            :data-source="sgk1leri"
-            display-expr="KOD"
-            value-expr="KOD"
-          />
-        </DxColumn>
-        <DxColumn
-          :width="50"
-          data-field="SGK_2"
-          caption="En"
-          :visible="true"
+          :width="60"
+          data-field="MIKTAR"
+          caption="Miktar"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
           :allow-editing="false"
         >
-          <DxLookup
-            :data-source="sgk2leri"
-            display-expr="KOD"
-            value-expr="KOD"
-          />
         </DxColumn>
-        <DxColumn
-          :width="80"
-          data-field="SGK_3"
-          caption="Yükseklik"
-          :visible="true"
-          :allow-editing="false"
-        >
-          <DxLookup
-            :data-source="sgk3leri"
-            display-expr="KOD"
-            value-expr="KOD"
-          />
-        </DxColumn>
-
-        <DxColumn
-          :width="80"
-          data-field="REFTEXT01"
-          caption="İç Renk"
-          :allow-editing="false"
-        />
-
-        <DxColumn
-          :width="80"
-          data-field="REFTEXT02"
-          caption="Dış Renk"
-          :allow-editing="false"
-        />
-
-        <DxColumn
-          :width="500"
-          data-field="FOACIKLAMA"
-          caption="Özellikleri"
-          :allow-editing="false"
-          :visible="true"
-        >
-        </DxColumn>
-
-        <DxColumn
-          :width="190"
-          data-field="NOTES"
-          caption="Ek Notlar"
-          :allow-editing="false"
-        />
 
         <DxColumn
           :width="60"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
+          data-field="KAPANAN"
+          caption="Sevk Edilen"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
+          :allow-editing="false"
+        >
+        </DxColumn>
+
+        <DxColumn
+          :width="60"
+          data-field="BAKIYE"
+          caption="Bakiye"
           alignment="right"
           format="#,##0.###"
           dataType="number"
@@ -284,32 +226,29 @@
         </DxColumn>
         <DxColumn
           :width="40"
-          data-field="SF_SF_UNIT"
+          data-field="BIRIM"
           caption="Birim"
           :allow-editing="false"
         />
-
         <DxColumn
           :width="90"
-          data-field="OR_FIYAT"
+          data-field="BIRIM_FIYAT"
           format="#,##0.00"
           alignment="right"
           dataType="number"
           caption="Birim Fiyat"
-          :visible="false"
+          :visible="true"
         />
+
         <DxColumn
-          :width="80"
-          data-field="OR_TUTAR"
-          format="#,##0.00"
-          alignment="right"
-          dataType="number"
-          caption="Tutar"
+          :width="120"
+          data-field="PARABIRIMI"
+          caption="Para Birimi"
           :allow-editing="false"
-          :calculate-cell-value="orTutarHesapla"
-          :visible="false"
-        />
-        <!-- :calculate-cell-value="calcRowPrice" -->
+          :visible="true"
+        >
+        </DxColumn>
+
         <DxColumn
           :width="80"
           data-field="KUR"
@@ -317,136 +256,38 @@
           alignment="right"
           dataType="number"
           caption="Kur"
-          :visible="false"
+          :visible="true"
         />
-        <!-- <DxColumn
-          :width="90"
-          data-field="PRICEUNIT"
-          alignment="center"
-          dataType="string"
-          caption="Para Birimi"
-          :allow-editing="false"
-        /> -->
 
-        <DxColumn
-          :width="90"
-          data-field="PRICEUNIT"
-          caption="Para Birimi"
-          :visible="false"
-        >
-          <DxLookup
-            :data-source="parabirimleri"
-            display-expr="KOD"
-            value-expr="KOD"
-          />
-        </DxColumn>
-
-        <DxColumn
-          :width="90"
-          data-field="TL_TUTAR"
-          format="#,##0.00"
-          alignment="right"
-          dataType="number"
-          caption="TL Tutar"
-          :allow-editing="false"
-          :calculate-cell-value="tlTutarHesapla"
-          :visible="false"
-        />
         <DxColumn
           :width="80"
-          data-field="OR_TISKONTO_1"
+          data-field="TUTAR"
           format="#,##0.00"
           alignment="right"
           dataType="number"
-          caption="İskonto"
-          :visible="false"
-        />
-        <DxColumn
-          :width="90"
-          data-field="OR_ISKONTOLU_TUTAR"
-          format="#,##0.00"
-          alignment="right"
-          dataType="number"
-          caption="Net Tutar"
+          caption="Tutar"
           :allow-editing="false"
-          :visible="false"
-          :calculate-cell-value="iskontoluTutarHesapla"
+          :calculate-cell-value="orTutarHesapla"
+          :visible="true"
         />
         <DxColumn
           :width="110"
-          data-field="RTESTARIH"
+          data-field="TESLIMTARIHI"
           data-type="date"
           caption="Teslim Tarihi"
-          :visible="false"
+          :visible="true"
         />
-
-        <DxColumn
-          :width="120"
-          data-field="SEVK_MIKTAR"
-          caption="Sevk Miktar"
-          alignment="right"
-          format="#,##0.###"
-          dataType="number"
-          :allow-editing="false"
-          :visible="false"
-        >
-        </DxColumn>
-
-        <DxColumn
-          :width="120"
-          data-field="BAKIYE_MIKTAR"
-          caption="Bakiye Miktar"
-          alignment="right"
-          format="#,##0.###"
-          dataType="number"
-          :allow-editing="false"
-          :calculate-cell-value="bakiyeHesapla"
-          :visible="false"
-        >
-        </DxColumn>
-
-        <DxColumn
-          :width="60"
-          :fixed="true"
-          fixedPosition="right"
-          cellTemplate="template1"
-        ></DxColumn>
-
-        <template #template1="{ data }">
-          <div class="row">
-            <vs-button
-              style="
-                padding: 0.15rem 2rem !important;
-                padding-left: 0px !important;
-                background-color: #6c7b8b !important;
-                width: 40px;
-              "
-            >
-              <vx-tooltip
-                text="Özellik Seçim"
-                style="text-align: center; margin: auto"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-more-horizontal"
-                  @click="degerSecim(data)"
-                />
-              </vx-tooltip>
-            </vs-button>
-          </div>
-        </template>
 
         <DxSummary>
           <DxTotalItem
-            column="OR_TUTAR"
+            column="MIKTAR"
             value-format="#,##0.00"
             summary-type="sum"
             display-format="{0}"
             alignment="right"
           />
           <DxTotalItem
-            column="TL_TUTAR"
+            column="TUTAR"
             value-format="#,##0.00"
             summary-type="sum"
             display-format="{0}"
@@ -693,25 +534,20 @@ export default {
       gk_1_leri: null,
       TEKL40T: [
         {
-          ACIKKAPALI: "",
-          SRNUM: 0,
           ID: "",
           KOD: "",
           AD: "",
-          SF_MIKTAR: 0,
-          SF_SF_UNIT: "",
-          OR_FIYAT: 0,
+          TESLIMTARIHI: null,
+          BIRIM_FIYAT: 0,
+          PARABIRIMI: "",
           KUR: 0,
-          PRICEUNIT: "",
-          OR_TISKONTO_1: 0,
-          SEVK_MIKTAR: 0,
+          TUTAR: 0,
+          ISKONTO: 0,
+          NET_TUTAR: 0,
+          MIKTAR: 0,
+          KAPANAN: 0,
           BAKIYE: 0,
-          SGK_1: "",
-          SGK_2: "",
-          SGK_3: "",
-          REFTEXT01: "",
-          REFTEXT02: "",
-          NOTES: "",
+          BIRIM: "",
         },
       ],
       popupAdd: false,
@@ -852,6 +688,9 @@ export default {
       var evrakno = this.TEKL40E.EVRAKNO2;
       this.EvrakYukle(evrakno, "birsonraki");
     },
+    async Yazdir() {
+      //var result = await this.$http.get("v2/Unsuitability/DeleteSections?id=" + this.removeItem);
+    },
     async EvrakYukle(evrakno, islem) {
       this.$vs.loading();
       this.EkranTemizle();
@@ -966,13 +805,9 @@ export default {
         this.TEKL40E.RNOT1 = "";
         this.TEKL40E.RNOT2 = "";
 
-        this.$vs.loading.close();
-
-        return;
-
         this.kriterler1 = {
           metin1: this.TEKL40E.EVRAKNO,
-          queryKey: "Stok40tUretimSiparisFormuBilgileriniGetir",
+          queryKey: "ProformaInvoiceSatirBilgileri",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
