@@ -690,9 +690,10 @@ export default {
     },
     async Yazdir() {
       ///api/Import/ProformaInvoice?evrakNo=0000000005&compKey=ProformaInvoice
+      this.$vs.loading();
       var response = await this.$http.get("Import/ProformaInvoice?evrakNo="+this.TEKL40E.EVRAKNO+"&compKey=ProformaInvoice");
-      console.log(response);
-      console.log(response.data);
+
+        this.$vs.loading.close();
        window.open(response.data, '_blank');
       //var result = await this.$http.get("v2/Unsuitability/DeleteSections?id=" + this.removeItem);
     },
