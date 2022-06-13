@@ -130,16 +130,16 @@
             class="vx-col w-full lg:w-2/12 sm:w-2/12 md:w-2/12"
             style="height: %100px; padding-left: 3px; padding-right: 3px"
           >
-              <vs-button
-                color="success"
-                icon="icon-print"
-                icon-pack="feather"
-                class="lg:w-full"
-                style="height: %100px;"
-                @click="Yazdir"
-              >
-                Excel Proforma</vs-button
-              >
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              class="lg:w-full"
+              style="height: %100px"
+              @click="Yazdir"
+            >
+              Excel Proforma</vs-button
+            >
           </div>
         </div>
       </div>
@@ -683,18 +683,18 @@ export default {
       this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      console.clear();
-      console.log(this.TEKL40E.EVRAKNO2);
       var evrakno = this.TEKL40E.EVRAKNO2;
       this.EvrakYukle(evrakno, "birsonraki");
     },
     async Yazdir() {
-      ///api/Import/ProformaInvoice?evrakNo=0000000005&compKey=ProformaInvoice
-      var response = await this.$http.get("Import/ProformaInvoice?evrakNo="+this.TEKL40E.EVRAKNO+"&compKey=ProformaInvoice");
-      console.log(response);
-      console.log(response.data);
-       window.open(response.data, '_blank');
-      //var result = await this.$http.get("v2/Unsuitability/DeleteSections?id=" + this.removeItem);
+      this.$vs.loading();
+      var response = await this.$http.get(
+        "Import/ProformaInvoice?evrakNo=" +
+          String(this.TEKL40E.EVRAKNO2) +
+          "&compKey=ProformaInvoice"
+      );
+      window.open(response.data, "_blank");
+      this.$vs.loading.close();
     },
     async EvrakYukle(evrakno, islem) {
       this.$vs.loading();
@@ -717,7 +717,6 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TEKL40E.EVRAKNO = deger[0].EVRAKNO;
           this.TEKL40E.EVRAKNO2 = deger[0].EVRAKNO2;
         }
       } else if (islem == "ilkevrak") {
@@ -731,13 +730,12 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TEKL40E.EVRAKNO = deger[0].EVRAKNO;
           this.TEKL40E.EVRAKNO2 = deger[0].EVRAKNO2;
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno),
+          metin2: String(evrakno) == "" ? String(999999999999999):String(evrakno),
           queryKey: "BirOncekiEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -746,13 +744,12 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TEKL40E.EVRAKNO = deger[0].EVRAKNO;
           this.TEKL40E.EVRAKNO2 = deger[0].EVRAKNO2;
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno),
+          metin2: String(evrakno) == "" ? String(0):String(evrakno) ,
           queryKey: "BirSonrakiEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -762,7 +759,6 @@ export default {
         var deger = JSON.parse(response.data.data.dataJson);
 
         if (deger.length > 0) {
-          this.TEKL40E.EVRAKNO = deger[0].EVRAKNO;
           this.TEKL40E.EVRAKNO2 = deger[0].EVRAKNO2;
         }
       } else if (islem == "") {
@@ -773,9 +769,9 @@ export default {
         this.TEKL40E.EVRAKNO2 = evrakno;
       }
 
-      if (this.TEKL40E.EVRAKNO != "") {
+      if (String(this.TEKL40E.EVRAKNO2) != "") {
         this.kriterler1 = {
-          metin1: this.TEKL40E.EVRAKNO,
+          metin1: String(this.TEKL40E.EVRAKNO2),
           queryKey: "ProformaInvoiceEvrakBilgileriByEvrakNo",
         };
         var response = await this.$http.post(
@@ -784,6 +780,7 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
+        this.TEKL40E.EVRAKNO = deger[0].EVRAKNO;
         this.TEKL40E.MUSTERIKODU = degerE[0].MUSTERIKODU;
         this.TEKL40E.MUSTERIKODU_AD = degerE[0].MUSTERIKODU_AD;
 
@@ -811,7 +808,7 @@ export default {
         this.TEKL40E.RNOT2 = "";
 
         this.kriterler1 = {
-          metin1: this.TEKL40E.EVRAKNO,
+          metin1: String(this.TEKL40E.EVRAKNO2),
           queryKey: "ProformaInvoiceSatirBilgileri",
         };
         var response = await this.$http.post(
