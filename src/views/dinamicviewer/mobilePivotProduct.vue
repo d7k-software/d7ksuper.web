@@ -30,6 +30,7 @@ import DxPivotGrid, {
 } from "devextreme-vue/pivot-grid";
 import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
 import DxCheckBox from "devextreme-vue/check-box";
+import { baseURL } from "../../productionStatus";
 export default {
     components: {
         DxPivotGrid,
@@ -41,7 +42,7 @@ export default {
     },
     data() {
         return {
-            url: "https://api.d7ksuper.com/api/v1/Dynamic/GetAll?queryKey=GetMonthlyProductSales",
+            url: `${baseURL}Dynamic/GetAll?queryKey=GetMonthlyProductSales`,
             columns: [],
             dataSource: null,
             showTotalsPrior: "both",

@@ -160,6 +160,7 @@
 <script>
 import axios from "axios";
 import notify from "devextreme/ui/notify";
+import { baseURL } from "../../productionStatus";
 export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
@@ -354,8 +355,7 @@ export default {
       };
       this.popupActive = false;
 
-      //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
-      const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
+      const apiUr = `${baseURL}Account/SelectCompany`;
 
       axios
         .post(apiUr, req, this.getAuthentication())

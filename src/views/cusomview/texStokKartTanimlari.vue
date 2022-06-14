@@ -639,6 +639,7 @@ import GrupPopup from "../grupPopup.vue";
 import DxSelectBox from "devextreme-vue/select-box";
 import vSelect from "vue-select";
 import axios from "axios";
+import { baseURL } from "../../productionStatus";
 var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
@@ -1532,7 +1533,7 @@ export default {
       return JSON.parse(veri.data.data.dataJson);
     },
     async initTable() {
-      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
+      this.urlRequest = `${baseURL}Upload/Single`;
 
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key

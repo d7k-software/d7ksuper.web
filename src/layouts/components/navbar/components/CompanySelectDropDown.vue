@@ -81,6 +81,7 @@
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import axios from "axios";
+import { baseURL } from "../../../../productionStatus";
 export default {
   components: {
     VuePerfectScrollbar,
@@ -165,8 +166,7 @@ export default {
         companyId: firm.id,
       };
       this.popupActive = false;
-      const apiUr = "https://dev-api.d7ksuper.com/api/v1/Account/SelectCompany";
-      //const apiUr = "https://api.d7ksuper.com/api/v1/Account/SelectCompany";
+      const apiUr = `${baseURL}Account/SelectCompany`;
       axios
         .post(apiUr, req, this.getAuthentication())
         .then(async (response) => {
