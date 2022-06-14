@@ -166,7 +166,7 @@ export default {
         companyId: firm.id,
       };
       this.popupActive = false;
-      const apiUr = `${baseURL}Account/SelectCompany`;
+      const apiUr = `${baseURL}v1/Account/SelectCompany`;
       axios
         .post(apiUr, req, this.getAuthentication())
         .then(async (response) => {
