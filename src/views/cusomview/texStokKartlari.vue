@@ -2273,6 +2273,7 @@ import OzelYukleyici from "../../components/ozelYukleyici/ozelYukleyici.vue";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import vSelect from "vue-select";
 import GrupPopup from "../grupPopup.vue";
+import { baseURL } from "../../productionStatus";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -3535,7 +3536,7 @@ export default {
 
     //#region GENEL KODLAR
     async initPage() {
-      this.urlRequest = `https://dev-api.d7ksuper.com/api/Upload/Single`;
+      this.urlRequest = `${baseURL}Upload/Single`;
 
       if (this.comp.key == "TexStokKartTanimlariIplik") {
         this.$vs.loading();

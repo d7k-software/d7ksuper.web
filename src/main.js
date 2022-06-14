@@ -17,8 +17,11 @@ import "vuesax/dist/vuesax.css"; // Vuesax
 
 import "devextreme/dist/css/dx.common.css";
 import "devextreme/dist/css/dx.light.css";
+import { baseURL } from "./productionStatus";
 //import 'devextreme/dist/css/dx.dark.css';
 import VueHtmlToPaper from "vue-html-to-paper";
+
+
 const options = {
   name: "_blank",
   specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],
@@ -51,8 +54,7 @@ Vue.use(Autocomplete);
 
 Vue.use(require("vue-moment"));
 
-//Vue.prototype.$apiUrl = "https://api.d7ksuper.com/api/v1/";
-Vue.prototype.$apiUrl = "https://dev-api.d7ksuper.com/api/v1/";
+Vue.prototype.$apiUrl = baseURL;
 
 // axios
 import axios from "./axios.js";
