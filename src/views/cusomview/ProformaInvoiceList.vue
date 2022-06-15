@@ -259,6 +259,7 @@ export default {
         { dataField: "KANAL", caption: "Kanal" },
         { dataField: "MUSTERIKODU_AD", caption: "Müşteri Adı" },
         { dataField: "OR_TUTAR", caption: "Tutar",format:"#,##0.###"  },
+        { dataField: "PRICEUNIT2", caption: "Para Birimi" },
         { dataField: "SIPIALAN_AD", caption: "Sipariş Alan" },
         { dataField: "TARIH", caption: "Tarih", dataType:"date",format:"dd/MM/yyyy" },
         { dataField: "ULKE", caption: "Ülke" },
@@ -386,6 +387,7 @@ export default {
           this.kriterler1
           
         );
+       
         
           var degerT = JSON.parse(response.data.data.dataJson);
         degerT.forEach((or) => {
