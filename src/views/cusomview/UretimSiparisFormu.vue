@@ -361,6 +361,24 @@
           :allow-editing="false"
         />
 
+                <DxColumn
+          :width="60"
+          data-field="SF_MIKTAR"
+          caption="Miktar"
+          alignment="right"
+          format="#,##0.###"
+          dataType="number"
+          :allow-editing="false"
+        >
+        </DxColumn>
+        <DxColumn
+          :width="40"
+          data-field="SF_SF_UNIT"
+          caption="Birim"
+          :allow-editing="false"
+           :visible="false"
+        />
+
         <DxColumn
           :width="500"
           data-field="FOACIKLAMA"
@@ -377,22 +395,7 @@
           :allow-editing="false"
         />
 
-        <DxColumn
-          :width="60"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          dataType="number"
-          :allow-editing="false"
-        >
-        </DxColumn>
-        <DxColumn
-          :width="40"
-          data-field="SF_SF_UNIT"
-          caption="Birim"
-          :allow-editing="false"
-        />
+
 
         <DxColumn
           :width="90"
