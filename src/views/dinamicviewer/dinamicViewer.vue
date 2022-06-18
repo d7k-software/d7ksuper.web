@@ -368,12 +368,21 @@
       v-if="type == 0 && comp.key == 'ProformaInvoice'"
       :comp="comp"
     />
-     <satis-ProformaInvoiceList
+    <satis-ProformaInvoiceList
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'ProformaInvoiceList'"
       :comp="comp"
     />
-
+    <satis-ProformaCreate
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaCreate'"
+      :comp="comp"
+    />
+    <satis-ProformaCreated
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'ProformaCreated'"
+      :comp="comp"
+    />
 
     <!-- @dinamic-viewer-soyle="soyle" -->
 
@@ -499,8 +508,8 @@ import UretimSiparisFormu from "../cusomview/UretimSiparisFormu";
 
 import ProformaInvoice from "../cusomview/ProformaInvoice";
 import ProformaInvoiceList from "../cusomview/ProformaInvoiceList";
-
-
+import ProformaCreate from "../cusomview/ProformaCreate";
+import ProformaCreated from "../cusomview/ProformaCreated";
 
 export default {
   components: {
@@ -586,6 +595,8 @@ export default {
 
     "satis-ProformaInvoice": ProformaInvoice,
     "satis-ProformaInvoiceList": ProformaInvoiceList,
+    "satis-ProformaCreate": ProformaCreate,
+    "satis-ProformaCreated": ProformaCreated,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

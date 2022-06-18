@@ -78,11 +78,11 @@
       <div class="vx-col w-full">
         <div
           class="btn"
-          style="float: right !important; margin-bottom:1% !important; "
+          style="float: right !important; margin-bottom: 1% !important"
         >
-       
-            <vs-button @click="MagazaSiparisListele" style="width: 220px">Satışları Listele</vs-button>
-          
+          <vs-button @click="MagazaSiparisListele" style="width: 220px"
+            >Satışları Listele</vs-button
+          >
         </div>
       </div>
     </div>
@@ -93,8 +93,8 @@
       :columns="columns"
       :show-borders="true"
       :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+      column-resizing-mode="widget"
+      :column-min-width="50"
       :show-row-lines="true"
       :row-alternation-enabled="allowRowAlternative"
       :allow-column-reordering="true"
@@ -336,7 +336,7 @@
               @click="showCountingSum(data)"
             ></vs-button>
           </vx-tooltip>
-          
+
           <vx-tooltip text="Sayımı İncele">
             <vs-button
               style="margin-left: 5px"
@@ -349,9 +349,9 @@
             ></vs-button>
           </vx-tooltip>
 
-<!-- //AÇIK SAYIMDA Mukayese olmaz -->
- <!-- <vx-tooltip text="Mukayese Görüntüle" v-if="!data.data.IsStart"> -->
-          <vx-tooltip text="Mukayese Görüntüle" >
+          <!-- //AÇIK SAYIMDA Mukayese olmaz -->
+          <!-- <vx-tooltip text="Mukayese Görüntüle" v-if="!data.data.IsStart"> -->
+          <vx-tooltip text="Mukayese Görüntüle">
             <vs-button
               style="margin-left: 5px"
               radius
@@ -1304,7 +1304,6 @@ export default {
           formattedFilters[f.name] = f.value;
         }
       }
-
 
       var newUrl = this.url.replace(
         "JsonParams=",
