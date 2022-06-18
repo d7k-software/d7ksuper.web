@@ -50,7 +50,7 @@
       </div>
     </div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-9/12">
+      <div class="vx-col w-full lg:w-full">
         <vx-card class="mt-base">
           <div class="vx-row w-full">
             <div class="vx-col w-full" style="margin-bottom: 25px">
@@ -171,15 +171,29 @@
                   alignment="right"
                   dataType="number"
                   caption="Kur"
+                  :visible="false"
                 />
-                <DxColumn
+                <!-- <DxColumn
                   :width="90"
                   data-field="PRICEUNIT"
                   alignment="center"
                   dataType="string"
                   caption="Para Birimi"
                   :allow-editing="false"
-                />
+                /> -->
+
+                <DxColumn
+                  :width="90"
+                  data-field="PRICEUNIT"
+                  caption="Para Birimi"
+                >
+                  <DxLookup
+                    :data-source="parabirimleri"
+                    display-expr="KOD"
+                    value-expr="KOD"
+                  />
+                </DxColumn>
+
                 <DxColumn
                   :width="90"
                   data-field="TL_TUTAR"
@@ -189,6 +203,7 @@
                   caption="TL Tutar"
                   :allow-editing="false"
                   :calculate-cell-value="tlTutarHesapla"
+                  :visible="false"
                 />
                 <DxColumn
                   :width="80"
@@ -197,6 +212,7 @@
                   alignment="right"
                   dataType="number"
                   caption="İskonto"
+                  :visible="false"
                 />
                 <DxColumn
                   :width="90"
@@ -206,6 +222,7 @@
                   dataType="number"
                   caption="Net Tutar"
                   :allow-editing="false"
+                  :visible="false"
                   :calculate-cell-value="calcRowNetPrice"
                 />
                 <template #picture-template="{ data }">
@@ -218,91 +235,22 @@
           </div>
         </vx-card>
       </div>
-      <div class="vx-col w-full lg:w-3/12">
-        <!-- display: none -->
-        <div id="printMe" style="margin: 10px; display: none">
-          <div
-            class="flex justify-between mb-2"
-            style="text-align: end; margin-right: 10px"
-          >
-            <span class="font-medium text-black"></span>
-            <span class="font-medium text-black">{{
-              formatDate(new Date())
-            }}</span>
-          </div>
-          <h3
-            style="
-              font-weight: 500 !important;
-              --text-opacity: 1 !important;
-              color: #22292f !important;
-              text-align: center;
-            "
-          >
-            SİPARİŞ FİŞİ
-          </h3>
-          <vs-divider />
-          <vs-table :data="siparisler">
-            <template slot="thead">
-              <vs-th>Ürün</vs-th>
-              <vs-th>Adet</vs-th>
-              <vs-th>Tutar</vs-th>
-            </template>
-            <template slot-scope="{ data }">
-              <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-                <vs-td :data="data[indextr].AD">
-                  {{ data[indextr].AD }}
-                </vs-td>
-
-                <vs-td :data="data[indextr].MIKTAR">
-                  {{ data[indextr].MIKTAR }}
-                </vs-td>
-
-                <vs-td :data="data[indextr].NET_TUTAR">
-                  {{
-                    (data[indextr].MIKTAR *
-                      data[indextr].B_OR_FIYAT_1 *
-                      data[indextr].KUR -
-                      data[indextr].ISKONTO)
-                      | toCurrency
-                  }}
-                </vs-td>
-              </vs-tr>
-            </template>
-          </vs-table>
-
-          <!-- <div
-          class="flex justify-between mb-3"
-          :data="tr" :key="indextr" v-for="(tr, indextr) in siparisler"
-        >
-          <span class="font-medium text-black">{{ tr.AD }}</span>
-          <span class="font-medium text-black">{{ tr.MIKTAR }}</span>
-          <span class="font-medium text-black">{{ tr.MIKTAR * tr.B_OR_FIYAT_1 - tr.ISKONTO | toCurrency}}</span>
-        </div> -->
-          <vs-divider />
-          <div
-            class="flex justify-between mb-3"
-            style="text-align: end; margin-right: 10px"
-          >
-            <span class="font-medium text-black"></span>
-            <span class="font-semibold text-black">Tutar</span>
-            <span class="font-medium text-black">{{
-              prices.totalPrice | toCurrency
-            }}</span>
-          </div>
-        </div>
+    </div>
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-4/12">
         <vx-card class="mt-base">
           <h4 class="font-semibold mb-3">Toplamlar</h4>
           <vs-divider />
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Tutar</h4>
             <h4 class="font-medium text-black">
-              {{ prices.price | toCurrency }}
+              {{ prices.price | toCurrency(evrakParaBirimi) }}
             </h4>
           </div>
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">İskonto</h4>
             <h4 class="font-medium text-success">
-              {{ prices.discount | toCurrency }}
+              {{ prices.discount | toCurrency(evrakParaBirimi) }}
             </h4>
           </div>
 
@@ -310,14 +258,39 @@
 
           <div class="flex justify-between font-semibold mb-3">
             <h4>Toplam Tutar</h4>
-            <h4>{{ prices.totalPrice | toCurrency }}</h4>
+            <h4>{{ prices.totalPrice | toCurrency(evrakParaBirimi) }}</h4>
           </div>
           <vs-divider />
+        </vx-card>
+      </div>
+      <div class="vx-col w-full lg:w-4/12">
+        <vx-card class="mt-base">
+          <h4 class="font-semibold mb-3">Toplamlar</h4>
+          <vs-divider />
+          <div class="flex justify-between mb-2">
+            <h4 class="font-medium text-grey">Tutar</h4>
+            <h4 class="font-medium text-black">
+              {{ prices.price | toCurrency(evrakParaBirimi) }}
+            </h4>
+          </div>
+          <div class="flex justify-between mb-2">
+            <h4 class="font-medium text-grey">İskonto</h4>
+            <h4 class="font-medium text-success">
+              {{ prices.discount | toCurrency(evrakParaBirimi) }}
+            </h4>
+          </div>
 
-          <!-- <vs-button class="w-full mb-3" @click="orderSave"
-              >Siparişi Kaydet</vs-button
-            > -->
+          <vs-divider />
 
+          <div class="flex justify-between font-semibold mb-3">
+            <h4>Toplam Tutar</h4>
+            <h4>{{ prices.totalPrice | toCurrency(evrakParaBirimi) }}</h4>
+          </div>
+          <vs-divider />
+        </vx-card>
+      </div>
+      <div class="vx-col w-full lg:w-4/12">
+        <vx-card class="mt-base">
           <vs-button
             icon="icon-save"
             icon-pack="feather"
@@ -509,6 +482,7 @@ export default {
         barkod: "",
         kodAdSource: {},
       },
+      parabirimleri: null,
       options: [],
       popupActivo: false,
       kriterler1: {},
@@ -516,6 +490,7 @@ export default {
       languages: lang,
       siparisler: [],
       selectedItemKeys: [],
+      evrakParaBirimi: "$",
       calcOkey: false,
       selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
@@ -572,6 +547,21 @@ export default {
   },
 
   methods: {
+    async getParaBirimleri() {
+      if (this.parabirimleri == null) {
+        this.kriterler1 = {
+          queryKey: "ParaBirimleriGetirKlasik",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.parabirimleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
     async siparisiKaydet() {
       if (this.SipNo.length > 0) {
         if (this.secilenMusteri != null) {
@@ -783,6 +773,7 @@ export default {
     tlTutarHesapla(row) {
       return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
     },
+
     setFocus(bool) {
       this.isFocus = bool;
     },
@@ -804,7 +795,7 @@ export default {
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSource",
+        queryKey: "ProformaCarikodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -898,6 +889,7 @@ export default {
       return netPrice;
     },
     calcTottal() {
+      console.log("dfds");
       var orders = this.dataSource.store()._array;
 
       this.prices = {
@@ -908,13 +900,22 @@ export default {
       };
 
       this.siparisler = [];
+      var prm = this.evrakParaBirimi;
+      var say = 0;
       orders.forEach((or) => {
+        say += 1;
+        if (say == 1) {
+          prm = or.PRICEUNIT == "TL" ? "₺" : or.PRICEUNIT == "USD" ? "$" : "€";
+        }
+
         this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR;
         this.prices.totalPrice +=
           or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO;
         this.prices.discount += or.ISKONTO;
         this.siparisler.push(or);
       });
+
+      this.evrakParaBirimi = prm;
 
       if (this.dataSource.store()._array.length == 0) {
         this.secilenMusteri = {};
@@ -937,33 +938,66 @@ export default {
     async ciktiAl() {
       this.$vs.loading();
 
-      var kriterler1 = {
-        metin1: String("5990"),
-        queryKey: "ProformaInvoiceEvrakBilgileriByEvrakNo",
-      };
-      var response1 = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler1
-      );
-
-      var kriterler2 = {
-        metin1: String("5990"),
-        queryKey: "ProformaInvoiceSatirBilgileri",
-      };
-      var response2 = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler2
-      );
-      var eData = response1.data.data.dataJson;
-      var sData = response2.data.data.dataJson;
-
-      // var eData = {
-      //   MUSTERIKODU_AD: "MECİT YEŞİ",
+      // var kriterler1 = {
+      //   metin1: String("5990"),
+      //   queryKey: "ProformaInvoiceEvrakBilgileriByEvrakNo",
       // };
+      // var response1 = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   kriterler1
+      // );
 
-      // var sData = {
-      //   KOD_AD: "100001",
+      // var kriterler2 = {
+      //   metin1: String("5990"),
+      //   queryKey: "ProformaInvoiceSatirBilgileri",
       // };
+      // var response2 = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   kriterler2
+      // );
+      // var eData = response1.data.data.dataJson;
+      // var sData = response2.data.data.dataJson;
+
+      var eData = [
+        {
+          MUSTERIKODU_AD: "MECİT YEŞİ",
+          ADRES1: "MECİT YEŞİ",
+          ADRES2: "MECİT YEŞİ",
+          TARIH: "MECİT YEŞİ",
+          VADE: "MECİT YEŞİ",
+        },
+      ];
+
+      var sData = [
+        {
+          KOD_AD: "100001",
+          INGACIKLAMA: "100001",
+          MIKTAR: 15,
+          BIRIM_FIYAT: 15,
+          ADET_MIKTAR: 56,
+          TUTAR: 99,
+          PARABIRIMI: "TL",
+          BRUT: 78,
+          NET: 732,
+          BRUT_BIRIM: 78,
+          NET_BIRIM: 732,
+          M3: 748,
+        },
+        {
+          KOD_AD: "100002",
+          INGACIKLAMA: "100002",
+          MIKTAR: 15,
+          BIRIM_FIYAT: 15,
+          ADET_MIKTAR: 56,
+          TUTAR: 99,
+          PARABIRIMI: "TL",
+          BRUT: 78,
+          NET: 732,
+          BRUT_BIRIM: 78,
+          NET_BIRIM: 732,
+          M3: 748,
+        },
+      ];
 
       var eDatajsonconvert = JSON.stringify(eData);
       var sDatajsonconvert = JSON.stringify(sData);
@@ -973,7 +1007,8 @@ export default {
         jsonData1: eDatajsonconvert,
         jsonData2: sDatajsonconvert,
       };
-      var response = await this.$http.get(
+
+      var response = await this.$http.post(
         "Import/ProformaInvoiceManuel",
         reqdata
       );
@@ -989,6 +1024,7 @@ export default {
   //AKTARMA AÇILACAK
   //Silme Açılacak
   created() {
+    this.getParaBirimleri();
     var self = this;
     emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {
       self.dataSource = new DataSource({
