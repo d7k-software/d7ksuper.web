@@ -1,6 +1,6 @@
 <template>
 <ul class="vx-timeline">
-    <li v-for="item in data" :key="item">
+    <li v-for="item in data" :key="item.id">
         <div class="timeline-icon bg-success">
             <feather-icon icon="PlusIcon" svgClasses="text-white stroke-current w-5 h-5" />
         </div>
@@ -24,7 +24,7 @@ export default {
     },
     watch: {
         data(old) {
-            console.log(old);
+            //console.log(old);
         }
     }
 
