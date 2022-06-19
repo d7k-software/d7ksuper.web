@@ -104,6 +104,8 @@
                 @row-removed="calcTottal"
                 :selected-row-keys="selectedItemKeys"
                 @selection-changed="selectionChanged"
+                :show-row-lines="true"
+                :word-wrap-enabled="true"
               >
                 <!-- <DxSummary>
                   column-resizing-mode="widget"
@@ -125,34 +127,47 @@
                   cell-template="picture-template"
                 />
                 <DxColumn
-                  :width="120"
+                  :width="150"
                   data-field="KOD"
-                  caption="Stok Kodu"
+                  caption="Product Code"
                   :allow-editing="false"
                 />
                 <DxColumn
                   data-field="AD"
-                  caption="Stok Adı"
+                  caption="Brand Name"
                   :allow-editing="false"
                 />
 
-                <DxColumn
-                  :width="80"
-                  data-field="MIKTAR"
-                  caption="Miktar"
-                  alignment="right"
-                  format="#,##0.###"
-                  dataType="number"
-                >
+                <DxColumn caption="Quantity" alignment="center">
+                  <DxColumn
+                    :width="80"
+                    data-field="MIKTAR"
+                    caption="Cartons"
+                    alignment="center"
+                    format="#,##0.###"
+                    dataType="number"
+                  >
+                  </DxColumn>
+
+                  <DxColumn
+                    :width="90"
+                    format="#,##0"
+                    alignment="center"
+                    dataType="number"
+                    data-field="ADET_TOPLAM"
+                    caption="PCS"
+                    :allow-editing="true"
+                    :calculate-cell-value="calcRowadetToplam"
+                  />
                 </DxColumn>
 
                 <DxColumn
                   :width="90"
                   data-field="B_OR_FIYAT_1"
                   format="#,##0.00"
-                  alignment="right"
+                  alignment="center"
                   dataType="number"
-                  caption="Birim Fiyat"
+                  caption="(Price/ Carton)"
                 />
                 <DxColumn
                   :width="80"
@@ -160,7 +175,7 @@
                   format="#,##0.00"
                   alignment="right"
                   dataType="number"
-                  caption="Tutar"
+                  caption="Total"
                   :allow-editing="false"
                   :calculate-cell-value="calcRowPrice"
                 />
@@ -183,9 +198,10 @@
                 /> -->
 
                 <DxColumn
-                  :width="90"
+                  :width="70"
+                  alignment="center"
                   data-field="PRICEUNIT"
-                  caption="Para Birimi"
+                  caption="Price Unit"
                 >
                   <DxLookup
                     :data-source="parabirimleri"
@@ -230,6 +246,263 @@
                     <img :src="data.value" style="width: 100% !important" />
                   </div>
                 </template>
+
+                <DxColumn
+                  data-field="ADRES1"
+                  caption="ADRES1"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="ADRES2"
+                  caption="ADRES2"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="KANAL"
+                  caption="KANAL"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="DEPO"
+                  caption="DEPO"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="TARIH"
+                  caption="TARIH"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="ODEMESEKLI"
+                  caption="ODEMESEKLI"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="PRICEUNIT2"
+                  caption="PRICEUNIT2"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="VADE"
+                  caption="VADE"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="ULKE"
+                  caption="ULKE"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  format="#,##0.00"
+                  alignment="right"
+                  dataType="number"
+                  data-field="NET"
+                  caption="NET"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  format="#,##0.00"
+                  alignment="right"
+                  dataType="number"
+                  data-field="BRUT"
+                  caption="BRUT"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  format="#,##0.00"
+                  alignment="right"
+                  dataType="number"
+                  data-field="M3"
+                  caption="M3"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+
+                <DxColumn caption="Weight" alignment="center">
+                  <DxColumn
+                    :width="90"
+                    format="#,##0.00"
+                    alignment="center"
+                    dataType="number"
+                    data-field="NET_TOPLAM"
+                    caption="Gross (kg)"
+                    :allow-editing="true"
+                    :calculate-cell-value="calcRowNet"
+                  />
+                  <DxColumn
+                    :width="90"
+                    format="#,##0.00"
+                    alignment="center"
+                    dataType="number"
+                    data-field="BRUT_TOPLAM"
+                    caption="Net (kg)"
+                    :allow-editing="true"
+                    :calculate-cell-value="calcRowBrut"
+                  />
+                </DxColumn>
+
+                <DxColumn caption="CBM" alignment="center">
+                  <DxColumn
+                    :width="70"
+                    format="#,##0.000"
+                    alignment="center"
+                    dataType="number"
+                    data-field="M3_TOPLAM"
+                    caption="M3"
+                    :allow-editing="true"
+                    :calculate-cell-value="calcRowM3"
+                  />
+                </DxColumn>
+
+                <DxColumn
+                  format="#,##0.00"
+                  alignment="right"
+                  dataType="number"
+                  data-field="ADET_MIKTAR"
+                  caption="ADET_MIKTAR"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+
+                <DxColumn
+                  data-field="INGACIKLAMA"
+                  caption="INGACIKLAMA"
+                  :allow-editing="false"
+                  :visible="false"
+                />
+
+                <DxColumn
+                  data-field="REFTEXT01"
+                  caption="REFTEXT01"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT02"
+                  caption="REFTEXT02"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT03"
+                  caption="REFTEXT03"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT04"
+                  caption="REFTEXT04"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT05"
+                  caption="REFTEXT05"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT06"
+                  caption="REFTEXT06"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT07"
+                  caption="REFTEXT07"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT08"
+                  caption="REFTEXT08"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT09"
+                  caption="REFTEXT09"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFTEXT10"
+                  caption="REFTEXT10"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+
+                <DxColumn
+                  data-field="REFNUM01"
+                  caption="REFNUM01"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM02"
+                  caption="REFNUM02"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM03"
+                  caption="REFNUM03"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM04"
+                  caption="REFNUM04"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM05"
+                  caption="REFNUM05"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM06"
+                  caption="REFNUM06"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM07"
+                  caption="REFNUM07"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM08"
+                  caption="REFNUM08"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM09"
+                  caption="REFNUM09"
+                  :allow-editing="true"
+                  :visible="false"
+                />
+                <DxColumn
+                  data-field="REFNUM10"
+                  caption="REFNUM10"
+                  :allow-editing="true"
+                  :visible="false"
+                />
               </DxDataGrid>
             </div>
           </div>
@@ -239,27 +512,41 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-4/12">
         <vx-card class="mt-base">
-          <h4 class="font-semibold mb-3">Toplamlar</h4>
+          <h4 class="font-semibold mb-3">Packing Total</h4>
           <vs-divider />
           <div class="flex justify-between mb-2">
-            <h4 class="font-medium text-grey">Tutar</h4>
+            <h4 class="font-medium text-grey">Total Pcs</h4>
             <h4 class="font-medium text-black">
-              {{ prices.price | toCurrency(evrakParaBirimi) }}
+              {{ toplamVeriler.adet }}
             </h4>
           </div>
           <div class="flex justify-between mb-2">
-            <h4 class="font-medium text-grey">İskonto</h4>
-            <h4 class="font-medium text-success">
-              {{ prices.discount | toCurrency(evrakParaBirimi) }}
+            <h4 class="font-medium text-grey">Total Gross (kg)</h4>
+            <h4 class="font-medium text-black">
+              {{ toplamVeriler.brut }}
+            </h4>
+          </div>
+          <div class="flex justify-between mb-2">
+            <h4 class="font-medium text-grey">Total Net (kg)</h4>
+            <h4 class="font-medium text-black">
+              {{ toplamVeriler.net }}
             </h4>
           </div>
 
-          <vs-divider />
-
-          <div class="flex justify-between font-semibold mb-3">
-            <h4>Toplam Tutar</h4>
-            <h4>{{ prices.totalPrice | toCurrency(evrakParaBirimi) }}</h4>
+          <div class="flex justify-between mb-2">
+            <h4 class="font-medium text-grey">Total Volume</h4>
+            <h4 class="font-medium text-black">
+              {{ toplamVeriler.m3 }}
+            </h4>
           </div>
+
+          <div class="flex justify-between mb-2">
+            <h4 class="font-medium text-grey">Total Cartons</h4>
+            <h4 class="font-medium text-black">
+              {{ toplamVeriler.koli }}
+            </h4>
+          </div>
+
           <vs-divider />
         </vx-card>
       </div>
@@ -274,7 +561,7 @@
             </h4>
           </div>
           <div class="flex justify-between mb-2">
-            <h4 class="font-medium text-grey">İskonto</h4>
+            <h4 class="font-medium text-grey">Freight</h4>
             <h4 class="font-medium text-success">
               {{ prices.discount | toCurrency(evrakParaBirimi) }}
             </h4>
@@ -459,6 +746,14 @@ export default {
         tax: 0,
         totalPrice: 0,
       },
+
+      toplamVeriler: {
+        brut: 0,
+        net: 0,
+        m3: 0,
+        adet: 0,
+        koli: 0,
+      },
       musteriler: [],
       SipNo: "",
       popupActive: false,
@@ -584,6 +879,42 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
+                ADRES1: or.ADRES1,
+                ADRES2: or.ADRES2,
+                KANAL: or.KANAL,
+                DEPO: or.DEPO,
+                TARIH: or.TARIH,
+                ODEMESEKLI: or.ODEMESEKLI,
+                PRICEUNIT2: or.PRICEUNIT2,
+                VADE: or.VADE,
+                ULKE: or.ULKE,
+                NET: or.NET,
+                BRUT: or.BRUT,
+                M3: or.M3,
+                ADET_MIKTAR: or.ADET_MIKTAR,
+                INGACIKLAMA: or.INGACIKLAMA,
+
+                REFTEXT01: or.REFTEXT01,
+                REFTEXT02: or.REFTEXT02,
+                REFTEXT03: or.REFTEXT03,
+                REFTEXT04: or.REFTEXT04,
+                REFTEXT05: or.REFTEXT05,
+                REFTEXT06: or.REFTEXT06,
+                REFTEXT07: or.REFTEXT07,
+                REFTEXT08: or.REFTEXT08,
+                REFTEXT09: or.REFTEXT09,
+                REFTEXT10: or.REFTEXT10,
+
+                REFNUM01: or.REFNUM01,
+                REFNUM02: or.REFNUM02,
+                REFNUM03: or.REFNUM03,
+                REFNUM04: or.REFNUM04,
+                REFNUM05: or.REFNUM05,
+                REFNUM06: or.REFNUM06,
+                REFNUM07: or.REFNUM07,
+                REFNUM08: or.REFNUM08,
+                REFNUM09: or.REFNUM09,
+                REFNUM10: or.REFNUM10,
               };
               req.push(reqItem);
             });
@@ -624,6 +955,42 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
+                ADRES1: or.ADRES1,
+                ADRES2: or.ADRES2,
+                KANAL: or.KANAL,
+                DEPO: or.DEPO,
+                TARIH: or.TARIH,
+                ODEMESEKLI: or.ODEMESEKLI,
+                PRICEUNIT2: or.PRICEUNIT2,
+                VADE: or.VADE,
+                ULKE: or.ULKE,
+                NET: or.NET,
+                BRUT: or.BRUT,
+                M3: or.M3,
+                ADET_MIKTAR: or.ADET_MIKTAR,
+                INGACIKLAMA: or.INGACIKLAMA,
+
+                REFTEXT01: or.REFTEXT01,
+                REFTEXT02: or.REFTEXT02,
+                REFTEXT03: or.REFTEXT03,
+                REFTEXT04: or.REFTEXT04,
+                REFTEXT05: or.REFTEXT05,
+                REFTEXT06: or.REFTEXT06,
+                REFTEXT07: or.REFTEXT07,
+                REFTEXT08: or.REFTEXT08,
+                REFTEXT09: or.REFTEXT09,
+                REFTEXT10: or.REFTEXT10,
+
+                REFNUM01: or.REFNUM01,
+                REFNUM02: or.REFNUM02,
+                REFNUM03: or.REFNUM03,
+                REFNUM04: or.REFNUM04,
+                REFNUM05: or.REFNUM05,
+                REFNUM06: or.REFNUM06,
+                REFNUM07: or.REFNUM07,
+                REFNUM08: or.REFNUM08,
+                REFNUM09: or.REFNUM09,
+                REFNUM10: or.REFNUM10,
               };
               req.push(reqItem);
             });
@@ -768,10 +1135,31 @@ export default {
         totalPrice: 0,
       };
 
+      this.toplamVeriler = {
+        brut: 0,
+        net: 0,
+        m3: 0,
+        adet: 0,
+        koli: 0,
+      };
+
       console.log("ıooı");
     },
     tlTutarHesapla(row) {
       return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
+    },
+
+    calcRowNet(row) {
+      return row.MIKTAR * row.NET;
+    },
+    calcRowBrut(row) {
+      return row.MIKTAR * row.BRUT;
+    },
+    calcRowM3(row) {
+      return row.MIKTAR * row.M3;
+    },
+    calcRowadetToplam(row) {
+      return row.MIKTAR * row.ADET_MIKTAR;
     },
 
     setFocus(bool) {
@@ -899,6 +1287,14 @@ export default {
         totalPrice: 0,
       };
 
+      this.toplamVeriler = {
+        brut: 0,
+        net: 0,
+        m3: 0,
+        adet: 0,
+        koli: 0,
+      };
+
       this.siparisler = [];
       var prm = this.evrakParaBirimi;
       var say = 0;
@@ -912,9 +1308,18 @@ export default {
         this.prices.totalPrice +=
           or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO;
         this.prices.discount += or.ISKONTO;
+
+        this.toplamVeriler.brut += or.MIKTAR * or.BRUT;
+        this.toplamVeriler.net += or.MIKTAR * or.NET;
+        this.toplamVeriler.m3 += or.MIKTAR * or.M3;
+        this.toplamVeriler.adet += or.MIKTAR * or.ADET_MIKTAR;
+        this.toplamVeriler.koli += or.MIKTAR;
         this.siparisler.push(or);
       });
 
+      this.toplamVeriler.brut = Math.round(this.toplamVeriler.brut).toFixed(2);
+      this.toplamVeriler.net = Math.round(this.toplamVeriler.net).toFixed(2);
+      this.toplamVeriler.m3 = Math.round(this.toplamVeriler.m3).toFixed(2);
       this.evrakParaBirimi = prm;
 
       if (this.dataSource.store()._array.length == 0) {
@@ -922,6 +1327,7 @@ export default {
         this.SipNo = "";
       }
     },
+
     orderSave() {
       //postgre sql e ekleyelim
       //müsteri adı
@@ -1106,6 +1512,8 @@ function dateConvert(deger) {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
+
+
 
 <style scoped>
 .options {
