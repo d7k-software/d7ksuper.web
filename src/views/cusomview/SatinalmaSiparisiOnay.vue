@@ -875,62 +875,35 @@ export default {
     },
     async ErpKaydet() {
       var satirdata = this.dataSourceDetay.store()._array;
-      const req = [];
-      satirdata.forEach((or) => {
-        const reqItem = {
-          ARTNO: or.ARTNO,
-          STATUS: or.STATUS,
-          REFTEXT02: or.REFTEXT02,
+      await satirdata.forEach((or) => {
+        this.kriterler1 = {
+          metin1: ("                   " + or.ARTNO.trim()).substr(-16),
+          metin2: or.STATUS,
+          metin3: or.REFTEXT02,
+          queryKey: "SatinalmaSiparisiOnayUpdate",
         };
-        req.push(reqItem);
+        this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
       });
 
-      var jsonmodel = {
-        EVRAKNO: this.evrakno,
-        data: req,
+      this.kriterler1 = {
+        metin1: "STOK46E",
+        metin2: this.evrakno,
+        metin9: "Olumlu",
+        queryKey: "KilitliTutulanEvragiBosalt",
       };
-      var jsonconvert = JSON.stringify(jsonmodel);
+      this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
 
-      var request = {
-        FunctionName: "SatinalmaSiparisiOnay",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert,
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
-      if (response == null) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
+      this.popupAdd = false;
 
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        this.popupAdd = false;
-        this.ListeleClick();
-      }
+      this.$vs.dialog({
+        color: "success",
+        title: "Başarılı",
+        text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+        acceptText: "Kapat",
+        accept: null,
+      });
+      this.ListeleClick();
     },
 
     onay(data) {
@@ -943,6 +916,7 @@ export default {
       data.data.STATUS = "R";
       this.odaklansatirdataid = data.data.ID;
     },
+
     tamamla() {
       var sonListe = this.dataSourceDetay
         .store()
