@@ -384,6 +384,14 @@
       :comp="comp"
     />
 
+<ucantay-SisnetSistemStokDevirRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UcantaySisnetSistemStokDevirRaporu'"
+      :comp="comp"
+    />
+
+
+
     <!-- @dinamic-viewer-soyle="soyle" -->
 
     <!-- SİNA TEKSTİL -->
@@ -511,6 +519,8 @@ import ProformaInvoiceList from "../cusomview/ProformaInvoiceList";
 import ProformaCreate from "../cusomview/ProformaCreate";
 import ProformaCreated from "../cusomview/ProformaCreated";
 
+import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistemStokDevirRaporu";
+
 export default {
   components: {
     "dinamic-master-table": DinamicMasterTable,
@@ -597,6 +607,8 @@ export default {
     "satis-ProformaInvoiceList": ProformaInvoiceList,
     "satis-ProformaCreate": ProformaCreate,
     "satis-ProformaCreated": ProformaCreated,
+
+    "ucantay-SisnetSistemStokDevirRaporu": UcantaySisnetSistemStokDevirRaporu,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
