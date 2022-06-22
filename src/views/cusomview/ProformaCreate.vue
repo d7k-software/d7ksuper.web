@@ -1074,6 +1074,15 @@ export default {
 
         if (response !== null) {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
+          this.parabirimleri.forEach((or) => {
+            if (or.KOD == "TL") {
+              or.KOD2 = "₺";
+            } else if (or.KOD == "USD") {
+              or.KOD2 = "$";
+            } else if (or.KOD == "EUR") {
+              or.KOD2 = "€";
+            }
+          });
         }
         //console.log(JSON.parse(response.data.data.dataJson));
       }
@@ -1116,14 +1125,12 @@ export default {
         notify("Ürün Girişi Yapınız.", "error", 1000);
         return;
       }
-
       if (this.SipNo.length > 0) {
         //update
         if (this.secilenMusteri != null) {
           if (this.secilenMusteri.KOD.length > 0) {
             this.$vs.loading();
             var orders = this.dataSource.store()._array;
-
             const req = [];
             orders.forEach((or) => {
               const reqItem = {
@@ -1146,8 +1153,9 @@ export default {
                 DEPO: or.DEPO,
                 TARIH: or.TARIH,
                 ODEMESEKLI: or.ODEMESEKLI,
+
                 PRICEUNIT2: this.parabirimleri
-                  .filter((s) => s.KOD == or.PRICEUNIT)[0]
+                  .filter((s) => s.KOD.trim() == or.PRICEUNIT.trim())[0]
                   .KOD2.trim(),
                 VADE: this.VadeSecim,
                 ULKE: this.UlkeSecim,
@@ -1179,6 +1187,7 @@ export default {
                 REFNUM09: or.REFNUM09,
                 REFNUM10: or.REFNUM10,
               };
+              console.log(reqItem);
               req.push(reqItem);
             });
 
@@ -1226,7 +1235,7 @@ export default {
                 TARIH: or.TARIH,
                 ODEMESEKLI: or.ODEMESEKLI,
                 PRICEUNIT2: this.parabirimleri
-                  .filter((s) => s.KOD == or.PRICEUNIT)[0]
+                  .filter((s) => s.KOD.trim() == or.PRICEUNIT.trim())[0]
                   .KOD2.trim(),
                 VADE: this.VadeSecim,
                 ULKE: this.UlkeSecim,
@@ -1572,12 +1581,22 @@ export default {
       orders.forEach((or) => {
         say += 1;
         if (say == 1) {
-          prm = or.PRICEUNIT == "TL" ? "₺" : or.PRICEUNIT == "USD" ? "$" : "€";
+          prm = this.parabirimleri
+            .filter((s) => s.KOD == or.PRICEUNIT)[0]
+            .KOD2.trim();
+          // prm =
+          //   ((or.PRICEUNIT.trim() === "TL" ? "₺" : or.PRICEUNIT.trim()) ===
+          //   "USD"
+          //     ? "$"
+          //     : or.PRICEUNIT.trim()) === "EUR"
+          //     ? "€"
+          //     : or.PRICEUNIT.trim();
         }
+
         this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR;
         this.prices.totalPrice +=
           or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO;
-        this.prices.totalPrice = this.prices.totalPrice + parseInt(this.navlun);
+
         this.prices.discount += or.ISKONTO;
 
         this.toplamVeriler.brut += or.MIKTAR * or.BRUT;
@@ -1588,6 +1607,8 @@ export default {
         this.siparisler.push(or);
       });
 
+      // Bu kısımda para girilen navlun değeri int olarak çevrilerek toplam parabirimine ekleniyor.
+      this.prices.totalPrice = this.prices.totalPrice + parseInt(this.navlun);
       this.toplamVeriler.brut = Math.round(this.toplamVeriler.brut).toFixed(2);
       this.toplamVeriler.net = Math.round(this.toplamVeriler.net).toFixed(2);
       this.toplamVeriler.m3 = Math.round(this.toplamVeriler.m3).toFixed(2);
@@ -1667,6 +1688,7 @@ export default {
           VADE: this.VadeSecim,
           ULKE: this.UlkeSecim,
           REFTEXT02: this.YuklemeSekli,
+          NAVLUN: parseInt(this.navlun),
         },
       ];
       var orders = this.dataSource.store()._array;
@@ -1690,7 +1712,6 @@ export default {
           BRUT_BIRIM: or.BRUT,
           NET_BIRIM: or.NET,
           M3: or.MIKTAR * or.M3,
-          REFNUM01: this.navlun,
         };
         exc.push(excelData);
       });

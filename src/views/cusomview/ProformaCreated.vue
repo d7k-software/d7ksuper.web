@@ -233,7 +233,6 @@ export default {
         { dataField: "MusteriAD", caption: "Müşteri Adı" },
         { dataField: "NET_TUTAR", caption: "Tutar", format: "#,##0.###" },
         { dataField: "PRICEUNIT", caption: "Para Birimi" },
-        { dataField: "PRICEUNIT2", caption: "Para Birimi2" },
 
         { dataField: "OLUSTURAN", caption: "Siparişi Oluşturan" },
         {
