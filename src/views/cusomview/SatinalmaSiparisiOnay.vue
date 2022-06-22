@@ -4,6 +4,22 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
+
+         <vs-radio
+          color="success"
+          v-model="acikkapali"
+          vs-value="A"
+          style="width: 190px"
+          >Onay Bekleyenler</vs-radio
+        >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="K"
+          style="width: 180px"
+          >Onaylananlar</vs-radio
+        >
+
         <vs-button
           style="
             width: 220px;
@@ -502,6 +518,7 @@ export default {
     return {
       url: "",
       evrakno: "",
+      acikkapali: "A",
       columns: [
         {
           visibleIndex: 0,
@@ -763,8 +780,17 @@ export default {
     async ListeleClick() {
       this.$vs.loading();
 
+      var key = "";
+      if (this.acikkapali == "A") {
+        key = "SatinalmaSiparisiOnayEvrakGetir";
+      }
+
+      if (this.acikkapali == "K") {
+        key = "SatinalmaSiparisiOnayEvrakGetirKapali";
+      }
+
       this.kriterler1 = {
-        queryKey: "SatinalmaSiparisiOnayEvrakGetir",
+        queryKey: key,
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
