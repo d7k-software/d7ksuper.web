@@ -893,6 +893,7 @@ export default {
   },
   data() {
     return {
+      users:null,
       languages: lang,
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -1254,7 +1255,7 @@ export default {
                 REFTEXT07: or.REFTEXT07,
                 REFTEXT08: or.REFTEXT08,
                 REFTEXT09: or.REFTEXT09,
-                REFTEXT10: or.REFTEXT10,
+                REFTEXT10: this.users.email,
 
                 REFNUM01: parseInt(this.navlun),
                 REFNUM02: or.REFNUM02,
@@ -1744,6 +1745,7 @@ export default {
   //AKTARMA AÇILACAK
   //Silme Açılacak
   created() {
+    this.users = JSON.parse(localStorage.getItem("UserData"));
     this.getYuklemeSekilleri();
     this.getParaBirimleri();
     this.getUlkeler();
