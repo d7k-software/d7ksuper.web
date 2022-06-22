@@ -152,7 +152,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>Sipariş Numarası</span>
+        <span>Parti Numarası</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <DxTextBox :value.sync="addUnsuitabilityReques.orderNo">
@@ -203,7 +203,7 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>Hatanın Kayanğı</span>
+        <span>Hatanın Yeri</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
         <vs-select
@@ -459,7 +459,7 @@ export default {
         loading(false);
       });
     },
-    
+
     openCustomerPopup() {
       this.openCustomer = true;
     },
@@ -543,10 +543,10 @@ export default {
       this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=${this.responseId}&uygulamaAdi=Uygunsuzluk&firmaAdi=${firmSelected[1]}&UserId=${this.users.id}&documentName=asdasd`;
       var files = this.$refs.upload.filesx;
       var request = new FormData();
-      
-      var index=0;
+
+      var index = 0;
       files.forEach((element) => {
-        request.append("file["+index+"]", element);
+        request.append("file[" + index + "]", element);
         index++;
       });
 

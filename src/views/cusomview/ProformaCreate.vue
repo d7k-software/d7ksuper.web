@@ -49,6 +49,84 @@
         >
       </div>
     </div>
+    <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-col w-full" style="margin-left: 3%">
+          <span>Vade Seçiniz</span>
+        </div>
+        <vs-select
+          style="margin-left: 3%"
+          placeholder="Vade Seçiniz"
+          :options="vadeler"
+          autocomplete
+          class="selectExample"
+          label=""
+          v-model="VadeSecim"
+          width="100%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in vadeler"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-col w-full">
+          <span>Ülke Seçiniz</span>
+        </div>
+        <vs-select
+          placeholder="Ülke Seçiniz"
+          :options="ulkeler"
+          autocomplete
+          class="selectExample"
+          label=""
+          v-model="UlkeSecim"
+          width="100%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in ulkeler"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-col w-full">
+          <span>Yükleme Şekli Seçiniz</span>
+        </div>
+        <vs-select
+          placeholder="Yükleme Şekli Seçiniz"
+          :options="yuklemesekilleri"
+          autocomplete
+          class="selectExample"
+          label=""
+          v-model="YuklemeSekli"
+          width="100%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in yuklemesekilleri"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-3/12">
+        <div class="vx-col w-full">
+          <span>Freight</span>
+        </div>
+        <vs-input
+          class="w-full"
+          type="number"
+          style="width: 100% !important"
+          v-model="navlun"
+          @change="calcTottal"
+        />
+      </div>
+    </div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
         <vx-card class="mt-base">
@@ -114,8 +192,9 @@
                 <DxEditing
                   :allow-updating="true"
                   :allow-adding="false"
-                  :allow-deleting="true"
                   mode="cell"
+                  :allow-deleting="true"
+                  :use-icons="true"
                 />
                 <DxPaging :enabled="false" />
                 <DxColumn data-field="ID" caption="ID" :visible="false" />
@@ -211,6 +290,13 @@
                 </DxColumn>
 
                 <DxColumn
+                  data-field="PRICEUNIT2"
+                  caption="PRICEUNIT2"
+                  :visible="false"
+                >
+                </DxColumn>
+
+                <DxColumn
                   :width="90"
                   data-field="TL_TUTAR"
                   format="#,##0.00"
@@ -283,12 +369,7 @@
                   :allow-editing="true"
                   :visible="false"
                 />
-                <DxColumn
-                  data-field="PRICEUNIT2"
-                  caption="PRICEUNIT2"
-                  :allow-editing="true"
-                  :visible="false"
-                />
+
                 <DxColumn
                   data-field="VADE"
                   caption="VADE"
@@ -336,7 +417,7 @@
                     alignment="center"
                     dataType="number"
                     data-field="NET_TOPLAM"
-                    caption="Gross (kg)"
+                    caption="Net (kg)"
                     :allow-editing="true"
                     :calculate-cell-value="calcRowNet"
                   />
@@ -346,7 +427,7 @@
                     alignment="center"
                     dataType="number"
                     data-field="BRUT_TOPLAM"
-                    caption="Net (kg)"
+                    caption="Gross (kg)"
                     :allow-editing="true"
                     :calculate-cell-value="calcRowBrut"
                   />
@@ -503,6 +584,52 @@
                   :allow-editing="true"
                   :visible="false"
                 />
+                <DxColumn
+                  :width="60"
+                  alignment="center"
+                  caption="Satır Detay"
+                  fixedPosition="right"
+                  cellTemplate="kartTemplate"
+                />
+                <template #kartTemplate="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-button
+                        color="warning"
+                        style="
+                          padding: 0.25rem 2rem !important;
+                          margin-left: 2%;
+                          padding-left: 0px !important;
+                          width: 40px;
+                        "
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-edit"
+                          @click="detaygir(data)"
+                        />
+                      </vs-button>
+                    </div>
+                    <!-- <div class="vx-col w-full lg:w-4/12">
+                      <vs-button
+                        color="danger"
+                        style="
+                          padding: 0.15rem 2rem !important;
+                          margin-left: 10px;
+                          padding-left: 0px !important;
+                          width: 40px;
+                        "
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-trash-2"
+                        />
+                      </vs-button>
+                    </div> -->
+                  </div>
+                </template>
               </DxDataGrid>
             </div>
           </div>
@@ -534,7 +661,7 @@
           </div>
 
           <div class="flex justify-between mb-2">
-            <h4 class="font-medium text-grey">Total Volume</h4>
+            <h4 class="font-medium text-grey">Total M3</h4>
             <h4 class="font-medium text-black">
               {{ toplamVeriler.m3 }}
             </h4>
@@ -563,7 +690,7 @@
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Freight</h4>
             <h4 class="font-medium text-success">
-              {{ prices.discount | toCurrency(evrakParaBirimi) }}
+              {{ parseInt(this.navlun) | toCurrency(evrakParaBirimi) }}
             </h4>
           </div>
 
@@ -606,6 +733,38 @@
         </vx-card>
       </div>
     </div>
+    <vs-popup
+      class="holamundo"
+      title="Başlık"
+      height="auto"
+      :active.sync="actionpopup"
+      ><div class="text" style="margin: 3% !important">
+        <p style="text-align: center !important">
+          <b> Lütfen ...</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 2% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="popupgonder()"
+            >Gönder</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="popupkapat()"
+            >İptal</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -643,12 +802,12 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
+import * as lang from "vuejs-datepicker/src/locale";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
-import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
 import DxDateBox from "devextreme-vue/date-box";
-import DatePicker from "vue2-datepicker";
+import Datepicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
@@ -686,6 +845,7 @@ export default {
   components: {
     DxCheckBox,
     DxPopup,
+    Datepicker,
     DxScrollView,
     vSelect,
     Field,
@@ -717,7 +877,6 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
-    DatePicker,
     DxScrolling,
     DxEditing,
     DxLookup,
@@ -734,6 +893,7 @@ export default {
   },
   data() {
     return {
+      languages: lang,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -754,6 +914,9 @@ export default {
         adet: 0,
         koli: 0,
       },
+
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+
       musteriler: [],
       SipNo: "",
       popupActive: false,
@@ -777,12 +940,11 @@ export default {
         barkod: "",
         kodAdSource: {},
       },
-      parabirimleri: null,
+
       options: [],
       popupActivo: false,
       kriterler1: {},
       popupAdd: false,
-      languages: lang,
       siparisler: [],
       selectedItemKeys: [],
       evrakParaBirimi: "$",
@@ -797,6 +959,7 @@ export default {
         this.selectedItemKeys = [];
         this.dataSource.reload();
       },
+
       sevkIrsaliyesiRequesti: {
         CustomerCode: "",
         AddressCode: "",
@@ -837,11 +1000,68 @@ export default {
           },
         ],
       },
+      navlun: 0,
+      parabirimleri: null,
+      yuklemesekilleri: null,
+      ulkeler: null,
+      vadeler: null,
+      YuklemeSekli: "",
       secilenMusteri: null,
+      secilenUlke: null,
+      secilenYukleme: null,
+      VadeSecim: "",
+      UlkeSecim: "",
+      actionpopup: false,
     };
   },
 
   methods: {
+    async getYuklemeSekilleri() {
+      if (this.yuklemesekilleri == null) {
+        this.kriterler1 = {
+          queryKey: "YuklemeSekliGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.yuklemesekilleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
+    async getVadeler() {
+      if (this.vadeler == null) {
+        this.kriterler1 = {
+          queryKey: "VadeGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.vadeler = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
+    async getUlkeler() {
+      if (this.ulkeler == null) {
+        this.kriterler1 = {
+          queryKey: "UlkeleriGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.ulkeler = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
+
     async getParaBirimleri() {
       if (this.parabirimleri == null) {
         this.kriterler1 = {
@@ -855,14 +1075,55 @@ export default {
         if (response !== null) {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
         }
+        //console.log(JSON.parse(response.data.data.dataJson));
       }
     },
+    async detaygir(data) {
+      this.actionpopup = true;
+      console.log(data.data);
+    },
+    async popupgonder() {
+      this.actionpopup = false;
+
+      console.log("gönder");
+    },
+    async popupkapat() {
+      console.log("Kapat");
+      this.actionpopup = false;
+    },
+
     async siparisiKaydet() {
+      if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
+        notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
+        return;
+      }
+      if (this.UlkeSecim == null || this.UlkeSecim == "") {
+        notify("Ülke Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (this.VadeSecim == null || this.VadeSecim == "") {
+        notify("Vade Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (this.VadeSecim == null || this.VadeSecim == "") {
+        notify("Vade Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (
+        this.dataSource.store()._array == null ||
+        this.dataSource.store()._array == ""
+      ) {
+        notify("Ürün Girişi Yapınız.", "error", 1000);
+        return;
+      }
+
       if (this.SipNo.length > 0) {
+        //update
         if (this.secilenMusteri != null) {
           if (this.secilenMusteri.KOD.length > 0) {
             this.$vs.loading();
             var orders = this.dataSource.store()._array;
+
             const req = [];
             orders.forEach((or) => {
               const reqItem = {
@@ -879,23 +1140,25 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
-                ADRES1: or.ADRES1,
-                ADRES2: or.ADRES2,
+                ADRES1: this.secilenMusteri.ADRES1,
+                ADRES2: this.secilenMusteri.ADRES2,
                 KANAL: or.KANAL,
                 DEPO: or.DEPO,
                 TARIH: or.TARIH,
                 ODEMESEKLI: or.ODEMESEKLI,
-                PRICEUNIT2: or.PRICEUNIT2,
-                VADE: or.VADE,
-                ULKE: or.ULKE,
+                PRICEUNIT2: this.parabirimleri
+                  .filter((s) => s.KOD == or.PRICEUNIT)[0]
+                  .KOD2.trim(),
+                VADE: this.VadeSecim,
+                ULKE: this.UlkeSecim,
                 NET: or.NET,
                 BRUT: or.BRUT,
                 M3: or.M3,
                 ADET_MIKTAR: or.ADET_MIKTAR,
                 INGACIKLAMA: or.INGACIKLAMA,
-
+                TUTAR: or.TUTAR,
                 REFTEXT01: or.REFTEXT01,
-                REFTEXT02: or.REFTEXT02,
+                REFTEXT02: this.YuklemeSekli,
                 REFTEXT03: or.REFTEXT03,
                 REFTEXT04: or.REFTEXT04,
                 REFTEXT05: or.REFTEXT05,
@@ -905,7 +1168,7 @@ export default {
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: or.REFTEXT10,
 
-                REFNUM01: or.REFNUM01,
+                REFNUM01: parseInt(this.navlun),
                 REFNUM02: or.REFNUM02,
                 REFNUM03: or.REFNUM03,
                 REFNUM04: or.REFNUM04,
@@ -934,6 +1197,7 @@ export default {
           notify("Önce müşteri seçiniz.", "error", 1000);
         }
       } else {
+        //insert
         //burada servis yazıp oradya istek atacağız
         if (this.secilenMusteri != null) {
           if (this.secilenMusteri.KOD.length > 0) {
@@ -955,23 +1219,25 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
-                ADRES1: or.ADRES1,
-                ADRES2: or.ADRES2,
+                ADRES1: this.secilenMusteri.ADRES1,
+                ADRES2: this.secilenMusteri.ADRES2,
                 KANAL: or.KANAL,
                 DEPO: or.DEPO,
                 TARIH: or.TARIH,
                 ODEMESEKLI: or.ODEMESEKLI,
-                PRICEUNIT2: or.PRICEUNIT2,
-                VADE: or.VADE,
-                ULKE: or.ULKE,
+                PRICEUNIT2: this.parabirimleri
+                  .filter((s) => s.KOD == or.PRICEUNIT)[0]
+                  .KOD2.trim(),
+                VADE: this.VadeSecim,
+                ULKE: this.UlkeSecim,
                 NET: or.NET,
                 BRUT: or.BRUT,
                 M3: or.M3,
                 ADET_MIKTAR: or.ADET_MIKTAR,
                 INGACIKLAMA: or.INGACIKLAMA,
-
+                TUTAR: or.TUTAR,
                 REFTEXT01: or.REFTEXT01,
-                REFTEXT02: or.REFTEXT02,
+                REFTEXT02: this.YuklemeSekli,
                 REFTEXT03: or.REFTEXT03,
                 REFTEXT04: or.REFTEXT04,
                 REFTEXT05: or.REFTEXT05,
@@ -981,7 +1247,7 @@ export default {
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: or.REFTEXT10,
 
-                REFNUM01: or.REFNUM01,
+                REFNUM01: parseInt(this.navlun),
                 REFNUM02: or.REFNUM02,
                 REFNUM03: or.REFNUM03,
                 REFNUM04: or.REFNUM04,
@@ -1116,13 +1382,16 @@ export default {
       }
     },
     yeniSiparis() {
-      console.log("dsada");
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
         }),
       });
+      this.VadeSecim = "";
+      this.UlkeSecim = "";
+      this.YuklemeSekli = "";
+      this.navlun = 0;
       this.secilenMusteri = {
         AD: "",
         KOD: "",
@@ -1143,7 +1412,7 @@ export default {
         koli: 0,
       };
 
-      console.log("ıooı");
+      //console.log("ıooı");
     },
     tlTutarHesapla(row) {
       return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
@@ -1189,6 +1458,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.musteriler = JSON.parse(res.data.data.dataJson);
+
           loading(false);
         });
     },
@@ -1201,6 +1471,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
+          //console.log(vm.options);
           loading(false);
         });
     },
@@ -1277,7 +1548,6 @@ export default {
       return netPrice;
     },
     calcTottal() {
-      console.log("dfds");
       var orders = this.dataSource.store()._array;
 
       this.prices = {
@@ -1298,15 +1568,16 @@ export default {
       this.siparisler = [];
       var prm = this.evrakParaBirimi;
       var say = 0;
+
       orders.forEach((or) => {
         say += 1;
         if (say == 1) {
           prm = or.PRICEUNIT == "TL" ? "₺" : or.PRICEUNIT == "USD" ? "$" : "€";
         }
-
         this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR;
         this.prices.totalPrice +=
           or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO;
+        this.prices.totalPrice = this.prices.totalPrice + parseInt(this.navlun);
         this.prices.discount += or.ISKONTO;
 
         this.toplamVeriler.brut += or.MIKTAR * or.BRUT;
@@ -1342,8 +1613,31 @@ export default {
       //en son yazdırma kısmı
     },
     async ciktiAl() {
-      this.$vs.loading();
+      if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
+        notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
+        return;
+      }
 
+      if (this.UlkeSecim == null || this.UlkeSecim == "") {
+        notify("Ülke Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (this.VadeSecim == null || this.VadeSecim == "") {
+        notify("Vade Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (this.secilenMusteri == null || this.secilenMusteri == "") {
+        notify("Önce Müşteri Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      if (
+        this.dataSource.store()._array == null ||
+        this.dataSource.store()._array == ""
+      ) {
+        notify("Ürün Girişi Yapınız.", "error", 1000);
+        return;
+      }
+      this.$vs.loading();
       // var kriterler1 = {
       //   metin1: String("5990"),
       //   queryKey: "ProformaInvoiceEvrakBilgileriByEvrakNo",
@@ -1366,44 +1660,43 @@ export default {
 
       var eData = [
         {
-          MUSTERIKODU_AD: "MECİT YEŞİ",
-          ADRES1: "MECİT YEŞİ",
-          ADRES2: "MECİT YEŞİ",
-          TARIH: "MECİT YEŞİ",
-          VADE: "MECİT YEŞİ",
+          MUSTERIKODU_AD: this.secilenMusteri.AD,
+          ADRES1: this.secilenMusteri.ADRES1,
+          ADRES2: this.secilenMusteri.ADRES2,
+          TARIH: "TARIH",
+          VADE: this.VadeSecim,
+          ULKE: this.UlkeSecim,
+          REFTEXT02: this.YuklemeSekli,
         },
       ];
+      var orders = this.dataSource.store()._array;
+      const exc = [];
+      // console.log(
+      //   this.parabirimleri.filter((s) => s.KOD == or.PRICEUNIT)[0].KOD2.trim()
+      // );
+      orders.forEach(async (or) => {
+        const excelData = {
+          KOD_AD: or.KOD + " " + or.AD,
+          INGACIKLAMA: or.INGACIKLAMA,
+          MIKTAR: or.MIKTAR,
+          BIRIM_FIYAT: or.B_OR_FIYAT_1,
+          ADET_MIKTAR: or.MIKTAR * or.ADET_MIKTAR,
+          TUTAR: or.MIKTAR * or.B_OR_FIYAT_1,
+          PARABIRIMI: this.parabirimleri
+            .filter((s) => s.KOD == or.PRICEUNIT)[0]
+            .KOD2.trim(),
+          BRUT: or.MIKTAR * or.BRUT,
+          NET: or.MIKTAR * or.NET,
+          BRUT_BIRIM: or.BRUT,
+          NET_BIRIM: or.NET,
+          M3: or.MIKTAR * or.M3,
+          REFNUM01: this.navlun,
+        };
+        exc.push(excelData);
+      });
+      //console.log(exc);
 
-      var sData = [
-        {
-          KOD_AD: "100001",
-          INGACIKLAMA: "100001",
-          MIKTAR: 15,
-          BIRIM_FIYAT: 15,
-          ADET_MIKTAR: 56,
-          TUTAR: 99,
-          PARABIRIMI: "TL",
-          BRUT: 78,
-          NET: 732,
-          BRUT_BIRIM: 78,
-          NET_BIRIM: 732,
-          M3: 748,
-        },
-        {
-          KOD_AD: "100002",
-          INGACIKLAMA: "100002",
-          MIKTAR: 15,
-          BIRIM_FIYAT: 15,
-          ADET_MIKTAR: 56,
-          TUTAR: 99,
-          PARABIRIMI: "TL",
-          BRUT: 78,
-          NET: 732,
-          BRUT_BIRIM: 78,
-          NET_BIRIM: 732,
-          M3: 748,
-        },
-      ];
+      var sData = exc;
 
       var eDatajsonconvert = JSON.stringify(eData);
       var sDatajsonconvert = JSON.stringify(sData);
@@ -1430,31 +1723,52 @@ export default {
   //AKTARMA AÇILACAK
   //Silme Açılacak
   created() {
+    this.getYuklemeSekilleri();
     this.getParaBirimleri();
+    this.getUlkeler();
+    this.getVadeler();
     var self = this;
-    emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {
+    emitter.on("GecmisProformalar", function (gecmisProformaDatasi) {
       self.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
         }),
       });
-      self.secilenMusteri = {
-        AD: gecmisSipDatasi[0].MusteriAD,
-        KOD: gecmisSipDatasi[0].MusteriKOD,
+      self.secilenVade = {
+        VADE: gecmisProformaDatasi[0].VADE,
       };
-      self.SipNo = gecmisSipDatasi[0].SiparisKod;
+      self.secilenUlke = {
+        ULKE: gecmisProformaDatasi[0].ULKE,
+      };
+      self.navlun = gecmisProformaDatasi[0].REFNUM01;
+      self.UlkeSecim = gecmisProformaDatasi[0].ULKE;
+      self.VadeSecim = gecmisProformaDatasi[0].VADE;
+      self.YuklemeSekli = gecmisProformaDatasi[0].REFTEXT02;
+      self.secilenMusteri = {
+        AD: gecmisProformaDatasi[0].MusteriAD,
+        KOD: gecmisProformaDatasi[0].MusteriKOD,
+        ADRES1: gecmisProformaDatasi[0].ADRES1,
+        ADRES2: gecmisProformaDatasi[0].ADRES2,
+        VADE: gecmisProformaDatasi[0].VADE,
+        ULKE: gecmisProformaDatasi[0].ULKE,
+      };
+      self.SipNo = gecmisProformaDatasi[0].SiparisKod;
+
       self.prices = {
         price: 0,
         discount: 0,
         tax: 0,
         totalPrice: 0,
       };
-      gecmisSipDatasi.forEach((or) => {
+      gecmisProformaDatasi.forEach(async (or) => {
         self.dataSource
           .store()
           .insert(or)
           .then(() => self.dataSource.reload());
+
+        //self.calcTottal();
+        //console.log("log");
       });
       self.calcTottal();
       //gridden sipariş seçince buraya gelecek.
@@ -1463,51 +1777,51 @@ export default {
   },
 };
 
-function dateConvert(deger) {
-  deger = String(deger);
-  var ayc = "";
+// function dateConvert(deger) {
+//   deger = String(deger);
+//   var ayc = "";
 
-  if (deger.substr(4, 3) == "Jan") {
-    ayc = "01";
-  }
-  if (deger.substr(4, 3) == "Feb") {
-    ayc = "02";
-  }
-  if (deger.substr(4, 3) == "Mar") {
-    ayc = "03";
-  }
-  if (deger.substr(4, 3) == "Apr") {
-    ayc = "04";
-  }
-  if (deger.substr(4, 3) == "May") {
-    ayc = "05";
-  }
-  if (deger.substr(4, 3) == "Jun") {
-    ayc = "06";
-  }
-  if (deger.substr(4, 3) == "Jul") {
-    ayc = "07";
-  }
-  if (deger.substr(4, 3) == "Aug") {
-    ayc = "08";
-  }
-  if (deger.substr(4, 3) == "Sep") {
-    ayc = "09";
-  }
-  if (deger.substr(4, 3) == "Oct") {
-    ayc = "10";
-  }
-  if (deger.substr(4, 3) == "Nov") {
-    ayc = "11";
-  }
-  if (deger.substr(4, 3) == "Dec") {
-    ayc = "12";
-  }
-  var ay = ayc;
-  var gun = deger.substr(8, 2);
-  var yil = deger.substr(11, 4);
-  return yil + "-" + ay + "-" + gun;
-}
+//   if (deger.substr(4, 3) == "Jan") {
+//     ayc = "01";
+//   }
+//   if (deger.substr(4, 3) == "Feb") {
+//     ayc = "02";
+//   }
+//   if (deger.substr(4, 3) == "Mar") {
+//     ayc = "03";
+//   }
+//   if (deger.substr(4, 3) == "Apr") {
+//     ayc = "04";
+//   }
+//   if (deger.substr(4, 3) == "May") {
+//     ayc = "05";
+//   }
+//   if (deger.substr(4, 3) == "Jun") {
+//     ayc = "06";
+//   }
+//   if (deger.substr(4, 3) == "Jul") {
+//     ayc = "07";
+//   }
+//   if (deger.substr(4, 3) == "Aug") {
+//     ayc = "08";
+//   }
+//   if (deger.substr(4, 3) == "Sep") {
+//     ayc = "09";
+//   }
+//   if (deger.substr(4, 3) == "Oct") {
+//     ayc = "10";
+//   }
+//   if (deger.substr(4, 3) == "Nov") {
+//     ayc = "11";
+//   }
+//   if (deger.substr(4, 3) == "Dec") {
+//     ayc = "12";
+//   }
+//   var ay = ayc;
+//   var gun = deger.substr(8, 2);
+//   var yil = deger.substr(11, 4);
+//   return yil + "-" + ay + "-" + gun;
+// }
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
