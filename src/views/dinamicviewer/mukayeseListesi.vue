@@ -274,6 +274,7 @@ export default {
           SrcWarehouseCode: fazlalar[0].DepoKodu,
           IsMore: true,
           Lines: [],
+          IsReLot: false,
           DocNo: "TEST",
           CountingId: parseInt(this.$route.query.Id),
         };
@@ -283,6 +284,8 @@ export default {
             Code: q.UrunKodu,
             LotOrSeriNo: q.UrunLotu,
             Unit: q.Fark,
+            OldLotName: "",
+            OldExpiredDate: new Date(),
             UnitType: q.BirimTipi,
           });
         });
@@ -348,6 +351,7 @@ export default {
           IsMore: false,
           Lines: [],
           DocNo: "TEST",
+          IsReLot: false,
           CountingId: parseInt(this.$route.query.Id),
         };
         eksikler.forEach((q) => {
@@ -357,6 +361,8 @@ export default {
             LotOrSeriNo: q.UrunLotu,
             Unit: Math.abs(q.Fark),
             UnitType: q.BirimTipi,
+            OldLotName: "",
+            OldExpiredDate: new Date(),
           });
         });
 
