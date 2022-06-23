@@ -1616,6 +1616,7 @@ export default {
 
           loading(false);
         });
+      console.log(vm.musteriler);
     },
     search(loading, search, vm) {
       this.kriterler1 = {
