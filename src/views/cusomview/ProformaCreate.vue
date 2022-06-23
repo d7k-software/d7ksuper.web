@@ -745,7 +745,7 @@
             class="w-full"
             icon="icon-send"
             icon-pack="feather"
-            @click="irsaliyeOlustur"
+            @click="erpSistemineAktar"
             >ERP Sistemine Aktar</vs-button
           >
         </vx-card>
@@ -1426,7 +1426,9 @@ export default {
         }
       }
     },
-    async irsaliyeOlustur() {
+    async erpSistemineAktar() {
+
+
       if (this.SipNo.length == 0) {
         notify("Lütfen önce siparişi kaydediniz.", "error", 1000);
       } else {
@@ -1605,6 +1607,7 @@ export default {
       }
     },
     musterisearch(loading, search, vm) {
+
       this.kriterler1 = {
         metin1: search,
         queryKey: "ProformaCarikodAdSource",
@@ -1619,8 +1622,15 @@ export default {
       console.log(vm.musteriler);
     },
     search(loading, search, vm) {
+
+      if (this.secilenMusteri == null) {
+        notify("Önce Müşteri Seçiniz.", "error", 1500);
+        return;
+      }
+
       this.kriterler1 = {
         metin1: search,
+        metin2:this.secilenMusteri.KOD,
         queryKey: "ProformakodAdSource",
       };
       this.$http
