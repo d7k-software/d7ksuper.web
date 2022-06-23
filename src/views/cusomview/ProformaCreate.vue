@@ -39,6 +39,7 @@
           </template>
         </v-select>
       </div>
+
       <div class="vx-col w-full lg:w-4/12">
         <vs-button
           style="float: right; margin-top: 3% !important"
@@ -148,28 +149,44 @@
                 >
                   <template slot="no-options"> Ürün ara.. </template>
                   <template slot="option" slot-scope="option">
-                    <div class="vx-row" style="height: 40px !important">
+                    <div
+                      class="vx-row"
+                      style="
+                        height: 44px !important;
+                        border: 1px solid grey;
+                        border-radius: 5px;
+                      "
+                    >
                       <div class="vx-col">
                         <img
                           :src="option['PICTURE']"
                           style="width: 40px !important"
                         />
                       </div>
-                      <div class="d-center">
+
+                      <div
+                        class="vx-col"
+                        style="margin-top: 1%; width: 650px !important"
+                      >
                         {{ option["AD"] }}
                       </div>
-                    </div>
-                  </template>
-                  <template slot="selected-option" slot-scope="option">
-                    <div class="selected d-center">
-                      {{ option["AD"] }}
+                      <div
+                        class="vx-col"
+                        style="
+                          float: right !important;
+                          margin-top: 1%;
+                          width: 40px !important;
+                        "
+                      >
+                        {{ option["B_OR_FIYAT_1"] + option["PRICEUNIT"] }}
+                      </div>
                     </div>
                   </template>
                 </v-select>
               </div>
             </div>
           </div>
-          <div class="vx-row w-full"></div>
+
           <div class="vx-row w-full" style="margin: 0">
             <div class="vx-row w-full" style="width: 100%; margin: 0px">
               <DxDataGrid
@@ -246,6 +263,7 @@
                   format="#,##0.00"
                   alignment="center"
                   dataType="number"
+                  :allow-editing="false"
                   caption="(Price/ Carton)"
                 />
                 <DxColumn
@@ -644,33 +662,33 @@
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Total Pcs</h4>
             <h4 class="font-medium text-black">
-              {{ toplamVeriler.adet }}
+              {{ toplamVeriler.adetstr }}
             </h4>
           </div>
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Total Gross (kg)</h4>
             <h4 class="font-medium text-black">
-              {{ toplamVeriler.brut }}
+              {{ toplamVeriler.brutstr }}
             </h4>
           </div>
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Total Net (kg)</h4>
             <h4 class="font-medium text-black">
-              {{ toplamVeriler.net }}
+              {{ toplamVeriler.netstr }}
             </h4>
           </div>
 
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Total M3</h4>
             <h4 class="font-medium text-black">
-              {{ toplamVeriler.m3 }}
+              {{ toplamVeriler.m3str }}
             </h4>
           </div>
 
           <div class="flex justify-between mb-2">
             <h4 class="font-medium text-grey">Total Cartons</h4>
             <h4 class="font-medium text-black">
-              {{ toplamVeriler.koli }}
+              {{ toplamVeriler.kolistr }}
             </h4>
           </div>
 
@@ -738,29 +756,81 @@
       title="Başlık"
       height="auto"
       :active.sync="actionpopup"
-      ><div class="text" style="margin: 3% !important">
-        <p style="text-align: center !important">
-          <b> Lütfen ...</b>
-        </p>
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <div class="vx-row">
+            <div
+              class="vx-col w-full"
+              style="text-align: center; margin-bottom: 2% !important"
+            >
+              <h4>Yükleme Şekli</h4>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full" style="text-align: center">
+                <h5>PALLET (80x120)</h5>
+              </div>
+              <div class="vx-col w-full" style="text-align: center">
+                <h6>{{ this.palet80 }}</h6>
+              </div>
+            </div>
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full" style="text-align: center">
+                <h5>PALLET (100x120)</h5>
+              </div>
+              <div class="vx-col w-full" style="text-align: center">
+                <h6>{{ this.palet100 }}</h6>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="vx-row" style="margin: 2% !important">
-        <div class="vx-col sm:w-1/2 w-full">
+      <vs-divider />
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full">
+            <span>GTIP No</span>
+          </div>
+          <vs-input
+            disabled
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="gtipNo"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full">
+            <span>Raf Ömrü Seçiniz</span>
+          </div>
+          <vs-select
+            :options="rafOmurleri"
+            autocomplete
+            class="selectExample"
+            label=""
+            v-model="rafOmurSecim"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.RAF"
+              :text="item.RAF"
+              v-for="(item, index) in rafOmurleri"
+            />
+          </vs-select>
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin: 10% 20% 2% 20% !important">
+        <div class="vx-col w-full">
           <vs-button
             color="success"
             type="border"
             class="w-full"
-            @click="popupgonder()"
-            >Gönder</vs-button
-          >
-        </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="popupkapat()"
-            >İptal</vs-button
+            @click="popuptamam()"
+            >Tamam</vs-button
           >
         </div>
       </div>
@@ -893,7 +963,7 @@ export default {
   },
   data() {
     return {
-      users:null,
+      users: null,
       languages: lang,
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -910,10 +980,15 @@ export default {
 
       toplamVeriler: {
         brut: 0,
+        brutstr: 0,
         net: 0,
+        netstr: 0,
         m3: 0,
+        m3str: 0,
         adet: 0,
+        adetstr: 0,
         koli: 0,
+        kolistr: 0,
       },
 
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
@@ -1013,6 +1088,13 @@ export default {
       VadeSecim: "",
       UlkeSecim: "",
       actionpopup: false,
+      stokKartBilgi: [],
+      rafOmurleri: null,
+      gtipNo: "",
+      rafOmurSecim: null,
+      palet80: "",
+      palet100: "",
+      aktifUrun: null,
     };
   },
 
@@ -1089,17 +1171,74 @@ export default {
       }
     },
     async detaygir(data) {
+      this.aktifUrun = data.data;
+
+      if (this.rafOmurleri == null) {
+        this.kriterler1 = {
+          queryKey: "RafOmurGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.rafOmurleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
+
+      if (this.data == null) {
+        this.kriterler1 = {
+          queryKey: "ProformaStokKartBilgileriGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.stokKartBilgi = JSON.parse(response.data.data.dataJson);
+        }
+      }
+      this.gtipNo = this.stokKartBilgi[0].GTIP;
+      this.palet80 = this.stokKartBilgi[0].P80120;
+      this.palet100 = this.stokKartBilgi[0].P100120;
+
+      // Raf ömrü kısmını default değer olarak dolduruyorum.
+      if (this.aktifUrun.REFTEXT03 != "") {
+        this.rafOmurSecim = this.aktifUrun.REFTEXT03;
+      } else {
+        this.rafOmurSecim = this.rafOmurleri[0].RAF;
+      }
       this.actionpopup = true;
-      console.log(data.data);
+
+      // console.log(this.gtipNo);
+      // console.log(this.stokKartBilgi);
     },
-    async popupgonder() {
+    async popuptamam() {
+      if (this.rafOmurSecim == null || this.rafOmurSecim == "") {
+        notify("Raf Ömrü Seçilmelidir.", "error", 1000);
+        return;
+      }
       this.actionpopup = false;
 
-      console.log("gönder");
-    },
-    async popupkapat() {
-      console.log("Kapat");
-      this.actionpopup = false;
+      // ürünleri getirip popup içinde kayıtlı aldığım raf ömrünü reftext03 alanına yazdırıyorum
+
+      var urunler = this.dataSource.store()._array;
+
+      urunler.forEach((or) => {
+        if (or.ID == this.aktifUrun.ID) {
+          or.REFTEXT03 = this.rafOmurSecim;
+        }
+      });
+
+      this.aktifUrun = null;
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: urunler,
+          key: "ID",
+        }),
+      });
     },
 
     async siparisiKaydet() {
@@ -1167,8 +1306,8 @@ export default {
                 INGACIKLAMA: or.INGACIKLAMA,
                 TUTAR: or.TUTAR,
                 REFTEXT01: or.REFTEXT01,
-                REFTEXT02: this.YuklemeSekli,
-                REFTEXT03: or.REFTEXT03,
+                REFTEXT02: this.YuklemeSekli, //yükleme şekli seçimi
+                REFTEXT03: or.REFTEXT03, //raf ömrü seçimi
                 REFTEXT04: or.REFTEXT04,
                 REFTEXT05: or.REFTEXT05,
                 REFTEXT06: or.REFTEXT06,
@@ -1177,7 +1316,7 @@ export default {
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: or.REFTEXT10,
 
-                REFNUM01: parseInt(this.navlun),
+                REFNUM01: parseInt(this.navlun), //freight değeri
                 REFNUM02: or.REFNUM02,
                 REFNUM03: or.REFNUM03,
                 REFNUM04: or.REFNUM04,
@@ -1247,8 +1386,8 @@ export default {
                 INGACIKLAMA: or.INGACIKLAMA,
                 TUTAR: or.TUTAR,
                 REFTEXT01: or.REFTEXT01,
-                REFTEXT02: this.YuklemeSekli,
-                REFTEXT03: or.REFTEXT03,
+                REFTEXT02: this.YuklemeSekli, //yükleme şekli seçimi
+                REFTEXT03: or.REFTEXT03, //raf ömrü seçimi
                 REFTEXT04: or.REFTEXT04,
                 REFTEXT05: or.REFTEXT05,
                 REFTEXT06: or.REFTEXT06,
@@ -1257,7 +1396,7 @@ export default {
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: this.users.email,
 
-                REFNUM01: parseInt(this.navlun),
+                REFNUM01: parseInt(this.navlun), //freight değeri
                 REFNUM02: or.REFNUM02,
                 REFNUM03: or.REFNUM03,
                 REFNUM04: or.REFNUM04,
@@ -1398,6 +1537,7 @@ export default {
           key: "ID",
         }),
       });
+      this.aktifUrun = null;
       this.VadeSecim = "";
       this.UlkeSecim = "";
       this.YuklemeSekli = "";
@@ -1416,10 +1556,15 @@ export default {
 
       this.toplamVeriler = {
         brut: 0,
+        brutstr: 0,
         net: 0,
+        netstr: 0,
         m3: 0,
+        m3str: 0,
         adet: 0,
+        adetstr: 0,
         koli: 0,
+        kolistr: 0,
       };
 
       //console.log("ıooı");
@@ -1569,10 +1714,15 @@ export default {
 
       this.toplamVeriler = {
         brut: 0,
+        brutstr: 0,
         net: 0,
+        netstr: 0,
         m3: 0,
+        m3str: 0,
         adet: 0,
+        adetstr: 0,
         koli: 0,
+        kolistr: 0,
       };
 
       this.siparisler = [];
@@ -1610,11 +1760,36 @@ export default {
 
       // Bu kısımda para girilen navlun değeri int olarak çevrilerek toplam parabirimine ekleniyor.
       this.prices.totalPrice = this.prices.totalPrice + parseInt(this.navlun);
-      this.toplamVeriler.brut = Math.round(this.toplamVeriler.brut).toFixed(2);
-      this.toplamVeriler.net = Math.round(this.toplamVeriler.net).toFixed(2);
-      this.toplamVeriler.m3 = Math.round(this.toplamVeriler.m3).toFixed(2);
+      //this.toplamVeriler.brut = Math.round(this.toplamVeriler.brut).toFixed(2);
+      //this.toplamVeriler.net = Math.round(this.toplamVeriler.net).toFixed(2);
+      //this.toplamVeriler.m3 = Math.round(this.toplamVeriler.m3).toFixed(2);
       this.evrakParaBirimi = prm;
+      // Çeviri alanı
+      // Bu kısımda birimlerin formatlarını düzeltiyoruz.
+      var currency_symbol = "₺";
+      var formattedOutput = new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        minimumFractionDigits: 2,
+      });
+      this.toplamVeriler.kolistr = formattedOutput
+        .format(this.toplamVeriler.koli)
+        .replace(currency_symbol, "");
+      this.toplamVeriler.adetstr = formattedOutput
+        .format(this.toplamVeriler.adet)
+        .replace(currency_symbol, "");
 
+      this.toplamVeriler.m3str = formattedOutput
+        .format(this.toplamVeriler.m3)
+        .replace(currency_symbol, "");
+      this.toplamVeriler.netstr = formattedOutput
+        .format(this.toplamVeriler.net)
+        .replace(currency_symbol, "");
+      this.toplamVeriler.brutstr = formattedOutput
+        .format(this.toplamVeriler.brut)
+        .replace(currency_symbol, "");
+
+      ////
       if (this.dataSource.store()._array.length == 0) {
         this.secilenMusteri = {};
         this.SipNo = "";
@@ -1764,6 +1939,7 @@ export default {
       self.secilenUlke = {
         ULKE: gecmisProformaDatasi[0].ULKE,
       };
+      self.rafOmurSecim = gecmisProformaDatasi[0].REFTEXT03;
       self.navlun = gecmisProformaDatasi[0].REFNUM01;
       self.UlkeSecim = gecmisProformaDatasi[0].ULKE;
       self.VadeSecim = gecmisProformaDatasi[0].VADE;

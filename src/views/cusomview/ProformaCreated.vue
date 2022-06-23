@@ -283,9 +283,10 @@ export default {
 
   methods: {
     async listele() {
+      this.$vs.loading();
       var response = await this.$http.get("v2/Proforma/ProformalariGetir");
       this.dataSource = JSON.parse(response.data.data.dataJson);
-      console.log(this.dataSource);
+      //console.log(this.dataSource);
       this.$vs.loading.close();
     },
 

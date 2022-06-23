@@ -2,25 +2,26 @@
   <div class="">
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
-      
- 
-          <div
-            class="vx-col w-full "
-            style="height: %100px; padding-left: 3px; padding-right: 3px;float:right !important"
-          >
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              class="lg:w-2/12 sm:w-2/12 md:w-2/12"
-              style="height: %100px;float:right !important"
-              @click="listele"
-            >
-              Listele</vs-button
-            >
-          </div>
-        
-      
+      <div
+        class="vx-col w-full"
+        style="
+          height: %100px;
+          padding-left: 3px;
+          padding-right: 3px;
+          float: right !important;
+        "
+      >
+        <vs-button
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="lg:w-2/12 sm:w-2/12 md:w-2/12"
+          style="height: %100px; float: right !important"
+          @click="listele"
+        >
+          Listele</vs-button
+        >
+      </div>
     </div>
 
     <!-- <vs-divider /> -->
@@ -29,78 +30,68 @@
       style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
     >
       <DxDataGrid
-      :data-source="dataSource"
-      width="100%"
-      :word-wrap-enabled="false"
-      :columns="columns"
-      :show-borders="true"
-      :show-row-lines="true"
-      :show-column-lines="true"
-      :row-alternation-enabled="true"
-      :allow-column-reordering="true"
-      :allow-column-resizing="true"
-      :column-auto-width="true"
-      :remote-operations="false"
-      column-resizing-mode="widget"
-      :column-min-width="50"
+        :data-source="dataSource"
+        width="100%"
+        :word-wrap-enabled="false"
+        :columns="columns"
+        :show-borders="true"
+        :show-row-lines="true"
+        :show-column-lines="true"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        :remote-operations="false"
+        column-resizing-mode="widget"
+        :column-min-width="50"
+        key-expr="id"
+      >
+        <DxPager
+          :show-page-size-selector="true"
+          allowed-page-sizes="0"
+          :show-info="true"
+        />
+        <DxSummary>
+          <DxTotalItem
+            column="createDate"
+            summary-type="sum"
+            value-format="#00.00.00"
+          />
+        </DxSummary>
+        <DxColumnFixing :enabled="true" />
+        <DxColumnChooser :enabled="true" />
+        <DxGroupPanel :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-      @exporting="onExporting"
-      key-expr="id"
-    >
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
-    
-      <DxPager
-        :show-page-size-selector="true"
-        allowed-page-sizes="0"
-        :show-info="true"
-      />
-       <DxSummary>              
-              <DxTotalItem
-                column="createDate"
-                summary-type="sum"
-                value-format="#00.00.00"
-              />
-            </DxSummary>
-      <DxColumnFixing :enabled="true" />
-      <DxColumnChooser :enabled="true" />
-      <DxGroupPanel :visible="true" />
-      <DxHeaderFilter :visible="true" />
-      <DxFilterRow :visible="true" />
-      <DxFilterPanel :visible="true" />
-      <DxGrouping :auto-expand-all="true" />
-      <DxExport :enabled="true" :allow-export-selected-data="true" />
-      <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
-
-      <template #writerowcell="{ data }">
-        <div class="row">
-          <vs-button
-            style="
-              padding: 0.15rem 2rem !important;
-              padding-left: 0px !important;
-              background-color: #6c7b8b !important;
-              width: 40px;
-            "
-          >
-            <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
-              <vs-avatar
-                style="height: 100%"
-                icon-pack="feather"
-                icon="icon-printer"
-                @click="yazdirClick(data)"
-              />
-            </vx-tooltip>
-          </vs-button>
-        </div>
-      </template>
-      <template #masterDetailTemplate="{ data }" v-if="isMaster">
-        <unsibilityImageView :Id="data.data.id" />
-      </template>
-    </DxDataGrid>
+        <template #writerowcell="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: #6c7b8b !important;
+                width: 40px;
+              "
+            >
+              <vx-tooltip
+                text="Yazdır"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-printer"
+                  @click="yazdirClick(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
+      </DxDataGrid>
     </div>
   </div>
 </template>
@@ -254,16 +245,21 @@ export default {
         }),
       }),
       checkBoxesMode: "always",
-       columns: [
+      columns: [
         { dataField: "EVRAKNO", caption: "Evrak No" },
         { dataField: "KANAL", caption: "Kanal" },
         { dataField: "MUSTERIKODU_AD", caption: "Müşteri Adı" },
-        { dataField: "OR_TUTAR", caption: "Tutar",format:"#,##0.###"  },
+        { dataField: "OR_TUTAR", caption: "Tutar", format: "#,##0.###" },
         { dataField: "PRICEUNIT2", caption: "Para Birimi" },
         { dataField: "SIPIALAN_AD", caption: "Sipariş Alan" },
-        { dataField: "TARIH", caption: "Tarih", dataType:"date",format:"dd/MM/yyyy" },
+        {
+          dataField: "TARIH",
+          caption: "Tarih",
+          dataType: "date",
+          format: "dd/MM/yyyy",
+        },
         { dataField: "ULKE", caption: "Ülke" },
-        { dataField: "VADE", caption: "Vade" },                        
+        { dataField: "VADE", caption: "Vade" },
         {
           visibleIndex: 15,
           dataField: "button",
@@ -370,33 +366,31 @@ export default {
   },
 
   methods: {
-     created() {
-    var self = this;
+    created() {
+      var self = this;
 
-    emitter.on("EvragiYukleSTOK40", function (evrakno) {
-      self.EvrakYukle(evrakno, "");
-    });
+      emitter.on("EvragiYukleSTOK40", function (evrakno) {
+        self.EvrakYukle(evrakno, "");
+      });
     },
-    async listele (){
+    async listele() {
       this.$vs.loading();
-     this.kriterler1 = {
-         queryKey: "ProformaInvoiceEvrakBilgileri",
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-          
-        );
-       
-        
-          var degerT = JSON.parse(response.data.data.dataJson);
-        degerT.forEach((or) => {
-          this.dataSource
-            .store()
-            .insert(or)
-            .then(() => this.dataSource.reload());
-        }); 
-        this.$vs.loading.close();
+      this.kriterler1 = {
+        queryKey: "ProformaInvoiceEvrakBilgileri",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      var degerT = JSON.parse(response.data.data.dataJson);
+      degerT.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
+      this.$vs.loading.close();
     },
     async degerSecim(data) {
       this.secilililer = [];
@@ -476,9 +470,9 @@ export default {
         }),
       });
     },
-    async yazdirClick(row){
+    async yazdirClick(row) {
       //console.log(row.data);
-       this.$vs.loading();
+      this.$vs.loading();
       var response = await this.$http.get(
         "Import/ProformaInvoice?evrakNo=" +
           String(row.data.EVRAKNO2) +
@@ -487,8 +481,7 @@ export default {
       window.open(response.data, "_blank");
       this.$vs.loading.close();
     },
-     
-   
+
     async EvrakYukle(evrakno, islem) {
       this.$vs.loading();
       this.EkranTemizle();
@@ -528,7 +521,8 @@ export default {
       } else if (islem == "bironceki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno) == "" ? String(999999999999999):String(evrakno),
+          metin2:
+            String(evrakno) == "" ? String(999999999999999) : String(evrakno),
           queryKey: "BirOncekiEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -542,7 +536,7 @@ export default {
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno) == "" ? String(0):String(evrakno) ,
+          metin2: String(evrakno) == "" ? String(0) : String(evrakno),
           queryKey: "BirSonrakiEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -625,7 +619,6 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
   },
- 
 };
 </script>
 <style lang="scss">
