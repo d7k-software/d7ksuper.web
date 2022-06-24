@@ -285,6 +285,7 @@ export default {
             LotOrSeriNo: q.UrunLotu,
             Unit: q.Fark,
             OldLotName: "",
+            OldLotNo:"",
             OldExpiredDate: new Date(),
             UnitType: q.BirimTipi,
           });
@@ -362,6 +363,7 @@ export default {
             Unit: Math.abs(q.Fark),
             UnitType: q.BirimTipi,
             OldLotName: "",
+                        OldLotNo:"",
             OldExpiredDate: new Date(),
           });
         });
