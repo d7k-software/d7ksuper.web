@@ -19,6 +19,8 @@
         </div>
         <v-select
           label="AD"
+          :disabled="this.vSelectStatus"
+          @input="musteriSecimCikis"
           :filterable="false"
           :options="musteriler"
           v-model="secilenMusteri"
@@ -62,7 +64,7 @@
           autocomplete
           class="selectExample"
           label=""
-          v-model="VadeSecim"
+          v-model="vadeSecim"
           width="100%"
         >
           <vs-select-item
@@ -83,7 +85,7 @@
           autocomplete
           class="selectExample"
           label=""
-          v-model="UlkeSecim"
+          v-model="ulkeSecim"
           width="100%"
         >
           <vs-select-item
@@ -170,15 +172,31 @@
                       >
                         {{ option["AD"] }}
                       </div>
+
                       <div
                         class="vx-col"
-                        style="
-                          float: right !important;
-                          margin-top: 1%;
-                          width: 40px !important;
-                        "
+                        :style="`float: right !important;
+                          margin-top: 1% ;
+                          width: 120px !important;
+                          border-radius: 25px;
+                          text-align: center;
+                          height: 20px !important; background-color: ${getAktifFiyatRenk(
+                            option.B_OR_FIYAT_11
+                          )}`"
                       >
-                        {{ option["B_OR_FIYAT_1"] + option["PRICEUNIT"] }}
+                        {{ getAktifFiyat(option["B_OR_FIYAT_11"]) }}
+                      </div>
+                      <div
+                        class="vx-col"
+                        :style="`float: right !important; margin-top: 1%;width: 150px !important;display: ${getAktifFiyatGorun(
+                          option.B_OR_FIYAT_11
+                        )}`"
+                      >
+                        <b>
+                          {{
+                            option["B_OR_FIYAT_1"] + " " + option["PRICEUNIT"]
+                          }}</b
+                        >
                       </div>
                     </div>
                   </template>
@@ -1085,8 +1103,8 @@ export default {
       secilenMusteri: null,
       secilenUlke: null,
       secilenYukleme: null,
-      VadeSecim: "",
-      UlkeSecim: "",
+      vadeSecim: "",
+      ulkeSecim: "",
       actionpopup: false,
       stokKartBilgi: [],
       rafOmurleri: null,
@@ -1095,6 +1113,8 @@ export default {
       palet80: "",
       palet100: "",
       aktifUrun: null,
+      vSelectStatus: false,
+      secilenMusteriTemp: null,
     };
   },
 
@@ -1246,15 +1266,15 @@ export default {
         notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
         return;
       }
-      if (this.UlkeSecim == null || this.UlkeSecim == "") {
+      if (this.ulkeSecim == null || this.ulkeSecim == "") {
         notify("Ülke Seçimi Yapınız.", "error", 1000);
         return;
       }
-      if (this.VadeSecim == null || this.VadeSecim == "") {
+      if (this.vadeSecim == null || this.vadeSecim == "") {
         notify("Vade Seçimi Yapınız.", "error", 1000);
         return;
       }
-      if (this.VadeSecim == null || this.VadeSecim == "") {
+      if (this.vadeSecim == null || this.vadeSecim == "") {
         notify("Vade Seçimi Yapınız.", "error", 1000);
         return;
       }
@@ -1297,8 +1317,8 @@ export default {
                 PRICEUNIT2: this.parabirimleri
                   .filter((s) => s.KOD.trim() == or.PRICEUNIT.trim())[0]
                   .KOD2.trim(),
-                VADE: this.VadeSecim,
-                ULKE: this.UlkeSecim,
+                VADE: this.vadeSecim,
+                ULKE: this.ulkeSecim,
                 NET: or.NET,
                 BRUT: or.BRUT,
                 M3: or.M3,
@@ -1327,7 +1347,7 @@ export default {
                 REFNUM09: or.REFNUM09,
                 REFNUM10: or.REFNUM10,
               };
-              console.log(reqItem);
+              // console.log(reqItem);
               req.push(reqItem);
             });
 
@@ -1377,8 +1397,8 @@ export default {
                 PRICEUNIT2: this.parabirimleri
                   .filter((s) => s.KOD.trim() == or.PRICEUNIT.trim())[0]
                   .KOD2.trim(),
-                VADE: this.VadeSecim,
-                ULKE: this.UlkeSecim,
+                VADE: this.vadeSecim,
+                ULKE: this.ulkeSecim,
                 NET: or.NET,
                 BRUT: or.BRUT,
                 M3: or.M3,
@@ -1427,8 +1447,6 @@ export default {
       }
     },
     async erpSistemineAktar() {
-
-
       if (this.SipNo.length == 0) {
         notify("Lütfen önce siparişi kaydediniz.", "error", 1000);
       } else {
@@ -1539,9 +1557,10 @@ export default {
           key: "ID",
         }),
       });
+      this.vSelectStatus = false;
       this.aktifUrun = null;
-      this.VadeSecim = "";
-      this.UlkeSecim = "";
+      this.vadeSecim = "";
+      this.ulkeSecim = "";
       this.YuklemeSekli = "";
       this.navlun = 0;
       this.secilenMusteri = {
@@ -1571,6 +1590,31 @@ export default {
 
       //console.log("ıooı");
     },
+    getAktifFiyatRenk(B_OR_FIYAT_11) {
+      switch (B_OR_FIYAT_11) {
+        case 1:
+          return "#28C76F";
+        case 0:
+          return "#EA5455";
+      }
+    },
+    getAktifFiyat(B_OR_FIYAT_11) {
+      switch (B_OR_FIYAT_11) {
+        case 1:
+          return "Aktif";
+        case 0:
+          return "Fiyat İsteyiniz";
+      }
+    },
+    getAktifFiyatGorun(B_OR_FIYAT_11) {
+      switch (B_OR_FIYAT_11) {
+        case 1:
+          return "block";
+        case 0:
+          return "none";
+      }
+    },
+
     tlTutarHesapla(row) {
       return row.MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
     },
@@ -1606,8 +1650,36 @@ export default {
         this.musterisearch(loading, search, this);
       }
     },
-    musterisearch(loading, search, vm) {
+    // Müşteri alanından çıkış
+    async musteriSecimCikis() {
+      //console.log(this.secilenMusteri);
 
+      if (
+        this.secilenMusteri.ULKE_AD != null ||
+        this.secilenMusteri.ULKE_AD != ""
+      ) {
+        this.ulkeSecim = this.secilenMusteri.ULKE_AD;
+      }
+
+      if (
+        this.secilenMusteri.VADE_AD != null ||
+        this.secilenMusteri.VADE_AD != ""
+      ) {
+        this.vadeSecim = this.secilenMusteri.VADE_AD;
+        // console.log(this.secilenMusteri.VADE_AD);
+      }
+      //tempsecilend.asdlka
+      //ilk mi diye baktın
+      if (this.secilenMusteriTemp != null) {
+        if (this.secilenMusteri.KOD != this.secilenMusteriTemp.KOD) {
+          //MÜŞTERİ DEĞİŞTİYSE
+          this.options = [];
+        }
+      }
+
+      this.secilenMusteriTemp = this.secilenMusteri;
+    },
+    musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
         queryKey: "ProformaCarikodAdSource",
@@ -1619,10 +1691,8 @@ export default {
 
           loading(false);
         });
-      console.log(vm.musteriler);
     },
     search(loading, search, vm) {
-
       if (this.secilenMusteri == null) {
         notify("Önce Müşteri Seçiniz.", "error", 1500);
         return;
@@ -1630,17 +1700,19 @@ export default {
 
       this.kriterler1 = {
         metin1: search,
-        metin2:this.secilenMusteri.KOD,
+        metin2: this.secilenMusteri.KOD,
         queryKey: "ProformakodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
-          //console.log(vm.options);
+          // console.log(vm.options);
+
           loading(false);
         });
     },
+
     async ListeleClick() {
       this.$vs.loading();
 
@@ -1694,13 +1766,26 @@ export default {
     },
 
     async kodAdSourceCikis() {
+      if (this.kriterler.kodAdSource.B_OR_FIYAT_11 == 0) {
+        notify("Önce Fiyat Alınız.", "error", 1500);
+        return;
+      }
+
+      if (this.kriterler.kodAdSource.B_OR_FIYAT_11 == undefined) {
+        return;
+      }
+
       this.dataSource
         .store()
         .insert(this.kriterler.kodAdSource)
         .then(() => this.dataSource.reload());
 
+      //console.log(this.dataSource.store()._array[0].B_OR_FIYAT_11);
+
       this.kriterler.kodAdSource = {};
       this.options = [];
+      this.vSelectStatus = true;
+
       this.calcTottal();
     },
     calcRowPrice(row) {
@@ -1715,6 +1800,11 @@ export default {
     },
     calcTottal() {
       var orders = this.dataSource.store()._array;
+      if (orders == "" || orders == null) {
+        this.vSelectStatus = false;
+      } else {
+        this.vSelectStatus = true;
+      }
 
       this.prices = {
         price: 0,
@@ -1802,7 +1892,7 @@ export default {
 
       ////
       if (this.dataSource.store()._array.length == 0) {
-        this.secilenMusteri = {};
+        //this.secilenMusteri = {};
         this.SipNo = "";
       }
     },
@@ -1826,11 +1916,11 @@ export default {
         return;
       }
 
-      if (this.UlkeSecim == null || this.UlkeSecim == "") {
+      if (this.ulkeSecim == null || this.ulkeSecim == "") {
         notify("Ülke Seçimi Yapınız.", "error", 1000);
         return;
       }
-      if (this.VadeSecim == null || this.VadeSecim == "") {
+      if (this.vadeSecim == null || this.vadeSecim == "") {
         notify("Vade Seçimi Yapınız.", "error", 1000);
         return;
       }
@@ -1872,8 +1962,8 @@ export default {
           ADRES1: this.secilenMusteri.ADRES1,
           ADRES2: this.secilenMusteri.ADRES2,
           TARIH: "TARIH",
-          VADE: this.VadeSecim,
-          ULKE: this.UlkeSecim,
+          VADE: this.vadeSecim,
+          ULKE: this.ulkeSecim,
           REFTEXT02: this.YuklemeSekli,
           NAVLUN: parseInt(this.navlun),
         },
@@ -1936,6 +2026,7 @@ export default {
     this.getParaBirimleri();
     this.getUlkeler();
     this.getVadeler();
+
     var self = this;
     emitter.on("GecmisProformalar", function (gecmisProformaDatasi) {
       self.dataSource = new DataSource({
@@ -1952,8 +2043,8 @@ export default {
       };
       self.rafOmurSecim = gecmisProformaDatasi[0].REFTEXT03;
       self.navlun = gecmisProformaDatasi[0].REFNUM01;
-      self.UlkeSecim = gecmisProformaDatasi[0].ULKE;
-      self.VadeSecim = gecmisProformaDatasi[0].VADE;
+      self.ulkeSecim = gecmisProformaDatasi[0].ULKE;
+      self.vadeSecim = gecmisProformaDatasi[0].VADE;
       self.YuklemeSekli = gecmisProformaDatasi[0].REFTEXT02;
       self.secilenMusteri = {
         AD: gecmisProformaDatasi[0].MusteriAD,
