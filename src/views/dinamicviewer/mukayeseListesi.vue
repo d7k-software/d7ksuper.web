@@ -3,17 +3,40 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <div class="btn" style="float: right !important; margin-bottom: 1% !important">
-          <vs-button @click="isle" style="width: 220px">Seçilenleri İşle</vs-button>
+        <div
+          class="btn"
+          style="float: right !important; margin-bottom: 1% !important"
+        >
+          <vs-button @click="isle" style="width: 220px"
+            >Seçilenleri İşle</vs-button
+          >
         </div>
       </div>
     </div>
-    <DxDataGrid :data-source="dataSource" width="100%" :ref="dataGridRefName" @selection-changed="onSelectionChanged"
-      :selected-row-keys="selectedRowKeys" :word-wrap-enabled="true" :columns="columns" :show-borders="true"
-      :remote-operations="false" column-resizing-mode="widget" :column-min-width="50" :show-row-lines="true"
-      :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting">
+    <DxDataGrid
+      :data-source="dataSource"
+      width="100%"
+      :ref="dataGridRefName"
+      @selection-changed="onSelectionChanged"
+      :selected-row-keys="selectedRowKeys"
+      :word-wrap-enabled="true"
+      :columns="columns"
+      :show-borders="true"
+      :remote-operations="false"
+      column-resizing-mode="widget"
+      :column-min-width="50"
+      :show-row-lines="true"
+      :allow-column-reordering="true"
+      :allow-column-resizing="true"
+      :column-auto-width="true"
+      @exporting="onExporting"
+    >
       <DxPaging :page-size="300" />
-      <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+      <DxPager
+        :show-page-size-selector="true"
+        :allowed-page-sizes="pageSizes"
+        :show-info="true"
+      />
       <DxColumnFixing :enabled="true" />
 
       <template #islenmeTemplate="{ data }">
@@ -24,8 +47,17 @@
           <vs-chip transparent color="success"> İşlenmiş </vs-chip>
         </div>
       </template>
-      <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
-      <DxSelection select-all-mode="page" show-check-boxes-mode="always" mode="multiple" />
+      <DxStateStoring
+        :enabled="true"
+        type="custom"
+        storage-key="storage"
+        :customSave="saveLayout"
+      />
+      <DxSelection
+        select-all-mode="page"
+        show-check-boxes-mode="always"
+        mode="multiple"
+      />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
       <DxHeaderFilter :visible="true" />
@@ -285,7 +317,7 @@ export default {
             LotOrSeriNo: q.UrunLotu,
             Unit: q.Fark,
             OldLotName: "",
-            OldLotNo:"",
+            OldLotNo: "",
             OldExpiredDate: new Date(),
             UnitType: q.BirimTipi,
           });
@@ -333,8 +365,7 @@ export default {
         if (erpResponse.result) {
           sonDurum = true;
           fisNo = erpResponse.message;
-        }
-        else {
+        } else {
           this.$vs.dialog({
             color: "danger",
             title: "Hata",
@@ -363,7 +394,7 @@ export default {
             Unit: Math.abs(q.Fark),
             UnitType: q.BirimTipi,
             OldLotName: "",
-                        OldLotNo:"",
+            OldLotNo: "",
             OldExpiredDate: new Date(),
           });
         });
@@ -410,8 +441,7 @@ export default {
         if (erpResponse.result) {
           sonDurum = true;
           fisNo = erpResponse.message;
-        }
-        else {
+        } else {
           this.$vs.dialog({
             color: "danger",
             title: "Hata",
@@ -420,7 +450,6 @@ export default {
             accept: null,
           });
         }
-
       }
       await this.initData();
 
