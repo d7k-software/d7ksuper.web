@@ -53,12 +53,20 @@
       </div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-col w-full" style="margin-left: 3%">
-          <span>Vade Seçiniz</span>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-col w-full" style="margin-left: 5%">
+          <span>Vade</span>
         </div>
-        <vs-select
-          style="margin-left: 3%"
+        <vs-input
+          disabled
+          class="w-full"
+          style="width: 100% !important; margin-left: 4%"
+          placeholder="Vade"
+          v-model="vadeSecim"
+        />
+        <!-- <vs-select
+          :disabled="this.vadeKilit"
+          style="margin-left: 5%"
           placeholder="Vade Seçiniz"
           :options="vadeler"
           autocomplete
@@ -73,9 +81,9 @@
             :text="item.AD"
             v-for="(item, index) in vadeler"
           />
-        </vs-select>
+        </vs-select> -->
       </div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-2/12">
         <div class="vx-col w-full">
           <span>Ülke Seçiniz</span>
         </div>
@@ -96,7 +104,7 @@
           />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-2/12">
         <div class="vx-col w-full">
           <span>Yükleme Şekli Seçiniz</span>
         </div>
@@ -117,7 +125,7 @@
           />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-2/12">
         <div class="vx-col w-full">
           <span>Freight</span>
         </div>
@@ -270,7 +278,7 @@
                     dataType="number"
                     data-field="ADET_TOPLAM"
                     caption="PCS"
-                    :allow-editing="true"
+                    :allow-editing="false"
                     :calculate-cell-value="calcRowadetToplam"
                   />
                 </DxColumn>
@@ -317,6 +325,7 @@
                   alignment="center"
                   data-field="PRICEUNIT"
                   caption="Price Unit"
+                  :allow-editing="false"
                 >
                   <DxLookup
                     :data-source="parabirimleri"
@@ -454,7 +463,7 @@
                     dataType="number"
                     data-field="NET_TOPLAM"
                     caption="Net (kg)"
-                    :allow-editing="true"
+                    :allow-editing="false"
                     :calculate-cell-value="calcRowNet"
                   />
                   <DxColumn
@@ -464,7 +473,7 @@
                     dataType="number"
                     data-field="BRUT_TOPLAM"
                     caption="Gross (kg)"
-                    :allow-editing="true"
+                    :allow-editing="false"
                     :calculate-cell-value="calcRowBrut"
                   />
                 </DxColumn>
@@ -477,7 +486,7 @@
                     dataType="number"
                     data-field="M3_TOPLAM"
                     caption="M3"
-                    :allow-editing="true"
+                    :allow-editing="false"
                     :calculate-cell-value="calcRowM3"
                   />
                 </DxColumn>
@@ -1115,6 +1124,7 @@ export default {
       aktifUrun: null,
       vSelectStatus: false,
       secilenMusteriTemp: null,
+      vadeKilit: false,
     };
   },
 
@@ -1563,6 +1573,7 @@ export default {
       this.ulkeSecim = "";
       this.YuklemeSekli = "";
       this.navlun = 0;
+
       this.secilenMusteri = {
         AD: "",
         KOD: "",
@@ -1666,6 +1677,7 @@ export default {
         this.secilenMusteri.VADE_AD != ""
       ) {
         this.vadeSecim = this.secilenMusteri.VADE_AD;
+        //  this.vadeKilit = true;
         // console.log(this.secilenMusteri.VADE_AD);
       }
       //tempsecilend.asdlka
@@ -2026,7 +2038,7 @@ export default {
     this.getYuklemeSekilleri();
     this.getParaBirimleri();
     this.getUlkeler();
-    this.getVadeler();
+    //this.getVadeler();
 
     var self = this;
     emitter.on("GecmisProformalar", function (gecmisProformaDatasi) {

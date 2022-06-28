@@ -384,13 +384,31 @@
       :comp="comp"
     />
 
-<ucantay-SisnetSistemStokDevirRaporu
+    <ucantay-SisnetSistemStokDevirRaporu
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'UcantaySisnetSistemStokDevirRaporu'"
       :comp="comp"
     />
-
-
+    <ucantay-SistemPazarlamaSatislari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SistemPazarlamaSatislari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetBayiStoklari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetBayiStoklari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetSatislari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetSatislari'"
+      :comp="comp"
+    />
+    <ucantay-SisnetAracStoklari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SisnetAracStoklari'"
+      :comp="comp"
+    />
 
     <!-- @dinamic-viewer-soyle="soyle" -->
 
@@ -520,6 +538,10 @@ import ProformaCreate from "../cusomview/ProformaCreate";
 import ProformaCreated from "../cusomview/ProformaCreated";
 
 import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistemStokDevirRaporu";
+import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
+import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
+import SisnetSatislari from "../cusomview/SisnetSatislari";
+import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 
 export default {
   components: {
@@ -609,6 +631,10 @@ export default {
     "satis-ProformaCreated": ProformaCreated,
 
     "ucantay-SisnetSistemStokDevirRaporu": UcantaySisnetSistemStokDevirRaporu,
+    "ucantay-SistemPazarlamaSatislari": SistemPazarlamaSatislari,
+    "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
+    "ucantay-SisnetSatislari": SisnetSatislari,
+    "ucantay-SisnetAracStoklari": SisnetAracStoklari,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,

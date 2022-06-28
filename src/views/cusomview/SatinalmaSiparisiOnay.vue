@@ -4,8 +4,7 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-
-         <vs-radio
+        <vs-radio
           color="success"
           v-model="acikkapali"
           vs-value="A"
