@@ -29,7 +29,7 @@
       class="vx-row w-full"
       style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
     >
-      <DxDataGrid
+      <!-- <DxDataGrid
         :data-source="dataSource"
         width="100%"
         :word-wrap-enabled="false"
@@ -67,8 +67,99 @@
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <template #writerowcell="{ data }">
-          <div>{{ data.data.KOD+"-"+data.data.KOD2+"-"+data.data.KOD3 }}</div>
+          <div>
+            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
+          </div>
         </template>
+      </DxDataGrid> -->
+
+      <!-- <vs-divider /> -->
+
+      <DxDataGrid
+        id="gridContainer"
+        :data-source="dataSource"
+        :show-borders="true"
+        :remote-operations="false"
+        :column-min-width="50"
+        :show-row-lines="true"
+        :word-wrap-enabled="true"
+      >
+        <DxPaging :enabled="false" />
+        <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+        <DxColumn
+          data-field="KOD"
+          caption="Uçantay Kodu"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          data-field="KANAL"
+          alignment="center"
+          caption="Kanal"
+          :width="90"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          caption="İç Piyasa Kodu"
+          alignment="center"
+          :allow-editing="false"
+          cell-template="writerowcell"
+        />
+        <template #writerowcell="{ data }">
+          <div>
+            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
+          </div>
+        </template>
+        <DxColumn
+          data-field="AD"
+          caption="Stok Adı"
+          :allow-editing="false"
+          :visible="true"
+        />
+
+        <DxColumn caption="Stoklar" alignment="center">
+          <DxColumn
+            :width="90"
+            format="#,##0.00"
+            alignment="center"
+            dataType="number"
+            data-field="MIKTAR"
+            caption="Uçantay Stok (Logo)"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="90"
+            format="#,##0.00"
+            alignment="center"
+            dataType="number"
+            data-field="SISTEMSTOK"
+            caption="Sistem Paz. Stok (SAP)"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="90"
+            format="#,##0.00"
+            alignment="center"
+            dataType="number"
+            data-field="SISNETSTOK"
+            caption="Sisnet Stok (Vizyoneks)"
+            :allow-editing="false"
+          />
+        </DxColumn>
+
+        <DxColumn
+          format="#,##0.00"
+          alignment="right"
+          dataType="number"
+          data-field="TOPLAMSTOK"
+          caption="Toplam Stok"
+          :allow-editing="false"
+          :visible="true"
+        />
       </DxDataGrid>
     </div>
   </div>
@@ -209,11 +300,11 @@ export default {
       columns: [
         { dataField: "KOD", caption: "Uçantay Kodu" },
         { dataField: "KANAL", caption: "Kanal" },
-       // { dataField: "KOD2", caption: "İç Piyasa Kodu" },
+        // { dataField: "KOD2", caption: "İç Piyasa Kodu" },
         {
           caption: "İç Piyasa Kodu",
           dataType: "string",
-          width: 80,
+
           visible: true,
           cellTemplate: "writerowcell",
         },

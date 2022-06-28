@@ -67,7 +67,57 @@
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <template #writerowcell="{ data }">
-          <div>{{ data.KOD }}</div>
+          <div>
+            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
+          </div>
+        </template>
+      </DxDataGrid>
+    </div>
+    <div
+      class="vx-row w-full"
+      style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
+    >
+      <DxDataGrid
+        :data-source="dataSource2"
+        width="100%"
+        :word-wrap-enabled="false"
+        :columns="columns2"
+        :show-borders="true"
+        :show-row-lines="true"
+        :show-column-lines="true"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        :remote-operations="false"
+        column-resizing-mode="widget"
+        :column-min-width="50"
+      >
+        >
+        <DxPager
+          :show-page-size-selector="true"
+          allowed-page-sizes="0"
+          :show-info="true"
+        />
+        <DxSummary>
+          <DxTotalItem
+            column="createDate"
+            summary-type="sum"
+            value-format="#00.00.00"
+          />
+        </DxSummary>
+        <DxColumnFixing :enabled="true" />
+        <DxColumnChooser :enabled="true" />
+        <DxGroupPanel :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxFilterRow :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <template #writerowcell="{ data }">
+          <div>
+            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
+          </div>
         </template>
       </DxDataGrid>
     </div>
@@ -207,23 +257,19 @@ export default {
     return {
       checkBoxesMode: "always",
       columns: [
-        { dataField: "KOD", caption: "Uçantay Kodu" },
-        { dataField: "KANAL", caption: "Kanal" },
-        {
-          visibleIndex: 15,
-          caption: "İç Piyasa Kodu",
-          dataType: "string",
-          width: 80,
-          visible: true,
-          cellTemplate: "writerowcell",
-        },
-
-        { dataField: "AD", caption: "Stok Adı" },
-        { dataField: "MIKTAR", caption: "Uçantay Stok (Logo)" },
-
-        { dataField: "SISTEMSTOK", caption: "Sistem Paz. Stok (SAP)" },
-        { dataField: "SISNETSTOK", caption: "Sisnet Stok (Vizyoneks)" },
-        { dataField: "TOPLAMSTOK", caption: "Toplam Stok" },
+        { dataField: "MATNR[_text]", caption: "Ürün Kodu" },
+        { dataField: "MAKTX[_text]", caption: "Ürün Adı" },
+        { dataField: "LABST[_text]", caption: "LABST" },
+        { dataField: "MEINS[_text]", caption: "MEINS" },
+      ],
+      columns2: [
+        { dataField: "MATNR[_text]", caption: "Ürün Kodu" },
+        { dataField: "MAKTX[_text]", caption: "Ürün Adı" },
+        { dataField: "NAME1[_text]", caption: "Firma Adı" },
+        { dataField: "KUNNR[_text]", caption: "KUNNR" },
+        { dataField: "FKIMG[_text]", caption: "FKIMG" },
+        { dataField: "VRKME[_text]", caption: "VRKME" },
+        { dataField: "FKDAT[_text]", caption: "FKDAT" },
       ],
 
       dataSource: null,
@@ -232,9 +278,11 @@ export default {
 
   methods: {
     calcRowKod(row) {
-      return row.KOD1 + row.KOD2 + row.KOD3;
+      console.log(row);
+      return row.KOD + row.KOD2 + row.KOD3;
     },
     async listele() {
+      this.$vs.loading();
       this.kriterler1 = {
         queryKey: "UcantaySisnetSistem10",
       };
@@ -243,28 +291,12 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-      this.dataSource = JSON.parse(response.data.data.dataJson);
-      console.log(this.dataSource);
+      var satirlar = JSON.parse(response.data.data.dataJson);
+      //this.dataSource = satirlar;
+      this.SoapServisiCalistirma(satirlar);
     },
-    async OracleIstek() {
-      var uzakKaynakCalistirmaIstegi = {
-        ApiRequestType: 1, //0 POST //1 GET
-        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
-      };
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "QueryKey",
-        Value: "OracleUzakSorguTest",
-      });
 
-      var sqlResult = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi
-      );
-      // console.log(sqlResult.data);
-      //direk sonuç dönüyor.
-    },
-    async SoapServisiCalistirma() {
+    async SoapServisiCalistirma(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 0, //0 POST //1 GET
         ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -286,13 +318,44 @@ export default {
       //iskeletin RowValues kısmına gelecek değerin iskeleti.
       var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
 
-      //iskeleti alıp gerekli numarayı ekliyoruz ve oluşan row u iskelete ekleyiyoruz.
-      var row1 = reqDataRowValue.replace("@Parameter", "000000000016018062");
-      var row2 = reqDataRowValue.replace("@Parameter", "000000000016018062");
+      satirlar.forEach((item) => {
+        if (item.KOD != null && item.KOD != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            "0000000000" + item.KOD
+          );
+
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.KOD2 != null && item.KOD2 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            "0000000000" + item.KOD2
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.KOD3 != null && item.KOD3 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            "0000000000" + item.KOD3
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+      });
 
       //TEKLİ EKLEME
-      reqDataValue = reqDataValue.replace("@RowValues", row1);
-      reqDataValue = reqDataValue.replace("@RowValues", row2);
+      reqDataValue = reqDataValue.replace("@RowValues", "");
 
       //ÇOKLU EKLEME Static dinamik bir ekleme gerekirse for gibi yada seçilenler için gibi olacaksa istek onuda yaparım.
       //reqDataValue = reqDataRowValue.replace("@RowValues",row1+ " "+row2);
@@ -333,13 +396,13 @@ export default {
         cleanJson["soap-env:Envelope"]["soap-env:Body"][
           "n0:ZKR_SAP_TO_UCTResponse"
         ]["ZKR_SAP_TO_UCT_TT02"];
-      // console.log(ZKR_SAP_TO_UCT_TT02.item);
-      // console.log(ZKR_SAP_TO_UCT_TT01.item);
+      console.log(ZKR_SAP_TO_UCT_TT02.item);
+      console.log(ZKR_SAP_TO_UCT_TT01.item);
+      this.$vs.loading.close();
+
+      this.dataSource = ZKR_SAP_TO_UCT_TT02.item;
+      this.dataSource2 = ZKR_SAP_TO_UCT_TT01.item;
     },
-  },
-  async created() {
-    //this.OracleIstek();
-    this.SoapServisiCalistirma();
   },
 };
 </script>

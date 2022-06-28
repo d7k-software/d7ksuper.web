@@ -17,7 +17,7 @@
           icon-pack="feather"
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
-          @click="listele"
+          @click="OracleIstek"
         >
           Listele</vs-button
         >
@@ -207,23 +207,24 @@ export default {
     return {
       checkBoxesMode: "always",
       columns: [
-        { dataField: "KOD", caption: "Uçantay Kodu" },
-        { dataField: "KANAL", caption: "Kanal" },
+        { dataField: "MAMUL_NO", caption: "Mamul No" },
+
+        { dataField: "DS_MAMUL", caption: "Mamul" },
+        { dataField: "DS_GEOCODE", caption: "Geo Kod" },
+        { dataField: "ID_SIRKET", caption: "Şirket ID" },
+        { dataField: "ID_CARIKOD", caption: "Cari Kod" },
+
+        { dataField: "ID_BAYI", caption: "Bayi ID" },
+        { dataField: "DS_BAYI", caption: "Bayi" },
+
+        { dataField: "ID_FATURA", caption: "Fatura ID" },
         {
-          visibleIndex: 15,
-          caption: "İç Piyasa Kodu",
-          dataType: "string",
-          width: 80,
-          visible: true,
-          cellTemplate: "writerowcell",
+          dataField: "FATURA_TARIHI",
+          caption: "Fatura Tarihi",
+          dataType: "datetime",
         },
 
-        { dataField: "AD", caption: "Stok Adı" },
-        { dataField: "MIKTAR", caption: "Uçantay Stok (Logo)" },
-
-        { dataField: "SISTEMSTOK", caption: "Sistem Paz. Stok (SAP)" },
-        { dataField: "SISNETSTOK", caption: "Sisnet Stok (Vizyoneks)" },
-        { dataField: "TOPLAMSTOK", caption: "Toplam Stok" },
+        { dataField: "KOLI", caption: "Koli" },
       ],
 
       dataSource: null,
@@ -234,19 +235,9 @@ export default {
     calcRowKod(row) {
       return row.KOD1 + row.KOD2 + row.KOD3;
     },
-    async listele() {
-      this.kriterler1 = {
-        queryKey: "UcantaySisnetSistem10",
-      };
 
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-      this.dataSource = JSON.parse(response.data.data.dataJson);
-      console.log(this.dataSource);
-    },
     async OracleIstek() {
+      this.$vs.loading();
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -254,92 +245,21 @@ export default {
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "OracleUzakSorguTest",
+        Value: "UcantaySisnetSistem30",
       });
 
       var sqlResult = await this.$http.post(
         "Resource/Rc",
         uzakKaynakCalistirmaIstegi
       );
-      // console.log(sqlResult.data);
+      this.dataSource = sqlResult.data;
+      console.log(sqlResult.data);
+      this.$vs.loading.close();
       //direk sonuç dönüyor.
-    },
-    async SoapServisiCalistirma() {
-      var uzakKaynakCalistirmaIstegi = {
-        ApiRequestType: 0, //0 POST //1 GET
-        ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
-      };
-
-      //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
-      var reqDataValue =
-        '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:sap-com:document:sap:rfc:functions">' +
-        "<soapenv:Header/>" +
-        " <soapenv:Body>" +
-        "<urn:ZKR_SAP_TO_UCT>" +
-        "<MATNR_LIST>" +
-        "@RowValues" +
-        "</MATNR_LIST>" +
-        " </urn:ZKR_SAP_TO_UCT>" +
-        "</soapenv:Body>" +
-        "</soapenv:Envelope>";
-      //iskeletin RowValues kısmına gelecek değerin iskeleti.
-      var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
-
-      //iskeleti alıp gerekli numarayı ekliyoruz ve oluşan row u iskelete ekleyiyoruz.
-      var row1 = reqDataRowValue.replace("@Parameter", "000000000016018062");
-      var row2 = reqDataRowValue.replace("@Parameter", "000000000016018062");
-
-      //TEKLİ EKLEME
-      reqDataValue = reqDataValue.replace("@RowValues", row1);
-      reqDataValue = reqDataValue.replace("@RowValues", row2);
-
-      //ÇOKLU EKLEME Static dinamik bir ekleme gerekirse for gibi yada seçilenler için gibi olacaksa istek onuda yaparım.
-      //reqDataValue = reqDataRowValue.replace("@RowValues",row1+ " "+row2);
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "ReqData",
-        Value: reqDataValue,
-      }); //Burada SOAP için gidecek isteğin datası
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "UrlPath",
-        Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding",
-      }); //Burada hedef controller vermek gibi çünkü sistemdeki url ana url buda devamı olamlı
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "SOAPAction",
-        Value: "",
-      });
-      var soapResult = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi
-      );
-
-      //console.log(convert.xml2js(soapResult.data));
-      //console.log("Çıktıya bakarak buradan objeye erişebiliriz.");
-
-      var cleanJson = convert.xml2js(soapResult.data, {
-        compact: true,
-        trim: true,
-        nativeType: true,
-      });
-      var ZKR_SAP_TO_UCT_TT01 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT01"];
-      var ZKR_SAP_TO_UCT_TT02 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT02"];
-      // console.log(ZKR_SAP_TO_UCT_TT02.item);
-      // console.log(ZKR_SAP_TO_UCT_TT01.item);
     },
   },
   async created() {
     //this.OracleIstek();
-    this.SoapServisiCalistirma();
   },
 };
 </script>
