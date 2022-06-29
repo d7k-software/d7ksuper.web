@@ -95,7 +95,6 @@
       :remote-operations="false"
       column-resizing-mode="widget"
       :column-min-width="50"
-      :show-row-lines="true"
       :row-alternation-enabled="allowRowAlternative"
       :allow-column-reordering="true"
       :allow-column-resizing="true"
@@ -120,14 +119,36 @@
       <DxHeaderFilter :visible="true" />
       <DxFilterRow :visible="true" />
       <DxFilterPanel :visible="true" />
-      <DxGrouping :auto-expand-all="true" />
+      <DxGrouping :auto-expand-all="true" :context-menu-enabled="true" />
       <DxExport :enabled="true" :allow-export-selected-data="true" />
+      <DxSortByGroupSummaryInfo summary-item="count"/>
       <DxSummary>
         <DxTotalItem
           column="BAKIYE"
           summary-type="sum"
           value-format="#,##0.##"
         />
+         <DxGroupItem
+                column="STOK"
+                summary-type="sum"
+                :show-in-group-footer="true"
+          value-format="0,###"
+          display-format="Stok: {0}"
+            />
+            <DxGroupItem
+                column="SIPARIS"
+                summary-type="sum"
+                :show-in-group-footer="true"
+          value-format="0,###"
+          display-format="Sipariş: {0}"
+            />
+            <DxGroupItem
+                column="TOPLAM"
+                summary-type="sum"
+                :show-in-group-footer="true"
+          value-format="0,###"
+          display-format="Toplam: {0}"
+            />
       </DxSummary>
       <template #chbStatus="{ data }">
         <div>
@@ -733,6 +754,7 @@ import {
   DxPaging,
   DxTotalItem,
   DxSummary,
+  DxGroupItem,
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -784,6 +806,7 @@ export default {
     DxPaging,
     DxTotalItem,
     DxSummary,
+    DxGroupItem,
     flatPickr,
   },
   data() {
@@ -1408,4 +1431,5 @@ export default {
 .req {
   color: red;
 }
+
 </style>
