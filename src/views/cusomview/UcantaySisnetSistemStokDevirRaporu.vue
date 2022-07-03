@@ -124,7 +124,7 @@
         <DxColumn caption="Stoklar" alignment="center">
           <DxColumn
             :width="90"
-            format="#,##0.00"
+            format="#,##0"
             alignment="center"
             dataType="number"
             data-field="MIKTAR"
@@ -133,7 +133,7 @@
           />
           <DxColumn
             :width="90"
-            format="#,##0.00"
+            format="#,##0"
             alignment="center"
             dataType="number"
             data-field="SISTEMSTOK"
@@ -142,7 +142,7 @@
           />
           <DxColumn
             :width="90"
-            format="#,##0.00"
+            format="#,##0"
             alignment="center"
             dataType="number"
             data-field="SISNETSTOK"
@@ -316,14 +316,16 @@ export default {
         { dataField: "SISNETSTOK", caption: "Sisnet Stok (Vizyoneks)" },
         { dataField: "TOPLAMSTOK", caption: "Toplam Stok" },
       ],
-
+      sistemStoklar: null,
+      sistemSatislar: null,
+      sisnetBayiStoklari: null,
+      sisnetAracStoklari: null,
       dataSource: null,
     };
   },
 
   methods: {
     calcRowKod(row) {
-      console.log(row);
       return row.KOD + row.KOD2 + row.KOD3;
     },
     async listele() {
@@ -335,28 +337,42 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
+
       var satirlar = JSON.parse(response.data.data.dataJson);
-      this.dataSource = satirlar;
-      this.SoapServisiCalistirma(satirlar);
-    },
-    async OracleIstek() {
-      var uzakKaynakCalistirmaIstegi = {
-        ApiRequestType: 1, //0 POST //1 GET
-        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
-      };
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "QueryKey",
-        Value: "OracleUzakSorguTest",
+      await this.SoapServisiCalistirma(satirlar);
+      await this.SisnetBayiStoklariOracleIstek();
+      await this.SisnetAracStoklariOracleIstek();
+      satirlar.forEach((or) => {
+        or.SISTEMSTOK = 0;
+        or.SISNETSTOK = 0;
+        this.sistemStoklar
+          .filter(
+            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3
+          )
+          .forEach((item) => (or.SISTEMSTOK += item.MIKTAR));
+
+        this.sisnetBayiStoklari
+          .filter(
+            (s) =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3
+          )
+          .forEach((item) => (or.SISNETSTOK += item.KOLI));
+
+           this.sisnetAracStoklari
+          .filter(
+            (s) =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3
+          )
+          .forEach((item) => (or.SISNETSTOK += item.KOLI));
       });
 
-      var sqlResult = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi
-      );
-      // console.log(sqlResult.data);
-      //direk sonuç dönüyor.
+      this.dataSource = satirlar;
     },
+
     async SoapServisiCalistirma(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 0, //0 POST //1 GET
@@ -383,7 +399,7 @@ export default {
         if (item.KOD != null && item.KOD != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD
+            ("00000000000000000" + item.KOD.trim()).substr(-18)
           );
 
           reqDataValue = reqDataValue.replace(
@@ -395,7 +411,7 @@ export default {
         if (item.KOD2 != null && item.KOD2 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD2
+            ("00000000000000000" + item.KOD2.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -406,7 +422,7 @@ export default {
         if (item.KOD3 != null && item.KOD3 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD3
+            ("00000000000000000" + item.KOD3.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -436,29 +452,100 @@ export default {
         Key: "SOAPAction",
         Value: "",
       });
-      var soapResult = await this.$http.post(
+      try {
+        this.$vs.loading();
+        var soapResult = await this.$http.post(
+          "Resource/Rc",
+          uzakKaynakCalistirmaIstegi
+        );
+
+        var cleanJson = convert.xml2js(soapResult.data, {
+          compact: true,
+          trim: true,
+          nativeType: true,
+        });
+        var ZKR_SAP_TO_UCT_TT01 =
+          cleanJson["soap-env:Envelope"]["soap-env:Body"][
+            "n0:ZKR_SAP_TO_UCTResponse"
+          ]["ZKR_SAP_TO_UCT_TT01"];
+
+        var ZKR_SAP_TO_UCT_TT02 =
+          cleanJson["soap-env:Envelope"]["soap-env:Body"][
+            "n0:ZKR_SAP_TO_UCTResponse"
+          ]["ZKR_SAP_TO_UCT_TT02"];
+
+        var ZKR_SAP_TO_UCT_TT01Satirlari = [];
+        ZKR_SAP_TO_UCT_TT01.item.forEach((or) => {
+          const satir = {
+            TARIH: or.FKDAT._text,
+            MIKTAR: or.FKIMG._text,
+            EVRAKNO: or.KUNNR._text,
+            AD: or.MAKTX._text,
+            KOD: or.MATNR._text,
+            MUSTERI: or.NAME1._text,
+            BIRIM: or.VRKME._text,
+          };
+          ZKR_SAP_TO_UCT_TT01Satirlari.push(satir);
+        });
+
+        var ZKR_SAP_TO_UCT_TT02Satirlari = [];
+        ZKR_SAP_TO_UCT_TT02.item.forEach((or) => {
+          const satir = {
+            MIKTAR: or.LABST._text,
+            AD: or.MAKTX._text,
+            KOD: or.MATNR._text,
+            BIRIM: or.MEINS._text,
+          };
+          ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
+        });
+
+        this.$vs.loading.close();
+
+        this.sistemStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
+        this.sistemSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
+      } catch (e) {
+        this.$vs.loading.close();
+        console.log(e);
+      }
+    },
+
+    async SisnetBayiStoklariOracleIstek() {
+      this.$vs.loading();
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem35",
+      });
+
+      var sqlResult = await this.$http.post(
         "Resource/Rc",
         uzakKaynakCalistirmaIstegi
       );
-
-      //console.log(convert.xml2js(soapResult.data));
-      //console.log("Çıktıya bakarak buradan objeye erişebiliriz.");
-
-      var cleanJson = convert.xml2js(soapResult.data, {
-        compact: true,
-        trim: true,
-        nativeType: true,
+      this.sisnetBayiStoklari = sqlResult.data;
+      this.$vs.loading.close();
+    },
+    async SisnetAracStoklariOracleIstek() {
+      this.$vs.loading();
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem36",
       });
-      var ZKR_SAP_TO_UCT_TT01 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT01"];
-      var ZKR_SAP_TO_UCT_TT02 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT02"];
-      // console.log(ZKR_SAP_TO_UCT_TT02.item);
-      // console.log(ZKR_SAP_TO_UCT_TT01.item);
+
+      var sqlResult = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi
+      );
+      this.sisnetAracStoklari = sqlResult.data;
+      this.$vs.loading.close();
     },
   },
   async created() {

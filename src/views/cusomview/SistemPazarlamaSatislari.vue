@@ -322,8 +322,10 @@ export default {
         if (item.KOD != null && item.KOD != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD
+            ("00000000000000000" + item.KOD.trim()).substr(-18)
           );
+
+
 
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -334,7 +336,7 @@ export default {
         if (item.KOD2 != null && item.KOD2 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD2
+            ("00000000000000000" + item.KOD2.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -345,7 +347,7 @@ export default {
         if (item.KOD3 != null && item.KOD3 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            "0000000000" + item.KOD3
+            ("00000000000000000" + item.KOD3.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
