@@ -12028,10 +12028,10 @@ vue-star-rating@^1.6.1:
   dependencies:
     vue "^2.3.3"
 
-vue-steps-progress-bar@^1.0.4:
-  version "1.0.4"
-  resolved "https://registry.yarnpkg.com/vue-steps-progress-bar/-/vue-steps-progress-bar-1.0.4.tgz#6ca73dd04f40b901112e950d9918ee695e0d63d7"
-  integrity sha512-cQEYYaU+Ud6SvxgCTOU3diKbeMnwd4IPsscMCypQL+5+x6//1RlzSPdEBLhC8XmvWmItQ4FhExXhG6PvRwCEzA==
+vue-step-progress-indicator@^1.0.3:
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/vue-step-progress-indicator/-/vue-step-progress-indicator-1.0.3.tgz#723730180f6b8908491814751b02f6aa56a39086"
+  integrity sha512-SBtMLwsV7yd8vgCLRjaDYI5IuO4vI72T9Snevx5GcHqzlLIXrILwoZ+5flzWanlpn5Qg73J1ZaILNSbYVDfO0Q==
 
 vue-style-loader@^4.1.0:
   version "4.1.3"

@@ -362,7 +362,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
-
+import ozelLoading from "../../components/ozelLoading";
 var convert = require("xml-js");
 var emitter = require("tiny-emitter/instance");
 
@@ -374,6 +374,7 @@ export default {
   props: ["url", "comp"],
   components: {
     DxList,
+    ozelLoading,
     DxCheckBox,
     DxPopup,
     GrupPopup,
@@ -426,9 +427,6 @@ export default {
   },
   data() {
     return {
-      activeStepText: "Uçantay",
-      completedSteps: 0,
-      totalSteps: 4,
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
@@ -443,10 +441,19 @@ export default {
       return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
     },
     async listele() {
-
-      this.activeStepText = "Uçantay";
-      this.completedSteps = 0;
-
+      var stepBar = ozelLoading.vsfunction({
+        stepList: [
+          "Uçantay",
+          "Sistem Stoklar ve Satışlar",
+          "Sisnet Bayi Stokları",
+          "Sisnet Araç Stokları",
+          "Sisnet Satış Verileri",
+          "Hazırlanıyor",
+        ],
+        type: "corners",
+      });
+      console.log(stepBar);
+      stepBar.$data.activeStep = 0;
       this.kriterler1 = {
         queryKey: "UcantaySisnetSistem10",
       };
@@ -458,21 +465,18 @@ export default {
 
       var satirlar = JSON.parse(response.data.data.dataJson);
 
-      this.activeStepText = "Sistem Stoklar ve Satışlar";
-      this.completedSteps = 1;
+      stepBar.$data.activeStep = 1;
       await this.SoapServisiCalistirma(satirlar);
 
-      this.activeStepText = "Sisnet Bayi Stokları";
-      this.completedSteps = 2;
+      stepBar.$data.activeStep = 2;
       await this.SisnetBayiStoklariOracleIstek();
 
-      this.activeStepText = "Sisnet Araç Stokları";
-      this.completedSteps = 3;
+      stepBar.$data.activeStep = 3;
       await this.SisnetAracStoklariOracleIstek();
 
-      this.activeStepText = "Sisnet Satış Verileri";
-      this.completedSteps = 4;
+      stepBar.$data.activeStep = 4;
       await this.SisnetSatislarOracleIstek();
+      stepBar.$data.activeStep = 5;
 
       satirlar.forEach((or) => {
         or.SISTEMSTOK = 0;
@@ -519,6 +523,8 @@ export default {
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
       });
+      ozelLoading.close();
+
       this.dataSource = satirlar;
       this.dataSource.reload();
     },
@@ -603,7 +609,6 @@ export default {
         Value: "",
       });
       try {
-        this.$vs.loading();
         var soapResult = await this.$http.post(
           "Resource/Rc",
           uzakKaynakCalistirmaIstegi
@@ -649,17 +654,13 @@ export default {
           ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
         });
 
-        this.$vs.loading.close();
-
         this.sistemStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
         this.sistemSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
       } catch (e) {
-        this.$vs.loading.close();
         console.log(e);
       }
     },
     async SisnetBayiStoklariOracleIstek() {
-      this.$vs.loading();
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -675,10 +676,8 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetBayiStoklari = sqlResult.data;
-      this.$vs.loading.close();
     },
     async SisnetAracStoklariOracleIstek() {
-      this.$vs.loading();
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -694,10 +693,8 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetAracStoklari = sqlResult.data;
-      this.$vs.loading.close();
     },
     async SisnetSatislarOracleIstek() {
-      this.$vs.loading();
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -713,7 +710,6 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetSatislar = sqlResult.data;
-      this.$vs.loading.close();
     },
   },
   async created() {

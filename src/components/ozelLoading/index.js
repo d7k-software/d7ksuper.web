@@ -14,6 +14,8 @@ export default {
       instance.$data.color = parameters.color
       instance.$data.scale = parameters.scale
       instance.$data.text = parameters.text
+      instance.$data.stepList = parameters.stepList
+      instance.$data.activeStep = parameters.activeStep
       instance.$data.clickEffect = parameters.clickEffect
       if(parameters.container) {
         containerx = parameters.container instanceof Element ? parameters.container : document.querySelector(parameters.container)
@@ -21,6 +23,7 @@ export default {
     }
     instance.vm = instance.$mount();
     containerx.insertBefore(instance.vm.$el, containerx.firstChild)
+    return instance;
   },
   close(elx){
     let loadings
