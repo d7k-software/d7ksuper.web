@@ -76,6 +76,7 @@
                 background-color: #6c7b8b !important;
                 width: 40px;
               "
+              @click="editProforma(data)"
             >
               <vx-tooltip
                 text="Düzenle"
@@ -85,7 +86,6 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-edit"
-                  @click="editProforma(data)"
                 />
               </vx-tooltip>
             </vs-button>
@@ -309,7 +309,7 @@ export default {
 
     editProforma(data) {
       emitter.emit("SayfaDegis", 1);
-      //console.log(data.data.SubItems);
+      // console.log(data.data.SubItems);
       data.data.SubItems.forEach(async (or) => {
         or.PICTURE =
           "https://document.d7ksuper.com/Dokuman/linkal/ucantay/" +

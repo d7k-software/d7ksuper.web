@@ -137,6 +137,27 @@
           @change="calcTottal"
         />
       </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-col w-full">
+          <span>Oluşturma Tarihi</span>
+        </div>
+        <div class="vx-col w-full" style="margin-top: 1%">
+          <datepicker v-model="olusturmaTarihi" disabled></datepicker>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12" style="margin-left: -2%">
+        <div class="vx-col w-full">
+          <span>Teslim Tarihi</span>
+        </div>
+        <div class="vx-col w-full" style="margin-top: 1%">
+          <datepicker
+            v-model="teslimTarihi"
+            :disabled-date="disabledStartDate"
+          ></datepicker>
+        </div>
+      </div>
+
+      <!-- <vs-button @click="testbut" color="#28C76F">test</vs-button> -->
     </div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
@@ -239,6 +260,7 @@
                   :allow-deleting="true"
                   :use-icons="true"
                 />
+                <DxMasterDetail :enabled="true" template="detailTemplate" />
                 <DxPaging :enabled="false" />
                 <DxColumn data-field="ID" caption="ID" :visible="false" />
                 <DxColumn
@@ -629,51 +651,154 @@
                   :allow-editing="true"
                   :visible="false"
                 />
-                <DxColumn
-                  :width="60"
-                  alignment="center"
-                  caption="Satır Detay"
-                  fixedPosition="right"
-                  cellTemplate="kartTemplate"
-                />
-                <template #kartTemplate="{ data }">
-                  <div class="vx-row">
-                    <div class="vx-col w-full">
-                      <vs-button
-                        color="warning"
-                        style="
-                          padding: 0.25rem 2rem !important;
-                          margin-left: 2%;
-                          padding-left: 0px !important;
-                          width: 40px;
-                        "
+
+                <template #detailTemplate="{ data }">
+                  <urun-detail-view>
+                    <div class="vx-row">
+                      <div
+                        class="vx-col w-full lg:w-3/12"
+                        style="background-color: #f5deb3"
                       >
-                        <vs-avatar
-                          style="height: 100%"
-                          icon-pack="feather"
-                          icon="icon-edit"
-                          @click="detaygir(data)"
+                        <div class="vx-row">
+                          <div
+                            class="vx-col w-full"
+                            style="
+                              text-align: center;
+                              margin-bottom: 4% !important;
+                              margin-top: 2% !important;
+                            "
+                          >
+                            <h4>Yükleme Şekli</h4>
+                          </div>
+                        </div>
+                        <div class="vx-row">
+                          <div
+                            class="vx-col w-full lg:w-6/12"
+                            style="margin-bottom: 5% !important"
+                          >
+                            <div
+                              class="vx-col w-full"
+                              style="text-align: center"
+                            >
+                              <h5>PALLET (80x120)</h5>
+                            </div>
+                            <div
+                              class="vx-col w-full"
+                              style="text-align: center"
+                            >
+                              <h6>{{ data.palet80 }} palet80</h6>
+                            </div>
+                          </div>
+                          <div class="vx-col w-full lg:w-6/12">
+                            <div
+                              class="vx-col w-full"
+                              style="text-align: center"
+                            >
+                              <h5>PALLET (100x120)</h5>
+                            </div>
+                            <div
+                              class="vx-col w-full"
+                              style="text-align: center"
+                            >
+                              <h6>{{ data.palet100 }} palet100</h6>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        class="vx-col w-full lg:w-2/12"
+                        style="background-color: #f5deb3"
+                      >
+                        <div
+                          class="vx-col w-full"
+                          style="
+                            margin-bottom: 4% !important;
+                            margin-top: 4% !important;
+                          "
+                        >
+                          <h4>GTIP No</h4>
+                        </div>
+                        <vs-input
+                          disabled
+                          class="w-full"
+                          style="width: 100% !important; padding-bottom: 5px"
+                          v-model="gtipNo"
                         />
-                      </vs-button>
+                      </div>
+
+                      <div
+                        class="vx-col w-full lg:w-2/12"
+                        style="background-color: #f5deb3"
+                      >
+                        <div
+                          class="vx-col w-full"
+                          style="
+                            margin-bottom: 4% !important;
+                            margin-top: 4% !important;
+                          "
+                        >
+                          <h4>Raf Ömrü Seçiniz</h4>
+                        </div>
+                        <div class="vx-col w-full">
+                          <vs-input
+                            disabled
+                            class="w-full"
+                            style="width: 100% !important; padding-bottom: 5px"
+                            v-model="gtipNo"
+                          />
+                          <vs-select
+                            :options="rafOmurleri"
+                            autocomplete
+                            class="selectExample"
+                            label=""
+                            v-model="rafOmurSecim"
+                            width="100%"
+                            style="margin-bottom: 8% !important"
+                          >
+                            <vs-select-item
+                              :key="index"
+                              :value="item.RAF"
+                              :text="item.RAF"
+                              v-for="(item, index) in rafOmurleri"
+                            />
+                          </vs-select>
+                        </div>
+                      </div>
+
+                      <div
+                        class="vx-col w-full lg:w-2/12"
+                        style="background-color: #f5deb3"
+                      >
+                        <div
+                          class="vx-col w-full"
+                          style="
+                            margin-bottom: 4% !important;
+                            margin-top: 4% !important;
+                          "
+                        >
+                          <h4>Varyant Seçim</h4>
+                        </div>
+                        <div class="vx-col w-full">
+                          <vs-select
+                            :options="rafOmurleri"
+                            autocomplete
+                            class="selectExample"
+                            label=""
+                            v-model="rafOmurSecim"
+                            width="100%"
+                          >
+                            <vs-select-item
+                              :key="index"
+                              :value="item.RAF"
+                              :text="item.RAF"
+                              v-for="(item, index) in rafOmurleri"
+                            />
+                          </vs-select>
+                        </div>
+                      </div>
                     </div>
-                    <!-- <div class="vx-col w-full lg:w-4/12">
-                      <vs-button
-                        color="danger"
-                        style="
-                          padding: 0.15rem 2rem !important;
-                          margin-left: 10px;
-                          padding-left: 0px !important;
-                          width: 40px;
-                        "
-                      >
-                        <vs-avatar
-                          style="height: 100%"
-                          icon-pack="feather"
-                          icon="icon-trash-2"
-                        />
-                      </vs-button>
-                    </div> -->
-                  </div>
+                  </urun-detail-view>
                 </template>
               </DxDataGrid>
             </div>
@@ -681,6 +806,7 @@
         </vx-card>
       </div>
     </div>
+
     <div class="vx-row">
       <div class="vx-col w-full lg:w-4/12">
         <vx-card class="mt-base">
@@ -758,14 +884,28 @@
             >Siparişi Kaydet</vs-button
           >
           <vs-divider />
-          <vs-button
-            class="w-full"
-            @click="ciktiAl"
-            icon="icon-printer"
-            color="#7367F0"
-            icon-pack="feather"
-            >Excel Proforma</vs-button
-          >
+          <div class="vx-row">
+            <div class="vx-col lg:w-6/12">
+              <vs-button
+                class="w-full"
+                @click="firmPopup"
+                icon="icon-printer"
+                color="#7367F0"
+                icon-pack="feather"
+                >Excel Proforma</vs-button
+              >
+            </div>
+            <div class="vx-col lg:w-6/12">
+              <vs-button
+                class="w-full"
+                @click="mailYayinla"
+                icon="icon-mail"
+                color="#EA5455"
+                icon-pack="feather"
+                >Mail Yayınla</vs-button
+              >
+            </div>
+          </div>
           <vs-divider />
           <vs-button
             color="warning"
@@ -778,6 +918,38 @@
         </vx-card>
       </div>
     </div>
+    <vs-popup
+      class="holamundo"
+      title="Proforma Firma Seçimi"
+      :active.sync="selectfirmPopup"
+    >
+      <div class="items-grid-view vx-row match-height">
+        <div class="vx-col w-full">
+          <div class="vx-row">
+            <div class="vx-col lg:w-6/12">
+              <vs-button
+                @click="ciktiAl('UCANTAY')"
+                icon="icon-printer"
+                color="#7367F0"
+                icon-pack="feather"
+                >UÇANTAY</vs-button
+              >
+            </div>
+
+            <div class="vx-col lg:w-6/12">
+              <vs-button
+                @click="ciktiAl('TARICO')"
+                icon="icon-printer"
+                color="#28C76F"
+                icon-pack="feather"
+                >TARICO</vs-button
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
     <vs-popup
       class="holamundo"
       title="Başlık"
@@ -892,6 +1064,7 @@ import {
   DxToolbar,
   DxItem,
 } from "devextreme-vue/data-grid";
+import flatPickr from "vue-flatpickr-component";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import { DxPopup } from "devextreme-vue/popup";
@@ -941,6 +1114,7 @@ export default {
   props: ["url", "comp"],
   components: {
     DxCheckBox,
+    flatPickr,
     DxPopup,
     Datepicker,
     DxScrollView,
@@ -992,6 +1166,7 @@ export default {
     return {
       users: null,
       languages: lang,
+
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1125,10 +1300,30 @@ export default {
       vSelectStatus: false,
       secilenMusteriTemp: null,
       vadeKilit: false,
+      selectfirmPopup: false,
+      olusturmaTarihi: new Date(),
+      teslimTarihi: "",
+      disabledDates: new Date(),
     };
   },
 
   methods: {
+    disabledStartDate(date) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      return (
+        date < today || date < new Date(today.getTime() + 15 * 24 * 3600 * 1000)
+      );
+    },
+    async testbut() {
+      if (this.teslimTarihi == null || this.teslimTarihi == "") {
+        notify("Tarih  Doldurulmalıdır.", "error", 1000);
+        return;
+      }
+      console.log(this.olusturmaTarihi);
+      console.log(this.teslimTarihi);
+    },
     async getYuklemeSekilleri() {
       if (this.yuklemesekilleri == null) {
         this.kriterler1 = {
@@ -1280,8 +1475,8 @@ export default {
         notify("Ülke Seçimi Yapınız.", "error", 1000);
         return;
       }
-      if (this.vadeSecim == null || this.vadeSecim == "") {
-        notify("Vade Seçimi Yapınız.", "error", 1000);
+      if (this.teslimTarihi == null || this.teslimTarihi == "") {
+        notify("Teslim Tarihi Doldurulmalıdır.", "error", 1000);
         return;
       }
       if (this.vadeSecim == null || this.vadeSecim == "") {
@@ -1338,8 +1533,8 @@ export default {
                 REFTEXT01: or.REFTEXT01,
                 REFTEXT02: this.YuklemeSekli, //yükleme şekli seçimi
                 REFTEXT03: or.REFTEXT03, //raf ömrü seçimi
-                REFTEXT04: or.REFTEXT04,
-                REFTEXT05: or.REFTEXT05,
+                REFTEXT04: this.teslimTarihi,
+                REFTEXT05: this.olusturmaTarihi,
                 REFTEXT06: or.REFTEXT06,
                 REFTEXT07: or.REFTEXT07,
                 REFTEXT08: or.REFTEXT08,
@@ -1418,8 +1613,8 @@ export default {
                 REFTEXT01: or.REFTEXT01,
                 REFTEXT02: this.YuklemeSekli, //yükleme şekli seçimi
                 REFTEXT03: or.REFTEXT03, //raf ömrü seçimi
-                REFTEXT04: or.REFTEXT04,
-                REFTEXT05: or.REFTEXT05,
+                REFTEXT04: this.teslimTarihi,
+                REFTEXT05: this.olusturmaTarihi,
                 REFTEXT06: or.REFTEXT06,
                 REFTEXT07: or.REFTEXT07,
                 REFTEXT08: or.REFTEXT08,
@@ -1572,6 +1767,8 @@ export default {
       this.vadeSecim = "";
       this.ulkeSecim = "";
       this.YuklemeSekli = "";
+      this.olusturmaTarihi = new Date();
+      this.teslimTarihi = "";
       this.navlun = 0;
 
       this.secilenMusteri = {
@@ -1646,9 +1843,10 @@ export default {
     setFocus(bool) {
       this.isFocus = bool;
     },
-    formatDate(newDate) {
-      return moment(newDate).format("YYYY-MM-DD");
+    formatDate(e) {
+      return moment(e).format("YYYY-MM-DD");
     },
+
     onSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -1923,7 +2121,38 @@ export default {
       //https://pixinvent.com/demo/vuesax-vuexy-vuejs-admin-dashboard-template/demo-1/apps/eCommerce/checkout
       //en son yazdırma kısmı
     },
-    async ciktiAl() {
+    async mailYayinla() {
+      console.log("Mail yayınla");
+    },
+    async firmPopup() {
+      // if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
+      //   notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
+      //   return;
+      // }
+
+      // if (this.ulkeSecim == null || this.ulkeSecim == "") {
+      //   notify("Ülke Seçimi Yapınız.", "error", 1000);
+      //   return;
+      // }
+      // if (this.vadeSecim == null || this.vadeSecim == "") {
+      //   notify("Vade Seçimi Yapınız.", "error", 1000);
+      //   return;
+      // }
+      // if (this.secilenMusteri == null || this.secilenMusteri == "") {
+      //   notify("Önce Müşteri Seçimi Yapınız.", "error", 1000);
+      //   return;
+      // }
+      // if (
+      //   this.dataSource.store()._array == null ||
+      //   this.dataSource.store()._array == ""
+      // ) {
+      //   notify("Ürün Girişi Yapınız.", "error", 1000);
+      //   return;
+      // }
+      this.selectfirmPopup = true;
+    },
+    async ciktiAl(x) {
+      var firmKey = x;
       if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
         notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
         return;
@@ -2014,6 +2243,7 @@ export default {
 
       var reqdata = {
         compKey: "ProformaInvoice",
+        firmaKey: firmKey,
         jsonData1: eDatajsonconvert,
         jsonData2: sDatajsonconvert,
       };
@@ -2024,6 +2254,8 @@ export default {
       );
 
       window.open(response.data, "_blank");
+
+      this.selectfirmPopup = false;
       this.$vs.loading.close();
     },
     async ciktiAl2() {
@@ -2031,6 +2263,7 @@ export default {
       //await this.$htmlToPaper("printMe");
     },
   },
+
   //AKTARMA AÇILACAK
   //Silme Açılacak
   created() {
@@ -2038,6 +2271,11 @@ export default {
     this.getYuklemeSekilleri();
     this.getParaBirimleri();
     this.getUlkeler();
+
+    //this.olusturmaTarihi = this.formatDate(new Date());
+    console.log(this.olusturmaTarihi);
+    //this.formatDate();
+
     //this.getVadeler();
 
     var self = this;
@@ -2054,6 +2292,8 @@ export default {
       self.secilenUlke = {
         ULKE: gecmisProformaDatasi[0].ULKE,
       };
+      self.olusturmaTarihi = new Date(gecmisProformaDatasi[0].REFTEXT05);
+      self.teslimTarihi = new Date(gecmisProformaDatasi[0].REFTEXT04);
       self.rafOmurSecim = gecmisProformaDatasi[0].REFTEXT03;
       self.navlun = gecmisProformaDatasi[0].REFNUM01;
       self.ulkeSecim = gecmisProformaDatasi[0].ULKE;
