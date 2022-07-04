@@ -20,14 +20,7 @@
       </transition>
 
       <h4 v-if="text" class="title-loading">{{ text }}</h4>
-      <vue-step-progress-indicator
-        :steps="stepList"
-        :active-step="activeStep"
-        :show-bridge="false"
-        :colors="colorData"
-        :styles="styleData"
-        :is-reactive="false"
-      />
+
       <div
         :style="{
           transform: `scale(${scale})`,
@@ -72,6 +65,15 @@
           ></circle>
         </svg>
       </div>
+<br/>
+       <vue-step-progress-indicator
+        :steps="stepList"
+        :active-step="activeStep"
+        :show-bridge="false"
+        :colors="colorData"
+        :styles="styleData"
+        :is-reactive="false"
+      />
     </div>
   </transition>
 </template>
@@ -171,6 +173,7 @@ export default {
       },
       progress__label: {
         margin: "0 1.0rem",
+        width: "120px",
       },
     },
   }),
