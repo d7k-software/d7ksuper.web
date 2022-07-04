@@ -192,7 +192,7 @@
           <div  >
             <div
               style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ != 0"
+              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ/4 > 1"
             >
               {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
             </div>
@@ -214,7 +214,7 @@
           <div  >
             <div
               style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ != 0"
+              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ/4 > 1"
             >
               {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
             </div>
@@ -236,7 +236,7 @@
           <div  >
             <div
               style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ != 0"
+              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ/4 > 1"
             >
               {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
             </div>
