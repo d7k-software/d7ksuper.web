@@ -451,8 +451,8 @@ export default {
           "Hazırlanıyor",
         ],
         type: "corners",
+   
       });
-      console.log(stepBar);
       stepBar.$data.activeStep = 0;
       this.kriterler1 = {
         queryKey: "UcantaySisnetSistem10",
@@ -523,7 +523,7 @@ export default {
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
       });
-      ozelLoading.close();
+      //ozelLoading.close();
 
       this.dataSource = satirlar;
       this.dataSource.reload();

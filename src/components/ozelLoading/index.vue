@@ -20,11 +20,14 @@
       </transition>
 
       <h4 v-if="text" class="title-loading">{{ text }}</h4>
-  <vue-step-progress-indicator
-          :steps="stepList"
-          :active-step="activeStep"
-          :is-reactive="false"
-        />
+      <vue-step-progress-indicator
+        :steps="stepList"
+        :active-step="activeStep"
+        :show-bridge="false"
+        :colors="colorData"
+        :styles="styleData"
+        :is-reactive="false"
+      />
       <div
         :style="{
           transform: `scale(${scale})`,
@@ -32,19 +35,21 @@
         :class="[type]"
         class="vs-loading"
       >
-      
-         <div
-          v-if="type!='material'"
+        <div
+          v-if="type != 'material'"
           :style="styleEffect1"
-          class="effect-1 effects"></div>
+          class="effect-1 effects"
+        ></div>
         <div
-          v-if="type!='material'"
+          v-if="type != 'material'"
           :style="styleEffect2"
-          class="effect-2 effects"></div>
+          class="effect-2 effects"
+        ></div>
         <div
-          v-if="type!='material'"
+          v-if="type != 'material'"
           :style="styleEffect3"
-          class="effect-3 effects"></div> 
+          class="effect-3 effects"
+        ></div>
 
         <img :src="src" />
 
@@ -77,7 +82,7 @@ import VueStepProgressIndicator from "vue-step-progress-indicator";
 export default {
   data: () => ({
     active: false,
-    stepList:[],
+    stepList: [],
     activeStep: 0,
     type: "default",
     color: null,
@@ -90,6 +95,84 @@ export default {
     scale: 1,
     textAfter: false,
     text: null,
+    colorData: {
+      progress__bubble: {
+        active: {
+          color: "#fff",
+          backgroundColor: "#1E1E1E",
+          borderColor: "#1E1E1E",
+        },
+        inactive: {
+          color: "#fff",
+          backgroundColor: "#EA5455",
+          borderColor: "#EA5455",
+        },
+        completed: {
+          color: "#fff",
+          borderColor: "#28C76F",
+          backgroundColor: "#28C76F",
+        },
+      },
+      progress__label: {
+        active: {
+          color: "#1E1E1E", //bizim dark
+        },
+        inactive: {
+          color: "#EA5455", //bizim kırmızı
+        },
+        completed: {
+          color: "#28C76F", //okey bizim yeşil
+        },
+      },
+      progress__bridge: {
+        active: {
+          backgroundColor: "#e74c3c",
+        },
+        inactive: {
+          backgroundColor: "#34495e",
+        },
+        completed: {
+          backgroundColor: "#27ae60",
+        },
+      },
+    },
+    styleData: {
+      progress__wrapper: {
+        display: "-ms-flexbox",
+        display: "flex",
+        flexWrap: "wrap",
+        display: "flex",
+        justifyContent: "flex-start",
+        margin: "1rem 0",
+      },
+      progress__block: {
+        display: "flex",
+        alignItems: "center",
+      },
+      progress__bridge: {
+        backgroundColor: "grey",
+        height: "2px",
+        flexGrow: "1",
+        width: "20px",
+      },
+      progress__bubble: {
+        margin: "0",
+        padding: "0",
+        lineHeight: "30px",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "30px",
+        width: "30px",
+        borderRadius: "20%",
+        backgroundColor: "transparent",
+        border: "2px grey solid",
+        textAlign: "center",
+      },
+      progress__label: {
+        margin: "0 0.8rem",
+      },
+    },
   }),
   components: {
     VueStepProgressIndicator,
