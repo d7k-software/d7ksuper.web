@@ -189,73 +189,110 @@
           />
         </DxColumn>
         <template #uctdevirtemplate="{ data }">
-          <div  >
+          <div>
             <div
-              style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ/4 > 1"
+              style="color: #006100; background-color: #c6efce"
+              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 4 > 1"
             >
-              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C6500;background-color: #FFEB9C;"
+              style="color: #9c6500; background-color: #ffeb9c"
               v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
             >
-              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C0006;background-color: #FFC7CE;"
+              style="color: #9c0006; background-color: #ffc7ce"
               v-if="data.data.UCANTAYHIZ >= 45"
             >
-              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
           </div>
         </template>
-         <template #sistemdevirtemplate="{ data }">
-          <div  >
+        <template #sistemdevirtemplate="{ data }">
+          <div>
             <div
-              style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ/4 > 1"
+              style="color: #006100; background-color: #c6efce"
+              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ / 4 > 1"
             >
-              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C6500;background-color: #FFEB9C;"
+              style="color: #9c6500; background-color: #ffeb9c"
               v-if="data.data.SISTEMHIZ >= 30 && data.data.SISTEMHIZ < 45"
             >
-              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C0006;background-color: #FFC7CE;"
+              style="color: #9c0006; background-color: #ffc7ce"
               v-if="data.data.SISTEMHIZ >= 45"
             >
-              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
           </div>
         </template>
-         <template #sisnetdevirtemplate="{ data }">
-          <div  >
+        <template #sisnetdevirtemplate="{ data }">
+          <div>
             <div
-              style="color: #006100;background-color: #C6EFCE;"
-              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ/4 > 1"
+              style="color: #006100; background-color: #c6efce"
+              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ / 4 > 1"
             >
-              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C6500;background-color: #FFEB9C;"
+              style="color: #9c6500; background-color: #ffeb9c"
               v-if="data.data.SISNETHIZ >= 30 && data.data.SISNETHIZ < 45"
             >
-              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
             <div
-              style="color: #9C0006;background-color: #FFC7CE;"
+              style="color: #9c0006; background-color: #ffc7ce"
               v-if="data.data.SISNETHIZ >= 45"
             >
-              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+              {{
+                Number(
+                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
+                ).toLocaleString()
+              }}
             </div>
           </div>
         </template>
       </DxDataGrid>
     </div>
+    <!--  -->
   </div>
 </template>
 
@@ -309,14 +346,10 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
-
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
-var convert = require("xml-js");
-
-var emitter = require("tiny-emitter/instance");
 import {
   DxValidator,
   DxRequiredRule,
@@ -329,6 +362,9 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
+
+var convert = require("xml-js");
+var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -390,6 +426,9 @@ export default {
   },
   data() {
     return {
+      activeStepText: "Uçantay",
+      completedSteps: 0,
+      totalSteps: 4,
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
@@ -404,6 +443,10 @@ export default {
       return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
     },
     async listele() {
+
+      this.activeStepText = "Uçantay";
+      this.completedSteps = 0;
+
       this.kriterler1 = {
         queryKey: "UcantaySisnetSistem10",
       };
@@ -415,10 +458,22 @@ export default {
 
       var satirlar = JSON.parse(response.data.data.dataJson);
 
+      this.activeStepText = "Sistem Stoklar ve Satışlar";
+      this.completedSteps = 1;
       await this.SoapServisiCalistirma(satirlar);
+
+      this.activeStepText = "Sisnet Bayi Stokları";
+      this.completedSteps = 2;
       await this.SisnetBayiStoklariOracleIstek();
+
+      this.activeStepText = "Sisnet Araç Stokları";
+      this.completedSteps = 3;
       await this.SisnetAracStoklariOracleIstek();
+
+      this.activeStepText = "Sisnet Satış Verileri";
+      this.completedSteps = 4;
       await this.SisnetSatislarOracleIstek();
+
       satirlar.forEach((or) => {
         or.SISTEMSTOK = 0;
         or.SISNETSTOK = 0;
@@ -669,4 +724,13 @@ export default {
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+#divElement {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -50px;
+  margin-left: -50px;
+  width: 100px;
+  height: 100px;
+}
 </style>
