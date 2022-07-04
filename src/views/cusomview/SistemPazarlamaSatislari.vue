@@ -119,6 +119,8 @@
             {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
           </div>
         </template>
+
+
       </DxDataGrid>
     </div>
   </div>

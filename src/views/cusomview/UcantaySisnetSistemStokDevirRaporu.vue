@@ -99,7 +99,7 @@
           data-field="KANAL"
           alignment="center"
           caption="Kanal"
-          :width="90"
+          :width="150"
           :allow-editing="false"
           :visible="true"
         />
@@ -152,14 +152,108 @@
         </DxColumn>
 
         <DxColumn
-          format="#,##0.00"
-          alignment="right"
+          format="#,##0"
+          :width="90"
+          alignment="center"
           dataType="number"
           data-field="TOPLAMSTOK"
           caption="Toplam Stok"
           :allow-editing="false"
           :visible="true"
+          :calculate-cell-value="toplamMiktar"
         />
+
+        <DxColumn caption="Stok Devir Hızları" alignment="center">
+          <DxColumn
+            :width="90"
+            alignment="center"
+            caption="Uçantay"
+            :allow-editing="false"
+            cell-template="uctdevirtemplate"
+          />
+
+          <DxColumn
+            :width="90"
+            format="#,##0"
+            alignment="center"
+            caption="Sistem Paz."
+            :allow-editing="false"
+            cell-template="sistemdevirtemplate"
+          />
+          <DxColumn
+            :width="90"
+            alignment="center"
+            caption="Sisnet"
+            :allow-editing="false"
+            cell-template="sisnetdevirtemplate"
+          />
+        </DxColumn>
+        <template #uctdevirtemplate="{ data }">
+          <div  >
+            <div
+              style="color: #006100;background-color: #C6EFCE;"
+              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ != 0"
+            >
+              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C6500;background-color: #FFEB9C;"
+              v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
+            >
+              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C0006;background-color: #FFC7CE;"
+              v-if="data.data.UCANTAYHIZ >= 45"
+            >
+              {{ Number(Math.round(data.data.UCANTAYHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+          </div>
+        </template>
+         <template #sistemdevirtemplate="{ data }">
+          <div  >
+            <div
+              style="color: #006100;background-color: #C6EFCE;"
+              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ != 0"
+            >
+              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C6500;background-color: #FFEB9C;"
+              v-if="data.data.SISTEMHIZ >= 30 && data.data.SISTEMHIZ < 45"
+            >
+              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C0006;background-color: #FFC7CE;"
+              v-if="data.data.SISTEMHIZ >= 45"
+            >
+              {{ Number(Math.round(data.data.SISTEMHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+          </div>
+        </template>
+         <template #sisnetdevirtemplate="{ data }">
+          <div  >
+            <div
+              style="color: #006100;background-color: #C6EFCE;"
+              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ != 0"
+            >
+              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C6500;background-color: #FFEB9C;"
+              v-if="data.data.SISNETHIZ >= 30 && data.data.SISNETHIZ < 45"
+            >
+              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+            <div
+              style="color: #9C0006;background-color: #FFC7CE;"
+              v-if="data.data.SISNETHIZ >= 45"
+            >
+              {{ Number(Math.round(data.data.SISNETHIZ/4).toFixed(0)).toLocaleString() }}
+            </div>
+          </div>
+        </template>
       </DxDataGrid>
     </div>
   </div>
@@ -296,37 +390,18 @@ export default {
   },
   data() {
     return {
-      checkBoxesMode: "always",
-      columns: [
-        { dataField: "KOD", caption: "Uçantay Kodu" },
-        { dataField: "KANAL", caption: "Kanal" },
-        // { dataField: "KOD2", caption: "İç Piyasa Kodu" },
-        {
-          caption: "İç Piyasa Kodu",
-          dataType: "string",
-
-          visible: true,
-          cellTemplate: "writerowcell",
-        },
-
-        { dataField: "AD", caption: "Stok Adı" },
-        { dataField: "MIKTAR", caption: "Uçantay Stok (Logo)" },
-
-        { dataField: "SISTEMSTOK", caption: "Sistem Paz. Stok (SAP)" },
-        { dataField: "SISNETSTOK", caption: "Sisnet Stok (Vizyoneks)" },
-        { dataField: "TOPLAMSTOK", caption: "Toplam Stok" },
-      ],
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
       sisnetAracStoklari: null,
+      sisnetSatislar: null,
       dataSource: null,
     };
   },
 
   methods: {
-    calcRowKod(row) {
-      return row.KOD + row.KOD2 + row.KOD3;
+    toplamMiktar(row) {
+      return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
     },
     async listele() {
       this.kriterler1 = {
@@ -339,12 +414,17 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
+
       await this.SoapServisiCalistirma(satirlar);
       await this.SisnetBayiStoklariOracleIstek();
       await this.SisnetAracStoklariOracleIstek();
+      await this.SisnetSatislarOracleIstek();
       satirlar.forEach((or) => {
         or.SISTEMSTOK = 0;
         or.SISNETSTOK = 0;
+        or.SISTEMHIZ = 0;
+        or.SISNETHIZ = 0;
+
         this.sistemStoklar
           .filter(
             (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3
@@ -360,7 +440,7 @@ export default {
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
 
-           this.sisnetAracStoklari
+        this.sisnetAracStoklari
           .filter(
             (s) =>
               s.MAMUL_NO == or.KOD ||
@@ -368,9 +448,24 @@ export default {
               s.MAMUL_NO == or.KOD3
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
-      });
 
+        this.sistemSatislar
+          .filter(
+            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3
+          )
+          .forEach((item) => (or.SISTEMHIZ += item.MIKTAR));
+
+        this.sisnetSatislar
+          .filter(
+            (s) =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3
+          )
+          .forEach((item) => (or.SISNETHIZ += item.KOLI));
+      });
       this.dataSource = satirlar;
+      this.dataSource.reload();
     },
 
     async SoapServisiCalistirma(satirlar) {
@@ -508,7 +603,6 @@ export default {
         console.log(e);
       }
     },
-
     async SisnetBayiStoklariOracleIstek() {
       this.$vs.loading();
       var uzakKaynakCalistirmaIstegi = {
@@ -545,6 +639,25 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetAracStoklari = sqlResult.data;
+      this.$vs.loading.close();
+    },
+    async SisnetSatislarOracleIstek() {
+      this.$vs.loading();
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30",
+      });
+
+      var sqlResult = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi
+      );
+      this.sisnetSatislar = sqlResult.data;
       this.$vs.loading.close();
     },
   },
