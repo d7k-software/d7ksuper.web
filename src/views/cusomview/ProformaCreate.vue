@@ -1317,13 +1317,11 @@ export default {
       );
     },
     async testbut() {
-      if (this.teslimTarihi == null || this.teslimTarihi == "") {
-        notify("Tarih  Doldurulmalıdır.", "error", 1000);
-        return;
-      }
-      console.log(this.olusturmaTarihi);
-      console.log(this.teslimTarihi);
+      var sayac0 = await this.sayac();
+      var test = this.formatDate(new Date()).substr(2, 2) + sayac0;
+      console.log(test);
     },
+
     async getYuklemeSekilleri() {
       if (this.yuklemesekilleri == null) {
         this.kriterler1 = {
@@ -1465,6 +1463,12 @@ export default {
         }),
       });
     },
+    async sayac() {
+      var response = await this.$http.get(
+        "Sayac/Generate?count=1&name=PROFORMA"
+      );
+      return response.data[0];
+    },
 
     async siparisiKaydet() {
       if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
@@ -1496,6 +1500,7 @@ export default {
           if (this.secilenMusteri.KOD.length > 0) {
             this.$vs.loading();
             var orders = this.dataSource.store()._array;
+
             const req = [];
             orders.forEach((or) => {
               const reqItem = {
@@ -1576,7 +1581,9 @@ export default {
         if (this.secilenMusteri != null) {
           if (this.secilenMusteri.KOD.length > 0) {
             this.$vs.loading();
+            var sayac0 = await this.sayac();
             var orders = this.dataSource.store()._array;
+
             const req = [];
             orders.forEach((or) => {
               const reqItem = {
@@ -1615,7 +1622,7 @@ export default {
                 REFTEXT03: or.REFTEXT03, //raf ömrü seçimi
                 REFTEXT04: this.teslimTarihi,
                 REFTEXT05: this.olusturmaTarihi,
-                REFTEXT06: or.REFTEXT06,
+                REFTEXT06: this.formatDate(new Date()).substr(2, 2) + sayac0, // Sayaç no gönderip geri alıcam..
                 REFTEXT07: or.REFTEXT07,
                 REFTEXT08: or.REFTEXT08,
                 REFTEXT09: or.REFTEXT09,

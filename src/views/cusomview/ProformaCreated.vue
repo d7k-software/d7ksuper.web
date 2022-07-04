@@ -228,16 +228,21 @@ export default {
     return {
       checkBoxesMode: "always",
       columns: [
+        { dataField: "REFTEXT06", caption: "Proforma Kodu", sortOrder: "desc" },
         { dataField: "KOD", caption: "Siparis Kod" },
-
         { dataField: "MusteriAD", caption: "Müşteri Adı" },
         { dataField: "NET_TUTAR", caption: "Tutar", format: "#,##0.###" },
         { dataField: "PRICEUNIT", caption: "Para Birimi" },
-
         { dataField: "OLUSTURAN", caption: "Siparişi Oluşturan" },
         {
-          dataField: "TARIH",
-          caption: "Tarih",
+          dataField: "REFTEXT05",
+          caption: "Oluşturma Tarihi",
+          dataType: "date",
+          format: "dd/MM/yyyy",
+        },
+        {
+          dataField: "REFTEXT04",
+          caption: "Teslim Tarihi",
           dataType: "date",
           format: "dd/MM/yyyy",
         },
