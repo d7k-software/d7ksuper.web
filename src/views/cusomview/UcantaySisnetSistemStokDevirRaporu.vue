@@ -523,7 +523,7 @@ export default {
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
       });
-      //ozelLoading.close();
+      ozelLoading.close();
 
       this.dataSource = satirlar;
       this.dataSource.reload();
