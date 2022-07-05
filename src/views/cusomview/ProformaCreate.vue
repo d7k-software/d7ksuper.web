@@ -13,7 +13,7 @@
           v-model="SipNo"
         />
       </div>
-      <div class="vx-col w-full lg:w-5/12">
+      <div class="vx-col lg:w-5/12">
         <div class="vx-col w-full">
           <span>Müşteri Seçiniz</span>
         </div>
@@ -24,7 +24,7 @@
           :filterable="false"
           :options="musteriler"
           v-model="secilenMusteri"
-          style="width: 75% !important"
+          style="width: 100% !important"
           :getOptionLabel="(musteriler) => musteriler.AD"
           @search="musterionSearch"
         >
@@ -41,12 +41,33 @@
           </template>
         </v-select>
       </div>
+      <div class="vx-col lg:w-2/12">
+        <div class="vx-col w-full">
+          <span>Kanal Seçiniz</span>
+        </div>
+        <vs-select
+          placeholder="Kanal Seçiniz"
+          :options="KanallariGetir"
+          autocomplete
+          class="selectExample"
+          label=""
+          v-model="kanalSecim"
+          width="100%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in KanallariGetir"
+          />
+        </vs-select>
+      </div>
 
-      <div class="vx-col w-full lg:w-4/12">
+      <div class="vx-col lg:w-2/12">
         <vs-button
-          style="float: right; margin-top: 3% !important"
+          style="float: right !important; margin-top: 8% !important"
           color="success"
-          class="lg:w-5/12"
+          class="lg:w-full"
           @click="yeniSiparis"
           >Yeni Satış</vs-button
         >
@@ -949,8 +970,8 @@
         </div>
       </div>
     </vs-popup>
-
-    <vs-popup
+    <!-- Detay popuptı önceki sürümde -->
+    <!-- <vs-popup
       class="holamundo"
       title="Başlık"
       height="auto"
@@ -988,6 +1009,60 @@
       </div>
 
       <vs-divider />
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full">
+            <span>GTIP No</span>
+          </div>
+          <vs-input
+            disabled
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="gtipNo"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full">
+            <span>Raf Ömrü Seçiniz</span>
+          </div>
+          <vs-select
+            :options="rafOmurleri"
+            autocomplete
+            class="selectExample"
+            label=""
+            v-model="rafOmurSecim"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.RAF"
+              :text="item.RAF"
+              v-for="(item, index) in rafOmurleri"
+            />
+          </vs-select>
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin: 10% 20% 2% 20% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="popuptamam()"
+            >Tamam</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup> -->
+
+    <!-- Mail Yayınla Popup -->
+    <vs-popup
+      class="holamundo"
+      title="Başlık"
+      height="auto"
+      :active.sync="actionpopup"
+    >
       <div class="vx-row">
         <div class="vx-col w-full lg:w-6/12">
           <div class="vx-col w-full">
@@ -1283,12 +1358,14 @@ export default {
       yuklemesekilleri: null,
       ulkeler: null,
       vadeler: null,
+      KanallariGetir: null,
       YuklemeSekli: "",
       secilenMusteri: null,
       secilenUlke: null,
       secilenYukleme: null,
       vadeSecim: "",
       ulkeSecim: "",
+      kanalSecim: "",
       actionpopup: false,
       stokKartBilgi: [],
       rafOmurleri: null,
@@ -1304,6 +1381,7 @@ export default {
       olusturmaTarihi: new Date(),
       teslimTarihi: "",
       disabledDates: new Date(),
+      role: "Proforma Mail Listesi",
     };
   },
 
@@ -1319,7 +1397,7 @@ export default {
     async testbut() {
       var sayac0 = await this.sayac();
       var test = this.formatDate(new Date()).substr(2, 2) + sayac0;
-      console.log(test);
+      //console.log(test);
     },
 
     async getYuklemeSekilleri() {
@@ -1334,6 +1412,21 @@ export default {
 
         if (response !== null) {
           this.yuklemesekilleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
+    async getKanallariGetir() {
+      if (this.KanallariGetir == null) {
+        this.kriterler1 = {
+          queryKey: "KanallariGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.KanallariGetir = JSON.parse(response.data.data.dataJson);
         }
       }
     },
@@ -1773,6 +1866,7 @@ export default {
       this.aktifUrun = null;
       this.vadeSecim = "";
       this.ulkeSecim = "";
+      this.kanalSecim = "";
       this.YuklemeSekli = "";
       this.olusturmaTarihi = new Date();
       this.teslimTarihi = "";
@@ -1908,7 +2002,7 @@ export default {
 
           loading(false);
         });
-      console.log(vm.musteriler);
+      // console.log(vm.musteriler);
     },
     search(loading, search, vm) {
       if (this.secilenMusteri == null) {
@@ -2130,6 +2224,43 @@ export default {
     },
     async mailYayinla() {
       console.log("Mail yayınla");
+      if (this.kanalSecim == null || this.kanalSecim == "") {
+        notify("Önce Kanal Seçiniz.", "error", 1500);
+        return;
+      }
+      // Kontrol ettim
+      console.log(this.kanalSecim);
+      //
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef02?ref01=" +
+            this.role +
+            "&ref02=" +
+            this.kanalSecim
+        );
+        if (response.status == 200) {
+          this.dataSource = response.data;
+          // console.log(this.users);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+      // Kontrol Kayıtlı kişileri getirdim Buradan sonra mail adreslerini alıp mail göndericem
     },
     async firmPopup() {
       // if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
@@ -2276,11 +2407,12 @@ export default {
   created() {
     this.users = JSON.parse(localStorage.getItem("UserData"));
     this.getYuklemeSekilleri();
+    this.getKanallariGetir();
     this.getParaBirimleri();
     this.getUlkeler();
 
     //this.olusturmaTarihi = this.formatDate(new Date());
-    console.log(this.olusturmaTarihi);
+    //console.log(this.olusturmaTarihi);
     //this.formatDate();
 
     //this.getVadeler();
