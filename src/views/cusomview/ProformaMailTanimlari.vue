@@ -181,36 +181,9 @@ export default {
   },
 
   async created() {
-    //await this.InitUsers();
-    //await this.SelectRole();
+    await this.SelectRole();
   },
   methods: {
-    async InitUsers() {
-      this.$vs.loading();
-      try {
-        var response = await this.$http.get("GenelAmacli/GetAll");
-        if (response.status == 200) {
-          this.users = response.data;
-          // console.log(this.users);
-        } else {
-          this.$vs.notify({
-            title: "Hata",
-            text: response.data,
-            color: "danger",
-            position: "top-center",
-          });
-        }
-        this.$vs.loading.close();
-      } catch (e) {
-        this.$vs.loading.close();
-        this.$vs.notify({
-          title: "Hata",
-          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
-          color: "danger",
-          position: "top-center",
-        });
-      }
-    },
     async newRecord(e) {
       this.$vs.loading();
 
@@ -322,7 +295,7 @@ export default {
           "GenelAmacli/GetByRef01?ref01=" + this.role
         );
         if (response.status == 200) {
-          this.dataSource = response.data;
+          this.users = response.data;
           // console.log(this.users);
         } else {
           this.$vs.notify({

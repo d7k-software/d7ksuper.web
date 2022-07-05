@@ -2241,7 +2241,7 @@ export default {
         );
         if (response.status == 200) {
           this.dataSource = response.data;
-          // console.log(this.users);
+          console.log(this.dataSource[0].reftexT03);
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -2260,6 +2260,7 @@ export default {
           position: "top-center",
         });
       }
+
       // Kontrol Kayıtlı kişileri getirdim Buradan sonra mail adreslerini alıp mail göndericem
     },
     async firmPopup() {
