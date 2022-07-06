@@ -65,7 +65,7 @@
 
       <div class="vx-col lg:w-2/12">
         <vs-button
-          style="float: right !important; margin-top: 8% !important"
+          style="float: right !important; margin-top: 6% !important"
           color="success"
           class="lg:w-full"
           @click="yeniSiparis"
@@ -163,10 +163,14 @@
           <span>Oluşturma Tarihi</span>
         </div>
         <div class="vx-col w-full" style="margin-top: 1%">
-          <datepicker v-model="olusturmaTarihi" disabled></datepicker>
+          <datepicker
+            v-model="olusturmaTarihi"
+            disabled
+            style="width: 100% !important"
+          ></datepicker>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-2/12" style="margin-left: -2%">
+      <div class="vx-col w-full lg:w-2/12">
         <div class="vx-col w-full">
           <span>Teslim Tarihi</span>
         </div>
@@ -174,6 +178,7 @@
           <datepicker
             v-model="teslimTarihi"
             :disabled-date="disabledStartDate"
+            style="width: 100% !important"
           ></datepicker>
         </div>
       </div>
