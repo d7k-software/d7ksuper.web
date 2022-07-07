@@ -82,8 +82,22 @@
         :remote-operations="false"
         :column-min-width="50"
         :show-row-lines="true"
-        :word-wrap-enabled="true"
+        width="100%"
+          height="650px"
+          :word-wrap-enabled="true"
+          :columns="columns"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          column-resizing-mode="widget"
+
       >
+      <DxFilterRow :visible="true" />
+      <DxHeaderFilter :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
@@ -105,6 +119,7 @@
         />
         <DxColumn
           caption="İç Piyasa Kodu"
+          :width="250"
           alignment="center"
           :allow-editing="false"
           cell-template="writerowcell"
@@ -123,37 +138,37 @@
 
         <DxColumn caption="Stoklar" alignment="center">
           <DxColumn
-            :width="90"
+            :width="120"
             format="#,##0"
             alignment="center"
             dataType="number"
             data-field="MIKTAR"
-            caption="Uçantay Stok (Logo)"
+            caption="Uçantay"
             :allow-editing="false"
           />
           <DxColumn
-            :width="90"
+            :width="120"
             format="#,##0"
             alignment="center"
             dataType="number"
             data-field="SISTEMSTOK"
-            caption="Sistem Paz. Stok (SAP)"
+            caption="Sistem Paz"
             :allow-editing="false"
           />
           <DxColumn
-            :width="90"
+            :width="120"
             format="#,##0"
             alignment="center"
             dataType="number"
             data-field="SISNETSTOK"
-            caption="Sisnet Stok (Vizyoneks)"
+            caption="Sisnet"
             :allow-editing="false"
           />
         </DxColumn>
 
         <DxColumn
           format="#,##0"
-          :width="90"
+          :width="120"
           alignment="center"
           dataType="number"
           data-field="TOPLAMSTOK"
@@ -443,15 +458,15 @@ export default {
     async listele() {
       var stepBar = ozelLoading.vsfunction({
         stepList: [
-          "Uçantay",
-          "Sistem Stoklar ve Satışlar",
-          "Sisnet Bayi Stokları",
-          "Sisnet Araç Stokları",
-          "Sisnet Satış Verileri",
-          "Hazırlanıyor",
+          "Uçantay Verileri Getiriliyor",
+          "Sistem Stoklar ve Satışlar Getiriliyor",
+          "Sisnet Bayi Stokları Getiriliyor",
+          "Sisnet Araç Stokları Getiriliyor",
+          "Sisnet Satış Verileri Getiriliyor",
+          "Veriler Hazırlanıyor",
         ],
         type: "corners",
-   
+
       });
       stepBar.$data.activeStep = 0;
       this.kriterler1 = {
