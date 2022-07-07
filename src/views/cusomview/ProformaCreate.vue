@@ -1639,7 +1639,7 @@ export default {
                 REFTEXT04: this.teslimTarihi,
                 REFTEXT05: this.olusturmaTarihi,
                 REFTEXT06: or.REFTEXT06,
-                REFTEXT07: or.REFTEXT07,
+                REFTEXT07: this.kanalSecim, //Kanal Seçimi
                 REFTEXT08: or.REFTEXT08,
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: or.REFTEXT10,
@@ -1721,7 +1721,7 @@ export default {
                 REFTEXT04: this.teslimTarihi,
                 REFTEXT05: this.olusturmaTarihi,
                 REFTEXT06: this.formatDate(new Date()).substr(2, 2) + sayac0, // Sayaç no gönderip geri alıcam..
-                REFTEXT07: or.REFTEXT07,
+                REFTEXT07: this.kanalSecim, //Kanal Seçimi
                 REFTEXT08: or.REFTEXT08,
                 REFTEXT09: or.REFTEXT09,
                 REFTEXT10: this.users.email,
@@ -1984,7 +1984,7 @@ export default {
         //  this.vadeKilit = true;
         // console.log(this.secilenMusteri.VADE_AD);
       }
-      //tempsecilend.asdlka
+
       //ilk mi diye baktın
       if (this.secilenMusteriTemp != null) {
         if (this.secilenMusteri.KOD != this.secilenMusteriTemp.KOD) {
@@ -2214,19 +2214,6 @@ export default {
       }
     },
 
-    orderSave() {
-      //postgre sql e ekleyelim
-      //müsteri adı
-      //MagazaSatisSiparisler // MagazaSatisMusteriler
-      //yazdırma belgerimde evrak var
-      //postgreden listesini çekelim
-      //listeden seçince yükletelim
-      //erp aktarma işlemide burada olsun
-      //silme sadece aktarılmamışlarda olacak
-      //lsitede normal değerler ve üzerine aktarıldı mı bakılacak.
-      //https://pixinvent.com/demo/vuesax-vuexy-vuejs-admin-dashboard-template/demo-1/apps/eCommerce/checkout
-      //en son yazdırma kısmı
-    },
     async mailYayinla() {
       console.log("Mail yayınla");
       if (this.kanalSecim == null || this.kanalSecim == "") {
@@ -2408,8 +2395,6 @@ export default {
     },
   },
 
-  //AKTARMA AÇILACAK
-  //Silme Açılacak
   created() {
     this.users = JSON.parse(localStorage.getItem("UserData"));
     this.getYuklemeSekilleri();
@@ -2437,6 +2422,7 @@ export default {
       self.secilenUlke = {
         ULKE: gecmisProformaDatasi[0].ULKE,
       };
+      self.kanalSecim = gecmisProformaDatasi[0].REFTEXT07;
       self.olusturmaTarihi = new Date(gecmisProformaDatasi[0].REFTEXT05);
       self.teslimTarihi = new Date(gecmisProformaDatasi[0].REFTEXT04);
       self.rafOmurSecim = gecmisProformaDatasi[0].REFTEXT03;

@@ -42,11 +42,26 @@
                     <DxRequiredRule />
                     <DxEmailRule />
                   </DxItem>
+                  <DxItem data-field="reftexT01" :visible="false">
+                    <DxRequiredRule />
+                  </DxItem>
                 </DxItem>
               </DxForm>
             </DxEditing>
-            <DxColumn data-field="reftexT01" caption="Rol Bİlgisi" disabled />
-            <DxColumn data-field="reftexT02" caption="Kanal" />
+            <DxColumn
+              data-field="reftexT01"
+              caption="Rol Bİlgisi"
+              :allow-editing="false"
+            />
+
+            <DxColumn data-field="reftexT02" caption="Kanal">
+              <DxLookup
+                :data-source="roles"
+                display-expr="KOD"
+                value-expr="KOD"
+              />
+            </DxColumn>
+
             <DxColumn data-field="reftexT03" caption="E-Posta" />
 
             <DxFilterRow :visible="true" />
@@ -181,7 +196,8 @@ export default {
   },
 
   async created() {
-    await this.SelectRole();
+    await this.getSelectRole();
+    await this.getKanallariGetir();
   },
   methods: {
     async newRecord(e) {
@@ -191,13 +207,6 @@ export default {
         REFTEXT01: this.role,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
-        REFTEXT04: "",
-        REFTEXT05: "",
-        REFTEXT06: "",
-        REFTEXT07: "",
-        REFTEXT08: "",
-        REFTEXT09: "",
-        REFTEXT10: "",
       };
 
       this.$http
@@ -288,8 +297,9 @@ export default {
         });
     },
 
-    async SelectRole() {
+    async getSelectRole() {
       this.$vs.loading();
+
       try {
         var response = await this.$http.get(
           "GenelAmacli/GetByRef01?ref01=" + this.role
@@ -301,6 +311,40 @@ export default {
           this.$vs.notify({
             title: "Hata",
             text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+
+    async getKanallariGetir() {
+      this.$vs.loading();
+      this.control = false;
+      try {
+        this.kriterler1 = {
+          queryKey: "KanallariGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        if (response.status == 200) {
+          this.roles = JSON.parse(response.data.data.dataJson);
+          console.log(this.roles);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: JSON.parse(response.data.data.dataJson),
             color: "danger",
             position: "top-center",
           });

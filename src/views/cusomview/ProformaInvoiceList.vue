@@ -76,6 +76,7 @@
                 background-color: #6c7b8b !important;
                 width: 40px;
               "
+              @click="yazdirClick(data)"
             >
               <vx-tooltip
                 text="Yazdır"
@@ -85,7 +86,6 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-printer"
-                  @click="yazdirClick(data)"
                 />
               </vx-tooltip>
             </vs-button>
