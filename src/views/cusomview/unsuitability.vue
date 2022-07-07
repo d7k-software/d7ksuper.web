@@ -15,7 +15,6 @@
       :remote-operations="false"
       column-resizing-mode="widget"
       :column-min-width="50"
-
       @exporting="onExporting"
       key-expr="id"
     >
@@ -31,13 +30,13 @@
         allowed-page-sizes="10"
         :show-info="true"
       />
-       <DxSummary>              
-              <DxTotalItem
-                column="createDate"
-                summary-type="sum"
-                value-format="#00.00.00"
-              />
-            </DxSummary>
+      <DxSummary>
+        <DxTotalItem
+          column="createDate"
+          summary-type="sum"
+          value-format="#00.00.00"
+        />
+      </DxSummary>
       <DxColumnFixing :enabled="true" />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
@@ -57,13 +56,13 @@
               background-color: #6c7b8b !important;
               width: 40px;
             "
+            @click="yazdirClick(data)"
           >
             <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
               <vs-avatar
                 style="height: 100%"
                 icon-pack="feather"
                 icon="icon-printer"
-                @click="yazdirClick(data)"
               />
             </vx-tooltip>
           </vs-button>
@@ -160,7 +159,7 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
-        { dataField: "createDate", caption: "Tarih"},         
+        { dataField: "createDate", caption: "Tarih" },
         {
           visibleIndex: 15,
           dataField: "button",
@@ -208,8 +207,8 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-       
-      this.isMaster = true;  
+
+      this.isMaster = true;
       this.$vs.loading.close();
     },
     async saveLayout(state) {
@@ -256,7 +255,7 @@ export default {
       }
     },
     async etiketeGonder(etiket, data) {
-         //console.log(data);
+      //console.log(data);
       // console.log(data.sourceOfError.name);
       etiket = etiket.replaceAll(
         "{{unsuitability.customerName}}",
@@ -279,28 +278,38 @@ export default {
         "{{unsuitability.errorDefinition}}",
         data.errorDefinition
       );
-      
-      
-      etiket = etiket.replaceAll("{{cevapveren}}", data.responsive == null ? "":data.responsive);
-      etiket = etiket.replaceAll("{{unsuitability.cevap}}", data.answer == null ? "":data.answer);
-      etiket = etiket.replaceAll("{{unsuitability.stockCode}}", data.stockCode == null ? "":data.stockCode);
-      etiket = etiket.replaceAll("{{unsuitability.stockName}}", data.stockName  == null ? "":data.stockName);
+
+      etiket = etiket.replaceAll(
+        "{{cevapveren}}",
+        data.responsive == null ? "" : data.responsive
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.cevap}}",
+        data.answer == null ? "" : data.answer
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.stockCode}}",
+        data.stockCode == null ? "" : data.stockCode
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.stockName}}",
+        data.stockName == null ? "" : data.stockName
+      );
 
       var firmSelected = this.users.firmSelected.split(" - ");
 
       var images = await axios.get(
         `https://document.d7ksuper.com/api/ApiDocument/getDocumentsById?gelenId=${data.id}&uygulamaAdi=Uygunsuzluk&firmaAdi=${firmSelected[1]}`
       );
-     
-      var safimage = `<a href="#" target="blank"  style="width:90px;padding:5px;"><img src="@documentname" style="width:100%;height: 100%;"/></a>`
+
+      var safimage = `<a href="#" target="blank"  style="width:90px;padding:5px;"><img src="@documentname" style="width:100%;height: 100%;"/></a>`;
       var orgu = "";
       if (images !== null) {
-
         images.data.forEach((item) => {
-          orgu = orgu + safimage.replace("@documentname", item.DocumentName); 
+          orgu = orgu + safimage.replace("@documentname", item.DocumentName);
         });
-      };
-      etiket = etiket.replaceAll("@refdocumentimagesatag", orgu);     
+      }
+      etiket = etiket.replaceAll("@refdocumentimagesatag", orgu);
 
       return etiket;
     },

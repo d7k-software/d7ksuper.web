@@ -62,6 +62,16 @@
       :comp="comp"
     ></unsuitability-list>
     <add-unsuitability v-if="type == 0 && comp.key == 'CreateUnsuitability'" />
+
+    <add-iadeuygunsuzluk
+      v-if="type == 0 && comp.key == 'CreateIadeUygunsuzluk'"
+    />
+    <iadeUygunsuzluklari-List
+      v-if="type == 0 && comp.key == 'IadeUygunsuzluklariList'"
+      :url="url"
+      :comp="comp"
+    ></iadeUygunsuzluklari-List>
+
     <add-stokKartTanimlari
       v-if="type == 0 && comp.key == 'StokKartTanimlari'"
     />
@@ -468,6 +478,8 @@ import GetCheckPoints from "../cusomview/checkPoint";
 import GetQuestions from "../cusomview/createQuestions";
 import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
+import CreateIadeUygunsuzluk from "../cusomview/iadeUygunsuzlukEkle.vue";
+import IadeUygunsuzluklariList from "../cusomview/iadeUygunsuzlukList.vue";
 import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
 import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
@@ -573,6 +585,10 @@ export default {
     "production-control": GetQuestions,
     "unsuitability-list": UnsuitabilityList,
     "add-unsuitability": CreateUnsuitability,
+
+    "add-iadeuygunsuzluk": CreateIadeUygunsuzluk,
+    "iadeUygunsuzluklari-List": IadeUygunsuzluklariList,
+
     "add-stokKartTanimlari": StokKartTanimlari,
     "tex-cariKartTanimlari": TexCariKartTanimlari,
     "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
