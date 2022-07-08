@@ -398,9 +398,19 @@
       v-if="type == 0 && comp.key == 'GrupKoduTanimlari'"
       :comp="comp"
     />
+    <sabit-USSStokDevirRaporuParametreleri
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'USSStokDevirRaporuParametreleri'"
+      :comp="comp"
+    />
     <sabit-ProformaMailTanimlari
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'ProformaMailTanimlari'"
+      :comp="comp"
+    />
+    <sabit-OyuncakStokTablosuTanimlari
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'OyuncakStokTablosuTanimlari'"
       :comp="comp"
     />
 
@@ -559,7 +569,9 @@ import ProformaInvoiceList from "../cusomview/ProformaInvoiceList";
 import ProformaCreate from "../cusomview/ProformaCreate";
 import ProformaCreated from "../cusomview/ProformaCreated";
 import GrupKoduTanimlari from "../cusomview/GrupKoduTanimlari";
+import USSStokDevirRaporuParametreleri from "../cusomview/USSStokDevirRaporuParametreleri";
 import ProformaMailTanimlari from "../cusomview/ProformaMailTanimlari";
+import OyuncakStokTablosuTanimlari from "../cusomview/oyuncakStokTablosuTanimlari";
 import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistemStokDevirRaporu";
 import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
@@ -657,9 +669,10 @@ export default {
     "satis-ProformaCreate": ProformaCreate,
     "satis-ProformaCreated": ProformaCreated,
     "sabit-GrupKoduTanimlari": GrupKoduTanimlari,
+    "sabit-USSStokDevirRaporuParametreleri": USSStokDevirRaporuParametreleri,
 
     "sabit-ProformaMailTanimlari": ProformaMailTanimlari,
-
+    "sabit-OyuncakStokTablosuTanimlari": OyuncakStokTablosuTanimlari,
     "ucantay-SisnetSistemStokDevirRaporu": UcantaySisnetSistemStokDevirRaporu,
     "ucantay-SistemPazarlamaSatislari": SistemPazarlamaSatislari,
     "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
