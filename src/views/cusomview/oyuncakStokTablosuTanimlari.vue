@@ -2,10 +2,10 @@
   <div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
-        <div
-          class="vx-col w-full"
+          <div
+          class="vx-col w-full  lg:w-2/12"
           style="
-            height: %100px;
+            height: 100%;
             padding-left: 3px;
             padding-right: 3px;
             float: right !important;
@@ -15,15 +15,36 @@
             color="success"
             icon="icon-print"
             icon-pack="feather"
-            class="lg:w-2/12 sm:w-2/12 md:w-2/12"
-            style="height: %100px; float: right !important"
+            class="w-full "
+            style="height: 100%; float: right !important"
+            @click="onSaving"
+          >
+            Kaydet
+          </vs-button>
+        </div>
+        <div
+          class="vx-col w-full  lg:w-2/12"
+          style="
+            height: 100%;
+            padding-left: 3px;
+            padding-right: 3px;
+            float: right !important;
+          "
+        >
+          <vs-button
+            color="danger"
+            icon="icon-print"
+            icon-pack="feather"
+            class="w-full  "
+            style="height: 100%; float: right !important"
             @click="listele"
           >
             SON 4 AY TÜKETİMLERİNİ GETİR
           </vs-button>
         </div>
+      
       </div>
-      <div class="vx-col w-full lg:w-full">
+      <div class="vx-col w-full lg:w-full ">
         <div class="vx-row w-full">
           <div class="vx-col w-full" style="margin-bottom: 25px">
             <div class="w-full">
@@ -46,7 +67,7 @@
                     class="vx-col"
                     style="margin-top: 1%; width: 650px !important"
                   >
-                    {{ option["AD"] }}
+                    {{ option["reftexT03"] }}
                   </div>
                 </template>
               </v-select>
@@ -65,6 +86,106 @@
               :selected-row-keys="selectedItemKeys"
               :show-row-lines="true"
               :word-wrap-enabled="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+            >
+              <DxEditing
+                mode="cell"
+                :allow-updating="true"
+                :allow-deleting="true"
+                :use-icons="true"
+              />
+
+              <DxPaging :enabled="false" />
+              <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+              <DxColumn
+                data-field="reftexT01"
+                caption="Referans"
+                :allow-editing="false"
+                :visible="false"
+              />
+              <DxColumn
+                data-field="reftexT02"
+                caption="Kod"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT03"
+                caption="Ad"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT04"
+                caption="Grup Adı"
+                :allow-editing="true"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM01"
+                caption="Değer 1"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM02"
+                caption="Değer 2"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM03"
+                caption="Değer 3"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM04"
+                caption="Değer 4"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+
+              <DxColumn
+                data-field="refnuM05"
+                caption="Değer Ortalaması"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM06"
+                caption="Değer Gir"
+                dataType="number"
+                :allow-editing="true"
+                :visible="true"
+              />
+            </DxDataGrid>
+          </div>
+        </div>
+
+        <div
+          class="vx-row w-full"
+          style="margin-left: 0px; margin-top: 5% !important"
+        >
+          <div class="vx-row w-full" style="width: 100%; margin: 0px">
+            <DxDataGrid
+              id="gridContainer"
+              :data-source="gelenData"
+              :show-borders="true"
+              :remote-operations="false"
+              :column-min-width="50"
+              :selected-row-keys="selectedItemKeys"
+              :show-row-lines="true"
+              :word-wrap-enabled="true"
+              @row-updated="editRecord"
+              @row-removed="removeRecord"
             >
               <DxEditing
                 :allow-updating="true"
@@ -78,220 +199,75 @@
               <DxColumn data-field="ID" caption="ID" :visible="false" />
 
               <DxColumn
-                format="#,##0.00"
-                alignment="right"
-                dataType="number"
-                data-field="M3"
-                caption="M3"
-                :allow-editing="true"
-                :visible="false"
-              />
-
-              <DxColumn
-                data-field="AD"
-                caption="AD"
+                data-field="reftexT01"
+                caption="Referans"
                 :allow-editing="false"
                 :visible="true"
               />
               <DxColumn
-                data-field="REFTEXT02"
-                caption="REFTEXT02"
+                data-field="reftexT02"
+                caption="Kod"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT03"
+                caption="Ad"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT04"
+                caption="Grup Adı"
                 :allow-editing="true"
                 :visible="true"
               />
               <DxColumn
-                data-field="REFTEXT03"
-                caption="REFTEXT03"
-                :allow-editing="true"
+                data-field="refnuM01"
+                caption="Değer 1"
+                dataType="number"
+                :allow-editing="false"
                 :visible="true"
               />
               <DxColumn
-                data-field="REFTEXT04"
-                caption="REFTEXT04"
-                :allow-editing="true"
-                :visible="false"
+                data-field="refnuM02"
+                caption="Değer 2"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
               />
               <DxColumn
-                data-field="REFTEXT05"
-                caption="REFTEXT05"
-                :allow-editing="true"
-                :visible="false"
+                data-field="refnuM03"
+                caption="Değer 3"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
               />
               <DxColumn
-                data-field="REFTEXT06"
-                caption="REFTEXT06"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFTEXT07"
-                caption="REFTEXT07"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFTEXT08"
-                caption="REFTEXT08"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFTEXT09"
-                caption="REFTEXT09"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFTEXT10"
-                caption="REFTEXT10"
-                :allow-editing="true"
-                :visible="false"
+                data-field="refnuM04"
+                caption="Değer 4"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
               />
 
               <DxColumn
-                data-field="REFNUM01"
-                caption="REFNUM01"
-                :allow-editing="true"
-                :visible="false"
+                data-field="refnuM05"
+                caption="Değer Ortalaması"
+                dataType="number"
+                :allow-editing="false"
+                :visible="true"
               />
               <DxColumn
-                data-field="REFNUM02"
-                caption="REFNUM02"
+                data-field="refnuM06"
+                dataType="number"
+                caption="Değer Gir"
                 :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM03"
-                caption="REFNUM03"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM04"
-                caption="REFNUM04"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM05"
-                caption="REFNUM05"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM06"
-                caption="REFNUM06"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM07"
-                caption="REFNUM07"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM08"
-                caption="REFNUM08"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM09"
-                caption="REFNUM09"
-                :allow-editing="true"
-                :visible="false"
-              />
-              <DxColumn
-                data-field="REFNUM10"
-                caption="REFNUM10"
-                :allow-editing="true"
-                :visible="false"
+                :visible="true"
               />
             </DxDataGrid>
           </div>
         </div>
-      </div>
-    </div>
-    <div class="vx-row" style="margin-top: 5%">
-      <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="gelenData"
-          width="100%"
-          :word-wrap-enabled="false"
-          key-expr="id"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-        >
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="true"
-            :allow-deleting="true"
-            mode="popup"
-          >
-            <DxPopup
-              :show-title="true"
-              :width="800"
-              :height="600"
-              title="Kullanıcı Bilgileri"
-            />
-            <DxForm>
-              <DxItem :col-count="2" :col-span="2" item-type="group">
-                <DxItem data-field="reftexT01">
-                  <DxRequiredRule />
-                </DxItem>
-                <DxItem data-field="reftexT02">
-                  <DxRequiredRule />
-                </DxItem>
-                <DxItem data-field="reftexT03">
-                  <DxRequiredRule />
-                </DxItem>
-                <DxItem data-field="reftexT04">
-                  <DxRequiredRule />
-                  <DxEmailRule />
-                </DxItem>
-              </DxItem>
-            </DxForm>
-          </DxEditing>
-          <DxColumn data-field="reftexT01" caption="Rol" />
-          <DxColumn data-field="reftexT02" caption="Kod" />
-          <DxColumn data-field="reftexT03" caption="Ad" />
-          <DxColumn data-field="reftexT04" caption="Grup Adı" />
-
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-
-          <DxHeaderFilter :visible="true" />
-
-          <DxPaging :page-size="20" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-
-          <DxGroupPanel :visible="true" />
-
-          <DxGrouping :auto-expand-all="true" />
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
-          <DxPaging :page-size="100" />
-        </DxDataGrid>
       </div>
     </div>
   </div>
@@ -444,32 +420,91 @@ export default {
   },
 
   async created() {
-    await this.SelectRole();
+    this.getTabloDatasi();
   },
   methods: {
-    //OyuncakStokTablosuUcantay sorgu kodu
+
     async listele() {
-      console.log("Listele");
+
+      console.log("son 4 ay datası");
+     
     },
 
-    async newRecord(e) {
+    //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
+    async getTabloDatasi(){
+       this.$vs.loading();
+      try {
+        // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
+        if (response.status == 200) {
+          this.gelenData = response.data;
+          console.log(this.gelenData);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+
+    //Üstteki tablodaki kaydet kısmı
+    async onSaving(e) {
+        if (this.source.store()._array == null || this.source.store()._array == "") {
+        notify("Lütfen ürün seçiniz!", "error", 1000);
+        return;
+      }
+
       this.$vs.loading();
 
-      let newRecordRequest = {
-        REFTEXT01: this.role,
-        REFTEXT02: e.data.reftexT02,
-        REFTEXT03: e.data.reftexT03,
-        REFTEXT04: e.data.reftexT04,
-        REFTEXT05: e.data.reftexT05,
-        REFTEXT06: "",
-        REFTEXT07: "",
-        REFTEXT08: "",
-        REFTEXT09: "",
-        REFTEXT10: "",
-      };
+
+      var orders = this.source.store()._array;
+      console.log(orders);
+
+      const req = [];
+      orders.forEach((or) => {
+        const reqItem = {
+          REFTEXT01: this.role,
+          REFTEXT02: or.reftexT02,
+          REFTEXT03: or.reftexT03,
+          REFTEXT04: or.reftexT04,
+          REFTEXT05: "",
+          REFTEXT06: "",
+          REFTEXT07: "",
+          REFTEXT08: "",
+          REFTEXT09: "",
+          REFTEXT10: "",
+          REFNUM01: or.refnuM01,
+          REFNUM02: or.refnuM02,
+          REFNUM03: or.refnuM03,
+          REFNUM04: or.refnuM04,
+          REFNUM05: or.refnuM05,
+          REFNUM06: or.refnuM06,
+          REFNUM07: 0,
+          REFNUM08: 0,
+          REFNUM09: 0,
+          REFNUM10: 0,
+        };
+        req.push(reqItem);
+      });
+
+      console.log(req);
 
       this.$http
-        .post("GenelAmacli/Create", newRecordRequest)
+        .post("GenelAmacli/CreateList", req)
         .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
@@ -490,21 +525,30 @@ export default {
         });
     },
 
+    //Alttaki Tablodaki update kısmı 
     async editRecord(e) {
-      this.$vs.loading();
-
       let newRecordRequest = {
         id: e.data.id,
         REFTEXT01: e.data.reftexT01,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
         REFTEXT04: e.data.reftexT04,
-        REFTEXT05: e.data.reftexT05,
+        REFTEXT05: "",
         REFTEXT06: "",
         REFTEXT07: "",
         REFTEXT08: "",
         REFTEXT09: "",
         REFTEXT10: "",
+        REFNUM01: e.data.refnuM01,
+        REFNUM02: e.data.refnuM02,
+        REFNUM03: e.data.refnuM03,
+        REFNUM04: e.data.refnuM04,
+        REFNUM05: e.data.refnuM05,
+        REFNUM06: e.data.refnuM06,
+        REFNUM07: 0,
+        REFNUM08: 0,
+        REFNUM09: 0,
+        REFNUM10: 0,
       };
 
       this.$http
@@ -532,8 +576,8 @@ export default {
         });
     },
 
+    //Alttaki Tablodaki Silme kısmı
     async removeRecord(e) {
-      this.$vs.loading();
       this.$http
         .delete("GenelAmacli/Delete?id=" + e.data.id)
         .then((response) => {
@@ -556,44 +600,11 @@ export default {
         });
     },
 
-    async SelectRole() {
-      this.$vs.loading();
-      try {
-        // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
-        var response = await this.$http.get(
-          "GenelAmacli/GetByRef01?ref01=" + this.role
-        );
-        if (response.status == 200) {
-          this.gelenData = response.data;
-          // console.log(this.users);
-        } else {
-          this.$vs.notify({
-            title: "Hata",
-            text: response.data,
-            color: "danger",
-            position: "top-center",
-          });
-        }
-        this.$vs.loading.close();
-      } catch (e) {
-        this.$vs.loading.close();
-        this.$vs.notify({
-          title: "Hata",
-          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
-          color: "danger",
-          position: "top-center",
-        });
-      }
-    },
-
     async kodAdSourceCikis() {
-      console.log("geldim");
       this.source
         .store()
         .insert(this.kriterler.kodAdSource)
         .then(() => this.source.reload());
-
-      console.log("geldim2");
 
       this.kriterler.kodAdSource = {};
       this.options = [];
@@ -610,13 +621,13 @@ export default {
     search(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "OyuncakStokTablosuUcantay",
+        queryKey: "OyuncakStokTablosukodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
-          console.log(vm.options);
+          //console.log(vm.options);
 
           loading(false);
         });
