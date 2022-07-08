@@ -2,8 +2,8 @@
   <div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
-          <div
-          class="vx-col w-full  lg:w-2/12"
+        <div
+          class="vx-col w-full lg:w-2/12"
           style="
             height: 100%;
             padding-left: 3px;
@@ -15,7 +15,7 @@
             color="success"
             icon="icon-print"
             icon-pack="feather"
-            class="w-full "
+            class="w-full"
             style="height: 100%; float: right !important"
             @click="onSaving"
           >
@@ -23,7 +23,7 @@
           </vs-button>
         </div>
         <div
-          class="vx-col w-full  lg:w-2/12"
+          class="vx-col w-full lg:w-2/12"
           style="
             height: 100%;
             padding-left: 3px;
@@ -35,16 +35,15 @@
             color="danger"
             icon="icon-print"
             icon-pack="feather"
-            class="w-full  "
+            class="w-full"
             style="height: 100%; float: right !important"
             @click="listele"
           >
             SON 4 AY TÜKETİMLERİNİ GETİR
           </vs-button>
         </div>
-      
       </div>
-      <div class="vx-col w-full lg:w-full ">
+      <div class="vx-col w-full lg:w-full">
         <div class="vx-row w-full">
           <div class="vx-col w-full" style="margin-bottom: 25px">
             <div class="w-full">
@@ -423,16 +422,13 @@ export default {
     this.getTabloDatasi();
   },
   methods: {
-
     async listele() {
-
       console.log("son 4 ay datası");
-     
     },
 
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
-    async getTabloDatasi(){
-       this.$vs.loading();
+    async getTabloDatasi() {
+      this.$vs.loading();
       try {
         // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
         var response = await this.$http.get(
@@ -463,13 +459,15 @@ export default {
 
     //Üstteki tablodaki kaydet kısmı
     async onSaving(e) {
-        if (this.source.store()._array == null || this.source.store()._array == "") {
+      if (
+        this.source.store()._array == null ||
+        this.source.store()._array == ""
+      ) {
         notify("Lütfen ürün seçiniz!", "error", 1000);
         return;
       }
 
       this.$vs.loading();
-
 
       var orders = this.source.store()._array;
       console.log(orders);
@@ -525,7 +523,7 @@ export default {
         });
     },
 
-    //Alttaki Tablodaki update kısmı 
+    //Alttaki Tablodaki update kısmı
     async editRecord(e) {
       let newRecordRequest = {
         id: e.data.id,
