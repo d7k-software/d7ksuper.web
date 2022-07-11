@@ -466,6 +466,8 @@
     /> -->
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
+    <malzeme-talep-fisleri v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'" :comp="comp" />
+    <malzeme-talep-fisleri-detaylari v-if="type == 41 && comp.key == 'MalzemeTalepFisleriDetaylari'" :comp="comp" />
 
     <section-view v-if="type == 17" :url="url" :comp="comp" />
   </div>
@@ -502,7 +504,8 @@ import TexStokKartTanimlariApretan from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariSacak from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariKordon from "../cusomview/texStokKartlari";
-
+import MalzemeTalepFisleri from "../cusomview/malzemeTalepFisleri";
+import MalzemeTalepFisleriDetaylari from "../cusomview/malzemeTalepFisleriDetaylari.vue"
 import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
 
@@ -597,10 +600,8 @@ export default {
     "production-control": GetQuestions,
     "unsuitability-list": UnsuitabilityList,
     "add-unsuitability": CreateUnsuitability,
-
     "add-iadeuygunsuzluk": CreateIadeUygunsuzluk,
     "iadeUygunsuzluklari-List": IadeUygunsuzluklariList,
-
     "add-stokKartTanimlari": StokKartTanimlari,
     "tex-cariKartTanimlari": TexCariKartTanimlari,
     "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
@@ -615,47 +616,36 @@ export default {
     "tex-stokKartTanimlariKordon": TexStokKartTanimlariKordon,
     "tex-stokKartlariUrunAgaciCozgu": TexStokKartlariUrunAgaciCozgu,
     "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
-
-    "tex-stokKartlariUrunAgaciEkstratorUretim":
-      TexStokKartlariUrunAgaciEkstratorUretim,
-    "tex-stokKartlariUrunAgaciEkstratorPaketleme":
-      TexStokKartlariUrunAgaciEkstratorPaketleme,
-
+    "tex-stokKartlariUrunAgaciEkstratorUretim": TexStokKartlariUrunAgaciEkstratorUretim,
+    "tex-stokKartlariUrunAgaciEkstratorPaketleme": TexStokKartlariUrunAgaciEkstratorPaketleme,
     "tex-stokKartlariUrunAgaciSacakUretim": TexStokKartlariUrunAgaciSacakUretim,
-    "tex-stokKartlariUrunAgaciSacakPaketleme":
-      TexStokKartlariUrunAgaciSacakPaketleme,
-
-    "tex-stokKartlariUrunAgaciKordonUretim":
-      TexStokKartlariUrunAgaciKordonUretim,
-    "tex-stokKartlariUrunAgaciKordonPaketleme":
-      TexStokKartlariUrunAgaciKordonPaketleme,
-
+    "tex-stokKartlariUrunAgaciSacakPaketleme": TexStokKartlariUrunAgaciSacakPaketleme,
+    "tex-stokKartlariUrunAgaciKordonUretim": TexStokKartlariUrunAgaciKordonUretim,
+    "tex-stokKartlariUrunAgaciKordonPaketleme": TexStokKartlariUrunAgaciKordonPaketleme,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "satis-akibetRaporu01": SatisAkibetRaporu01,
-
     "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
     "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
     "operator-tanimlari": OperatorTanimlari,
     "depo-tanimlari": DepoTanimlari,
-
     "uretim-fisiGirisi": UretimFisiGirisi,
     "texuretim-fisiGirisi": TexUretimFisiGirisi,
     "uretim-fisiSiparisSecimEkrani": UretimFisiSiparisSecimEkrani,
     "uretim-fisiListele": UretimFisiListele,
-
     "sevk-irsaliyesi": SevkIrsaliyesi,
     "sevk-irsaliyesiSiparisSecimEkrani": SevkIrsaliyesiSiparisSecimEkrani,
     "sevk-irsaliyesiListele": SevkIrsaliyesiListele,
     "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
-    "satinalma-irsaliyesiSiparisSecimEkrani":
-      SatinalmaIrsaliyesiSiparisSecimEkrani,
+    "satinalma-irsaliyesiSiparisSecimEkrani": SatinalmaIrsaliyesiSiparisSecimEkrani,
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
     "stok-acilisFisi": StokAcilisFisi,
     "stok-durumRaporu": StokDurumRaporu,
     "stok-hareketleriRaporu": StokHareketleriRaporu,
     "stok-girisFisi": StokGirisFisi,
     "stok-cikisFisi": StokCikisFisi,
+    "malzeme-talep-fisleri": MalzemeTalepFisleri,
+    "malzeme-talep-fisleri-detaylari": MalzemeTalepFisleriDetaylari,
     "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
     "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
     "sistem-OnGorulenGiderler": OnGorulenGiderler,
@@ -663,14 +653,12 @@ export default {
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
     "satis-FoSatisTeklif": FoSatisTeklif,
     "uretim-SiparisFormu": UretimSiparisFormu,
-
     "satis-ProformaInvoice": ProformaInvoice,
     "satis-ProformaInvoiceList": ProformaInvoiceList,
     "satis-ProformaCreate": ProformaCreate,
     "satis-ProformaCreated": ProformaCreated,
     "sabit-GrupKoduTanimlari": GrupKoduTanimlari,
     "sabit-USSStokDevirRaporuParametreleri": USSStokDevirRaporuParametreleri,
-
     "sabit-ProformaMailTanimlari": ProformaMailTanimlari,
     "sabit-OyuncakStokTablosuTanimlari": OyuncakStokTablosuTanimlari,
     "ucantay-SisnetSistemStokDevirRaporu": UcantaySisnetSistemStokDevirRaporu,
@@ -678,7 +666,6 @@ export default {
     "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
     "ucantay-SisnetSatislari": SisnetSatislari,
     "ucantay-SisnetAracStoklari": SisnetAracStoklari,
-
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
@@ -686,7 +673,7 @@ export default {
     magazaSatis: MagazaSatis,
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
-  },
+},
   props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
   data() {
     return {
