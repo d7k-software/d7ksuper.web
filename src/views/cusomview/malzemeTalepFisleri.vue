@@ -100,7 +100,6 @@ export default {
   },
   methods: {
     async fisleriGetir() {
-      console.log(this.selectedRowKeys);
       if (this.selectedRowKeys.length == 0) {
         this.showToast(false, "Lütfen önce seçim yapınız.");
         return;
