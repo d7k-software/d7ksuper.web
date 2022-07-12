@@ -139,7 +139,7 @@ export default {
             if (ihtiyacBilgisi.LotNumarasiStr == undefined) {
               ihtiyacBilgisi.LotNumarasiStr = "";
             }
-            console.log(lotNumarasi);
+
 
             var lokasyonBilgisi = depodakiLokasyonlar.filter(
               (s) =>
@@ -147,7 +147,7 @@ export default {
                 s.warhouseCode == String(lotNumarasi.DepoKodu) &&
                 s.lotNo == lotNumarasi.LotNumber
             );
-            console.log(lokasyonBilgisi);
+
             if (lokasyonBilgisi.length > 0) {
               ihtiyacBilgisi.LotNumarasiStr +=
                 " L1: " +
@@ -187,7 +187,6 @@ export default {
         //   }
         // }
         this.malzemeFisleriDetaylari = malzemeFisleriDetaylariLocal;
-        console.log(this.malzemeFisleriDetaylari);
 
         this.$vs.loading.close();
       } catch (e) {
@@ -196,9 +195,13 @@ export default {
       }
     },
     async lokasyonGetir(lotNumarasi) {
-      var lokasyonIstegi = await this.$http.get(
-        "ProductLocation/GetAllByWarehouse?warehouseCode=" +
-          lotNumarasi.DepoKodu
+      // var lokasyonIstegi = await this.$http.get(
+      //   "ProductLocation/GetAllByWarehouse?warehouseCode=" +
+      //     lotNumarasi.DepoKodu
+      // );
+
+       var lokasyonIstegi = await this.$http.get(
+        "ProductLocation/GetAll"
       );
 
       return lokasyonIstegi.data;
