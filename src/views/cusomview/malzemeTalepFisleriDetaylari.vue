@@ -170,7 +170,7 @@ export default {
                 " L3: " +
                 "XX  Lot: " +
                 lotNumarasi.LotNumber +
-                "Miktar " +
+                " Miktar " +
                 lotNumarasi.LotMiktar +
                 " \n";
             }
