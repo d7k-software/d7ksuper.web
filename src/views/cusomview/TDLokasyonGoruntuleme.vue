@@ -39,6 +39,10 @@
       </div>
 
       <div class="vx-row" style="width: 100%; margin: 0px; margin-top: 1%">
+        <div class="vx-col w-full lg:w-full" ref="canvasim"></div>
+      </div>
+
+      <div class="vx-row" style="width: 100%; margin: 0px; margin-top: 1%">
         <div class="vx-col w-full lg:w-full">
           <DxDataGrid
             id="gridContainer"
@@ -129,10 +133,36 @@ import {
   DxToolbar,
   DxItem,
 } from "devextreme-vue/data-grid";
+import {
+  VglRenderer,
+  VglScene,
+  VglPerspectiveCamera,
+  VglOrthographicCamera,
+  VglMesh,
+  VglAmbient,
+  VglBoxGeometry,
+  VglMeshStandardMaterial,
+  VglAmbientLight,
+  VglDirectionalLight,
+  VglTextGeometry,
+} from "vue-gl";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import notify from "devextreme/ui/notify";
 export default {
   props: ["url", "comp"],
   components: {
+    VglRenderer,
+    VglScene,
+    VglPerspectiveCamera,
+    VglMesh,
+    VglAmbient,
+    VglOrthographicCamera,
+    VglBoxGeometry,
+    VglMeshStandardMaterial,
+    VglAmbientLight,
+    VglDirectionalLight,
+    VglTextGeometry,
     DxDataGrid,
     DxColumn,
     DxSummary,
@@ -161,22 +191,80 @@ export default {
   },
 
   data() {
+    const scene = new THREE.Scene();
+    // const composer = new THREE.EffectComposer(new WebGLRenderer())
+    // const effectPass = new THREE.EffectPass(camera, new BloomEffect())
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      1,
+      1000
+    );
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const dLight = new THREE.DirectionalLight(0xffffff);
+    dLight.position.set(0, 1, 2);
+    const aLight = new THREE.AmbientLight({
+      color: 0xfafafa,
+    });
+
     return {
+      scene: scene,
+      camera: camera,
+      controls: [],
+      renderer: renderer,
+      dLight: dLight,
+      aLight: aLight,
+
+      speed: 0.01,
       depolar: null,
       depoSecim: "",
       lokasyonlar: [],
       gorselLokasyonlar: [], //grid e bas
+      kutuGenislik: 4,
+      kutuYukseklik: 4,
+      kutuDerinlik: 4,
+      bosIcinRenk: "#66BB6A",
+      doluIcinRenk: "#EF5350",
     };
   },
   methods: {
     async listele() {
-      console.log(this.depoSecim);
       if (this.depoSecim == null || this.depoSecim == "") {
         notify("Depo Seçimi Yapınız.", "error", 1000);
         return;
       }
+
       await this.lokasyonlariGetir();
       await this.lokasyonHesapla();
+      this.gorselLokasyonlar.forEach((gL) => {
+        var matColor = 0x66bb6a;
+        if (gL.durum == "DOLU") {
+          matColor = 0xef5350;
+        }
+        var geometry = new THREE.BoxGeometry(5, 5, 5);
+
+        var material = new THREE.MeshStandardMaterial({
+          side: THREE.FrontSide,
+          color: matColor,
+          wireframe: false,
+        });
+        const cb = new THREE.Mesh(geometry, material);
+        cb.positon.set(gl.posX, gl.posY, gl.posZ);
+        this.scene.add(cb);
+      });
+
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.camera.position.z = 5;
+
+      this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      this.controls.rotateSpeed = 0.9;
+      this.controls.zoomSpeed = 3;
+      this.controls.panSpeed = 0.5;
+      this.controls.noZoom = false;
+      this.controls.noPan = false;
+      this.controls.staticMoving = true;
+      this.controls.dynamicDampingFactor = 0.3;
     },
     async lokasyonHesapla() {
       var lokasyonlarGorselListe = [];
@@ -349,6 +437,7 @@ export default {
       }
     },
     async getDepolar() {
+      this.$vs.loading();
       if (this.depolar == null) {
         this.kriterler1 = {
           queryKey: "GetWarehouses",
@@ -362,10 +451,53 @@ export default {
           this.depolar = JSON.parse(response.data.data.dataJson);
         }
       }
+      this.$vs.loading.close();
+    },
+    animate() {
+      requestAnimationFrame(this.animate);
+      this.renderer.render(this.scene, this.camera);
+      this.controls.update();
     },
   },
   async created() {
-    this.getDepolar();
+    await this.getDepolar();
+    try {
+      this.scene.add(this.camera);
+      this.scene.add(this.dLight);
+      //this.scene.add(this.aLight);
+
+      var geometry = new THREE.BoxGeometry(5, 5, 5);
+
+      var matColor = 0x66bb6a;
+
+      var material = new THREE.MeshStandardMaterial({
+        side: THREE.FrontSide,
+        color: matColor,
+        wireframe: false,
+      });
+      const cb = new THREE.Mesh(geometry, material);
+      this.scene.add(cb);
+
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.camera.position.z = 5;
+
+      this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      this.controls.rotateSpeed = 0.9;
+      this.controls.zoomSpeed = 3;
+      this.controls.panSpeed = 0.5;
+      this.controls.noZoom = false;
+      this.controls.noPan = false;
+      this.controls.staticMoving = true;
+      this.controls.dynamicDampingFactor = 0.3;
+    } catch (error) {
+      console.log(error);
+    }
+  },
+  mounted() {
+    console.log(this.$refs);
+    this.$refs.canvasim.appendChild(this.renderer.domElement);
+    this.animate();
   },
 };
 </script>
