@@ -480,6 +480,10 @@
       v-if="type == 0 && comp.key == 'TDLokasyonGoruntuleme'"
       :comp="comp"
     />
+    <lokasyon-goruntule
+      v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -591,10 +595,12 @@ import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
 import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 import TDLokasyonGoruntuleme from "../cusomview/TDLokasyonGoruntuleme.vue";
+import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
 
 export default {
   components: {
     "lokasyon-goruntuleme": TDLokasyonGoruntuleme,
+    "lokasyon-goruntule": LokasyonGoruntule,
     "dinamic-master-table": DinamicMasterTable,
     "barkod-temelli": BarkodTemelli,
     "dinamic-table": DinamicTable,
