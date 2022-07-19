@@ -466,10 +466,20 @@
     /> -->
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
-    <malzeme-talep-fisleri v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'" :comp="comp" />
-    <malzeme-talep-fisleri-detaylari v-if="type == 41 && comp.key == 'MalzemeTalepFisleriDetaylari'" :comp="comp" />
+    <malzeme-talep-fisleri
+      v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'"
+      :comp="comp"
+    />
+    <malzeme-talep-fisleri-detaylari
+      v-if="type == 41 && comp.key == 'MalzemeTalepFisleriDetaylari'"
+      :comp="comp"
+    />
 
     <section-view v-if="type == 17" :url="url" :comp="comp" />
+    <lokasyon-goruntuleme
+      v-if="type == 0 && comp.key == 'TDLokasyonGoruntuleme'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -505,7 +515,7 @@ import TexStokKartTanimlariYardimciMalzeme from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariSacak from "../cusomview/texStokKartlari";
 import TexStokKartTanimlariKordon from "../cusomview/texStokKartlari";
 import MalzemeTalepFisleri from "../cusomview/malzemeTalepFisleri";
-import MalzemeTalepFisleriDetaylari from "../cusomview/malzemeTalepFisleriDetaylari.vue"
+import MalzemeTalepFisleriDetaylari from "../cusomview/malzemeTalepFisleriDetaylari.vue";
 import TexStokKartlariUrunAgaciCozgu from "../cusomview/texStokKartlariUrunAgaclari";
 import TexStokKartlariUrunAgaciApretan from "../cusomview/texStokKartlariUrunAgaclari";
 
@@ -580,9 +590,11 @@ import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
 import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
+import TDLokasyonGoruntuleme from "../cusomview/TDLokasyonGoruntuleme.vue";
 
 export default {
   components: {
+    "lokasyon-goruntuleme": TDLokasyonGoruntuleme,
     "dinamic-master-table": DinamicMasterTable,
     "barkod-temelli": BarkodTemelli,
     "dinamic-table": DinamicTable,
@@ -616,12 +628,17 @@ export default {
     "tex-stokKartTanimlariKordon": TexStokKartTanimlariKordon,
     "tex-stokKartlariUrunAgaciCozgu": TexStokKartlariUrunAgaciCozgu,
     "tex-stokKartlariUrunAgaciApretan": TexStokKartlariUrunAgaciApretan,
-    "tex-stokKartlariUrunAgaciEkstratorUretim": TexStokKartlariUrunAgaciEkstratorUretim,
-    "tex-stokKartlariUrunAgaciEkstratorPaketleme": TexStokKartlariUrunAgaciEkstratorPaketleme,
+    "tex-stokKartlariUrunAgaciEkstratorUretim":
+      TexStokKartlariUrunAgaciEkstratorUretim,
+    "tex-stokKartlariUrunAgaciEkstratorPaketleme":
+      TexStokKartlariUrunAgaciEkstratorPaketleme,
     "tex-stokKartlariUrunAgaciSacakUretim": TexStokKartlariUrunAgaciSacakUretim,
-    "tex-stokKartlariUrunAgaciSacakPaketleme": TexStokKartlariUrunAgaciSacakPaketleme,
-    "tex-stokKartlariUrunAgaciKordonUretim": TexStokKartlariUrunAgaciKordonUretim,
-    "tex-stokKartlariUrunAgaciKordonPaketleme": TexStokKartlariUrunAgaciKordonPaketleme,
+    "tex-stokKartlariUrunAgaciSacakPaketleme":
+      TexStokKartlariUrunAgaciSacakPaketleme,
+    "tex-stokKartlariUrunAgaciKordonUretim":
+      TexStokKartlariUrunAgaciKordonUretim,
+    "tex-stokKartlariUrunAgaciKordonPaketleme":
+      TexStokKartlariUrunAgaciKordonPaketleme,
     "tex-satisSiparisi": TexSatisSiparisi,
     "tex-satisSiparisListesi": TexSatisSiparisListesi,
     "satis-akibetRaporu01": SatisAkibetRaporu01,
@@ -637,7 +654,8 @@ export default {
     "sevk-irsaliyesiSiparisSecimEkrani": SevkIrsaliyesiSiparisSecimEkrani,
     "sevk-irsaliyesiListele": SevkIrsaliyesiListele,
     "satinalma-irsaliyesi": SatinalmaIrsaliyesi,
-    "satinalma-irsaliyesiSiparisSecimEkrani": SatinalmaIrsaliyesiSiparisSecimEkrani,
+    "satinalma-irsaliyesiSiparisSecimEkrani":
+      SatinalmaIrsaliyesiSiparisSecimEkrani,
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
     "stok-acilisFisi": StokAcilisFisi,
     "stok-durumRaporu": StokDurumRaporu,
@@ -673,7 +691,7 @@ export default {
     magazaSatis: MagazaSatis,
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
-},
+  },
   props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
   data() {
     return {
