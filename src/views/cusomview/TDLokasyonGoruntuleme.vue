@@ -1,20 +1,183 @@
 <template>
   <div id="profile-page">
-    <div class="vx-row"></div>
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-10/12">
+        <div class="vx-col w-full">
+          <span>Depo Seçim</span>
+        </div>
+        <vs-select
+          placeholder="Depo Seçiniz"
+          :options="depolar"
+          autocomplete
+          class="selectExample"
+          v-model="depoSecim"
+          width="25%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.Id"
+            :text="item.Id + ' - ' + item.Name"
+            v-for="(item, index) in depolar"
+          />
+        </vs-select>
+      </div>
+
+      <div
+        class="vx-col w-full lg:w-2/12"
+        style="height: 100%; float: right !important"
+      >
+        <vs-button
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="w-full"
+          style="height: 100%; float: right !important"
+          @click="listele"
+        >
+          Listele
+        </vs-button>
+      </div>
+
+      <div class="vx-row" style="width: 100%; margin: 0px; margin-top: 1%">
+        <div class="vx-col w-full lg:w-full">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="gorselLokasyonlar"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="50"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+          >
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxPaging :page-size="20" />
+            <DxPager
+              :show-page-size-selector="true"
+              allowed-page-sizes="10"
+              :show-info="true"
+            />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              mode="cell"
+              :allow-deleting="false"
+              :use-icons="true"
+            />
+
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+            <DxColumn
+              data-field="holKodu"
+              caption="Lokasyon 1"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="siraKodu"
+              caption="Lokasyon 2"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="katKodu"
+              caption="Lokasyon 3"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="durum"
+              caption="Durum"
+              :allow-editing="false"
+              :visible="true"
+            />
+          </DxDataGrid>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxSummary,
+  DxTotalItem,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxForm,
+  DxPaging,
+  DxScrolling,
+  DxEditing,
+  DxFormat,
+  DxLookup,
+  DxToolbar,
+  DxItem,
+} from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
 export default {
   props: ["url", "comp"],
-  components: {},
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxSummary,
+    DxTotalItem,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxForm,
+    DxPaging,
+    DxScrolling,
+    DxEditing,
+    DxFormat,
+    DxLookup,
+    DxToolbar,
+    DxItem,
+  },
+
   data() {
     return {
+      depolar: null,
+      depoSecim: "",
       lokasyonlar: [],
       gorselLokasyonlar: [], //grid e bas
     };
   },
   methods: {
+    async listele() {
+      console.log(this.depoSecim);
+      if (this.depoSecim == null || this.depoSecim == "") {
+        notify("Depo Seçimi Yapınız.", "error", 1000);
+        return;
+      }
+      await this.lokasyonlariGetir();
+      await this.lokasyonHesapla();
+    },
     async lokasyonHesapla() {
       var lokasyonlarGorselListe = [];
       var holler = await this.lokasyonListesiGetir("1");
@@ -75,14 +238,14 @@ export default {
         holIndex++;
       });
       this.gorselLokasyonlar = [];
+
       //Tüm bu hesapların sonunda tüm lokasyonları boş olarak elde etmiş oluyoruz gibi kısmen bu
       lokasyonlarGorselListe.forEach((lokasyonGorsel) => {
         var paletSayisi = this.lokasyonlar.filter(
           (s) =>
             s.l1 == lokasyonGorsel.holKodu &&
             s.l2 == lokasyonGorsel.siraKodu &&
-            s.l3 == lokasyonGorsel.katKodu &&
-            s.warhouseCode == "1"
+            s.l3 == lokasyonGorsel.katKodu
         );
 
         var palet1 = JSON.parse(JSON.stringify(lokasyonGorsel));
@@ -118,25 +281,34 @@ export default {
         palet2.durum = "BOŞ";
         palet3.durum = "BOŞ";
 
-        if (paletSayisi.length == 0) {
-        } else if (paletSayisi.length == 1) {
+        if (paletSayisi.length == 1) {
           palet1.kutuRengi = "#D32F2F";
           palet1.durum = "DOLU";
         } else if (paletSayisi.length == 2) {
+          //iki ise 2 B mi ona bakıyoruz
           palet1.kutuRengi = "#D32F2F";
+          palet1.durum = "DOLU";
           palet2.kutuRengi = "#D32F2F";
           palet2.durum = "DOLU";
-        } else {
+          if (paletSayisi.filter((s) => s.paletTipi == "B").length == 2) {
+            palet3.kutuRengi = "#D32F2F";
+            palet3.durum = "DOLU";
+          }
+        } else if (paletSayisi.length >= 3) {
           palet1.kutuRengi = "#D32F2F";
+          palet1.durum = "DOLU";
           palet2.kutuRengi = "#D32F2F";
+          palet2.durum = "DOLU";
           palet3.kutuRengi = "#D32F2F";
           palet3.durum = "DOLU";
+        } else {
         }
 
         this.gorselLokasyonlar.push(palet1);
         this.gorselLokasyonlar.push(palet2);
         this.gorselLokasyonlar.push(palet3);
       });
+      //console.log(this.gorselLokasyonlar + "geldim");
     },
     async lokasyonListesiGetir(e) {
       try {
@@ -161,10 +333,10 @@ export default {
       try {
         this.$vs.loading();
         var lokasyonlarResponse = await this.$http.get(
-          "ProductLocation/GetAllByWarehouse?warehouseCode=4"
+          "ProductLocation/GetAllByWarehouse?warehouseCode=" + this.depoSecim
         );
         this.lokasyonlar = lokasyonlarResponse.data;
-        console.log(this.lokasyonlar);
+        // console.log(this.lokasyonlar);
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
@@ -176,10 +348,24 @@ export default {
         });
       }
     },
+    async getDepolar() {
+      if (this.depolar == null) {
+        this.kriterler1 = {
+          queryKey: "GetWarehouses",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.depolar = JSON.parse(response.data.data.dataJson);
+        }
+      }
+    },
   },
   async created() {
-    await this.lokasyonlariGetir();
-    await this.lokasyonHesapla();
+    this.getDepolar();
   },
 };
 </script>
