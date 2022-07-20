@@ -43,96 +43,13 @@
       </div>
 
       <div class="vx-row" style="width: 100%; margin: 0px; margin-top: 1%">
-        <div class="vx-col w-full lg:w-full">
-          <DxDataGrid
-            id="gridContainer"
-            :data-source="gorselLokasyonlar"
-            :show-borders="true"
-            :remote-operations="false"
-            :column-min-width="50"
-            :show-row-lines="true"
-            :word-wrap-enabled="true"
-          >
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
-            <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              allowed-page-sizes="10"
-              :show-info="true"
-            />
-            <DxGrouping :auto-expand-all="true" />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              mode="cell"
-              :allow-deleting="false"
-              :use-icons="true"
-            />
-
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
-
-            <DxColumn
-              data-field="holKodu"
-              caption="Lokasyon 1"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              data-field="siraKodu"
-              caption="Lokasyon 2"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              data-field="katKodu"
-              caption="Lokasyon 3"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              data-field="durum"
-              caption="Durum"
-              :allow-editing="false"
-              :visible="true"
-            />
-          </DxDataGrid>
-        </div>
+        <div class="vx-col w-full lg:w-full"></div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import {
-  DxDataGrid,
-  DxColumn,
-  DxSummary,
-  DxTotalItem,
-  DxExport,
-  DxSelection,
-  DxGroupPanel,
-  DxGrouping,
-  DxFilterRow,
-  DxLoadPanel,
-  DxMasterDetail,
-  DxColumnFixing,
-  DxStateStoring,
-  DxHeaderFilter,
-  DxFilterPanel,
-  DxColumnChooser,
-  DxPager,
-  DxForm,
-  DxPaging,
-  DxScrolling,
-  DxEditing,
-  DxFormat,
-  DxLookup,
-  DxToolbar,
-  DxItem,
-} from "devextreme-vue/data-grid";
 import {
   VglRenderer,
   VglScene,
@@ -163,31 +80,6 @@ export default {
     VglAmbientLight,
     VglDirectionalLight,
     VglTextGeometry,
-    DxDataGrid,
-    DxColumn,
-    DxSummary,
-    DxTotalItem,
-    DxExport,
-    DxSelection,
-    DxGroupPanel,
-    DxGrouping,
-    DxFilterRow,
-    DxLoadPanel,
-    DxMasterDetail,
-    DxColumnFixing,
-    DxStateStoring,
-    DxHeaderFilter,
-    DxFilterPanel,
-    DxColumnChooser,
-    DxPager,
-    DxForm,
-    DxPaging,
-    DxScrolling,
-    DxEditing,
-    DxFormat,
-    DxLookup,
-    DxToolbar,
-    DxItem,
   },
 
   data() {
@@ -200,8 +92,9 @@ export default {
       1,
       1000
     );
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    const dLight = new THREE.DirectionalLight(0xffffff);
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+
+    const dLight = new THREE.DirectionalLight(0xfafafa);
     dLight.position.set(0, 1, 2);
     const aLight = new THREE.AmbientLight({
       color: 0xfafafa,
@@ -236,35 +129,42 @@ export default {
 
       await this.lokasyonlariGetir();
       await this.lokasyonHesapla();
+      let group = new THREE.Group();
+
       this.gorselLokasyonlar.forEach((gL) => {
         var matColor = 0x66bb6a;
         if (gL.durum == "DOLU") {
           matColor = 0xef5350;
         }
-        var geometry = new THREE.BoxGeometry(5, 5, 5);
+
+        let vector = new THREE.Vector3(gL.posX, gL.posY, gL.posZ);
+
+        var geometry = new THREE.BoxGeometry(4, 4, 4);
 
         var material = new THREE.MeshStandardMaterial({
           side: THREE.FrontSide,
           color: matColor,
           wireframe: false,
         });
+
         const cb = new THREE.Mesh(geometry, material);
-        cb.positon.set(gl.posX, gl.posY, gl.posZ);
-        this.scene.add(cb);
+        cb.position.copy(vector);
+
+        group.add(cb);
       });
+      this.scene.add(group);
+      // this.renderer.setSize(window.innerWidth, window.innerHeight);
+      // this.camera.position.z = 50;
 
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.camera.position.z = 5;
-
-      this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
-      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-      this.controls.rotateSpeed = 0.9;
-      this.controls.zoomSpeed = 3;
-      this.controls.panSpeed = 0.5;
-      this.controls.noZoom = false;
-      this.controls.noPan = false;
-      this.controls.staticMoving = true;
-      this.controls.dynamicDampingFactor = 0.3;
+      // this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
+      // this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      // this.controls.rotateSpeed = 0.9;
+      // this.controls.zoomSpeed = 3;
+      // this.controls.panSpeed = 0.5;
+      // this.controls.noZoom = false;
+      // this.controls.noPan = false;
+      // this.controls.staticMoving = true;
+      // this.controls.dynamicDampingFactor = 0.3;
     },
     async lokasyonHesapla() {
       var lokasyonlarGorselListe = [];
@@ -295,7 +195,7 @@ export default {
           durum: "", //DURUM
         };
         lokasyonGorsel.posZ = aktifPosZ;
-        aktifPosZ = aktifPosZ + 5;
+        aktifPosZ = aktifPosZ + 25;
         var siraIndex = 1;
         aktifPosX = 1;
         siralar.forEach((sira) => {
@@ -304,7 +204,7 @@ export default {
           lokasyonGorsel.siraIndex = siraIndex;
           lokasyonGorsel.posX = aktifPosX;
           //15 arti veriyoruz çünkü her sıra 3 palet alacak.
-          aktifPosX = aktifPosX + 15;
+          aktifPosX = aktifPosX + 5;
 
           var katIndex = 1;
           aktifPosY = 1;
@@ -457,16 +357,17 @@ export default {
       requestAnimationFrame(this.animate);
       this.renderer.render(this.scene, this.camera);
       this.controls.update();
+      console.log("Number of Triangles :", this.renderer.info.render.triangles);
     },
   },
-  async created() {
-    await this.getDepolar();
+  created() {
+    this.getDepolar();
     try {
       this.scene.add(this.camera);
       this.scene.add(this.dLight);
-      //this.scene.add(this.aLight);
+      //  this.scene.add(this.aLight);
 
-      var geometry = new THREE.BoxGeometry(5, 5, 5);
+      var geometry = new THREE.BoxGeometry(1, 1, 1);
 
       var matColor = 0x66bb6a;
 
@@ -479,7 +380,7 @@ export default {
       this.scene.add(cb);
 
       this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.camera.position.z = 5;
+      this.camera.position.z = 50;
 
       this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
       this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -488,7 +389,7 @@ export default {
       this.controls.panSpeed = 0.5;
       this.controls.noZoom = false;
       this.controls.noPan = false;
-      this.controls.staticMoving = true;
+      this.controls.staticMoving = false;
       this.controls.dynamicDampingFactor = 0.3;
     } catch (error) {
       console.log(error);
