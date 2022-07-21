@@ -484,6 +484,10 @@
       v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'"
       :comp="comp"
     />
+    <ithalat-stoklari
+      v-if="type == 0 && comp.key == 'OyuncakStokTablosuUcantay'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -596,9 +600,11 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 import TDLokasyonGoruntuleme from "../cusomview/TDLokasyonGoruntuleme.vue";
 import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
+import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
 
 export default {
   components: {
+    "ithalat-stoklari": OyuncakStokTablosuUcantay,
     "lokasyon-goruntuleme": TDLokasyonGoruntuleme,
     "lokasyon-goruntule": LokasyonGoruntule,
     "dinamic-master-table": DinamicMasterTable,
