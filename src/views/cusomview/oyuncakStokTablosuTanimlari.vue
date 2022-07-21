@@ -12,14 +12,34 @@
           "
         >
           <vs-button
-            color="success"
+            color="warning"
             icon="icon-print"
             icon-pack="feather"
             class="w-full"
             style="height: 100%; float: right !important"
             @click="onSaving"
           >
-            Kaydet
+            KAYDET
+          </vs-button>
+        </div>
+        <div
+          class="vx-col w-full lg:w-2/12"
+          style="
+            height: 100%;
+            padding-left: 3px;
+            padding-right: 3px;
+            float: right !important;
+          "
+        >
+          <vs-button
+            color="success"
+            icon="icon-print"
+            icon-pack="feather"
+            class="w-full"
+            style="height: 100%; float: right !important"
+            @click="listele"
+          >
+            LİSTELE
           </vs-button>
         </div>
         <div
@@ -37,7 +57,7 @@
             icon-pack="feather"
             class="w-full"
             style="height: 100%; float: right !important"
-            @click="listele"
+            @click="son4get"
           >
             SON 4 AY TÜKETİMLERİNİ GETİR
           </vs-button>
@@ -66,7 +86,7 @@
                     class="vx-col"
                     style="margin-top: 1%; width: 650px !important"
                   >
-                    {{ option["reftexT03"] }}
+                    {{ option["reftexT02"] }} - {{ option["reftexT03"] }}
                   </div>
                 </template>
               </v-select>
@@ -336,14 +356,43 @@ export default {
     };
   },
 
-  async created() {
-    this.getTabloDatasi();
-  },
+  async created() {},
   methods: {
     async listele() {
-      console.log("son 4 ay datası");
+      this.getTabloDatasi();
     },
 
+    async son4get() {
+      if (
+        this.gelenData.store()._array == null ||
+        this.gelenData.store()._array == ""
+      ) {
+        notify("Lütfen Önce Ürünleri Listeleyiniz", "error", 1000);
+        return;
+      }
+      var son4 = this.gelenData.store()._array;
+      //console.log(son4);
+
+      son4.forEach(async (or) => {
+        // console.log(or.reftexT02);
+        this.kriterler1 = {
+          metin1: or.reftexT02,
+          queryKey: "OyuncakStokTablosuDeger",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        var degerler = JSON.parse(response.data.data.dataJson);
+        or.refnuM01 = degerler[0].DONEN1;
+        or.refnuM02 = degerler[0].DONEN2;
+        or.refnuM03 = degerler[0].DONEN3;
+        or.refnuM04 = degerler[0].DONEN4;
+        or.refnuM05 = degerler[0].DONENORT;
+
+        //console.log(degerler);
+      });
+    },
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
     async getTabloDatasi() {
       this.$vs.loading();
