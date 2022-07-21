@@ -24,10 +24,7 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-full">
-        <div
-          class="vx-row w-full"
-          style="margin-left: 0px; margin-top: 2% !important"
-        >
+        <div class="vx-row w-full" style="margin-left: 0px">
           <div class="vx-row w-full" style="width: 100%; margin: 0px">
             <DxDataGrid
               id="gridContainer"
@@ -38,13 +35,17 @@
               :show-row-lines="true"
               :word-wrap-enabled="true"
             >
+              <DxLoadPanel :enabled="true" />
+              <DxScrolling mode="virtual" />
+              <DxSorting mode="none" />
+              <DxColumnFixing :enabled="true" />
               <DxEditing
                 :allow-updating="false"
                 :allow-adding="false"
                 mode="grid"
                 :allow-deleting="false"
                 :use-icons="false"
-              />
+              /><DxColumnFixing :enabled="true" />
 
               <DxPaging :page-size="0" />
               <DxPager
@@ -181,6 +182,7 @@ import {
   DxForm,
   DxPaging,
   DxScrolling,
+  DxSorting,
   DxEditing,
   DxFormat,
   DxLookup,
@@ -226,6 +228,8 @@ export default {
     DxGroupItem,
     flatPickr,
     DxPopup,
+    DxLoadPanel,
+    DxSorting,
     Datepicker,
     DxScrollView,
     DxForm,
@@ -327,4 +331,9 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+<style>
+#gridContainer {
+  height: 650px;
+}
 </style>

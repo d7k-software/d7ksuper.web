@@ -411,9 +411,15 @@
           mode="cell"
         />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID"  :visible="false" />
+        <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-        <DxColumn :width="10" data-field="SRNUM"  alignment="center" caption="NO" :visible="true" />
+        <DxColumn
+          :width="10"
+          data-field="SRNUM"
+          alignment="center"
+          caption="NO"
+          :visible="true"
+        />
 
         <DxColumn
           :width="40"
@@ -444,7 +450,7 @@
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
 
         <DxColumn
-          :width="70"
+          :width="75"
           data-field="SGK_1"
           caption="Uzunluk"
           :visible="true"
@@ -455,7 +461,7 @@
             value-expr="KOD"
           />
         </DxColumn>
-        <DxColumn :width="50" data-field="SGK_2" caption="En" :visible="true">
+        <DxColumn :width="75" data-field="SGK_2" caption="En" :visible="true">
           <DxLookup
             :data-source="sgk2leri"
             display-expr="KOD"
@@ -2188,7 +2194,7 @@ export default {
         .insert({
           SRNUM: 0,
           ACIKKAPALI: "",
-          FOKOD:"",
+          FOKOD: "",
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
