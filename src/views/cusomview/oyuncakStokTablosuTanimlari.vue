@@ -157,6 +157,7 @@
               <DxColumn
                 data-field="refnuM01"
                 caption="Değer 1"
+                format="#,##0"
                 dataType="number"
                 :allow-editing="false"
                 :visible="true"
@@ -165,6 +166,7 @@
                 data-field="refnuM02"
                 caption="Değer 2"
                 dataType="number"
+                format="#,##0"
                 :allow-editing="false"
                 :visible="true"
               />
@@ -172,6 +174,7 @@
                 data-field="refnuM03"
                 caption="Değer 3"
                 dataType="number"
+                format="#,##0"
                 :allow-editing="false"
                 :visible="true"
               />
@@ -179,6 +182,7 @@
                 data-field="refnuM04"
                 caption="Değer 4"
                 dataType="number"
+                format="#,##0"
                 :allow-editing="false"
                 :visible="true"
               />
@@ -187,6 +191,7 @@
                 data-field="refnuM05"
                 caption="Değer Ortalaması"
                 dataType="number"
+                format="#,##0"
                 :allow-editing="false"
                 :visible="true"
               />
@@ -384,6 +389,7 @@ export default {
           this.kriterler1
         );
         var degerler = JSON.parse(response.data.data.dataJson);
+        console.log(degerler);
         or.refnuM01 = degerler[0].DONEN1;
         or.refnuM02 = degerler[0].DONEN2;
         or.refnuM03 = degerler[0].DONEN3;
