@@ -23,6 +23,7 @@
     "chart.js": "^2.8.0",
     "core-js": "2.6.5",
     "devextreme": "21.2.5",
+    "devextreme-aspnet-data-nojquery": "^2.8.6",
     "devextreme-vue": "21.2.5",
     "echarts": "^4.2.1",
     "exceljs": "^4.1.1",

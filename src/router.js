@@ -37,7 +37,7 @@ const router = new Router({
           name: "finansHome",
           component: () => import("./views/FinansHome.vue"),
         },
-         
+
         {
           path: "/finans",
           name: "finans",
@@ -174,6 +174,11 @@ const router = new Router({
           component: () => import("./views/system/system_allPermission.vue"),
         },
         {
+          path: "/system/system_tasks",
+          name: "system_tasks",
+          component: () => import("./views/system/system_quests.vue"),
+        },
+        {
           path: "/system/system_modulview",
           name: "system_modulview",
           component: () => import("./views/system/system_modulview.vue"),
@@ -273,7 +278,6 @@ const router = new Router({
           name: "page-error-403",
           component: () => import("@/views/pages/NotAuthorized.vue"),
         },
-
       ],
     },
     {

@@ -4212,6 +4212,11 @@ devexpress-gantt@4.0.3:
     "@devexpress/utils" "1.3.2"
     tslib "2.3.1"
 
+devextreme-aspnet-data-nojquery@^2.8.6:
+  version "2.8.6"
+  resolved "https://registry.yarnpkg.com/devextreme-aspnet-data-nojquery/-/devextreme-aspnet-data-nojquery-2.8.6.tgz#5ad6a6f5aa4d20696daa74fea5d3aad533b70525"
+  integrity sha512-ZQHrgMQwgJWgdEF7ulSQyLs2VvK7DPuVJPIrvXA3kA0UKt1sTS69ShTJt3xKKVXlceCMS8MrtFVxustlvxByLA==
+
 devextreme-cldr-data@^1.0.3:
   version "1.0.3"
   resolved "https://registry.yarnpkg.com/devextreme-cldr-data/-/devextreme-cldr-data-1.0.3.tgz#13fb3966ce66d868b592f8f4a280b3f0c5ffb526"

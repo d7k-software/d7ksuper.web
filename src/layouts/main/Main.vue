@@ -388,7 +388,7 @@ export default {
         icon: "GitPullRequestIcon",
       };
 
-       var sub_menu_itemslocal4 = {
+      var sub_menu_itemslocal4 = {
         url: "/localadmin/localadmin_makrolar",
         name: "MAKROLAR",
         slug: "/localadmin/localadmin_makrolar",
@@ -464,9 +464,18 @@ export default {
         slug: "/system/system_allPermission",
         icon: "KeyIcon",
       };
+
+      var sub_menu_items_tasks = {
+        url: "/system/system_tasks",
+        name: "GÖREVLER",
+        slug: "/system/system_tasks",
+        icon: "KeyIcon",
+      };
+
       menu_addedCustomer.items.push(sub_menu_itemsCustomer1);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer2);
       menu_addedCustomer.items.push(sub_menu_itemsCustomer3);
+      menu_addedCustomer.items.push(sub_menu_items_tasks);
       returnedMenu.push(menu_addedCustomer);
 
       // returnedMenu.push({
