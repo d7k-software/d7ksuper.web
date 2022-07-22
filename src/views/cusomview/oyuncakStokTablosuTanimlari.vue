@@ -376,6 +376,7 @@ export default {
         notify("Lütfen Önce Ürünleri Listeleyiniz", "error", 1000);
         return;
       }
+
       var son4 = this.gelenData.store()._array;
       //console.log(son4);
 

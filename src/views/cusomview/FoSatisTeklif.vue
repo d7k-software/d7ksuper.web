@@ -117,102 +117,6 @@
           </div>
         </div>
       </div>
-      <!-- <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row">
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="margin-left: 1% !important"
-          >
-            <div class="vx-col w-full">
-              <h4>Sipariş No</h4>
-              <br />
-            </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
-              v-model="TEKL40E.EVRAKNO"
-            />
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <div class="vx-col w-full">
-              <h4>Müşteri Seçiniz</h4>
-              <br />
-            </div>
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch"
-            >
-              <template slot="no-options"> Müşteri ara.. </template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">
-                  {{ option["AD"] }}
-                </div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">
-                  {{ option["AD"] }}
-                </div>
-              </template>
-            </v-select>
-          </div>
-
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="margin-left: 1% !important"
-          >
-            <div class="vx-col w-full">
-              <h4>Nakliye Şekli</h4>
-              <br />
-            </div>
-            <div class="vx-col w-full" style="width: 100% !important">
-              <vx-input-group
-                class="mb-base"
-                prependClasses="border border-solid border-grey border-r-0"
-              >
-                <template slot="prepend">
-                  <div class="prepend-text">
-                    <a
-                      href="#"
-                      @click="
-                        popupAc(
-                          'Etiket Tipleri',
-                          'GECOSST',
-                          'ST4GK1',
-                          gk_1_leri
-                        )
-                      "
-                      class="flex items-center text-sm"
-                    >
-                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                    </a>
-                  </div>
-                </template>
-                <vs-select
-                  :options="gk_1_leri"
-                  :value="id"
-                  autocomplete
-                  class="selectExample"
-                  label=""
-                  v-model="TEKL40E.GK_1"
-                  width="100%"
-                >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.AD"
-                    v-for="(item, index) in gk_1_leri"
-                  />
-                </vs-select>
-              </vx-input-group>
-            </div>
-          </div>
-        </div>
-      </div> -->
 
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row" style="margin: 0px !important">
@@ -221,15 +125,40 @@
             style="padding: 0px; margin-left: 1% !important"
           >
             <div class="vx-col w-full">
-              <h4>Sipariş No</h4>
-              <br />
+              <div
+                class="vx-row"
+                style="margin: 0px !important; margin-top: 2px"
+              >
+                <h4>Sipariş No</h4>
+                <vs-avatar
+                  style="height: 30px; margin-left: 55px !important"
+                  icon-pack="feather"
+                  icon="icon-plus"
+                  @click="siparisSec"
+                />
+                <br />
+              </div>
             </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
+            <div class="vx-row" style="margin: 0px !important">
+              <vs-input
+                disabled
+                class="w-full"
+                style="width: 100% !important"
+                v-model="TEKL40E.EVRAKNO"
+              />
+            </div>
+            <!-- 
+            <DxTextBox
               v-model="TEKL40E.EVRAKNO"
-            />
+              styling-mode="outlined"
+              disabled="true"
+            >
+              <DxTextBoxButton
+                :options="siparisSec"
+                name="plus"
+                location="before"
+              />
+            </DxTextBox> -->
           </div>
 
           <div
@@ -390,8 +319,9 @@
       style="width: 100%; margin: 0px; padding-bottom: 10px"
     >
       <DxDataGrid
-        id="gridContainer"
+        id="gridContainerId"
         ref="DetayGridi"
+        key-expr="ID"
         :data-source="dataSource"
         :show-row-lines="true"
         :show-borders="true"
@@ -405,7 +335,6 @@
               </DxSummary> -->
         <DxEditing
           :allow-updating="true"
-          :allow-adding="false"
           :allow-deleting="true"
           :use-icons="true"
           mode="cell"
@@ -547,7 +476,7 @@
           :calculate-cell-value="orTutarHesapla"
           :visible="false"
         />
-        <!-- :calculate-cell-value="calcRowPrice" -->
+
         <DxColumn
           :width="80"
           data-field="KUR"
@@ -557,14 +486,6 @@
           caption="Kur"
           :visible="false"
         />
-        <!-- <DxColumn
-          :width="90"
-          data-field="PRICEUNIT"
-          alignment="center"
-          dataType="string"
-          caption="Para Birimi"
-          :allow-editing="false"
-        /> -->
 
         <DxColumn
           :width="90"
@@ -669,6 +590,37 @@
                   icon-pack="feather"
                   icon="icon-more-horizontal"
                   @click="foSecim(data)"
+                />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
+        <DxColumn
+          :width="60"
+          :fixed="true"
+          fixedPosition="right"
+          cellTemplate="template2"
+        ></DxColumn>
+
+        <template #template2="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+              "
+              color="success"
+              @click="kopyalaClick(data.data)"
+            >
+              <vx-tooltip
+                text="Satır Kopyala"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-copy"
                 />
               </vx-tooltip>
             </vs-button>
@@ -1039,6 +991,90 @@
         </template>
       </DxDataGrid>
     </vs-popup>
+    <vs-popup fullscreen title="Sipariş Seç" :active.sync="siparisSecPopup">
+      <div class="vx-row w-full" style="width: 100%; margin: 0px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="tumSiparislerGelen"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="100"
+          :selected-row-keys="selectedItemKeys"
+          :show-row-lines="true"
+          :word-wrap-enabled="true"
+        >
+          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+          <DxPager
+            :show-page-size-selector="true"
+            allowed-page-sizes="20"
+            :show-info="true"
+          />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn
+            data-field="EVRAKNO"
+            caption="Evrak Numarası"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU"
+            caption="Müşteri Kodu"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU_AD"
+            caption="Müşteri Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="TARIH"
+            caption="Tarih"
+            dataType="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            :width="60"
+            :fixed="true"
+            fixedPosition="right"
+            cellTemplate="template"
+          ></DxColumn>
+
+          <template #template="{ data }">
+            <div class="row">
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                color="success"
+                @click="siparisAc(data)"
+              >
+                <vx-tooltip
+                  text="Sipariş Aç"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-check"
+                  />
+                </vx-tooltip>
+              </vs-button>
+            </div>
+          </template>
+        </DxDataGrid>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1067,16 +1103,15 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
+  DxButton,
   DxItem,
 } from "devextreme-vue/data-grid";
+
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
-import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
-import saveAs from "file-saver";
-import DxButton from "devextreme-vue/button";
+
 import DxCheckBox from "devextreme-vue/check-box";
 import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
@@ -1095,10 +1130,15 @@ import Item from "./customSelect/Item";
 
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
-import DxTextBox from "devextreme-vue/text-box";
+
 import { DxDropDownOptions } from "devextreme-vue/lookup";
+import {
+  DxTextBox,
+  DxButton as DxTextBoxButton,
+} from "devextreme-vue/text-box";
 
 var emitter = require("tiny-emitter/instance");
+
 import {
   DxValidator,
   DxRequiredRule,
@@ -1129,6 +1169,7 @@ export default {
     Field,
     Item,
     DxSelectBox,
+    DxTextBoxButton,
     DxTextArea,
     DxTextBox,
     DxButton,
@@ -1172,6 +1213,14 @@ export default {
   },
   data() {
     return {
+      employees: [],
+      states: [],
+      tumSiparislerGelen: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1309,6 +1358,7 @@ export default {
       popupAdd: false,
       popupAdd1: false,
       popupAdd2: false,
+      siparisSecPopup: false,
       popupacilandata: null,
       popupacilandata2: null,
       parabirimleri: null,
@@ -1325,6 +1375,7 @@ export default {
         barkod: "",
         kodAdSource: {},
       },
+
       options: [],
       languages: lang,
       secilenMusteri: null,
@@ -1348,6 +1399,45 @@ export default {
   },
 
   methods: {
+    async siparisAc(data) {
+      console.log(data.data);
+      this.siparisSecPopup = false;
+
+      var evrakno = data.data.EVRAKNO;
+      if (data.data.EVRAKNO == "") {
+        evrakno = data.data.EVRAKNO;
+      }
+      this.EvrakYukle(evrakno);
+
+      // Sorgudan gelen datayı popup içinden seçip aldım.
+    },
+    async siparisSec() {
+      this.siparisSecPopup = true;
+      this.kriterler1 = {
+        queryKey: "FoSatisEvraklariGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.tumSiparislerGelen = JSON.parse(response.data.data.dataJson);
+      //console.log(this.tumSiparislerGelen);
+      // Sorgudan Data Geldi
+    },
+
+    kopyalaClick(data) {
+      console.log(data);
+      var yeniSatir = JSON.parse(JSON.stringify(data));
+      //console.log(yeniSatir);
+      yeniSatir.ID = yeniSatir.ID + 1;
+      yeniSatir.SRNUM = 0;
+      console.log(yeniSatir);
+      this.dataSource
+        .store()
+        .insert(yeniSatir)
+        .then(() => this.dataSource.reload());
+    },
+
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -2219,6 +2309,7 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
   },
+
   created() {
     this.getgk_1_leri(null);
     this.getParaBirimleri();
@@ -2322,6 +2413,9 @@ export default {
 .option {
   width: 33%;
   display: inline-block;
+}
+#gridContainerId {
+  height: 450px;
 }
 </style>
 

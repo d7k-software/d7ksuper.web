@@ -12,7 +12,7 @@
           "
         >
           <vs-button
-            color="success"
+            color="warning"
             icon="icon-print"
             icon-pack="feather"
             class="w-full"
@@ -20,6 +20,26 @@
             @click="onSaving"
           >
             Kaydet
+          </vs-button>
+        </div>
+        <div
+          class="vx-col w-full lg:w-2/12"
+          style="
+            height: 100%;
+            padding-left: 3px;
+            padding-right: 3px;
+            float: right !important;
+          "
+        >
+          <vs-button
+            color="success"
+            icon="icon-print"
+            icon-pack="feather"
+            class="w-full"
+            style="height: 100%; float: right !important"
+            @click="listele"
+          >
+            LİSTELE
           </vs-button>
         </div>
         <!-- <div
@@ -66,7 +86,7 @@
                     class="vx-col"
                     style="margin-top: 1%; width: 650px !important"
                   >
-                    {{ option["reftexT03"] }}
+                    {{ option["reftexT02"] }} - {{ option["reftexT03"] }}
                   </div>
                 </template>
               </v-select>
@@ -135,30 +155,26 @@
                 :visible="true"
               />
               <DxColumn
-                data-field="refnuM01"
+                data-field="reftexT05"
                 caption="İç Piyasa Kodu 1"
-                dataType="number"
                 :allow-editing="true"
                 :visible="true"
               />
               <DxColumn
-                data-field="refnuM02"
+                data-field="reftexT06"
                 caption="İç Piyasa Kodu 2"
-                dataType="number"
                 :allow-editing="true"
                 :visible="true"
               />
               <DxColumn
-                data-field="refnuM03"
+                data-field="reftexT07"
                 caption="İç Piyasa Kodu 3"
-                dataType="number"
                 :allow-editing="true"
                 :visible="true"
               />
               <DxColumn
-                data-field="refnuM04"
+                data-field="reftexT08"
                 caption="İç Piyasa Kodu 4"
-                dataType="number"
                 :allow-editing="true"
                 :visible="true"
               />
@@ -321,12 +337,9 @@ export default {
     };
   },
 
-  async created() {
-    this.getTabloDatasi();
-  },
   methods: {
     async listele() {
-      console.log("Detay Getir");
+      this.getTabloDatasi();
     },
 
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
@@ -397,16 +410,16 @@ export default {
           REFTEXT02: or.reftexT02,
           REFTEXT03: or.reftexT03,
           REFTEXT04: or.reftexT04,
-          REFTEXT05: "",
-          REFTEXT06: "",
-          REFTEXT07: "",
-          REFTEXT08: "",
+          REFTEXT05: or.reftexT05,
+          REFTEXT06: or.reftexT06,
+          REFTEXT07: or.reftexT07,
+          REFTEXT08: or.reftexT08,
           REFTEXT09: "",
           REFTEXT10: "",
-          REFNUM01: or.refnuM01,
-          REFNUM02: or.refnuM02,
-          REFNUM03: or.refnuM03,
-          REFNUM04: or.refnuM04,
+          REFNUM01: 0,
+          REFNUM02: 0,
+          REFNUM03: 0,
+          REFNUM04: 0,
           REFNUM05: 0,
           REFNUM06: 0,
           REFNUM07: 0,
@@ -448,22 +461,24 @@ export default {
       if (e.data.REFTEXT01 == "") {
         return;
       }
+      console.log("data");
+      console.log(e);
       let newRecordRequest = {
         id: e.data.id,
         REFTEXT01: e.data.reftexT01,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
         REFTEXT04: e.data.reftexT04,
-        REFTEXT05: "",
-        REFTEXT06: "",
-        REFTEXT07: "",
-        REFTEXT08: "",
+        REFTEXT05: e.data.reftexT05,
+        REFTEXT06: e.data.reftexT06,
+        REFTEXT07: e.data.reftexT07,
+        REFTEXT08: e.data.reftexT08,
         REFTEXT09: "",
         REFTEXT10: "",
-        REFNUM01: e.data.refnuM01,
-        REFNUM02: e.data.refnuM02,
-        REFNUM03: e.data.refnuM03,
-        REFNUM04: e.data.refnuM04,
+        REFNUM01: 0,
+        REFNUM02: 0,
+        REFNUM03: 0,
+        REFNUM04: 0,
         REFNUM05: 0,
         REFNUM06: 0,
         REFNUM07: 0,
@@ -481,7 +496,6 @@ export default {
             color: "success",
             position: "top-center",
           });
-          this.getTabloDatasi();
         })
         .catch((error) => {
           window.setTimeout(function () {
