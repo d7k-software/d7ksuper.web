@@ -7,7 +7,6 @@
             :show-borders="true"
             :data-source="dataSource"
             :remote-operations="true"
-            @editorPreparing="onEditorPreparing"
           >
             <DxPaging :page-size="10" />
             <DxPager
