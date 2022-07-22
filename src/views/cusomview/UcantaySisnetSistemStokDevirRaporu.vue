@@ -691,6 +691,7 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetBayiStoklari = sqlResult.data;
+      console.log(sqlResult.data);
     },
     async SisnetAracStoklariOracleIstek() {
       var uzakKaynakCalistirmaIstegi = {

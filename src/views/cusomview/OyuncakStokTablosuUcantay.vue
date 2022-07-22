@@ -307,7 +307,19 @@ export default {
   methods: {
     async listele() {
       this.$vs.loading();
+
+       var responseParam = await this.$http.get(
+          "GenelAmacli/GetByRef01In?ref01=OyuncakStokTablosuUcantay"
+        );
+
+
+        var responseData = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=OyuncakStokTablosuUcantay"
+        );
+
+
       this.kriterler1 = {
+        metin1:responseParam.data,
         queryKey: "OyuncakStokTablosuUcantay",
       };
       var response = await this.$http.post(
@@ -316,13 +328,34 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
+
       degerT.forEach((or) => {
+        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
+        console.log(dbdat);
+        or.GRUBU = dbdat.reftexT04;
+        or.AYLIK = dbdat.refnuM06;
+
+
+        if (or.AYLIK > 0) {
+          const d = new Date();
+          console.log(Math.floor(((or.STOK / dbdat.refnuM06)*30)));
+          d.setDate(d.getDate() + Math.floor(((or.STOK / dbdat.refnuM06)*30)));
+          or.STOK_BITIS_TARIHI = d;
+
+          const e = new Date();
+          e.setDate(e.getDate() + Math.floor((((or.STOK+or.SIPARIS) / dbdat.refnuM06)*30)));
+          or.STOK_YOL_BITIS_TARIHI = e;
+        };
+
         this.dataSource
           .store()
           .insert(or)
           .then(() => this.dataSource.reload());
       });
       this.$vs.loading.close();
+    },
+    formatDate(newDate) {
+      return moment(newDate).format("DD/MM/YYYY");
     },
   },
   mounted() {},

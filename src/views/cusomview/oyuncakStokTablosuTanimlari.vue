@@ -258,6 +258,7 @@ import Item from "./customSelect/Item";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
+import moment from "moment";
 import {
   DxValidator,
   DxRequiredRule,
