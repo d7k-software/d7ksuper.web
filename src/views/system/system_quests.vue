@@ -7,10 +7,19 @@
             :show-borders="true"
             :data-source="dataSource"
             :remote-operations="true"
-            :height="600"
+            @editorPreparing="onEditorPreparing"
           >
+            <DxPaging :page-size="10" />
+            <DxPager
+              :visible="true"
+              :allowed-page-sizes="pageSizes"
+              display-mode="full"
+              :show-page-size-selector="true"
+              :show-info="true"
+              :show-navigation-buttons="true"
+            />
             <DxColumn data-field="name" caption="Görev Adı" />
-            <DxColumn data-field="description" caption="Açıklama" />
+
             <DxColumn data-field="workType" caption="Zaman Tipi">
               <DxLookup
                 :data-source="workTypes"
@@ -40,14 +49,6 @@
             <DxColumn data-field="hedefMailGrup" caption="Mail Grup Adı" />
             <DxColumn data-field="raporKey" caption="Rapor Anahtarı" />
 
-            <DxColumn data-field="userId" caption="Kullanıcı">
-              <DxLookup
-                :data-source="users"
-                value-expr="id"
-                display-expr="fullName"
-              />
-            </DxColumn>
-
             <DxColumn data-field="customerId" caption="Müşteri">
               <DxLookup
                 :data-source="customers"
@@ -64,13 +65,27 @@
               />
             </DxColumn>
 
+            <DxColumn data-field="userId" caption="Kullanıcı">
+              <DxLookup
+                :data-source="users"
+                value-expr="id"
+                display-expr="email"
+              />
+            </DxColumn>
+            <DxColumn data-field="description" caption="Açıklama">
+              <DxFormItem
+                :col-span="2"
+                :editor-options="{ height: 100 }"
+                editor-type="dxTextArea"
+              />
+            </DxColumn>
             <DxFilterRow :visible="true" />
             <DxHeaderFilter :visible="true" />
             <DxEditing
               :allow-adding="true"
               :allow-updating="true"
               :allow-deleting="true"
-              mode="row"
+              mode="form"
             />
           </DxDataGrid>
         </vx-card>
@@ -83,11 +98,17 @@
 import {
   DxDataGrid,
   DxColumn,
+  DxPaging,
+  DxPager,
+  DxFormItem,
   DxEditing,
   DxFilterRow,
   DxHeaderFilter,
   DxLookup,
 } from "devextreme-vue/data-grid";
+
+import "devextreme-vue/text-area";
+
 import { createStore } from "devextreme-aspnet-data-nojquery";
 import { baseURL } from "../../productionStatus";
 import services from "../../adminServices";
@@ -112,7 +133,11 @@ export default {
     DxDataGrid,
     DxColumn,
     DxEditing,
+    DxPaging,
+
+    DxPager,
     DxFilterRow,
+    DxFormItem,
     DxHeaderFilter,
     DxLookup,
   },
@@ -132,16 +157,17 @@ export default {
         { id: 1, text: "Sorgu Çek Gönder" },
         { id: 2, text: "Sorgu Varsa Mail Gönder" },
         { id: 3, text: "Rapor Çek Mail Gönder" },
-        { id: 4, text: "Rapor Çek Kayder" },
+        { id: 4, text: "Rapor Çek Kaydet" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
         { id: 1, text: "Çalış Dur" },
         { id: 2, text: "Gecikmeli Çalış" },
       ],
-      users: [],
       customers: [],
       companies: [],
+      users: [],
+      pageSizes: [5, 10, "all"],
     };
   },
   metaInfo() {
@@ -149,23 +175,14 @@ export default {
       title: "Zamanlanmış Görevler",
     };
   },
+  methods: {},
   async created() {
     this.$vs.loading();
-    
-    var response = await this.$http.get("v1/User/GetAllUsers", this);
-    
-    this.users = response.data.data;
-
     this.customers = await services.get("Customer/GetCustomers", this);
-
-    this.companies = await services.get(
-      "Company/GetCompanyByCustomerId/" + this.customers[0].id,
-      this
-    );
-
+    this.companies = await services.get("Company/GetCompany", this);
+    this.users = await services.get("User/GetUsers", this);
     this.$vs.loading.close();
   },
-  methods: {},
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
