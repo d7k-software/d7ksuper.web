@@ -105,6 +105,7 @@
             data-field="MIKTAR"
             caption="Uçantay"
             :allow-editing="false"
+            :allow-filtering="false"
           />
           <DxColumn
             :width="120"
@@ -114,6 +115,7 @@
             data-field="SISTEMSTOK"
             caption="Sistem Paz"
             :allow-editing="false"
+            :allow-filtering="false"
           />
           <DxColumn
             :width="120"
@@ -123,6 +125,7 @@
             data-field="SISNETSTOK"
             caption="Sisnet"
             :allow-editing="false"
+            :allow-filtering="false"
           />
         </DxColumn>
 
@@ -136,6 +139,7 @@
           :allow-editing="false"
           :visible="true"
           :calculate-cell-value="toplamMiktar"
+          :allow-filtering="false"
         />
 
         <DxColumn caption="Stok Devir Hızları" alignment="center">
@@ -145,6 +149,7 @@
             caption="Uçantay"
             :allow-editing="false"
             cell-template="uctdevirtemplate"
+            :allow-filtering="false"
           />
 
           <DxColumn
@@ -154,6 +159,7 @@
             caption="Sistem Paz."
             :allow-editing="false"
             cell-template="sistemdevirtemplate"
+            :allow-filtering="false"
           />
           <DxColumn
             :width="90"
@@ -161,13 +167,27 @@
             caption="Sisnet"
             :allow-editing="false"
             cell-template="sisnetdevirtemplate"
+            :allow-filtering="false"
           />
         </DxColumn>
+
+        <DxColumn
+          format="#,##0"
+          :width="80"
+          alignment="center"
+          dataType="number"
+          data-field="NOKTASAYISI"
+          caption="Satış Nokta Sayısı"
+          :allow-editing="false"
+          :visible="true"
+          :allow-filtering="false"
+        />
         <DxColumn
           :width="60"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="popupTemp"
+          :visible="false"
         ></DxColumn>
 
         <template #popupTemp="{ data }">
@@ -352,12 +372,6 @@
           <DxColumn
             data-field="ID_CARIKOD"
             caption="Cari No"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="ID_BAYI"
-            caption="Bayi No"
             :allow-editing="false"
             :visible="true"
           />
@@ -570,8 +584,6 @@ export default {
 
       this.sisnetSatislardetay = sqlResult2.data;
 
-      console.log(this.sisnetSatislardetay);
-
       // Sorgudan gelen datayı popup içinden seçip aldım.
     },
     async listele() {
@@ -633,16 +645,6 @@ export default {
           dbdat.reftexT08 == null || dbdat.reftexT08 == ""
             ? ""
             : dbdat.reftexT08;
-        console.log(
-          "kodlar: " +
-            dbdat.reftexT05 +
-            " | " +
-            dbdat.reftexT06 +
-            " | " +
-            dbdat.reftexT07 +
-            " | " +
-            dbdat.reftexT08
-        );
       });
 
       stepBar.$data.activeStep = 1;
@@ -718,6 +720,31 @@ export default {
               s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
+
+        const rekrarReq = [];
+        this.sisnetSatislar
+          .filter(
+            (s) =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
+          )
+          .forEach((item) => {
+            var datacc = rekrarReq.filter((z) => z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD);
+
+            if (datacc.length == 0) {
+              const reqItem = {
+                MAMUL_NO: item.MAMUL_NO,
+                ID_CARIKOD: item.ID_CARIKOD,
+              };
+              rekrarReq.push(reqItem);
+            }
+
+          });
+
+        or.NOKTASAYISI = rekrarReq.length;
       });
       ozelLoading.close();
 
@@ -864,7 +891,7 @@ export default {
         var ZKR_SAP_TO_UCT_TT02Satirlari = [];
         ZKR_SAP_TO_UCT_TT02.item.forEach((or) => {
           const satir = {
-            MIKTAR: or.LABST._text,
+            MIKTAR: or.LABST._text - or.OMENG._text,
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
             BIRIM: or.MEINS._text,

@@ -119,8 +119,6 @@
             {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
           </div>
         </template>
-
-
       </DxDataGrid>
     </div>
   </div>
@@ -263,6 +261,8 @@ export default {
         { dataField: "MAKTX[_text]", caption: "Ürün Adı" },
         { dataField: "LABST[_text]", caption: "LABST" },
         { dataField: "MEINS[_text]", caption: "MEINS" },
+                { dataField: "OMENG[_text]", caption: "OMENG" },
+
       ],
       columns2: [
         { dataField: "MATNR[_text]", caption: "Ürün Kodu" },
@@ -285,15 +285,48 @@ export default {
     },
     async listele() {
       this.$vs.loading();
+
+
+      var responseParam1 = await this.$http.get(
+        "GenelAmacli/GetByRef01In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
       this.kriterler1 = {
+        metin1: responseParam1.data,
         queryKey: "UcantaySisnetSistem10",
       };
 
       var response = await this.$http.post(
+
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       var satirlar = JSON.parse(response.data.data.dataJson);
+
+      var responseData = await this.$http.get(
+        "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      satirlar.forEach((or) => {
+        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
+        or.KANAL = dbdat.reftexT04;
+        or.KOD2 =
+          dbdat.reftexT05 == null || dbdat.reftexT05 == ""
+            ? ""
+            : dbdat.reftexT05;
+        or.KOD3 =
+          dbdat.reftexT06 == null || dbdat.reftexT06 == ""
+            ? ""
+            : dbdat.reftexT06;
+        or.KOD4 =
+          dbdat.reftexT07 == null || dbdat.reftexT07 == ""
+            ? ""
+            : dbdat.reftexT07;
+        or.KOD5 =
+          dbdat.reftexT08 == null || dbdat.reftexT08 == ""
+            ? ""
+            : dbdat.reftexT08;
+      });
       //this.dataSource = satirlar;
       this.SoapServisiCalistirma(satirlar);
     },
@@ -327,8 +360,6 @@ export default {
             ("00000000000000000" + item.KOD.trim()).substr(-18)
           );
 
-
-
           reqDataValue = reqDataValue.replace(
             "@RowValues",
             row1 + " @RowValues"
@@ -350,6 +381,28 @@ export default {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
             ("00000000000000000" + item.KOD3.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.KOD4 != null && item.KOD4 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.KOD4.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.KOD5 != null && item.KOD5 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.KOD5.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",

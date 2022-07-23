@@ -238,6 +238,11 @@ export default {
 
     async OracleIstek() {
       this.$vs.loading();
+
+      var responseParam2 = await this.$http.get(
+        "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -245,7 +250,12 @@ export default {
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem30",
+        Value: "UcantaySisnetSistem30_Detay",
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: responseParam2.data,
       });
 
       var sqlResult = await this.$http.post(
