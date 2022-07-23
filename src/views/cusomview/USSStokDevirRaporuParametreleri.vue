@@ -340,16 +340,16 @@ export default {
   methods: {
     async listele() {
       this.getTabloDatasi();
+      console.log("test");
     },
 
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
     async getTabloDatasi() {
-
       var responseParam = await this.$http.get(
-          "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
-        );
-console.log(responseParam.data);
-return;
+        "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+      console.log(responseParam.data);
+      return;
 
       this.$vs.loading();
       try {
