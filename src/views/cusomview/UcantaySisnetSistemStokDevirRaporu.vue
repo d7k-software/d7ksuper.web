@@ -29,52 +29,6 @@
       class="vx-row w-full"
       style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
     >
-      <!-- <DxDataGrid
-        :data-source="dataSource"
-        width="100%"
-        :word-wrap-enabled="false"
-        :columns="columns"
-        :show-borders="true"
-        :show-row-lines="true"
-        :show-column-lines="true"
-        :row-alternation-enabled="true"
-        :allow-column-reordering="true"
-        :allow-column-resizing="true"
-        :column-auto-width="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-      >
-        >
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
-        <DxSummary>
-          <DxTotalItem
-            column="createDate"
-            summary-type="sum"
-            value-format="#00.00.00"
-          />
-        </DxSummary>
-        <DxColumnFixing :enabled="true" />
-        <DxColumnChooser :enabled="true" />
-        <DxGroupPanel :visible="true" />
-        <DxHeaderFilter :visible="true" />
-        <DxFilterRow :visible="true" />
-        <DxFilterPanel :visible="true" />
-        <DxGrouping :auto-expand-all="true" />
-        <DxExport :enabled="true" :allow-export-selected-data="true" />
-        <template #writerowcell="{ data }">
-          <div>
-            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
-          </div>
-        </template>
-      </DxDataGrid> -->
-
-      <!-- <vs-divider /> -->
-
       <DxDataGrid
         id="gridContainer"
         :data-source="dataSource"
@@ -85,7 +39,6 @@
         width="100%"
         height="650px"
         :word-wrap-enabled="true"
-        :columns="columns"
         :row-alternation-enabled="true"
         :allow-column-reordering="true"
         :allow-column-resizing="true"
@@ -125,7 +78,15 @@
         />
         <template #writerowcell="{ data }">
           <div>
-            {{ data.data.KOD2 + " " + data.data.KOD3 + " " + data.data.KOD4 + " " + data.data.KOD5}}
+            {{
+              data.data.KOD2 +
+              " " +
+              data.data.KOD3 +
+              " " +
+              data.data.KOD4 +
+              " " +
+              data.data.KOD5
+            }}
           </div>
         </template>
         <DxColumn
@@ -202,6 +163,37 @@
             cell-template="sisnetdevirtemplate"
           />
         </DxColumn>
+        <DxColumn
+          :width="60"
+          :fixed="true"
+          fixedPosition="right"
+          cellTemplate="popupTemp"
+        ></DxColumn>
+
+        <template #popupTemp="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+              "
+              color="success"
+              @click="detaySec(data), (detaySecPopup = true)"
+            >
+              <vx-tooltip
+                text="Satır Kopyala"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-eye"
+                />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
         <template #uctdevirtemplate="{ data }">
           <div>
             <div
@@ -307,6 +299,92 @@
       </DxDataGrid>
     </div>
     <!--  -->
+    <vs-popup fullscreen title="Detay Görüntüle" :active.sync="detaySecPopup">
+      <div class="vx-row w-full" style="width: 100%; margin: 0px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="sisnetSatislardetay"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="100"
+          :show-row-lines="true"
+          :word-wrap-enabled="true"
+        >
+          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+          <DxPaging :enabled="false" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn
+            data-field="DS_BAYI"
+            caption="Bayi Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="DS_GEOCODE"
+            caption="GeoCode"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="DS_MAMUL"
+            caption="Ürün Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MAMUL_NO"
+            caption="Ürün Kod"
+            :allow-editing="false"
+            :visible="true"
+          />
+
+          <DxColumn
+            data-field="ID_BAYI"
+            caption="Bayi No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="ID_CARIKOD"
+            caption="Cari No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="ID_BAYI"
+            caption="Bayi No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="ID_SIRKET"
+            caption="Bayi No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="KOLI"
+            caption="Koli"
+            :allow-editing="false"
+            :visible="true"
+          />
+
+          <DxColumn
+            data-field="FATURA_TARIHI"
+            caption="Fatura Tarihi"
+            dataType="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+            :visible="true"
+          />
+        </DxDataGrid>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -448,12 +526,53 @@ export default {
       sisnetSatislar: null,
       dataSource: null,
       Ucantaykodlar: "",
+      detaySecPopup: false,
+      detayData: null,
+      sisnetSatislardetay: null,
     };
   },
 
   methods: {
     toplamMiktar(row) {
       return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
+    },
+    async detaySec(data) {
+      var uzakKaynakCalistirmaIstegi2 = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30_Detay",
+      });
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER1",
+        Value:
+          "'" +
+          data.data.KOD +
+          "','" +
+          data.data.KOD2 +
+          "','" +
+          data.data.KOD3 +
+          "','" +
+          data.data.KOD4 +
+          "','" +
+          data.data.KOD5 +
+          "'",
+      });
+
+      var sqlResult2 = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi2
+      );
+
+      this.sisnetSatislardetay = sqlResult2.data;
+
+      console.log(this.sisnetSatislardetay);
+
+      // Sorgudan gelen datayı popup içinden seçip aldım.
     },
     async listele() {
       var stepBar = ozelLoading.vsfunction({
@@ -498,11 +617,32 @@ export default {
       satirlar.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
-        or.KOD2 = dbdat.reftexT05 == null || dbdat.reftexT05 == ""  ? "" : dbdat.reftexT05;
-        or.KOD3 = dbdat.reftexT06 == null || dbdat.reftexT06 == "" ? "" : dbdat.reftexT06;
-        or.KOD4 = dbdat.reftexT07 == null || dbdat.reftexT07 == "" ? "" : dbdat.reftexT07;
-        or.KOD5 = dbdat.reftexT08 == null || dbdat.reftexT08 == "" ? "" : dbdat.reftexT08;
-        console.log("kodlar: " + dbdat.reftexT05  +" | " +  dbdat.reftexT06  +" | " + dbdat.reftexT07  +" | " + dbdat.reftexT08 )
+        or.KOD2 =
+          dbdat.reftexT05 == null || dbdat.reftexT05 == ""
+            ? ""
+            : dbdat.reftexT05;
+        or.KOD3 =
+          dbdat.reftexT06 == null || dbdat.reftexT06 == ""
+            ? ""
+            : dbdat.reftexT06;
+        or.KOD4 =
+          dbdat.reftexT07 == null || dbdat.reftexT07 == ""
+            ? ""
+            : dbdat.reftexT07;
+        or.KOD5 =
+          dbdat.reftexT08 == null || dbdat.reftexT08 == ""
+            ? ""
+            : dbdat.reftexT08;
+        console.log(
+          "kodlar: " +
+            dbdat.reftexT05 +
+            " | " +
+            dbdat.reftexT06 +
+            " | " +
+            dbdat.reftexT07 +
+            " | " +
+            dbdat.reftexT08
+        );
       });
 
       stepBar.$data.activeStep = 1;
@@ -518,7 +658,6 @@ export default {
       await this.SisnetSatislarOracleIstek(responseParam2.data);
       stepBar.$data.activeStep = 5;
 
-
       satirlar.forEach((or) => {
         or.SISTEMSTOK = 0;
         or.SISNETSTOK = 0;
@@ -527,7 +666,12 @@ export default {
 
         this.sistemStoklar
           .filter(
-            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3|| s.KOD == or.KOD4|| s.KOD == or.KOD5
+            (s) =>
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
           )
           .forEach((item) => (or.SISTEMSTOK += item.MIKTAR));
 
@@ -536,7 +680,9 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
 
@@ -545,14 +691,20 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
 
-
         this.sistemSatislar
           .filter(
-            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3|| s.KOD == or.KOD4|| s.KOD == or.KOD5
+            (s) =>
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
           )
           .forEach((item) => (or.SISTEMHIZ += item.MIKTAR));
 
@@ -561,7 +713,9 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
       });
