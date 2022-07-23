@@ -331,7 +331,6 @@ export default {
 
       degerT.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
-        console.log(dbdat);
         or.GRUBU = dbdat.reftexT04;
         or.AYLIK = dbdat.refnuM06;
 

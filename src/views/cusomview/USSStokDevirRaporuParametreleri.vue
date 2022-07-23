@@ -119,11 +119,12 @@
                 :use-icons="true"
               />
 
-              <DxPaging :page-size="20" />
+              <DxPaging :enabled="false" />
               <DxPager
                 :show-page-size-selector="true"
                 allowed-page-sizes="20"
                 :show-info="true"
+                :enabled="false"
               />
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
@@ -340,16 +341,10 @@ export default {
   methods: {
     async listele() {
       this.getTabloDatasi();
-      console.log("test");
     },
 
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
     async getTabloDatasi() {
-      var responseParam = await this.$http.get(
-        "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
-      );
-      console.log(responseParam.data);
-      return;
 
       this.$vs.loading();
       try {

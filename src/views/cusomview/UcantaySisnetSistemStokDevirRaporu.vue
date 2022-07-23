@@ -448,6 +448,7 @@ export default {
       sisnetAracStoklari: null,
       sisnetSatislar: null,
       dataSource: null,
+      Ucantaykodlar:"",
     };
   },
 
@@ -469,7 +470,24 @@ export default {
 
       });
       stepBar.$data.activeStep = 0;
+
+      //Uçantay IN için kodlar çekilir kriter olarak verilir
+      var responseParam1 = await this.$http.get(
+        "GenelAmacli/GetByRef01In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      //Tüm Kodlar IN için kodlar çekilir kriter olarak verilir
+       var responseParam2= await this.$http.get(
+        "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      //Parametrelerin hepsi çekilir
+      var responseData = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
+        );
+
       this.kriterler1 = {
+        metin1:responseParam1.data,
         queryKey: "UcantaySisnetSistem10",
       };
 
@@ -479,18 +497,22 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
+      satirlar.forEach((or) => {
+        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
+        or.KANAL = dbdat.reftexT04;
+      });
 
       stepBar.$data.activeStep = 1;
-      await this.SoapServisiCalistirma(satirlar);
+      await this.SoapServisiCalistirma(responseData.data);
 
       stepBar.$data.activeStep = 2;
-      await this.SisnetBayiStoklariOracleIstek();
+      await this.SisnetBayiStoklariOracleIstek(responseParam2.data);
 
       stepBar.$data.activeStep = 3;
-      await this.SisnetAracStoklariOracleIstek();
+      await this.SisnetAracStoklariOracleIstek(responseParam2.data);
 
       stepBar.$data.activeStep = 4;
-      await this.SisnetSatislarOracleIstek();
+      await this.SisnetSatislarOracleIstek(responseParam2.data);
       stepBar.$data.activeStep = 5;
 
       satirlar.forEach((or) => {
@@ -567,10 +589,10 @@ export default {
       var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
 
       satirlar.forEach((item) => {
-        if (item.KOD != null && item.KOD != "") {
+        if (item.reftexT02 != null && item.reftexT02 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            ("00000000000000000" + item.KOD.trim()).substr(-18)
+            ("00000000000000000" + item.reftexT02.trim()).substr(-18)
           );
 
           reqDataValue = reqDataValue.replace(
@@ -579,10 +601,10 @@ export default {
           );
         }
 
-        if (item.KOD2 != null && item.KOD2 != "") {
+        if (item.reftexT05 != null && item.reftexT05 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            ("00000000000000000" + item.KOD2.trim()).substr(-18)
+            ("00000000000000000" + item.reftexT05.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -590,10 +612,32 @@ export default {
           );
         }
 
-        if (item.KOD3 != null && item.KOD3 != "") {
+        if (item.reftexT06 != null && item.reftexT06 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
-            ("00000000000000000" + item.KOD3.trim()).substr(-18)
+            ("00000000000000000" + item.reftexT06.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT07 != null && item.reftexT07 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT07.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT08 != null && item.reftexT08 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT08.trim()).substr(-18)
           );
           reqDataValue = reqDataValue.replace(
             "@RowValues",
@@ -675,7 +719,7 @@ export default {
         console.log(e);
       }
     },
-    async SisnetBayiStoklariOracleIstek() {
+    async SisnetBayiStoklariOracleIstek(tumkodlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -685,6 +729,10 @@ export default {
         Key: "QueryKey",
         Value: "UcantaySisnetSistem35",
       });
+       uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar,
+      });
 
       var sqlResult = await this.$http.post(
         "Resource/Rc",
@@ -693,7 +741,7 @@ export default {
       this.sisnetBayiStoklari = sqlResult.data;
       console.log(sqlResult.data);
     },
-    async SisnetAracStoklariOracleIstek() {
+    async SisnetAracStoklariOracleIstek(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -710,7 +758,7 @@ export default {
       );
       this.sisnetAracStoklari = sqlResult.data;
     },
-    async SisnetSatislarOracleIstek() {
+    async SisnetSatislarOracleIstek(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
