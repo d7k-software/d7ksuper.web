@@ -125,7 +125,7 @@
         />
         <template #writerowcell="{ data }">
           <div>
-            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
+            {{ data.data.KOD2 + " " + data.data.KOD3 + " " + data.data.KOD4 + " " + data.data.KOD5}}
           </div>
         </template>
         <DxColumn
@@ -483,7 +483,7 @@ export default {
       var responseData = await this.$http.get(
         "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
       );
-      console.log(responseParam1.data);
+      //console.log(responseParam1.data);
       this.kriterler1 = {
         metin1: responseParam1.data,
         queryKey: "UcantaySisnetSistem10",
@@ -498,6 +498,11 @@ export default {
       satirlar.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
+        or.KOD2 = dbdat.reftexT05 == null || dbdat.reftexT05 == ""  ? "" : dbdat.reftexT05;
+        or.KOD3 = dbdat.reftexT06 == null || dbdat.reftexT06 == "" ? "" : dbdat.reftexT06;
+        or.KOD4 = dbdat.reftexT07 == null || dbdat.reftexT07 == "" ? "" : dbdat.reftexT07;
+        or.KOD5 = dbdat.reftexT08 == null || dbdat.reftexT08 == "" ? "" : dbdat.reftexT08;
+        console.log("kodlar: " + dbdat.reftexT05  +" | " +  dbdat.reftexT06  +" | " + dbdat.reftexT07  +" | " + dbdat.reftexT08 )
       });
 
       stepBar.$data.activeStep = 1;
@@ -513,6 +518,7 @@ export default {
       await this.SisnetSatislarOracleIstek(responseParam2.data);
       stepBar.$data.activeStep = 5;
 
+
       satirlar.forEach((or) => {
         or.SISTEMSTOK = 0;
         or.SISNETSTOK = 0;
@@ -521,7 +527,7 @@ export default {
 
         this.sistemStoklar
           .filter(
-            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3
+            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3|| s.KOD == or.KOD4|| s.KOD == or.KOD5
           )
           .forEach((item) => (or.SISTEMSTOK += item.MIKTAR));
 
@@ -530,7 +536,7 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3
+              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
 
@@ -539,13 +545,14 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3
+              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETSTOK += item.KOLI));
 
+
         this.sistemSatislar
           .filter(
-            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3
+            (s) => s.KOD == or.KOD || s.KOD == or.KOD2 || s.KOD == or.KOD3|| s.KOD == or.KOD4|| s.KOD == or.KOD5
           )
           .forEach((item) => (or.SISTEMHIZ += item.MIKTAR));
 
@@ -554,7 +561,7 @@ export default {
             (s) =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3
+              s.MAMUL_NO == or.KOD3|| s.MAMUL_NO == or.KOD4|| s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => (or.SISNETHIZ += item.KOLI));
       });
@@ -737,9 +744,9 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetBayiStoklari = sqlResult.data;
-      console.log(sqlResult.data);
+      //console.log(sqlResult.data);
     },
-    async SisnetAracStoklariOracleIstek(satirlar) {
+    async SisnetAracStoklariOracleIstek(tumkodlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -750,13 +757,18 @@ export default {
         Value: "UcantaySisnetSistem36",
       });
 
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar,
+      });
+
       var sqlResult = await this.$http.post(
         "Resource/Rc",
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetAracStoklari = sqlResult.data;
     },
-    async SisnetSatislarOracleIstek(satirlar) {
+    async SisnetSatislarOracleIstek(tumkodlar) {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -765,6 +777,11 @@ export default {
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
         Value: "UcantaySisnetSistem30",
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar,
       });
 
       var sqlResult = await this.$http.post(
