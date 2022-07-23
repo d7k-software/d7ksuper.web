@@ -83,21 +83,20 @@
         :column-min-width="50"
         :show-row-lines="true"
         width="100%"
-          height="650px"
-          :word-wrap-enabled="true"
-          :columns="columns"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          column-resizing-mode="widget"
-
+        height="650px"
+        :word-wrap-enabled="true"
+        :columns="columns"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        column-resizing-mode="widget"
       >
-      <DxFilterRow :visible="true" />
-      <DxHeaderFilter :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <DxFilterRow :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
@@ -448,7 +447,7 @@ export default {
       sisnetAracStoklari: null,
       sisnetSatislar: null,
       dataSource: null,
-      Ucantaykodlar:"",
+      Ucantaykodlar: "",
     };
   },
 
@@ -467,7 +466,6 @@ export default {
           "Veriler Hazırlanıyor",
         ],
         type: "corners",
-
       });
       stepBar.$data.activeStep = 0;
 
@@ -477,17 +475,17 @@ export default {
       );
 
       //Tüm Kodlar IN için kodlar çekilir kriter olarak verilir
-       var responseParam2= await this.$http.get(
+      var responseParam2 = await this.$http.get(
         "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
       );
 
       //Parametrelerin hepsi çekilir
       var responseData = await this.$http.get(
-          "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
-        );
-
+        "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+      console.log(responseParam1.data);
       this.kriterler1 = {
-        metin1:responseParam1.data,
+        metin1: responseParam1.data,
         queryKey: "UcantaySisnetSistem10",
       };
 
@@ -729,7 +727,7 @@ export default {
         Key: "QueryKey",
         Value: "UcantaySisnetSistem35",
       });
-       uzakKaynakCalistirmaIstegi.DataList.push({
+      uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "@KRITER1",
         Value: tumkodlar,
       });
