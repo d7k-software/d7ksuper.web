@@ -331,6 +331,13 @@ export default {
 
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
     async getTabloDatasi() {
+
+      var responseParam = await this.$http.get(
+          "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
+        );
+console.log(responseParam.data);
+return;
+
       this.$vs.loading();
       try {
         // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
@@ -344,7 +351,7 @@ export default {
               key: "",
             }),
           });
-          // console.log(this.gelenData);
+          console.log(this.gelenData);
         } else {
           this.$vs.notify({
             title: "Hata",
