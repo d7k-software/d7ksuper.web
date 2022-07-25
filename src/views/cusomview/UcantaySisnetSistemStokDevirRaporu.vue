@@ -44,6 +44,7 @@
         :allow-column-resizing="true"
         :column-auto-width="true"
         column-resizing-mode="widget"
+        @exporting="onExporting"
       >
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
@@ -73,6 +74,7 @@
           caption="İç Piyasa Kodu"
           :width="250"
           alignment="center"
+          data-field="PIYASAOZEL"
           :allow-editing="false"
           cell-template="writerowcell"
         />
@@ -148,6 +150,7 @@
             alignment="center"
             caption="Uçantay"
             :allow-editing="false"
+            data-field="OZEL1"
             cell-template="uctdevirtemplate"
             :allow-filtering="false"
           />
@@ -157,6 +160,7 @@
             format="#,##0"
             alignment="center"
             caption="Sistem Paz."
+            data-field="OZEL2"
             :allow-editing="false"
             cell-template="sistemdevirtemplate"
             :allow-filtering="false"
@@ -166,6 +170,7 @@
             alignment="center"
             caption="Sisnet"
             :allow-editing="false"
+            data-field="OZEL3"
             cell-template="sisnetdevirtemplate"
             :allow-filtering="false"
           />
@@ -438,6 +443,7 @@ import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
+import { Workbook } from "exceljs";
 import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
 import DxDateBox from "devextreme-vue/date-box";
@@ -469,6 +475,7 @@ import {
 import vSelect from "vue-select";
 import axios from "axios";
 import ozelLoading from "../../components/ozelLoading";
+
 var convert = require("xml-js");
 var emitter = require("tiny-emitter/instance");
 
@@ -547,6 +554,85 @@ export default {
   },
 
   methods: {
+    onExporting(e) {
+      const workbook = new Workbook();
+      const worksheet = workbook.addWorksheet("Data");
+      worksheet.columns = [
+        { width: 15 },
+        { width: 15 },
+        { width: 30 },
+        { width: 55 },
+        { width: 20 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+      ];
+      exportDataGrid({
+        component: e.component,
+        worksheet,
+        keepColumnWidths: false,
+        customizeCell: ({ gridCell, excelCell }) => {
+          if (gridCell.rowType == "data") {
+            if (gridCell.column.dataField != undefined) {
+              if (gridCell.column.dataField == "PIYASAOZEL") {
+                excelCell.value =
+                  gridCell.data.KOD2 +
+                  " " +
+                  gridCell.data.KOD3 +
+                  " " +
+                  gridCell.data.KOD4 +
+                  " " +
+                  gridCell.data.KOD5;
+              }
+              if (gridCell.column.dataField == "OZEL1") {
+                excelCell.value = Math.round(gridCell.data.UCANTAYHIZ / 4)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                excelCell.font = {
+                  color: { argb: "FF0000FF" },
+                };
+              }
+              if (gridCell.column.dataField == "OZEL2") {
+                excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 4)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                excelCell.font = {
+                  color: { argb: "FF0000FF" },
+                };
+              }
+              if (gridCell.column.dataField == "OZEL3") {
+                excelCell.value = Math.round(gridCell.data.SISNETHIZ / 4)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                excelCell.font = {
+                  color: { argb: "FF0000FF" },
+                };
+              }
+            }
+            excelCell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "BEDFE6" },
+            };
+          }
+        },
+      }).then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          saveAs(
+            new Blob([buffer], { type: "application/octet-stream" }),
+            "Data.xlsx"
+          );
+        });
+      });
+      e.cancel = true;
+    },
     toplamMiktar(row) {
       return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
     },
@@ -732,7 +818,10 @@ export default {
               s.MAMUL_NO == or.KOD5
           )
           .forEach((item) => {
-            var datacc = rekrarReq.filter((z) => z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD);
+            var datacc = rekrarReq.filter(
+              (z) =>
+                z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
+            );
 
             if (datacc.length == 0) {
               const reqItem = {
@@ -741,7 +830,6 @@ export default {
               };
               rekrarReq.push(reqItem);
             }
-
           });
 
         or.NOKTASAYISI = rekrarReq.length;
