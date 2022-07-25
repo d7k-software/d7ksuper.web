@@ -554,6 +554,7 @@ export default {
   },
 
   methods: {
+    // OnExporting kullanımı özel template grid olduğu zaman çıktı düzeltmek için
     onExporting(e) {
       const workbook = new Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -577,6 +578,11 @@ export default {
         keepColumnWidths: false,
         customizeCell: ({ gridCell, excelCell }) => {
           if (gridCell.rowType == "data") {
+            excelCell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFFFFFFF" },
+            };
             if (gridCell.column.dataField != undefined) {
               if (gridCell.column.dataField == "PIYASAOZEL") {
                 excelCell.value =
@@ -593,34 +599,95 @@ export default {
                   .toFixed(0)
                   .toLocaleString();
 
-                excelCell.font = {
-                  color: { argb: "FF0000FF" },
-                };
+                if (
+                  Math.round(gridCell.data.UCANTAYHIZ / 4) < 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 4) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "00FA9A" },
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.UCANTAYHIZ / 4) >= 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 4) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFF8DC" },
+                  };
+                }
+                if (Math.round(gridCell.data.UCANTAYHIZ / 4) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFC0CB" },
+                  };
+                }
               }
               if (gridCell.column.dataField == "OZEL2") {
                 excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 4)
                   .toFixed(0)
                   .toLocaleString();
 
-                excelCell.font = {
-                  color: { argb: "FF0000FF" },
-                };
+                if (
+                  Math.round(gridCell.data.SISTEMHIZ / 4) < 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 4) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" },
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.SISTEMHIZ / 4) >= 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 4) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" },
+                  };
+                }
+                if (Math.round(gridCell.data.SISTEMHIZ / 4) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" },
+                  };
+                }
               }
               if (gridCell.column.dataField == "OZEL3") {
                 excelCell.value = Math.round(gridCell.data.SISNETHIZ / 4)
                   .toFixed(0)
                   .toLocaleString();
 
-                excelCell.font = {
-                  color: { argb: "FF0000FF" },
-                };
+                if (
+                  Math.round(gridCell.data.SISNETHIZ / 4) < 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 4) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" },
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.SISNETHIZ / 4) >= 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 4) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" },
+                  };
+                }
+                if (Math.round(gridCell.data.SISNETHIZ / 4) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" },
+                  };
+                }
               }
             }
-            excelCell.fill = {
-              type: "pattern",
-              pattern: "solid",
-              fgColor: { argb: "BEDFE6" },
-            };
           }
         },
       }).then(() => {
