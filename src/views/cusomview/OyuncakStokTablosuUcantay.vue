@@ -111,6 +111,14 @@
                 :visible="true"
               />
               <DxColumn
+                data-field="STOKDIB"
+                caption="Stok DIB"
+                :allow-editing="true"
+                dataType="number"
+                format="#,##0"
+                :visible="true"
+              />
+              <DxColumn
                 data-field="SIPARIS"
                 caption="Yoldakiler"
                 format="#,##0"
@@ -131,6 +139,14 @@
                 caption="Aylık Tüketim"
                 dataType="number"
                 format="#,##0"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="DEPOGIRISTARIH"
+                caption="Depo Giriş Tarihi"
+                dataType="date"
+                format="dd/MM/yyyy"
                 :allow-editing="false"
                 :visible="true"
               />
@@ -308,18 +324,16 @@ export default {
     async listele() {
       this.$vs.loading();
 
-       var responseParam = await this.$http.get(
-          "GenelAmacli/GetByRef01In?ref01=OyuncakStokTablosuUcantay"
-        );
+      var responseParam = await this.$http.get(
+        "GenelAmacli/GetByRef01In?ref01=OyuncakStokTablosuUcantay"
+      );
 
-
-        var responseData = await this.$http.get(
-          "GenelAmacli/GetByRef01?ref01=OyuncakStokTablosuUcantay"
-        );
-
+      var responseData = await this.$http.get(
+        "GenelAmacli/GetByRef01?ref01=OyuncakStokTablosuUcantay"
+      );
 
       this.kriterler1 = {
-        metin1:responseParam.data,
+        metin1: responseParam.data,
         queryKey: "OyuncakStokTablosuUcantay",
       };
       var response = await this.$http.post(
@@ -328,23 +342,26 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
+      //console.log(degerT);
 
       degerT.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.GRUBU = dbdat.reftexT04;
         or.AYLIK = dbdat.refnuM06;
 
-
         if (or.AYLIK > 0) {
           const d = new Date();
-          console.log(Math.floor(((or.STOK / dbdat.refnuM06)*30)));
-          d.setDate(d.getDate() + Math.floor(((or.STOK / dbdat.refnuM06)*30)));
+          //console.log(Math.floor((or.STOK / dbdat.refnuM06) * 30));
+          d.setDate(d.getDate() + Math.floor((or.STOK / dbdat.refnuM06) * 30));
           or.STOK_BITIS_TARIHI = d;
 
           const e = new Date();
-          e.setDate(e.getDate() + Math.floor((((or.STOK+or.SIPARIS) / dbdat.refnuM06)*30)));
+          e.setDate(
+            e.getDate() +
+              Math.floor(((or.STOK + or.SIPARIS) / dbdat.refnuM06) * 30)
+          );
           or.STOK_YOL_BITIS_TARIHI = e;
-        };
+        }
 
         this.dataSource
           .store()
