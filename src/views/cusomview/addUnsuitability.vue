@@ -490,6 +490,16 @@ export default {
     async getCustomers() {
       var response = await this.getDatawithServer("GetCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
+      //console.log(this.customer);
+      var firstUcantay = this.customer.forEach((or) => {
+        if (
+          or.AD == "Uçantay Gıda Sanayi Ve Ticaret A.Ş." ||
+          or.KOD == "UC50"
+        ) {
+          this.musterI_KOD = or.KOD;
+          this.musterI_AD = or.AD;
+        }
+      });
     },
     async getProducts() {
       var response = await this.getDatawithServer("UygunsuzlukStokGetir");
@@ -522,6 +532,7 @@ export default {
       request.stockName = this.selectProduct.AD;
       request.stockCode = this.selectProduct.KOD;
       request.userId = parseInt(this.users.id);
+      request.createdUser = this.users.fullName;
 
       request.unsuitabilyAmount = parseFloat(request.unsuitabilyAmount);
       //request.orderDate=moment(request.orderDate).format("dd-MM-yyyy");

@@ -151,6 +151,7 @@ export default {
         { dataField: "customerName", caption: "Müşteri Adı" },
         { dataField: "stockCode", caption: "Ürün Kodu" },
         { dataField: "stockName", caption: "Ürün Adı" },
+        { dataField: "createdUser", caption: "Oluşturan Kişi" },
         { dataField: "errorDefinition", caption: "Hata Açıklaması" },
         { dataField: "categoryOneItems.name", caption: "Kategori" },
         { dataField: "categoryTwoItems.name", caption: "Kategori 2" },
@@ -159,7 +160,7 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
-        { dataField: "createDate", caption: "Tarih" },
+        { dataField: "createDate", caption: "Tarih", dataType: "date" },
         {
           visibleIndex: 15,
           dataField: "button",
@@ -203,6 +204,8 @@ export default {
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
+
+      console.log(this.dataSource);
       var columsData = settings.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);
@@ -238,9 +241,7 @@ export default {
         request
       );
     },
-    async yazdirClick(data) {
-      await this.yazdir(data);
-    },
+
     async etiketGetir(etiketAdi) {
       var response = await this.$http.get(
         "v1/User/GetLabel?key=uygunsuzlukyaz"
@@ -313,7 +314,7 @@ export default {
 
       return etiket;
     },
-    async yazdir(data) {
+    async yazdirClick(data) {
       var etiket = await this.etiketGetir(data.data);
 
       var printContent = await this.etiketeGonder(etiket, data.data);
