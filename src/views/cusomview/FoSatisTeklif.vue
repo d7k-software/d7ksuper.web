@@ -1400,13 +1400,15 @@ export default {
 
   methods: {
     async siparisAc(data) {
-      console.log(data.data);
+      //console.log(data.data);
       this.siparisSecPopup = false;
 
       var evrakno = data.data.EVRAKNO;
       if (data.data.EVRAKNO == "") {
         evrakno = data.data.EVRAKNO;
+        console.log("girdi");
       }
+      //console.log(evrakno);
       this.EvrakYukle(evrakno);
 
       // Sorgudan gelen datayı popup içinden seçip aldım.
@@ -1426,12 +1428,25 @@ export default {
     },
 
     kopyalaClick(data) {
-      console.log(data);
+      //console.log(data);
       var yeniSatir = JSON.parse(JSON.stringify(data));
+
+      var d = new Date().getTime();
+      if (
+        typeof performance !== "undefined" &&
+        typeof performance.now === "function"
+      ) {
+        d += performance.now(); //use high-precision timer if available
+      }
+
+      var newGuid = "xxxxxxxx".replace(/[xy]/g, function (c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+      yeniSatir.ID = newGuid;
+      yeniSatir.SRNUM = "";
       //console.log(yeniSatir);
-      yeniSatir.ID = yeniSatir.ID + 1;
-      yeniSatir.SRNUM = 0;
-      console.log(yeniSatir);
       this.dataSource
         .store()
         .insert(yeniSatir)
@@ -2230,6 +2245,7 @@ export default {
           AD: degerE[0].MUSTERIKODU_AD,
           KOD: degerE[0].MUSTERIKODU,
         };
+
         this.secilenSipiAlan = {
           KOD: degerE[0].SIPIALAN,
           AD: degerE[0].SIPIALAN_AD,
