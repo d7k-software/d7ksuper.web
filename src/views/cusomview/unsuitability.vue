@@ -145,6 +145,7 @@ export default {
       user: null,
       columns: [
         { dataField: "id", caption: "Referans" },
+        { dataField: "sayacNo", caption: "Sayaç No" },
         { dataField: "orderDate", caption: "Sipariş Tarihi" },
         { dataField: "orderNo", caption: "Sipariş Numarası" },
         { dataField: "customerCode", caption: "Müşteri Kodu" },
@@ -205,7 +206,7 @@ export default {
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
 
-      console.log(this.dataSource);
+      //console.log(this.dataSource);
       var columsData = settings.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);

@@ -526,6 +526,11 @@ export default {
       }
 
       this.$vs.loading();
+      var sayac = await this.$http.get(
+        "Sayac/Generate?count=1&name=UYGUNSUZLUK"
+      );
+      //console.log(sayac.data[0]);
+
       request.customerName = this.selected.AD;
       request.customerCode = this.selected.KOD;
 
@@ -533,6 +538,7 @@ export default {
       request.stockCode = this.selectProduct.KOD;
       request.userId = parseInt(this.users.id);
       request.createdUser = this.users.fullName;
+      request.sayacNo = sayac.data[0];
 
       request.unsuitabilyAmount = parseFloat(request.unsuitabilyAmount);
       //request.orderDate=moment(request.orderDate).format("dd-MM-yyyy");
