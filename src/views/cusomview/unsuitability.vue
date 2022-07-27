@@ -1,77 +1,93 @@
 <template>
   <div>
-    <DxDataGrid
-      :data-source="dataSource"
-      width="100%"
-      :word-wrap-enabled="false"
-      :columns="columns"
-      :show-borders="true"
-      :show-row-lines="true"
-      :show-column-lines="true"
-      :row-alternation-enabled="true"
-      :allow-column-reordering="true"
-      :allow-column-resizing="true"
-      :column-auto-width="true"
-      :remote-operations="false"
-      column-resizing-mode="widget"
-      :column-min-width="50"
-      @exporting="onExporting"
-      key-expr="id"
-    >
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
-      <DxPaging :page-size="10" />
-      <DxPager
-        :show-page-size-selector="true"
-        allowed-page-sizes="10"
-        :show-info="true"
-      />
-      <DxSummary>
-        <DxTotalItem
-          column="createDate"
-          summary-type="sum"
-          value-format="#00.00.00"
-        />
-      </DxSummary>
-      <DxColumnFixing :enabled="true" />
-      <DxColumnChooser :enabled="true" />
-      <DxGroupPanel :visible="true" />
-      <DxHeaderFilter :visible="true" />
-      <DxFilterRow :visible="true" />
-      <DxFilterPanel :visible="true" />
-      <DxGrouping :auto-expand-all="true" />
-      <DxExport :enabled="true" :allow-export-selected-data="true" />
-      <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
+    <div class="vx-row">
+      <div class="vx-col w-full">
+        <span>Tarih Aralığı Seçiniz</span>
+      </div>
+      <div class="vx-col w-full">
+        <Datepicker range v-model="selectedDate" @change="dateRangeChange" />
+      </div>
+    </div>
+    <div class="vx-row" style="margin-top: 1%">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          :data-source="dataSource"
+          width="100%"
+          :word-wrap-enabled="false"
+          :columns="columns"
+          :show-borders="true"
+          :show-row-lines="true"
+          :show-column-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          @exporting="onExporting"
+          key-expr="id"
+        >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
+          <DxPaging :page-size="10" />
+          <DxPager
+            :show-page-size-selector="true"
+            allowed-page-sizes="10"
+            :show-info="true"
+          />
+          <DxSummary>
+            <DxTotalItem
+              column="createDate"
+              summary-type="sum"
+              value-format="#00.00.00"
+            />
+          </DxSummary>
+          <DxColumnFixing :enabled="true" />
+          <DxColumnChooser :enabled="true" />
+          <DxGroupPanel :visible="true" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxMasterDetail :enabled="isMaster" template="masterDetailTemplate" />
 
-      <template #writerowcell="{ data }">
-        <div class="row">
-          <vs-button
-            style="
-              padding: 0.15rem 2rem !important;
-              padding-left: 0px !important;
-              background-color: #6c7b8b !important;
-              width: 40px;
-            "
-            @click="yazdirClick(data)"
-          >
-            <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
-              <vs-avatar
-                style="height: 100%"
-                icon-pack="feather"
-                icon="icon-printer"
-              />
-            </vx-tooltip>
-          </vs-button>
-        </div>
-      </template>
-      <template #masterDetailTemplate="{ data }" v-if="isMaster">
-        <unsibilityImageView :Id="data.data.id" />
-      </template>
-    </DxDataGrid>
+          <template #writerowcell="{ data }">
+            <div class="row">
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  background-color: #6c7b8b !important;
+                  width: 40px;
+                "
+                @click="yazdirClick(data)"
+              >
+                <vx-tooltip
+                  text="Yazdır"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-printer"
+                  />
+                </vx-tooltip>
+              </vs-button>
+            </div>
+          </template>
+
+          <template #masterDetailTemplate="{ data }" v-if="isMaster">
+            <unsibilityImageView :Id="data.data.id" />
+          </template>
+        </DxDataGrid>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -108,6 +124,8 @@ import DxButton from "devextreme-vue/button";
 import CrmAdded from "../cusomview/crmAdded";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
+import "vue-datepicker-ui/lib/vuedatepickerui.css";
+import VueDatepickerUi from "vue-datepicker-ui";
 
 import _etiket from "../../components/etiket";
 import axios from "axios";
@@ -138,11 +156,16 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    Datepicker: VueDatepickerUi,
   },
   data() {
     return {
       url: "",
       user: null,
+      selectedDate: [
+        new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
+        new Date(new Date().getTime()),
+      ],
       columns: [
         { dataField: "id", caption: "Referans" },
         { dataField: "sayacNo", caption: "Sayaç No" },
@@ -198,10 +221,24 @@ export default {
       });
       e.cancel = true;
     },
+
+    async dateRangeChange() {
+      // tarih aralığının değişmesi ile tekrar init datayı basıyorum ekrana
+      await this.initData();
+    },
+
     async initData() {
       this.$vs.loading();
       var response = await this.$http.get(this.url);
-      this.dataSource = response.data.data;
+
+      // iki tarih aralığı ile datayı filtreliyorum.
+      var listData = response.data.data.filter(
+        (s) =>
+          new Date(s.createDate) >= this.selectedDate[0] &&
+          new Date(s.createDate) <= this.selectedDate[1]
+      );
+
+      this.dataSource = listData;
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );

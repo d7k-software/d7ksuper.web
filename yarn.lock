@@ -2941,6 +2941,11 @@ cacheable-request@^6.0.0:
     normalize-url "^4.1.0"
     responselike "^1.0.2"
 
+calendar-data-generate@^1.0.3:
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/calendar-data-generate/-/calendar-data-generate-1.0.3.tgz#c54be48de84aca72452e6eab81d6dd2b7fdd452f"
+  integrity sha512-B5Gzp1Z+KASQX+LdUNb5fjFvv2ONhLet4vGV6wJbvw0fFSPPW/vbundamN6vJ6RZEghiR8n09vsKLMX+f5sFpQ==
+
 call-bind@^1.0.0, call-bind@^1.0.2:
   version "1.0.2"
   resolved "https://registry.yarnpkg.com/call-bind/-/call-bind-1.0.2.tgz#b1d4e89e688119c3c9a903ad30abb2f6a919be3c"
@@ -11859,6 +11864,13 @@ vue-context@4.0.0:
   dependencies:
     core-js ">=2.6.5 <3.0.0"
     vue-clickaway "^2.2.2"
+
+vue-datepicker-ui@^2.3.0:
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/vue-datepicker-ui/-/vue-datepicker-ui-2.3.0.tgz#519abba363aa5c35ac3707f8c629662504e11fac"
+  integrity sha512-JrbpfrWrmR8tR5Ex+Drt87qDMMCPra3Vl34Cd4TD7510bIx5ZO7+v6NZNxZQTxDRCi8lpq2fAqBIkzqn2NhggA==
+  dependencies:
+    calendar-data-generate "^1.0.3"
 
 vue-doc-preview@^0.3.2:
   version "0.3.2"
