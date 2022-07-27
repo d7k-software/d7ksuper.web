@@ -3,89 +3,57 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <vx-card class="mt-base">
-          <DxDataGrid
-            :show-borders="true"
-            :data-source="dataSource"
-            :remote-operations="true"
-          >
+          <DxDataGrid :show-borders="true" :data-source="dataSource" :remote-operations="true">
             <DxPaging :page-size="10" />
-            <DxPager
-              :visible="true"
-              :allowed-page-sizes="pageSizes"
-              display-mode="full"
-              :show-page-size-selector="true"
-              :show-info="true"
-              :show-navigation-buttons="true"
-            />
+            <DxPager :visible="true" :allowed-page-sizes="pageSizes" display-mode="full" :show-page-size-selector="true"
+              :show-info="true" :show-navigation-buttons="true" />
             <DxColumn data-field="name" caption="Görev Adı" />
 
             <DxColumn data-field="workType" caption="Zaman Tipi">
-              <DxLookup
-                :data-source="workTypes"
-                value-expr="id"
-                display-expr="text"
-              />
+              <DxLookup :data-source="workTypes" value-expr="id" display-expr="text" />
             </DxColumn>
             <DxColumn data-field="dutyType" caption="İşlem Tipi">
-              <DxLookup
-                :data-source="dutyTypes"
-                value-expr="id"
-                display-expr="text"
-              />
+              <DxLookup :data-source="dutyTypes" value-expr="id" display-expr="text" />
             </DxColumn>
             <DxColumn data-field="specialType" caption="Özel İşlem/Zaman Tipi">
-              <DxLookup
-                :data-source="specialTypes"
-                value-expr="id"
-                display-expr="text"
-              />
+              <DxLookup :data-source="specialTypes" value-expr="id" display-expr="text" />
             </DxColumn>
-            <DxColumn
-              data-field="specialTypeWork"
-              caption="Özel İşlem/Zaman Parametresi"
-            />
+
             <DxColumn data-field="sorguKey" caption="Sorgu Anahtarı" />
             <DxColumn data-field="hedefMailGrup" caption="Mail Grup Adı" />
             <DxColumn data-field="raporKey" caption="Rapor Anahtarı" />
 
             <DxColumn data-field="customerId" caption="Müşteri">
-              <DxLookup
-                :data-source="customers"
-                value-expr="id"
-                display-expr="caption"
-              />
+              <DxLookup :data-source="customers" value-expr="id" display-expr="caption" />
             </DxColumn>
 
             <DxColumn data-field="companyId" caption="Firma">
-              <DxLookup
-                :data-source="companies"
-                value-expr="id"
-                display-expr="caption"
-              />
+              <DxLookup :data-source="companies" value-expr="id" display-expr="caption" />
             </DxColumn>
 
             <DxColumn data-field="userId" caption="Kullanıcı">
-              <DxLookup
-                :data-source="users"
-                value-expr="id"
-                display-expr="email"
-              />
+              <DxLookup :data-source="users" value-expr="id" display-expr="email" />
             </DxColumn>
+
+            <DxColumn data-field="specialTypeWork" caption="Özel İşlem/Zaman Parametresi">
+              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+
+            </DxColumn>
+
+            <DxColumn data-field="emailParams" caption="Email Ayarları" :visible="false">
+              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+            </DxColumn>
+
+            <DxColumn data-field="sorguParams" caption="Sorgu Ayarları" :visible="false">
+              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+            </DxColumn>
+
             <DxColumn data-field="description" caption="Açıklama">
-              <DxFormItem
-                :col-span="2"
-                :editor-options="{ height: 100 }"
-                editor-type="dxTextArea"
-              />
+              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
             </DxColumn>
             <DxFilterRow :visible="true" />
             <DxHeaderFilter :visible="true" />
-            <DxEditing
-              :allow-adding="true"
-              :allow-updating="true"
-              :allow-deleting="true"
-              mode="form"
-            />
+            <DxEditing :allow-adding="true" :allow-updating="true" :allow-deleting="true" mode="form" />
           </DxDataGrid>
         </vx-card>
       </div>
