@@ -35,127 +35,18 @@
               />
               <DxForm>
                 <DxItem :col-count="2" :col-span="2" item-type="group">
-                  <DxItem data-field="reftexT01">
-                    <DxRequiredRule />
-                  </DxItem>
                   <DxItem data-field="reftexT02">
                     <DxRequiredRule />
                   </DxItem>
                   <DxItem data-field="reftexT03">
                     <DxRequiredRule />
                   </DxItem>
-                  <DxItem data-field="reftexT04">
-                    <DxRequiredRule />
-                    <DxEmailRule />
-                  </DxItem>
-                  <DxItem data-field="reftexT05">
-                    <DxPatternRule
-                      :pattern="phonePattern"
-                      message="5551112233 şeklinde giriniz."
-                    />
-                  </DxItem>
                 </DxItem>
               </DxForm>
             </DxEditing>
-            <DxColumn data-field="reftexT01" caption="Rol" />
-            <DxColumn data-field="reftexT02" caption="Ad" />
-            <DxColumn data-field="reftexT03" caption="Soyad" />
-            <DxColumn data-field="reftexT04" caption="E-Posta" />
-            <DxColumn data-field="reftexT05" caption="Telefon" />
-
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
-            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-            <DxHeaderFilter :visible="true" />
-
-            <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="true" />
-
-            <DxColumnChooser :enabled="true" />
-            <DxGroupPanel :visible="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
-
-            <DxGroupPanel :visible="true" />
-            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
-            <DxPaging :page-size="100" />
-          </DxDataGrid>
-        </vx-card>
-      </div>
-    </div>
-
-    <div class="vx-row">
-      <div class="vx-col w-full">
-        <vx-card class="mt-base">
-          <DxDataGrid
-            :data-source="dataSource"
-            width="100%"
-            :word-wrap-enabled="false"
-            key-expr="id"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="true"
-            :allow-column-reordering="true"
-            @row-inserted="newRecord"
-            @row-updated="editRecord"
-            @row-removed="removeRecord"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-          >
-            <DxEditing
-              :allow-updating="true"
-              :allow-adding="true"
-              :allow-deleting="true"
-              mode="popup"
-            >
-              <DxPopup
-                :show-title="true"
-                :width="800"
-                :height="600"
-                title="Kullanıcı Bilgileri"
-              />
-              <DxForm>
-                <DxItem :col-count="2" :col-span="2" item-type="group">
-                  <DxItem data-field="reftexT01">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="reftexT02">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="reftexT03">
-                    <DxRequiredRule />
-                  </DxItem>
-                  <DxItem data-field="reftexT04">
-                    <DxRequiredRule />
-                    <DxEmailRule />
-                  </DxItem>
-                  <DxItem data-field="reftexT05">
-                    <DxPatternRule
-                      :pattern="phonePattern"
-                      message="5551112233 şeklinde giriniz."
-                    />
-                  </DxItem>
-                </DxItem>
-              </DxForm>
-            </DxEditing>
-            <DxColumn data-field="reftexT01" caption="Rol" />
-            <DxColumn data-field="reftexT02" caption="Ad" />
-            <DxColumn data-field="reftexT03" caption="Soyad" />
-            <DxColumn data-field="reftexT04" caption="E-Posta" />
-            <DxColumn data-field="reftexT05" caption="Telefon" />
+            <DxColumn data-field="reftexT01" caption="Mail Grubu" />
+            <DxColumn data-field="reftexT02" caption="Rol" />
+            <DxColumn data-field="reftexT03" caption="Eposta" />
 
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -273,7 +164,7 @@ export default {
   },
   data() {
     return {
-      role: "Proforma Mail Listesi",
+      role: "MAILGRUBU",
       phonePattern: "^5[0-9]{9}$",
       users: [],
       dataSource: [],
@@ -290,13 +181,17 @@ export default {
 
   async created() {
     await this.InitUsers();
-    await this.SelectRole();
+    //await this.SelectRole();
   },
   methods: {
     async InitUsers() {
       this.$vs.loading();
       try {
-        var response = await this.$http.get("GenelAmacli/GetAll");
+        // var response = await this.$http.get("GenelAmacli/GetAll");
+
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
         if (response.status == 200) {
           this.users = response.data;
           // console.log(this.users);
@@ -326,8 +221,8 @@ export default {
         REFTEXT01: this.role,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
-        REFTEXT04: e.data.reftexT04,
-        REFTEXT05: e.data.reftexT05,
+        REFTEXT04: "",
+        REFTEXT05: "",
         REFTEXT06: "",
         REFTEXT07: "",
         REFTEXT08: "",
@@ -365,8 +260,8 @@ export default {
         REFTEXT01: e.data.reftexT01,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
-        REFTEXT04: e.data.reftexT04,
-        REFTEXT05: e.data.reftexT05,
+        REFTEXT04: "",
+        REFTEXT05: "",
         REFTEXT06: "",
         REFTEXT07: "",
         REFTEXT08: "",
@@ -428,7 +323,7 @@ export default {
       try {
         // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
         var response = await this.$http.get(
-          "GenelAmacli/GetByRef02?ref01=" + this.role + "&ref02=Ahmet"
+          "GenelAmacli/GetByRef02?ref01=" + this.role
         );
         if (response.status == 200) {
           this.dataSource = response.data;
