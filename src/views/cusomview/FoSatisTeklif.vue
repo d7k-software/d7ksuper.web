@@ -330,9 +330,6 @@
         column-resizing-mode="widget"
         :column-min-width="50"
       >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-              </DxSummary> -->
         <DxEditing
           :allow-updating="true"
           :allow-deleting="true"
@@ -2404,6 +2401,10 @@ export default {
   min-height: 700px;
 }
 
+.dx-datagrid-revert-tooltip .dx-revert-button {
+  display: none;
+}
+
 #gridDeleteSelected {
   position: absolute;
   z-index: 1;
@@ -2431,7 +2432,7 @@ export default {
   display: inline-block;
 }
 #gridContainerId {
-  height: 450px;
+  height: 600px;
 }
 </style>
 
