@@ -97,6 +97,7 @@
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
                 <span v-if="data.data.erpDbType == 1">ORACLE</span>
                 <span v-if="data.data.erpDbType == 2">IBMDB2</span>
+                <span v-if="data.data.erpDbType == 41">MUSTERI POSTGRE</span>
               </div>
             </template>
 
