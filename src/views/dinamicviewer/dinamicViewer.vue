@@ -466,6 +466,12 @@
     /> -->
 
     <magazaSatis v-if="type == 0 && comp.key == 'MagazaSatis'" :comp="comp" />
+
+    <magaza-GecmisSiparisler
+      v-if="type == 0 && comp.key == 'MagazaGecmisSiparisler'"
+      :comp="comp"
+    />
+
     <malzeme-talep-fisleri
       v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'"
       :comp="comp"
@@ -547,6 +553,7 @@ import SevkiyatRaporuMusteri from "../cusomview/raporSevkiyatRaporuMusteri";
 import SevkiyatRaporuUrun from "../cusomview/raporSevkiyatRaporuUrun";
 import SevkiyatRaporuTemsilci from "../cusomview/raporSevkiyatRaporuTemsilci";
 import MagazaSatis from "../cusomview/magazaSatis";
+import MagazaGecmisSiparisler from "../cusomview/magazaGecmisSiparisler";
 import Section17View from "../cusomview/section17View";
 import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
 import BarkodTemelli from "../cusomview/barkodTemelli";
@@ -701,6 +708,7 @@ export default {
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
     "rapor-sevkiyatRaporuTemsilci": SevkiyatRaporuTemsilci,
     magazaSatis: MagazaSatis,
+    "magaza-GecmisSiparisler": MagazaGecmisSiparisler,
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
   },

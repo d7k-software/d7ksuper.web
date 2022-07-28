@@ -29,7 +29,7 @@
           <template slot="no-options"> Müşteri ara.. </template>
           <template slot="option" slot-scope="option">
             <div class="d-center">
-              {{ option["AD"] }}
+              <b> {{ option["AD"] }} </b>- {{ option["ADRES"] }}
             </div>
           </template>
           <template slot="selected-option" slot-scope="option">
@@ -101,6 +101,7 @@
                       <template slot="option" slot-scope="option">
                         <div class="d-center">
                           {{ option["AD"] }}
+                          <b>- Stok Miktarı: {{ option["STOKMIKTAR"] }} </b>
                         </div>
                       </template>
                       <template slot="selected-option" slot-scope="option">
@@ -122,8 +123,8 @@
                 :data-source="dataSource"
                 :show-borders="true"
                 :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+                column-resizing-mode="widget"
+                :column-min-width="50"
                 @row-updated="calcTottal"
                 @row-removed="calcTottal"
                 :selected-row-keys="selectedItemKeys"
@@ -740,12 +741,13 @@ export default {
                 });
               } else {
                 try {
-                await this.$http.get(
-                  "v2/Magaza/SiparislerERPAktarim?siparisKodu=" + this.SipNo
-                );
-              } catch {}
+                  await this.$http.get(
+                    "v2/Magaza/SiparislerERPAktarim?siparisKodu=" + this.SipNo
+                  );
+                } catch {}
                 notify(
-                  "İşlem Başarılı Bir Şekilde Gerçekleştirildi -  Evrak Numarası: " + response.data,
+                  "İşlem Başarılı Bir Şekilde Gerçekleştirildi -  Evrak Numarası: " +
+                    response.data,
                   "success",
                   1000
                 );
@@ -809,7 +811,7 @@ export default {
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSource",
+        queryKey: "CarikodAdAdresSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
