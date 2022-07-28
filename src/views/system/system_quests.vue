@@ -125,7 +125,8 @@ export default {
         { id: 2, text: "Sorgu Varsa Mail Gönder" },
         { id: 3, text: "Rapor Çek Mail Gönder" },
         { id: 4, text: "Rapor Çek Kaydet" },
-        { id: 5, text: "Tedarikçi Entegrasyonu" },
+        { id: 5, text: "SuppNet Tedarikçi Entegrasyonu" },
+        { id: 6, text: "SuppNet Sipariş Entegrasyonu" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
