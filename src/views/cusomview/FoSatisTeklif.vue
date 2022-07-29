@@ -147,7 +147,7 @@
                 v-model="TEKL40E.EVRAKNO"
               />
             </div>
-            <!-- 
+            <!--
             <DxTextBox
               v-model="TEKL40E.EVRAKNO"
               styling-mode="outlined"
@@ -1635,32 +1635,72 @@ export default {
       this.popupacilandata = data;
       this.$vs.loading();
       if (data.data.FOKOD == "" || data.data.FOKOD == undefined) {
+        console.log(" boş");
         this.kriterler1 = {
           metin1: data.data.KOD,
           queryKey: "FeatureSecenekleriniGetirGruplaKasik",
         };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        if (response !== null) {
+          this.dataSourceDetay1 = JSON.parse(response.data.data.dataJson);
+        } else {
+          this.dataSourceDetay1 = new DataSource({
+            store: new ArrayStore({
+              data: null,
+              key: "ID",
+            }),
+          });
+        }
       } else {
+
+        this.kriterler0 = {
+          metin1: data.data.KOD,
+          queryKey: "FeatureSecenekleriniGetirGruplaKasik",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler0
+        );
+
+        var res = JSON.parse(response.data.data.dataJson);
+
         this.kriterler1 = {
           metin1: data.data.FOKOD,
           queryKey: "FeatureSecenekleriniGetirGruplaKasikFull",
         };
-      }
+        var response0 = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
 
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-
-      if (response !== null) {
-        this.dataSourceDetay1 = JSON.parse(response.data.data.dataJson);
-      } else {
-        this.dataSourceDetay1 = new DataSource({
-          store: new ArrayStore({
-            data: null,
-            key: "ID",
-          }),
+        var res0 = JSON.parse(response0.data.data.dataJson);
+        console.log(res0);
+        res.forEach(or => {
+          var fobul = res0.filter((x) => x.FEATURE == or.FEATURE);
+          if (fobul.length > 0) {
+            or.OPTIONKOD = fobul[0].OPTIONKOD;
+            or.OPTIONAD = fobul[0].OPTIONAD;
+          }
         });
+
+          if (res !== null) {
+          this.dataSourceDetay1 = res;
+        } else {
+          this.dataSourceDetay1 = new DataSource({
+            store: new ArrayStore({
+              data: null,
+              key: "ID",
+            }),
+          });
+        }
       }
+
+
+
+
 
       this.$vs.loading.close();
     },
