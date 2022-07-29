@@ -101,7 +101,8 @@
                       <template slot="option" slot-scope="option">
                         <div class="d-center">
                           {{ option["AD"] }}
-                          <b>- Stok Miktarı: {{ option["STOKMIKTAR"] }} </b>
+                          <b>- Stok Miktarı: {{ option["STOKMIKTAR"] }} </b> -
+                          {{ option["FOKOD_ACIKLAMA"] }}
                         </div>
                       </template>
                       <template slot="selected-option" slot-scope="option">
@@ -120,6 +121,7 @@
             <div class="vx-row w-full" style="width: 100%; margin: 0px">
               <DxDataGrid
                 id="gridContainer"
+                ref="Detay1Gridi"
                 :data-source="dataSource"
                 :show-borders="true"
                 :remote-operations="false"
@@ -141,6 +143,12 @@
                 />
                 <DxPaging :enabled="false" />
                 <DxColumn data-field="ID" caption="ID" :visible="false" />
+                <DxColumn
+                  :width="120"
+                  data-field="STOKMIKTAR"
+                  caption="Stok Miktarı"
+                  :allow-editing="false"
+                />
                 <DxColumn
                   :width="120"
                   data-field="KOD"
@@ -541,6 +549,7 @@ export default {
         CustomerCode: "",
         AddressCode: "",
         TargetWarehouse: null,
+
         Items: [
           {
             OrderArtNo: "",
@@ -604,6 +613,27 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
+                fokod: or.FOKOD,
+                reftext01: "",
+                reftext02: "",
+                reftext03: "",
+                reftext04: "",
+                reftext05: "",
+                reftext06: "",
+                reftext07: "",
+                reftext08: "",
+                reftext09: "",
+                reftext10: "",
+                refnum01: 0,
+                refnum02: 0,
+                refnum03: 0,
+                refnum04: 0,
+                refnum05: 0,
+                refnum06: 0,
+                refnum07: 0,
+                refnum08: 0,
+                refnum09: 0,
+                refnum10: 0,
               };
               req.push(reqItem);
             });
@@ -644,6 +674,27 @@ export default {
                 priceunit: or.PRICEUNIT,
                 tL_TUTAR: or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR - or.ISKONTO,
                 siparisKod: this.SipNo,
+                fokod: or.FOKOD,
+                reftext01: "",
+                reftext02: "",
+                reftext03: "",
+                reftext04: "",
+                reftext05: "",
+                reftext06: "",
+                reftext07: "",
+                reftext08: "",
+                reftext09: "",
+                reftext10: "",
+                refnum01: 0,
+                refnum02: 0,
+                refnum03: 0,
+                refnum04: 0,
+                refnum05: 0,
+                refnum06: 0,
+                refnum07: 0,
+                refnum08: 0,
+                refnum09: 0,
+                refnum10: 0,
               };
               req.push(reqItem);
             });
@@ -680,7 +731,7 @@ export default {
                 TargetWarehouseCode: null,
                 Code: or.KOD,
                 Name: or.AD,
-                FoCode: "",
+                Fokod: or.FOKOD,
                 LotNo: "",
                 SeriNo: "",
                 VriRecipe: "",
@@ -952,35 +1003,56 @@ export default {
   //AKTARMA AÇILACAK
   //Silme Açılacak
   created() {
-    var self = this;
+    let self = this;
+    self.dataSource = new DataSource({
+      store: new ArrayStore({
+        data: null,
+        key: "ID",
+      }),
+    });
     emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {
-      self.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID",
-        }),
-      });
       self.secilenMusteri = {
         AD: gecmisSipDatasi[0].MusteriAD,
         KOD: gecmisSipDatasi[0].MusteriKOD,
       };
-      self.SipNo = gecmisSipDatasi[0].SiparisKod;
+
       self.prices = {
         price: 0,
         discount: 0,
         tax: 0,
         totalPrice: 0,
       };
+
       gecmisSipDatasi.forEach((or) => {
         self.dataSource
           .store()
           .insert(or)
           .then(() => self.dataSource.reload());
       });
+
+      self.SipNo = gecmisSipDatasi[0].SiparisKod;
       self.calcTottal();
+
       //gridden sipariş seçince buraya gelecek.
       //burada siparisi yükleyip gridi kapatacak.
     });
+
+    // this.$refs["Detay1Gridi"].instance.getDataSource()._items.forEach((or) => {
+    //   this.kriterler1 = {
+    //     metin1: or.KOD,
+    //     metin2: or.FOKOD == null ? "" : or.FOKOD,
+    //     queryKey: "MagazaSatirStokGetir",
+    //   };
+    //   console.log("sdssdsa");
+    //   var response = this.$http.post(
+    //     "v1/Dynamic/GetQueryReplaceData",
+    //     this.kriterler1
+    //   );
+    //   var stokMiktarlari = JSON.parse(response.data.data.dataJson);
+    //   or.STOKMIKTAR = stokMiktarlari[0].SF_MIKTAR;
+    // });
+
+    // this.$refs["Detay1Gridi"].instance.getDataSource().load();
   },
 };
 

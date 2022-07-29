@@ -420,6 +420,7 @@ export default {
         },
       ],
       siparisDetayPopup: false,
+      siparisData: null,
       siparisTitle: null,
       bugun: {
         year: new Date().getFullYear(),
@@ -437,12 +438,39 @@ export default {
 
       this.siparisData = data.data.SubItems;
 
-      console.log(data.data.MusteriAD);
+      //console.log(data.data.MusteriAD);
 
       //console.log(this.tumSiparislerGelen);
       // Sorgudan Data Geldi
     },
-    magazaGecmisSiparisSec(data) {
+    async magazaGecmisSiparisSec(data) {
+      //foreach içinde eğer async bozulursa kullanım şeklini buradaki gibi kullan
+      for (const or of data.data.SubItems) {
+        or.STOKMIKTAR = 0;
+
+        var fokod = "";
+        if (or.FOKOD == null || or.FOKOD == undefined) {
+          fokod = "";
+        } else {
+          fokod = or.FOKOD;
+        }
+
+        var k1 = {
+          metin1: or.KOD,
+          metin2: fokod,
+          queryKey: "MagazaSatirStokGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          k1
+        );
+        var stokMiktarlari = JSON.parse(response.data.data.dataJson);
+        or.STOKMIKTAR = stokMiktarlari[0].SF_MIKTAR;
+        console.log(stokMiktarlari[0].SF_MIKTAR);
+        console.log(or.STOKMIKTAR);
+      }
+      console.log(data.data.SubItems);
+
       emitter.emit("SayfaDegis", 0);
 
       emitter.emit("MagazaGecmisSiparisYukle", data.data.SubItems);
@@ -465,7 +493,7 @@ export default {
 
       var degerT = JSON.parse(response.data.data.dataJson);
 
-      console.log(degerT);
+      //console.log(degerT);
       degerT.forEach((or) => {
         this.dataSource
           .store()
