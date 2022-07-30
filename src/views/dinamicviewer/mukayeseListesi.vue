@@ -193,7 +193,7 @@ export default {
       e.cancel = true;
     },
     async saveLayout(state) {
-      console.log(state.columns);
+      //console.log(state.columns);
 
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
@@ -244,7 +244,16 @@ export default {
       );
 
       this.columns = eval(response.data.data.userSetting);
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+      var gelenData = JSON.parse(response.data.data.dataJson);
+
+      gelenData.forEach((or) => {
+        or.UrunLotu = "99" + or.UrunLotu;
+      });
+
+      this.dataSource = gelenData;
+
+      //console.log(gelenData);
+
       this.$vs.loading.close();
     },
     removeByKey(array, params) {
