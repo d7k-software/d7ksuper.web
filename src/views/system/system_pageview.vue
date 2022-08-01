@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="pages"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -108,7 +108,7 @@
         disabled
         v-model="selectedPage.pageKey"
       />
-       <vs-select
+      <vs-select
         class="selectExample"
         label="Menü Tipi"
         v-model="selectedPage.menuType"
@@ -118,7 +118,6 @@
         <vs-select-item :value="2" text="WEB" />
       </vs-select>
 
-      
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -181,6 +180,24 @@
             "
           >
             <span>Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
+
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Mobil Simge"
+          v-model="pageRequestAdd.iconMobile"
+          placeholder="Mobil Simge"
+        />
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon('https://pictogrammers.github.io/@mdi/font/2.0.46/')
+            "
+          >
+            <span>Mobil Simge</span>
           </div>
         </template>
       </vx-input-group>
@@ -248,6 +265,7 @@ export default {
         moduleId: 0,
         icon: "",
         menuType: 0,
+        iconMobile: "",
       },
       addUser: {
         firstName: "",
@@ -342,6 +360,7 @@ export default {
       this.pageRequestAdd.caption = "";
       this.pageRequestAdd.pageKey = "";
       this.pageRequestAdd.icon = "";
+      this.pageRequestAdd.iconMobile = "";
       this.addPagePopup = false;
       this.getData();
     },

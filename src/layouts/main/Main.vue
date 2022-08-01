@@ -357,9 +357,9 @@ export default {
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
 
-    console.clear();
-    console.log("uData");
-    console.log(user);
+    //console.clear();
+    //console.log("uData");
+    //console.log(user);
 
     if (user.isAdmin == true) {
       var menu_addedLocalAdminUser = {
