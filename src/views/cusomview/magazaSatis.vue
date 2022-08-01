@@ -1011,6 +1011,12 @@ export default {
       }),
     });
     emitter.on("MagazaGecmisSiparisYukle", function (gecmisSipDatasi) {
+      self.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
       self.secilenMusteri = {
         AD: gecmisSipDatasi[0].MusteriAD,
         KOD: gecmisSipDatasi[0].MusteriKOD,

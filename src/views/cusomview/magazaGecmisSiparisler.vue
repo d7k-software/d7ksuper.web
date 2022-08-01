@@ -128,6 +128,7 @@
                 padding-left: 0px !important;
                 width: 40px;
               "
+              v-if="!data.data.ErpAktarildimi"
               @click="magazaGecmisSiparisSil(data)"
             >
               <vs-avatar

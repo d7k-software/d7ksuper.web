@@ -244,13 +244,15 @@ export default {
       );
 
       this.columns = eval(response.data.data.userSetting);
-      var gelenData = JSON.parse(response.data.data.dataJson);
+      this.dataSource = JSON.parse(response.data.data.dataJson);
 
-      gelenData.forEach((or) => {
-        or.UrunLotu = "99" + or.UrunLotu;
-      });
+      // var gelenData = JSON.parse(response.data.data.dataJson);
 
-      this.dataSource = gelenData;
+      // gelenData.forEach((or) => {
+      //   or.UrunLotu = "99" + or.UrunLotu;
+      // });
+
+      // this.dataSource = gelenData;
 
       //console.log(gelenData);
 
