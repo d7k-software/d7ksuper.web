@@ -467,10 +467,10 @@ export default {
         );
         var stokMiktarlari = JSON.parse(response.data.data.dataJson);
         or.STOKMIKTAR = stokMiktarlari[0].SF_MIKTAR;
-        console.log(stokMiktarlari[0].SF_MIKTAR);
-        console.log(or.STOKMIKTAR);
+        // console.log(stokMiktarlari[0].SF_MIKTAR);
+        //console.log(or.STOKMIKTAR);
       }
-      console.log(data.data.SubItems);
+      // console.log(data.data.SubItems);
 
       emitter.emit("SayfaDegis", 0);
 
@@ -489,6 +489,16 @@ export default {
     },
     async listele() {
       this.$vs.loading();
+      //console.log(this.dataSource.store()._array.length);
+
+      if (this.dataSource.store()._array.length != 0) {
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        });
+      }
 
       var response = await this.$http.get("v2/Magaza/SiparisleriGetir");
 

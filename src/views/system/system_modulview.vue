@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="tempModules"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -88,7 +88,8 @@
       class="holamundo"
       title="Modül Düzenle"
       height="auto"
-      :active.sync="popupActivo">
+      :active.sync="popupActivo"
+    >
       <vs-input
         style="width: 100%"
         label="Başlık"
@@ -168,6 +169,25 @@
           </div>
         </template>
       </vx-input-group>
+
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Mobil Simge"
+          v-model="requestModule.iconMobile"
+          placeholder="Mobil Simge"
+        />
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon('https://pictogrammers.github.io/@mdi/font/2.0.46/')
+            "
+          >
+            <span>Mobil Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -219,6 +239,7 @@ export default {
         caption: "",
         moduleKey: "",
         icon: "",
+        iconMobile: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -239,12 +260,12 @@ export default {
         .post("Module/AddModule", this.requestModule, this)
         .then((response) => {
           notify("Ekleme işleminiz başarılı.", "success", 1500);
-
         });
       this.getData();
       this.requestModule.caption = "";
       this.requestModule.moduleKey = "";
       this.requestModule.icon = "";
+      this.requestModule.iconMobile = "";
       this.popupAdd = false;
     },
     async getData() {
@@ -255,7 +276,7 @@ export default {
       await services
         .post("Module/UpdateModule", this.selectedModul, this)
         .then((response) => {
-           notify("Güncelleme işleminiz başarılı.", "success", 1500);
+          notify("Güncelleme işleminiz başarılı.", "success", 1500);
         });
       this.popupActivo = false;
     },
