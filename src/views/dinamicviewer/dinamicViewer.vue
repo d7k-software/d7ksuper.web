@@ -8,10 +8,22 @@
     </grp-added>
     <todo-added v-if="type == 0 && page != null && page.includes('GetTodo')">
     </todo-added>
-    <special-work-added
+    <!-- <special-work-added
       v-if="type == 0 && page != null && page.includes('SpecialGetWork')"
     >
-    </special-work-added>
+    </special-work-added> -->
+
+    <special-work-added
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SpecialCreate'"
+      :comp="comp"
+    />
+    <special-worklist
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'SpecialGetWorkFull'"
+      :comp="comp"
+    />
+
     <counting-add
       v-if="type == 0 && page != null && page.includes('GetCountings')"
     >
@@ -506,7 +518,9 @@ import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
 import CrmAdded from "../cusomview/crmAdded";
 import TodoAdd from "../cusomview/todoAdd";
-import SpecialWorkAdd from "../cusomview/specialWorkAdd";
+import SpecialCreate from "../cusomview/specialWorkAdd";
+import SpecialGetWorkFull from "../cusomview/specialWorkList";
+
 import GraphicAdded from "../cusomview/graphicAdded";
 import CountingAdd from "../cusomview/countingAdd";
 import BenchIdentification from "../cusomview/benchIdentification";
@@ -622,7 +636,9 @@ export default {
     "crm-added": CrmAdded,
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,
-    "special-work-added": SpecialWorkAdd,
+    "special-work-added": SpecialCreate,
+    "special-worklist": SpecialGetWorkFull,
+
     "counting-add": CountingAdd,
     "dinamic-apex-chart": DinamicApexChart,
     "dinamic-apex-column-chart": DinamicApexColumnChart,

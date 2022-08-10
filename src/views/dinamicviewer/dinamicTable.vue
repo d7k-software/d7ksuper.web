@@ -121,34 +121,34 @@
       <DxFilterPanel :visible="true" />
       <DxGrouping :auto-expand-all="true" :context-menu-enabled="true" />
       <DxExport :enabled="true" :allow-export-selected-data="true" />
-      <DxSortByGroupSummaryInfo summary-item="count"/>
+      <DxSortByGroupSummaryInfo summary-item="count" />
       <DxSummary>
         <DxTotalItem
           column="BAKIYE"
           summary-type="sum"
           value-format="#,##0.##"
         />
-         <DxGroupItem
-                column="STOK"
-                summary-type="sum"
-                :show-in-group-footer="true"
+        <DxGroupItem
+          column="STOK"
+          summary-type="sum"
+          :show-in-group-footer="true"
           value-format="0,###"
           display-format="Stok: {0}"
-            />
-            <DxGroupItem
-                column="SIPARIS"
-                summary-type="sum"
-                :show-in-group-footer="true"
+        />
+        <DxGroupItem
+          column="SIPARIS"
+          summary-type="sum"
+          :show-in-group-footer="true"
           value-format="0,###"
           display-format="Sipariş: {0}"
-            />
-            <DxGroupItem
-                column="TOPLAM"
-                summary-type="sum"
-                :show-in-group-footer="true"
+        />
+        <DxGroupItem
+          column="TOPLAM"
+          summary-type="sum"
+          :show-in-group-footer="true"
           value-format="0,###"
           display-format="Toplam: {0}"
-            />
+        />
       </DxSummary>
       <template #chbStatus="{ data }">
         <div>
@@ -1431,5 +1431,4 @@ export default {
 .req {
   color: red;
 }
-
 </style>

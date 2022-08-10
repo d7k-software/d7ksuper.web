@@ -256,6 +256,8 @@ export default {
       this.tempRoles = this.roles;
     },
     async addModule() {
+      this.requestModule.iconMobile =
+        "&#x" + this.requestModule.iconMobile + ";";
       await services
         .post("Module/AddModule", this.requestModule, this)
         .then((response) => {

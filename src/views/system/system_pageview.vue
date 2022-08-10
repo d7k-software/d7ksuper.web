@@ -351,6 +351,8 @@ export default {
       this.popupActivo = false;
     },
     async addPage() {
+      this.pageRequestAdd.iconMobile =
+        "&#x" + this.pageRequestAdd.iconMobile + ";";
       this.pageRequestAdd.moduleId = this.$route.params.moduleId;
       await services
         .post("Page/AddPage", this.pageRequestAdd, this)

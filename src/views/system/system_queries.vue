@@ -18,7 +18,6 @@
             :data-source="tempQuerys"
             :remote-operations="false"
             :allow-column-resizing="true"
-            
             :allow-column-reordering="true"
             column-resizing-mode="widget"
             :row-alternation-enabled="true"
@@ -199,11 +198,25 @@
         icon-pack="feather"
       />
 
-      <codemirror
+      <!-- <codemirror
         v-model="selectedQuery.queryText"
         :options="cmOptions"
         class="w-full"
         style="margin-top: 10px"
+      /> -->
+      <AceEditor
+        style="margin-left: 10px; margin-top: 1%; font-size: 14px"
+        :value="selectedQuery.queryText"
+        height="350px"
+        width="97%"
+        lang="sql"
+        theme="monokai"
+        :options="{
+          enableBasicAutocompletion: true,
+          enableSnippets: true,
+          tabSize: 4,
+          showPrintMargin: false,
+        }"
       />
 
       <vs-select
@@ -328,11 +341,25 @@
         icon-pack="feather"
       />
 
-      <codemirror
+      <!-- <codemirror
         v-model="requestQueryAdd.queryText"
         :options="cmOptions"
         class="w-full"
         style="margin-top: 10px"
+      /> -->
+      <AceEditor
+        style="margin-left: 10px; margin-top: 1%; font-size: 14px"
+        :value="requestQueryAdd.queryText"
+        height="350px"
+        width="97%"
+        lang="sql"
+        theme="monokai"
+        :options="{
+          enableBasicAutocompletion: true,
+          enableSnippets: true,
+          tabSize: 4,
+          showPrintMargin: false,
+        }"
       />
 
       <br />
@@ -341,13 +368,23 @@
           type="button"
           name="button"
           @click="addComKey"
-          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+          class="
+            vs-component vs-button
+            mr-4
+            vs-button-primary vs-button-filled
+            includeIcon
+          "
         >
           <span class="vs-button-text vs-button--text">Şirket </span></button
         ><button
           type="button"
           name="button"
-          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+          class="
+            vs-component vs-button
+            mr-4
+            vs-button-primary vs-button-filled
+            includeIcon
+          "
           style="background: transparent"
           @click="addComYear"
         >
@@ -522,6 +559,10 @@ import "codemirror/mode/sql/sql.js";
 
 // import base style
 import "codemirror/lib/codemirror.css";
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/mode/sql";
 
 import "codemirror/theme/solarized.css";
 export default {
@@ -697,6 +738,7 @@ export default {
     DxScrolling,
     "v-select": vSelect,
     codemirror,
+    AceEditor,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));

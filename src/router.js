@@ -199,6 +199,11 @@ const router = new Router({
           component: () => import("./views/system/system_queries.vue"),
         },
         {
+          path: "/system/system_newqueries",
+          name: "system_newqueries",
+          component: () => import("./views/system/system_newqueries.vue"),
+        },
+        {
           path: "/system/system_macros",
           name: "system_macros",
           component: () => import("./views/system/system_macros.vue"),

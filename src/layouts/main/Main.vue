@@ -526,6 +526,7 @@ export default {
         icon: "SlidersIcon",
         items: [],
       };
+
       var sub_menu_itemsRole = {
         url: "/system/system_roleView",
         name: "ROL İŞLEMLERİ",
@@ -555,6 +556,20 @@ export default {
       menu_addedRoles.items.push(sub_menu_itemsRole2);
       menu_addedRoles.items.push(sub_menu_itemsRole3);
       returnedMenu.push(menu_addedRoles);
+
+      var menu_newMenu = {
+        header: "YENİ İŞLEMLER",
+        icon: "FigmaIcon",
+        items: [],
+      };
+      var sub_menu_newMenu = {
+        url: "/system/system_newqueries",
+        name: "SORGU İŞLEMLERİ",
+        slug: "/system/system_newqueries",
+        icon: "AlignLeftIcon",
+      };
+      menu_newMenu.items.push(sub_menu_newMenu);
+      returnedMenu.push(menu_newMenu);
     }
 
     this.navMenuItems = returnedMenu;
