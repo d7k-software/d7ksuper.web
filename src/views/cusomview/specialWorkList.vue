@@ -476,7 +476,7 @@ export default {
 
       var selectedDateFinal =
         Math.ceil((selectedDate2 - selectedDate1) / bolme) - 1;
-      console.log(selectedDateFinal);
+      //console.log(selectedDateFinal);
 
       //   var response = await this.$http.get(
       //     "v2/SpecialWork/GetActiveWorks?day=" + selectedDateFinal
@@ -489,7 +489,7 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      console.log(degerT);
+      // console.log(degerT);
       this.dataSource = degerT;
       this.$vs.loading.close();
     },
@@ -499,7 +499,7 @@ export default {
       var response = await this.$http.get("v2/SpecialWork/GetWorks?day=9999");
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      console.log(degerT);
+      //console.log(degerT);
       this.dataSource = degerT;
       this.$vs.loading.close();
     },

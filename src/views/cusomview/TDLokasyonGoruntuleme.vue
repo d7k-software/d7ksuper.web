@@ -361,7 +361,7 @@ export default {
     },
   },
   created() {
-    this.getDepolar();
+    /*  this.getDepolar();
     try {
       this.scene.add(this.camera);
       this.scene.add(this.dLight);
@@ -393,12 +393,12 @@ export default {
       this.controls.dynamicDampingFactor = 0.3;
     } catch (error) {
       console.log(error);
-    }
+    }*/
   },
   mounted() {
-    console.log(this.$refs);
+    /* console.log(this.$refs);
     this.$refs.canvasim.appendChild(this.renderer.domElement);
-    this.animate();
+    this.animate();*/
   },
 };
 </script>

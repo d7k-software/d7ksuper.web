@@ -502,6 +502,10 @@
       v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'"
       :comp="comp"
     />
+    <lokasyon-goruntule-ekstra
+      v-if="type == 0 && comp.key == 'LokasyonGoruntulemeEkstra'"
+      :comp="comp"
+    />
     <ithalat-stoklari
       v-if="type == 0 && comp.key == 'OyuncakStokTablosuUcantay'"
       :comp="comp"
@@ -621,6 +625,8 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 import TDLokasyonGoruntuleme from "../cusomview/TDLokasyonGoruntuleme.vue";
 import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
+import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vue";
+
 import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
 
 export default {
@@ -628,6 +634,7 @@ export default {
     "ithalat-stoklari": OyuncakStokTablosuUcantay,
     "lokasyon-goruntuleme": TDLokasyonGoruntuleme,
     "lokasyon-goruntule": LokasyonGoruntule,
+    "lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,
     "dinamic-master-table": DinamicMasterTable,
     "barkod-temelli": BarkodTemelli,
     "dinamic-table": DinamicTable,

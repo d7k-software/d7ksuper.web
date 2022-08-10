@@ -205,15 +205,13 @@
         style="margin-top: 10px"
       /> -->
       <AceEditor
-        style="margin-left: 10px; margin-top: 1%; font-size: 14px"
-        :value="selectedQuery.queryText"
+        style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+        v-model="selectedQuery.queryText"
         height="350px"
         width="97%"
         lang="sql"
         theme="monokai"
         :options="{
-          enableBasicAutocompletion: true,
-          enableSnippets: true,
           tabSize: 4,
           showPrintMargin: false,
         }"
@@ -348,15 +346,13 @@
         style="margin-top: 10px"
       /> -->
       <AceEditor
-        style="margin-left: 10px; margin-top: 1%; font-size: 14px"
-        :value="requestQueryAdd.queryText"
+        style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+        v-model="requestQueryAdd.queryText"
         height="350px"
         width="97%"
         lang="sql"
         theme="monokai"
         :options="{
-          enableBasicAutocompletion: true,
-          enableSnippets: true,
           tabSize: 4,
           showPrintMargin: false,
         }"
@@ -678,6 +674,7 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
+      console.log(this.selectedQuery.queryText);
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async (response) => {

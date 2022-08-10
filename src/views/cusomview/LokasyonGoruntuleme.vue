@@ -69,7 +69,37 @@
             />
 
             <DxColumn data-field="ID" caption="ID" :visible="false" />
-
+            <DxColumn
+              data-field="code"
+              caption="KOD"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="name"
+              caption="AD"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="lotNo"
+              caption="Lot No"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="unit"
+              format="#,##0.00"
+              caption="Miktar"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="unitType"
+              caption="Tipi"
+              :allow-editing="false"
+              :visible="true"
+            />
             <DxColumn
               data-field="holKodu"
               caption="Lokasyon 1"
@@ -284,15 +314,40 @@ export default {
         if (paletSayisi.length == 1) {
           palet1.kutuRengi = "#D32F2F";
           palet1.durum = "DOLU";
+
+          palet1.lotNo = paletSayisi[0].lotNo;
+          palet1.code = paletSayisi[0].code;
+          palet1.name = paletSayisi[0].name;
+          palet1.unitType = paletSayisi[0].unitType;
+          palet1.unit = paletSayisi[0].unit;
         } else if (paletSayisi.length == 2) {
           //iki ise 2 B mi ona bakıyoruz
           palet1.kutuRengi = "#D32F2F";
           palet1.durum = "DOLU";
           palet2.kutuRengi = "#D32F2F";
           palet2.durum = "DOLU";
+
+          palet1.lotNo = paletSayisi[0].lotNo;
+          palet1.code = paletSayisi[0].code;
+          palet1.name = paletSayisi[0].name;
+          palet1.unitType = paletSayisi[0].unitType;
+          palet1.unit = paletSayisi[0].unit;
+
+          palet2.lotNo = paletSayisi[1].lotNo;
+          palet2.code = paletSayisi[1].code;
+          palet2.name = paletSayisi[1].name;
+          palet2.unitType = paletSayisi[1].unitType;
+          palet2.unit = paletSayisi[1].unit;
+
           if (paletSayisi.filter((s) => s.paletTipi == "B").length == 2) {
             palet3.kutuRengi = "#D32F2F";
             palet3.durum = "DOLU";
+
+            palet3.lotNo = paletSayisi[1].lotNo;
+            palet3.code = paletSayisi[1].code;
+            palet3.name = paletSayisi[1].name;
+            palet3.unitType = paletSayisi[1].unitType;
+            palet3.unit = paletSayisi[1].unit;
           }
         } else if (paletSayisi.length >= 3) {
           palet1.kutuRengi = "#D32F2F";
@@ -301,6 +356,24 @@ export default {
           palet2.durum = "DOLU";
           palet3.kutuRengi = "#D32F2F";
           palet3.durum = "DOLU";
+
+          palet1.lotNo = paletSayisi[0].lotNo;
+          palet1.code = paletSayisi[0].code;
+          palet1.name = paletSayisi[0].name;
+          palet1.unitType = paletSayisi[0].unitType;
+          palet1.unit = paletSayisi[0].unit;
+
+          palet2.lotNo = paletSayisi[1].lotNo;
+          palet2.code = paletSayisi[1].code;
+          palet2.name = paletSayisi[1].name;
+          palet2.unitType = paletSayisi[1].unitType;
+          palet2.unit = paletSayisi[1].unit;
+
+          palet3.lotNo = paletSayisi[2].lotNo;
+          palet3.code = paletSayisi[2].code;
+          palet3.name = paletSayisi[2].name;
+          palet3.unitType = paletSayisi[2].unitType;
+          palet3.unit = paletSayisi[2].unit;
         } else {
         }
 
@@ -336,7 +409,7 @@ export default {
           "ProductLocation/GetAllByWarehouse?warehouseCode=" + this.depoSecim
         );
         this.lokasyonlar = lokasyonlarResponse.data;
-        // console.log(this.lokasyonlar);
+        console.log(this.lokasyonlar);
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();

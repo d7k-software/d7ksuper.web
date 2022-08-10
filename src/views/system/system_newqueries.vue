@@ -1,206 +1,685 @@
 <template>
-  <vx-card>
-    <div class="vx-row w-full">
-      <div class="vx-col lg:w-6/12">
-        <vs-input
-          label="Başlık"
-          placeholder="Başlık"
-          v-model="requestQueryAdd.caption"
-          name="email"
-          icon-no-border
-          class="w-full"
-          icon="icon icon-user"
-          icon-pack="feather"
-        />
-      </div>
-      <div class="vx-col lg:w-6/12">
-        <vs-input
-          label="Key"
-          placeholder="Key"
-          v-model="requestQueryAdd.queryKey"
-          name="email"
-          icon-no-border
-          class="w-full"
-          icon="icon icon-user"
-          icon-pack="feather"
-        />
-      </div>
-    </div>
-    <div class="vx-row" margin-top="2%">
-      <div class="vx-col w-full">
-        <AceEditor
-          style="margin-left: 10px; margin-top: 1%; font-size: 14px"
-          :value="requestQueryAdd.queryText"
-          height="350px"
-          width="97%"
-          lang="sql"
-          theme="monokai"
-          :options="{
-            enableBasicAutocompletion: true,
-            enableSnippets: true,
-            tabSize: 4,
-            showPrintMargin: false,
-          }"
-        />
-      </div>
-    </div>
-    <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col w-full lg:w-8/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Bağlı Komponent"
-          v-model="requestQueryAdd.componentId"
-        >
-          <vs-select-item
-            :value="compo.id"
-            :text="compo.caption"
-            v-for="compo in components"
-            :key="compo.id"
+  <div>
+    <vs-button
+      style="margin-left: 5px; float: right"
+      color="success"
+      type="filled"
+      icon-pack="feather"
+      icon="icon-plus"
+      @click="addQueryPopup = true"
+      >Yeni Sorgu Ekle</vs-button
+    >
+    <vx-card style="margin-top: -7px; float: right">
+      <div class="vx-row w-full">
+        <div class="vx-col lg:w-2/12">
+          <vs-input
+            label="Adı ile Arama"
+            placeholder="Adı ile Arama"
+            v-model="searchQueryModel.selectQueryName"
+            icon-no-border
+            class="w-full"
           />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          color="primary"
-          icon="icon-print"
-          icon-pack="feather"
-          style="margin-top: 22px; width: 90%"
-          @click="addComKey"
-        >
-          Şirket
-        </vs-button>
-      </div>
-      <div
-        class="vx-col w-full lg:w-2/12"
-        style="height: 100%; padding-left: 3px; padding-right: 3px"
-      >
-        <vs-button
-          color="success"
-          icon="icon-print"
-          icon-pack="feather"
-          @click="addComYear"
-          style="margin-top: 22px; width: 90%"
-        >
-          Şirket Yılı
-        </vs-button>
-      </div>
-    </div>
-    <!-- Sorgu satırı -->
-    <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Sorgu Erişim Tipi"
-          v-model="requestQueryAdd.queryAccessType"
-        >
-          <vs-select-item :value="0" text="GENEL" />
-          <vs-select-item :value="1" text="MÜŞTERİ" />
-          <vs-select-item :value="2" text="FİRMA" />
-          <vs-select-item :value="3" text="KULLANICI" />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Müşteri"
-          v-model="requestQueryAdd.customerId"
-          v-if="requestQueryAdd.queryAccessType == 1"
-        >
-          <vs-select-item
-            :value="customer.id"
-            :text="customer.caption"
-            v-for="(customer, index) in customers"
-            :key="index"
+        </div>
+        <div class="vx-col lg:w-2/12">
+          <vs-input
+            label="Key ile Arama"
+            placeholder="Key ile Arama"
+            v-model="searchQueryModel.selectQueryNameKey"
+            icon-no-border
+            class="w-full"
           />
-        </vs-select>
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Firma"
-          v-model="requestQueryAdd.companyId"
-          v-if="requestQueryAdd.queryAccessType == 2"
-        >
-          <vs-select-item
-            :value="company.id"
-            :text="company.caption"
-            v-for="(company, index) in companys"
-            :key="index"
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Veritabanı Tipi"
+            v-model="searchQueryModel.selectQueryErpDb"
+          >
+            <vs-select-item :value="0" text="MSSQL" />
+            <vs-select-item :value="1" text="ORACLE" />
+            <vs-select-item :value="2" text="IBMDB2" />
+            <vs-select-item :value="41" text="POSTGRE" />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="ERP Tipi"
+            v-model="searchQueryModel.selectQueryErpType"
+          >
+            <vs-select-item :value="0" text="DİNAMO ERP" />
+            <vs-select-item :value="1" text="FREEDOM ERP" />
+            <vs-select-item :value="2" text="AKINSOFT" />
+            <vs-select-item :value="3" text="LOGO ERP" />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-2/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Bağlı Komponent"
+            v-model="searchQueryModel.selectQueryComponent"
+          >
+            <vs-select-item
+              :value="compo.id"
+              :text="compo.caption"
+              v-for="compo in components"
+              :key="compo.id"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-2/12">
+          <vs-input
+            label="Sorgu İçinde Arama"
+            placeholder="Sorgu İçinde Arama"
+            v-model="searchQueryModel.selectQueryInSearch"
+            icon-no-border
+            class="w-full"
           />
-        </vs-select>
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Kullanıcı"
-          v-model="requestQueryAdd.userId"
-          v-if="requestQueryAdd.queryAccessType == 3"
-        >
-          <vs-select-item
-            :value="user.id"
-            :text="user.firstName + ' ' + user.lastName"
-            v-for="(user, index) in users"
-            :key="index"
-          />
-        </vs-select>
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-button
+            color="primary"
+            icon="icon-print"
+            icon-pack="feather"
+            style="margin-top: 15px; width: 100%"
+            @click="listeleAra"
+          >
+            Ara Listele
+          </vs-button>
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-button
+            color="danger"
+            icon="icon-print"
+            icon-pack="feather"
+            style="margin-top: 15px; width: 100%; padding: 11px"
+            @click="listeleFull"
+          >
+            Tümünü Listele
+          </vs-button>
+        </div>
       </div>
-    </div>
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="ERP Tipi"
-          v-model="requestQueryAdd.erpType"
-        >
-          <vs-select-item :value="0" text="DİNAMO ERP" />
-          <vs-select-item :value="1" text="FREEDOM ERP" />
-          <vs-select-item :value="2" text="LOGO ERP" />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Veritabanı Tipi"
-          v-model="requestQueryAdd.erpDbType"
-        >
-          <vs-select-item :value="0" text="MSSQL" />
-          <vs-select-item :value="1" text="ORACLE" />
-          <vs-select-item :value="2" text="IBMDB2" />
-        </vs-select>
-      </div>
-    </div>
-    <div class="vx-row" style="margin-top: 20px">
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-textarea
-          v-model="requestQueryAdd.reftext01"
-          label="Açıklama Alanı"
-          height="100px"
-        />
-      </div>
-      <div class="vx-col w-full lg:w-6/12">
-        <vs-textarea
-          v-model="requestQueryAdd.reftext02"
-          label="Yedek Alanı"
-          height="100px"
-        />
-      </div>
-    </div>
+      <div class="vx-row w-full" style="margin-top: 2%">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="tempQuerys"
+            :remote-operations="false"
+            :allow-column-resizing="true"
+            :allow-column-reordering="true"
+            column-resizing-mode="widget"
+            :row-alternation-enabled="true"
+            :column-min-width="50"
+            :show-borders="true"
+          >
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+            <DxHeaderFilter :visible="true" />
+            <DxColumn data-field="id" caption="Id" align="center" :width="75" />
 
-    <div class="vx-row">
-      <div class="vx-col w-full">
-        <vs-button
-          style="width: 100%; margin-top: 10px"
-          color="success"
-          type="border"
-          @click="addQuery()"
-          >Ekle</vs-button
-        >
+            <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
+            <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
+            <DxColumn data-field="component.caption" caption="Bağlı Modül" />
+
+            <DxColumn
+              data-field="customer.caption"
+              cell-template="caption"
+              caption="Müşteri"
+            />
+            <template #caption="{ data }">
+              <div>
+                <span v-if="data.data.customer == null">Genel</span>
+                <span v-if="data.data.customer != null">{{
+                  data.data.customer.caption
+                }}</span>
+              </div>
+            </template>
+
+            <DxColumn
+              data-field="user.firstName"
+              cell-template="userName"
+              caption="Kullanıcı Adı"
+            />
+            <template #userName="{ data }">
+              <div>
+                <span v-if="data.data.user == null"> </span>
+                <span v-if="data.data.user != null">{{
+                  data.data.user.firstName + " " + data.data.user.lastName
+                }}</span>
+              </div>
+            </template>
+            <DxColumn
+              data-field="user.email"
+              cell-template="userEmail"
+              caption="Email"
+            />
+            <template #userEmail="{ data }">
+              <div>
+                <span v-if="data.data.user == null"> </span>
+                <span v-if="data.data.user != null">{{
+                  data.data.user.email
+                }}</span>
+              </div>
+            </template>
+            <DxColumn
+              data-field="erpType"
+              caption="Erp Tipi"
+              cell-template="type"
+            />
+            <template #type="{ data }">
+              <div>
+                <span v-if="data.data.erpType == 0">Dinamo ERP</span>
+                <span v-if="data.data.erpType == 1">Freedom ERP</span>
+              </div>
+            </template>
+
+            <DxColumn
+              data-field="erpDbType"
+              caption="Erp DB Tipi"
+              cell-template="dbType"
+            />
+            <template #dbType="{ data }">
+              <div>
+                <span v-if="data.data.erpDbType == 0">MSSQL</span>
+                <span v-if="data.data.erpDbType == 1">ORACLE</span>
+                <span v-if="data.data.erpDbType == 2">IBMDB2</span>
+                <span v-if="data.data.erpDbType == 41">MUSTERI POSTGRE</span>
+              </div>
+            </template>
+
+            <DxColumn data-field="queryText" caption="Sorgu" />
+
+            <DxColumn
+              caption="İşlem"
+              :fixed="true"
+              fixedPosition="right"
+              cell-template="settingTemplate"
+              :width="160"
+            />
+            <DxColumnFixing :enabled="true" />
+
+            <template #settingTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vx-tooltip text="Düzenle">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="primary"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                    @click="queryEdit(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Sorgu Kopyala">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="kopyala(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Sorgu Sil">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                    @click="
+                      () => {
+                        popupDeleteQueries = true;
+                        selectedQuery = data.data;
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
+
+            <DxGroupPanel :visible="true" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="100" />
+          </DxDataGrid>
+        </div>
       </div>
-    </div>
-  </vx-card>
+
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Yeni Sorgu Ekle"
+        :active.sync="addQueryPopup"
+      >
+        <div class="vx-row w-full">
+          <div class="vx-col lg:w-6/12">
+            <vs-input
+              label="Başlık"
+              placeholder="Başlık"
+              v-model="requestQueryAdd.caption"
+              name="email"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+          <div class="vx-col lg:w-6/12">
+            <vs-input
+              label="Key"
+              placeholder="Key"
+              v-model="requestQueryAdd.queryKey"
+              name="email"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+        </div>
+        <div class="vx-row" margin-top="2%">
+          <div class="vx-col w-full">
+            <AceEditor
+              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+              v-model="requestQueryAdd.queryText"
+              height="350px"
+              width="97%"
+              lang="sql"
+              :theme="themeSelect"
+              :options="{
+                tabSize: 4,
+                showPrintMargin: false,
+              }"
+            />
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full lg:w-8/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Bağlı Komponent"
+              v-model="requestQueryAdd.componentId"
+            >
+              <vs-select-item
+                :value="compo.id"
+                :text="compo.caption"
+                v-for="compo in components"
+                :key="compo.id"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="primary"
+              icon="icon-print"
+              icon-pack="feather"
+              style="margin-top: 22px; width: 90%"
+              @click="addComKey"
+            >
+              Şirket
+            </vs-button>
+          </div>
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="height: 100%; padding-left: 3px; padding-right: 3px"
+          >
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              @click="addComYear"
+              style="margin-top: 22px; width: 90%"
+            >
+              Şirket Yılı
+            </vs-button>
+          </div>
+        </div>
+        <!-- Sorgu satırı -->
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Sorgu Erişim Tipi"
+              v-model="requestQueryAdd.queryAccessType"
+            >
+              <vs-select-item :value="0" text="GENEL" />
+              <vs-select-item :value="1" text="MÜŞTERİ" />
+              <vs-select-item :value="2" text="FİRMA" />
+              <vs-select-item :value="3" text="KULLANICI" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Müşteri"
+              v-model="requestQueryAdd.customerId"
+              v-if="requestQueryAdd.queryAccessType == 1"
+            >
+              <vs-select-item
+                :value="customer.id"
+                :text="customer.caption"
+                v-for="(customer, index) in customers"
+                :key="index"
+              />
+            </vs-select>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Firma"
+              v-model="requestQueryAdd.companyId"
+              v-if="requestQueryAdd.queryAccessType == 2"
+            >
+              <vs-select-item
+                :value="company.id"
+                :text="company.caption"
+                v-for="(company, index) in companys"
+                :key="index"
+              />
+            </vs-select>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Kullanıcı"
+              v-model="requestQueryAdd.userId"
+              v-if="requestQueryAdd.queryAccessType == 3"
+            >
+              <vs-select-item
+                :value="user.id"
+                :text="user.firstName + ' ' + user.lastName"
+                v-for="(user, index) in users"
+                :key="index"
+              />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="ERP Tipi"
+              v-model="requestQueryAdd.erpType"
+            >
+              <vs-select-item :value="0" text="DİNAMO ERP" />
+              <vs-select-item :value="1" text="FREEDOM ERP" />
+              <vs-select-item :value="2" text="AKINSOFT" />
+              <vs-select-item :value="3" text="LOGO ERP" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Veritabanı Tipi"
+              v-model="requestQueryAdd.erpDbType"
+            >
+              <vs-select-item :value="0" text="MSSQL" />
+              <vs-select-item :value="1" text="ORACLE" />
+              <vs-select-item :value="2" text="IBMDB2" />
+              <vs-select-item :value="41" text="POSTGRE" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 20px">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-textarea
+              v-model="requestQueryAdd.reftexT01"
+              label="Açıklama Alanı"
+              height="100px"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-textarea
+              v-model="requestQueryAdd.reftexT02"
+              label="Yedek Alanı"
+              height="100px"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <vs-button
+              style="width: 100%; margin-top: 10px"
+              color="success"
+              type="border"
+              @click="addQuery()"
+              >Ekle</vs-button
+            >
+          </div>
+        </div>
+      </vs-popup>
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Yeni Sorgu Ekle"
+        :active.sync="detailsQueryPopup"
+      >
+        <div class="vx-row w-full">
+          <div class="vx-col lg:w-6/12">
+            <vs-input
+              label="Başlık"
+              placeholder="Başlık"
+              v-model="selectedQuery.caption"
+              name="email"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+          <div class="vx-col lg:w-6/12">
+            <vs-input
+              label="Key"
+              placeholder="Key"
+              v-model="selectedQuery.queryKey"
+              name="email"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+        </div>
+        <div class="vx-row" margin-top="2%">
+          <div class="vx-col w-full">
+            <AceEditor
+              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+              v-model="selectedQuery.queryText"
+              height="350px"
+              width="97%"
+              lang="sql"
+              :theme="themeSelect"
+              :options="{
+                tabSize: 4,
+                showPrintMargin: false,
+                useWorker: true,
+              }"
+            />
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Bağlı Komponent"
+              v-model="selectedQuery.componentId"
+            >
+              <vs-select-item
+                :value="compo.id"
+                :text="compo.caption"
+                v-for="compo in components"
+                :key="compo.id"
+              />
+            </vs-select>
+          </div>
+        </div>
+        <!-- Sorgu satırı -->
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Sorgu Erişim Tipi"
+              v-model="selectedQuery.queryAccessType"
+            >
+              <vs-select-item :value="0" text="GENEL" />
+              <vs-select-item :value="1" text="MÜŞTERİ" />
+              <vs-select-item :value="2" text="FİRMA" />
+              <vs-select-item :value="3" text="KULLANICI" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Müşteri"
+              v-model="selectedQuery.customerId"
+              v-if="selectedQuery.queryAccessType == 1"
+            >
+              <vs-select-item
+                :value="customer.id"
+                :text="customer.caption"
+                v-for="(customer, index) in customers"
+                :key="index"
+              />
+            </vs-select>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Firma"
+              v-model="selectedQuery.companyId"
+              v-if="selectedQuery.queryAccessType == 2"
+            >
+              <vs-select-item
+                :value="company.id"
+                :text="company.caption"
+                v-for="(company, index) in companys"
+                :key="index"
+              />
+            </vs-select>
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Kullanıcı"
+              v-model="selectedQuery.userId"
+              v-if="selectedQuery.queryAccessType == 3"
+            >
+              <vs-select-item
+                :value="user.id"
+                :text="user.firstName + ' ' + user.lastName"
+                v-for="(user, index) in users"
+                :key="index"
+              />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="ERP Tipi"
+              v-model="selectedQuery.erpType"
+            >
+              <vs-select-item :value="0" text="DİNAMO ERP" />
+              <vs-select-item :value="1" text="FREEDOM ERP" />
+              <vs-select-item :value="2" text="AKINSOFT" />
+              <vs-select-item :value="3" text="LOGO ERP" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Veritabanı Tipi"
+              v-model="selectedQuery.erpDbType"
+            >
+              <vs-select-item :value="0" text="MSSQL" />
+              <vs-select-item :value="1" text="ORACLE" />
+              <vs-select-item :value="2" text="IBMDB2" />
+              <vs-select-item :value="41" text="POSTGRE" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 20px">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-textarea
+              v-model="selectedQuery.reftexT01"
+              label="Açıklama Alanı"
+              height="100px"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-textarea
+              v-model="selectedQuery.reftexT02"
+              label="Yedek Alanı"
+              height="100px"
+            />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <vs-button
+              style="width: 100%; margin-top: 10px"
+              color="success"
+              type="border"
+              @click="updateQuery()"
+              >Güncelle</vs-button
+            >
+          </div>
+        </div>
+      </vs-popup>
+      <vs-popup
+        class="holamundo"
+        title="Uyarı"
+        height="auto"
+        :active.sync="popupDeleteQueries"
+        ><div class="text" style="margin: 5% !important">
+          <p style="text-align: center !important">
+            <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          </p>
+        </div>
+
+        <div class="vx-row" style="margin: 5% !important">
+          <div class="vx-col sm:w-1/2 w-full">
+            <vs-button
+              color="success"
+              type="border"
+              class="w-full"
+              @click="deleteQuery()"
+              >Evet</vs-button
+            >
+          </div>
+          <div class="vx-col sm:w-1/2 w-full">
+            <vs-button
+              class="w-full"
+              color="danger"
+              type="border"
+              @click="closePopup()"
+              >Hayır</vs-button
+            >
+          </div>
+        </div>
+      </vs-popup>
+    </vx-card>
+  </div>
 </template>
 
 
@@ -225,7 +704,11 @@ import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
 import "brace/snippets/sql";
 import "brace/mode/sql";
-import "brace/theme/dracula";
+import "brace/theme/kuroir";
+import "brace/theme/dawn";
+import "brace/theme/dreamweaver";
+import services from "../../adminServices";
+import notify from "devextreme/ui/notify";
 
 export default {
   components: {
@@ -245,9 +728,6 @@ export default {
     "v-select": vSelect,
     AceEditor,
   },
-
-  name: "auto-complete",
-
   data() {
     return {
       selectedQuery: [],
@@ -261,14 +741,12 @@ export default {
       selectedComponent: [],
       components: [],
       pageSizes: [50, 100, 200, 500],
-
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
         offset: { y: 10 },
       },
-
       customers: [],
       requestQueryAdd: {
         caption: "",
@@ -281,12 +759,24 @@ export default {
         companyId: null,
         userId: null,
         componentId: null,
-        reftext01: "",
-        reftext02: "",
+        reftexT01: "",
+        reftexT02: "",
+        reftexT03: "",
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
       popupDeleteQueries: false,
+
+      themeSelect: "kuroir",
+
+      searchQueryModel: {
+        selectQueryName: "",
+        selectQueryNameKey: "",
+        selectQueryErpType: 999,
+        selectQueryErpDb: 999,
+        selectQueryComponent: 999,
+        selectQueryInSearch: "",
+      },
     };
   },
   metaInfo() {
@@ -295,11 +785,99 @@ export default {
     };
   },
   methods: {
+    async listeleAra() {
+      await services
+        .post("Query/SearchQueriesEkstra", this.searchQueryModel, this)
+        .then(async (response) => {
+          console.log(response);
+          this.tempQuerys = response;
+          //notify(response.data.message, "success", 1500);
+        });
+      //SearchQueriesEkstra
+    },
+    async queryEdit(data) {
+      this.selectedQuery = data;
+      this.detailsQueryPopup = true;
+    },
+
+    async listeleFull() {
+      this.$vs.loading();
+      this.querys = await services.get("Query/GetQueries", this);
+      this.tempQuerys = this.querys;
+      setTimeout(() => {
+        this.$vs.loading.close();
+      }, 3000);
+    },
     addComKey() {
       this.requestQueryAdd.queryText += "{Company_Name}";
     },
     addComYear() {
       this.requestQueryAdd.queryText += "{Company_Year}";
+    },
+    kopyala(sorgu) {
+      this.addQueryPopup = true;
+      this.requestQueryAdd.caption = sorgu.caption;
+      this.requestQueryAdd.queryKey = sorgu.queryKey;
+      this.requestQueryAdd.queryText = sorgu.queryText;
+      this.requestQueryAdd.queryAccessType = sorgu.queryAccessType;
+    },
+    async addQuery() {
+      this.requestQueryAdd.erpType = this.requestQueryAdd.erpType.id;
+      this.requestQueryAdd.erpDbType = this.requestQueryAdd.erpDbType.id;
+      await services
+        .post("Query/AddQuery", this.requestQueryAdd, this)
+        .then(async (response) => {
+          this.addQueryPopup = false;
+          await this.getData();
+          notify(response.data.message, "success", 1500);
+        });
+      this.requestQueryAdd.caption = "";
+      this.requestQueryAdd.queryKey = "";
+      this.requestQueryAdd.queryText = "";
+      this.requestQueryAdd.erpDbType = "";
+      this.requestQueryAdd.erpType = "";
+    },
+    async getData() {
+      this.modules = await services.get("Module/GetModules", this);
+      this.tempModules = this.modules;
+      this.components = await services.get("Component/GetComponents", this);
+    },
+    async getCustomers() {
+      this.customers = await services.get("Customer/GetCustomers", this);
+    },
+    async updateQuery() {
+      //console.log(this.selectedQuery.queryText);
+      await services
+        .post("Query/UpdateQuery", this.selectedQuery, this)
+        .then(async (response) => {
+          this.detailsQueryPopup = false;
+          await this.getData();
+          notify(response.data.message, "success", 1500);
+        });
+    },
+    async gotoPermissionPage(selectedRole) {
+      this.$router.push({
+        name: "system_pageview",
+        params: {
+          moduleId: this.selectedModul.id,
+        },
+      });
+    },
+    async getUsers() {
+      this.users = await services.get("User/GetUsers", this);
+    },
+    async getCompany() {
+      this.companys = await services.get("Company/GetCompany", this);
+    },
+    async deleteQuery() {
+      this.$vs.loading();
+      await services.get("Query/DeleteQuery/" + this.selectedQuery.id, this);
+      notify("Sorgu Başarıyla Silindi", "success", 1500);
+      this.popupDeleteQueries = false;
+      this.$vs.loading.close();
+    },
+    closePopup() {
+      this.popupDeleteQueries = false;
     },
   },
 
@@ -317,6 +895,10 @@ export default {
     }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
+    this.getData();
+    this.getCustomers();
+    this.getUsers();
+    this.getCompany();
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
