@@ -6,12 +6,12 @@
       type="filled"
       icon-pack="feather"
       icon="icon-plus"
-      @click="addQueryPopup = true"
+      @click="yeniSorguEkle"
       >Yeni Sorgu Ekle</vs-button
     >
     <vx-card style="margin-top: -7px; float: right">
       <div class="vx-row w-full">
-        <div class="vx-col lg:w-2/12">
+        <div class="vx-col lg:w-1/12">
           <vs-input
             label="Adı ile Arama"
             placeholder="Adı ile Arama"
@@ -20,7 +20,7 @@
             class="w-full"
           />
         </div>
-        <div class="vx-col lg:w-2/12">
+        <div class="vx-col lg:w-1/12">
           <vs-input
             label="Key ile Arama"
             placeholder="Key ile Arama"
@@ -55,6 +55,21 @@
             <vs-select-item :value="3" text="LOGO ERP" />
           </vs-select>
         </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Firma"
+            v-model="searchQueryModel.selectQueryCompany"
+          >
+            <vs-select-item
+              :value="customer.id"
+              :text="customer.caption"
+              v-for="(customer, index) in customers"
+              :key="index"
+            />
+          </vs-select>
+        </div>
         <div class="vx-col lg:w-2/12">
           <vs-select
             autocomplete
@@ -78,6 +93,17 @@
             icon-no-border
             class="w-full"
           />
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-button
+            color="warning"
+            icon="icon-print"
+            icon-pack="feather"
+            style="margin-top: 15px; width: 100%; padding: 11px"
+            @click="kriterTemizle"
+          >
+            Kriter Temizle
+          </vs-button>
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-button
@@ -466,7 +492,7 @@
       <vs-popup
         fullscreen
         class="holamundo"
-        title="Yeni Sorgu Ekle"
+        title="Sorgu Düzenle"
         :active.sync="detailsQueryPopup"
       >
         <div class="vx-row w-full">
@@ -705,7 +731,7 @@ import "brace/theme/monokai";
 import "brace/snippets/sql";
 import "brace/mode/sql";
 import "brace/theme/kuroir";
-import "brace/theme/dawn";
+import "brace/theme/xcode";
 import "brace/theme/dreamweaver";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
@@ -767,15 +793,16 @@ export default {
       addQueryPopup: false,
       popupDeleteQueries: false,
 
-      themeSelect: "kuroir",
+      themeSelect: "xcode",
 
       searchQueryModel: {
         selectQueryName: "",
         selectQueryNameKey: "",
-        selectQueryErpType: 999,
-        selectQueryErpDb: 999,
-        selectQueryComponent: 999,
+        selectQueryErpType: 99999,
+        selectQueryErpDb: 99999,
+        selectQueryComponent: 99999,
         selectQueryInSearch: "",
+        selectQueryCompany: 99999,
       },
     };
   },
@@ -785,14 +812,75 @@ export default {
     };
   },
   methods: {
+    async yeniSorguEkle() {
+      this.addQueryPopup = true;
+
+      this.requestQueryAdd.queryAccessType = 0;
+      this.requestQueryAdd.customerId = null;
+      this.requestQueryAdd.companyId = null;
+      this.requestQueryAdd.userId = null;
+      this.requestQueryAdd.componentId = null;
+      this.requestQueryAdd.reftexT01 = "";
+      this.requestQueryAdd.reftexT02 = "";
+      this.requestQueryAdd.reftexT03 = "";
+      this.requestQueryAdd.caption = "";
+      this.requestQueryAdd.queryKey = "";
+      this.requestQueryAdd.queryText = "";
+      this.requestQueryAdd.erpDbType = null;
+      this.requestQueryAdd.erpType = null;
+    },
+    async kriterTemizle() {
+      this.searchQueryModel.selectQueryName = "";
+      this.searchQueryModel.selectQueryNameKey = "";
+      this.searchQueryModel.selectQueryErpType = null;
+      this.searchQueryModel.selectQueryErpDb = null;
+      this.searchQueryModel.selectQueryComponent = null;
+      this.searchQueryModel.selectQueryCompany = null;
+      this.searchQueryModel.selectQueryInSearch = "";
+
+      //console.log(this.searchQueryModel);
+    },
     async listeleAra() {
+      if (this.searchQueryModel.selectQueryErpType == null) {
+        this.searchQueryModel.selectQueryErpType = 99999;
+      }
+      if (this.searchQueryModel.selectQueryErpDb == null) {
+        this.searchQueryModel.selectQueryErpDb = 99999;
+      }
+      if (this.searchQueryModel.selectQueryComponent == null) {
+        this.searchQueryModel.selectQueryComponent = 99999;
+      }
+      if (this.searchQueryModel.selectQueryCompany == null) {
+        this.searchQueryModel.selectQueryCompany = 99999;
+      }
       await services
         .post("Query/SearchQueriesEkstra", this.searchQueryModel, this)
         .then(async (response) => {
-          console.log(response);
+          //console.log(response);
+          //console.log(response.lenght);
           this.tempQuerys = response;
+
           //notify(response.data.message, "success", 1500);
+          if (response != 0) {
+            // console.log("girdim");
+            notify("Arama Başarılı", "success", 2500);
+          } else {
+            notify("Sonuç Bulunamadı", "warning", 2500);
+          }
         });
+      if (this.searchQueryModel.selectQueryComponent == 99999) {
+        this.searchQueryModel.selectQueryComponent = null;
+      }
+      if (this.searchQueryModel.selectQueryErpType == 99999) {
+        this.searchQueryModel.selectQueryErpType = null;
+      }
+      if (this.searchQueryModel.selectQueryErpDb == 99999) {
+        this.searchQueryModel.selectQueryErpDb = null;
+      }
+      if (this.searchQueryModel.selectQueryCompany == 99999) {
+        this.searchQueryModel.selectQueryCompany = null;
+      }
+
       //SearchQueriesEkstra
     },
     async queryEdit(data) {
@@ -804,6 +892,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
+      //console.log(this.querys);
       setTimeout(() => {
         this.$vs.loading.close();
       }, 3000);
@@ -822,8 +911,24 @@ export default {
       this.requestQueryAdd.queryAccessType = sorgu.queryAccessType;
     },
     async addQuery() {
-      this.requestQueryAdd.erpType = this.requestQueryAdd.erpType.id;
-      this.requestQueryAdd.erpDbType = this.requestQueryAdd.erpDbType.id;
+      if (this.requestQueryAdd.queryAccessType == 0) {
+        this.requestQueryAdd.customerId = null;
+        this.requestQueryAdd.companyId = null;
+        this.requestQueryAdd.userId = null;
+      }
+      if (this.requestQueryAdd.queryAccessType == 1) {
+        this.requestQueryAdd.companyId = null;
+        this.requestQueryAdd.userId = null;
+      }
+      if (this.requestQueryAdd.queryAccessType == 2) {
+        this.requestQueryAdd.customerId = null;
+        this.requestQueryAdd.userId = null;
+      }
+      if (this.requestQueryAdd.queryAccessType == 3) {
+        this.requestQueryAdd.customerId = null;
+        this.requestQueryAdd.companyId = null;
+      }
+
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
         .then(async (response) => {
@@ -831,11 +936,20 @@ export default {
           await this.getData();
           notify(response.data.message, "success", 1500);
         });
+
+      this.requestQueryAdd.queryAccessType = 0;
+      this.requestQueryAdd.customerId = null;
+      this.requestQueryAdd.companyId = null;
+      this.requestQueryAdd.userId = null;
+      this.requestQueryAdd.componentId = null;
+      this.requestQueryAdd.reftexT01 = "";
+      this.requestQueryAdd.reftexT02 = "";
+      this.requestQueryAdd.reftexT03 = "";
       this.requestQueryAdd.caption = "";
       this.requestQueryAdd.queryKey = "";
       this.requestQueryAdd.queryText = "";
-      this.requestQueryAdd.erpDbType = "";
-      this.requestQueryAdd.erpType = "";
+      this.requestQueryAdd.erpDbType = null;
+      this.requestQueryAdd.erpType = null;
     },
     async getData() {
       this.modules = await services.get("Module/GetModules", this);

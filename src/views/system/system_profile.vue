@@ -89,6 +89,7 @@
             <vs-input
               class="w-full mb-base"
               label-placeholder="Parola"
+              type="password"
               v-model="erpUserIdentify.erpPassword"
             ></vs-input>
             <vs-input
@@ -116,16 +117,19 @@
             <vs-input
               class="w-full mb-base"
               label-placeholder="Mevcut Şifre"
+              type="password"
               v-model="changePasswordReq.currentPassword"
             ></vs-input>
             <vs-input
               class="w-full mb-base"
               label-placeholder="Yeni Şifre"
+              type="password"
               v-model="changePasswordReq.newPassword"
             ></vs-input>
             <vs-input
               class="w-full mb-base"
               label-placeholder="Yeni Şifre Tekrar"
+              type="password"
               v-model="changePasswordReq.tryPassword"
             ></vs-input>
 
@@ -260,7 +264,10 @@ export default {
             this.getProfile();
             const uData = JSON.parse(localStorage.getItem("UserData"));
             uData.title = responseData.data.data.title;
-            uData.fullName = responseData.data.data.firstName +" "+responseData.data.data.lastName;
+            uData.fullName =
+              responseData.data.data.firstName +
+              " " +
+              responseData.data.data.lastName;
             localStorage.removeItem("UserData");
             localStorage.setItem("UserData", JSON.stringify(uData));
             window.location.reload(false);

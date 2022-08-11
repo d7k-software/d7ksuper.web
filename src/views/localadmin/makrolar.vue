@@ -1,240 +1,229 @@
 <template>
   <div id="profile-page">
-    <div class="vx-row">
-      <div class="vx-col w-full">
-        <vx-card class="mt-base">
-          <vs-row>
-            <vs-col
-              vs-type="flex"
-              vs-justify="left"
-              vs-align="left"
-              vs-w="6"
-            ></vs-col>
-            <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="6">
+    <vx-card class="mt-base">
+      <div class="vx-row w-full">
+        <div class="vx-col w-full lg:w-11/12">
+          <vs-button
+            style="margin-right: 5px; margin-bottom: 10px; float: right"
+            color="warning"
+            type="filled"
+            icon-pack="feather"
+            @click="syncMacros"
+            icon="icon-refresh-cw"
+            >Senkronize Et</vs-button
+          >
+        </div>
+        <div class="vx-col w-full lg:w-1/12">
+          <vs-button
+            style="margin-bottom: 10px; float: right"
+            color="success"
+            type="filled"
+            icon-pack="feather"
+            @click="addMacro"
+            icon="icon-plus"
+            >Makro Ekle</vs-button
+          >
+        </div>
+      </div>
+      <div class="vx-row w-full">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="macros"
+            width="100%"
+            :word-wrap-enabled="false"
+            key-expr="id"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            @exporting="onExporting"
+          >
+            <DxColumn data-field="caption" caption="Makro Adı" />
+            <DxColumn data-field="macroKey" caption="Makro Anahtarı" />
+            <DxColumn data-field="component.caption" caption="Bağlı Modül" />
+            <DxColumn
+              data-field="macroText"
+              caption="Makro Metni"
+              width="%100"
+            />
+            <DxColumn
+              data-field="id"
+              caption="İşlemler"
+              width="120"
+              cell-template="detail-cell"
+            />
+
+            <template #detail-cell="{ data }">
               <vs-row>
                 <vs-col
                   vs-type="flex"
-                  vs-justify="right"
-                  vs-align="right"
+                  vs-justify="center"
+                  vs-align="center"
                   vs-w="6"
                 >
-                  <vs-button
-                    style="margin-right: 5px; margin-bottom: 10px"
-                    color="success"
-                    type="filled"
-                    icon-pack="feather"
-                    @click="syncMacros"
-                    icon="icon-refresh-cw"
-                    >Senkronize Et</vs-button
-                  >
+                  <vx-tooltip text="Düzenle">
+                    <vs-button
+                      radius
+                      color="warning"
+                      style="margin-left: 5px"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-edit"
+                      @click="showMacroEditor(data.data)"
+                    ></vs-button>
+                  </vx-tooltip>
                 </vs-col>
                 <vs-col
                   vs-type="flex"
-                  vs-justify="right"
-                  vs-align="right"
+                  vs-justify="center"
+                  vs-align="center"
                   vs-w="6"
                 >
-                  <vs-button
-                    style="margin-right: 5px; margin-bottom: 10px"
-                    color="success"
-                    type="filled"
-                    icon-pack="feather"
-                    @click="addMacro"
-                    icon="icon-plus"
-                    >Makro Ekle</vs-button
-                  >
+                  <vx-tooltip text="Sil">
+                    <vs-button
+                      radius
+                      color="danger"
+                      style="margin-left: 5px"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="deleteMacro(data.data)"
+                    ></vs-button>
+                  </vx-tooltip>
                 </vs-col>
               </vs-row>
-              <br />
-            </vs-col>
+            </template>
+            <DxSummary>
+              <DxTotalItem column="caption" summary-type="count" />
+            </DxSummary>
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+            <DxHeaderFilter :visible="true" />
 
+            <DxPaging :page-size="20" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+            <DxGroupPanel :visible="true" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="15" />
+          </DxDataGrid>
+        </div>
+      </div>
+
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Makro Editörü"
+        :active.sync="showMacroEditorPopup"
+      >
+        <div>
+          <vs-row>
+            <vs-col
+              vs-type="flex"
+              vs-justify="center"
+              vs-align="center"
+              vs-w="6"
+            >
+              <vs-input
+                class="w-full"
+                label="Makro Adı"
+                icon-pack="feather"
+                icon="icon-align-center"
+                style="margin-right: 10px"
+                placeholder="Kısa Açıklama X modülü için detay getirme gibi."
+                v-model="selectedMacro.caption"
+              />
+            </vs-col>
+            <vs-col
+              vs-type="flex"
+              vs-justify="center"
+              vs-align="center"
+              vs-w="6"
+            >
+              <vs-input
+                class="w-full"
+                label="Makro Keyi"
+                icon-pack="feather"
+                icon="icon-shield"
+                style="margin-left: 10px"
+                placeholder="Boşluksuz ve türkçe karakter olmadan tekrar edemez"
+                v-model="selectedMacro.macroKey"
+              />
+            </vs-col>
+          </vs-row>
+          <br />
+          <vs-row>
+            <vs-col
+              vs-type="flex"
+              vs-justify="center"
+              vs-align="center"
+              vs-w="12"
+              style="background-color: grey"
+            >
+              <!-- <codemirror
+                v-model="selectedMacro.macroText"
+                :options="editorSettings"
+                class="w-full"
+                style="margin-top: 10px"
+              /> -->
+              <AceEditor
+                style="font-size: 18px"
+                v-model="selectedMacro.macroText"
+                height="650px"
+                width="100%"
+                lang="vbscript"
+                :theme="themeSelect"
+                :options="{
+                  tabSize: 4,
+                  showPrintMargin: false,
+                }"
+              />
+            </vs-col>
+          </vs-row>
+          <br />
+          <vs-row>
             <vs-col
               vs-type="flex"
               vs-justify="center"
               vs-align="center"
               vs-w="12"
             >
-              <DxDataGrid
-                :data-source="macros"
-                width="100%"
-                :word-wrap-enabled="false"
-                key-expr="id"
-                :remote-operations="false"
-                column-resizing-mode="widget"
-                :column-min-width="50"
-                :show-borders="true"
-                :show-row-lines="true"
-                :row-alternation-enabled="true"
-                :allow-column-reordering="true"
-                :allow-column-resizing="true"
-                :column-auto-width="true"
-                @exporting="onExporting"
+              <vs-button
+                style="margin-right: 5px; margin-bottom: 10px"
+                color="success"
+                type="filled"
+                icon-pack="feather"
+                @click="editMacro"
+                icon="icon-save"
+                >Makroyu Kaydet</vs-button
               >
-                <DxColumn data-field="caption" caption="Makro Adı" />
-                <DxColumn data-field="macroKey" caption="Makro Anahtarı" />
-                <DxColumn
-                  data-field="component.caption"
-                  caption="Bağlı Modül"
-                />
-                <DxColumn
-                  data-field="macroText"
-                  caption="Makro Metni"
-                  width="%100"
-                />
-                <DxColumn
-                  data-field="id"
-                  caption="İşlemler"
-                  width="120"
-                  cell-template="detail-cell"
-                />
-
-                <template #detail-cell="{ data }">
-                  <vs-row>
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="6"
-                    >
-                      <vx-tooltip text="Düzenle">
-                        <vs-button
-                          radius
-                          color="warning"
-                          style="margin-left: 5px"
-                          type="filled"
-                          icon-pack="feather"
-                          icon="icon-edit"
-                          @click="showMacroEditor(data.data)"
-                        ></vs-button>
-                      </vx-tooltip>
-                    </vs-col>
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="6"
-                    >
-                      <vx-tooltip text="Sil">
-                        <vs-button
-                          radius
-                          color="danger"
-                          style="margin-left: 5px"
-                          type="filled"
-                          icon-pack="feather"
-                          icon="icon-trash"
-                          @click="deleteMacro(data.data)"
-                        ></vs-button>
-                      </vx-tooltip>
-                    </vs-col>
-                  </vs-row>
-                </template>
-                <DxSummary>
-                  <DxTotalItem column="caption" summary-type="count" />
-                </DxSummary>
-                <DxFilterRow :visible="true" />
-                <DxFilterPanel :visible="true" />
-                <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-                <DxHeaderFilter :visible="true" />
-
-                <DxPaging :page-size="20" />
-                <DxPager
-                  :show-page-size-selector="true"
-                  :allowed-page-sizes="pageSizes"
-                  :show-info="true"
-                />
-                <DxColumnFixing :enabled="true" />
-
-                <DxColumnChooser :enabled="true" />
-                <DxGroupPanel :visible="true" />
-                <DxGrouping :auto-expand-all="true" />
-                <DxExport :enabled="true" :allow-export-selected-data="true" />
-
-                <DxGroupPanel :visible="true" />
-                <DxSearchPanel
-                  :visible="true"
-                  :highlight-case-sensitive="true"
-                />
-                <DxGrouping :auto-expand-all="true" />
-                <DxPager
-                  :allowed-page-sizes="pageSizes"
-                  :show-page-size-selector="true"
-                />
-                <DxPaging :page-size="15" />
-              </DxDataGrid>
+              <br />
             </vs-col>
           </vs-row>
-        </vx-card>
-      </div>
-    </div>
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Makro Editörü"
-      :active.sync="showMacroEditorPopup"
-    >
-      <div>
-        <vs-row>
-          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
-            <vs-input
-              class="w-full"
-              label="Makro Adı"
-              icon-pack="feather"
-              icon="icon-align-center"
-              style="margin-right: 10px"
-              placeholder="Kısa Açıklama X modülü için detay getirme gibi."
-              v-model="selectedMacro.caption"
-            />
-          </vs-col>
-          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="6">
-            <vs-input
-              class="w-full"
-              label="Makro Keyi"
-              icon-pack="feather"
-              icon="icon-shield"
-              style="margin-left: 10px"
-              placeholder="Boşluksuz ve türkçe karakter olmadan tekrar edemez"
-              v-model="selectedMacro.macroKey"
-            />
-          </vs-col>
-        </vs-row>
-        <br />
-        <vs-row>
-          <vs-col
-            vs-type="flex"
-            vs-justify="center"
-            vs-align="center"
-            vs-w="12"
-          >
-            <codemirror
-              v-model="selectedMacro.macroText"
-              :options="editorSettings"
-              class="w-full"
-              style="margin-top: 10px"
-            />
-          </vs-col>
-        </vs-row>
-        <br />
-        <vs-row>
-          <vs-col
-            vs-type="flex"
-            vs-justify="center"
-            vs-align="center"
-            vs-w="12"
-          >
-            <vs-button
-              style="margin-right: 5px; margin-bottom: 10px"
-              color="success"
-              type="filled"
-              icon-pack="feather"
-              @click="editMacro"
-              icon="icon-save"
-              >Makroyu Kaydet</vs-button
-            >
-            <br />
-          </vs-col>
-        </vs-row>
-      </div>
-    </vs-popup>
+        </div>
+      </vs-popup>
+    </vx-card>
   </div>
 </template>
 
@@ -287,6 +276,14 @@ import { codemirror } from "vue-codemirror";
 import "codemirror/mode/vbscript/vbscript.js";
 import "codemirror/lib/codemirror.css";
 import "codemirror/theme/solarized.css";
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/snippets/vbscript";
+import "brace/mode/sql";
+import "brace/theme/kuroir";
+import "brace/theme/xcode";
+import "brace/theme/dreamweaver";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -333,6 +330,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    AceEditor,
   },
   data() {
     return {
@@ -344,6 +342,7 @@ export default {
         macroKey: "",
         macroText: "",
       },
+      themeSelect: "xcode",
       showMacroEditorPopup: false,
       pageSizes: [15, 50, 100, 500],
       filterBuilderPopupPosition: {
@@ -541,7 +540,6 @@ export default {
       e.cancel = true;
     },
     syncMacros() {
-    
       this.$vs.loading();
       this.$http
         .post("Com/MacroSync")
