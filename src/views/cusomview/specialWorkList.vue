@@ -1,25 +1,16 @@
  <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12">
+      <!-- <div class="vx-col w-full lg:w-2/12">
         <div class="vx-col w-full">
           <span>Tarih Aralığı Seçiniz</span>
         </div>
         <div class="vx-col w-full">
           <Datepicker range v-model="selectedDate" @change="dateRangeChange" />
         </div>
-      </div>
+      </div> -->
 
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-col w-full">
-          <span>İş Durumu</span>
-        </div>
-        <vs-switch v-model="verifyStatus" style="width: 50%; margin-top: 5%">
-          <span slot="on">ONAYLANDI</span>
-          <span slot="off">ONAYLANMADI</span>
-        </vs-switch>
-      </div>
-      <div class="vx-col w-full lg:w-8/12">
+      <div class="vx-col w-full">
         <div
           class="vx-col w-full lg:w-2/12"
           style="
@@ -60,6 +51,15 @@
             Tümünü Getir
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-1/12" style="float: right !important">
+          <div class="vx-col w-full">
+            <h4>İş Durumu</h4>
+          </div>
+          <vs-switch v-model="verifyStatus" style="width: 80%; margin-top: 3%">
+            <span slot="on">ONAYLANDI</span>
+            <span slot="off">ONAYLANMADI</span>
+          </vs-switch>
+        </div>
       </div>
     </div>
 
@@ -68,20 +68,17 @@
       style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
     >
       <DxDataGrid
-        id="gridContainer"
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
-        :show-row-lines="true"
         :word-wrap-enabled="true"
         :column-min-width="50"
         :allow-column-reordering="true"
-        :allow-column-resizing="true"
         :column-auto-width="true"
       >
         <DxColumnChooser :enabled="true" />
         <DxLoadPanel :enabled="true" />
-        <DxPaging :page-size="20" />
+        <DxPaging :page-size="50" />
         <DxPager
           :show-page-size-selector="true"
           :allowed-page-sizes="pageSizes"
@@ -474,8 +471,8 @@ export default {
       var selectedDate2 = this.selectedDate[1];
       var bolme = 86400000;
 
-      var selectedDateFinal =
-        Math.ceil((selectedDate2 - selectedDate1) / bolme) - 1;
+      var selectedDateFinal = 99999;
+      //Math.ceil((selectedDate2 - selectedDate1) / bolme) - 1;
       //console.log(selectedDateFinal);
 
       //   var response = await this.$http.get(
