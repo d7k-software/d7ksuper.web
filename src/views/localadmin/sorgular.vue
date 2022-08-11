@@ -236,12 +236,24 @@
                 background-color: #e0e0e0;
               "
             >
-              <h4 style="color: black"><b>Sorgu Metni</b></h4>
+              <!-- <h4 style="color: black"><b>Sorgu Metni</b></h4>
               <textarea
                 class="vs-textarea"
                 style="min-height: 290px; width: %100; color: black"
                 v-model="selectedQuery.queryText"
-              ></textarea>
+              ></textarea> -->
+              <AceEditor
+                style="font-size: 15px"
+                v-model="selectedQuery.queryText"
+                height="350px"
+                width="98%"
+                lang="sql"
+                :theme="themeSelect"
+                :options="{
+                  tabSize: 4,
+                  showPrintMargin: false,
+                }"
+              />
             </div>
           </vs-col>
         </vs-row>
@@ -398,13 +410,26 @@
                 background-color: #e0e0e0;
               "
             >
-              <h4 style="color: black"><b>Sorgu Metni</b></h4>
+              <!-- <h4 style="color: black"><b>Sorgu Metni</b></h4>
               <textarea
                 readonly
                 class="vs-textarea"
                 style="min-height: 290px; width: %100; color: black"
                 v-model="selectedQuery.queryText"
-              ></textarea>
+              ></textarea> -->
+              <AceEditor
+                style="font-size: 15px"
+                v-model="selectedQuery.queryText"
+                height="350px"
+                width="98%"
+                lang="sql"
+                :theme="themeSelect"
+                :options="{
+                  tabSize: 4,
+                  readOnly: true,
+                  showPrintMargin: false,
+                }"
+              />
             </div>
           </vs-col>
         </vs-row>
@@ -457,6 +482,12 @@ import vSelect from "vue-select";
 import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/mode/sql";
+import "brace/theme/kuroir";
+import "brace/theme/xcode";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -502,6 +533,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    AceEditor,
   },
   data() {
     return {
@@ -518,6 +550,7 @@ export default {
           key: "ID",
         }),
       }),
+      themeSelect: "xcode",
       queryTypes: [
         { key: "CUSTOMER", text: "Genel" },
         { key: "COMPANY", text: "Firma Özel" },

@@ -6,7 +6,7 @@
       type="filled"
       icon-pack="feather"
       icon="icon-plus"
-      @click="addQueryPopup = true"
+      @click="yeniSorguEkle"
       >Yeni Sorgu Ekle</vs-button
     >
     <vx-card style="margin-top: -7px; float: right">
@@ -812,6 +812,23 @@ export default {
     };
   },
   methods: {
+    async yeniSorguEkle() {
+      this.addQueryPopup = true;
+
+      this.requestQueryAdd.queryAccessType = 0;
+      this.requestQueryAdd.customerId = null;
+      this.requestQueryAdd.companyId = null;
+      this.requestQueryAdd.userId = null;
+      this.requestQueryAdd.componentId = null;
+      this.requestQueryAdd.reftexT01 = "";
+      this.requestQueryAdd.reftexT02 = "";
+      this.requestQueryAdd.reftexT03 = "";
+      this.requestQueryAdd.caption = "";
+      this.requestQueryAdd.queryKey = "";
+      this.requestQueryAdd.queryText = "";
+      this.requestQueryAdd.erpDbType = null;
+      this.requestQueryAdd.erpType = null;
+    },
     async kriterTemizle() {
       this.searchQueryModel.selectQueryName = "";
       this.searchQueryModel.selectQueryNameKey = "";
