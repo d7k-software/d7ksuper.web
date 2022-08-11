@@ -57,7 +57,6 @@
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-select
-            autocomplete
             class="selectExample w-full"
             label="Firma"
             v-model="searchQueryModel.selectQueryCompany"
