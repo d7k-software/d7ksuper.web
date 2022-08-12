@@ -1,31 +1,33 @@
 <template>
   <div id="profile-page">
     <div class="vx-row">
-      <DxDataGrid
-        key-expr="EVRAKNO"
-        :columns="malzemeFisleriDetaylariKolonlari"
-        width="100%"
-        :word-wrap-enabled="true"
-        :show-borders="true"
-        :show-row-lines="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :row-alternation-enabled="true"
-        :allow-column-reordering="true"
-        @exporting="onExporting"
-        :allow-column-resizing="false"
-        :data-source="malzemeFisleriDetaylari"
-      >
-        <template #lotTemplate="{ data }">
-          <div class="row" v-html="data.data.LotNumarasiStr"></div>
-        </template>
-        <DxExport :enabled="true" :allow-export-selected-data="true" />
-        <DxPager
-          :show-page-size-selector="true"
-          :allowed-page-sizes="pageSizes"
-          :show-info="true"
-        />
-      </DxDataGrid>
+      <div class="vx-col w-full">
+        <DxDataGrid
+          key-expr="EVRAKNO"
+          :columns="malzemeFisleriDetaylariKolonlari"
+          width="100%"
+          :word-wrap-enabled="true"
+          :show-borders="true"
+          :show-row-lines="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          @exporting="onExporting"
+          :allow-column-resizing="false"
+          :data-source="malzemeFisleriDetaylari"
+        >
+          <template #lotTemplate="{ data }">
+            <div class="row" v-html="data.data.LotNumarasiStr"></div>
+          </template>
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+        </DxDataGrid>
+      </div>
     </div>
   </div>
 </template>
@@ -140,7 +142,6 @@ export default {
               ihtiyacBilgisi.LotNumarasiStr = "";
             }
 
-
             var lokasyonBilgisi = depodakiLokasyonlar.filter(
               (s) =>
                 s.code == lotNumarasi.StokKodu &&
@@ -150,11 +151,10 @@ export default {
 
             if (lokasyonBilgisi.length > 0) {
               ihtiyacBilgisi.LotNumarasiStr +=
-                " L1: " +
                 lokasyonBilgisi[0].l1 +
-                " L2: " +
+                " - " +
                 lokasyonBilgisi[0].l2 +
-                " L3: " +
+                " - " +
                 lokasyonBilgisi[0].l3 +
                 " Lot: " +
                 lotNumarasi.LotNumber +
@@ -163,12 +163,11 @@ export default {
                 " \n";
             } else {
               ihtiyacBilgisi.LotNumarasiStr +=
-                " L1: " +
-                "XX" +
-                " L2: " +
-                "XX" +
-                " L3: " +
-                "XX  Lot: " +
+                "00" +
+                " - " +
+                "00" +
+                " - " +
+                "00  Lot: " +
                 lotNumarasi.LotNumber +
                 " Miktar " +
                 lotNumarasi.LotMiktar +
@@ -200,9 +199,7 @@ export default {
       //     lotNumarasi.DepoKodu
       // );
 
-       var lokasyonIstegi = await this.$http.get(
-        "ProductLocation/GetAll"
-      );
+      var lokasyonIstegi = await this.$http.get("ProductLocation/GetAll");
 
       return lokasyonIstegi.data;
     },
