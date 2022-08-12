@@ -127,7 +127,7 @@ export default {
         { id: 4, text: "Rapor Çek Kaydet" },
         { id: 5, text: "SuppNet Tedarikçi Entegrasyonu" },
         { id: 6, text: "SuppNet Sipariş Entegrasyonu" },
-        { id: 7, text: "Özel Lokasyon Entegrasyonu" },
+        { id: 7, text: "Api Çalıştırma" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
