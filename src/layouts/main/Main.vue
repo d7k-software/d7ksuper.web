@@ -394,11 +394,18 @@ export default {
         slug: "/localadmin/localadmin_makrolar",
         icon: "CodeIcon",
       };
+      var sub_menu_itemslocal5 = {
+        url: "/localadmin/localadmin_istekLoglari",
+        name: "İSTEK LOGLARI",
+        slug: "/localadmin/localadmin_istekLoglari",
+        icon: "CodeIcon",
+      };
 
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal1);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal2);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal3);
       menu_addedLocalAdminUser.items.push(sub_menu_itemslocal4);
+      menu_addedLocalAdminUser.items.push(sub_menu_itemslocal5);
       returnedMenu.push(menu_addedLocalAdminUser);
     }
 

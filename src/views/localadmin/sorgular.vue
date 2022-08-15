@@ -310,7 +310,7 @@
               <template slot="no-options"> Tip bulunamadı.. </template>
             </v-select>
           </vs-col>
-          <vs-col
+          <!-- <vs-col
             vs-type="flex"
             vs-justify="center"
             vs-align="center"
@@ -329,7 +329,7 @@
             >
               <template slot="no-options"> Firma bulunamadı.. </template>
             </v-select>
-          </vs-col>
+          </vs-col> -->
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
             <v-select
               :options="users"
@@ -553,7 +553,7 @@ export default {
       themeSelect: "xcode",
       queryTypes: [
         { key: "CUSTOMER", text: "Genel" },
-        { key: "COMPANY", text: "Firma Özel" },
+        //{ key: "COMPANY", text: "Firma Özel" },
         { key: "USER", text: "Kullanıcı Özel" },
       ],
       selectedQueryType: null,

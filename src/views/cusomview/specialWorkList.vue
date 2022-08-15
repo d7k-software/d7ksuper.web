@@ -132,6 +132,12 @@
           :visible="true"
         />
         <DxColumn
+          data-field="WorkType"
+          caption="Çalışma Tipi"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
           data-field="WorkDate"
           caption="Tarih"
           dataType="date"

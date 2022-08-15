@@ -228,6 +228,11 @@ const router = new Router({
           name: "localadmin_makrolar",
           component: () => import("./views/localadmin/makrolar.vue"),
         },
+        {
+          path: "/localadmin/localadmin_istekLoglari",
+          name: "localadmin_istekLoglari",
+          component: () => import("./views/localadmin/istekLoglari.vue"),
+        },
       ],
     },
     // =============================================================================

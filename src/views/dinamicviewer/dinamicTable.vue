@@ -838,6 +838,7 @@ export default {
       showTodoStatus: false,
       pageSizes: [10, 25, 50, 100, 500],
       selectedStatus: [],
+
       allowRowAlternative: true,
       editCount: false,
       editTodo: false,

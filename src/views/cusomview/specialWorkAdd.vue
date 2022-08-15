@@ -25,7 +25,7 @@
       <div class="vx-col sm:w-1/3 w-full">
         <span>Proje</span>
       </div>
-      <div class="vx-col sm:w-2/3 w-full">
+      <div class="vx-col sm:w-1/3 w-full">
         <vs-select
           autocomplete
           class="selectExample"
@@ -40,6 +40,9 @@
             v-for="(item, index) in todoStatutes"
           />
         </vs-select>
+      </div>
+      <div class="vx-col sm:w-1/3 w-full">
+        <vs-button type="filled" @click="showWorkStats()">PROJELER</vs-button>
       </div>
     </div>
     <div class="vx-row mb-6">
@@ -61,6 +64,23 @@
         <vs-input class="w-full" v-model="requestGraphic.workTime" />
       </div>
     </div>
+    <div class="vx-row mb-6">
+      <div class="vx-col sm:w-1/3 w-full">
+        <span>Çalışma Tipi</span>
+      </div>
+      <div class="vx-col sm:w-2/5 w-full">
+        <vs-select class="selectExample w-full" v-model="workType">
+          <vs-select-item
+            class="selectExample w-full"
+            :key="index"
+            :value="item.value"
+            :text="item.text"
+            v-for="(item, index) in workTypeModel"
+          />
+        </vs-select>
+      </div>
+    </div>
+
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Tarih</span>
@@ -122,6 +142,80 @@
 
                 <vs-td>
                   <p class="product-category">{{ tr.AD }}</p>
+                </vs-td>
+              </vs-tr>
+            </tbody>
+          </template>
+        </vs-table>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Projeler" :active.sync="showWorkStatus">
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="sm:w-2/3" placeholder="Proje" v-model="statName" />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()"
+              >Kaydet</vs-button
+            >
+          </div>
+        </div>
+
+        <vs-table
+          ref="table"
+          width="100%"
+          height="80%"
+          single
+          v-model="selected"
+          max-items="6"
+          pagination
+          search
+          :data="todoStatutes"
+        >
+          <template slot="thead">
+            <vs-th sort-key="id">Kod</vs-th>
+            <vs-th sort-key="name">Ad</vs-th>
+            <vs-th sort-key="id">İşlem</vs-th>
+          </template>
+
+          <template slot-scope="{ data }">
+            <tbody>
+              <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                <vs-td>
+                  <p class="product-name font-medium truncate">
+                    {{ tr.id }}
+                  </p>
+                </vs-td>
+
+                <vs-td>
+                  <p class="product-category">{{ tr.name }}</p>
+                </vs-td>
+                <vs-td>
+                  <div class="flex flex-wrap">
+                    <vx-tooltip text="Durum Sil">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-trash"
+                        @click="deleteWorkStat(tr.id)"
+                      ></vs-button>
+                    </vx-tooltip>
+                    <vx-tooltip text="Durum Güncelle">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-edit"
+                        @click="updateWorkStat(tr)"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </div>
                 </vs-td>
               </vs-tr>
             </tbody>
@@ -222,9 +316,19 @@ export default {
       selectedStatus: [],
       musterI_KOD: null,
       requestGraphic: [],
+      workStatutes: [],
+      statName: "",
       openUserModel: false,
       openCustomer: false,
       date: null,
+      showWorkStatus: false,
+      workType: null,
+
+      workTypeModel: [
+        { text: "Mesai içi", value: "Mesai içi" },
+        { text: "Mesai Dışı", value: "Mesai Dışı" },
+        { text: "Freelance", value: "Freelance" },
+      ],
     };
   },
   watch: {
@@ -239,17 +343,68 @@ export default {
     },
   },
   methods: {
+    async saveWorkStatus() {
+      if (this.statName == null || this.statName == "") {
+        notify("Proje adı zorunludur.", "error", 1000);
+        return;
+      }
+      this.$vs.loading();
+      this.showWorkStatus = false;
+
+      var response = await this.$http.post("v2/SpecialWork/CreateStatus", {
+        Name: this.statName,
+      });
+      this.procData();
+      this.statName = "";
+
+      this.$vs.loading.close();
+    },
+    async showWorkStats() {
+      this.showWorkStatus = true;
+    },
     openCustomerPopup() {
       this.openCustomer = true;
+    },
+    async deleteWorkStat(data) {
+      this.showWorkStatus = false;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Proje Silme`,
+        text: "Projeyi silmek istediğinize emin misiniz?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var response = await this.$http.get(
+            "v2/SpecialWork/DeleteStatus?id=" + data
+          );
+          this.procData();
+
+          notify("Proje Silindi.", "success", 1000);
+          this.$vs.loading.close();
+        },
+      });
+    },
+    async procData() {
+      this.$vs.loading();
+      //console.log(this.workStatutes);
+      var responseStatutes = await this.$http.get("v2/SpecialWork/GetStatuses");
+      this.todoStatutes = responseStatutes.data.filter(
+        (s) => s.isActive == true
+      );
+      //console.log(this.workStatutes + "Geldim");
+      this.$vs.loading.close();
+    },
+    async updateWorkStat(data) {
+      this.editWorkStatus = true;
+      this.selectedEditWork = data;
     },
     async getCustomers() {
       this.$vs.loading();
       var response = await this.getDatawithServer("GetSpecialCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
-      var responseStatutes = await this.$http.get("v2/SpecialWork/GetStatuses");
-      this.todoStatutes = responseStatutes.data.filter(
-        (s) => s.isActive == true
-      );
+
       this.$vs.loading.close();
     },
     async getDatawithServer(code) {
@@ -265,6 +420,10 @@ export default {
         this.requestGraphic.customerName == ""
       ) {
         notify("Müşteri seçiniz.", "error", 1000);
+        return;
+      }
+      if (this.workType == null || this.workType == "") {
+        notify("Çalışma Tipini seçiniz.", "error", 1000);
         return;
       }
 
@@ -286,6 +445,7 @@ export default {
         WorkTime: this.requestGraphic.workTime,
         WorkDate: this.requestGraphic.workDate,
         StatusId: this.selectedStatus,
+        WorkType: this.workType,
       });
 
       this.requestGraphic.productName = "";
@@ -293,6 +453,7 @@ export default {
       this.requestGraphic.description = "";
       this.requestGraphic.workTime = "";
       this.requestGraphic.workDate = "";
+      this.workType = null;
       this.selectedStatus = null;
       this.selected = null;
 
@@ -320,6 +481,7 @@ export default {
     this.users = JSON.parse(localStorage.getItem("UserData"));
     this.requestGraphic.modifiedUser = this.users.erpUserName;
     this.getCustomers();
+    this.procData();
   },
 };
 </script>
