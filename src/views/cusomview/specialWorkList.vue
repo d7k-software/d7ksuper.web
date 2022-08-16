@@ -75,6 +75,7 @@
         :column-min-width="50"
         :allow-column-reordering="true"
         :column-auto-width="true"
+        :selected-row-keys="selectedItemKeys"
       >
         <DxColumnChooser :enabled="true" />
         <DxLoadPanel :enabled="true" />
@@ -389,13 +390,13 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
+          key: "keyId",
         }),
       }),
       source: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
+          key: "keyId",
         }),
       }),
 
@@ -413,6 +414,7 @@ export default {
       editWork: false,
       selectedWork: [],
       verifyStatus: false,
+      selectedItemKeys: [],
     };
   },
 
@@ -427,6 +429,14 @@ export default {
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
+          this.selectedItemKeys = data.data.keyId;
+
+          this.dataSource.store()._array.forEach((keyId) => {
+            this.dataSource.store().remove(this.selectedItemKeys);
+          });
+          this.selectedItemKeys = [];
+          this.dataSource.reload();
+
           var response = await this.$http.get(
             "v2/SpecialWork/DeleteWork?id=" + data.data.Id
           );
@@ -439,6 +449,7 @@ export default {
       //this.$vs.loading();
       //this.selectedWork.StatusId = this.selectedStatus.id;
       //this.selectedTodo.Status = null;
+
       await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
       this.editWork = false;
       //this.initData();
@@ -473,37 +484,68 @@ export default {
     },
     async listele() {
       this.$vs.loading();
-      var selectedDate1 = this.selectedDate[0];
-      var selectedDate2 = this.selectedDate[1];
-      var bolme = 86400000;
+      // var selectedDate1 = this.selectedDate[0];
+      //var selectedDate2 = this.selectedDate[1];
+      //var bolme = 86400000;
 
       var selectedDateFinal = 99999;
       //Math.ceil((selectedDate2 - selectedDate1) / bolme) - 1;
-      //console.log(selectedDateFinal);
 
       //   var response = await this.$http.get(
       //     "v2/SpecialWork/GetActiveWorks?day=" + selectedDateFinal
       //   );
+
       var response = await this.$http.get(
         "v2/SpecialWork/GetActiveWorks?day=" +
           selectedDateFinal +
           "&verify=" +
           this.verifyStatus
       );
+      if (this.dataSource.store()._array.length != 0) {
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "keyId",
+          }),
+        });
+      }
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      // console.log(degerT);
-      this.dataSource = degerT;
+
+      degerT.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
+      //this.dataSource = degerT;
       this.$vs.loading.close();
     },
     async listeleFull() {
       this.$vs.loading();
 
       var response = await this.$http.get("v2/SpecialWork/GetWorks?day=9999");
+      if (this.dataSource.store()._array.length != 0) {
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "keyID",
+          }),
+        });
+      }
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      //console.log(degerT);
-      this.dataSource = degerT;
+
+      degerT.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
+
+      // var degerT = JSON.parse(response.data.data.dataJson);
+
+      // this.dataSource = degerT;
       this.$vs.loading.close();
     },
     formatDate(newDate) {
