@@ -431,15 +431,14 @@ export default {
         accept: async () => {
           this.selectedItemKeys = data.data.keyId;
 
+          var response = await this.$http.get(
+            "v2/SpecialWork/DeleteWork?id=" + data.data.Id
+          );
           this.dataSource.store()._array.forEach((keyId) => {
             this.dataSource.store().remove(this.selectedItemKeys);
           });
           this.selectedItemKeys = [];
           this.dataSource.reload();
-
-          var response = await this.$http.get(
-            "v2/SpecialWork/DeleteWork?id=" + data.data.Id
-          );
 
           notify("İş Silindi.", "success", 1000);
         },
