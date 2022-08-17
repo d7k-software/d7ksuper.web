@@ -439,9 +439,6 @@ export default {
 
       this.siparisData = data.data.SubItems;
 
-      //console.log(data.data.MusteriAD);
-
-      //console.log(this.tumSiparislerGelen);
       // Sorgudan Data Geldi
     },
     async magazaGecmisSiparisSec(data) {
@@ -467,10 +464,7 @@ export default {
         );
         var stokMiktarlari = JSON.parse(response.data.data.dataJson);
         or.STOKMIKTAR = stokMiktarlari[0].SF_MIKTAR;
-        // console.log(stokMiktarlari[0].SF_MIKTAR);
-        //console.log(or.STOKMIKTAR);
       }
-      // console.log(data.data.SubItems);
 
       emitter.emit("SayfaDegis", 0);
 
@@ -489,7 +483,6 @@ export default {
     },
     async listele() {
       this.$vs.loading();
-      //console.log(this.dataSource.store()._array.length);
 
       if (this.dataSource.store()._array.length != 0) {
         this.dataSource = new DataSource({
@@ -504,7 +497,6 @@ export default {
 
       var degerT = JSON.parse(response.data.data.dataJson);
 
-      //console.log(degerT);
       degerT.forEach((or) => {
         this.dataSource
           .store()

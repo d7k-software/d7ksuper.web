@@ -194,7 +194,6 @@ export default {
         );
         if (response.status == 200) {
           this.users = response.data;
-          // console.log(this.users);
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -327,7 +326,6 @@ export default {
         );
         if (response.status == 200) {
           this.dataSource = response.data;
-          // console.log(this.users);
         } else {
           this.$vs.notify({
             title: "Hata",

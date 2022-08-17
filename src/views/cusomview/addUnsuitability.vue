@@ -490,7 +490,7 @@ export default {
     async getCustomers() {
       var response = await this.getDatawithServer("GetCustomers");
       this.customer = JSON.parse(response.data.data.dataJson);
-      //console.log(this.customer);
+
       var firstUcantay = this.customer.forEach((or) => {
         if (
           or.AD == "Uçantay Gıda Sanayi Ve Ticaret A.Ş." ||
@@ -529,7 +529,6 @@ export default {
       var sayac = await this.$http.get(
         "Sayac/Generate?count=1&name=UYGUNSUZLUK"
       );
-      //console.log(sayac.data[0]);
 
       request.customerName = this.selected.AD;
       request.customerCode = this.selected.KOD;

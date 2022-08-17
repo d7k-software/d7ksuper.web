@@ -306,7 +306,6 @@ export default {
         );
         if (response.status == 200) {
           this.users = response.data;
-          // console.log(this.users);
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -340,7 +339,6 @@ export default {
         );
         if (response.status == 200) {
           this.roles = JSON.parse(response.data.data.dataJson);
-          console.log(this.roles);
         } else {
           this.$vs.notify({
             title: "Hata",

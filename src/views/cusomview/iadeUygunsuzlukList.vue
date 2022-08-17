@@ -248,8 +248,6 @@ export default {
       }
     },
     async etiketeGonder(etiket, data) {
-      //console.log(data);
-      // console.log(data.sourceOfError.name);
       etiket = etiket.replaceAll(
         "{{unsuitability.customerName}}",
         data.customerName

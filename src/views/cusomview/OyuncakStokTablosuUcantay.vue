@@ -342,7 +342,6 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      //console.log(degerT);
 
       degerT.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
@@ -351,7 +350,7 @@ export default {
 
         if (or.AYLIK > 0) {
           const d = new Date();
-          //console.log(Math.floor((or.STOK / dbdat.refnuM06) * 30));
+
           d.setDate(d.getDate() + Math.floor((or.STOK / dbdat.refnuM06) * 30));
           or.STOK_BITIS_TARIHI = d;
 

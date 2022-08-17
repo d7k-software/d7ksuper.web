@@ -130,24 +130,7 @@
         </DxDataGrid>
       </div>
     </div>
-    <!-- <grup-popup
-      class="holamundo"
-      title="Ülkeler"
-      tabloAdi="GECOSST"
-      kosul="|ISO3166"
-      :veriler="ulkeler"
-      :active.sync="ulkelerPopupActive"
-      @veridegisimiemit="veridegisimi"
-    /> -->
-    <!-- <grup-popup
-      class="holamundo"
-      title="Şehirler"
-      tabloAdi="GECOUST"
-      kosul="SEHIR"
-      :veriler="sehirler"
-      :active.sync="sehirlerPopupActive"
-      @veridegisimiemit="veridegisimi"
-    /> -->
+
     <grup-popup
       class="holamundo"
       :title="aktifPopupBaslik"
@@ -612,6 +595,7 @@ import {
   DxGrouping,
   DxFilterRow,
   DxLoadPanel,
+  DxScrolling,
   DxMasterDetail,
   DxColumnFixing,
   DxStateStoring,
@@ -648,6 +632,7 @@ export default {
     VueContext,
     GrupPopup,
     DxColumn,
+    DxScrolling,
     DxExport,
     DxSelection,
     DxGroupPanel,
@@ -665,7 +650,6 @@ export default {
   },
   data() {
     return {
-      url: "",
       columns: [
         {
           visibleIndex: 0,
@@ -1334,18 +1318,9 @@ export default {
   created() {
     this.initTable();
   },
-  // mounted() {
-  //   this.wasSidebarOpen = this.$store.state.reduceButton;
-  //   this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-  // },
-  // beforeDestroy() {
-  //   if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  // },
 };
 </script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 
 
 <style scoped>
 .options {
@@ -1365,15 +1340,6 @@ export default {
   margin-top: 10px;
 }
 
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
 .dropdown {
   position: relative;
   display: inline-block;

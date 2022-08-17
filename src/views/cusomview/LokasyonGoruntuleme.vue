@@ -200,7 +200,6 @@ export default {
   },
   methods: {
     async listele() {
-      console.log(this.depoSecim);
       if (this.depoSecim == null || this.depoSecim == "") {
         notify("Depo Seçimi Yapınız.", "error", 1000);
         return;
@@ -381,7 +380,6 @@ export default {
         this.gorselLokasyonlar.push(palet2);
         this.gorselLokasyonlar.push(palet3);
       });
-      //console.log(this.gorselLokasyonlar + "geldim");
     },
     async lokasyonListesiGetir(e) {
       try {
@@ -409,7 +407,7 @@ export default {
           "ProductLocation/GetAllByWarehouse?warehouseCode=" + this.depoSecim
         );
         this.lokasyonlar = lokasyonlarResponse.data;
-        console.log(this.lokasyonlar);
+
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();

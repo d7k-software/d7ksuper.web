@@ -463,8 +463,6 @@ import {
   DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
-import { database } from "firebase";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));

@@ -1402,7 +1402,6 @@ export default {
     async testbut() {
       var sayac0 = await this.sayac();
       var test = this.formatDate(new Date()).substr(2, 2) + sayac0;
-      //console.log(test);
     },
 
     async getYuklemeSekilleri() {
@@ -1488,7 +1487,6 @@ export default {
             }
           });
         }
-        //console.log(JSON.parse(response.data.data.dataJson));
       }
     },
     async detaygir(data) {
@@ -1532,9 +1530,6 @@ export default {
         this.rafOmurSecim = this.rafOmurleri[0].RAF;
       }
       this.actionpopup = true;
-
-      // console.log(this.gtipNo);
-      // console.log(this.stokKartBilgi);
     },
     async popuptamam() {
       if (this.rafOmurSecim == null || this.rafOmurSecim == "") {
@@ -1655,7 +1650,7 @@ export default {
                 REFNUM09: or.REFNUM09,
                 REFNUM10: or.REFNUM10,
               };
-              // console.log(reqItem);
+
               req.push(reqItem);
             });
 
@@ -1901,8 +1896,6 @@ export default {
         koli: 0,
         kolistr: 0,
       };
-
-      //console.log("ıooı");
     },
     getAktifFiyatRenk(B_OR_FIYAT_11) {
       switch (B_OR_FIYAT_11) {
@@ -1967,8 +1960,6 @@ export default {
     },
     // Müşteri alanından çıkış
     async musteriSecimCikis() {
-      //console.log(this.secilenMusteri);
-
       if (
         this.secilenMusteri.ULKE_AD != null ||
         this.secilenMusteri.ULKE_AD != ""
@@ -1982,7 +1973,6 @@ export default {
       ) {
         this.vadeSecim = this.secilenMusteri.VADE_AD;
         //  this.vadeKilit = true;
-        // console.log(this.secilenMusteri.VADE_AD);
       }
 
       //ilk mi diye baktın
@@ -2007,7 +1997,6 @@ export default {
 
           loading(false);
         });
-      // console.log(vm.musteriler);
     },
     search(loading, search, vm) {
       if (this.secilenMusteri == null) {
@@ -2024,7 +2013,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
-          // console.log(vm.options);
 
           loading(false);
         });
@@ -2097,8 +2085,6 @@ export default {
         .insert(this.kriterler.kodAdSource)
         .then(() => this.dataSource.reload());
 
-      //console.log(this.dataSource.store()._array[0].B_OR_FIYAT_11);
-
       this.kriterler.kodAdSource = {};
       this.options = [];
       this.vSelectStatus = true;
@@ -2153,13 +2139,6 @@ export default {
           prm = this.parabirimleri
             .filter((s) => s.KOD == or.PRICEUNIT)[0]
             .KOD2.trim();
-          // prm =
-          //   ((or.PRICEUNIT.trim() === "TL" ? "₺" : or.PRICEUNIT.trim()) ===
-          //   "USD"
-          //     ? "$"
-          //     : or.PRICEUNIT.trim()) === "EUR"
-          //     ? "€"
-          //     : or.PRICEUNIT.trim();
         }
 
         this.prices.price += or.MIKTAR * or.B_OR_FIYAT_1 * or.KUR;
@@ -2178,9 +2157,7 @@ export default {
 
       // Bu kısımda para girilen navlun değeri int olarak çevrilerek toplam parabirimine ekleniyor.
       this.prices.totalPrice = this.prices.totalPrice + parseInt(this.navlun);
-      //this.toplamVeriler.brut = Math.round(this.toplamVeriler.brut).toFixed(2);
-      //this.toplamVeriler.net = Math.round(this.toplamVeriler.net).toFixed(2);
-      //this.toplamVeriler.m3 = Math.round(this.toplamVeriler.m3).toFixed(2);
+
       this.evrakParaBirimi = prm;
       // Çeviri alanı
       // Bu kısımda birimlerin formatlarını düzeltiyoruz.
@@ -2215,14 +2192,12 @@ export default {
     },
 
     async mailYayinla() {
-      console.log("Mail yayınla");
       if (this.kanalSecim == null || this.kanalSecim == "") {
         notify("Önce Kanal Seçiniz.", "error", 1500);
         return;
       }
       // Kontrol ettim
-      console.log(this.kanalSecim);
-      //
+
       this.$vs.loading();
       try {
         var response = await this.$http.get(
@@ -2233,7 +2208,6 @@ export default {
         );
         if (response.status == 200) {
           this.dataSource = response.data;
-          console.log(this.dataSource[0].reftexT03);
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -2256,30 +2230,6 @@ export default {
       // Kontrol Kayıtlı kişileri getirdim Buradan sonra mail adreslerini alıp mail göndericem
     },
     async firmPopup() {
-      // if (this.YuklemeSekli == null || this.YuklemeSekli == "") {
-      //   notify("Yükleme Şekli Doldurulmalıdır.", "error", 1000);
-      //   return;
-      // }
-
-      // if (this.ulkeSecim == null || this.ulkeSecim == "") {
-      //   notify("Ülke Seçimi Yapınız.", "error", 1000);
-      //   return;
-      // }
-      // if (this.vadeSecim == null || this.vadeSecim == "") {
-      //   notify("Vade Seçimi Yapınız.", "error", 1000);
-      //   return;
-      // }
-      // if (this.secilenMusteri == null || this.secilenMusteri == "") {
-      //   notify("Önce Müşteri Seçimi Yapınız.", "error", 1000);
-      //   return;
-      // }
-      // if (
-      //   this.dataSource.store()._array == null ||
-      //   this.dataSource.store()._array == ""
-      // ) {
-      //   notify("Ürün Girişi Yapınız.", "error", 1000);
-      //   return;
-      // }
       this.selectfirmPopup = true;
     },
     async ciktiAl(x) {
@@ -2309,25 +2259,6 @@ export default {
         return;
       }
       this.$vs.loading();
-      // var kriterler1 = {
-      //   metin1: String("5990"),
-      //   queryKey: "ProformaInvoiceEvrakBilgileriByEvrakNo",
-      // };
-      // var response1 = await this.$http.post(
-      //   "v1/Dynamic/GetQueryReplaceData",
-      //   kriterler1
-      // );
-
-      // var kriterler2 = {
-      //   metin1: String("5990"),
-      //   queryKey: "ProformaInvoiceSatirBilgileri",
-      // };
-      // var response2 = await this.$http.post(
-      //   "v1/Dynamic/GetQueryReplaceData",
-      //   kriterler2
-      // );
-      // var eData = response1.data.data.dataJson;
-      // var sData = response2.data.data.dataJson;
 
       var eData = [
         {
@@ -2343,9 +2274,7 @@ export default {
       ];
       var orders = this.dataSource.store()._array;
       const exc = [];
-      // console.log(
-      //   this.parabirimleri.filter((s) => s.KOD == or.PRICEUNIT)[0].KOD2.trim()
-      // );
+
       orders.forEach(async (or) => {
         const excelData = {
           KOD_AD: or.KOD + " " + or.AD,
@@ -2365,7 +2294,6 @@ export default {
         };
         exc.push(excelData);
       });
-      //console.log(exc);
 
       var sData = exc;
 

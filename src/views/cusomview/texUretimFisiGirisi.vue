@@ -556,7 +556,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
-import { database } from "firebase";
+
 import _etiket from "../../components/etiket";
 import VueQRCodeComponent from "vue-qr-generator";
 

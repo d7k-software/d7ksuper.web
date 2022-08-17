@@ -136,7 +136,7 @@
         />
       </div>
       <br />
-      <vx-row>
+      <div class="vx-row">
         <div class="vx-col sm:w-2/3 w-full ml-auto">
           <vs-button class="mr-3 mb-2" @click="cancelSms()">İptal</vs-button>
           <vs-button class="mb-2" @click="okSms()">Tamam</vs-button>
@@ -152,7 +152,7 @@
             >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
           >
         </div>
-      </vx-row>
+      </div>
     </vs-popup>
   </div>
 </template>

@@ -216,14 +216,6 @@ export default {
       this.dataSource = JSON.parse(response.data.data.dataJson);
 
       this.$vs.loading.close();
-
-      // console.log(this.depoSecim);
-      // if (this.depoSecim == null || this.depoSecim == "") {
-      //   notify("Depo Seçimi Yapınız.", "error", 1000);
-      //   return;
-      // }
-      // await this.lokasyonlariGetir();
-      //await this.lokasyonHesapla();
     },
     async lokasyonHesapla() {
       var lokasyonlarGorselListe = [];
@@ -398,7 +390,6 @@ export default {
         this.gorselLokasyonlar.push(palet2);
         this.gorselLokasyonlar.push(palet3);
       });
-      //console.log(this.gorselLokasyonlar + "geldim");
     },
     async lokasyonListesiGetir(e) {
       try {
@@ -432,7 +423,6 @@ export default {
         );
 
         var lokasyonlar = JSON.parse(response.data.data.dataJson);
-        console.log(lokasyonlar);
 
         this.$vs.loading.close();
 
@@ -442,7 +432,7 @@ export default {
         );
 
         this.lokasyonlar = lokasyonlarResponse.data;
-        console.log(this.lokasyonlar);
+
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();

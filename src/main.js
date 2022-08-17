@@ -155,10 +155,10 @@ import "prismjs/themes/prism-tomorrow.css";
 // Feather font icon
 require("./assets/css/iconfont.css");
 
-import * as firebase from "firebase/app";
-import "firebase/messaging";
-import "firebase/firestore";
-import "firebase/analytics";
+//import * as firebase from "firebase/app";
+//import "firebase/messaging";
+//import "firebase/firestore";
+//import "firebase/analytics";
 import { metadata } from "core-js/fn/reflect";
 
 // Vue select css
@@ -175,31 +175,31 @@ var firebaseConfig = {
   measurementId: "G-VTWBPXBJWS",
 };
 
-firebase.initializeApp(firebaseConfig);
-firebase.analytics();
+//firebase.initializeApp(firebaseConfig);
+//firebase.analytics();
 
-navigator.serviceWorker
-  .register("../firebase-messaging-sw.js", {
-    scope: "../firebase-cloud-messaging-push-scope",
-  })
-  .then((register) => {
-    const messaging = firebase.messaging();
-    messaging.useServiceWorker(register);
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+// navigator.serviceWorker
+//   .register("../firebase-messaging-sw.js", {
+//     scope: "../firebase-cloud-messaging-push-scope",
+//   })
+//   .then((register) => {
+//     const messaging = firebase.messaging();
+//     messaging.useServiceWorker(register);
+//   })
+//   .catch((err) => {
+//     console.log(err);
+//   });
 Vue.config.productionTip = true;
 
 // alias
-Vue.prototype.$analytics = firebase.analytics();
+//Vue.prototype.$analytics = firebase.analytics();
 
 Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
   var user = JSON.parse(localStorage.getItem("UserData"));
-  this.$analytics.setUserId(user.email);
-  this.$analytics.setUserProperties(user);
-  firebase.analytics().setCurrentScreen(page);
-  firebase.analytics().logEvent(propertyName, meta_data, meta_value);
+  //this.$analytics.setUserId(user.email);
+  //this.$analytics.setUserProperties(user);
+  // firebase.analytics().setCurrentScreen(page);
+  // firebase.analytics().logEvent(propertyName, meta_data, meta_value);
 };
 
 new Vue({

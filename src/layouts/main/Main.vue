@@ -357,10 +357,6 @@ export default {
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
 
-    //console.clear();
-    //console.log("uData");
-    //console.log(user);
-
     if (user.isAdmin == true) {
       var menu_addedLocalAdminUser = {
         header: "SİSTEM",
@@ -441,13 +437,6 @@ export default {
       menu_addedBecocaUser.items.push(sub_menu_itemsUser3);
       returnedMenu.push(menu_addedBecocaUser);
 
-      //   returnedMenu.push({
-      //     url: "/system/notifyView",
-      //     name: "DUYURULAR",
-      //     slug: "home",
-      //     icon: "PhoneIcon",
-      //   });
-
       var menu_addedCustomer = {
         header: "MÜŞTERİ İŞLEMLERİ",
         icon: "UsersIcon",
@@ -484,13 +473,6 @@ export default {
       menu_addedCustomer.items.push(sub_menu_itemsCustomer3);
       menu_addedCustomer.items.push(sub_menu_items_tasks);
       returnedMenu.push(menu_addedCustomer);
-
-      // returnedMenu.push({
-      //   url: "/system/customer",
-      //   name: "MÜŞTERİ İŞLEMLERİ",
-      //   slug: "home",
-      //   icon: "UsersIcon",
-      // });
 
       returnedMenu.push({
         url: "/system/rolmodul",

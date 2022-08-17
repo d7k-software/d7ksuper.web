@@ -291,7 +291,7 @@ export default {
       this.$vs.loading();
       var response = await this.$http.get("v2/Proforma/ProformalariGetir");
       this.dataSource = JSON.parse(response.data.data.dataJson);
-      //console.log(this.dataSource);
+
       this.$vs.loading.close();
     },
 
@@ -308,13 +308,11 @@ export default {
         if (response !== null) {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
         }
-        //console.log(JSON.parse(response.data.data.dataJson));
       }
     },
 
     editProforma(data) {
       emitter.emit("SayfaDegis", 1);
-      // console.log(data.data.SubItems);
       data.data.SubItems.forEach(async (or) => {
         or.PICTURE =
           "https://document.d7ksuper.com/Dokuman/linkal/ucantay/" +

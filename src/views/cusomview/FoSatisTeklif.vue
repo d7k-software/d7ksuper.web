@@ -1397,15 +1397,13 @@ export default {
 
   methods: {
     async siparisAc(data) {
-      //console.log(data.data);
       this.siparisSecPopup = false;
 
       var evrakno = data.data.EVRAKNO;
       if (data.data.EVRAKNO == "") {
         evrakno = data.data.EVRAKNO;
-        console.log("girdi");
       }
-      //console.log(evrakno);
+
       this.EvrakYukle(evrakno);
 
       // Sorgudan gelen datayı popup içinden seçip aldım.
@@ -1420,12 +1418,11 @@ export default {
         this.kriterler1
       );
       this.tumSiparislerGelen = JSON.parse(response.data.data.dataJson);
-      //console.log(this.tumSiparislerGelen);
+
       // Sorgudan Data Geldi
     },
 
     kopyalaClick(data) {
-      //console.log(data);
       var yeniSatir = JSON.parse(JSON.stringify(data));
 
       var d = new Date().getTime();
@@ -1443,7 +1440,7 @@ export default {
       });
       yeniSatir.ID = newGuid;
       yeniSatir.SRNUM = "";
-      //console.log(yeniSatir);
+
       this.dataSource
         .store()
         .insert(yeniSatir)
@@ -1635,7 +1632,6 @@ export default {
       this.popupacilandata = data;
       this.$vs.loading();
       if (data.data.FOKOD == "" || data.data.FOKOD == undefined) {
-        console.log(" boş");
         this.kriterler1 = {
           metin1: data.data.KOD,
           queryKey: "FeatureSecenekleriniGetirGruplaKasik",
@@ -1655,7 +1651,6 @@ export default {
           });
         }
       } else {
-
         this.kriterler0 = {
           metin1: data.data.KOD,
           queryKey: "FeatureSecenekleriniGetirGruplaKasik",
@@ -1677,8 +1672,8 @@ export default {
         );
 
         var res0 = JSON.parse(response0.data.data.dataJson);
-        console.log(res0);
-        res.forEach(or => {
+
+        res.forEach((or) => {
           var fobul = res0.filter((x) => x.FEATURE == or.FEATURE);
           if (fobul.length > 0) {
             or.OPTIONKOD = fobul[0].OPTIONKOD;
@@ -1686,7 +1681,7 @@ export default {
           }
         });
 
-          if (res !== null) {
+        if (res !== null) {
           this.dataSourceDetay1 = res;
         } else {
           this.dataSourceDetay1 = new DataSource({
@@ -1697,10 +1692,6 @@ export default {
           });
         }
       }
-
-
-
-
 
       this.$vs.loading.close();
     },

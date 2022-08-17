@@ -1,49 +1,5 @@
 <template>
   <div id="profile-page">
-    <!-- <div class="vx-row" v-if="isTrue">
-      <div class="vx-col w-full lg:w-1/3">
-        <statistics-card-line
-          hideChart
-          class="mb-base"
-          :icon="
-            parseInt(currency['USD'].degisim) < 0
-              ? 'TrendingDownIcon'
-              : 'TrendingUpIcon'
-          "
-          icon-right
-          :statistic="currency['USD'].satis + ' $'"
-          statisticTitle="Dolar"
-        />
-      </div>
-      <div class="vx-col w-full lg:w-1/3">
-        <statistics-card-line
-          hideChart
-          class="mb-base"
-          :icon="
-            parseInt(currency['EUR'].degisim) < 0
-              ? 'TrendingDownIcon'
-              : 'TrendingUpIcon'
-          "
-          icon-right
-          :statistic="currency['EUR'].satis + ' €'"
-          statisticTitle="Euro"
-        />
-      </div>
-      <div class="vx-col w-full lg:w-1/3">
-        <statistics-card-line
-          hideChart
-          class="mb-base"
-          :icon="
-            parseInt(currency['GBP'].degisim) < 0
-              ? 'TrendingDownIcon'
-              : 'TrendingUpIcon'
-          "
-          icon-right
-          :statistic="currency['GBP'].satis + ' £'"
-          statisticTitle="İngiliz Sterlini"
-        />
-      </div>
-    </div> -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/3">
         <vx-card
@@ -163,98 +119,6 @@ export default {
         }
       }
     },
-    //Uzak kaynak isteği oracle için
-    async OracleIstekAtma() {
-      var uzakKaynakCalistirmaIstegi = {
-        ApiRequestType: 1, //0 POST //1 GET
-        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
-      };
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "QueryKey",
-        Value: "CozbiUzakSorguTest",
-      });
-      // console.log(uzakKaynakCalistirmaIstegi);
-      var sqlResult = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi
-      );
-      //console.log(sqlResult.data);
-      //direk sonuç dönüyor.
-    },
-    //Uzak kaynak isteği soap için
-    async SoapServisiCalistirma() {
-      var uzakKaynakCalistirmaIstegi = {
-        ApiRequestType: 0, //0 POST //1 GET
-        ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
-      };
-
-      //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
-      var reqDataValue =
-        '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:sap-com:document:sap:rfc:functions">' +
-        "<soapenv:Header/>" +
-        " <soapenv:Body>" +
-        "<urn:ZKR_SAP_TO_UCT>" +
-        "<MATNR_LIST>" +
-        "@RowValues" +
-        "</MATNR_LIST>" +
-        " </urn:ZKR_SAP_TO_UCT>" +
-        "</soapenv:Body>" +
-        "</soapenv:Envelope>";
-      //iskeletin RowValues kısmına gelecek değerin iskeleti.
-      var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
-
-      //iskeleti alıp gerekli numarayı ekliyoruz ve oluşan row u iskelete ekleyiyoruz.
-      var row1 = reqDataRowValue.replace("@Parameter", "000000000017002113");
-      var row2 = reqDataRowValue.replace("@Parameter", "000000000017002113");
-
-      //TEKLİ EKLEME
-      reqDataValue = reqDataValue.replace("@RowValues", row1);
-
-      //ÇOKLU EKLEME Static dinamik bir ekleme gerekirse for gibi yada seçilenler için gibi olacaksa istek onuda yaparım.
-      //reqDataValue = reqDataRowValue.replace("@RowValues",row1+ " "+row2);
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "ReqData",
-        Value: reqDataValue,
-      }); //Burada SOAP için gidecek isteğin datası
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "UrlPath",
-        Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding",
-      }); //Burada hedef controller vermek gibi çünkü sistemdeki url ana url buda devamı olamlı
-
-      uzakKaynakCalistirmaIstegi.DataList.push({
-        Key: "SOAPAction",
-        Value: "",
-      });
-      var soapResult = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi
-      );
-
-      //console.log(convert.xml2js(soapResult.data));
-      //console.log("Çıktıya bakarak buradan objeye erişebiliriz.")
-
-      var cleanJson = convert.xml2js(soapResult.data, {
-        compact: true,
-        trim: true,
-        nativeType: true,
-      });
-      var ZKR_SAP_TO_UCT_TT01 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT01"];
-      var ZKR_SAP_TO_UCT_TT02 =
-        cleanJson["soap-env:Envelope"]["soap-env:Body"][
-          "n0:ZKR_SAP_TO_UCTResponse"
-        ]["ZKR_SAP_TO_UCT_TT02"];
-      //console.log(ZKR_SAP_TO_UCT_TT02.item);
-      //console.log(ZKR_SAP_TO_UCT_TT01.item);
-    },
   },
   components: {
     Tweet,
@@ -288,10 +152,6 @@ export default {
       //   name: "home",
       // });
     }
-
-    //console.clear();
-    //await this.SoapServisiCalistirma();
-    //await this.OracleIstekAtma();
   },
 };
 </script>

@@ -378,10 +378,8 @@ export default {
       }
 
       var son4 = this.gelenData.store()._array;
-      //console.log(son4);
 
       son4.forEach(async (or) => {
-        // console.log(or.reftexT02);
         this.kriterler1 = {
           metin1: or.reftexT02,
           queryKey: "OyuncakStokTablosuDeger",
@@ -391,14 +389,12 @@ export default {
           this.kriterler1
         );
         var degerler = JSON.parse(response.data.data.dataJson);
-        console.log(degerler);
+
         or.refnuM01 = degerler[0].DONEN1;
         or.refnuM02 = degerler[0].DONEN2;
         or.refnuM03 = degerler[0].DONEN3;
         or.refnuM04 = degerler[0].DONEN4;
         or.refnuM05 = degerler[0].DONENORT;
-
-        //console.log(degerler);
       });
     },
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
@@ -416,7 +412,6 @@ export default {
               key: "",
             }),
           });
-          // console.log(this.gelenData);
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -439,7 +434,6 @@ export default {
 
     //Üstteki tablodaki kaydet kısmı
     async onSaving(e) {
-      // console.log(this.gelenData.store()._array);
       if (
         this.gelenData.store()._array == null ||
         this.gelenData.store()._array == ""
@@ -460,7 +454,6 @@ export default {
       var orders = this.gelenData
         .store()
         ._array.filter((f) => f.REFTEXT01 == "");
-      //console.log(orders);
 
       const req = [];
       orders.forEach((or) => {
@@ -488,8 +481,6 @@ export default {
         };
         req.push(reqItem);
       });
-
-      // console.log(req);
 
       this.$http
         .post("GenelAmacli/CreateList", req)
@@ -632,7 +623,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
-          //console.log(vm.options);
 
           loading(false);
         });
