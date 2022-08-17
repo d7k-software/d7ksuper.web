@@ -296,7 +296,6 @@ export default {
         this.gorselLokasyonlar.push(palet2);
         this.gorselLokasyonlar.push(palet3);
       });
-      //console.log(this.gorselLokasyonlar + "geldim");
     },
     async lokasyonListesiGetir(e) {
       try {
@@ -324,7 +323,7 @@ export default {
           "ProductLocation/GetAllByWarehouse?warehouseCode=" + this.depoSecim
         );
         this.lokasyonlar = lokasyonlarResponse.data;
-        // console.log(this.lokasyonlar);
+
         this.$vs.loading.close();
       } catch (error) {
         this.$vs.loading.close();
@@ -357,48 +356,7 @@ export default {
       requestAnimationFrame(this.animate);
       this.renderer.render(this.scene, this.camera);
       this.controls.update();
-      console.log("Number of Triangles :", this.renderer.info.render.triangles);
     },
-  },
-  created() {
-    /*  this.getDepolar();
-    try {
-      this.scene.add(this.camera);
-      this.scene.add(this.dLight);
-      //  this.scene.add(this.aLight);
-
-      var geometry = new THREE.BoxGeometry(1, 1, 1);
-
-      var matColor = 0x66bb6a;
-
-      var material = new THREE.MeshStandardMaterial({
-        side: THREE.FrontSide,
-        color: matColor,
-        wireframe: false,
-      });
-      const cb = new THREE.Mesh(geometry, material);
-      this.scene.add(cb);
-
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.camera.position.z = 50;
-
-      this.scene.background = new THREE.Color("hsl(0, 100%, 100%)");
-      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-      this.controls.rotateSpeed = 0.9;
-      this.controls.zoomSpeed = 3;
-      this.controls.panSpeed = 0.5;
-      this.controls.noZoom = false;
-      this.controls.noPan = false;
-      this.controls.staticMoving = false;
-      this.controls.dynamicDampingFactor = 0.3;
-    } catch (error) {
-      console.log(error);
-    }*/
-  },
-  mounted() {
-    /* console.log(this.$refs);
-    this.$refs.canvasim.appendChild(this.renderer.domElement);
-    this.animate();*/
   },
 };
 </script>

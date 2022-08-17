@@ -261,8 +261,7 @@ export default {
         { dataField: "MAKTX[_text]", caption: "Ürün Adı" },
         { dataField: "LABST[_text]", caption: "LABST" },
         { dataField: "MEINS[_text]", caption: "MEINS" },
-                { dataField: "OMENG[_text]", caption: "OMENG" },
-
+        { dataField: "OMENG[_text]", caption: "OMENG" },
       ],
       columns2: [
         { dataField: "MATNR[_text]", caption: "Ürün Kodu" },
@@ -280,12 +279,10 @@ export default {
 
   methods: {
     calcRowKod(row) {
-      console.log(row);
       return row.KOD + row.KOD2 + row.KOD3;
     },
     async listele() {
       this.$vs.loading();
-
 
       var responseParam1 = await this.$http.get(
         "GenelAmacli/GetByRef01In?ref01=UcantaySisnetSistemStokDevirRaporu"
@@ -297,7 +294,6 @@ export default {
       };
 
       var response = await this.$http.post(
-
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
@@ -437,9 +433,6 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
 
-      //console.log(convert.xml2js(soapResult.data));
-      //console.log("Çıktıya bakarak buradan objeye erişebiliriz.");
-
       var cleanJson = convert.xml2js(soapResult.data, {
         compact: true,
         trim: true,
@@ -453,8 +446,7 @@ export default {
         cleanJson["soap-env:Envelope"]["soap-env:Body"][
           "n0:ZKR_SAP_TO_UCTResponse"
         ]["ZKR_SAP_TO_UCT_TT02"];
-      console.log(ZKR_SAP_TO_UCT_TT02.item);
-      console.log(ZKR_SAP_TO_UCT_TT01.item);
+
       this.$vs.loading.close();
 
       this.dataSource = ZKR_SAP_TO_UCT_TT02.item;

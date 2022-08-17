@@ -2184,9 +2184,7 @@ export default {
         .format(this.toplamVeriler.brut)
         .replace(currency_symbol, "");
 
-      ////
       if (this.dataSource.store()._array.length == 0) {
-        //this.secilenMusteri = {};
         this.SipNo = "";
       }
     },
@@ -2330,12 +2328,6 @@ export default {
     this.getParaBirimleri();
     this.getUlkeler();
 
-    //this.olusturmaTarihi = this.formatDate(new Date());
-    //console.log(this.olusturmaTarihi);
-    //this.formatDate();
-
-    //this.getVadeler();
-
     var self = this;
     emitter.on("GecmisProformalar", function (gecmisProformaDatasi) {
       self.dataSource = new DataSource({
@@ -2381,7 +2373,6 @@ export default {
           .then(() => self.dataSource.reload());
 
         //self.calcTottal();
-        //console.log("log");
       });
       self.calcTottal();
       //gridden sipariş seçince buraya gelecek.
@@ -2389,52 +2380,6 @@ export default {
     });
   },
 };
-
-// function dateConvert(deger) {
-//   deger = String(deger);
-//   var ayc = "";
-
-//   if (deger.substr(4, 3) == "Jan") {
-//     ayc = "01";
-//   }
-//   if (deger.substr(4, 3) == "Feb") {
-//     ayc = "02";
-//   }
-//   if (deger.substr(4, 3) == "Mar") {
-//     ayc = "03";
-//   }
-//   if (deger.substr(4, 3) == "Apr") {
-//     ayc = "04";
-//   }
-//   if (deger.substr(4, 3) == "May") {
-//     ayc = "05";
-//   }
-//   if (deger.substr(4, 3) == "Jun") {
-//     ayc = "06";
-//   }
-//   if (deger.substr(4, 3) == "Jul") {
-//     ayc = "07";
-//   }
-//   if (deger.substr(4, 3) == "Aug") {
-//     ayc = "08";
-//   }
-//   if (deger.substr(4, 3) == "Sep") {
-//     ayc = "09";
-//   }
-//   if (deger.substr(4, 3) == "Oct") {
-//     ayc = "10";
-//   }
-//   if (deger.substr(4, 3) == "Nov") {
-//     ayc = "11";
-//   }
-//   if (deger.substr(4, 3) == "Dec") {
-//     ayc = "12";
-//   }
-//   var ay = ayc;
-//   var gun = deger.substr(8, 2);
-//   var yil = deger.substr(11, 4);
-//   return yil + "-" + ay + "-" + gun;
-// }
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";

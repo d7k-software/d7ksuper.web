@@ -73,6 +73,7 @@
     "vue-property-decorator": "^8.1.1",
     "vue-qr-generator": "^3.0.1",
     "vue-quill-editor": "^3.0.6",
+    "vue-resize-observer": "^2.0.16",
     "vue-router": "^3.0.6",
     "vue-select": "^3.18.3",
     "vue-simple-calendar": "^4.2.2",

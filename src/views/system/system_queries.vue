@@ -674,7 +674,6 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
-      console.log(this.selectedQuery.queryText);
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async (response) => {

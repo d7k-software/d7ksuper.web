@@ -1332,15 +1332,13 @@ export default {
 
   methods: {
     async siparisAc(data) {
-      //console.log(data.data);
       this.siparisSecPopup = false;
 
       var evrakno = data.data.EVRAKNO;
       if (data.data.EVRAKNO == "") {
         evrakno = data.data.EVRAKNO;
-        console.log("girdi");
       }
-      //console.log(evrakno);
+
       this.EvrakYukle(evrakno);
 
       // Sorgudan gelen datayı popup içinden seçip aldım.

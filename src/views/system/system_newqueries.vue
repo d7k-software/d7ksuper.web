@@ -836,8 +836,6 @@ export default {
       this.searchQueryModel.selectQueryComponent = null;
       this.searchQueryModel.selectQueryCompany = null;
       this.searchQueryModel.selectQueryInSearch = "";
-
-      //console.log(this.searchQueryModel);
     },
     async listeleAra() {
       if (this.searchQueryModel.selectQueryErpType == null) {
@@ -855,13 +853,9 @@ export default {
       await services
         .post("Query/SearchQueriesEkstra", this.searchQueryModel, this)
         .then(async (response) => {
-          //console.log(response);
-          //console.log(response.lenght);
           this.tempQuerys = response;
 
-          //notify(response.data.message, "success", 1500);
           if (response != 0) {
-            // console.log("girdim");
             notify("Arama Başarılı", "success", 2500);
           } else {
             notify("Sonuç Bulunamadı", "warning", 2500);
@@ -891,7 +885,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
-      //console.log(this.querys);
+
       setTimeout(() => {
         this.$vs.loading.close();
       }, 3000);
@@ -959,7 +953,6 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
-      //console.log(this.selectedQuery.queryText);
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async (response) => {

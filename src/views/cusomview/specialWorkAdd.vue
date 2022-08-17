@@ -388,12 +388,12 @@ export default {
     },
     async procData() {
       this.$vs.loading();
-      //console.log(this.workStatutes);
+
       var responseStatutes = await this.$http.get("v2/SpecialWork/GetStatuses");
       this.todoStatutes = responseStatutes.data.filter(
         (s) => s.isActive == true
       );
-      //console.log(this.workStatutes + "Geldim");
+
       this.$vs.loading.close();
     },
     async updateWorkStat(data) {

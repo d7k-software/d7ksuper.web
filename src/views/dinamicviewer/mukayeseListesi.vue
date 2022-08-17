@@ -193,8 +193,6 @@ export default {
       e.cancel = true;
     },
     async saveLayout(state) {
-      //console.log(state.columns);
-
       state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
           (x) => x.dataField == element.dataField
@@ -270,8 +268,6 @@ export default {
       return array;
     },
     async isle() {
-      console.clear();
-
       var fazlalar = [];
       var eksikler = [];
 

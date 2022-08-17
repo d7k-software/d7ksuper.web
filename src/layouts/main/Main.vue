@@ -46,6 +46,7 @@
       <div id="content-overlay" />
 
       <!-- Navbar -->
+
       <template v-if="mainLayoutType === 'horizontal' && windowWidth >= 1200">
         <the-navbar-horizontal
           :navbarType="navbarType"
@@ -179,6 +180,7 @@
           </div>
         </div>
       </div>
+
       <the-footer />
     </div>
   </div>
@@ -193,6 +195,7 @@ import TheNavbarVertical from "@/layouts/components/navbar/TheNavbarVertical.vue
 import TheFooter from "@/layouts/components/TheFooter.vue";
 import themeConfig from "@/../themeConfig.js";
 import VNavMenu from "@/layouts/components/vertical-nav-menu/VerticalNavMenu.vue";
+import VueResizeObserver from "vue-resize-observer";
 export default {
   components: {
     BackToTop,
@@ -202,9 +205,13 @@ export default {
     TheNavbarVertical,
     VNavMenu,
     TheCustomizer,
+    VueResizeObserver,
   },
   data() {
     return {
+      width: null,
+      height: null,
+      observer: null,
       disableCustomizer: themeConfig.disableCustomizer,
       footerType: themeConfig.footerType || "static",
       hideScrollToTop: themeConfig.hideScrollToTop,
@@ -216,6 +223,7 @@ export default {
       routeTitle: this.$route.meta.pageTitle,
     };
   },
+
   watch: {
     $route() {
       this.routeTitle = this.$route.meta.pageTitle;
@@ -316,6 +324,7 @@ export default {
       }
     },
   },
+
   async created() {
     const color =
       this.navbarColor === "#fff" && this.isThemeDark
@@ -323,7 +332,6 @@ export default {
         : this.navbarColor;
     this.updateNavbarColor(color);
     this.setNavMenuVisibility(this.$store.state.mainLayoutType);
-
     var user = JSON.parse(localStorage.getItem("UserData"));
     var menu = JSON.parse(localStorage.getItem("UserMenu"));
     var returnedMenu = [];
@@ -353,6 +361,7 @@ export default {
         returnedMenu.push(menu_added);
       });
     }
+
     /*
             TODO : ADMİNE GÖRE EKLENECEK YADA KAPANACAK.
         */
@@ -579,3 +588,6 @@ export default {
   },
 };
 </script>
+
+<style>
+</style>

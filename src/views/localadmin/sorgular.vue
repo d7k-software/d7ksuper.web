@@ -605,7 +605,6 @@ export default {
       this.$http
         .post("Dynamic/TestQuery", queryRequestModel)
         .then((response) => {
-          console.log(response.data);
           this.dataSourceQueryResult = new DataSource({
             store: new ArrayStore({
               data: JSON.parse(response.data.data),

@@ -243,7 +243,6 @@ export default {
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
 
-      //console.log(this.dataSource);
       var columsData = settings.data.data.settingText;
       if (columsData != "") {
         this.columns = eval(columsData);
@@ -294,8 +293,6 @@ export default {
       }
     },
     async etiketeGonder(etiket, data) {
-      //console.log(data);
-      // console.log(data.sourceOfError.name);
       etiket = etiket.replaceAll(
         "{{unsuitability.customerName}}",
         data.customerName

@@ -190,7 +190,7 @@ export default {
 
       var response = await this.$http.get("Log/GetListLog");
       this.dataSource = response.data;
-      console.log(this.dataSource);
+
       this.$vs.loading.close();
     },
   },

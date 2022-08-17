@@ -767,7 +767,7 @@ export default {
       var responseData = await this.$http.get(
         "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
       );
-      //console.log(responseParam1.data);
+
       this.kriterler1 = {
         metin1: responseParam1.data,
         queryKey: "UcantaySisnetSistem10",
@@ -1080,7 +1080,6 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetBayiStoklari = sqlResult.data;
-      //console.log(sqlResult.data);
     },
     async SisnetAracStoklariOracleIstek(tumkodlar) {
       var uzakKaynakCalistirmaIstegi = {

@@ -447,7 +447,6 @@ export default {
         .catch((error) => {
           this.errorMessage = error.message;
           notify(error, "error", 1500);
-          console.error("There was an error!", error);
         });
     },
   },
