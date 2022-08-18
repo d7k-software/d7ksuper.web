@@ -184,23 +184,23 @@ export default {
       return date;
     },
     getNotification() {
-      this.unreadNotifications = [];
-      this.$http.get("v1/Notify/GetNotifications").then((x) => {
-        var notifi = x.data.data;
-        var index = 0;
-        notifi.forEach((noti) => {
-          index++;
-          this.unreadNotifications.push({
-            index: index,
-            title: noti.title,
-            msg: noti.description,
-            icon: "CalendarIcon",
-            time: noti.created,
-            category: "info",
-            isVisited: true,
-          });
-        });
-      });
+      // this.unreadNotifications = [];
+      // this.$http.get("v1/Notify/GetNotifications").then((x) => {
+      //   var notifi = x.data.data;
+      //   var index = 0;
+      //   notifi.forEach((noti) => {
+      //     index++;
+      //     this.unreadNotifications.push({
+      //       index: index,
+      //       title: noti.title,
+      //       msg: noti.description,
+      //       icon: "CalendarIcon",
+      //       time: noti.created,
+      //       category: "info",
+      //       isVisited: true,
+      //     });
+      //   });
+      // });
     },
   },
   created() {
