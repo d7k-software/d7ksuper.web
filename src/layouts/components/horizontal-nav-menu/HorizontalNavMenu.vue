@@ -95,16 +95,15 @@ export default {
     onResize() {
       const box = this.$refs.box,
         boxSize = box.getBoundingClientRect();
-      var boy = Math.trunc(boxSize.height) + "px";
-      //console.log("resize" + boy);
+      var boy = Math.trunc(boxSize.height);
       this.data = boy;
     },
+
     getAktifboy(data) {
-      switch (data) {
-        case "125px":
-          return "110px";
-        case "62px":
-          return "45px";
+      if (data >= 100) {
+        return "110px";
+      } else {
+        return "45px";
       }
     },
     checkGrpChildrenActive(group) {
