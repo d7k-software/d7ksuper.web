@@ -294,20 +294,16 @@
           </div>
         </div>
       </div>
-      <!-- <div class="vx-row">
-        <div class="vx-col sm:w-11/12 w-full"></div>
-        <div
-          class="vx-col sm:w-1/12 w-full"
-          style="
-            width: 220px;
-            margin-left: 5px;
-            float: right;
-            margin-top: -12px !important;
-          "
-        >
-          <vs-button color="success" @click="ListeleClick()">KAYDET </vs-button>
+      <div class="vx-row">
+        <div class="vx-col w-full" style="margin: 0px">
+          <vs-input
+            class="w-full sm:w-10/12"
+            label="Açıklama"
+            placeholder="Açıklama"
+            v-model="STOK46E.REFTEXT02"
+          />
         </div>
-      </div> -->
+      </div>
 
       <div class="vx-row" style="margin: auto">
         <DxDataGrid
@@ -346,18 +342,13 @@
             storage-key="storage"
             :customSave="saveLayoutDetay"
           />
-          <DxColumnChooser :enabled="true" />
+
           <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="false" style="z-index: 11 !important" />
           <DxFilterPanel :visible="false" style="z-index: 11 !important" />
           <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <!-- <DxColumn
-              caption="İşlem"
-              cell-template="cariKartTemplate"
-              :width="120"
-            /> -->
+
           <template #durumTemplate="{ data }">
             <div class="demo-alignment">
               <vs-chip
@@ -590,6 +581,7 @@ export default {
           visible: true,
           width: "150px",
         },
+
         {
           visibleIndex: 6,
           caption: "Tutar",
@@ -609,6 +601,13 @@ export default {
         },
         {
           visibleIndex: 8,
+          caption: "Açıklama",
+          dataField: "REFTEXT02",
+          visible: false,
+          width: "200px",
+        },
+        {
+          visibleIndex: 9,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
@@ -711,6 +710,7 @@ export default {
           visible: false,
           width: "60px",
         },
+
         {
           visibleIndex: 9,
           caption: "Teslim Tarihi",
@@ -774,6 +774,7 @@ export default {
         PRICEUNIT: "",
         ONAY_GECMISI: "",
         ODEMEGUNU: "",
+        REFTEXT02: "",
       },
       activePrompt: false,
       val: "",
@@ -781,6 +782,7 @@ export default {
         value1: "",
       },
       odaklansatirdataid: "",
+      detayId: [],
     };
   },
   methods: {
@@ -838,13 +840,13 @@ export default {
           key: "ID",
         }),
       });
-      console.log(this.dataSource);
+      //console.log(this.dataSource);
 
       this.$vs.loading.close();
     },
     async detay(data) {
+      this.detayId = data;
       this.$vs.loading();
-      console.log(data);
       this.STOK46E.EVRAKNO = data.data.EVRAKNO.trim();
       this.STOK46E.TARIH = this.formatDate(data.data.TARIH.trim());
       this.STOK46E.TEDARIKCI = data.data.CH_KODU_AD.trim();
@@ -852,6 +854,7 @@ export default {
       this.STOK46E.TUTAR = data.data.OR_TUTAR;
       this.STOK46E.PRICEUNIT = data.data.PRICEUNIT.trim();
       this.STOK46E.ODEMEGUNU = data.data.ODEMEGUNU;
+      this.STOK46E.REFTEXT02 = data.data.REFTEXT02;
       var orgu = "";
       if (data.data.ARTIKEL_REF_NUM_2 > 0) {
         if (orgu !== "") {
@@ -930,6 +933,12 @@ export default {
       this.$vs.loading.close();
     },
     async RedHariciTumunuOnayla() {
+      //console.log(this.detayId.data.ID);
+
+      this.dataSource.store()._array.forEach((ID) => {
+        this.dataSource.store().remove(this.detayId.data.ID);
+      });
+      this.dataSource.reload();
       this.$refs.detayGridi.dataSource._items.forEach((or) => {
         if (or.STATUS != "R") {
           or.STATUS = "O";
@@ -938,6 +947,17 @@ export default {
       this.ErpKaydet();
     },
     async ErpKaydet() {
+      // console.log(this.STOK46E.REFTEXT02);
+
+      var kriterler0 = {
+        metin1: ("                   " + this.STOK46E.EVRAKNO.trim()).substr(
+          -10
+        ),
+        metin2: this.STOK46E.REFTEXT02,
+        queryKey: "SatinalmaSiparisiOnayUpdateSTOK46E",
+      };
+      this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler0);
+
       var satirdata = this.dataSourceDetay.store()._array;
       await satirdata.forEach((or) => {
         this.kriterler1 = {
@@ -967,7 +987,7 @@ export default {
         acceptText: "Kapat",
         accept: null,
       });
-      this.ListeleClick();
+      //this.ListeleClick();
     },
 
     onay(data) {
@@ -1056,6 +1076,7 @@ export default {
       if (columsData != "") {
         this.columnsDetay = eval(columsData);
       }
+      // console.log(this.columnsDetay);
     },
   },
   created() {
