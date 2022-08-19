@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="customers"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -38,6 +38,37 @@
               :width="130"
             />
             <DxColumn data-field="caption" caption="Müşteri Adı" />
+
+            <DxColumn
+              data-field="baslangicTarihi"
+              caption="Başlangıç Tarihi"
+              dataType="date"
+              format="dd/MM/yyyy"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="bakimTarihi"
+              caption="Bakım Tarihi"
+              dataType="date"
+              cell-template="bakimTarihiTemplate"
+              format="dd/MM/yyyy"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <template #bakimTarihiTemplate="{ data }">
+              <div>
+                <div
+                  v-if="
+                    (kalan = Math.round(
+                      new Date(data.data.bakimTarihi) - new Date(today)
+                    ))
+                  "
+                >
+                  Kalan Gün: {{ Math.ceil(kalan / (1000 * 60 * 60 * 24)) }}
+                </div>
+              </div>
+            </template>
             <DxColumn
               caption="İşlem"
               cell-template="settingTemplate"
@@ -143,7 +174,7 @@
     <vs-popup
       class="holamundo"
       title="Müşteri Düzenle"
-      height="auto"
+      height="500px"
       :active.sync="popupActivo"
     >
       <vs-input
@@ -156,6 +187,28 @@
         label="Müşteri Adı"
         v-model="selectedCustomer.caption"
       />
+      <div class="vx-row w-full" style="margin-top: 2%">
+        <div class="vx-col w-full">
+          <p>Başlangıç Tarihi</p>
+          <datepicker
+            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-model="selectedCustomer.baslangicTarihi"
+            :format="format"
+          ></datepicker>
+        </div>
+      </div>
+
+      <div class="vx-row w-full" style="margin-top: 2%">
+        <div class="vx-col w-full">
+          <p>Bakım Tarihi</p>
+          <datepicker
+            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-model="selectedCustomer.bakimTarihi"
+            :format="format"
+          ></datepicker>
+        </div>
+      </div>
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -167,7 +220,7 @@
     <vs-popup
       class="holamundo"
       title="Yeni Müşteri Ekle"
-      height="auto"
+      height="500px"
       :active.sync="popupAdd"
     >
       <vs-input
@@ -180,6 +233,28 @@
         label="Müşteri Adı"
         v-model="requestCustomer.caption"
       />
+      <div class="vx-row w-full" style="margin-top: 2%">
+        <div class="vx-col w-full">
+          <p>Başlangıç Tarihi</p>
+          <datepicker
+            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-model="requestCustomer.baslangicTarihi"
+            :format="format"
+          ></datepicker>
+        </div>
+      </div>
+
+      <div class="vx-row w-full" style="margin-top: 2%">
+        <div class="vx-col w-full">
+          <p>Bakım Tarihi</p>
+          <datepicker
+            style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
+            v-model="requestCustomer.bakimTarihi"
+            :format="format"
+          ></datepicker>
+        </div>
+      </div>
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -208,10 +283,15 @@ import {
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
+import Datepicker from "vuejs-datepicker";
+import moment from "moment";
 export default {
   data() {
     return {
       selectedCustomer: [],
+      today: new Date(),
+
+      format: "dd/MM/yyyy",
       customers: [],
       isNavOpen: false,
       newsData: [],
@@ -226,10 +306,30 @@ export default {
       requestCustomer: {
         caption: "",
         customerCode: "",
+        bakimTarihi: "",
+        baslangicTarihi: "",
       },
       popupActivo: false,
       popupAdd: false,
+
+      sonuc: [],
     };
+  },
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    Datepicker,
+    moment,
   },
   metaInfo() {
     return {
@@ -239,6 +339,13 @@ export default {
   methods: {
     async getData() {
       this.customers = await services.get("Customer/GetCustomers", this);
+
+      var dt = new Date(this.customers[0].bakimTarihi);
+      var dt2 = new Date(this.today);
+      var fark = Math.abs(dt - dt2);
+      console.log(fark);
+      this.sonuc = Math.ceil(fark / (1000 * 60 * 60 * 24));
+      console.log(this.sonuc);
     },
     async getCompany() {
       this.$router.push({
@@ -264,6 +371,7 @@ export default {
         },
       });
     },
+
     async updateCustomer() {
       await services.post(
         "Customer/UpdateCustomer",
@@ -279,6 +387,8 @@ export default {
       this.popupAdd = false;
       this.requestCustomer.customerCode = "";
       this.requestCustomer.caption = "";
+      this.requestCustomer.bakimTarihi = "";
+      this.requestCustomer.baslangicTarihi = "";
       this.getData();
     },
     async deleteCustomer() {
@@ -290,20 +400,7 @@ export default {
       this.getData();
     },
   },
-  components: {
-    DxDataGrid,
-    DxColumn,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-  },
+
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
