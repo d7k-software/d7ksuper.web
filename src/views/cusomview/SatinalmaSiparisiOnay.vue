@@ -18,6 +18,13 @@
           style="width: 180px"
           >Onaylananlar</vs-radio
         >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="R"
+          style="width: 180px"
+          >Red Verilenler</vs-radio
+        >
 
         <vs-button
           style="
@@ -144,6 +151,23 @@
               </div>
             </div>
             <div
+              class="vx-col sm:w-1/12 w-full"
+              style="margin: 0px; padding: 0; padding-left: 3px"
+            >
+              <div class="w-full">
+                <span>Ödeme Günü</span>
+              </div>
+              <div class="w-full">
+                <vs-input
+                  v-model="STOK46E.ODEMEGUNU"
+                  label=""
+                  class="w-full"
+                  autocomplete="nope"
+                  disabled="true"
+                />
+              </div>
+            </div>
+            <div
               class="vx-col sm:w-2/12 w-full"
               style="margin: 0px; padding: 0; padding-left: 3px"
             >
@@ -180,7 +204,7 @@
             </div>
 
             <div
-              class="vx-col sm:w-2/12 w-full"
+              class="vx-col sm:w-1/12 w-full"
               style="margin: 0px; padding: 0; padding-left: 3px"
             >
               <div class="w-full">
@@ -680,6 +704,14 @@ export default {
           width: "60px",
         },
         {
+          visibleIndex: 8,
+          caption: "Ödeme Günü",
+          dataField: "ODEMEGUNU",
+          dataType: "string",
+          visible: false,
+          width: "60px",
+        },
+        {
           visibleIndex: 9,
           caption: "Teslim Tarihi",
           dataField: "RTESTARIH",
@@ -741,6 +773,7 @@ export default {
         TUTAR: "",
         PRICEUNIT: "",
         ONAY_GECMISI: "",
+        ODEMEGUNU: "",
       },
       activePrompt: false,
       val: "",
@@ -787,6 +820,9 @@ export default {
       if (this.acikkapali == "K") {
         key = "SatinalmaSiparisiOnayEvrakGetirKapali";
       }
+      if (this.acikkapali == "R") {
+        key = "SatinalmaSiparisiRedEvrakGetir";
+      }
 
       this.kriterler1 = {
         queryKey: key,
@@ -802,17 +838,20 @@ export default {
           key: "ID",
         }),
       });
+      console.log(this.dataSource);
 
       this.$vs.loading.close();
     },
     async detay(data) {
       this.$vs.loading();
+      console.log(data);
       this.STOK46E.EVRAKNO = data.data.EVRAKNO.trim();
       this.STOK46E.TARIH = this.formatDate(data.data.TARIH.trim());
       this.STOK46E.TEDARIKCI = data.data.CH_KODU_AD.trim();
       this.STOK46E.SIPIVEREN = data.data.SIPIVEREN.trim();
       this.STOK46E.TUTAR = data.data.OR_TUTAR;
       this.STOK46E.PRICEUNIT = data.data.PRICEUNIT.trim();
+      this.STOK46E.ODEMEGUNU = data.data.ODEMEGUNU;
       var orgu = "";
       if (data.data.ARTIKEL_REF_NUM_2 > 0) {
         if (orgu !== "") {
