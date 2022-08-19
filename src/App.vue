@@ -104,14 +104,14 @@ export default {
     //this.$analytics.setUserId(user.email);
     //this.$analytics.setUserProperties(user);
 
-    if (isMobile) {
-      if (isAndroid)
-        window.location.href = "market://details?id=com.d7ksuper.dinamoerp";
-      if (isIOS)
-        window.location.href =
-          "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
-    } else {
-    }
+    // if (isMobile) {
+    //   if (isAndroid)
+    //     window.location.href = "market://details?id=com.d7ksuper.dinamoerp";
+    //   if (isIOS)
+    //     window.location.href =
+    //       "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
+    // } else {
+    // }
   },
   async created() {
     const dir = this.$vs.rtl ? "rtl" : "ltr";
