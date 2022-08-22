@@ -204,6 +204,28 @@
                 @click="editWorkVerifyClick(data)"
               ></vs-button>
             </vx-tooltip>
+            <vx-tooltip text="Ödendi" v-if="data.data.WorkPay === true">
+              <vs-button
+                style="margin-left: 5px"
+                radius
+                color="success"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-dollar-sign"
+                @click="editPayVerifyClick(data)"
+              ></vs-button>
+            </vx-tooltip>
+            <vx-tooltip text="Ödenmedi" v-else>
+              <vs-button
+                style="margin-left: 5px"
+                radius
+                color="dark"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-dollar-sign"
+                @click="editPayVerifyClick(data)"
+              ></vs-button>
+            </vx-tooltip>
             <vx-tooltip text="İş Düzenle">
               <vs-button
                 style="margin-left: 5px"
@@ -473,6 +495,18 @@ export default {
         notify("İş Onayı Güncellendi.", "success", 1000);
       } else {
         this.selectedWork.WorkVerify = false;
+        await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
+        notify("İş Onayı Güncellendi.", "success", 1000);
+      }
+    },
+    async editPayVerifyClick(data) {
+      this.selectedWork = data.data;
+      if (this.selectedWork.WorkPay === false) {
+        this.selectedWork.WorkPay = true;
+        await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
+        notify("İş Onayı Güncellendi.", "success", 1000);
+      } else {
+        this.selectedWork.WorkPay = false;
         await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
         notify("İş Onayı Güncellendi.", "success", 1000);
       }
