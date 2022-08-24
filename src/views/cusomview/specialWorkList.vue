@@ -171,6 +171,13 @@
           :allow-editing="false"
           :visible="true"
         />
+        <DxColumn
+          data-field="WorkPay"
+          caption="Ödeme Onay"
+          dataType="boolean"
+          :allow-editing="false"
+          :visible="true"
+        />
 
         <DxColumn
           :width="200"

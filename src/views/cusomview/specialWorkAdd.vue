@@ -289,6 +289,7 @@ export default {
         description: "",
         workTime: "",
         workDate: "",
+
         modifiedUser: "",
       }),
     },
@@ -323,7 +324,7 @@ export default {
       date: null,
       showWorkStatus: false,
       workType: null,
-
+      workPay: false,
       workTypeModel: [
         { text: "Mesai içi", value: "Mesai içi" },
         { text: "Mesai Dışı", value: "Mesai Dışı" },
@@ -446,6 +447,7 @@ export default {
         WorkDate: this.requestGraphic.workDate,
         StatusId: this.selectedStatus,
         WorkType: this.workType,
+        WorkPay: this.workPay,
       });
 
       this.requestGraphic.productName = "";
@@ -456,6 +458,7 @@ export default {
       this.workType = null;
       this.selectedStatus = null;
       this.selected = null;
+      this.workPay = false;
 
       notify(
         "Ekleme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",

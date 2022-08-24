@@ -560,11 +560,27 @@ export default {
         icon: "FigmaIcon",
         items: [],
       };
+
       var sub_menu_newMenu = {
         url: "/system/system_newqueries",
         name: "SORGU İŞLEMLERİ",
         slug: "/system/system_newqueries",
         icon: "AlignLeftIcon",
+      };
+      menu_newMenu.items.push(sub_menu_newMenu);
+      returnedMenu.push(menu_newMenu);
+
+      var menu_newMenu = {
+        header: "TV İŞLEMLERİ",
+        icon: "TvIcon",
+        items: [],
+      };
+
+      var sub_menu_newMenu = {
+        url: "/system/system_tvPages",
+        name: "TV SAYFASI OLUŞTUR",
+        slug: "/system/system_tvPages",
+        icon: "PlusIcon",
       };
       menu_newMenu.items.push(sub_menu_newMenu);
       returnedMenu.push(menu_newMenu);
