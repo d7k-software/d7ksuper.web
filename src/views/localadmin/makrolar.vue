@@ -181,12 +181,6 @@
               vs-w="12"
               style="background-color: grey"
             >
-              <!-- <codemirror
-                v-model="selectedMacro.macroText"
-                :options="editorSettings"
-                class="w-full"
-                style="margin-top: 10px"
-              /> -->
               <AceEditor
                 style="font-size: 18px"
                 v-model="selectedMacro.macroText"
@@ -272,10 +266,6 @@ import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
-import { codemirror } from "vue-codemirror";
-import "codemirror/mode/vbscript/vbscript.js";
-import "codemirror/lib/codemirror.css";
-import "codemirror/theme/solarized.css";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
 import "brace/snippets/sql";
@@ -300,7 +290,6 @@ export default {
     DxEmailRule,
     DxPatternRule,
     DxAsyncRule,
-    codemirror,
     DxCheckBox,
     DxScrollView,
     DxButton,

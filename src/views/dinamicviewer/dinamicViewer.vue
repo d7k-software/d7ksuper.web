@@ -494,10 +494,7 @@
     />
 
     <section-view v-if="type == 17" :url="url" :comp="comp" />
-    <lokasyon-goruntuleme
-      v-if="type == 0 && comp.key == 'TDLokasyonGoruntuleme'"
-      :comp="comp"
-    />
+
     <lokasyon-goruntule
       v-if="type == 0 && comp.key == 'LokasyonGoruntuleme'"
       :comp="comp"
@@ -623,7 +620,7 @@ import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
 import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
-import TDLokasyonGoruntuleme from "../cusomview/TDLokasyonGoruntuleme.vue";
+
 import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
 import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vue";
 
@@ -632,7 +629,7 @@ import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vu
 export default {
   components: {
     "ithalat-stoklari": OyuncakStokTablosuUcantay,
-    "lokasyon-goruntuleme": TDLokasyonGoruntuleme,
+
     "lokasyon-goruntule": LokasyonGoruntule,
     "lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,
     "dinamic-master-table": DinamicMasterTable,

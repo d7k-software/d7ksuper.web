@@ -459,11 +459,17 @@
         icon-pack="feather"
       />
 
-      <codemirror
+      <AceEditor
+        style="margin-left: 10px; margin-top: 1%; font-size: 15px"
         v-model="selectedQuery.queryText"
-        :options="cmOptions"
-        class="w-full"
-        style="margin-top: 10px"
+        height="350px"
+        width="97%"
+        lang="sql"
+        theme="monokai"
+        :options="{
+          tabSize: 4,
+          showPrintMargin: false,
+        }"
       />
       <vs-select
         autocomplete
@@ -572,11 +578,17 @@
         icon-pack="feather"
       />
 
-      <codemirror
+      <AceEditor
+        style="margin-left: 10px; margin-top: 1%; font-size: 15px"
         v-model="requestQueryAdd.queryText"
-        :options="cmOptions"
-        class="w-full"
-        style="margin-top: 10px"
+        height="350px"
+        width="97%"
+        lang="sql"
+        theme="monokai"
+        :options="{
+          tabSize: 4,
+          showPrintMargin: false,
+        }"
       />
       <br />
       <div id="account-manage-buttons" class="vx-col w-full flex">
@@ -584,13 +596,23 @@
           type="button"
           name="button"
           @click="addComKey"
-          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+          class="
+            vs-component vs-button
+            mr-4
+            vs-button-primary vs-button-filled
+            includeIcon
+          "
         >
           <span class="vs-button-text vs-button--text">Şirket </span></button
         ><button
           type="button"
           name="button"
-          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
+          class="
+            vs-component vs-button
+            mr-4
+            vs-button-primary vs-button-filled
+            includeIcon
+          "
           style="background: transparent"
           @click="addComYear"
         >
@@ -667,14 +689,7 @@
         :options="erpTypes"
         v-model="requestQueryAdd.erpType"
       />
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Veritabanı Tipi"
-        v-model="requestQueryAdd.erpDbType"
-      >
-        <vs-select-item :value="0" text="MSSQL" />
-        <vs-select-item :value="1" text="ORACLE" />
-      </vs-select> -->
+
       <span>Veritabanı Tipi</span>
       <v-select
         autocomplete
@@ -699,18 +714,14 @@
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/mode/sql";
 
 import PageView from "./components/pageView";
 import PermissonView from "./components/permissonView";
 
-import { codemirror } from "vue-codemirror";
-
-import "codemirror/mode/sql/sql.js";
-
-// import base style
-import "codemirror/lib/codemirror.css";
-
-import "codemirror/theme/solarized.css";
 import vSelect from "vue-select";
 
 export default {
@@ -974,9 +985,9 @@ export default {
       response =
         val.id +
         " - " +
-        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP"  ) +
+        (val.erpType == 0 ? "DinamoERP" : "FreeDomERP") +
         " - " +
-        (val.erpDbType == 0 ? "MSSQL" : "ORACLE" ) +
+        (val.erpDbType == 0 ? "MSSQL" : "ORACLE") +
         " - " +
         val.queryKey;
       return response;
@@ -986,8 +997,8 @@ export default {
     StatisticsCardLine,
     PageView,
     PermissonView,
-    codemirror,
     "v-select": vSelect,
+    AceEditor,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));

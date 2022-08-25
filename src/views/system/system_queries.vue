@@ -198,12 +198,6 @@
         icon-pack="feather"
       />
 
-      <!-- <codemirror
-        v-model="selectedQuery.queryText"
-        :options="cmOptions"
-        class="w-full"
-        style="margin-top: 10px"
-      /> -->
       <AceEditor
         style="margin-left: 10px; margin-top: 1%; font-size: 15px"
         v-model="selectedQuery.queryText"
@@ -339,12 +333,6 @@
         icon-pack="feather"
       />
 
-      <!-- <codemirror
-        v-model="requestQueryAdd.queryText"
-        :options="cmOptions"
-        class="w-full"
-        style="margin-top: 10px"
-      /> -->
       <AceEditor
         style="margin-left: 10px; margin-top: 1%; font-size: 15px"
         v-model="requestQueryAdd.queryText"
@@ -549,18 +537,12 @@ import {
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
-import { codemirror } from "vue-codemirror";
 
-import "codemirror/mode/sql/sql.js";
-
-// import base style
-import "codemirror/lib/codemirror.css";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
 import "brace/snippets/sql";
 import "brace/mode/sql";
 
-import "codemirror/theme/solarized.css";
 export default {
   data() {
     return {
@@ -733,7 +715,6 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     "v-select": vSelect,
-    codemirror,
     AceEditor,
   },
   mounted() {
