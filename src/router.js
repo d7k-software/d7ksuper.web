@@ -204,6 +204,11 @@ const router = new Router({
           component: () => import("./views/system/system_newqueries.vue"),
         },
         {
+          path: "/system/system_tvuser",
+          name: "system_tvuser",
+          component: () => import("./views/system/system_tvuser.vue"),
+        },
+        {
           path: "/system/system_tvPages",
           name: "system_tvPages",
           component: () => import("./views/system/system_tvPages.vue"),

@@ -582,7 +582,14 @@ export default {
         slug: "/system/system_tvPages",
         icon: "PlusIcon",
       };
+      var sub_menu_newMenu2 = {
+        url: "/system/system_tvuser",
+        name: "TV KULLANICI YETKİLERİ",
+        slug: "/system/system_tvuser",
+        icon: "UserPlusIcon",
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
+      menu_newMenu.items.push(sub_menu_newMenu2);
       returnedMenu.push(menu_newMenu);
     }
 

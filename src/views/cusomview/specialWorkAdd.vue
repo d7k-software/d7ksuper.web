@@ -69,7 +69,7 @@
         <span>Çalışma Tipi</span>
       </div>
       <div class="vx-col sm:w-2/5 w-full">
-        <vs-select class="selectExample w-full" v-model="workType">
+        <vs-select autocomplete class="selectExample w-full" v-model="workType">
           <vs-select-item
             class="selectExample w-full"
             :key="index"
