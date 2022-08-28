@@ -512,7 +512,10 @@
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'"
       :comp="comp"
     />
-
+    <turn-over-parameter
+      v-if="type == 0 && comp.key == 'TurnOverHedefRaporuParametreleri'"
+      :comp="comp"
+    />
 
   </div>
 </template>
@@ -634,6 +637,7 @@ import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vu
 import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
 
 import TurnOverHedefRaporu from "../cusomview/TurnOverHedefRaporu.vue";
+import TurnOverHedefRaporuParametreleri from "../cusomview/TurnOverHedefRaporuParametreleri.vue";
 
 
 
@@ -641,6 +645,7 @@ export default {
   components: {
     "ithalat-stoklari": OyuncakStokTablosuUcantay,
     "turn-over": TurnOverHedefRaporu,
+    "turn-over-parameter": TurnOverHedefRaporuParametreleri,
 
     "lokasyon-goruntule": LokasyonGoruntule,
     "lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,

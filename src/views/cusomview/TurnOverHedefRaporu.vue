@@ -23,8 +23,8 @@
           </vs-button>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-full">
-        <div class="vx-row w-full" style="margin-left: 0px">
+      <div class="vx-row w-full" style="margin-left: 0px;margin-top: 10px;"> 
+        <div class="vx-col w-full lg:w-full">
           <div class="vx-row w-full" style="width: 100%; margin: 0px">
             <DxDataGrid
               id="gridContainer"

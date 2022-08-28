@@ -100,7 +100,7 @@
         label="Yükseklik"
         v-model="requestComponentModel.height"
         min="1"
-        max="3"
+        max="2"
         :step="1"
       />
       <vs-input-number
