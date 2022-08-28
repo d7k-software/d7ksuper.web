@@ -53,6 +53,7 @@
                 allowed-page-sizes="20"
                 :show-info="false"
               />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
@@ -83,6 +84,15 @@
                 />
               </DxSummary>
               <DxColumn
+                :width="5"
+                alignment="center"
+                caption=""
+                :allow-editing="false"
+                data-field="DURUM"
+                cell-template="durumtemplate"
+                :allow-filtering="false"
+              />
+              <DxColumn
                 data-field="GRUBU"
                 :group-index="0"
                 caption="Ürün Grubu"
@@ -104,15 +114,15 @@
               />
               <DxColumn
                 data-field="STOK"
-                caption="Stok Miktarı"
+                caption="Diibli Stok"
                 :allow-editing="true"
                 dataType="number"
                 format="#,##0"
                 :visible="true"
               />
               <DxColumn
-                data-field="STOKDIB"
-                caption="Stok DIB"
+                data-field="DIIBSIZSTOK"
+                caption="Diibsiz Stok"
                 :allow-editing="true"
                 dataType="number"
                 format="#,##0"
@@ -167,6 +177,54 @@
                 :allow-editing="false"
                 :visible="true"
               />
+
+              <DxColumn
+                data-field="TAHMINI_DEPO_GIRIS_TARIHI"
+                caption="Tahmini Depo Giriş Tarihi"
+                dataType="date"
+                format="dd/MM/yyyy"
+                :allow-editing="false"
+                :visible="true"
+              />
+
+              <DxColumn
+                data-field="YUKLEME_TARIHI"
+                caption="Yükleme Tarihi"
+                dataType="date"
+                format="dd/MM/yyyy"
+                :allow-editing="false"
+                :visible="true"
+              />
+
+              <DxColumn
+                data-field="EN_GEC_SIPARIS_GECME_TARIHI"
+                caption="En Geç Sipariş Geçme Tarihi"
+                dataType="date"
+                format="dd/MM/yyyy"
+                :allow-editing="false"
+                :visible="true"
+              />
+
+              <DxColumn
+                data-field="BUGUN"
+                caption="Bugün"
+                dataType="date"
+                format="dd/MM/yyyy"
+                :allow-editing="false"
+                :visible="false"
+              />
+
+              <template #durumtemplate="{ data }">
+          <div>
+            <div
+              style="color: #9c0006; background-color: #ffc7ce"
+              v-if="data.data.EN_GEC_SIPARIS_GECME_TARIHI !== '' && data.data.BUGUN >= data.data.EN_GEC_SIPARIS_GECME_TARIHI"
+            >
+            !!!
+            </div>
+          </div>
+        </template>
+
             </DxDataGrid>
           </div>
         </div>
@@ -174,6 +232,8 @@
     </div>
   </div>
 </template>
+
+
 
 <script>
 import {
@@ -324,6 +384,13 @@ export default {
     async listele() {
       this.$vs.loading();
 
+      this.dataSource= new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
       var responseParam = await this.$http.get(
         "GenelAmacli/GetByRef01In?ref01=OyuncakStokTablosuUcantay"
       );
@@ -347,19 +414,36 @@ export default {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.GRUBU = dbdat.reftexT04;
         or.AYLIK = dbdat.refnuM06;
+        or.BUGUN = new Date();
 
         if (or.AYLIK > 0) {
           const d = new Date();
 
-          d.setDate(d.getDate() + Math.floor((or.STOK / dbdat.refnuM06) * 30));
+          d.setDate(d.getDate() + Math.floor(((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30));
           or.STOK_BITIS_TARIHI = d;
 
           const e = new Date();
           e.setDate(
             e.getDate() +
-              Math.floor(((or.STOK + or.SIPARIS) / dbdat.refnuM06) * 30)
+              Math.floor((((or.STOK + or.DIIBSIZSTOK) + or.SIPARIS) / dbdat.refnuM06) * 30)
           );
           or.STOK_YOL_BITIS_TARIHI = e;
+
+          const f = new Date();
+
+          f.setDate(f.getDate() + Math.floor((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25));
+          or.TAHMINI_DEPO_GIRIS_TARIHI = f;
+
+          const g = new Date();
+
+          g.setDate(g.getDate() + Math.floor(((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25)-45));
+          or.YUKLEME_TARIHI = g;
+
+          const i = new Date();
+
+          i.setDate(i.getDate() + Math.floor((((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25)-45)-60));
+          or.EN_GEC_SIPARIS_GECME_TARIHI = i;
+
         }
 
         this.dataSource
