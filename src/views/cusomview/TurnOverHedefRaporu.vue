@@ -23,7 +23,7 @@
           </vs-button>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-left: 0px;margin-top: 10px;"> 
+      <div class="vx-row w-full" style="margin-left: 0px;margin-top: 10px;">
         <div class="vx-col w-full lg:w-full">
           <div class="vx-row w-full" style="width: 100%; margin: 0px">
             <DxDataGrid
@@ -116,7 +116,7 @@
                 caption="Hedef Stok Maliyet"
                 :allow-editing="true"
                 dataType="number"
-                format="#,#0"
+                format="#,##0"
                 :visible="true"
               />
 
@@ -125,7 +125,7 @@
                 caption="Fark"
                 :allow-editing="true"
                 dataType="number"
-                format="#,#0"
+                format="#,##0"
                 :visible="true"
               />
 
@@ -289,8 +289,10 @@ export default {
       });
 
       var responseData = await this.$http.get(
-        "GenelAmacli/GetByRef01?ref01=OyuncakStokTablosuUcantay"
+        "GenelAmacli/GetByRef01?ref01=TurnOverHedefRaporuParametreleri"
       );
+
+      console.log(responseData);
 
 //-----------------------------------------------------------
       this.kriterler1 = {
@@ -327,14 +329,15 @@ export default {
 //-----------------------------------------------------------
 
       deger0.forEach((or) => {
-        var dbdat0 = responseData.data.filter((s) => s.reftexT02 == or.ANAGRUP && s.reftexT03 == or.MALZEME_CINSI )[0];
+        var dbdat0 = responseData.data.filter((s) => s.reftexT02 == or.ANAGRUP && s.reftexT03 == or.MALZEME_CINSI)[0];
         var dbdat1 = deger1.filter((s) => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI )[0];
         var dbdat2 = deger2.filter((s) => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI )[0];
         or.ANLIK_STOK_MALIYET = dbdat1 != null ? dbdat1.TUTAR : 0;
         or.ONCEKI_STOK_MALIYET = dbdat2 != null ? dbdat2.TUTAR : 0;
         or.MEVCUT_STOK_GUN = or.ONCEKI_STOK_MALIYET > 0 && or.ANLIK_STOK_MALIYET > 0 ? (30/(or.ONCEKI_STOK_MALIYET/or.ANLIK_STOK_MALIYET)):0;
         or.HEDEF_STOK_GUN = dbdat0 != null ? dbdat0.refnuM01 : 0;
-
+        or.HEDEF_STOK_MALIYET = or.ANLIK_STOK_MALIYET > 0 && or.MEVCUT_STOK_GUN > 0 ? (or.ANLIK_STOK_MALIYET / or.MEVCUT_STOK_GUN) * or.HEDEF_STOK_GUN : 0;
+        or.FARK = or.ANLIK_STOK_MALIYET - or.HEDEF_STOK_MALIYET;
         this.dataSource
           .store()
           .insert(or)
