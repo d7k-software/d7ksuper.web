@@ -332,6 +332,7 @@ export default {
     async deletePageControl(data) {
       console.log(data.data.id);
       this.selectedDelPage = data.data.id;
+
       this.response = await services.get(
         "Tv/GetPageUsing?id=" + this.selectedDelPage,
         this
@@ -340,6 +341,20 @@ export default {
         this.$vs.notify({
           title: "Uyarı",
           text: "Sayfa Şuan Kullanılıyor. Silme İşlemi Yapamazsınız.",
+          color: "danger",
+          position: "bottom-center",
+        });
+        return;
+      }
+      var dataResponse = await services.get(
+        "Tv/GetPageComponents/" + this.selectedDelPage,
+        this
+      );
+
+      if (dataResponse.length > 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Sayfa komponentleri mevcut. Silme İşlemi Yapamazsınız.",
           color: "danger",
           position: "bottom-center",
         });
