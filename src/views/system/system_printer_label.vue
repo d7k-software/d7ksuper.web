@@ -132,15 +132,7 @@
       <br />
       <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
 
-       <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="requestRoleAdd.customerId"
-        v-if="requestRoleAdd.roleAccessType == 1"
-      > -->
-      <!-- <span>Müşteri</span>
-      <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
+      <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
 
       <vs-select
         autocomplete
@@ -193,18 +185,11 @@
       <br />
       <vs-textarea label="Etiket" v-model="requestLabel.labelData" />
       <vs-textarea label="Etiket Satırı" v-model="requestLabel.rowLabelData" />
-      <!-- <vs-select
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="requestRoleAdd.customerId"
-        v-if="requestRoleAdd.roleAccessType == 1"
-      > -->
-      <!-- <span>Müşteri</span>
-      <v-select  :options="labelCustomers" :value="caption" :label="caption"/> -->
 
-      <!-- <vs-select
+      <span>Müşteri</span>
+      <vs-select
+        autocomplete
         class="selectExample w-full"
-        label="Müşteri"
         v-model="requestLabel.customerId"
       >
         <vs-select-item
@@ -213,28 +198,22 @@
           v-for="(labelCustomers, index) in labelCustomers"
           :key="index"
         />
-      </vs-select> -->
-
-      <span>Müşteri</span>
-      <v-select
-        autocomplete
-        v-model="requestLabel.customerId"
-        :options="labelCustomers"
-        :value="id"
-        label="caption"
-      >
-      </v-select>
+      </vs-select>
 
       <span>Komponent</span>
-      <v-select
-        autocomplete
-        v-model="requestLabel.bagliComponent"
-        :options="kopms"
-        :value="componentKey"
-        label="caption"
-      >
-      </v-select>
 
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        v-model="requestLabel.bagliComponent"
+      >
+        <vs-select-item
+          :value="kopm.componentKey"
+          :text="kopm.caption"
+          v-for="(kopm, index) in kopms"
+          :key="index"
+        />
+      </vs-select>
       <vs-input
         style="width: 100%"
         label="Karakter Sayısı - HTML ise maximum satır sayısı"
@@ -294,7 +273,7 @@ export default {
         labelData: "",
         bagliComponent: "",
         wrapCount: 0,
-        rowLabelData:""
+        rowLabelData: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -323,12 +302,11 @@ export default {
     async addLabel() {
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
 
-      this.requestLabel.customerId = this.requestLabel.customerId.id;
       await services.post("Printer/AddPrinterLabel", this.requestLabel, this);
       this.popupAdd = false;
       this.requestLabel.key = "";
       this.requestLabel.labelData = "";
-      this.requestLabel.rowLabelData="";
+      this.requestLabel.rowLabelData = "";
       this.requestLabel.customerId = "";
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);

@@ -4,7 +4,15 @@
     <!-- JUMBOTRON -->
     <div class="knowledge-base-jumbotron">
       <div
-        class="knowledge-base-jumbotron-content lg:p-32 md:p-24 sm:p-16 p-8 rounded-lg mb-base"
+        class="
+          knowledge-base-jumbotron-content
+          lg:p-32
+          md:p-24
+          sm:p-16
+          p-8
+          rounded-lg
+          mb-base
+        "
       >
         <h1 class="mb-1 text-white">DUYURULAR</h1>
         <p class="text-white">Tüm duyurularınızı takip edebilirsiniz</p>
@@ -164,6 +172,7 @@ export default {
   data() {
     return {
       notices: [],
+      addNoticeImagePopup: false,
       tempNotices: [],
       searchNotices: "",
       addNoticePopup: false,
