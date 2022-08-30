@@ -56,6 +56,11 @@
               :allow-editing="false"
               :visible="true"
             />
+            <DxColumn
+              data-field="bakimUcreti"
+              caption="Bakım Ücreti"
+              :width="130"
+            />
             <template #bakimTarihiTemplate="{ data }">
               <div>
                 <div
@@ -187,13 +192,23 @@
         label="Müşteri Adı"
         v-model="selectedCustomer.caption"
       />
+      <vs-input
+        style="width: 100%"
+        label="Bakım Ücreti"
+        type="number"
+        v-model="selectedCustomer.bakimUcreti"
+      />
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
           <p>Başlangıç Tarihi</p>
+
           <datepicker
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="selectedCustomer.baslangicTarihi"
             :format="format"
+            :language="languages.tr"
+            monday-first="true"
+            weekStart="0"
           ></datepicker>
         </div>
       </div>
@@ -205,6 +220,9 @@
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="selectedCustomer.bakimTarihi"
             :format="format"
+            :language="languages.tr"
+            monday-first="true"
+            weekStart="0"
           ></datepicker>
         </div>
       </div>
@@ -233,13 +251,21 @@
         label="Müşteri Adı"
         v-model="requestCustomer.caption"
       />
+      <vs-input
+        style="width: 100%"
+        label="Bakım Ücreti"
+        type="number"
+        v-model="requestCustomer.bakimUcreti"
+      />
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
           <p>Başlangıç Tarihi</p>
           <datepicker
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.baslangicTarihi"
+            :language="languages.tr"
             :format="format"
+            monday-first="true"
           ></datepicker>
         </div>
       </div>
@@ -250,7 +276,9 @@
           <datepicker
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.bakimTarihi"
+            :language="languages.tr"
             :format="format"
+            monday-first="true"
           ></datepicker>
         </div>
       </div>
@@ -284,13 +312,17 @@ import {
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
 import Datepicker from "vuejs-datepicker";
+
 import moment from "moment";
+import { locale, loadMessages } from "devextreme/localization";
+import * as lang from "vuejs-datepicker/src/locale";
+
 export default {
   data() {
     return {
       selectedCustomer: [],
       today: new Date(),
-
+      languages: lang,
       format: "dd/MM/yyyy",
       customers: [],
       isNavOpen: false,
@@ -308,6 +340,7 @@ export default {
         customerCode: "",
         bakimTarihi: "",
         baslangicTarihi: "",
+        bakimUcreti: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -329,7 +362,11 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     Datepicker,
+
     moment,
+    lang,
+    locale,
+    loadMessages,
   },
   metaInfo() {
     return {
@@ -343,9 +380,7 @@ export default {
       var dt = new Date(this.customers[0].bakimTarihi);
       var dt2 = new Date(this.today);
       var fark = Math.abs(dt - dt2);
-      console.log(fark);
       this.sonuc = Math.ceil(fark / (1000 * 60 * 60 * 24));
-      console.log(this.sonuc);
     },
     async getCompany() {
       this.$router.push({
@@ -389,6 +424,7 @@ export default {
       this.requestCustomer.caption = "";
       this.requestCustomer.bakimTarihi = "";
       this.requestCustomer.baslangicTarihi = "";
+      this.requestCustomer.bakimUcreti = "";
       this.getData();
     },
     async deleteCustomer() {
@@ -419,6 +455,9 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+  },
+  created() {
+    locale("tr");
   },
 };
 </script>

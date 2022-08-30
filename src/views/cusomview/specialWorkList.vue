@@ -159,7 +159,6 @@
             column="WorkTime"
             value-format="#,##0.0"
             summary-type="sum"
-            display-format="{0}"
             alignment="right"
           />
         </DxSummary>

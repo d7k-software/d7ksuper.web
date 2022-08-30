@@ -58,10 +58,29 @@
     </div>
     <div class="vx-row mb-6">
       <div class="vx-col sm:w-1/3 w-full">
+        <span>Tarih</span>
+      </div>
+      <div class="vx-col sm:w-1/3 w-full">
+        <datepicker
+          style="margin-bottom: 20px"
+          v-model="requestGraphic.workDate"
+          :language="languages.tr"
+          :format="format"
+          monday-first="true"
+        ></datepicker>
+      </div>
+    </div>
+    <div class="vx-row mb-6">
+      <div class="vx-col sm:w-1/3 w-full">
         <span>Çalışma Saati</span>
       </div>
       <div class="vx-col sm:w-2/5 w-full">
-        <vs-input class="w-full" v-model="requestGraphic.workTime" />
+        <vs-input
+          class="w-full"
+          type="number"
+          v-model="requestGraphic.workTime"
+          style="margin-bottom: 20px"
+        />
       </div>
     </div>
     <div class="vx-row mb-6">
@@ -69,7 +88,12 @@
         <span>Çalışma Tipi</span>
       </div>
       <div class="vx-col sm:w-2/5 w-full">
-        <vs-select autocomplete class="selectExample w-full" v-model="workType">
+        <vs-select
+          autocomplete
+          class="selectExample w-full"
+          v-model="workType"
+          style="margin-bottom: 30px"
+        >
           <vs-select-item
             class="selectExample w-full"
             :key="index"
@@ -81,14 +105,6 @@
       </div>
     </div>
 
-    <div class="vx-row mb-6">
-      <div class="vx-col sm:w-1/3 w-full">
-        <span>Tarih</span>
-      </div>
-      <div class="vx-col sm:w-2/3 w-full">
-        <flat-pickr v-model="requestGraphic.workDate" />
-      </div>
-    </div>
     <vs-row>
       <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
         <vs-button class="mr-3 mb-2" width="100%" @click="saveWork()"
@@ -238,6 +254,8 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
 import {
   DxValidator,
   DxRequiredRule,
@@ -251,6 +269,8 @@ import {
 export default {
   components: {
     DxSelectBox,
+    Datepicker,
+    lang,
     Field,
     Item,
     DxPopup,
@@ -310,7 +330,9 @@ export default {
       dacs: null,
       types: null,
       specialCustomer: "",
+      format: "dd/MM/yyyy",
       todoStatutes: [],
+      languages: lang,
       users: null,
       customer: null,
       musterI_AD: null,

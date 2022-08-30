@@ -165,6 +165,8 @@
         <div class="vx-col w-full" style="margin-top: 1%">
           <datepicker
             v-model="olusturmaTarihi"
+            :language="languages.tr"
+            monday-first="true"
             disabled
             style="width: 100% !important"
           ></datepicker>
@@ -177,7 +179,9 @@
         <div class="vx-col w-full" style="margin-top: 1%">
           <datepicker
             v-model="teslimTarihi"
+            :language="languages.tr"
             :disabled-date="disabledStartDate"
+            monday-first="true"
             style="width: 100% !important"
           ></datepicker>
         </div>
@@ -1152,7 +1156,6 @@ import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
 import saveAs from "file-saver";
-import * as lang from "vuejs-datepicker/src/locale";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import "flatpickr/dist/flatpickr.css";
@@ -1171,6 +1174,8 @@ import Item from "./customSelect/Item";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
+import { locale, loadMessages } from "devextreme/localization";
+import * as lang from "vuejs-datepicker/src/locale";
 
 var emitter = require("tiny-emitter/instance");
 import {
@@ -1241,6 +1246,9 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
+    lang,
+    locale,
+    loadMessages,
   },
   data() {
     return {
