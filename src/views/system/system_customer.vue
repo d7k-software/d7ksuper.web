@@ -207,7 +207,7 @@
             v-model="selectedCustomer.baslangicTarihi"
             :format="format"
             :language="languages.tr"
-            monday-first="true"
+            monday-first
             weekStart="0"
           ></datepicker>
         </div>
@@ -221,7 +221,7 @@
             v-model="selectedCustomer.bakimTarihi"
             :format="format"
             :language="languages.tr"
-            monday-first="true"
+            monday-first
             weekStart="0"
           ></datepicker>
         </div>
@@ -261,11 +261,11 @@
         <div class="vx-col w-full">
           <p>Başlangıç Tarihi</p>
           <datepicker
+            monday-first
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.baslangicTarihi"
             :language="languages.tr"
             :format="format"
-            monday-first="true"
           ></datepicker>
         </div>
       </div>
@@ -274,11 +274,11 @@
         <div class="vx-col w-full">
           <p>Bakım Tarihi</p>
           <datepicker
+            monday-first
             style="margin-top: 10px; margin-left: 10px; margin-bottom: 10px"
             v-model="requestCustomer.bakimTarihi"
             :language="languages.tr"
             :format="format"
-            monday-first="true"
           ></datepicker>
         </div>
       </div>

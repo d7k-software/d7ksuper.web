@@ -166,7 +166,7 @@
           <datepicker
             v-model="olusturmaTarihi"
             :language="languages.tr"
-            monday-first="true"
+            monday-first
             disabled
             style="width: 100% !important"
           ></datepicker>
@@ -181,7 +181,7 @@
             v-model="teslimTarihi"
             :language="languages.tr"
             :disabled-date="disabledStartDate"
-            monday-first="true"
+            monday-first
             style="width: 100% !important"
           ></datepicker>
         </div>

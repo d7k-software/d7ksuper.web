@@ -66,7 +66,7 @@
           v-model="requestGraphic.workDate"
           :language="languages.tr"
           :format="format"
-          monday-first="true"
+          monday-first
         ></datepicker>
       </div>
     </div>
