@@ -128,6 +128,15 @@
                 format="#,##0"
                 :visible="true"
               />
+
+              <DxColumn
+                data-field="STOKTOPLAM"
+                caption="Stok Toplam"
+                :allow-editing="true"
+                dataType="number"
+                format="#,##0"
+                :visible="true"
+              />
               <DxColumn
                 data-field="SIPARIS"
                 caption="Yoldakiler"
@@ -138,7 +147,7 @@
               />
               <DxColumn
                 data-field="TOPLAM"
-                caption="Toplam"
+                caption="Stok & Yoldakiler Toplam"
                 dataType="number"
                 format="#,##0"
                 :allow-editing="false"
@@ -152,14 +161,7 @@
                 :allow-editing="false"
                 :visible="true"
               />
-              <DxColumn
-                data-field="DEPOGIRISTARIH"
-                caption="Depo Giriş Tarihi"
-                dataType="date"
-                format="dd/MM/yyyy"
-                :allow-editing="false"
-                :visible="true"
-              />
+
               <DxColumn
                 data-field="STOK_BITIS_TARIHI"
                 caption="Stok Bitiş Tarihi"
@@ -431,17 +433,17 @@ export default {
 
           const f = new Date();
 
-          f.setDate(f.getDate() + Math.floor((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25));
+          f.setDate(f.getDate() + Math.floor((((or.STOK + or.DIIBSIZSTOK + or.SIPARIS) / dbdat.refnuM06) * 30)-25));
           or.TAHMINI_DEPO_GIRIS_TARIHI = f;
 
           const g = new Date();
 
-          g.setDate(g.getDate() + Math.floor(((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25)-45));
+          g.setDate(g.getDate() + Math.floor(((((or.STOK + or.DIIBSIZSTOK + or.SIPARIS) / dbdat.refnuM06) * 30)-25)-45));
           or.YUKLEME_TARIHI = g;
 
           const i = new Date();
 
-          i.setDate(i.getDate() + Math.floor((((((or.STOK + or.DIIBSIZSTOK) / dbdat.refnuM06) * 30)-25)-45)-60));
+          i.setDate(i.getDate() + Math.floor((((((or.STOK + or.DIIBSIZSTOK + or.SIPARIS) / dbdat.refnuM06) * 30)-25)-45)-60));
           or.EN_GEC_SIPARIS_GECME_TARIHI = i;
 
         }
