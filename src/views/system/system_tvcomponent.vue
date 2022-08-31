@@ -30,8 +30,11 @@
           <DxColumn data-field="chartDataUrl" caption="Data URL" />
           <DxColumn data-field="title" caption="Başlık" />
           <DxColumn data-field="chartRefreshTime" caption="Yenileme Zamanı" />
-          <DxColumn data-field="height" caption="Dikey Alan" />
-          <DxColumn data-field="width" caption="Yatay Alan" />
+          <DxColumn caption="Row Başlangıç" data-field="rowStart" />
+          <DxColumn caption="Row Bitiş" data-field="rowEnd" />
+          <DxColumn caption="Col Başlangıç" data-field="colStart" />
+          <DxColumn caption="Col Bitiş" data-field="colEnd" />
+
           <DxColumn
             caption="İşlem"
             :fixed="true"
@@ -95,21 +98,52 @@
         v-model="requestComponentModel.chartRefreshTime"
         :step="20"
       />
-
-      <vs-input-number
-        label="Yükseklik"
-        v-model="requestComponentModel.height"
-        min="1"
-        max="2"
-        :step="1"
-      />
-      <vs-input-number
-        label="Genişlik"
-        v-model="requestComponentModel.width"
-        min="1"
-        max="3"
-        :step="1"
-      />
+      <div class="vx-row" style="margin-top: 2%">
+        <div class="vx-col lg:w-6/12">
+          <vs-input-number
+            label="Row Başlangıç"
+            v-model="requestComponentModel.rowStart"
+            min="1"
+            max="3"
+            :step="1"
+          />
+        </div>
+        <div class="vx-col lg:w-6/12">
+          <vs-input-number
+            label="Row Bitiş"
+            v-model="requestComponentModel.rowEnd"
+            min="1"
+            max="3"
+            :step="1"
+            v-if="
+              requestComponentModel.rowEnd >= requestComponentModel.rowStart
+            "
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 2%">
+        <div class="vx-col lg:w-6/12">
+          <vs-input-number
+            label="Col Başlangıç"
+            v-model="requestComponentModel.colStart"
+            min="1"
+            max="3"
+            :step="1"
+          />
+        </div>
+        <div class="vx-col lg:w-6/12">
+          <vs-input-number
+            label="Col Bitiş"
+            v-model="requestComponentModel.colEnd"
+            min="1"
+            max="3"
+            v-if="
+              requestComponentModel.colEnd >= requestComponentModel.colStart
+            "
+            :step="1"
+          />
+        </div>
+      </div>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -196,21 +230,37 @@ export default {
       tempQuerys: [],
       selectedPage: [],
       popupDeletePage: false,
-      popupAdd: false,
+      popupAdd: true,
       requestComponentModel: {
         TvPageId: this.$route.params.tvpageId,
         chartType: "",
         chartDataUrl: "",
         title: "",
         chartRefreshTime: 60,
-        height: 1,
-        width: 1,
+        rowStart: 1,
+        rowEnd: 1,
+        colStart: 1,
+        colEnd: 1,
       },
     };
   },
 
   methods: {
     async addComponent() {
+      if (
+        this.requestComponentModel.rowStart >
+          this.requestComponentModel.rowEnd ||
+        this.requestComponentModel.colStart > this.requestComponentModel.colEnd
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Row veya Col başlangıcı bitişinden büyük olamaz ! ",
+          color: "danger",
+          position: "bottom-center",
+        });
+        return;
+      }
+
       if (
         this.requestComponentModel.TvPageId == undefined ||
         this.requestComponentModel.TvPageId == null
@@ -245,8 +295,11 @@ export default {
       this.requestComponentModel.chartDataUrl = "";
       this.requestComponentModel.title = "";
       this.requestComponentModel.chartRefreshTime = 60;
-      this.requestComponentModel.height = 0;
-      this.requestComponentModel.width = 0;
+      this.requestComponentModel.rowStart = 1;
+      this.requestComponentModel.rowEnd = 1;
+      this.requestComponentModel.colStart = 1;
+      this.requestComponentModel.colEnd = 1;
+
       this.listeleFull();
       this.popupAdd = false;
     },
