@@ -1,18 +1,7 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
+  <div>
     <div class="vx-row">
-      <!-- COL 2 -->
       <div class="vx-col w-full">
-        <!-- <vs-button
-          style="margin-left: 5px; float: right"
-          color="primary"
-          type="filled"
-          icon-pack="feather"
-          icon="icon-plus"
-          @click="popupAdd = true"
-          >Kullanıcılar</vs-button
-        > -->
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="users"
@@ -153,8 +142,7 @@ import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
-import DataSource from "devextreme/data/data_source";
-import ArrayStore from "devextreme/data/array_store";
+
 import services from "../../adminServices";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
@@ -186,6 +174,9 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
   },
   data() {
     return {
@@ -272,9 +263,7 @@ export default {
       title: "Kullanıcılar",
     };
   },
-  created() {
-    this.gridAyarGetir();
-  },
+  created() {},
   methods: {
     async gridAyarlariKaydet(state) {
       state.columns.forEach((element) => {
@@ -300,15 +289,7 @@ export default {
       };
       await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
     },
-    async gridAyarGetir() {
-      var ayarlar = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=system_alluser"
-      );
-      var columsData = ayarlar.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
-      }
-    },
+
     async getData() {
       this.$vs.loading();
       var response = await this.$http.get("v1/User/GetAllUsers", this);
@@ -381,20 +362,7 @@ export default {
       e.cancel = true;
     },
   },
-  components: {
-    DxDataGrid,
-    DxColumn,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-  },
+
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
@@ -417,6 +385,4 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 

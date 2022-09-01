@@ -230,7 +230,7 @@ export default {
       tempQuerys: [],
       selectedPage: [],
       popupDeletePage: false,
-      popupAdd: true,
+      popupAdd: false,
       requestComponentModel: {
         TvPageId: this.$route.params.tvpageId,
         chartType: "",
