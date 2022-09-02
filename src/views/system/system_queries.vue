@@ -1,5 +1,5 @@
 <template>
-  <div id="profile-page">
+  <div>
     <!-- COL AREA -->
     <div class="vx-row">
       <!-- COL 2 -->
@@ -544,6 +544,24 @@ import "brace/snippets/sql";
 import "brace/mode/sql";
 
 export default {
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxColumnFixing,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    "v-select": vSelect,
+    AceEditor,
+  },
   data() {
     return {
       selectedQuery: [],
@@ -699,24 +717,6 @@ export default {
       this.popupDeleteQueries = false;
     },
   },
-  components: {
-    DxDataGrid,
-    DxColumn,
-    DxColumnFixing,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-    "v-select": vSelect,
-    AceEditor,
-  },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
@@ -743,6 +743,4 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 
