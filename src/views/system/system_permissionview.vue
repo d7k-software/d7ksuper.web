@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="permissions"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -107,6 +107,7 @@
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni İzin Ekle" :active.sync="popupAdd">
       <vs-select
+        autocomplete
         class="selectExample w-full"
         label="Eklemek istediğiniz izini seçiniz"
         v-model="requestPermissionAdd.permissionId"
@@ -156,7 +157,7 @@ export default {
       },
       customers: [],
       permissions: [],
-      existPermission:[],
+      existPermission: [],
       tempRoles: [],
       isShowType: false,
       isNavOpen: false,
@@ -171,12 +172,12 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
-      requUpdatePer:{
-        caption:"",
-        permissionKey:"",
-        Id:0,
-        subPermissionId:0,
-        queryId:0
+      requUpdatePer: {
+        caption: "",
+        permissionKey: "",
+        Id: 0,
+        subPermissionId: 0,
+        queryId: 0,
       },
       requestPermissionAdd: {
         roleId: 0,
@@ -216,12 +217,17 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updatePermission() {
-      this.requUpdatePer.Id=this.selectedRole.permission.id;
-      this.requUpdatePer.caption=this.selectedRole.permission.caption;
-      this.requUpdatePer.permissionKey=this.selectedRole.permission.permissionKey;
-      this.requUpdatePer.subPermissionId=null;
-      this.requUpdatePer.queryId=null;
-      await services.post("Permission/UpdatePermission", this.requUpdatePer, this);
+      this.requUpdatePer.Id = this.selectedRole.permission.id;
+      this.requUpdatePer.caption = this.selectedRole.permission.caption;
+      this.requUpdatePer.permissionKey =
+        this.selectedRole.permission.permissionKey;
+      this.requUpdatePer.subPermissionId = null;
+      this.requUpdatePer.queryId = null;
+      await services.post(
+        "Permission/UpdatePermission",
+        this.requUpdatePer,
+        this
+      );
       notify("İzin Güncellendi", "success", 1500);
       this.popupActivo = false;
     },
@@ -252,7 +258,10 @@ export default {
       this.popupAdd = false;
     },
     async getPermissionExistAll() {
-      var response = await services.get(`Permission/GetPermissionsByUserNotExist/?roleId=${this.$route.params.roleId}`, this);
+      var response = await services.get(
+        `Permission/GetPermissionsByUserNotExist/?roleId=${this.$route.params.roleId}`,
+        this
+      );
 
       // `Permission/GetPermissionsByUserNotExist?roleId=${this.$route.params.roleId}`,this
       this.existPermission = response;
