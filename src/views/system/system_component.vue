@@ -1,5 +1,5 @@
 <template>
-  <div id="profile-page">
+  <div>
     <!-- COL AREA -->
     <div class="vx-row">
       <!-- COL 2 -->
@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="components"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :word-wrap-enabled="true"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
@@ -72,22 +72,6 @@
                     @click="shopPopup(data)"
                   ></vs-button>
                 </vx-tooltip>
-                <!-- <vx-tooltip text="Komponent Ekle">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="danger"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-flag"
-                    @click="
-                      () => {
-                        selectedComponent = data.data;
-                        openPermission(selectedComponent);
-                      }
-                    "
-                  ></vs-button>
-                </vx-tooltip> -->
               </div>
             </template>
             <DxGroupPanel :visible="true" />
@@ -146,7 +130,7 @@
           />
 
           <vs-select
-          autocomplete
+            autocomplete
             class="w-full"
             label="Menü Tipi"
             v-model="selectedComponent.componentType"
@@ -171,22 +155,11 @@
             label="Yeni Kolon Ayarınızı Ekleyin"
             v-model="selectedComponent.settingText"
           />
-          
+
           <vs-textarea
             label="Yeni Filtre Ayarınızı Ekleyin"
             v-model="selectedComponent.filterText"
           />
-
-          <!-- <vs-select
-            class="w-full"
-            label="Erişim Tipi"
-            v-model="selectedComponent.componentAccessType"
-          >
-            <vs-select-item :value="0" text="GENEL" />
-            <vs-select-item :value="1" text="MÜŞTERİ ÖZEL" />
-            <vs-select-item :value="2" text="FİRMA ÖZEL" />
-            <vs-select-item :value="3" text="KULLANICIYA ÖZEL" />
-          </vs-select> -->
 
           <vs-button
             style="width: 100%; margin-top: 10px"
@@ -255,7 +228,7 @@
         </vx-input-group>
         <span>Menu Tipi</span>
         <v-select
-        autocomplete
+          autocomplete
           label="menuValue"
           :value="id"
           :options="menutypes"
@@ -324,8 +297,23 @@ import {
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
 import vSelect from "vue-select";
-import { triggerHandler } from "devextreme/events";
+
 export default {
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxGrouping,
+    DxGroupPanel,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    "v-select": vSelect,
+  },
   data() {
     return {
       selectedComponent: [],
@@ -428,6 +416,7 @@ export default {
       addPagePopup: false,
       roles: [],
       selectedRole: {},
+
       componentRequest: {
         caption: "",
         componentKey: "",
@@ -444,7 +433,7 @@ export default {
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Ayarlar",
     };
   },
 
@@ -461,22 +450,6 @@ export default {
     shopPopup(data) {
       this.detailComponentPopup = true;
       this.selectedComponent = data.data;
-
-      // if (this.selectedCustomer.gender == 0) {
-      //   this.selectedGender = {
-      //     genderValue: "Erkek",
-      //     id: this.selectedCustomer.gender,
-      //   };
-      // } else {
-      //   this.selectedGender = {
-      //     genderValue: "Kadın",
-      //     id: this.selectedCustomer.gender,
-      //   };
-      // }
-
-      // this.selectedRole = this.roles.filter(
-      //   (s) => s.id == this.selectedCustomer.roleId
-      // )[0];
     },
     async openPermission(selectedCustomer) {
       this.$router.push({
@@ -498,8 +471,8 @@ export default {
       this.componentRequest.pageId = parseInt(this.$route.params.pageId);
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
-      this.componentRequest.componentType = this.componentRequest.componentType.id;
-      //this.componentRequest.componentKey = this.selectedComponentKey;
+      this.componentRequest.componentType =
+        this.componentRequest.componentType.id;
 
       await services
         .post("Component/AddComponent", this.componentRequest, this)
@@ -531,21 +504,7 @@ export default {
         });
     },
   },
-  components: {
-    DxDataGrid,
-    DxColumn,
-    DxGrouping,
-    DxGroupPanel,
-    DxPager,
-    DxPaging,
-    DxSearchPanel,
-    DxHeaderFilter,
-    DxFilterRow,
-    DxFilterPanel,
-    DxFilterBuilderPopup,
-    DxScrolling,
-    "v-select": vSelect,
-  },
+
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
     switch (uData.email) {
@@ -570,6 +529,4 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 
