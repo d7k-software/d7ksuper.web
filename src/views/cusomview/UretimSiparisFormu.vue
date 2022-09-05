@@ -242,7 +242,6 @@
       </div>
     </div>
 
-    <!-- <vs-divider /> -->
     <div
       class="vx-row w-full"
       style="width: 100%; margin: 0px; padding-bottom: 10px"
@@ -262,12 +261,8 @@
         :column-auto-width="true"
         column-resizing-mode="widget"
       >
-        <!-- column-resizing-mode="widget" -->
-
         <DxScrolling column-rendering-mode="virtual" />
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-              </DxSummary> -->
+
         <DxEditing
           :allow-updating="false"
           :allow-adding="false"
@@ -423,7 +418,7 @@
           :calculate-cell-value="orTutarHesapla"
           :visible="false"
         />
-        <!-- :calculate-cell-value="calcRowPrice" -->
+
         <DxColumn
           :width="80"
           data-field="KUR"
@@ -433,14 +428,6 @@
           caption="Kur"
           :visible="false"
         />
-        <!-- <DxColumn
-          :width="90"
-          data-field="PRICEUNIT"
-          alignment="center"
-          dataType="string"
-          caption="Para Birimi"
-          :allow-editing="false"
-        /> -->
 
         <DxColumn
           :width="90"
@@ -520,7 +507,7 @@
         </DxColumn>
 
         <DxColumn
-          :width="100"
+          :width="160"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="template1"
@@ -532,9 +519,31 @@
               style="
                 padding: 0.15rem 2rem !important;
                 padding-left: 0px !important;
+                background-color: orange !important;
+                width: 40px;
+              "
+              @click="montajOnay(data)"
+            >
+              <vx-tooltip
+                text="Montaj Onay"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                />
+              </vx-tooltip>
+            </vs-button>
+            <vs-button
+              style="
+                margin-left: 3px;
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
                 background-color: #6c7b8b !important;
                 width: 40px;
               "
+              @click="degerSecim(data)"
             >
               <vx-tooltip
                 text="Özellik Seçim"
@@ -544,7 +553,6 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-more-horizontal"
-                  @click="degerSecim(data)"
                 />
               </vx-tooltip>
             </vs-button>
@@ -556,6 +564,7 @@
                 background-color: #006400 !important;
                 width: 40px;
               "
+              @click="degerSecim3(data)"
             >
               <vx-tooltip
                 text="Üretim Aşamaları"
@@ -565,7 +574,6 @@
                   style="height: 100%"
                   icon-pack="feather"
                   icon="icon-check-square"
-                  @click="degerSecim3(data)"
                 />
               </vx-tooltip>
             </vs-button>
@@ -753,6 +761,72 @@
         </v-select>
       </div>
       <div class="wx-row" style="height: 300px"></div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Montaj Onay Ekranı"
+      :active.sync="popupMontaj"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="margin: auto">
+        <div class="vx-col" style="width: 100%; margin: 0px; margin-top: 10px">
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="montajKaydet()"
+            >KAYDET</vs-button
+          >
+        </div>
+        <div class="vx-col" style="width: 100%; margin: 0px !important">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
+            <DxDataGrid
+              :data-source="dataSourceMontaj"
+              width="100%"
+              height="650px"
+              :word-wrap-enabled="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="false"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :columns="columnsDetay1"
+              @selection-changed="onSelectionChanged"
+              :selected-row-keys="selectedRowKeys"
+              key-expr="ID"
+            >
+              <DxSelection
+                select-all-mode="none"
+                show-check-boxes-mode="always"
+                mode="multiple"
+              />
+              <DxPaging :enabled="false" />
+              <DxScrolling column-rendering-mode="virtual" />
+              <DxPager :show-page-size-selector="true" :show-info="true" />
+              <DxColumnFixing :enabled="false" />
+              <DxStateStoring
+                :enabled="false"
+                type="custom"
+                storage-key="storage"
+              />
+              <DxColumnChooser :enabled="false" />
+              <DxGroupPanel :visible="true" :allow-column-dragging="true" />
+              <DxHeaderFilter :visible="false" />
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" style="z-index: 10 !important" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="false" />
+            </DxDataGrid>
+          </div>
+        </div>
+      </div>
     </vs-popup>
 
     <vs-popup
@@ -1121,6 +1195,12 @@ export default {
           key: "ID",
         }),
       }),
+      dataSourceMontaj: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       dataSourceDetay2: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1290,8 +1370,10 @@ export default {
       popupAdd1: false,
       popupAdd2: false,
       popupAdd3: false,
+      popupMontaj: false,
       popupacilandata: null,
       popupacilandata2: null,
+      popupmontajdata: null,
       parabirimleri: null,
       sgk1leri: null,
       sgk2leri: null,
@@ -1331,6 +1413,55 @@ export default {
   },
 
   methods: {
+    async montajOnay(data) {
+      this.popupMontaj = true;
+      this.secilililerMontaj = [];
+      this.selectedRowKeysMontaj = [];
+
+      var users = JSON.parse(localStorage.getItem("UserData"));
+
+      this.popupmontajdata = data;
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
+        metin2: users.erpUserName,
+        queryKey: "UretimSiparisBilgilendirmeFormuMontaj",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      if (response !== null) {
+        this.dataSourceMontaj = new DataSource({
+          store: new ArrayStore({
+            data: JSON.parse(response.data.data.dataJson),
+            key: "ID",
+          }),
+        });
+        this.secilililerMontaj = this.dataSourceMontaj
+          .store()
+          ._array.filter((s) => s.DEGER.trim() === "E");
+        this.secilililerMontaj.forEach((s) => {
+          this.selectedRowKeysMontaj.push(s.ID);
+        });
+      } else {
+        this.dataSourceMontaj = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        });
+      }
+
+      this.$vs.loading.close();
+    },
+    async montajKaydet() {
+      console.log("Montaj Kaydet");
+    },
+
     async siparisAc(data) {
       this.siparisSecPopup = false;
 
@@ -1659,6 +1790,7 @@ export default {
 
       this.$vs.loading.close();
     },
+
     async getgk_1_leri(x) {
       if (this.gk_1_leri == null) {
         this.kriterler1 = {

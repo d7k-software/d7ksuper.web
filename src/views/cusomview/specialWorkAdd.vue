@@ -449,6 +449,13 @@ export default {
         notify("Çalışma Tipini seçiniz.", "error", 1000);
         return;
       }
+      if (
+        this.requestGraphic.workDate == null ||
+        this.requestGraphic.workDate == ""
+      ) {
+        notify("Çalışma Tarihi seçiniz.", "error", 1000);
+        return;
+      }
 
       if (
         this.selectedStatus == null ||
