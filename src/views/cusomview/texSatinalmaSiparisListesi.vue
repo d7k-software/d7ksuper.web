@@ -52,7 +52,7 @@
           @exporting="onExporting"
         >
           <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
+
           <DxScrolling column-rendering-mode="virtual" />
           <DxPager
             :show-page-size-selector="true"
@@ -73,11 +73,7 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <!-- <DxColumn
-              caption="İşlem"
-              cell-template="cariKartTemplate"
-              :width="120"
-            /> -->
+
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
               <vs-button
@@ -103,7 +99,6 @@
   </div>
 </template>
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -433,7 +428,6 @@ export default {
         }),
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
     },
     async initTable() {
@@ -449,13 +443,6 @@ export default {
   created() {
     this.initTable();
   },
-  // mounted() {
-  //   this.wasSidebarOpen = this.$store.state.reduceButton;
-  //   this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-  // },
-  // beforeDestroy() {
-  //   if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  // },
 };
 </script>
 <style lang="scss">
@@ -480,21 +467,11 @@ export default {
   margin-top: 10px;
 }
 
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   display: none;
   position: absolute;
@@ -507,9 +484,6 @@ export default {
   display: block;
 }
 
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
 }

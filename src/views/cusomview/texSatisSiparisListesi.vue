@@ -73,11 +73,7 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <!-- <DxColumn
-              caption="İşlem"
-              cell-template="cariKartTemplate"
-              :width="120"
-            /> -->
+
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
               <vs-button
@@ -103,7 +99,6 @@
   </div>
 </template>
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -318,7 +313,6 @@ export default {
         }),
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
     },
     async initTable() {
@@ -334,13 +328,6 @@ export default {
   created() {
     this.initTable();
   },
-  // mounted() {
-  //   this.wasSidebarOpen = this.$store.state.reduceButton;
-  //   this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-  // },
-  // beforeDestroy() {
-  //   if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  // },
 };
 </script>
 <style lang="scss">

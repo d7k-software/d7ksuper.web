@@ -260,9 +260,6 @@
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-              </DxSummary> -->
         <DxEditing
           :allow-updating="true"
           :allow-adding="false"
@@ -1046,8 +1043,6 @@ export default {
           degerE[0].IMALATAMBCODE !== "" ? degerE[0].IMALATAMBCODE : null
         );
         this.STOK20E.TARIH = degerE[0].TARIH;
-        //this.STOK20E.AMBCODE = degerE[0].AMBCODE;
-        //this.STOK20E.IMALATAMBCODE = degerE[0].IMALATAMBCODE;
 
         this.kriterler1 = {
           metin1: this.STOK20E.EVRAKNO,
@@ -1119,8 +1114,6 @@ export default {
       this.anlikQr = data.data.SERINO;
       var etiket = await this.etiketGetir(data.data.ETIKET_TIPI);
       var printContent = this.etiketeGonder(etiket, data.data);
-      //var printContent = this.etiketDoldur(etiket, data.data);
-      //printContent = this.etiketDoldur(etiket, data.data);
 
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
@@ -1167,8 +1160,6 @@ export default {
           })
           .then(() => self.dataSource.reload());
       });
-
-      //self.EvrakYukle(evrakno, "");
     });
   },
 };
@@ -1198,36 +1189,22 @@ export default {
   margin-top: 10px;
 }
 
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   display: none;
   position: absolute;
   z-index: 1;
 }
 
-/* Links inside the dropdown */
 .dropdown-content a {
   text-decoration: none;
   display: block;
 }
 
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
 }

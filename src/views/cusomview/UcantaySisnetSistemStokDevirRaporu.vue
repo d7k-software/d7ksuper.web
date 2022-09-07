@@ -996,13 +996,13 @@ export default {
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "ReqData",
         Value: reqDataValue,
-      }); //Burada SOAP için gidecek isteğin datası
+      });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "UrlPath",
         Value:
           "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding",
-      }); //Burada hedef controller vermek gibi çünkü sistemdeki url ana url buda devamı olamlı
+      });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "SOAPAction",
@@ -1126,10 +1126,7 @@ export default {
       this.sisnetSatislar = sqlResult.data;
     },
   },
-  async created() {
-    //this.OracleIstek();
-    //this.SoapServisiCalistirma();
-  },
+  async created() {},
 };
 </script>
 <style lang="scss">

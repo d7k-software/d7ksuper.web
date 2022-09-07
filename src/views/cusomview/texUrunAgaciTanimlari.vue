@@ -50,8 +50,7 @@
         </div>
       </div>
     </div>
-    <!-- {{this.comp.key}} -->
-    <!-- {{this.stokKodu}} -->
+
     <div v-if="comp.key == 'TexStokKartTanimlariEkstraforUBOM'">
       mecit
       {{ this.comp.key }}

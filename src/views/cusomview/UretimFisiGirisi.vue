@@ -212,9 +212,6 @@
       </div>
     </div>
 
-    <!-- <vs-divider />
-
-    <vs-divider /> -->
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
       <DxDataGrid
         id="gridContainer"
@@ -226,9 +223,6 @@
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-              </DxSummary> -->
         <DxEditing
           :allow-updating="true"
           :allow-adding="false"
@@ -893,8 +887,6 @@ export default {
         this.getIMALATAMBCODE(
           degerE[0].IMALATAMBCODE !== "" ? degerE[0].IMALATAMBCODE : null
         );
-        //this.STOK20E.AMBCODE = degerE[0].AMBCODE;
-        //this.STOK20E.IMALATAMBCODE = degerE[0].IMALATAMBCODE;
 
         this.kriterler1 = {
           metin1: this.STOK20E.EVRAKNO,
@@ -965,8 +957,6 @@ export default {
           })
           .then(() => self.dataSource.reload());
       });
-
-      //self.EvrakYukle(evrakno, "");
     });
   },
 };
@@ -1014,36 +1004,22 @@ function yazdir(data) {
   margin-top: 10px;
 }
 
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   display: none;
   position: absolute;
   z-index: 1;
 }
 
-/* Links inside the dropdown */
 .dropdown-content a {
   text-decoration: none;
   display: block;
 }
 
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
 }

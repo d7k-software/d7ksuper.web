@@ -601,7 +601,6 @@
   </div>
 </template>
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -996,26 +995,11 @@ export default {
       }
     },
     async urunAgaciGit(deger) {
-
-      // var data = {
-      //   KOD: deger.data.KOD,
-      //  AD: deger.data.AD,
-      //   TEXT_TECH_1: deger.data.TEXT_TECH_1,
-      // };
-      // emitter.emit("UrunAgaciniYukle", data);
-      // emitter.emit("SayfaDegis", 1);
       emitter.emit("SayfaDegis", 1);
 
       emitter.emit("HangiSatir", deger.data);
     },
     async urunPaketlemeAgaciGit(deger) {
-      // var data = {
-      //   KOD: deger.data.KOD,
-      //  AD: deger.data.AD,
-      //   TEXT_TECH_1: deger.data.TEXT_TECH_1,
-      // };
-      // emitter.emit("UrunAgaciniYukle", data);
-      // emitter.emit("SayfaDegis", 1);
       emitter.emit("SayfaDegis", 2);
 
       emitter.emit("HangiSatir", deger.data);
@@ -1157,7 +1141,6 @@ export default {
         }
       }
 
-
       return true;
     },
     async getKTA_DESENler() {
@@ -1279,7 +1262,6 @@ export default {
         }),
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
     },
     async popupTemizle() {
@@ -1579,22 +1561,17 @@ export default {
   display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   display: none;
   position: absolute;
   z-index: 1;
 }
 
-/* Links inside the dropdown */
 .dropdown-content a {
   text-decoration: none;
   display: block;
 }
 
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
 }

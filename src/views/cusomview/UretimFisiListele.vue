@@ -111,16 +111,7 @@
           </div>
         </div>
       </div>
-      <!-- COL 2 -->
-      <!-- <div class="vx-col w-full">
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
-      </div> -->
-      <!-- COL 2 -->
+
       <div class="vx-row options w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -511,21 +502,11 @@ function dateConvert(deger) {
   margin-top: 10px;
 }
 
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   display: none;
   position: absolute;
@@ -538,9 +519,6 @@ function dateConvert(deger) {
   display: block;
 }
 
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
 .dropdown:hover .dropdown-content {
   display: block;
 }

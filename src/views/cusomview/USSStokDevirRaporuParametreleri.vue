@@ -42,26 +42,6 @@
             LİSTELE
           </vs-button>
         </div>
-        <!-- <div
-          class="vx-col w-full lg:w-2/12"
-          style="
-            height: 100%;
-            padding-left: 3px;
-            padding-right: 3px;
-            float: right !important;
-          "
-        >
-          <vs-button
-            color="danger"
-            icon="icon-print"
-            icon-pack="feather"
-            class="w-full"
-            style="height: 100%; float: right !important"
-            @click="listele"
-          >
-            DATALARI GETİR
-          </vs-button>
-        </div> -->
       </div>
       <div class="vx-col w-full lg:w-full">
         <div class="vx-row w-full">

@@ -306,10 +306,6 @@ button {
 
 #data-list-list-view {
   .vs-con-table {
-    /*
-      Below media-queries is fix for responsiveness of action buttons
-      Note: If you change action buttons or layout of this page, Please remove below style
-    */
     @media (max-width: 689px) {
       .vs-table--search {
         margin-left: 0;
