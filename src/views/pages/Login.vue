@@ -238,8 +238,8 @@ export default {
             } else {
               this.companies = data.data.data.companies;
               this.$vs.loading.close();
-              this.popupActive = true;
               this.token = data.data.data.jwToken;
+              this.popupActive = true;
             }
           }
         })

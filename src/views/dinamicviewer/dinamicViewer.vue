@@ -2,8 +2,8 @@
   <div>
     <crm-added
       v-if="type == 0 && page != null && page.includes('GetSalesActivities')"
-    >
-    </crm-added>
+    />
+
     <grp-added v-if="type == 0 && page != null && page.includes('GetGraphics')">
     </grp-added>
     <todo-added v-if="type == 0 && page != null && page.includes('GetTodo')">
@@ -516,18 +516,17 @@
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporuParametreleri'"
       :comp="comp"
     />
-
   </div>
 </template>
 
 <script>
-import DinamicMasterTable from "./dinamicMasterTable";
+//import DinamicMasterTable from "./dinamicMasterTable";
 import DinamicApexChart from "./dinamicApexPieChart";
 import DinamicApexColumnChart from "./dinamicApexColumnChart";
-import DinamicTable from "./dinamicTable";
+//import DinamicTable from "./dinamicTable";
 import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
-import CrmAdded from "../cusomview/crmAdded";
+//import CrmAdded from "../cusomview/crmAdded";
 import TodoAdd from "../cusomview/todoAdd";
 import SpecialCreate from "../cusomview/specialWorkAdd";
 import SpecialGetWorkFull from "../cusomview/specialWorkList";
@@ -629,32 +628,62 @@ import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistem
 import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
-import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
+//import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 
-import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
-import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vue";
-
-import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
-
-import TurnOverHedefRaporu from "../cusomview/TurnOverHedefRaporu.vue";
-import TurnOverHedefRaporuParametreleri from "../cusomview/TurnOverHedefRaporuParametreleri.vue";
-
-
+//import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
+//import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vue";
+//import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
+//import TurnOverHedefRaporu from "../cusomview/TurnOverHedefRaporu.vue";
+//import TurnOverHedefRaporuParametreleri from "../cusomview/TurnOverHedefRaporuParametreleri.vue";
 
 export default {
   components: {
-    "ithalat-stoklari": OyuncakStokTablosuUcantay,
-    "turn-over": TurnOverHedefRaporu,
-    "turn-over-parameter": TurnOverHedefRaporuParametreleri,
+    "dinamic-master-table": () =>
+      import(/*webpackChunkName:"dinamicMasterTable"*/ "./dinamicMasterTable"),
+    "lokasyon-goruntule": () =>
+      import(
+        /*webpackChunkName:"LokasyonGoruntuleme"*/ "../cusomview/LokasyonGoruntuleme.vue"
+      ),
+    "lokasyon-goruntule-ekstra": () =>
+      import(
+        /*webpackChunkName:"LokasyonGoruntulemeEkstra"*/ "../cusomview/LokasyonGoruntulemeEkstra.vue"
+      ),
+    "ithalat-stoklari": () =>
+      import(
+        /*webpackChunkName:"OyuncakStokTablosuUcantay"*/ "../cusomview/OyuncakStokTablosuUcantay.vue"
+      ),
 
-    "lokasyon-goruntule": LokasyonGoruntule,
-    "lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,
-    "dinamic-master-table": DinamicMasterTable,
+    "turn-over": () =>
+      import(
+        /*webpackChunkName:"TurnOverHedefRaporu"*/ "../cusomview/TurnOverHedefRaporu.vue"
+      ),
+    "turn-over-parameter": () =>
+      import(
+        /*webpackChunkName:"TurnOverHedefRaporuParametreleri"*/ "../cusomview/TurnOverHedefRaporuParametreleri.vue"
+      ),
+    "dinamic-table": () =>
+      import(/*webpackChunkName:"dinamicTable"*/ "./dinamicTable"),
+
+    "crm-added": () =>
+      import(/*webpackChunkName:"crmAdded"*/ "../cusomview/crmAdded"),
+
+    "ucantay-SisnetAracStoklari": () =>
+      import(
+        /*webpackChunkName:"SisnetAracStoklari"*/ "../cusomview/SisnetAracStoklari"
+      ),
+
+    //"dinamic-master-table": DinamicMasterTable,
+    //"lokasyon-goruntule": LokasyonGoruntule,
+    //"lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,
+    //"ithalat-stoklari": OyuncakStokTablosuUcantay,
+    //"turn-over": TurnOverHedefRaporu,
+    //"turn-over-parameter": TurnOverHedefRaporuParametreleri,
     "barkod-temelli": BarkodTemelli,
-    "dinamic-table": DinamicTable,
+
+    //"dinamic-table": DinamicTable,
     "dinamic-stock": DinamicStock,
     "dinamic-pivot": DinamicPivot,
-    "crm-added": CrmAdded,
+    //"crm-added": CrmAdded,
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,
     "special-work-added": SpecialCreate,
@@ -739,7 +768,8 @@ export default {
     "ucantay-SistemPazarlamaSatislari": SistemPazarlamaSatislari,
     "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
     "ucantay-SisnetSatislari": SisnetSatislari,
-    "ucantay-SisnetAracStoklari": SisnetAracStoklari,
+    //"ucantay-SisnetAracStoklari": SisnetAracStoklari,
+
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
     "rapor-sevkiyatRaporuUrun": SevkiyatRaporuUrun,
