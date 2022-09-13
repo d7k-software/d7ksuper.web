@@ -525,7 +525,7 @@
               @click="montajOnay(data)"
             >
               <vx-tooltip
-                text="Montaj Onay"
+                text="Montaj Bildirim"
                 style="text-align: center; margin: auto"
               >
                 <vs-avatar
@@ -764,7 +764,7 @@
     </vs-popup>
     <vs-popup
       class="holamundo"
-      title="Montaj Onay Ekranı"
+      title="Montaj Bildirim Ekranı"
       :active.sync="popupMontaj"
       style="z-index: 9 !important"
     >
@@ -797,7 +797,7 @@
               :remote-operations="false"
               column-resizing-mode="widget"
               :column-min-width="50"
-              :columns="columnsDetay1"
+              :columns="columnsDetay2"
               @selection-changed="onSelectionChanged"
               :selected-row-keys="selectedRowKeys"
               key-expr="ID"
@@ -1264,6 +1264,39 @@ export default {
           width: "100px",
         },
       ],
+      columnsDetay2: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false,
+        },
+        {
+          visibleIndex: 2,
+          caption: "Stok kodu",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true,
+          width: "120px",
+        },
+        {
+          visibleIndex: 2,
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          visible: true,
+          width: "560px",
+        },
+        {
+          visibleIndex: 2,
+          caption: "Değer",
+          dataField: "DEGER",
+          dataType: "string",
+          visible: false,
+          width: "100px",
+        },
+      ],
       columnsDetay3: [
         {
           visibleIndex: 0,
@@ -1415,17 +1448,19 @@ export default {
   methods: {
     async montajOnay(data) {
       this.popupMontaj = true;
-      this.secilililerMontaj = [];
-      this.selectedRowKeysMontaj = [];
+      this.secilililer = [];
+      this.selectedRowKeys = [];
 
       var users = JSON.parse(localStorage.getItem("UserData"));
-
+      console.log(data.data);
       this.popupmontajdata = data;
       this.$vs.loading();
+      var artno = this.TEKL40E.EVRAKNO.trim() + data.data.ID;
 
       this.kriterler1 = {
-        metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
+        metin1: data.data.KOD,
         metin2: users.erpUserName,
+        metin3: artno,
         queryKey: "UretimSiparisBilgilendirmeFormuMontaj",
       };
 
@@ -1433,7 +1468,7 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-
+console.log(response.data.data.dataJson);
       if (response !== null) {
         this.dataSourceMontaj = new DataSource({
           store: new ArrayStore({
@@ -1441,11 +1476,11 @@ export default {
             key: "ID",
           }),
         });
-        this.secilililerMontaj = this.dataSourceMontaj
+        this.secilililer = this.dataSourceMontaj
           .store()
-          ._array.filter((s) => s.DEGER.trim() === "E");
-        this.secilililerMontaj.forEach((s) => {
-          this.selectedRowKeysMontaj.push(s.ID);
+          ._array.filter((s) => s.DEGER === 1);
+        this.secilililer.forEach((s) => {
+          this.selectedRowKeys.push(s.ID);
         });
       } else {
         this.dataSourceMontaj = new DataSource({
@@ -1458,10 +1493,111 @@ export default {
 
       this.$vs.loading.close();
     },
-    async montajKaydet() {
-      console.log("Montaj Kaydet");
-    },
 
+ async montajKaydet() {
+      //this.$vs.loading();
+
+      var artno = this.TEKL40E.EVRAKNO.trim() + this.popupmontajdata.data.ID;
+
+      var satirdata = this.dataSourceMontaj.store()._array;
+      // const req = [];
+      satirdata.forEach(async (or) => {
+        // const reqItem = {
+        //   KOD: or.KOD,
+        //   AD: or.AD,
+        //   DEGER:
+        //     this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
+        //       .length > 0
+        //       ? 1
+        //       : 0,
+        // };
+        // req.push(reqItem);
+
+              this.kriterler1 = {
+              metin1: artno,
+              metin2: or.KOD,
+              metin3: this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
+              .length > 0
+              ? "1"
+              : "0",
+              queryKey: "UretimSiparisBilgilendirmeFormuMontajUpdate",
+            };
+console.log(this.kriterler1);
+            var response = await this.$http.post(
+              "v1/Dynamic/GetQueryReplaceData",
+              this.kriterler1
+            );
+          console.log(response+"deg");
+
+      });
+      this.popupMontaj = false;
+      return;
+
+      // var jsonmodel = {
+      //   data: req,
+      // };
+
+      // var jsonconvert = JSON.stringify(jsonmodel);
+
+      // var request = {
+      //   FunctionName: "stok40tKtaKaydet",
+      //   MacroName: "D7KSUP009",
+      //   JsonParams: jsonconvert,
+      // };
+
+      // this.$vs.loading();
+      // var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+
+      // if (response0.succeeded == false) {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: response0.message,
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      //   this.$vs.loading.close();
+
+      //   return;
+      // }
+      // try {
+      //   var response = JSON.parse(response0.data.data);
+      //   this.$vs.loading.close();
+      //   if (response == null) {
+      //     this.$vs.dialog({
+      //       color: "danger",
+      //       title: "Hata",
+      //       text: "Hata Oluştu.! Tekrar denermisiniz.!",
+      //       acceptText: "Kapat",
+      //       accept: null,
+      //     });
+      //     return;
+      //   }
+
+      //   if (response.result == false) {
+      //     this.$vs.dialog({
+      //       color: "danger",
+      //       title: "Hata",
+      //       text: response.message,
+      //       acceptText: "Kapat",
+      //       accept: null,
+      //     });
+      //   } else {
+      //     this.popupAdd1 = false;
+      //     this.popupAdd3 = false;
+      //   }
+      // } catch {
+      //   this.$vs.loading.close();
+
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: "bir sorun oluştu lütfen tekrar deneyin.!",
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      // }
+    },
     async siparisAc(data) {
       this.siparisSecPopup = false;
 
