@@ -507,7 +507,7 @@
         </DxColumn>
 
         <DxColumn
-          :width="160"
+          :width="190"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="template1"
@@ -515,15 +515,9 @@
 
         <template #template1="{ data }">
           <div class="row">
-              <vs-button
-              :disabled ="renkYetki"
-              style="
-                padding: 0.15rem 2rem !important;
-                padding-left: 0px !important;
-                background-color: orange !important;
-                width: 40px;
-              "
-              @click="montajOnay(data)"
+            <vs-button
+              :style="`padding: 0.15rem 2rem !important;padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${renkGor}`"
+              @click="renkSec(data)"
             >
               <vx-tooltip
                 text="Renk Seçimi"
@@ -532,7 +526,7 @@
                 <vs-avatar
                   style="height: 100%"
                   icon-pack="feather"
-                  icon="icon-edit"
+                  icon="icon-aperture"
                 />
               </vx-tooltip>
             </vs-button>
@@ -844,6 +838,96 @@
               <DxFilterPanel :visible="false" style="z-index: 10 !important" />
               <DxGrouping :auto-expand-all="true" />
               <DxExport :enabled="false" />
+            </DxDataGrid>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Renk Seçim Ekranı"
+      :active.sync="popupRenk"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="margin: auto">
+        <div class="vx-col" style="width: 100%; margin: 0px; margin-top: 10px">
+          <vs-button
+            class="w-full"
+            color="success"
+            type="border"
+            @click="renkKaydet()"
+            >KAYDET</vs-button
+          >
+        </div>
+        <div class="vx-col" style="width: 100%; margin: 0px !important">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
+            <DxDataGrid
+              :data-source="dataSourceRenk"
+              width="100%"
+              height="650px"
+              :word-wrap-enabled="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="false"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              key-expr="ID"
+            >
+              <DxPaging :enabled="false" />
+              <DxScrolling column-rendering-mode="virtual" />
+              <DxPager :show-page-size-selector="true" :show-info="true" />
+              <DxColumnFixing :enabled="false" />
+              <DxStateStoring
+                :enabled="false"
+                type="custom"
+                storage-key="storage"
+              />
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                :use-icons="true"
+                mode="cell"
+              />
+              <DxColumnChooser :enabled="false" />
+              <DxGroupPanel :visible="true" :allow-column-dragging="true" />
+              <DxHeaderFilter :visible="false" />
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" style="z-index: 10 !important" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="false" />
+              <DxColumn data-field="ID" :visible="false"></DxColumn>
+              <DxColumn
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              ></DxColumn>
+              <DxColumn
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+                :visible="true"
+              >
+              </DxColumn>
+
+              <DxColumn
+                data-field="RENK"
+                caption="Renk Seçimi"
+                :allow-editing="true"
+              >
+                <DxLookup
+                  :data-source="renkler"
+                  display-expr="AD"
+                  value-expr="KOD"
+                />
+              </DxColumn>
             </DxDataGrid>
           </div>
         </div>
@@ -1222,6 +1306,12 @@ export default {
           key: "ID",
         }),
       }),
+      dataSourceRenk: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       dataSourceDetay2: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1359,6 +1449,7 @@ export default {
           width: "100px",
         },
       ],
+
       sevkcounterDanger: 50,
       notcounterDanger: 70,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
@@ -1428,6 +1519,7 @@ export default {
       popupacilandata: null,
       popupacilandata2: null,
       popupmontajdata: null,
+      popuprenkdata: null,
       parabirimleri: null,
       sgk1leri: null,
       sgk2leri: null,
@@ -1461,20 +1553,101 @@ export default {
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
       secilililer: [],
+      secilililerRenk: [],
       aktifPopupAc: false,
       siparisSecPopup: false,
-      renkYetki:true,
+      renkYetki: true,
+      popupRenk: false,
+      renkler: null,
+      renkGor: "",
     };
   },
 
   methods: {
+    async renkKaydet() {
+      var artno = this.TEKL40E.EVRAKNO.trim() + this.popuprenkdata.data.ID;
+      var satirdata = this.dataSourceRenk.store()._array;
+      satirdata.forEach(async (or) => {
+        this.kriterler1 = {
+          metin1: artno,
+          metin2: or.KOD,
+          metin3: or.RENK,
+          queryKey: "UretimSiparisBilgilendirmeFormuRenkUpdate",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+      });
+      this.popupRenk = false;
+      return;
+    },
+    async renkSec(data) {
+      this.popupRenk = true;
+      this.secilililerRenk = [];
+      this.selectedRowKeys = [];
+      await this.renkleriGetir();
+      var users = JSON.parse(localStorage.getItem("UserData"));
+      //console.log(data.data);
+      this.popuprenkdata = data;
+      this.$vs.loading();
+      var artno = this.TEKL40E.EVRAKNO.trim() + data.data.ID;
+      this.kriterler1 = {
+        metin1: data.data.KOD.trim(),
+        metin2: artno,
+        queryKey: "UretimSiparisBilgilendirmeFormuUretilecekParcalar",
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      if (response !== null) {
+        this.dataSourceRenk = new DataSource({
+          store: new ArrayStore({
+            data: JSON.parse(response.data.data.dataJson),
+            key: "ID",
+          }),
+        });
+        this.secilililerRenk = this.dataSourceRenk
+          .store()
+          ._array.filter((s) => s.DEGER === 1);
+        this.secilililerRenk.forEach((s) => {
+          this.selectedRowKeys.push(s.ID);
+        });
+      } else {
+        this.dataSourceRenk = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        });
+      }
+      console.log("Renkler: ", this.renkler);
+      // renkler
+
+      this.$vs.loading.close();
+    },
+    async renkleriGetir() {
+      this.kriterler1 = {
+        queryKey: "UretimSiparisFormuRenkler",
+      };
+
+      var renklerIstegiSonucu = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.renkler = JSON.parse(renklerIstegiSonucu.data.data.dataJson);
+    },
     async montajOnay(data) {
       this.popupMontaj = true;
       this.secilililer = [];
       this.selectedRowKeys = [];
 
       var users = JSON.parse(localStorage.getItem("UserData"));
-      console.log(data.data);
+      //console.log(data.data);
       this.popupmontajdata = data;
       this.$vs.loading();
       var artno = this.TEKL40E.EVRAKNO.trim() + data.data.ID;
@@ -1516,109 +1689,33 @@ export default {
       this.$vs.loading.close();
     },
 
- async montajKaydet() {
+    async montajKaydet() {
       //this.$vs.loading();
 
       var artno = this.TEKL40E.EVRAKNO.trim() + this.popupmontajdata.data.ID;
 
       var satirdata = this.dataSourceMontaj.store()._array;
-      // const req = [];
-      satirdata.forEach(async (or) => {
-        // const reqItem = {
-        //   KOD: or.KOD,
-        //   AD: or.AD,
-        //   DEGER:
-        //     this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
-        //       .length > 0
-        //       ? 1
-        //       : 0,
-        // };
-        // req.push(reqItem);
 
-              this.kriterler1 = {
-              metin1: artno,
-              metin2: or.KOD,
-              metin3: this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
+      satirdata.forEach(async (or) => {
+        this.kriterler1 = {
+          metin1: artno,
+          metin2: or.KOD,
+          metin3:
+            this.secilililer.filter((s) => s.ID.trim() === or.ID.trim())
               .length > 0
               ? "1"
               : "0",
-              queryKey: "UretimSiparisBilgilendirmeFormuMontajUpdate",
-            };
-console.log(this.kriterler1);
-            var response = await this.$http.post(
-              "v1/Dynamic/GetQueryReplaceData",
-              this.kriterler1
-            );
-          console.log(response+"deg");
-
+          queryKey: "UretimSiparisBilgilendirmeFormuMontajUpdate",
+        };
+        // console.log(this.kriterler1);
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        //console.log(response + "deg");
       });
       this.popupMontaj = false;
       return;
-
-      // var jsonmodel = {
-      //   data: req,
-      // };
-
-      // var jsonconvert = JSON.stringify(jsonmodel);
-
-      // var request = {
-      //   FunctionName: "stok40tKtaKaydet",
-      //   MacroName: "D7KSUP009",
-      //   JsonParams: jsonconvert,
-      // };
-
-      // this.$vs.loading();
-      // var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-
-      // if (response0.succeeded == false) {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: response0.message,
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      //   this.$vs.loading.close();
-
-      //   return;
-      // }
-      // try {
-      //   var response = JSON.parse(response0.data.data);
-      //   this.$vs.loading.close();
-      //   if (response == null) {
-      //     this.$vs.dialog({
-      //       color: "danger",
-      //       title: "Hata",
-      //       text: "Hata Oluştu.! Tekrar denermisiniz.!",
-      //       acceptText: "Kapat",
-      //       accept: null,
-      //     });
-      //     return;
-      //   }
-
-      //   if (response.result == false) {
-      //     this.$vs.dialog({
-      //       color: "danger",
-      //       title: "Hata",
-      //       text: response.message,
-      //       acceptText: "Kapat",
-      //       accept: null,
-      //     });
-      //   } else {
-      //     this.popupAdd1 = false;
-      //     this.popupAdd3 = false;
-      //   }
-      // } catch {
-      //   this.$vs.loading.close();
-
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: "bir sorun oluştu lütfen tekrar deneyin.!",
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      // }
     },
     async siparisAc(data) {
       this.siparisSecPopup = false;
@@ -2605,28 +2702,25 @@ console.log(this.kriterler1);
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
-  },
-  async created() {
 
-    try {
+    async renkYetkiCreate() {
+      this.kriterler1 = {
+        queryKey: "UretimSiparisFormuRenkYetki",
+      };
 
-        this.kriterler1 = {
-            queryKey: "UretimSiparisFormuRenkYetki",
-          };
-          var response = await this.$http.post(
-            "v1/Dynamic/GetQueryReplaceData",
-            this.kriterler1
-          );
-      if (response.length > 0) {
-          var degerE = JSON.parse(response.data.data.dataJson);
-          if (degerE.DEGER === "E") {
-              this.renkYetki = false;
-          }
+      var yetkiIstegiSonucu = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var renkyet = JSON.parse(yetkiIstegiSonucu.data.data.dataJson);
+      if (renkyet == "" || renkyet == null) {
+        this.renkGor = "none";
+        console.log(this.renkGor);
       }
-    } catch (error) {
-
-    }
-
+    },
+  },
+  created() {
+    this.renkYetkiCreate();
     this.getgk_1_leri(null);
     this.getParaBirimleri();
     this.getSgk1leri();
