@@ -515,6 +515,27 @@
 
         <template #template1="{ data }">
           <div class="row">
+              <vs-button
+              :disabled ="renkYetki"
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                background-color: orange !important;
+                width: 40px;
+              "
+              @click="montajOnay(data)"
+            >
+              <vx-tooltip
+                text="Renk Seçimi"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                />
+              </vx-tooltip>
+            </vs-button>
             <vs-button
               style="
                 padding: 0.15rem 2rem !important;
@@ -1442,6 +1463,7 @@ export default {
       secilililer: [],
       aktifPopupAc: false,
       siparisSecPopup: false,
+      renkYetki:true,
     };
   },
 
@@ -1468,7 +1490,7 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-console.log(response.data.data.dataJson);
+
       if (response !== null) {
         this.dataSourceMontaj = new DataSource({
           store: new ArrayStore({
@@ -2584,7 +2606,27 @@ console.log(this.kriterler1);
       return moment(newDate).format("YYYY/MM/DD");
     },
   },
-  created() {
+  async created() {
+
+    try {
+
+        this.kriterler1 = {
+            queryKey: "UretimSiparisFormuRenkYetki",
+          };
+          var response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+      if (response.length > 0) {
+          var degerE = JSON.parse(response.data.data.dataJson);
+          if (degerE.DEGER === "E") {
+              this.renkYetki = false;
+          }
+      }
+    } catch (error) {
+
+    }
+
     this.getgk_1_leri(null);
     this.getParaBirimleri();
     this.getSgk1leri();
