@@ -2713,10 +2713,17 @@ export default {
         this.kriterler1
       );
       var renkyet = JSON.parse(yetkiIstegiSonucu.data.data.dataJson);
-      if (renkyet != "") {
-        this.renkGor = "none";
-        console.log(this.renkGor);
+      console.log(renkyet);
+      if (renkyet.length == 0) {
+          this.renkGor = "none";
+      }else{
+        if (renkyet[0].DEGER == "E") {
+          this.renkGor = "block";
+        }else{
+          this.renkGor = "none";
+        }
       }
+
     },
   },
   created() {
