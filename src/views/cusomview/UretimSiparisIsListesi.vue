@@ -208,30 +208,42 @@ export default {
   },
   data() {
     return {
-      checkBoxesMode: "always",
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
         day: new Date().getDay(),
       },
-      proformalar: [],
-      dataSource: null,
 
-      options: [],
       languages: lang,
-      secilenMusteri: null,
-      secilenUrun: null,
-      secilenSipiAlan: null,
-      selectedItemKeys: [],
-      selectedRowKeys: [],
     };
   },
 
   methods: {
     async listele() {
       this.$vs.loading();
-      // var response = await this.$http.get("");
-      // this.dataSource = JSON.parse(response.data.data.dataJson);
+
+      // this.kriterler1 = {
+      //   metin1: "",
+      //   queryKey: "",
+      // };
+      // var response = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   this.kriterler1
+      // );
+
+      // var degerT = JSON.parse(response.data.data.dataJson);
+      // degerT.forEach((or) => {
+      //   this.dataSource
+      //     .store()
+      //     .insert(or)
+      //     .then(() => this.dataSource.reload());
+      // });
 
       this.$vs.loading.close();
     },
