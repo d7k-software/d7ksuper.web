@@ -507,7 +507,7 @@
         </DxColumn>
 
         <DxColumn
-          :width="190"
+          :width="150"
           :fixed="true"
           fixedPosition="right"
           cellTemplate="template1"
@@ -516,7 +516,7 @@
         <template #template1="{ data }">
           <div class="row">
             <vs-button
-              :style="`padding: 0.15rem 2rem !important;padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${renkGor}`"
+              :style="`padding: 0.15rem 2rem !important;margin-bottom:5px;padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${renkGor}`"
               @click="renkSec(data)"
             >
               <vx-tooltip
@@ -1559,7 +1559,7 @@ export default {
       renkYetki: true,
       popupRenk: false,
       renkler: null,
-      renkGor: "",
+      renkGor: "block",
     };
   },
 
@@ -2713,7 +2713,7 @@ export default {
         this.kriterler1
       );
       var renkyet = JSON.parse(yetkiIstegiSonucu.data.data.dataJson);
-      if (renkyet == "" || renkyet == null) {
+      if (renkyet != "") {
         this.renkGor = "none";
         console.log(this.renkGor);
       }
