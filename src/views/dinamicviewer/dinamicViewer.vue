@@ -384,6 +384,11 @@
       v-if="type == 0 && comp.key == 'UretimSiparisFormu'"
       :comp="comp"
     />
+    <uretim-SiparisIsListesi
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'UretimSiparisIsListesi'"
+      :comp="comp"
+    />
 
     <satis-ProformaInvoice
       :tasinacakveri="tasinacakveri"
@@ -520,13 +525,12 @@
 </template>
 
 <script>
-//import DinamicMasterTable from "./dinamicMasterTable";
 import DinamicApexChart from "./dinamicApexPieChart";
 import DinamicApexColumnChart from "./dinamicApexColumnChart";
-//import DinamicTable from "./dinamicTable";
+
 import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
-//import CrmAdded from "../cusomview/crmAdded";
+
 import TodoAdd from "../cusomview/todoAdd";
 import SpecialCreate from "../cusomview/specialWorkAdd";
 import SpecialGetWorkFull from "../cusomview/specialWorkList";
@@ -614,7 +618,6 @@ import AlacakYaslandirma from "../cusomview/AlacakYaslandirma";
 
 import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
 import FoSatisTeklif from "../cusomview/FoSatisTeklif";
-import UretimSiparisFormu from "../cusomview/UretimSiparisFormu";
 
 import ProformaInvoice from "../cusomview/ProformaInvoice";
 import ProformaInvoiceList from "../cusomview/ProformaInvoiceList";
@@ -628,13 +631,18 @@ import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistem
 import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
-//import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
 
+//import SisnetAracStoklari from "../cusomview/SisnetAracStoklari";
+//import DinamicTable from "./dinamicTable";
+//import CrmAdded from "../cusomview/crmAdded";
+//import DinamicMasterTable from "./dinamicMasterTable";
 //import LokasyonGoruntule from "../cusomview/LokasyonGoruntuleme.vue";
 //import LokasyonGoruntulemeEkstra from "../cusomview/LokasyonGoruntulemeEkstra.vue";
 //import OyuncakStokTablosuUcantay from "../cusomview/OyuncakStokTablosuUcantay.vue";
 //import TurnOverHedefRaporu from "../cusomview/TurnOverHedefRaporu.vue";
 //import TurnOverHedefRaporuParametreleri from "../cusomview/TurnOverHedefRaporuParametreleri.vue";
+//import UretimSiparisIsListesi from "../cusomview/UretimSiparisIsListesi.vue";
+//import UretimSiparisFormu from "../cusomview/UretimSiparisFormu";
 
 export default {
   components: {
@@ -671,6 +679,14 @@ export default {
       import(
         /*webpackChunkName:"SisnetAracStoklari"*/ "../cusomview/SisnetAracStoklari"
       ),
+    "uretim-SiparisIsListesi": () =>
+      import(
+        /*webpackChunkName:"UretimSiparisIsListesi"*/ "../cusomview/UretimSiparisIsListesi.vue"
+      ),
+    "uretim-SiparisFormu": () =>
+      import(
+        /*webpackChunkName:"UretimSiparisFormu"*/ "../cusomview/UretimSiparisFormu.vue"
+      ),
 
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
@@ -678,12 +694,17 @@ export default {
     //"ithalat-stoklari": OyuncakStokTablosuUcantay,
     //"turn-over": TurnOverHedefRaporu,
     //"turn-over-parameter": TurnOverHedefRaporuParametreleri,
+    //"dinamic-table": DinamicTable,
+    //"crm-added": CrmAdded,
+    //"uretim-SiparisFormu": UretimSiparisFormu,
+    //"ucantay-SisnetAracStoklari": SisnetAracStoklari,
+
+    //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
 
-    //"dinamic-table": DinamicTable,
     "dinamic-stock": DinamicStock,
     "dinamic-pivot": DinamicPivot,
-    //"crm-added": CrmAdded,
+
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,
     "special-work-added": SpecialCreate,
@@ -755,7 +776,7 @@ export default {
     "rapor-AlacakYaslandirma": AlacakYaslandirma,
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
     "satis-FoSatisTeklif": FoSatisTeklif,
-    "uretim-SiparisFormu": UretimSiparisFormu,
+
     "satis-ProformaInvoice": ProformaInvoice,
     "satis-ProformaInvoiceList": ProformaInvoiceList,
     "satis-ProformaCreate": ProformaCreate,
@@ -768,7 +789,6 @@ export default {
     "ucantay-SistemPazarlamaSatislari": SistemPazarlamaSatislari,
     "ucantay-SisnetBayiStoklari": SisnetBayiStoklari,
     "ucantay-SisnetSatislari": SisnetSatislari,
-    //"ucantay-SisnetAracStoklari": SisnetAracStoklari,
 
     "rapor-sevkiyatRaporuTemel": SevkiyatRaporuTemel,
     "rapor-sevkiyatRaporuMusteri": SevkiyatRaporuMusteri,
@@ -787,12 +807,6 @@ export default {
   },
   created() {
     this.page = this.$route.params.paramsId;
-  },
-  methods: {
-    // soyle(veri, hedefsayfa) {
-    //   this.$emit("wizard-soyle", veri, hedefsayfa);
-    //   this.tasinacakveri=veri;
-    // },
   },
 };
 </script>
