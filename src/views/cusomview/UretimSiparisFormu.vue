@@ -1625,7 +1625,7 @@ export default {
           }),
         });
       }
-      console.log("Renkler: ", this.renkler);
+      //console.log("Renkler: ", this.renkler);
       // renkler
 
       this.$vs.loading.close();
@@ -2715,17 +2715,16 @@ export default {
         this.kriterler1
       );
       var renkyet = JSON.parse(yetkiIstegiSonucu.data.data.dataJson);
-      console.log(renkyet);
+      //console.log(renkyet);
       if (renkyet.length == 0) {
-          this.renkGor = "none";
-      }else{
+        this.renkGor = "none";
+      } else {
         if (renkyet[0].DEGER == "E") {
           this.renkGor = "block";
-        }else{
+        } else {
           this.renkGor = "none";
         }
       }
-
     },
   },
   created() {

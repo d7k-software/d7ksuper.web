@@ -73,6 +73,12 @@
       :url="url"
       :comp="comp"
     ></unsuitability-list>
+
+    <uygunsuzluklarim
+      v-if="type == 0 && comp.key == 'Uygunsuzluklarim'"
+      :url="url"
+      :comp="comp"
+    />
     <add-unsuitability v-if="type == 0 && comp.key == 'CreateUnsuitability'" />
 
     <add-iadeuygunsuzluk
@@ -686,6 +692,10 @@ export default {
     "uretim-SiparisFormu": () =>
       import(
         /*webpackChunkName:"UretimSiparisFormu"*/ "../cusomview/UretimSiparisFormu.vue"
+      ),
+    uygunsuzluklarim: () =>
+      import(
+        /*webpackChunkName:"uygunsuzluklarim"*/ "../cusomview/Uygunsuzluklarim"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

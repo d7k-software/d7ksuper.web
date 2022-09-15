@@ -33,7 +33,6 @@
         :data-source="dataSource"
         width="100%"
         :word-wrap-enabled="false"
-        :columns="columns"
         :show-borders="true"
         :show-row-lines="true"
         :show-column-lines="true"
@@ -69,19 +68,26 @@
         <DxExport :enabled="true" :allow-export-selected-data="true" />
 
         <DxColumn
-          data-field="SF_MIKTAR"
+          data-field="EVRAKNO"
+          :group-index="0"
+          caption="Evrak No"
+          :allow-gruping="true"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn data-field="MAMULKODU" caption="Mamul Kodu"> </DxColumn>
+        <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn>
+        <DxColumn data-field="KOD" caption="Kod"> </DxColumn>
+        <DxColumn data-field="AD" caption="Ad"> </DxColumn>
+        <DxColumn
+          data-field="MIKTAR"
           caption="Miktar"
           alignment="right"
           format="#,##0.###"
           dataType="number"
         >
         </DxColumn>
-
-        <DxColumn
-          data-field="SF_SF_UNIT"
-          caption="Birim"
-          :allow-editing="false"
-        >
+        <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false">
         </DxColumn>
       </DxDataGrid>
     </div>
@@ -137,6 +143,8 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 
 import {
   DxValidator,
@@ -205,20 +213,22 @@ export default {
     DxAsyncRule,
     moment,
     exportDataGrid,
+    DataSource,
+    ArrayStore,
   },
   data() {
     return {
+      bugun: {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        day: new Date().getDay(),
+      },
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
         }),
       }),
-      bugun: {
-        year: new Date().getFullYear(),
-        month: new Date().getMonth(),
-        day: new Date().getDay(),
-      },
 
       languages: lang,
     };
@@ -228,23 +238,22 @@ export default {
     async listele() {
       this.$vs.loading();
 
-      // this.kriterler1 = {
-      //   metin1: "",
-      //   queryKey: "",
-      // };
-      // var response = await this.$http.post(
-      //   "v1/Dynamic/GetQueryReplaceData",
-      //   this.kriterler1
-      // );
+      this.kriterler1 = {
+        queryKey: "UretimSiparisIsListesi",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
 
-      // var degerT = JSON.parse(response.data.data.dataJson);
-      // degerT.forEach((or) => {
-      //   this.dataSource
-      //     .store()
-      //     .insert(or)
-      //     .then(() => this.dataSource.reload());
-      // });
-
+      var degerT = JSON.parse(response.data.data.dataJson);
+      degerT.forEach((or) => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
+      //console.log(this.dataSource);
       this.$vs.loading.close();
     },
   },
