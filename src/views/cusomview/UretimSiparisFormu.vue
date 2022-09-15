@@ -1595,6 +1595,7 @@ export default {
       this.kriterler1 = {
         metin1: data.data.KOD.trim(),
         metin2: artno,
+        metin3: data.data.FOKOD.trim(),
         queryKey: "UretimSiparisBilgilendirmeFormuUretilecekParcalar",
       };
 
@@ -1656,6 +1657,7 @@ export default {
         metin1: data.data.KOD,
         metin2: users.erpUserName,
         metin3: artno,
+        metin4: data.data.FOKOD,
         queryKey: "UretimSiparisBilgilendirmeFormuMontaj",
       };
 
