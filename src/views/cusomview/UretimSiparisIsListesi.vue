@@ -66,26 +66,27 @@
         <DxExport :enabled="true" :allow-export-selected-data="true" />
 
         <DxColumn
-          data-field="EVRAKNO"
+          data-field="BIRLESIM"
           :group-index="0"
-          caption="Evrak No"
+          caption="Sipariş No"
           :allow-gruping="true"
           :allow-editing="false"
           :visible="true"
         />
-        <DxColumn data-field="MAMULKODU" caption="Mamul Kodu"> </DxColumn>
-        <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn>
-        <DxColumn data-field="KOD" caption="Kod"> </DxColumn>
-        <DxColumn data-field="AD" caption="Ad"> </DxColumn>
+
+        <!-- <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn>
+        <DxColumn data-field="KOD" caption="Kod"> </DxColumn> -->
+        <DxColumn data-field="AD" caption="MALZEME"> </DxColumn>
+        <DxColumn data-field="SAC_TIPI" caption="SAC TİPİ"> </DxColumn>
         <DxColumn
           data-field="MIKTAR"
-          caption="Miktar"
+          caption="MİKTAR"
           alignment="right"
           format="#,##0.###"
           dataType="number"
         >
         </DxColumn>
-        <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false">
+        <DxColumn data-field="SF_UNIT" caption="BİRİM" :allow-editing="false">
         </DxColumn>
       </DxDataGrid>
     </div>
