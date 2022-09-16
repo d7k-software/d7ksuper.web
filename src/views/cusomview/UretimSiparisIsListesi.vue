@@ -32,11 +32,11 @@
       <DxDataGrid
         :data-source="dataSource"
         width="100%"
+        height="650px"
         :word-wrap-enabled="false"
         :show-borders="true"
         :show-row-lines="true"
         :show-column-lines="true"
-        :row-alternation-enabled="true"
         :allow-column-reordering="true"
         :allow-column-resizing="true"
         :column-auto-width="true"
@@ -44,13 +44,12 @@
         column-resizing-mode="widget"
         :column-min-width="50"
       >
-        >
         <DxPager
-          :show-page-size-selector="true"
+          :show-page-size-selector="false"
           allowed-page-sizes="0"
           :show-info="true"
         />
-
+        <DxPaging :page-size="0" />
         <DxEditing
           :allow-updating="false"
           :allow-adding="false"
@@ -58,8 +57,7 @@
           :use-icons="true"
           mode="cell"
         />
-        <DxColumnFixing :enabled="true" />
-        <DxColumnChooser :enabled="true" />
+
         <DxGroupPanel :visible="true" />
         <DxHeaderFilter :visible="true" />
         <DxFilterRow :visible="true" />
@@ -122,6 +120,7 @@ import {
   DxItem,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
+import "devextreme/dist/css/dx.light.css";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -262,4 +261,20 @@ export default {
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+<style scoped>
+.options {
+  padding: 20px;
+  margin-top: 20px;
+  background-color: #fff !important;
+}
+
+.caption {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.option {
+  margin-top: 10px;
+}
 </style>

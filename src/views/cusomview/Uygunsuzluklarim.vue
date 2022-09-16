@@ -74,13 +74,7 @@
                 </vx-tooltip>
               </vs-button>
               <vs-button
-                style="
-                  padding: 0.15rem 2rem !important;
-                  margin-left: 10px;
-                  padding-left: 0px !important;
-                  background-color: #6c7b8b !important;
-                  width: 40px;
-                "
+                :style="`padding: 0.15rem 0.15rem !important;margin-top:5px;padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${data.data.cevap}`"
                 @click="cevapClick(data)"
               >
                 <vx-tooltip
@@ -202,7 +196,7 @@ export default {
     return {
       user: null,
       selectedDate: [
-        new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
+        new Date(new Date().getTime() - 630 * 24 * 60 * 60 * 1000),
         new Date(new Date().getTime()),
       ],
       columns: [
@@ -228,16 +222,18 @@ export default {
           dataField: "button",
           caption: "",
           dataType: "string",
-          width: 120,
+          width: 90,
           visible: true,
           fixed: true,
           fixedPosition: "right",
           cellTemplate: "writerowcell",
         },
       ],
+      cevapGor: "block",
       dataSource: null,
       isMaster: false,
       popupAsnwer: false,
+
       addAnswerRequest: {
         Answer: "",
         Id: "",
@@ -256,15 +252,29 @@ export default {
       //console.log(this.addAnswerRequest);
     },
     async cevapKaydet() {
+      if (
+        this.addAnswerRequest.Answer == null ||
+        this.addAnswerRequest.Answer == ""
+      ) {
+        notify("Cevap Boş olamaz !", "error", 1000);
+        return;
+      }
       this.$vs.loading();
-      //console.log(this.addAnswerRequest);
       var response = await this.$http.post(
         "v2/Unsuitability/CreateAnswer",
         this.addAnswerRequest
       );
-      //console.log(response);
-      notify(response.data.message, "success", 1000);
+      var oldData = this.dataSource;
+      oldData.forEach((or) => {
+        if (or.id == this.addAnswerRequest.Id) {
+          or.responsive = this.addAnswerRequest.Responsive;
+          or.answer = this.addAnswerRequest.Answer;
+          or.cevap = "none";
+        }
+      });
+      this.dataSource = oldData;
       this.popupAsnwer = false;
+      notify(response.data.message, "success", 1000);
       this.$vs.loading.close();
     },
     onExporting(e) {
@@ -306,7 +316,16 @@ export default {
           new Date(s.createDate) <= this.selectedDate[1]
       );
 
+      listData.forEach((or) => {
+        if (or.answer == null || or.answer == "") {
+          or.cevap = "block";
+        } else {
+          or.cevap = "none";
+        }
+      });
+
       this.dataSource = listData;
+      console.log(this.dataSource);
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
