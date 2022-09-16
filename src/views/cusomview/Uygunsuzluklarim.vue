@@ -196,7 +196,7 @@ export default {
     return {
       user: null,
       selectedDate: [
-        new Date(new Date().getTime() - 630 * 24 * 60 * 60 * 1000),
+        new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
         new Date(new Date().getTime()),
       ],
       columns: [
