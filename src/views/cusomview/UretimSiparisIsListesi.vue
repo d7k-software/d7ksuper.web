@@ -17,9 +17,9 @@
           icon-pack="feather"
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
-          @click="listele"
+          @click="evrakYukle"
         >
-          Listele</vs-button
+          Evrak Yükle</vs-button
         >
       </div>
     </div>
@@ -90,6 +90,89 @@
         </DxColumn>
       </DxDataGrid>
     </div>
+    <vs-popup fullscreen title="Evrak Seç" :active.sync="siparisSecPopup">
+      <div class="vx-row w-full" style="width: 100%; margin: 0px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="tumSiparislerGelen"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="100"
+          :show-row-lines="true"
+          :word-wrap-enabled="true"
+        >
+          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+          <DxPager
+            :show-page-size-selector="true"
+            allowed-page-sizes="20"
+            :show-info="true"
+          />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn
+            data-field="EVRAKNO"
+            caption="Evrak Numarası"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU"
+            caption="Müşteri Kodu"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU_AD"
+            caption="Müşteri Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="TARIH"
+            caption="Tarih"
+            dataType="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            :width="60"
+            :fixed="true"
+            fixedPosition="right"
+            cellTemplate="template"
+          ></DxColumn>
+
+          <template #template="{ data }">
+            <div class="row">
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                color="success"
+                @click="siparisGetir(data)"
+              >
+                <vx-tooltip
+                  text="Evrak Seç"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-download"
+                  />
+                </vx-tooltip>
+              </vs-button>
+            </div>
+          </template>
+        </DxDataGrid>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -229,18 +312,47 @@ export default {
           key: "ID",
         }),
       }),
+      tumSiparislerGelen: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
 
       languages: lang,
+      siparisSecPopup: false,
     };
   },
 
   methods: {
-    async listele() {
+    async evrakYukle() {
+      this.siparisSecPopup = true;
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "UretimSiparisGetirDoldur",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.tumSiparislerGelen = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading.close();
+    },
+    async siparisGetir(data) {
+      var seciliMetin = data.data.EVRAKNO;
+      this.siparisSecPopup = false;
       this.$vs.loading();
 
-      this.kriterler1 = {
-        queryKey: "UretimSiparisIsListesi",
-      };
+      (this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      })),
+        (this.kriterler1 = {
+          metin1: seciliMetin,
+          queryKey: "UretimSiparisIsListesi",
+        });
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
@@ -253,7 +365,6 @@ export default {
           .insert(or)
           .then(() => this.dataSource.reload());
       });
-      //console.log(this.dataSource);
       this.$vs.loading.close();
     },
   },
