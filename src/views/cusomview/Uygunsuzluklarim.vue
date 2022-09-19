@@ -305,38 +305,52 @@ export default {
     async initData() {
       this.$vs.loading();
       var users = JSON.parse(localStorage.getItem("UserData"));
-      var response = await this.$http.get(
-        "v2/Unsuitability/GetUnsuitabilitiesSection"
-      );
+      try {
+        var response = await this.$http.get(
+          "v2/Unsuitability/GetUnsuitabilitiesSection"
+        );
 
-      // iki tarih aralığı ile datayı filtreliyorum.
-      var listData = response.data.data.filter(
-        (s) =>
-          new Date(s.createDate) >= this.selectedDate[0] &&
-          new Date(s.createDate) <= this.selectedDate[1]
-      );
-
-      listData.forEach((or) => {
-        if (or.answer == null || or.answer == "") {
-          or.cevap = "block";
-        } else {
-          or.cevap = "none";
+        if (response.data.data.length == 0) {
+          notify("Bölümünüze Açılmış Uygunsuzluk Bulunamadı", "error", 2000);
+          this.$vs.loading.close();
+          return;
         }
-      });
+        // iki tarih aralığı ile datayı filtreliyorum.
+        var listData = response.data.data.filter(
+          (s) =>
+            new Date(s.createDate) >= this.selectedDate[0] &&
+            new Date(s.createDate) <= this.selectedDate[1]
+        );
 
-      this.dataSource = listData;
-      console.log(this.dataSource);
-      var settings = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
-      );
+        listData.forEach((or) => {
+          if (or.answer == null || or.answer == "") {
+            or.cevap = "block";
+          } else {
+            or.cevap = "none";
+          }
+        });
 
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
+        this.dataSource = listData;
+
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+        );
+
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+
+        this.isMaster = true;
+        this.$vs.loading.close();
+
+        notify("Bölümünüze Açılmış Uygunsuzluklar Yüklendi.", "success", 2000);
+      } catch (error) {
+        this.$vs.loading.close();
+        notify("Bölümünüze Açılmış Uygunsuzluk Bulunamadı", "error", 2000);
+        return;
       }
-
-      this.isMaster = true;
-      this.$vs.loading.close();
     },
     async saveLayout(state) {
       state.columns.forEach((element) => {
