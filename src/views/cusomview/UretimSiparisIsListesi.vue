@@ -74,9 +74,9 @@
           :visible="true"
         />
 
-        <!-- <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn>
-        <DxColumn data-field="KOD" caption="Kod"> </DxColumn> -->
-        <DxColumn data-field="AD" caption="MALZEME"> </DxColumn>
+        <!-- <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn> -->
+        <DxColumn data-field="KOD" caption="MALZEME KODU"> </DxColumn>
+        <DxColumn data-field="AD" caption="MALZEME ADI"> </DxColumn>
         <DxColumn data-field="SAC_TIPI" caption="SAC TİPİ"> </DxColumn>
         <DxColumn data-field="RENK" caption="RENK"> </DxColumn>
         <DxColumn

@@ -538,6 +538,14 @@ export default {
     };
   },
   async created() {
+    // Burası sayfa yetkisi kontrolü için
+    var response = localStorage.getItem("WebOzelAnasayfa");
+    if (response != "finansHome") {
+      this.$router.push({
+        name: "home",
+      });
+    }
+    // Burası sayfa yetkisi kontrolü için
     var self = this;
     emitter.on("ParaBirimiDegisti", function (paraBirimi) {
       self.aktifParaBirimi = paraBirimi;
@@ -733,7 +741,6 @@ export default {
           this.columnsmusteridetay = eval(columsDataDetay);
         }
       } catch (error) {
-
         //hata
       }
     },
@@ -773,9 +780,7 @@ export default {
         if (columsDataDetay != "") {
           this.columnsurundetay = eval(columsDataDetay);
         }
-      } catch (error) {
-
-      }
+      } catch (error) {}
     },
   },
 };
