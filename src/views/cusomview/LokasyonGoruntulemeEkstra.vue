@@ -49,10 +49,13 @@
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
+            <DxSorting mode="single" />
+
+            <DxGroupPanel :visible="true" />
             <DxPaging :page-size="20" />
             <DxPager
               :show-page-size-selector="true"
-              allowed-page-sizes="10"
+              allowed-page-sizes="30"
               :show-info="true"
             />
             <DxGrouping :auto-expand-all="true" />
@@ -75,7 +78,10 @@
             <DxColumn
               data-field="Kod"
               caption="KOD"
+              :allow-grouping="true"
+              :group-index="0"
               :allow-editing="false"
+              :allow-sorting="false"
               :visible="true"
             />
             <DxColumn
@@ -99,6 +105,7 @@
             <DxColumn
               data-field="Birim"
               format="#,##0.00"
+              sort-order="desc"
               caption="Miktar"
               :allow-editing="false"
               :visible="true"

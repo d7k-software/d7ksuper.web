@@ -18,7 +18,15 @@
           :data-source="malzemeFisleriDetaylari"
         >
           <template #lotTemplate="{ data }">
-            <div class="row" v-html="data.data.LotNumarasiStr"></div>
+            <ul>
+              <li
+                v-for="(item, index) in data.data.lotNumaralariListesi"
+                :key="index"
+              >
+                <!-- <div class="row" v-html="data.data.LotNumarasiStr"></div> -->
+                {{ item.metin }}
+              </li>
+            </ul>
           </template>
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPager
@@ -100,9 +108,7 @@ export default {
           stokKodlariStr
         );
 
-        var depodakiLokasyonlar = await this.lokasyonGetir(
-          this.stokKodlariLotNumaralari[0]
-        );
+        var depodakiLokasyonlar = await this.lokasyonGetir();
 
         malzemeFisleriDetaylariLocal.forEach((ihtiyacBilgisi) => {
           ihtiyacBilgisi.LotNumaralari = [];
@@ -114,29 +120,36 @@ export default {
           var talepEdilenMiktar = ihtiyacBilgisi.MIKTAR;
 
           lotBilgileri.forEach((lotBilgisi) => {
-            if (talepEdilenMiktar > 0) {
-              if (lotBilgisi.LotMiktar == talepEdilenMiktar) {
-                ihtiyacBilgisi.LotNumaralari.push(
-                  JSON.parse(JSON.stringify(lotBilgisi))
-                );
-                lotBilgisi.LotMiktar = 0;
-                talepEdilenMiktar = 0;
-              } else if (lotBilgisi.LotMiktar > talepEdilenMiktar) {
-                lotBilgisi.LotMiktar -= talepEdilenMiktar;
-                var yeniLotBilgisi = JSON.parse(JSON.stringify(lotBilgisi));
-                yeniLotBilgisi.LotMiktar = talepEdilenMiktar;
-                ihtiyacBilgisi.LotNumaralari.push(yeniLotBilgisi);
-                talepEdilenMiktar = 0;
-              } else {
-                ihtiyacBilgisi.LotNumaralari.push(
-                  JSON.parse(JSON.stringify(lotBilgisi))
-                );
-                talepEdilenMiktar -= lotBilgisi.LotMiktar;
-                lotBilgisi.LotMiktar = 0;
+            var lotVarMi = depodakiLokasyonlar.filter(
+              (s) => s.lotNo == lotBilgisi.LotNumber
+            );
+
+            if (lotVarMi.length > 0) {
+              if (talepEdilenMiktar > 0) {
+                if (lotBilgisi.LotMiktar == talepEdilenMiktar) {
+                  ihtiyacBilgisi.LotNumaralari.push(
+                    JSON.parse(JSON.stringify(lotBilgisi))
+                  );
+                  lotBilgisi.LotMiktar = 0;
+                  talepEdilenMiktar = 0;
+                } else if (lotBilgisi.LotMiktar > talepEdilenMiktar) {
+                  lotBilgisi.LotMiktar -= talepEdilenMiktar;
+                  var yeniLotBilgisi = JSON.parse(JSON.stringify(lotBilgisi));
+                  yeniLotBilgisi.LotMiktar = talepEdilenMiktar;
+                  ihtiyacBilgisi.LotNumaralari.push(yeniLotBilgisi);
+                  talepEdilenMiktar = 0;
+                } else {
+                  ihtiyacBilgisi.LotNumaralari.push(
+                    JSON.parse(JSON.stringify(lotBilgisi))
+                  );
+                  talepEdilenMiktar -= lotBilgisi.LotMiktar;
+                  lotBilgisi.LotMiktar = 0;
+                }
               }
             }
           });
 
+          ihtiyacBilgisi.lotNumaralariListesi = [];
           ihtiyacBilgisi.LotNumaralari.forEach((lotNumarasi) => {
             if (ihtiyacBilgisi.LotNumarasiStr == undefined) {
               ihtiyacBilgisi.LotNumarasiStr = "";
@@ -161,6 +174,19 @@ export default {
                 " Miktar " +
                 lotNumarasi.LotMiktar +
                 " \n";
+
+              ihtiyacBilgisi.lotNumaralariListesi.push({
+                metin:
+                  lokasyonBilgisi[0].l1 +
+                  " - " +
+                  lokasyonBilgisi[0].l2 +
+                  " - " +
+                  lokasyonBilgisi[0].l3 +
+                  " Lot: " +
+                  lotNumarasi.LotNumber +
+                  " Miktar " +
+                  lotNumarasi.LotMiktar,
+              });
             } else {
               ihtiyacBilgisi.LotNumarasiStr +=
                 "00" +
@@ -189,6 +215,7 @@ export default {
 
         this.$vs.loading.close();
       } catch (e) {
+        console.log(e);
         this.showToast(false, "Bir hata oluştu lütfen tekrar deneyiniz.");
         this.$vs.loading.close();
       }
