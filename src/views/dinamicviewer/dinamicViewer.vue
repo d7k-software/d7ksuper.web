@@ -79,6 +79,7 @@
       :url="url"
       :comp="comp"
     />
+    <nakit-Akis v-if="type == 0 && comp.key == 'NakitAkis'" />
     <add-unsuitability v-if="type == 0 && comp.key == 'CreateUnsuitability'" />
 
     <add-iadeuygunsuzluk
@@ -696,6 +697,10 @@ export default {
     uygunsuzluklarim: () =>
       import(
         /*webpackChunkName:"uygunsuzluklarim"*/ "../cusomview/Uygunsuzluklarim"
+      ),
+    "nakit-Akis": () =>
+      import(
+        /*webpackChunkName:"NakitAkisPage"*/ "../cusomview/NakitAkisPage.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
