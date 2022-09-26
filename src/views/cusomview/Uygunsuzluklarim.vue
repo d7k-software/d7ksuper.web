@@ -161,6 +161,7 @@ import VueDatepickerUi from "vue-datepicker-ui";
 import _etiket from "../../components/etiket";
 import notify from "devextreme/ui/notify";
 import unsibilityImageView from "./unsibilityImageView";
+import moment from "moment";
 export default {
   props: ["comp"],
   components: {
@@ -191,6 +192,7 @@ export default {
     DxTotalItem,
     DxScrolling,
     notify,
+    moment,
   },
   data() {
     return {
@@ -238,12 +240,16 @@ export default {
         Answer: "",
         Id: "",
         Responsive: "",
+        answerDate: "",
       },
     };
   },
   methods: {
     async cevapClick(data) {
       //console.log(data.data);
+      var testDate = new Date(new Date().getTime());
+      this.addAnswerRequest.answerDate =
+        moment(testDate).format("DD/MM/YYYY HH:MM");
       this.popupAsnwer = true;
       var users = JSON.parse(localStorage.getItem("UserData"));
       //console.log(users.fullName);

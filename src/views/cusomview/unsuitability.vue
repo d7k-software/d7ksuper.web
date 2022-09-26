@@ -79,6 +79,26 @@
                   />
                 </vx-tooltip>
               </vs-button>
+              <vs-button
+                :style="`padding: 0.15rem 2rem !important;margin-top:5px; padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${cevapVer}`"
+                v-if="
+                  data.data.onay1 == null ||
+                  data.data.answer == null ||
+                  data.data.onay1 != ONAY
+                "
+                @click="onayButton(data)"
+              >
+                <vx-tooltip
+                  text="Durumunu Değiştir"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                  />
+                </vx-tooltip>
+              </vs-button>
             </div>
           </template>
 
@@ -88,6 +108,39 @@
         </DxDataGrid>
       </div>
     </div>
+    <vs-popup
+      class="holamundo"
+      title="Uygunsuzluk Onayla"
+      :active.sync="popupOnay"
+    >
+      <div class="vx-col w-full">
+        <vs-select
+          autocomplete
+          class="selectExample w-full"
+          v-model="requestOnay.onay1"
+          style="margin-bottom: 30px"
+        >
+          <vs-select-item
+            class="selectExample w-full"
+            :key="index"
+            :value="item.value"
+            :text="item.text"
+            v-for="(item, index) in onay1Model"
+          />
+        </vs-select>
+        <vs-textarea
+          label="Red Açıklama Alanı"
+          v-model="requestOnay.redAciklama"
+        />
+        <vs-button
+          class="w-full"
+          color="success"
+          type="border"
+          @click="onayKaydet()"
+          >KAYDET</vs-button
+        >
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -129,7 +182,7 @@ import VueDatepickerUi from "vue-datepicker-ui";
 
 import _etiket from "../../components/etiket";
 import axios from "axios";
-
+import notify from "devextreme/ui/notify";
 import unsibilityImageView from "./unsibilityImageView";
 export default {
   props: ["url", "comp"],
@@ -157,13 +210,26 @@ export default {
     DxPager,
     DxPaging,
     Datepicker: VueDatepickerUi,
+    notify,
   },
   data() {
     return {
+      answerdata: "",
+      onay1Model: [
+        { text: "ONAY", value: "ONAY" },
+        { text: "RED", value: "RED" },
+      ],
+      ONAY: "ONAY",
+      requestOnay: {
+        Id: "",
+        onay1: "",
+        redAciklama: "",
+      },
+      popupOnay: false,
       url: "",
       user: null,
       selectedDate: [
-        new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
+        new Date(new Date().getTime() - 630 * 24 * 60 * 60 * 1000),
         new Date(new Date().getTime()),
       ],
       columns: [
@@ -184,6 +250,9 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
+        { dataField: "onay1", caption: "Onay Durumu" },
+        { dataField: "redAciklama", caption: "Red Açıklaması" },
+        { dataField: "asamalar", caption: "Aşamalar" },
         { dataField: "createDate", caption: "Tarih", dataType: "date" },
         {
           visibleIndex: 15,
@@ -199,9 +268,43 @@ export default {
       ],
       dataSource: null,
       isMaster: false,
+      cevapVer: "none",
     };
   },
   methods: {
+    async onayKaydet() {
+      console.log(this.requestOnay);
+      if (this.requestOnay.Id == null || this.requestOnay.Id == "") {
+        notify("Cevap Boş olamaz !", "error", 1000);
+        return;
+      }
+      if (this.requestOnay.onay1 == null || this.requestOnay.onay1 == "") {
+        notify("Cevap Boş olamaz !", "error", 1000);
+        return;
+      }
+      this.$vs.loading();
+
+      var response = await this.$http.post(
+        "v2/Unsuitability/ApprovalAnswer",
+        this.requestOnay
+      );
+      var oldData = this.dataSource;
+      oldData.forEach((or) => {
+        if (or.id == this.requestOnay.Id) {
+          or.onay1 = this.requestOnay.onay1;
+          or.redAciklama = this.requestOnay.redAciklama;
+        }
+      });
+      this.dataSource = oldData;
+      this.popupOnay = false;
+      this.$vs.loading.close();
+      notify(response.data.message, "success", 2000);
+    },
+    onayButton(data) {
+      console.log(data.data);
+      this.popupOnay = true;
+      this.requestOnay.Id = data.data.id;
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -225,6 +328,28 @@ export default {
     async dateRangeChange() {
       // tarih aralığının değişmesi ile tekrar init datayı basıyorum ekrana
       await this.initData();
+    },
+    async cevapVermeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      console.log(userData);
+      console.log(userData.companies[0].customerId);
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          console.log(yetkiKontrol);
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "UygunsuzlukCevapYetkisi") {
+              console.log(or.value);
+              if (or.value == userData.email) {
+                this.cevapVer = "block";
+              }
+            }
+          });
+        });
+
+      return;
     },
 
     async initData() {
@@ -369,6 +494,7 @@ export default {
   },
   async created() {
     this.initData();
+    this.cevapVermeYetkisi();
     this.users = JSON.parse(localStorage.getItem("UserData"));
   },
 };

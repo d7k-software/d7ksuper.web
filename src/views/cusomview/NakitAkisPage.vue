@@ -81,7 +81,7 @@
           <div class="vx-col w-full">
             <DxTreeList
               id="employees"
-              :data-source="employees"
+              :data-source="datasource"
               :root-value="-1"
               :expanded-row-keys="expandedRowKeys"
               :show-row-lines="true"
@@ -102,7 +102,7 @@
                 alignment="center"
                 data-field="aylik"
               >
-                <DxColumn caption="EYLÜL 22" alignment="center">
+                <DxColumn :caption="caption" alignment="center">
                   <DxColumn data-field="TL" alignment="center" />
                   <DxColumn data-field="EUR" alignment="center" />
                   <DxColumn data-field="USD" alignment="center" />
@@ -118,7 +118,7 @@
                 alignment="center"
                 data-field="aylik"
               >
-                <DxColumn caption="EYLÜL 22" alignment="center">
+                <DxColumn :caption="caption" alignment="center">
                   <DxColumn data-field="TL" alignment="center" />
                   <DxColumn data-field="EUR" alignment="center" />
                   <DxColumn data-field="USD" alignment="center" />
@@ -134,7 +134,7 @@
                 alignment="center"
                 data-field="aylik"
               >
-                <DxColumn caption="EYLÜL 22" alignment="center">
+                <DxColumn :caption="caption" alignment="center">
                   <DxColumn data-field="TL" alignment="center" />
                   <DxColumn data-field="EUR" alignment="center" />
                   <DxColumn data-field="USD" alignment="center" />
@@ -150,7 +150,7 @@
                 alignment="center"
                 data-field="aylik"
               >
-                <DxColumn caption="EYLÜL 22" alignment="center">
+                <DxColumn :caption="caption" alignment="center">
                   <DxColumn data-field="TL" alignment="center" />
                   <DxColumn data-field="EUR" alignment="center" />
                   <DxColumn data-field="USD" alignment="center" />
@@ -173,7 +173,16 @@ import { DxTreeList, DxColumn } from "devextreme-vue/tree-list";
 export default {
   components: { DxTreeList, DxColumn },
   data() {
-    return {};
+    return {
+      caption: "Aylar",
+      datasource: [
+        {
+          ID: 1,
+          Head_ID: 0,
+          Title: "John Heart",
+        },
+      ],
+    };
   },
 
   methods: {},
