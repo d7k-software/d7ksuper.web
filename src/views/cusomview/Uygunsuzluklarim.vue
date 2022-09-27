@@ -198,7 +198,7 @@ export default {
     return {
       user: null,
       selectedDate: [
-        new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
+        new Date(new Date().getTime() - 120 * 24 * 60 * 60 * 1000),
         new Date(new Date().getTime()),
       ],
       columns: [
@@ -219,7 +219,11 @@ export default {
         { dataField: "sourceOfError.name", caption: "Hata Kaynağı" },
         { dataField: "responsive", caption: "Cevap Veren" },
         { dataField: "answer", caption: "Cevap" },
+        { dataField: "onay1", caption: "Onay Durumu" },
+        { dataField: "redAciklama", caption: "Red Açıklaması" },
+        { dataField: "asamalar", caption: "Aşamalar" },
         { dataField: "createDate", caption: "Tarih", dataType: "date" },
+
         {
           dataField: "button",
           caption: "",

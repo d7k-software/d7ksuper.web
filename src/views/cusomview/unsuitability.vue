@@ -83,8 +83,8 @@
                 :style="`padding: 0.15rem 2rem !important;margin-top:5px; padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${cevapVer}`"
                 v-if="
                   data.data.onay1 == null ||
-                  data.data.answer == null ||
-                  data.data.onay1 != ONAY
+                  data.data.answer == answerdata ||
+                  data.data.onay1 != onay
                 "
                 @click="onayButton(data)"
               >
@@ -219,7 +219,7 @@ export default {
         { text: "ONAY", value: "ONAY" },
         { text: "RED", value: "RED" },
       ],
-      ONAY: "ONAY",
+      onay: "ONAY",
       requestOnay: {
         Id: "",
         onay1: "",
@@ -273,7 +273,7 @@ export default {
   },
   methods: {
     async onayKaydet() {
-      console.log(this.requestOnay);
+      // console.log(this.requestOnay);
       if (this.requestOnay.Id == null || this.requestOnay.Id == "") {
         notify("Cevap Boş olamaz !", "error", 1000);
         return;
@@ -301,7 +301,7 @@ export default {
       notify(response.data.message, "success", 2000);
     },
     onayButton(data) {
-      console.log(data.data);
+      //console.log(data.data);
       this.popupOnay = true;
       this.requestOnay.Id = data.data.id;
     },
@@ -331,17 +331,16 @@ export default {
     },
     async cevapVermeYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
-      console.log(userData);
-      console.log(userData.companies[0].customerId);
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          console.log(yetkiKontrol);
           yetkiKontrol.forEach((or) => {
             if (or.key == "UygunsuzlukCevapYetkisi") {
-              console.log(or.value);
+              if (or.value.includes(userData.email)) {
+                this.cevapVer = "block";
+              }
               if (or.value == userData.email) {
                 this.cevapVer = "block";
               }
@@ -362,6 +361,18 @@ export default {
           new Date(s.createDate) >= this.selectedDate[0] &&
           new Date(s.createDate) <= this.selectedDate[1]
       );
+      // listData.forEach((element) => {
+      //   if (element.asamalar != null) {
+      //     if (element.asamalar.length > 0) {
+      //       if (element.asamalar.includes("||")) {
+      //         console.log("geldim de");
+      //         element.asamalar.replace("||", "\n");
+      //         console.log("Yağğtım de" + element.asamalar);
+      //       }
+      //     }
+      //   }
+      // });
+      // console.log(listData);
 
       this.dataSource = listData;
       var settings = await this.$http.get(
