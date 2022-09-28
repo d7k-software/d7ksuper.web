@@ -70,7 +70,8 @@
                     ))
                   "
                 >
-                  Kalan Gün: {{ Math.ceil(kalan / (1000 * 60 * 60 * 24)) }}
+                  {{ formatDate(data.data.bakimTarihi) }} | Kalan Gün:
+                  {{ Math.ceil(kalan / (1000 * 60 * 60 * 24)) }}
                 </div>
               </div>
             </template>
@@ -374,6 +375,13 @@ export default {
     };
   },
   methods: {
+    formatDate(bakimTarihi) {
+      if (bakimTarihi == null) {
+        console.log("nboş");
+        return (bakimTarihi = "");
+      }
+      return moment(bakimTarihi).format("DD/MM/YYYY");
+    },
     async getData() {
       this.customers = await services.get("Customer/GetCustomers", this);
 

@@ -68,7 +68,7 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <div class="btn-group">
-          <vs-button type="border">ÖNÜMÜZDEKİ 3 AY</vs-button>
+          <vs-button type="border">ÖNÜMÜZDEKİ 12 HAFTA</vs-button>
           <vs-button type="border">ÖNÜMÜZDEKİ 12 AY</vs-button>
         </div>
       </div>
@@ -92,74 +92,41 @@
             >
               <DxColumn
                 data-field="Title"
-                caption="DÖNEM BAŞI"
+                caption=""
                 width="200px"
                 :fixed="true"
               />
 
-              <DxColumn
-                caption="AYLIK TOPLAM"
-                alignment="center"
-                data-field="aylik"
-              >
-                <DxColumn :caption="caption" alignment="center">
-                  <DxColumn data-field="TL" alignment="center" />
-                  <DxColumn data-field="EUR" alignment="center" />
-                  <DxColumn data-field="USD" alignment="center" />
-                  <DxColumn data-field="GBP" alignment="center" />
-                  <DxColumn
-                    data-field="TL CİNSİNDEN TUTAR"
-                    alignment="center"
-                  />
-                </DxColumn>
+              <DxColumn :caption="caption" alignment="center">
+                <DxColumn data-field="TL" alignment="center" />
+                <DxColumn data-field="EUR" alignment="center" />
+                <DxColumn data-field="USD" alignment="center" />
+                <DxColumn data-field="GBP" alignment="center" />
+                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
               </DxColumn>
-              <DxColumn
-                caption="AYLIK TOPLAM"
-                alignment="center"
-                data-field="aylik"
-              >
-                <DxColumn :caption="caption" alignment="center">
-                  <DxColumn data-field="TL" alignment="center" />
-                  <DxColumn data-field="EUR" alignment="center" />
-                  <DxColumn data-field="USD" alignment="center" />
-                  <DxColumn data-field="GBP" alignment="center" />
-                  <DxColumn
-                    data-field="TL CİNSİNDEN TUTAR"
-                    alignment="center"
-                  />
-                </DxColumn>
+
+              <DxColumn :caption="caption" alignment="center">
+                <DxColumn data-field="TL" alignment="center" />
+                <DxColumn data-field="EUR" alignment="center" />
+                <DxColumn data-field="USD" alignment="center" />
+                <DxColumn data-field="GBP" alignment="center" />
+                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
               </DxColumn>
-              <DxColumn
-                caption="AYLIK TOPLAM"
-                alignment="center"
-                data-field="aylik"
-              >
-                <DxColumn :caption="caption" alignment="center">
-                  <DxColumn data-field="TL" alignment="center" />
-                  <DxColumn data-field="EUR" alignment="center" />
-                  <DxColumn data-field="USD" alignment="center" />
-                  <DxColumn data-field="GBP" alignment="center" />
-                  <DxColumn
-                    data-field="TL CİNSİNDEN TUTAR"
-                    alignment="center"
-                  />
-                </DxColumn>
+
+              <DxColumn :caption="caption" alignment="center">
+                <DxColumn data-field="TL" alignment="center" />
+                <DxColumn data-field="EUR" alignment="center" />
+                <DxColumn data-field="USD" alignment="center" />
+                <DxColumn data-field="GBP" alignment="center" />
+                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
               </DxColumn>
-              <DxColumn
-                caption="AYLIK TOPLAM"
-                alignment="center"
-                data-field="aylik"
-              >
-                <DxColumn :caption="caption" alignment="center">
-                  <DxColumn data-field="TL" alignment="center" />
-                  <DxColumn data-field="EUR" alignment="center" />
-                  <DxColumn data-field="USD" alignment="center" />
-                  <DxColumn data-field="GBP" alignment="center" />
-                  <DxColumn
-                    data-field="TL CİNSİNDEN TUTAR"
-                    alignment="center"
-                  />
-                </DxColumn>
+
+              <DxColumn :caption="caption" alignment="center">
+                <DxColumn data-field="TL" alignment="center" />
+                <DxColumn data-field="EUR" alignment="center" />
+                <DxColumn data-field="USD" alignment="center" />
+                <DxColumn data-field="GBP" alignment="center" />
+                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
               </DxColumn>
             </DxTreeList>
           </div>
