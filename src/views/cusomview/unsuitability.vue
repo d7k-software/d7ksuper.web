@@ -13,8 +13,8 @@
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
-          :word-wrap-enabled="false"
           :columns="columns"
+          :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
           :show-column-lines="true"
@@ -252,7 +252,7 @@ export default {
         { dataField: "answer", caption: "Cevap" },
         { dataField: "onay1", caption: "Onay Durumu" },
         { dataField: "redAciklama", caption: "Red Açıklaması" },
-        { dataField: "asamalar", caption: "Aşamalar" },
+        { dataField: "asamalar", caption: "Aşamalar", wordWrap: "true" },
         { dataField: "createDate", caption: "Tarih", dataType: "date" },
         {
           visibleIndex: 15,
@@ -361,18 +361,20 @@ export default {
           new Date(s.createDate) >= this.selectedDate[0] &&
           new Date(s.createDate) <= this.selectedDate[1]
       );
-      // listData.forEach((element) => {
-      //   if (element.asamalar != null) {
-      //     if (element.asamalar.length > 0) {
-      //       if (element.asamalar.includes("||")) {
-      //         console.log("geldim de");
-      //         element.asamalar.replace("||", "\n");
-      //         console.log("Yağğtım de" + element.asamalar);
-      //       }
-      //     }
-      //   }
-      // });
-      // console.log(listData);
+      listData.forEach((element) => {
+        if (element.asamalar != null) {
+          if (element.asamalar.includes("||")) {
+            if (element.asamalar.length > 0) {
+              element.asamalar = element.asamalar.replace("||", "\r\n");
+            }
+          }
+          if (element.asamalar.includes("||")) {
+            if (element.asamalar.length > 0) {
+              element.asamalar = element.asamalar.replace("||", "\r\n");
+            }
+          }
+        }
+      });
 
       this.dataSource = listData;
       var settings = await this.$http.get(
