@@ -377,7 +377,6 @@ export default {
   methods: {
     formatDate(bakimTarihi) {
       if (bakimTarihi == null) {
-        console.log("nboş");
         return (bakimTarihi = "");
       }
       return moment(bakimTarihi).format("DD/MM/YYYY");
