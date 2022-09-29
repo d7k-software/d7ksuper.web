@@ -363,18 +363,18 @@ export default {
     },
     async initKobakus() {
       console.log("kobaküs");
-      this.requestKabakus.startDate = new Date(
-        new Date().getTime() - 15 * 24 * 60 * 60 * 1000
-      );
-      this.requestKabakus.endDate = new Date(new Date().getTime());
-      console.log(this.requestKabakus);
-      this.requestKabakus.tip = "Accounts";
+      // this.requestKabakus.startDate = new Date(
+      //   new Date().getTime() - 15 * 24 * 60 * 60 * 1000
+      // );
+      // this.requestKabakus.endDate = new Date(new Date().getTime());
+      // console.log(this.requestKabakus);
+      // this.requestKabakus.tip = "Accounts";
 
-      await this.$http
-        .post("Kobakus/HareketleriGetir", this.requestKabakus)
-        .then((res) => {
-          console.log(res);
-        });
+      // await this.$http
+      //   .post("Kobakus/HareketleriGetir", this.requestKabakus)
+      //   .then((res) => {
+      //     console.log(res);
+      //   });
     },
     async initBankaKobakus() {
       console.log("Banka + Kobaküs");
