@@ -128,10 +128,11 @@ Vue.filter("toCurrency", function (value, paraBirimi) {
     birim = "USD";
   } else if (paraBirimi == "€") {
     birim = "EUR";
+  } else if (paraBirimi == "£") {
+    birim = "GBP";
   } else {
     birim = "TRY";
   }
-
   var formatter = new Intl.NumberFormat("tr-TR", {
     style: "currency",
     currency: birim,

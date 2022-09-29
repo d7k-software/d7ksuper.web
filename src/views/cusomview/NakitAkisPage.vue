@@ -3,30 +3,36 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-5/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center"></div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-4/12" style="text-align: center"></div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>TL</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>EURO</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>DOLAR</h4>
+          </div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>GBP</h4>
           </div>
         </div>
         <vs-divider />
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12">
-            <h4>KASA</h4>
+          <div class="vx-col w-full lg:w-4/12">
+            <h4 style="text-align: center">KASA</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>3.540.952,00 ₺</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ kasa.TL_TUTAR | toCurrency("TRY") }}</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>2.540.952,00 €</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ kasa.EURO_TUTAR | toCurrency("€") }}</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>1.540.952,00 $</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ kasa.DOLAR_TUTAR | toCurrency("$") }}</h4>
+          </div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ kasa.GBP_TUTAR | toCurrency("£") }}</h4>
           </div>
         </div>
       </div>
@@ -35,30 +41,36 @@
       </div>
       <div class="vx-col w-full lg:w-5/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center"></div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center"></div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>TL</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>EURO</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
             <h4>DOLAR</h4>
+          </div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>GBP</h4>
           </div>
         </div>
         <vs-divider />
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-2/12" style="text-align: left">
             <h4>BANKA</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>3.540.952,00 ₺</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ banka.TL_TUTAR | toCurrency("TRY") }}</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>2.540.952,00 €</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ banka.EURO_TUTAR | toCurrency("€") }}</h4>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="text-align: center">
-            <h4>1.540.952,00 $</h4>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ banka.DOLAR_TUTAR | toCurrency("$") }}</h4>
+          </div>
+          <div class="vx-col w-full lg:w-2/12" style="text-align: center">
+            <h4>{{ banka.GBP_TUTAR | toCurrency("£") }}</h4>
           </div>
         </div>
       </div>
@@ -68,8 +80,10 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <div class="btn-group">
-          <vs-button type="border">ÖNÜMÜZDEKİ 12 HAFTA</vs-button>
-          <vs-button type="border">ÖNÜMÜZDEKİ 12 AY</vs-button>
+          <vs-button type="border" active @click="weeks"
+            >ÖNÜMÜZDEKİ 12 HAFTA</vs-button
+          >
+          <vs-button type="border" @click="mounts">ÖNÜMÜZDEKİ 12 AY</vs-button>
         </div>
       </div>
     </div>
@@ -83,7 +97,6 @@
               id="employees"
               :data-source="datasource"
               :root-value="-1"
-              :expanded-row-keys="expandedRowKeys"
               :show-row-lines="true"
               :show-borders="true"
               :column-auto-width="true"
@@ -97,36 +110,139 @@
                 :fixed="true"
               />
 
-              <DxColumn :caption="caption" alignment="center">
-                <DxColumn data-field="TL" alignment="center" />
-                <DxColumn data-field="EUR" alignment="center" />
-                <DxColumn data-field="USD" alignment="center" />
-                <DxColumn data-field="GBP" alignment="center" />
-                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
+              <DxColumn :caption="caption[0]" alignment="center">
+                <DxColumn data-field="TL" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[1]" alignment="center">
+                <DxColumn data-field="TL1" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR1" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD1" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP1" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR1"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[2]" alignment="center">
+                <DxColumn data-field="TL2" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR2" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD2" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP2" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR2"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[3]" alignment="center">
+                <DxColumn data-field="TL3" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR3" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD3" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP3" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR3"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[4]" alignment="center">
+                <DxColumn data-field="TL4" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR4" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD4" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP4" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR4"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[5]" alignment="center">
+                <DxColumn data-field="TL5" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR5" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD5" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP5" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR5"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[6]" alignment="center">
+                <DxColumn data-field="TL6" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR6" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD6" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP6" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR6"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
               </DxColumn>
 
-              <DxColumn :caption="caption" alignment="center">
-                <DxColumn data-field="TL" alignment="center" />
-                <DxColumn data-field="EUR" alignment="center" />
-                <DxColumn data-field="USD" alignment="center" />
-                <DxColumn data-field="GBP" alignment="center" />
-                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
+              <DxColumn :caption="caption[7]" alignment="center">
+                <DxColumn data-field="TL7" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR7" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD7" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP7" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR7"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[8]" alignment="center">
+                <DxColumn data-field="TL8" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR8" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD8" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP8" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR8"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
+              </DxColumn>
+              <DxColumn :caption="caption[9]" alignment="center">
+                <DxColumn data-field="TL9" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR9" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD9" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP9" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR9"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
               </DxColumn>
 
-              <DxColumn :caption="caption" alignment="center">
-                <DxColumn data-field="TL" alignment="center" />
-                <DxColumn data-field="EUR" alignment="center" />
-                <DxColumn data-field="USD" alignment="center" />
-                <DxColumn data-field="GBP" alignment="center" />
-                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
+              <DxColumn :caption="caption[10]" alignment="center">
+                <DxColumn data-field="TL10" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR10" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD10" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP10" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR10"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
               </DxColumn>
-
-              <DxColumn :caption="caption" alignment="center">
-                <DxColumn data-field="TL" alignment="center" />
-                <DxColumn data-field="EUR" alignment="center" />
-                <DxColumn data-field="USD" alignment="center" />
-                <DxColumn data-field="GBP" alignment="center" />
-                <DxColumn data-field="TL CİNSİNDEN TUTAR" alignment="center" />
+              <DxColumn :caption="caption[11]" alignment="center">
+                <DxColumn data-field="TL11" caption="TL" alignment="center" />
+                <DxColumn data-field="EUR11" caption="EUR" alignment="center" />
+                <DxColumn data-field="USD11" caption="USD" alignment="center" />
+                <DxColumn data-field="GBP11" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TUTAR11"
+                  caption="TL CİNSİNDEN TUTAR"
+                  alignment="center"
+                />
               </DxColumn>
             </DxTreeList>
           </div>
@@ -141,18 +257,191 @@ export default {
   components: { DxTreeList, DxColumn },
   data() {
     return {
-      caption: "Aylar",
-      datasource: [
-        {
-          ID: 1,
-          Head_ID: 0,
-          Title: "John Heart",
-        },
-      ],
+      caption: [],
+      datasource: [],
+      banka: {
+        TL_TUTAR: "",
+        EURO_TUTAR: "",
+        DOLAR_TUTAR: "",
+        GBP_TUTAR: "",
+      },
+      kasa: {
+        TL_TUTAR: "",
+        EURO_TUTAR: "",
+        DOLAR_TUTAR: "",
+        GBP_TUTAR: "",
+      },
+      requestKabakus: {
+        startDate: "",
+        endDate: "",
+        tip: "",
+      },
+      aylar: [],
+      haftalar: [],
     };
   },
 
-  methods: {},
+  methods: {
+    async weeks() {
+      this.$vs.loading();
+      this.caption = [];
+      var res = await this.$http.get("MountWeek/HaftalariGetir");
+      this.haftalar = res.data;
+      res.data.forEach((element) => {
+        this.caption.push(element.hafta + ". Hafta - " + element.yil);
+      });
+      //console.log(this.haftalar);
+      this.$vs.loading.close();
+    },
+    async mounts() {
+      this.$vs.loading();
+      this.caption = [];
+      var res = await this.$http.get("MountWeek/AylariGetir");
+      this.aylar = res.data;
+      //console.log(res.data);
+      res.data.forEach((element) => {
+        this.caption.push(element.ay + ". Ay - " + element.yil);
+      });
+      this.$vs.loading.close();
+      // console.log(this.aylar);
+    },
+    async initBank() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "BankaHesapToplamlari",
+      };
+      var response = await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          //console.log(res.data.data);
+          var bankaRes = JSON.parse(res.data.data.dataJson);
+          //console.log(bankaRes);
+          bankaRes.forEach((or) => {
+            if (or.PARABIRIMI == "DOLAR") {
+              this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "EURO") {
+              this.banka.EURO_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "GBP") {
+              this.banka.GBP_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "TL") {
+              this.banka.TL_TUTAR = parseInt(or.TUTAR);
+            }
+          });
+        });
+      this.$vs.loading.close();
+    },
+    async initKasa() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "KasaHesapToplamlari",
+      };
+      var response = await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          // console.log(res.data.data);
+          var kasaRes = JSON.parse(res.data.data.dataJson);
+          //console.log(kasaRes);
+          kasaRes.forEach((or) => {
+            if (or.PARABIRIMI == "DOLAR") {
+              this.kasa.DOLAR_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "EURO") {
+              this.kasa.EURO_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "GBP") {
+              this.kasa.GBP_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "TL") {
+              this.kasa.TL_TUTAR = parseInt(or.TUTAR);
+            }
+          });
+        });
+      this.$vs.loading.close();
+    },
+    async initKobakus() {
+      console.log("kobaküs");
+      this.requestKabakus.startDate = new Date(
+        new Date().getTime() - 15 * 24 * 60 * 60 * 1000
+      );
+      this.requestKabakus.endDate = new Date(new Date().getTime());
+      console.log(this.requestKabakus);
+      this.requestKabakus.tip = "Accounts";
+
+      await this.$http
+        .post("Kobakus/HareketleriGetir", this.requestKabakus)
+        .then((res) => {
+          console.log(res);
+        });
+    },
+    async initBankaKobakus() {
+      console.log("Banka + Kobaküs");
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "BankaHesapToplamlari",
+      };
+      var response = await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          //console.log(res.data.data);
+          var bankaRes = JSON.parse(res.data.data.dataJson);
+          //console.log(bankaRes);
+          bankaRes.forEach((or) => {
+            if (or.PARABIRIMI == "DOLAR") {
+              this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "EURO") {
+              this.banka.EURO_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "GBP") {
+              this.banka.GBP_TUTAR = parseInt(or.TUTAR);
+            }
+            if (or.PARABIRIMI == "TL") {
+              this.banka.TL_TUTAR = parseInt(or.TUTAR);
+            }
+          });
+        });
+      this.$vs.loading.close();
+    },
+  },
+  mounted() {
+    var userData = JSON.parse(localStorage.getItem("UserData"));
+    var customerIdCode = userData.companies[0].customerId;
+    this.$http
+      .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+      .then((BankaYetkisi) => {
+        var yetkiKontrol = BankaYetkisi.data.data;
+        yetkiKontrol.forEach((or) => {
+          if (or.key == "BankaApidenmiGelecek") {
+            if (or.value == "Evet") {
+              this.initKobakus();
+              //Yetki kobakus icin verildi - Sadece kobakus gelicekse burası yeterli
+            } else {
+              //Sİmdi banka ile kobakus gelecekmi kontrol edicem
+              yetkiKontrol.forEach((s) => {
+                if (s.key == "KobakusCekermi") {
+                  if (s.value == "Evet") {
+                    this.initBankaKobakus();
+                    //Sİmdi Sorgu ile kobakus aynı anda çekilip toplanıyor
+                    //console.log("Kobaküste Çeker");
+                  } else {
+                    this.initBank();
+                    //Simdi sadece sorgu çekiliyor
+                    // console.log("Banka geldi");
+                  }
+                }
+              });
+            }
+          }
+        });
+      });
+  },
+  created() {
+    this.weeks();
+    this.initKasa();
+  },
 };
 </script>
 
