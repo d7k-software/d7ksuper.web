@@ -519,6 +519,7 @@
       v-if="type == 0 && comp.key == 'OyuncakStokTablosuUcantay'"
       :comp="comp"
     />
+    <kredi-takip v-if="type == 0 && comp.key == 'KrediTakip'" :comp="comp" />
 
     <turn-over
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'"
@@ -702,6 +703,8 @@ export default {
       import(
         /*webpackChunkName:"NakitAkisPage"*/ "../cusomview/NakitAkisPage.vue"
       ),
+    "kredi-takip": () =>
+      import(/*webpackChunkName:"KrediTakip"*/ "../cusomview/KrediTakip.vue"),
 
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
