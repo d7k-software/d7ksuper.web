@@ -470,6 +470,19 @@ export default {
         data.stockName == null ? "" : data.stockName
       );
 
+      etiket = etiket.replaceAll(
+        "{{unsuitability.asamalar}}",
+        data.asamalar == null ? "" : data.asamalar
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.onay1}}",
+        data.onay1 == null ? "" : data.onay1
+      );
+
+      etiket = etiket.replaceAll(
+        "{{unsuitability.section?.fullName}}",
+        data.createdUser == null ? "" : data.createdUser
+      );
       var firmSelected = this.users.firmSelected.split(" - ");
 
       var images = await axios.get(
