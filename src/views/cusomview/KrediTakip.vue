@@ -1,11 +1,33 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full">
+      <div class="vx-col w-full lg:w-6/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="danger"
+          class="w-full"
+          style="float: right !important"
+          @click="krediler"
+        >
+          Listele
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="success"
+          class="w-full"
+          style="float: right !important"
+          @click="onSaving"
+        >
+          KAYDET
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
         <vs-button
           @click="krediEkle"
-          style="float: right; width: 200px"
-          color="success"
+          style="float: right"
+          color="warning"
+          class="w-full"
           >Kredi Ekle</vs-button
         >
       </div>
@@ -23,59 +45,112 @@
               :show-row-lines="true"
               :show-borders="true"
               :column-auto-width="true"
+              @row-updated="editRecord"
+              @row-removed="removeRecord"
             >
+              <DxPaging :enabled="false" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                mode="cell"
+                :allow-deleting="true"
+                :use-icons="true"
+              />
               <DxGroupPanel :visible="true" />
               <DxGrouping :auto-expand-all="true" />
               <DxColumn
                 :group-index="0"
-                data-field="REFTEXT01"
+                data-field="reftexT01"
                 caption="Kredi Adı"
+                :allow-editing="false"
               />
               <DxColumn
-                data-field="BANKAAD"
+                data-field="bankaad"
                 caption="Banka Bilgisi"
                 width="200px"
+                :allow-editing="false"
               />
               <DxColumn
-                data-field="FIRMA"
+                data-field="firma"
                 caption="Firma Bilgisi"
                 alignment="center"
+                :allow-editing="false"
               />
+
               <DxColumn
-                data-field="PARABIRIMI"
-                caption="Para Birimi"
-                alignment="center"
-              />
-              <DxColumn
-                data-field="TAKSITSAY"
-                caption="Taksit Sayısı"
+                data-field="vade"
+                caption="Vade"
                 alignment="right"
                 type="number"
+                :allow-editing="false"
               />
               <DxColumn
-                data-field="TAKSITTUTAR"
+                data-field="tarih"
+                caption="Son Ödeme Tarihi"
+                alignment="center"
+                :allow-editing="true"
+              />
+              <DxColumn
+                data-field="taksitsay"
+                caption="Taksit"
+                alignment="right"
+                :allow-editing="true"
+              />
+              <DxColumn
+                data-field="taksittutar"
                 caption="Taksit Tutarı"
                 alignment="right"
                 type="number"
+                :allow-editing="true"
               />
+              <DxSummary>
+                <DxGroupItem
+                  column="taksittutar"
+                  summary-type="sum"
+                  alignment="right"
+                  :show-in-group-footer="true"
+                  value-format="0,###"
+                  display-format="Toplam: {0}"
+                />
+                <DxGroupItem
+                  column="faiz"
+                  summary-type="sum"
+                  alignment="right"
+                  :show-in-group-footer="true"
+                  value-format="0,###"
+                  display-format="Toplam: {0}"
+                />
+              </DxSummary>
+
               <DxColumn
-                data-field="FAIZTUTAR"
+                data-field="faiz"
                 caption="Faiz Tutarı"
                 alignment="right"
                 type="number"
+                :allow-editing="true"
               />
+
               <DxColumn
-                data-field="KREDITUTAR"
-                caption="Kredi Tutarı"
+                data-field="anapara"
+                caption="Anapara"
                 alignment="right"
                 type="number"
+                :allow-editing="true"
               />
               <DxColumn
-                data-field="ACIKLAMA"
+                data-field="parabirimi"
+                caption="Para Birimi"
+                alignment="center"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="aciklama"
                 caption="Açıklama"
                 alignment="center"
               />
-              <DxColumn data-field="DETAY" caption="Detay" alignment="center" />
             </DxDataGrid>
           </div>
         </div>
@@ -88,13 +163,22 @@
       style="z-index: 9 !important"
     >
       <div class="vx-row">
-        <div class="vx-col w-full">
+        <div class="vx-col sm:w-2/3 w-full">
           <vs-input
             label="Kredi Adı"
             class="w-full"
             style="width: 100% !important; padding-bottom: 5px"
-            v-model="krediRequest.REFTEXT01"
+            v-model="krediRequest.reftexT01"
           />
+        </div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <label>ilk Taksit Son Ödeme Tarihi</label>
+          <datepicker
+            v-model="krediRequest.tarih"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
         </div>
       </div>
 
@@ -117,12 +201,12 @@
         </div>
       </div>
       <div class="vx-row">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-6/12">
           <vs-select
             class="selectExample w-full"
             label="Firma Seç"
             autocomplete
-            v-model="krediRequest.FIRMA"
+            v-model="krediRequest.firma"
           >
             <vs-select-item
               :key="index"
@@ -132,14 +216,12 @@
             />
           </vs-select>
         </div>
-      </div>
-      <div class="vx-row">
         <div class="vx-col w-full lg:w-6/12">
           <vs-select
             class="selectExample w-full"
             label="Para Birimi Seç"
             autocomplete
-            v-model="krediRequest.PARABIRIMI"
+            v-model="krediRequest.parabirimi"
           >
             <vs-select-item
               :key="index"
@@ -149,16 +231,58 @@
             />
           </vs-select>
         </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input
+            label="Vade"
+            class="w-full"
+            type="number"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="krediRequest.vade"
+          />
+        </div>
         <div class="vx-col w-full lg:w-6/12">
           <vs-input
             label="Taksit Tutarı"
             class="w-full"
             type="number"
             style="width: 100% !important; padding-bottom: 5px"
-            v-model="krediRequest.TAKSITSAY"
+            v-model="krediRequest.taksittutar"
           />
         </div>
       </div>
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input
+            label="Toplam Faiz Tutarı"
+            class="w-full"
+            type="number"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="krediRequest.refnuM01"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input
+            label="Anapara"
+            class="w-full"
+            type="number"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="krediRequest.anapara"
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full">
+          <vs-textarea
+            label="Açıklama"
+            class="vs-textarea"
+            style="width: %100; color: black"
+            v-model="krediRequest.aciklama"
+          ></vs-textarea>
+        </div>
+      </div>
+
       <div class="vx-row">
         <div class="vx-col w-full">
           <vs-button
@@ -176,6 +300,10 @@
 import { DxTreeList } from "devextreme-vue/tree-list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
+import moment from "moment";
+import notify from "devextreme/ui/notify";
 import {
   DxDataGrid,
   DxColumn,
@@ -183,6 +311,12 @@ import {
   DxGroupPanel,
   DxSearchPanel,
   DxPaging,
+  DxEditing,
+  DxSummary,
+  DxGroupItem,
+  DxHeaderFilter,
+  DxFilterRow,
+  DxFilterPanel,
 } from "devextreme-vue/data-grid";
 export default {
   components: {
@@ -195,6 +329,15 @@ export default {
     DxSearchPanel,
     DxDataGrid,
     DxPaging,
+    DxEditing,
+    DxSummary,
+    DxGroupItem,
+    Datepicker,
+    moment,
+    notify,
+    DxHeaderFilter,
+    DxFilterRow,
+    DxFilterPanel,
   },
   data() {
     return {
@@ -205,42 +348,230 @@ export default {
         }),
       }),
       popupKrediEkle: false,
+      format: "dd/MM/yyyy",
       caption: [],
       bankalar: [],
       firmalar: [],
+      languages: lang,
       parabirimleri: [],
       selectedBanka: [],
       krediRequest: {
-        BANKAAD: "",
-        BANKAKOD: "",
-        FIRMA: "",
-        PARABIRIMI: "",
-        REFTEXT01: "",
-        TAKSITSAY: 0,
+        bankaad: "",
+        bankakod: "",
+        firma: "",
+        parabirimi: "",
+        reftexT01: "",
+        aciklama: "",
+        tarih: "",
+        vade: 0,
+        taksittutar: 0,
+        taksitsay: 0,
+        faiz: 0,
+        anapara: 0,
+        refnuM01: 0,
+        reftexT05: "",
       },
     };
   },
 
   methods: {
-    async satiraEkle() {
-      //var satir = [];
-      const req = [];
+    async editRecord(e) {
+      console.log(e);
+      if (e.data.reftexT05 == "") {
+        return;
+      }
+      let newRecordRequest = {
+        id: e.data.id,
+        bankaad: e.data.bankaad,
+        bankakod: e.data.bankakod,
+        firma: e.data.firma,
+        parabirimi: e.data.parabirimi,
+        reftexT01: e.data.reftexT01,
+        aciklama: e.data.aciklama,
+        tarih: e.data.tarih,
+        vade: e.data.vade,
+        taksittutar: e.data.taksittutar,
+        taksitsay: e.data.taksitsay,
+        faiz: e.data.faiz,
+        anapara: e.data.anapara,
+        refnuM01: e.data.refnuM01,
+        reftexT05: "dolu",
+      };
 
-      for (let i = 0; i < this.krediRequest.TAKSITSAY; i++) {
+      this.$http
+        .put("KrediTakip/Update", newRecordRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Güncellendi.",
+            color: "success",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          window.setTimeout(function () {
+            e.component.cancelEditData();
+          }, 0);
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async satiraEkle() {
+      if (
+        this.krediRequest.reftexT01 == null ||
+        this.krediRequest.reftexT01 == ""
+      ) {
+        notify("Krediye isim Tanımlayınız", "error", 1000);
+        return;
+      }
+      if (this.krediRequest.tarih == null || this.krediRequest.tarih == "") {
+        notify("İlk Taksit için Son Ödeme Tarihi Giriniz", "error", 1000);
+        return;
+      }
+      if (
+        this.krediRequest.bankakod == null ||
+        this.krediRequest.bankakod == ""
+      ) {
+        notify("Lütfen Banka Seçimi Yapınız", "error", 1000);
+        return;
+      }
+      if (this.krediRequest.firma == null || this.krediRequest.firma == "") {
+        notify("Lütfen Firma Seçimi Yapınız", "error", 1000);
+        return;
+      }
+      if (
+        this.krediRequest.parabirimi == null ||
+        this.krediRequest.parabirimi == ""
+      ) {
+        notify("Lütfen Parabirimi Seçimi Yapınız", "error", 1000);
+        return;
+      }
+      if (
+        this.krediRequest.taksittutar == null ||
+        this.krediRequest.taksittutar == ""
+      ) {
+        notify("Lütfen Taksit Tutarı Giriniz Yapınız", "error", 1000);
+        return;
+      }
+      if (
+        this.krediRequest.refnuM01 == null ||
+        this.krediRequest.refnuM01 == ""
+      ) {
+        notify("Lütfen Toplam Faiz Tutarını Giriniz Yapınız", "error", 1000);
+        return;
+      }
+
+      var tarih = new Date(this.krediRequest.tarih).getTime();
+      //console.log(tarih);
+
+      for (let i = 0; i < this.krediRequest.vade; i++) {
+        this.krediRequest.taksitsay = i + 1;
+        this.krediRequest.faiz =
+          this.krediRequest.refnuM01 / this.krediRequest.vade;
+
+        var tariharttir = tarih + i * 30 * 24 * 60 * 60 * 1000;
+        this.krediRequest.tarih = moment(tariharttir).format("DD/MM/YYYY");
         this.dataSource.store().insert(this.krediRequest);
       }
-      this.dataSource.reload();
-      //console.log(req);
 
-      // this.dataSource
-      //   .store()
-      //   .insert()
-      //   .then(() => this.dataSource.reload());
-      console.log(this.dataSource);
+      this.dataSource.reload();
+      this.krediRequest.bankaad = null;
+      this.krediRequest.bankakod = null;
+      this.krediRequest.firma = null;
+      this.krediRequest.parabirimi = null;
+      this.krediRequest.reftexT01 = "";
+      this.krediRequest.aciklama = "";
+      this.krediRequest.tarih = "";
+      this.krediRequest.vade = 0;
+      this.krediRequest.taksittutar = 0;
+      this.krediRequest.taksitsay = 0;
+      this.krediRequest.faiz = 0;
+      this.krediRequest.anapara = 0;
+      this.krediRequest.refnuM01 = 0;
+
+      this.popupKrediEkle = false;
     },
+    async onSaving() {
+      this.$vs.loading();
+
+      var orders = this.dataSource
+        .store()
+        ._array.filter((f) => f.reftexT05 == "");
+      const req = [];
+      orders.forEach((or) => {
+        const reqItem = {
+          bankaad: or.bankaad,
+          bankakod: or.bankakod,
+          firma: or.firma,
+          parabirimi: or.parabirimi,
+          reftexT01: or.reftexT01,
+          aciklama: or.aciklama,
+          tarih: or.tarih,
+          vade: or.vade,
+          taksittutar: or.taksittutar,
+          taksitsay: or.taksitsay,
+          faiz: or.faiz,
+          anapara: or.anapara,
+          refnuM01: or.refnuM01,
+          reftexT05: "dolu",
+        };
+        req.push(reqItem);
+      });
+
+      this.$http
+        .post("KrediTakip/CreateList", req)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kayıt başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          console.log(response);
+
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async removeRecord(e) {
+      if (e.data.reftexT05 == "") {
+        return;
+      }
+      this.$http
+        .delete("KrediTakip/Delete?id=" + e.data.id)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Silme Başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+
     async kodAdSourceCikis() {
-      this.krediRequest.BANKAAD = this.selectedBanka.BANKAAD;
-      this.krediRequest.BANKAKOD = this.selectedBanka.BANKAKOD;
+      this.krediRequest.bankaad = this.selectedBanka.BANKAAD;
+      this.krediRequest.bankakod = this.selectedBanka.BANKAKOD;
       //console.log(this.krediRequest);
     },
     async krediEkle() {
@@ -285,12 +616,46 @@ export default {
       //console.log(this.firmalar);
       this.$vs.loading.close();
     },
+    async krediler() {
+      //var response = await this.$http.get("KrediTakip/GetAll");
+
+      try {
+        // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
+        var response = await this.$http.get("KrediTakip/GetAll");
+        if (response.status == 200) {
+          this.dataSource = new DataSource({
+            store: new ArrayStore({
+              data: response.data,
+              key: "",
+            }),
+          });
+          // console.log(response.data);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
   },
 
   created() {
     this.initBankalar();
     this.initFirmalar();
     this.initParabirimi();
+    this.krediler();
   },
 };
 </script>

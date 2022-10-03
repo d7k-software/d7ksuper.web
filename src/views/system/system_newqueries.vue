@@ -148,6 +148,12 @@
             <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
             <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
+            <DxColumn
+              data-field="neredeCalissin"
+              caption="Nerede Çalışsın"
+              align="center"
+              :width="200"
+            />
 
             <DxColumn
               data-field="customer.caption"
@@ -330,7 +336,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-6/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -344,6 +350,15 @@
                 :key="compo.id"
               />
             </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <label>Lokalde Çalışsın</label>
+            <vs-checkbox
+              label="Lokalde Çalışsın"
+              v-model="requestQueryAdd.neredeCalissin"
+              style="width: 100% !important; margin-top: 10px"
+              >Lokalde Çalışsın</vs-checkbox
+            >
           </div>
           <div class="vx-col w-full lg:w-2/12">
             <vs-button
@@ -538,7 +553,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full">
+          <div class="vx-col w-full lg:w-8/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -552,6 +567,15 @@
                 :key="compo.id"
               />
             </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <label>Lokalde Çalışsın</label>
+            <vs-checkbox
+              label="Lokalde Çalışsın"
+              v-model="selectedQuery.neredeCalissin"
+              style="width: 100% !important; margin-top: 10px"
+              >Lokalde Çalışsın</vs-checkbox
+            >
           </div>
         </div>
         <!-- Sorgu satırı -->
@@ -787,6 +811,7 @@ export default {
         reftexT01: "",
         reftexT02: "",
         reftexT03: "",
+        neredeCalissin: null,
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
@@ -802,6 +827,7 @@ export default {
         selectQueryComponent: 99999,
         selectQueryInSearch: "",
         selectQueryCompany: 99999,
+        neredeCalissin: "",
       },
     };
   },
@@ -825,6 +851,7 @@ export default {
       this.requestQueryAdd.caption = "";
       this.requestQueryAdd.queryKey = "";
       this.requestQueryAdd.queryText = "";
+      this.requestQueryAdd.neredeCalissin = null;
       this.requestQueryAdd.erpDbType = null;
       this.requestQueryAdd.erpType = null;
     },
@@ -836,6 +863,7 @@ export default {
       this.searchQueryModel.selectQueryComponent = null;
       this.searchQueryModel.selectQueryCompany = null;
       this.searchQueryModel.selectQueryInSearch = "";
+      this.requestQueryAdd.neredeCalissin = null;
     },
     async listeleAra() {
       if (this.searchQueryModel.selectQueryErpType == null) {
@@ -921,6 +949,9 @@ export default {
         this.requestQueryAdd.customerId = null;
         this.requestQueryAdd.companyId = null;
       }
+      if (this.requestQueryAdd.neredeCalissin == true) {
+        this.requestQueryAdd.neredeCalissin = "LocalERP";
+      }
 
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
@@ -943,6 +974,7 @@ export default {
       this.requestQueryAdd.queryText = "";
       this.requestQueryAdd.erpDbType = null;
       this.requestQueryAdd.erpType = null;
+      this.requestQueryAdd.neredeCalissin = null;
     },
     async getData() {
       this.modules = await services.get("Module/GetModules", this);
@@ -953,6 +985,11 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
+      if (this.selectedQuery.neredeCalissin == false) {
+        this.selectedQuery.neredeCalissin = null;
+      } else {
+        this.selectedQuery.neredeCalissin = "LocalERP";
+      }
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async (response) => {

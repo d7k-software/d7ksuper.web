@@ -291,8 +291,20 @@ export default {
       res.data.forEach((element) => {
         this.caption.push(element.hafta + ". Hafta - " + element.yil);
       });
-      //console.log(this.haftalar);
+      this.haftalikData();
       this.$vs.loading.close();
+    },
+    async haftalikData() {
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarHaftalik",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      //console.log(response.data.data);
+      var haftalik = JSON.parse(response.data.data.dataJson);
+      console.log(haftalik);
     },
     async mounts() {
       this.$vs.loading();
@@ -303,8 +315,21 @@ export default {
       res.data.forEach((element) => {
         this.caption.push(element.ay + ". Ay - " + element.yil);
       });
+      this.aylikData();
       this.$vs.loading.close();
       // console.log(this.aylar);
+    },
+    async aylikData() {
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarAylik",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      //console.log(response.data.data);
+      var aylik = JSON.parse(response.data.data.dataJson);
+      console.log(aylik);
     },
     async initBank() {
       this.$vs.loading();
