@@ -985,7 +985,10 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
-      if (this.selectedQuery.neredeCalissin == false) {
+      if (
+        this.selectedQuery.neredeCalissin == false ||
+        this.selectedQuery.neredeCalissin == null
+      ) {
         this.selectedQuery.neredeCalissin = null;
       } else {
         this.selectedQuery.neredeCalissin = "LocalERP";

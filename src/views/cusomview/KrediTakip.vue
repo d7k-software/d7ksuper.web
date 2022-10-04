@@ -98,6 +98,7 @@
                 caption="Taksit"
                 alignment="right"
                 :allow-editing="true"
+                sort-order="asc"
               />
               <DxColumn
                 data-field="taksittutar"

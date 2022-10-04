@@ -79,8 +79,10 @@
                   />
                 </vx-tooltip>
               </vs-button>
+
               <vs-button
-                :style="`padding: 0.15rem 2rem !important;margin-top:5px; padding-left: 0px !important;background-color: primary !important;width: 40px;display: ${cevapVer}`"
+                color="success"
+                :style="`padding: 0.15rem 2rem !important;margin-top:10px; padding-left: 0px !important;width: 40px;display: ${cevapVer}`"
                 v-if="
                   data.data.onay1 == null ||
                   data.data.answer == answerdata ||
@@ -96,6 +98,23 @@
                     style="height: 100%"
                     icon-pack="feather"
                     icon="icon-edit"
+                  />
+                </vx-tooltip>
+              </vs-button>
+
+              <vs-button
+                color="danger"
+                :style="`padding: 0.15rem 2rem !important;margin-top:10px; padding-left: 0px !important;width: 40px;display: ${cevapVer}`"
+                @click="silUygunsuzluk(data)"
+              >
+                <vx-tooltip
+                  text="Uygunsuzluk Sil"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-delete"
                   />
                 </vx-tooltip>
               </vs-button>
@@ -139,6 +158,38 @@
           @click="onayKaydet()"
           >KAYDET</vs-button
         >
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupDeleteQuestion"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="deleteUygunsuzluk(data)"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -257,7 +308,7 @@ export default {
         {
           visibleIndex: 15,
           dataField: "button",
-          caption: "",
+          caption: "İşlemler",
           dataType: "string",
           width: 80,
           visible: true,
@@ -266,12 +317,37 @@ export default {
           cellTemplate: "writerowcell",
         },
       ],
+      popupDeleteQuestion: false,
       dataSource: null,
       isMaster: false,
       cevapVer: "none",
+      silinecekId: "",
     };
   },
   methods: {
+    silUygunsuzluk(data) {
+      this.silinecekId = data.data.id;
+      this.popupDeleteQuestion = true;
+    },
+    closePopup() {
+      this.popupDeleteQuestion = false;
+    },
+    async deleteUygunsuzluk() {
+      // console.log(data.data);
+      //this.silinecekId = data.data.id;
+      this.$vs.loading();
+      await this.$http.get(
+        "v2/Unsuitability/DeleteUnsuitability?Id=" + this.silinecekId
+      );
+      notify(
+        "Silme İşlemi Başarılı Bir Şekilde Gerçekleştirildi",
+        "success",
+        600
+      );
+      this.silinecekId = "";
+      this.popupDeleteQuestion = false;
+      this.$vs.loading.close();
+    },
     async onayKaydet() {
       // console.log(this.requestOnay);
       if (this.requestOnay.Id == null || this.requestOnay.Id == "") {

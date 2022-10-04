@@ -296,7 +296,7 @@ export default {
     },
     async haftalikData() {
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarHaftalik",
+        queryKey: "YurticiAlacaklarHaftalikTL",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -317,11 +317,12 @@ export default {
       });
       this.aylikData();
       this.$vs.loading.close();
+
       // console.log(this.aylar);
     },
     async aylikData() {
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarAylik",
+        queryKey: "YurticiAlacaklarAylikTL",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
