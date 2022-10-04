@@ -152,6 +152,42 @@
                 caption="Açıklama"
                 alignment="center"
               />
+              <DxColumn
+                data-field="reftexT02"
+                caption="Ödendiği Tarih"
+                alignment="center"
+              />
+              <DxColumn
+                :width="65"
+                cellTemplate="krediTemp"
+                caption="İşlemler"
+              ></DxColumn>
+              <template #krediTemp="{ data }">
+                <div class="flex flex-wrap">
+                  <vx-tooltip text="Ödendi" v-if="data.data.refnuM05 === 1">
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="success"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-dollar-sign"
+                      @click="editPayVerifyClick(data)"
+                    ></vs-button>
+                  </vx-tooltip>
+                  <vx-tooltip text="Ödenmedi" v-else>
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="dark"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-dollar-sign"
+                      @click="editPayVerifyClick(data)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+              </template>
             </DxDataGrid>
           </div>
         </div>
@@ -356,6 +392,7 @@ export default {
       languages: lang,
       parabirimleri: [],
       selectedBanka: [],
+      odeme: "",
       krediRequest: {
         bankaad: "",
         bankakod: "",
@@ -371,11 +408,32 @@ export default {
         anapara: 0,
         refnuM01: 0,
         reftexT05: "",
+        refnuM05: 0, //ödendi kontrolü
+        reftexT02: "",
       },
     };
   },
 
   methods: {
+    async editPayVerifyClick(data) {
+      this.odeme = data.data.refnuM05;
+      if (this.odeme == 0) {
+        data.data.refnuM05 = 1;
+        this.odeme = "";
+        data.data.reftexT02 = moment(new Date()).format("DD/MM/YYYY");
+        var e = data;
+        this.editRecord(e);
+        return;
+      } else if (this.odeme == 1) {
+        data.data.refnuM05 = 0;
+        this.odeme = "";
+        data.data.reftexT02 = "";
+        var e = data;
+        this.editRecord(e);
+        return;
+      }
+      // console.log(data.data.refnuM05);
+    },
     async editRecord(e) {
       console.log(e);
       if (e.data.reftexT05 == "") {
@@ -396,6 +454,8 @@ export default {
         faiz: e.data.faiz,
         anapara: e.data.anapara,
         refnuM01: e.data.refnuM01,
+        refnuM05: e.data.refnuM05, //para ödeme güncellemesi
+        reftexT02: e.data.reftexT02, //ödendi Tarihi
         reftexT05: "dolu",
       };
 
@@ -493,6 +553,8 @@ export default {
       this.krediRequest.faiz = 0;
       this.krediRequest.anapara = 0;
       this.krediRequest.refnuM01 = 0;
+      this.krediRequest.refnuM05 = 0;
+      this.krediRequest.reftexT02 = "";
 
       this.popupKrediEkle = false;
     },
@@ -518,6 +580,8 @@ export default {
           faiz: or.faiz,
           anapara: or.anapara,
           refnuM01: or.refnuM01,
+          refnuM05: or.refnuM05,
+          reftexT02: or.reftexT02,
           reftexT05: "dolu",
         };
         req.push(reqItem);
@@ -630,7 +694,7 @@ export default {
               key: "",
             }),
           });
-          // console.log(response.data);
+          console.log(response.data);
         } else {
           this.$vs.notify({
             title: "Hata",
