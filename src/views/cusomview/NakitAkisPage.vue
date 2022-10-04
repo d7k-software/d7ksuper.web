@@ -95,13 +95,12 @@
           <div class="vx-col w-full">
             <DxTreeList
               id="employees"
-              :data-source="datasource"
+              :data-source="dataSource"
               :root-value="-1"
               :show-row-lines="true"
               :show-borders="true"
               :column-auto-width="true"
               key-expr="ID"
-              parent-id-expr="Head_ID"
             >
               <DxColumn
                 data-field="Title"
@@ -111,10 +110,30 @@
               />
 
               <DxColumn :caption="caption[0]" alignment="center">
-                <DxColumn data-field="TL1" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR1" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD1" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP1" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL1"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR1"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD1"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP1"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR1"
                   caption="TL CİNSİNDEN TUTAR"
@@ -123,10 +142,30 @@
               </DxColumn>
 
               <DxColumn :caption="caption[1]" alignment="center">
-                <DxColumn data-field="TL2" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR2" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD2" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP2" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL2"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR2"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD2"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP2"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR2"
                   caption="TL CİNSİNDEN TUTAR"
@@ -134,10 +173,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[2]" alignment="center">
-                <DxColumn data-field="TL3" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR3" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD3" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP3" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL3"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR3"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD3"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP3"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR3"
                   caption="TL CİNSİNDEN TUTAR"
@@ -145,10 +204,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[3]" alignment="center">
-                <DxColumn data-field="TL4" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR4" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD4" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP4" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL4"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR4"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD4"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP4"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR4"
                   caption="TL CİNSİNDEN TUTAR"
@@ -156,10 +235,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[4]" alignment="center">
-                <DxColumn data-field="TL5" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR5" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD5" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP5" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL5"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR5"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD5"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP5"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR5"
                   caption="TL CİNSİNDEN TUTAR"
@@ -167,10 +266,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[5]" alignment="center">
-                <DxColumn data-field="TL6" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR6" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD6" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP6" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL6"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR6"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD6"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP6"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR6"
                   caption="TL CİNSİNDEN TUTAR"
@@ -179,10 +298,30 @@
               </DxColumn>
 
               <DxColumn :caption="caption[6]" alignment="center">
-                <DxColumn data-field="TL7" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR7" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD7" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP7" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL7"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR7"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD7"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP7"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR7"
                   caption="TL CİNSİNDEN TUTAR"
@@ -190,10 +329,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[7]" alignment="center">
-                <DxColumn data-field="TL8" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR8" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD8" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP8" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL8"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR8"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD8"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP8"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR8"
                   caption="TL CİNSİNDEN TUTAR"
@@ -201,10 +360,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[8]" alignment="center">
-                <DxColumn data-field="TL9" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR9" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD9" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP9" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL9"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR9"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD9"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP9"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR9"
                   caption="TL CİNSİNDEN TUTAR"
@@ -213,10 +392,30 @@
               </DxColumn>
 
               <DxColumn :caption="caption[9]" alignment="center">
-                <DxColumn data-field="TL10" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR10" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD10" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP10" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL10"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR10"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD10"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP10"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR10"
                   caption="TL CİNSİNDEN TUTAR"
@@ -224,10 +423,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[10]" alignment="center">
-                <DxColumn data-field="TL11" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR11" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD11" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP11" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL11"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR11"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD11"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP11"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR11"
                   caption="TL CİNSİNDEN TUTAR"
@@ -235,10 +454,30 @@
                 />
               </DxColumn>
               <DxColumn :caption="caption[11]" alignment="center">
-                <DxColumn data-field="TL12" caption="TL" alignment="center" />
-                <DxColumn data-field="EUR12" caption="EUR" alignment="center" />
-                <DxColumn data-field="USD12" caption="USD" alignment="center" />
-                <DxColumn data-field="GBP12" caption="GBP" alignment="center" />
+                <DxColumn
+                  data-field="TL12"
+                  caption="TL"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="EUR12"
+                  caption="EUR"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="USD12"
+                  caption="USD"
+                  alignment="center"
+                  format="#,##0.00"
+                />
+                <DxColumn
+                  data-field="GBP12"
+                  caption="GBP"
+                  alignment="center"
+                  format="#,##0.00"
+                />
                 <DxColumn
                   data-field="TUTAR12"
                   caption="TL CİNSİNDEN TUTAR"
@@ -254,12 +493,19 @@
 </template>
 <script>
 import { DxTreeList, DxColumn } from "devextreme-vue/tree-list";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 export default {
-  components: { DxTreeList, DxColumn },
+  components: { DxTreeList, DxColumn, DataSource, ArrayStore },
   data() {
     return {
       caption: [],
-      datasource: [],
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       banka: {
         TL_TUTAR: "",
         EURO_TUTAR: "",
@@ -279,6 +525,7 @@ export default {
       },
       aylar: [],
       haftalar: [],
+      gelenBirimler: [],
     };
   },
 
@@ -324,13 +571,39 @@ export default {
       this.kriterler1 = {
         queryKey: "YurticiAlacaklarAylikTL",
       };
-      var response = await this.$http.post(
+      var responsetl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarAylikUSD",
+      };
+      var responseusd = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarAylikEURO",
+      };
+      var responseeur = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
       //console.log(response.data.data);
-      var aylik = JSON.parse(response.data.data.dataJson);
-      console.log(aylik);
+      var responseeurdata = JSON.parse(responseeur.data.data.dataJson);
+      //console.log(responseeurdata);
+      var responseusddata = JSON.parse(responseusd.data.data.dataJson);
+      //console.log(responseusddata);
+      var responsetldata = JSON.parse(responsetl.data.data.dataJson);
+      //console.log(responsetldata);
+      this.gelenBirimler.push(responseusddata[0]);
+
+      this.dataSource.store().insert(this.gelenBirimler[0]);
+      this.dataSource.reload();
+      this.gelenBirimler = [];
+      console.log(this.gelenBirimler);
+      // this.datasource = this.gelenBirimler;
     },
     async initBank() {
       this.$vs.loading();
