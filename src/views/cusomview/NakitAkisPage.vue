@@ -101,38 +101,39 @@
               :show-borders="true"
               :column-auto-width="true"
               key-expr="ID"
+              height="650px"
             >
               <DxColumn
-                data-field="Title"
+                data-field="TITLE"
                 caption=""
                 width="200px"
                 :fixed="true"
               />
-
               <DxColumn :caption="caption[0]" alignment="center">
                 <DxColumn
                   data-field="TL1"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
-                />
+                  format="#,##0"
+                >
+                </DxColumn>
                 <DxColumn
                   data-field="EUR1"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD1"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP1"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR1"
@@ -140,31 +141,30 @@
                   alignment="center"
                 />
               </DxColumn>
-
               <DxColumn :caption="caption[1]" alignment="center">
                 <DxColumn
                   data-field="TL2"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR2"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD2"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP2"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR2"
@@ -177,25 +177,25 @@
                   data-field="TL3"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR3"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD3"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP3"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR3"
@@ -208,25 +208,25 @@
                   data-field="TL4"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR4"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD4"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP4"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR4"
@@ -239,25 +239,25 @@
                   data-field="TL5"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR5"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD5"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP5"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR5"
@@ -270,25 +270,25 @@
                   data-field="TL6"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR6"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD6"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP6"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR6"
@@ -296,31 +296,30 @@
                   alignment="center"
                 />
               </DxColumn>
-
               <DxColumn :caption="caption[6]" alignment="center">
                 <DxColumn
                   data-field="TL7"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR7"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD7"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP7"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR7"
@@ -333,25 +332,25 @@
                   data-field="TL8"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR8"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD8"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP8"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR8"
@@ -364,25 +363,25 @@
                   data-field="TL9"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR9"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD9"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP9"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR9"
@@ -390,31 +389,30 @@
                   alignment="center"
                 />
               </DxColumn>
-
               <DxColumn :caption="caption[9]" alignment="center">
                 <DxColumn
                   data-field="TL10"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR10"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD10"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP10"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR10"
@@ -427,25 +425,25 @@
                   data-field="TL11"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR11"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD11"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP11"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR11"
@@ -458,25 +456,25 @@
                   data-field="TL12"
                   caption="TL"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="EUR12"
                   caption="EUR"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="USD12"
                   caption="USD"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="GBP12"
                   caption="GBP"
                   alignment="center"
-                  format="#,##0.00"
+                  format="#,##0"
                 />
                 <DxColumn
                   data-field="TUTAR12"
@@ -492,11 +490,11 @@
   </div>
 </template>
 <script>
-import { DxTreeList, DxColumn } from "devextreme-vue/tree-list";
+import { DxTreeList, DxColumn, DxLookup } from "devextreme-vue/tree-list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 export default {
-  components: { DxTreeList, DxColumn, DataSource, ArrayStore },
+  components: { DxTreeList, DxColumn, DataSource, ArrayStore, DxLookup },
   data() {
     return {
       caption: [],
@@ -506,6 +504,7 @@ export default {
           key: "ID",
         }),
       }),
+
       banka: {
         TL_TUTAR: "",
         EURO_TUTAR: "",
@@ -542,35 +541,123 @@ export default {
       this.$vs.loading.close();
     },
     async haftalikData() {
-      this.kriterler1 = {
-        queryKey: "YurticiAlacaklarHaftalikTL",
-      };
-      var response = await this.$http.post(
+      this.$vs.loading();
+      (this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      })),
+        (this.kriterler1 = {
+          queryKey: "YurticiAlacaklarHaftalikTL",
+        });
+      var responsetl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-      //console.log(response.data.data);
-      var haftalik = JSON.parse(response.data.data.dataJson);
-      console.log(haftalik);
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarHaftalikUSD",
+      };
+      var responseusd = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarHaftalikEURO",
+      };
+      var responseeur = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      //Yurtdışı alttakiler
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarHaftalikTL",
+      };
+      var yurtdisiTl = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarHaftalikUSD",
+      };
+      var yurtdisiUsd = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarHaftalikEURO",
+      };
+      var yurtdisiEur = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      //Yurtiçi Detay alttakiler
+      this.kriterler1 = {
+        queryKey: "YurticiAlacaklarHaftalikTLDetay",
+      };
+      var yurticiTlDetay = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var responseYurticiTlDetay = JSON.parse(
+        yurticiTlDetay.data.data.dataJson
+      );
+      console.log(responseYurticiTlDetay);
+      // detay girmeden ki hali
+
+      var responseYurtdisieur = JSON.parse(yurtdisiEur.data.data.dataJson);
+      var responseYurtdisiusd = JSON.parse(yurtdisiUsd.data.data.dataJson);
+      var responseYurtdisitl = JSON.parse(yurtdisiTl.data.data.dataJson);
+      var responseeurdata = JSON.parse(responseeur.data.data.dataJson);
+      var responseusddata = JSON.parse(responseusd.data.data.dataJson);
+      var responsetldata = JSON.parse(responsetl.data.data.dataJson);
+
+      var paraModelYd = {};
+      paraModelYd.TITLE = "Yurtdışı Alacaklar";
+      for (let index = 1; index < 13; index++) {
+        paraModelYd["TL" + index] = responseYurtdisitl[0]["TL" + index];
+        paraModelYd["USD" + index] = responseYurtdisiusd[0]["USD" + index];
+        paraModelYd["EUR" + index] = responseYurtdisieur[0]["EUR" + index];
+      }
+
+      var paraModels = {};
+      paraModels.TITLE = "Yurtiçi Alacaklar";
+      for (let index = 1; index < 13; index++) {
+        paraModels["TL" + index] = responsetldata[0]["TL" + index];
+        paraModels["USD" + index] = responseusddata[0]["USD" + index];
+        paraModels["EUR" + index] = responseeurdata[0]["EUR" + index];
+      }
+
+      this.dataSource.store().insert(paraModels);
+      this.dataSource.store().insert(paraModelYd);
+      this.dataSource.reload();
+      this.$vs.loading.close();
     },
     async mounts() {
       this.$vs.loading();
       this.caption = [];
       var res = await this.$http.get("MountWeek/AylariGetir");
       this.aylar = res.data;
-      //console.log(res.data);
+
       res.data.forEach((element) => {
         this.caption.push(element.ay + ". Ay - " + element.yil);
       });
       this.aylikData();
       this.$vs.loading.close();
-
-      // console.log(this.aylar);
     },
     async aylikData() {
-      this.kriterler1 = {
-        queryKey: "YurticiAlacaklarAylikTL",
-      };
+      this.$vs.loading();
+      (this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      })),
+        (this.kriterler1 = {
+          queryKey: "YurticiAlacaklarAylikTL",
+        });
       var responsetl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
@@ -589,21 +676,55 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-
-      //console.log(response.data.data);
+      // Yurtdışı alanı altta
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarAylikTL",
+      };
+      var yurtdisiTl = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarAylikUSD",
+      };
+      var yurtdisiUsd = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kriterler1 = {
+        queryKey: "YurtdisiAlacaklarAylikEURO",
+      };
+      var yurtdisiEur = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var responseYurtdisieur = JSON.parse(yurtdisiEur.data.data.dataJson);
+      var responseYurtdisiusd = JSON.parse(yurtdisiUsd.data.data.dataJson);
+      var responseYurtdisitl = JSON.parse(yurtdisiTl.data.data.dataJson);
       var responseeurdata = JSON.parse(responseeur.data.data.dataJson);
-      //console.log(responseeurdata);
       var responseusddata = JSON.parse(responseusd.data.data.dataJson);
-      //console.log(responseusddata);
       var responsetldata = JSON.parse(responsetl.data.data.dataJson);
-      //console.log(responsetldata);
-      this.gelenBirimler.push(responseusddata[0]);
 
-      this.dataSource.store().insert(this.gelenBirimler[0]);
+      var paraModelYd = {};
+      paraModelYd.TITLE = "Yurtdışı Alacaklar";
+      for (let index = 1; index < 13; index++) {
+        paraModelYd["TL" + index] = responseYurtdisitl[0]["TL" + index];
+        paraModelYd["USD" + index] = responseYurtdisiusd[0]["USD" + index];
+        paraModelYd["EUR" + index] = responseYurtdisieur[0]["EUR" + index];
+      }
+
+      var paraModels = {};
+      paraModels.TITLE = "Yurtiçi Alacaklar";
+      for (let index = 1; index < 13; index++) {
+        paraModels["TL" + index] = responsetldata[0]["TL" + index];
+        paraModels["USD" + index] = responseusddata[0]["USD" + index];
+        paraModels["EUR" + index] = responseeurdata[0]["EUR" + index];
+      }
+
+      this.dataSource.store().insert(paraModels);
+      this.dataSource.store().insert(paraModelYd);
       this.dataSource.reload();
-      this.gelenBirimler = [];
-      console.log(this.gelenBirimler);
-      // this.datasource = this.gelenBirimler;
+      this.$vs.loading.close();
     },
     async initBank() {
       this.$vs.loading();
@@ -613,9 +734,8 @@ export default {
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
-          //console.log(res.data.data);
           var bankaRes = JSON.parse(res.data.data.dataJson);
-          //console.log(bankaRes);
+
           bankaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
@@ -641,9 +761,8 @@ export default {
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
-          // console.log(res.data.data);
           var kasaRes = JSON.parse(res.data.data.dataJson);
-          //console.log(kasaRes);
+
           kasaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.kasa.DOLAR_TUTAR = parseInt(or.TUTAR);
@@ -677,7 +796,6 @@ export default {
       //   });
     },
     async initBankaKobakus() {
-      console.log("Banka + Kobaküs");
       this.$vs.loading();
       this.kriterler1 = {
         queryKey: "BankaHesapToplamlari",
@@ -685,9 +803,8 @@ export default {
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
-          //console.log(res.data.data);
           var bankaRes = JSON.parse(res.data.data.dataJson);
-          //console.log(bankaRes);
+
           bankaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
@@ -739,7 +856,7 @@ export default {
       });
   },
   created() {
-    this.weeks();
+    //this.weeks();
     this.initKasa();
   },
 };
