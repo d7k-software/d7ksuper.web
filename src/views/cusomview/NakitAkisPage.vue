@@ -103,7 +103,7 @@
               @row-expanding="alacakDetay"
               height="650px"
             >
-              <DxScrolling :scroll-by-content="false" useNative="false" />
+              <DxScrolling />
               <DxSelection mode="single" />
               <DxPaging :enabled="false" />
               <DxColumn
@@ -558,7 +558,7 @@
                   key-expr="ID"
                   :word-wrap-enabled="true"
                 >
-                  <DxScrolling :scroll-by-content="false" useNative="false" />
+                  <DxScrolling />
                   <DxPaging :enabled="false" />
                   <DxColumn
                     data-field="AD"
