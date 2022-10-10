@@ -47,7 +47,9 @@
               :column-auto-width="true"
               @row-updated="editRecord"
               @row-removed="removeRecord"
+              @exporting="onExporting"
             >
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxPaging :enabled="false" />
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
@@ -354,6 +356,7 @@ import {
   DxHeaderFilter,
   DxFilterRow,
   DxFilterPanel,
+  DxExport,
 } from "devextreme-vue/data-grid";
 export default {
   components: {
@@ -375,6 +378,7 @@ export default {
     DxHeaderFilter,
     DxFilterRow,
     DxFilterPanel,
+    DxExport,
   },
   data() {
     return {
