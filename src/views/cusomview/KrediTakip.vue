@@ -47,7 +47,6 @@
               :column-auto-width="true"
               @row-updated="editRecord"
               @row-removed="removeRecord"
-              @exporting="onExporting"
             >
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxPaging :enabled="false" />
@@ -102,28 +101,30 @@
                 :allow-editing="true"
                 sort-order="asc"
               />
+
               <DxColumn
                 data-field="taksittutar"
                 caption="Taksit Tutarı"
-                alignment="right"
-                type="number"
+                value-format="#,##0"
                 :allow-editing="true"
+                :visible="true"
               />
+
               <DxSummary>
                 <DxGroupItem
                   column="taksittutar"
                   summary-type="sum"
                   alignment="right"
                   :show-in-group-footer="true"
-                  value-format="0,###"
-                  display-format="Toplam: {0}"
+                  value-format="#,##0"
+                  display-format="Toplam Anapara: {0}"
                 />
                 <DxGroupItem
                   column="faiz"
                   summary-type="sum"
                   alignment="right"
                   :show-in-group-footer="true"
-                  value-format="0,###"
+                  value-format="#,##0"
                   display-format="Toplam: {0}"
                 />
               </DxSummary>
@@ -132,6 +133,7 @@
                 data-field="faiz"
                 caption="Faiz Tutarı"
                 alignment="right"
+                value-format="#,##0"
                 type="number"
                 :allow-editing="true"
               />
@@ -140,6 +142,7 @@
                 data-field="anapara"
                 caption="Anapara"
                 alignment="right"
+                value-format="#,##0"
                 type="number"
                 :allow-editing="true"
               />
@@ -357,6 +360,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxExport,
+  DxTotalItem,
 } from "devextreme-vue/data-grid";
 export default {
   components: {
@@ -379,6 +383,7 @@ export default {
     DxFilterRow,
     DxFilterPanel,
     DxExport,
+    DxTotalItem,
   },
   data() {
     return {
