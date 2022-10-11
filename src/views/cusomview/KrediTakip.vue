@@ -61,7 +61,7 @@
                 :use-icons="true"
               />
               <DxGroupPanel :visible="true" />
-              <DxGrouping :auto-expand-all="true" />
+              <DxGrouping :auto-expand-all="false" />
               <DxColumn
                 :group-index="0"
                 data-field="reftexT01"
