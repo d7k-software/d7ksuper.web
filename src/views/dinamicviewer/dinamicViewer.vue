@@ -520,6 +520,10 @@
       :comp="comp"
     />
     <kredi-takip v-if="type == 0 && comp.key == 'KrediTakip'" :comp="comp" />
+    <gelir-gider-takip
+      v-if="type == 0 && comp.key == 'GelirGiderTakip'"
+      :comp="comp"
+    />
 
     <turn-over
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'"
@@ -705,6 +709,10 @@ export default {
       ),
     "kredi-takip": () =>
       import(/*webpackChunkName:"KrediTakip"*/ "../cusomview/KrediTakip.vue"),
+    "gelir-gider-takip": () =>
+      import(
+        /*webpackChunkName:"GelirGiderTakip"*/ "../cusomview/GelirGiderTakip.vue"
+      ),
 
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
