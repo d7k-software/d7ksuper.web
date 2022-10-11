@@ -80,6 +80,11 @@
                 alignment="center"
                 :allow-editing="false"
               />
+              <DxColumn
+                data-field="reftexT03"
+                caption="Kredi Türü"
+                alignment="center"
+              />
 
               <DxColumn
                 data-field="vade"
@@ -117,7 +122,7 @@
                   alignment="right"
                   :show-in-group-footer="true"
                   value-format="#,##0"
-                  display-format="Toplam Anapara: {0}"
+                  display-format="Toplam Kredi: {0}"
                 />
                 <DxGroupItem
                   column="faiz"
@@ -125,7 +130,7 @@
                   alignment="right"
                   :show-in-group-footer="true"
                   value-format="#,##0"
-                  display-format="Toplam: {0}"
+                  display-format="Toplam Faiz: {0}"
                 />
               </DxSummary>
 
@@ -145,6 +150,7 @@
                 value-format="#,##0"
                 type="number"
                 :allow-editing="true"
+                :visible="false"
               />
               <DxColumn
                 data-field="parabirimi"
@@ -225,7 +231,7 @@
       </div>
 
       <div class="vx-row">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-6/12">
           <vs-select
             class="selectExample w-full"
             label="Banka Arama"
@@ -238,6 +244,21 @@
               :value="item"
               :text="item.BANKAAD"
               v-for="(item, index) in bankalar"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-select
+            class="selectExample w-full"
+            label="Kredi Türü"
+            autocomplete
+            v-model="krediRequest.reftexT03"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KREDITURU"
+              :text="item.KREDITURU"
+              v-for="(item, index) in kredituru"
             />
           </vs-select>
         </div>
@@ -398,6 +419,7 @@ export default {
       caption: [],
       bankalar: [],
       firmalar: [],
+      kredituru: [],
       languages: lang,
       parabirimleri: [],
       selectedBanka: [],
@@ -419,6 +441,7 @@ export default {
         reftexT05: "",
         refnuM05: 0, //ödendi kontrolü
         reftexT02: "",
+        reftexT03: "",
       },
     };
   },
@@ -465,6 +488,7 @@ export default {
         refnuM01: e.data.refnuM01,
         refnuM05: e.data.refnuM05, //para ödeme güncellemesi
         reftexT02: e.data.reftexT02, //ödendi Tarihi
+        reftexT03: e.data.reftexT03, //Kredi Türü
         reftexT05: "dolu",
       };
 
@@ -591,6 +615,7 @@ export default {
           refnuM01: or.refnuM01,
           refnuM05: or.refnuM05,
           reftexT02: or.reftexT02,
+          reftexT03: or.reftexT03,
           reftexT05: "dolu",
         };
         req.push(reqItem);
@@ -690,6 +715,20 @@ export default {
       //console.log(this.firmalar);
       this.$vs.loading.close();
     },
+    async initKrediTuru() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "KrediTakipKrediTuruGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kredituru = JSON.parse(response.data.data.dataJson);
+      //console.log(this.firmalar);
+      this.$vs.loading.close();
+    },
+
     async krediler() {
       //var response = await this.$http.get("KrediTakip/GetAll");
 
@@ -729,6 +768,7 @@ export default {
     this.initBankalar();
     this.initFirmalar();
     this.initParabirimi();
+    this.initKrediTuru();
     this.krediler();
   },
 };
