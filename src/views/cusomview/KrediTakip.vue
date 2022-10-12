@@ -1,7 +1,20 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-6/12"></div>
+      <div class="vx-col w-full lg:w-5/12"></div>
+      <div class="vx-col w-full lg:w-1/12" style="float: right !important">
+        <div class="vx-col w-full">
+          <h5>Kredi Durumu</h5>
+        </div>
+        <vs-switch
+          v-model="krediStatus"
+          @click="degistim"
+          style="width: 80%; margin-top: 3%"
+        >
+          <span slot="on">Açık</span>
+          <span slot="off">Kapalı</span>
+        </vs-switch>
+      </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           color="danger"
@@ -9,7 +22,7 @@
           style="float: right !important"
           @click="krediler"
         >
-          Listele
+          Tümünü Getir
         </vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12">
@@ -415,6 +428,7 @@ export default {
         }),
       }),
       popupKrediEkle: false,
+      krediStatus: true,
       format: "dd/MM/yyyy",
       caption: [],
       bankalar: [],
@@ -467,7 +481,6 @@ export default {
       // console.log(data.data.refnuM05);
     },
     async editRecord(e) {
-      console.log(e);
       if (e.data.reftexT05 == "") {
         return;
       }
@@ -630,7 +643,7 @@ export default {
             color: "success",
             position: "top-center",
           });
-          console.log(response);
+          // console.log(response);
 
           this.$vs.loading.close();
         })
@@ -742,7 +755,52 @@ export default {
               key: "",
             }),
           });
-          console.log(response.data);
+          //console.log(response.data);
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async degistim() {
+      this.kredilerStatusGet();
+    },
+    async kredilerStatusGet() {
+      if (this.krediStatus == true) {
+        var status = "acik";
+      } else {
+        var status = "kapali";
+      }
+
+      var response = await this.$http.get(
+        "KrediTakip/GetAllStatu?statu=" + status
+      );
+
+      try {
+        // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
+        var response = await this.$http.get(
+          "KrediTakip/GetAllStatu?statu=" + status
+        );
+        if (response.status == 200) {
+          this.dataSource = new DataSource({
+            store: new ArrayStore({
+              data: response.data,
+              key: "",
+            }),
+          });
         } else {
           this.$vs.notify({
             title: "Hata",
@@ -769,7 +827,7 @@ export default {
     this.initFirmalar();
     this.initParabirimi();
     this.initKrediTuru();
-    this.krediler();
+    this.kredilerStatusGet();
   },
 };
 </script>

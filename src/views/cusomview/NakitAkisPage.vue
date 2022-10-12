@@ -1285,18 +1285,6 @@ export default {
       this.dataSource.reload();
       this.scrollControl();
       this.$vs.loading.close();
-
-      // if (
-      //   document.getElementsByClassName("dx-scrollable-wrapper")[2] != undefined
-      // ) {
-      //   document
-      //     .getElementsByClassName("dx-scrollable-wrapper")[2]
-      //     .childNodes[0].addEventListener("scroll", (e) => {
-      //       document.getElementsByClassName(
-      //         "dx-scrollable-wrapper"
-      //       )[1].childNodes[0].scrollLeft = e.target.scrollLeft;
-      //     });
-      // }
     },
     //Aylık üst dataları getiriyor ve dataSource kısmına dolduruyor.
     async aylikData() {
