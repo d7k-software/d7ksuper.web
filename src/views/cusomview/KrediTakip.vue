@@ -785,10 +785,6 @@ export default {
         var status = "kapali";
       }
 
-      var response = await this.$http.get(
-        "KrediTakip/GetAllStatu?statu=" + status
-      );
-
       try {
         // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
         var response = await this.$http.get(
