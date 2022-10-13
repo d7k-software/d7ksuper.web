@@ -1,19 +1,25 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-5/12"></div>
+      <div class="vx-col w-full lg:w-3/12"></div>
       <div class="vx-col w-full lg:w-1/12" style="float: right !important">
         <div class="vx-col w-full">
           <h5>Kredi Durumu</h5>
         </div>
-        <vs-switch
-          v-model="krediStatus"
-          @click="degistim"
-          style="width: 80%; margin-top: 3%"
-        >
+        <vs-switch v-model="krediStatus" style="width: 80%; margin-top: 3%">
           <span slot="on">Açık</span>
           <span slot="off">Kapalı</span>
         </vs-switch>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="success"
+          class="w-full"
+          style="float: right !important"
+          @click="Listele"
+        >
+          Listele
+        </vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -746,7 +752,6 @@ export default {
       //var response = await this.$http.get("KrediTakip/GetAll");
 
       try {
-        // bu kısımda 2 li denetim mevcut GetByRef02 içeri 2 parametre alıyr ref01 ve ref02 kontrolü var
         var response = await this.$http.get("KrediTakip/GetAll");
         if (response.status == 200) {
           this.dataSource = new DataSource({
@@ -775,13 +780,13 @@ export default {
         });
       }
     },
-    async degistim() {
+    async Listele() {
       this.kredilerStatusGet();
     },
     async kredilerStatusGet() {
       if (this.krediStatus == true) {
         var status = "acik";
-      } else {
+      } else if (this.krediStatus == false) {
         var status = "kapali";
       }
 
