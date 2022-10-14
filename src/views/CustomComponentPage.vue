@@ -1,48 +1,64 @@
 <template>
-  <vx-card title-color="primary" style="z-index: 6 !important">
-    <ozel-sihirbaz
-      ref="sihirbaz"
-      color="rgba(var(--vs-primary), 1)"
-      :title="null"
-      :subtitle="null"
-      stepSize="sm"
-      shape="tab"
-      :hideButtons="true"
-      v-if="reRender"
+  <vx-card
+    title-color="primary"
+    style="z-index: 6 !important; background-color: white !important"
+  >
+    <fullscreen
+      :fullscreen.sync="fullscreen"
+      style="background-color: white !important"
     >
-      <ozel-tab
-        slot-scope="props"
-        slot="step"
-        :tab="props.tab"
-        @click.native="navigateToTab(props.index)"
-        @keyup.enter.native="navigateToTab(props.index)"
-        :step-size="props.stepSize"
-        :transition="props.transition"
-        :index="props.index"
-      >
-      </ozel-tab>
+      <vs-button
+        style="margin-bottom: -30px !important"
+        color="primary"
+        icon="fullscreen"
+        @click="toggle"
+        size="small"
+      ></vs-button>
 
-      <tab-content
-        :title="component.name"
-        v-for="component in active_pages.components.filter(
-          (x) => x.componentType != 8 && x.componentType != 9
-        )"
-        :key="component.key"
-        :icon="component.key"
-        class="mb-5"
+      <ozel-sihirbaz
+        ref="sihirbaz"
+        color="rgba(var(--vs-primary), 1)"
+        :title="null"
+        :subtitle="null"
+        stepSize="sm"
+        shape="tab"
+        :hideButtons="true"
+        v-if="reRender"
       >
-        <dinamic-viwer
-          :type="component.componentType"
-          :url="component.endPoint"
-          :comp="component"
-          @wizard-soyle="soyle"
-        />
-      </tab-content>
-      <!-- <template slot="footer">
+        <ozel-tab
+          slot-scope="props"
+          slot="step"
+          :tab="props.tab"
+          @click.native="navigateToTab(props.index)"
+          @keyup.enter.native="navigateToTab(props.index)"
+          :step-size="props.stepSize"
+          :transition="props.transition"
+          :index="props.index"
+        >
+        </ozel-tab>
+
+        <tab-content
+          :title="component.name"
+          v-for="component in active_pages.components.filter(
+            (x) => x.componentType != 8 && x.componentType != 9
+          )"
+          :key="component.key"
+          :icon="component.key"
+          class="mb-5"
+        >
+          <dinamic-viwer
+            :type="component.componentType"
+            :url="component.endPoint"
+            :comp="component"
+            @wizard-soyle="soyle"
+          />
+        </tab-content>
+        <!-- <template slot="footer">
           <div class="wizard-footer-left"></div>
           <div class="wizard-footer-right"></div>
         </template> -->
-    </ozel-sihirbaz>
+      </ozel-sihirbaz>
+    </fullscreen>
   </vx-card>
 </template>
 
@@ -53,6 +69,10 @@ import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import OzelTab from "./ozelTab.vue";
 import OzelSihirbaz from "./ozelSihirbaz.vue";
+import Vue from "vue";
+
+import fullscreen from "vue-fullscreen";
+Vue.use(fullscreen);
 export default {
   components: {
     "dinamic-viwer": DinamicViewer,
@@ -69,6 +89,7 @@ export default {
         components: [],
       },
       components: [],
+      fullscreen: false,
     };
   },
   metaInfo() {
@@ -78,6 +99,9 @@ export default {
     };
   },
   methods: {
+    toggle() {
+      this.fullscreen = !this.fullscreen;
+    },
     soyle(veri, hedefsayfa) {
       this.navigateToTab(hedefsayfa);
     },
