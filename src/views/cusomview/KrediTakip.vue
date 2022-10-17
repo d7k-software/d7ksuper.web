@@ -1,7 +1,22 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-3/12"></div>
+      <div
+        class="vx-col w-full lg:w-2/12"
+        style="padding-left: 3px; padding-right: 3px; float: right !important"
+      >
+        <vs-button
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="w-full"
+          style="height: 100%; float: right !important"
+          @click="detayEkle"
+        >
+          Firma Tanımla
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-1/12"></div>
       <div class="vx-col w-full lg:w-1/12" style="float: right !important">
         <div class="vx-col w-full">
           <h5>Kredi Durumu</h5>
@@ -292,8 +307,8 @@
           >
             <vs-select-item
               :key="index"
-              :value="item.FIRMA"
-              :text="item.FIRMA"
+              :value="item.reftexT02"
+              :text="item.reftexT02"
               v-for="(item, index) in firmalar"
             />
           </vs-select>
@@ -374,6 +389,73 @@
             >Krediyi Ekle</vs-button
           >
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="İşlem Tipi Ekle"
+      :active.sync="showStatusPopup"
+    >
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input
+              class="w-full"
+              placeholder="İşlem Tipi"
+              v-model="requestTip.reftexT02"
+            />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveStatus()"
+              >Kaydet</vs-button
+            >
+          </div>
+        </div>
+        <vs-table
+          ref="table"
+          width="100%"
+          height="80%"
+          single
+          v-model="selected"
+          max-items="6"
+          pagination
+          :data="Statutes"
+        >
+          <template slot="thead">
+            <vs-th sort-key="id">Kod</vs-th>
+            <vs-th sort-key="name">Ad</vs-th>
+            <vs-th sort-key="id">İşlem</vs-th>
+          </template>
+
+          <template slot-scope="{ data }">
+            <tbody>
+              <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                <vs-td>
+                  <p class="product-name font-medium truncate">
+                    {{ tr.id }}
+                  </p>
+                </vs-td>
+
+                <vs-td>
+                  <p class="product-category">{{ tr.reftexT02 }}</p>
+                </vs-td>
+                <vs-td>
+                  <vx-tooltip text="Durum Sil">
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="removeTip(tr.id)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </vs-td>
+              </vs-tr>
+            </tbody>
+          </template>
+        </vs-table>
       </div>
     </vs-popup>
   </div>
@@ -463,6 +545,15 @@ export default {
         reftexT02: "",
         reftexT03: "",
       },
+      showStatusPopup: false,
+      role: "FIRMAKREDITANIMI",
+      requestTip: {
+        reftexT01: "FIRMAKREDITANIMI",
+        reftexT02: "",
+      },
+      Statutes: [],
+      statuName: "",
+      selected: "",
     };
   },
 
@@ -721,19 +812,7 @@ export default {
       //console.log(this.firmalar);
       this.$vs.loading.close();
     },
-    async initFirmalar() {
-      this.$vs.loading();
-      this.kriterler1 = {
-        queryKey: "KrediTakipFirmaGetir",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-      this.firmalar = JSON.parse(response.data.data.dataJson);
-      //console.log(this.firmalar);
-      this.$vs.loading.close();
-    },
+
     async initKrediTuru() {
       this.$vs.loading();
       this.kriterler1 = {
@@ -821,14 +900,105 @@ export default {
         });
       }
     },
+
+    detayEkle() {
+      this.showStatusPopup = true;
+    },
+    async islemTipi() {
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
+        if (response.status == 200) {
+          this.Statutes = response.data;
+          this.firmalar = this.Statutes;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      } catch (e) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+
+      //  this.$vs.loading();
+      // this.kriterler1 = {
+      //   queryKey: "KrediTakipFirmaGetir",
+      // };
+      // var response = await this.$http.post(
+      //   "v1/Dynamic/GetQueryReplaceData",
+      //   this.kriterler1
+      // );
+      // this.firmalar = JSON.parse(response.data.data.dataJson);
+      // //console.log(this.firmalar);
+      // this.$vs.loading.close();
+    },
+
+    async saveStatus() {
+      this.$vs.loading();
+      this.showStatusPopup = false;
+      this.$http
+        .post("GenelAmacli/Create", this.requestTip)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Tipi kaydı başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          this.islemTipi();
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+      this.requestTip.reftexT02 = "";
+    },
+    async removeTip(e) {
+      this.showStatusPopup = false;
+      this.$http
+        .delete("GenelAmacli/Delete?id=" + e)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Tipi silindi.",
+            color: "success",
+            position: "top-center",
+          });
+          this.islemTipi();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.islemTipi();
+        });
+    },
   },
 
   created() {
     this.initBankalar();
-    this.initFirmalar();
     this.initParabirimi();
     this.initKrediTuru();
     this.kredilerStatusGet();
+    this.islemTipi();
   },
 };
 </script>
