@@ -520,6 +520,11 @@
       :comp="comp"
     />
     <kredi-takip v-if="type == 0 && comp.key == 'KrediTakip'" :comp="comp" />
+    <email-sablon-tanimla
+      v-if="type == 0 && comp.key == 'EmailSablonTanimla'"
+      :comp="comp"
+    />
+
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
       :comp="comp"
@@ -712,6 +717,10 @@ export default {
     "gelir-gider-takip": () =>
       import(
         /*webpackChunkName:"GelirGiderTakip"*/ "../cusomview/GelirGiderTakip.vue"
+      ),
+    "email-sablon-tanimla": () =>
+      import(
+        /*webpackChunkName:"EmailSablon"*/ "../cusomview/emailSablonTanimla.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

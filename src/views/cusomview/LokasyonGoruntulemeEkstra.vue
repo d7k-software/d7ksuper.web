@@ -45,6 +45,7 @@
             :column-min-width="50"
             :show-row-lines="true"
             :word-wrap-enabled="true"
+            @row-removed="removeTip"
           >
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
@@ -64,7 +65,7 @@
               :allow-updating="false"
               :allow-adding="false"
               mode="cell"
-              :allow-deleting="false"
+              :allow-deleting="true"
               :use-icons="true"
             />
 
@@ -82,6 +83,12 @@
               :group-index="0"
               :allow-editing="false"
               :allow-sorting="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="Id"
+              caption="id"
+              :allow-editing="false"
               :visible="true"
             />
             <DxColumn
@@ -465,6 +472,30 @@ export default {
           this.depolar = JSON.parse(response.data.data.dataJson);
         }
       }
+    },
+    async removeTip(e) {
+      this.showStatusPopup = false;
+      //console.log(e);
+      console.log(e.data.Id);
+
+      this.$http
+        .delete("ProductLocation/DeleteById?id=" + e.data.Id)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Tipi silindi.",
+            color: "success",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
   },
   async created() {
