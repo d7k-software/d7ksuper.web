@@ -289,8 +289,6 @@ export default {
 };
 </script>
 <style>
-#data-grid-demo {
-}
 #gridDeleteSelected {
   position: absolute;
   z-index: 1;
