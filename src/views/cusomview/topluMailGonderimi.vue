@@ -91,7 +91,6 @@
         <div class="vx-col w-full lg:w-4/12">
           <label>Email Şablonu Seçimi</label>
           <vs-select
-            autocomplete
             class="selectExample"
             v-model="sendMailRequest.emailSablon"
             width="100%"
@@ -106,7 +105,6 @@
         <div class="vx-col w-full lg:w-4/12">
           <label>Göndericek Email Adresi</label>
           <vs-select
-            autocomplete
             class="selectExample"
             v-model="sendMailRequest.mailAdres"
             width="100%"
