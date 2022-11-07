@@ -524,6 +524,10 @@
       v-if="type == 0 && comp.key == 'EmailSablonTanimla'"
       :comp="comp"
     />
+    <toplu-mail-gonderimi
+      v-if="type == 0 && comp.key == 'TopluMailGonderimi'"
+      :comp="comp"
+    />
 
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
@@ -721,6 +725,10 @@ export default {
     "email-sablon-tanimla": () =>
       import(
         /*webpackChunkName:"EmailSablon"*/ "../cusomview/emailSablonTanimla.vue"
+      ),
+    "toplu-mail-gonderimi": () =>
+      import(
+        /*webpackChunkName:"topluMailGonderimi"*/ "../cusomview/topluMailGonderimi.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

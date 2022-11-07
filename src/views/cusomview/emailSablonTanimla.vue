@@ -40,17 +40,47 @@
           <DxColumn data-field="baslik" caption="Başlık" />
           <DxColumn data-field="konu" caption="Konu" />
 
-          <DxColumn data-field="htmltext" caption="Şablon" align="center" />
           <DxColumn
-            data-field="activite"
+            data-field="htmltext"
+            caption="Şablon HTML"
+            align="center"
+          />
+          <DxColumn
+            :width="120"
+            cellTemplate="activite"
             caption="Aktivite Durumu"
-            align="center"
-          />
-          <DxColumn
-            data-field="desc"
-            caption="Activite Bilgisi"
-            align="center"
-          />
+          ></DxColumn>
+          <template #activite="{ data }">
+            <div class="flex flex-wrap">
+              <vx-tooltip
+                text="Aktivite Var"
+                v-if="data.data.activite === true"
+              >
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Aktivite Yok" v-else>
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
+          <DxColumn data-field="reftexT01" caption="DAC" align="center" />
+          <DxColumn data-field="reftexT02" caption="Türü" align="center" />
+
+          <DxColumn data-field="desc" caption="Açıklama" align="center" />
 
           <DxColumnFixing :enabled="true" />
           <DxColumn
@@ -72,7 +102,7 @@
                   type="filled"
                   icon-pack="feather"
                   icon="icon-edit"
-                  @click="queryEdit(data.data)"
+                  @click="editSablon(data.data)"
                 ></vs-button>
               </vx-tooltip>
 
@@ -106,6 +136,16 @@
         </DxDataGrid>
       </div>
     </div>
+    <grup-popup
+      style="z-index: 999 !important"
+      class="holamundo"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
     <vs-popup
       class="holamundo"
       title="Uyarı"
@@ -143,12 +183,13 @@
       class="holamundo"
       title="Yeni Şablon Ekle"
       :active.sync="addSablonPopup"
+      style="z-index: 99 !important"
     >
       <div class="vx-row w-full">
         <div class="vx-col lg:w-6/12">
           <vs-input
-            label="Başlık"
-            placeholder="Başlık"
+            label="Şablon Açıklaması"
+            placeholder="Şablon Açıklaması"
             icon-no-border
             v-model="sablonRequest.baslik"
             class="w-full"
@@ -158,8 +199,8 @@
         </div>
         <div class="vx-col lg:w-6/12">
           <vs-input
-            label="Konu"
-            placeholder="Konu"
+            label="Email Konusu"
+            placeholder="Email Konusu"
             v-model="sablonRequest.konu"
             icon-no-border
             class="w-full"
@@ -168,28 +209,90 @@
           />
         </div>
       </div>
-      <div class="vx-row" style="margin-top: 10px">
-        <div class="vx-col w-full lg:w-6/12">
-          <label>Aktivite Olacak mı ?</label>
+      <div
+        class="vx-row options w-full"
+        style="margin-left: 20px; padding: 20px; width: 95% !important"
+      >
+        <div class="vx-col w-full lg:w-2/12">
           <vs-checkbox
             label="Aktivite Olacak"
             v-model="sablonRequest.activite"
             style="width: 100% !important; margin-top: 10px"
-            >Aktivite Olacak</vs-checkbox
+            >Aktivite Olacak mı ?</vs-checkbox
           >
         </div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-select
-            autocomplete
-            class="w-full"
-            label="Aktivite Bilgisi"
-            style="margin-left: -12px"
+        <div class="vx-col w-full lg:w-3/12">
+          <label v-if="sablonRequest.activite == true">DAC</label>
+          <vx-input-group
+            class="mb-base"
+            prependClasses="border border-solid border-grey border-r-0"
+            v-if="sablonRequest.activite == true"
           >
-            <vs-select-item :value="0" text="GENEL" />
-            <vs-select-item :value="1" text="MÜŞTERİ" />
-            <vs-select-item :value="2" text="FİRMA" />
-            <vs-select-item :value="3" text="KULLANICI" />
-          </vs-select>
+            <template slot="prepend">
+              <div class="prepend-text">
+                <a
+                  href="#"
+                  @click="popupAc('DAC', 'GECOUST', 'DAC', dacs)"
+                  class="flex items-center text-sm"
+                >
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </div>
+            </template>
+            <vs-select
+              autocomplete
+              class="selectExample"
+              v-model="sablonRequest.reftexT01"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD + '-' + item.AD"
+                :text="item.KOD + '-' + item.AD"
+                v-for="(item, index) in dacs"
+              />
+            </vs-select>
+          </vx-input-group>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label v-if="sablonRequest.activite == true">Türü</label>
+          <vx-input-group
+            class="mb-base"
+            prependClasses="border border-solid border-grey border-r-0"
+            v-if="sablonRequest.activite == true"
+          >
+            <template slot="prepend">
+              <div class="prepend-text">
+                <a
+                  href="#"
+                  @click="popupAc('Türü', 'GECOUST', 'AKTVTIPI', types)"
+                  class="flex items-center text-sm"
+                >
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </div>
+            </template>
+            <vs-select
+              autocomplete
+              class="selectExample"
+              v-model="sablonRequest.reftexT02"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in types"
+              />
+            </vs-select>
+          </vx-input-group>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-textarea
+            v-model="sablonRequest.desc"
+            label="Açıklama"
+            height="100px"
+          />
         </div>
       </div>
       <vs-divider />
@@ -211,16 +314,6 @@
         </div>
       </div>
 
-      <!-- <div class="vx-row" style="margin-top: 20px">
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-textarea
-            label="Açıklama Alanı"
-            v-model="sablonRequest.desc"
-            height="100px"
-          />
-        </div>
-      </div> -->
-
       <div class="vx-row">
         <div class="vx-col w-full">
           <vs-button
@@ -229,6 +322,154 @@
             type="border"
             @click="yeniSablonEkle()"
             >Ekle</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Yeni Şablon Ekle"
+      :active.sync="editSablonPopup"
+      style="z-index: 99 !important"
+    >
+      <div class="vx-row w-full">
+        <div class="vx-col lg:w-6/12">
+          <vs-input
+            label="Şablon Açıklaması"
+            placeholder="Şablon Açıklaması"
+            icon-no-border
+            v-model="editRequest.baslik"
+            class="w-full"
+            icon="icon icon-mail"
+            icon-pack="feather"
+          />
+        </div>
+        <div class="vx-col lg:w-6/12">
+          <vs-input
+            label="Email Konusu"
+            placeholder="Email Konusu"
+            v-model="editRequest.konu"
+            icon-no-border
+            class="w-full"
+            icon="icon icon-mail"
+            icon-pack="feather"
+          />
+        </div>
+      </div>
+      <div
+        class="vx-row options w-full"
+        style="margin-left: 20px; padding: 20px; width: 95% !important"
+      >
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-checkbox
+            label="Aktivite Olacak"
+            v-model="editRequest.activite"
+            style="width: 100% !important; margin-top: 10px"
+            >Aktivite Olacak mı ?</vs-checkbox
+          >
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label v-if="editRequest.activite == true">DAC</label>
+          <vx-input-group
+            class="mb-base"
+            prependClasses="border border-solid border-grey border-r-0"
+            v-if="editRequest.activite == true"
+          >
+            <template slot="prepend">
+              <div class="prepend-text">
+                <a
+                  href="#"
+                  @click="popupAc('DAC', 'GECOUST', 'DAC', dacs)"
+                  class="flex items-center text-sm"
+                >
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </div>
+            </template>
+            <vs-select
+              autocomplete
+              class="selectExample"
+              v-model="editRequest.reftexT01"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD + '-' + item.AD"
+                :text="item.KOD + '-' + item.AD"
+                v-for="(item, index) in dacs"
+              />
+            </vs-select>
+          </vx-input-group>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label v-if="editRequest.activite == true">Türü</label>
+          <vx-input-group
+            class="mb-base"
+            prependClasses="border border-solid border-grey border-r-0"
+            v-if="editRequest.activite == true"
+          >
+            <template slot="prepend">
+              <div class="prepend-text">
+                <a
+                  href="#"
+                  @click="popupAc('Türü', 'GECOUST', 'AKTVTIPI', types)"
+                  class="flex items-center text-sm"
+                >
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </div>
+            </template>
+            <vs-select
+              autocomplete
+              class="selectExample"
+              v-model="editRequest.reftexT02"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in types"
+              />
+            </vs-select>
+          </vx-input-group>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-textarea
+            v-model="editRequest.desc"
+            label="Açıklama"
+            height="100px"
+          />
+        </div>
+      </div>
+      <vs-divider />
+      <div class="vx-row" margin-top="2%">
+        <div class="vx-col w-full">
+          <label>HTML Template</label>
+          <AceEditor
+            style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+            v-model="editRequest.htmltext"
+            height="350px"
+            width="98%"
+            lang="html"
+            :theme="themeSelect"
+            :options="{
+              tabSize: 4,
+              showPrintMargin: false,
+            }"
+          />
+        </div>
+      </div>
+
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-button
+            style="width: 100%; margin-top: 10px"
+            color="success"
+            type="border"
+            @click="editSablonUpdate()"
+            >Güncelle</vs-button
           >
         </div>
       </div>
@@ -266,6 +507,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
 } from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import AceEditor from "vue2-ace-editor";
@@ -321,6 +563,7 @@ export default {
     DataSource,
     ArrayStore,
     AceEditor,
+    notify,
   },
   data() {
     return {
@@ -340,23 +583,63 @@ export default {
       }),
       popupDelete: false,
       addSablonPopup: false,
+      editSablonPopup: false,
       themeSelect: "monokai",
       //Clear
       sablonRequest: {
         baslik: "",
         konu: "",
         htmltext: "",
-        activite: 0,
+        activite: false,
         desc: "",
+        reftexT01: "",
+        reftexT02: "",
       },
+      editRequest: {
+        id: "",
+        baslik: "",
+        konu: "",
+        htmltext: "",
+        activite: "",
+        desc: "",
+        reftexT01: "",
+        reftexT02: "",
+      },
+      aktifPopupAc: false,
+      dacs: null,
+      types: null,
+      aktifPopupBaslik: "",
+      aktifPopupTablo: "",
+      aktifPopupEvrakNo: "",
+      aktifPopupVeriler: [],
+      aktifPopupAc: false,
     };
   },
 
   async created() {
     await this.InitData();
+    this.getDacs();
+    this.getTypes();
     //await this.SelectRole();
   },
   methods: {
+    popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
+      this.aktifPopupBaslik = popupBaslik;
+      this.aktifPopupTablo = popupTablo;
+      this.aktifPopupEvrakNo = popupEvrakNo;
+      this.aktifPopupVeriler = JSON.parse(JSON.stringify(popupVeriler));
+      this.aktifPopupAc = true;
+    },
+    veridegisimi(tablonunAdi, kosulu, verileri, basariDurumu) {
+      //grup popupdan sana gelen cevap
+      if (basariDurumu == true) {
+        if (kosulu == "|AD") {
+          this.dacs = verileri;
+        } else if (kosulu == "KOD") {
+          this.types = verileri;
+        }
+      }
+    },
     yeniSablonPopup() {
       this.addSablonPopup = true;
     },
@@ -365,15 +648,15 @@ export default {
     },
     async InitData() {
       this.$vs.loading();
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
       try {
         var response = await this.$http.get("EmailActivite/GetAll");
         if (response.status == 200) {
-          this.$vs.notify({
-            title: "Başarılı",
-            text: "Listeleme Başarılı",
-            color: "success",
-            position: "top-center",
-          });
           var degerT = response.data;
 
           degerT.forEach((or) => {
@@ -418,6 +701,7 @@ export default {
           this.dataSource.store()._array.forEach((keyId) => {
             this.dataSource.store().remove(this.selectedSablon.keyId);
           });
+          this.InitData();
           this.dataSource.reload();
           this.$vs.loading.close();
         })
@@ -433,18 +717,44 @@ export default {
     },
 
     async yeniSablonEkle() {
-      //       if (
-      //     this.requestGraphic.customerName == null ||
-      //     this.requestGraphic.customerName == ""
-      //   ) {
-      //     notify("Müşteri seçiniz.", "error", 1000);
-      //     return;
-      //   }
-      if (this.sablonRequest.activite == true) {
-        this.sablonRequest.activite = 1;
-      } else {
-        this.sablonRequest.activite = 0;
+      if (
+        this.sablonRequest.baslik == null ||
+        this.sablonRequest.baslik == ""
+      ) {
+        notify("Başlık Boş Olamaz", "error", 1000);
+        return;
       }
+      if (
+        this.sablonRequest.htmltext == null ||
+        this.sablonRequest.htmltext == ""
+      ) {
+        notify("HTML Template Boş Olamaz", "error", 1000);
+        return;
+      }
+      if (this.sablonRequest.konu == null || this.sablonRequest.konu == "") {
+        notify("Konu Boş Olamaz", "error", 1000);
+        return;
+      }
+      if (this.sablonRequest.activite == false) {
+        this.sablonRequest.reftexT01 = "";
+        this.sablonRequest.reftexT02 = "";
+      } else {
+        if (
+          this.sablonRequest.reftexT02 == null ||
+          this.sablonRequest.reftexT02 == ""
+        ) {
+          notify("Aktivite Türünü Seçiniz", "error", 1000);
+          return;
+        }
+        if (
+          this.sablonRequest.reftexT01 == null ||
+          this.sablonRequest.reftexT01 == ""
+        ) {
+          notify("Aktivite DAC Bilgisi Seçiniz", "error", 1000);
+          return;
+        }
+      }
+
       //console.log(this.sablonRequest);
       this.$vs.loading();
       this.$http
@@ -457,7 +767,10 @@ export default {
             position: "top-center",
           });
           this.addSablonPopup = false;
+
           this.dataSource.store().insert(this.sablonRequest);
+          this.InitData();
+
           this.dataSource.reload();
           this.$vs.loading.close();
         })
@@ -471,8 +784,83 @@ export default {
           this.$vs.loading.close();
         });
     },
-    async editRecord(e) {
-      console.log(e);
+
+    async editSablon(data) {
+      //console.log(data);
+      if (data.id == null || data.id.id == "") {
+        this.InitData();
+        return;
+      }
+      this.editRequest.id = data.id;
+      this.editRequest.baslik = data.baslik;
+      this.editRequest.konu = data.konu;
+      this.editRequest.htmltext = data.htmltext;
+      this.editRequest.activite = data.activite;
+      this.editRequest.desc = data.desc;
+      this.editRequest.reftexT01 = data.reftexT01;
+      this.editRequest.reftexT02 = data.reftexT02;
+      this.editSablonPopup = true;
+    },
+    async editSablonUpdate() {
+      if (
+        this.editRequest.htmltext == null ||
+        this.editRequest.htmltext == ""
+      ) {
+        notify("HTML Template Boş Olamaz", "error", 1000);
+        return;
+      }
+      if (this.editRequest.baslik == null || this.editRequest.baslik == "") {
+        notify("Başlık Boş Olamaz", "error", 1000);
+        return;
+      }
+      if (this.editRequest.konu == null || this.editRequest.konu == "") {
+        notify("Konu Boş Olamaz", "error", 1000);
+        return;
+      }
+      if (this.editRequest.activite == false) {
+        this.editRequest.reftexT01 = "";
+        this.editRequest.reftexT02 = "";
+      } else {
+        if (
+          this.editRequest.reftexT02 == null ||
+          this.editRequest.reftexT02 == ""
+        ) {
+          notify("Aktivite Türünü Seçiniz", "error", 1000);
+          return;
+        }
+        if (
+          this.editRequest.reftexT01 == null ||
+          this.editRequest.reftexT01 == ""
+        ) {
+          notify("Aktivite DAC Bilgisi Seçiniz", "error", 1000);
+          return;
+        }
+      }
+
+      this.$vs.loading();
+      this.$http
+        .put("EmailActivite/Update", this.editRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Şablon Güncelleme başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          this.InitData();
+          this.editSablonPopup = false;
+
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
 
     async editRecords(e) {
@@ -516,11 +904,41 @@ export default {
           this.InitUsers();
         });
     },
+
+    async getDacs() {
+      var response = await this.getDatawithServer("GetDacs");
+      this.dacs = JSON.parse(response.data.data.dataJson);
+    },
+    async getTypes() {
+      var response = await this.getDatawithServer("GetActivityTypes");
+      this.types = JSON.parse(response.data.data.dataJson);
+    },
+    async getDatawithServer(code) {
+      var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
+      return response;
+    },
+    async getDatawithServerParams(code, params) {
+      var request = {
+        queryKey: code,
+        args: params,
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      return response;
+    },
   },
   mounted() {},
 };
 </script>
-
+<style scoped>
+.options {
+  padding: 20px;
+  margin-top: 20px;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+</style>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>

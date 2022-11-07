@@ -182,6 +182,91 @@
           </vx-card>
         </div>
       </vs-tab>
+      <vs-tab
+        icon-pack="feather"
+        icon="icon-mail"
+        :label="!isSmallerScreen ? 'Email Tanımlama' : ''"
+      >
+        <div class="tab-social-links md:ml-4 md:mt-0 mt-4 ml-0">
+          <vx-card no-shadow>
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <DxDataGrid
+                  :data-source="dataSource"
+                  width="100%"
+                  :word-wrap-enabled="false"
+                  key-expr="id"
+                  :remote-operations="false"
+                  column-resizing-mode="widget"
+                  :column-min-width="50"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :row-alternation-enabled="true"
+                  :allow-column-reordering="true"
+                  @row-inserted="newRecord"
+                  @row-removed="removeRecord"
+                  :allow-column-resizing="true"
+                  :column-auto-width="true"
+                >
+                  <DxEditing
+                    :allow-updating="false"
+                    :allow-adding="true"
+                    :allow-deleting="true"
+                    mode="popup"
+                  >
+                    <DxPopup
+                      :show-title="true"
+                      :width="800"
+                      :height="600"
+                      title="Mail Tanımlama"
+                    />
+                    <DxForm>
+                      <DxItem :col-count="2" :col-span="2" item-type="group">
+                        <DxItem data-field="email">
+                          <DxRequiredRule />
+                        </DxItem>
+                        <DxItem data-field="password">
+                          <DxRequiredRule />
+                        </DxItem>
+                      </DxItem>
+                    </DxForm>
+                  </DxEditing>
+                  <DxColumn data-field="email" caption="Email Adresi" />
+                  <DxColumn
+                    data-field="password"
+                    caption="Parola"
+                    :visible="false"
+                  />
+
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="true" />
+
+                  <DxHeaderFilter :visible="true" />
+
+                  <DxPaging :page-size="20" />
+
+                  <DxColumnFixing :enabled="true" />
+
+                  <DxColumnChooser :enabled="true" />
+                  <DxGroupPanel :visible="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
+
+                  <DxGroupPanel :visible="true" />
+                  <DxSearchPanel
+                    :visible="true"
+                    :highlight-case-sensitive="true"
+                  />
+                  <DxGrouping :auto-expand-all="true" />
+                </DxDataGrid>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </vs-tab>
     </vs-tabs>
     <vs-popup
       class="holamundo"
@@ -217,8 +302,68 @@
 
 <script>
 import notify from "devextreme/ui/notify";
+import { DxItem } from "devextreme-vue/form";
+import {
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxEditing,
+  DxPopup,
+  DxLookup,
+  DxForm,
+  DxPaging,
+  DxSearchPanel,
+  DxFilterBuilderPopup,
+  DxScrolling,
+  DxRequiredRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxAsyncRule,
+} from "devextreme-vue/data-grid";
 export default {
-  components: {},
+  components: {
+    DxItem,
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxEditing,
+    DxPopup,
+    DxLookup,
+    DxForm,
+    DxPaging,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    DxRequiredRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxAsyncRule,
+    notify,
+  },
   data() {
     return {
       profileInfo: {},
@@ -233,6 +378,11 @@ export default {
         newPassword: "",
         tryPassword: "",
       },
+      dataSource: [],
+      emailTanimRequest: {
+        email: "",
+        password: "",
+      },
     };
   },
   computed: {
@@ -244,6 +394,7 @@ export default {
     this.getProfile();
     this.getErpUserIdentify();
     this.getNotificationAccess();
+    this.getEmailTanim();
   },
   methods: {
     async getProfile() {
@@ -353,6 +504,84 @@ export default {
           localStorage.setItem("UserData", JSON.stringify(uData));
           window.location.reload(false);
         });
+    },
+    async removeRecord(e) {
+      this.$vs.loading();
+      this.$http
+        .delete("EmailTanimlama/Delete?id=" + e.data.id)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Email silindi.",
+            color: "success",
+            position: "top-center",
+          });
+          this.getEmailTanim();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.getEmailTanim();
+        });
+    },
+    async newRecord(e) {
+      this.$vs.loading();
+      this.emailTanimRequest.email = e.data.email;
+      this.emailTanimRequest.password = e.data.password;
+
+      this.$http
+        .post("EmailTanimlama/Create", this.emailTanimRequest)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Mail Tanımlama başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+          this.getEmailTanim();
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.getEmailTanim();
+          this.$vs.loading.close();
+        });
+    },
+    async getEmailTanim() {
+      this.$vs.loading();
+      try {
+        // var response = await this.$http.get("GenelAmacli/GetAll");
+
+        var response = await this.$http.get("EmailTanimlama/GetAll");
+        if (response.status == 200) {
+          this.dataSource = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
     },
   },
 };

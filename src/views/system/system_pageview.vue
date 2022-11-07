@@ -108,6 +108,48 @@
         disabled
         v-model="selectedPage.pageKey"
       />
+      <br />
+      <label>Örnek: ActivityIcon</label>
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Simge"
+          v-model="selectedPage.icon"
+          placeholder="Simge"
+        />
+
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon(
+                'https://pixinvent.com/demo/vuexy-vuejs-admin-dashboard-template/demo-1/ui/feather'
+              )
+            "
+          >
+            <span>Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
+      <label
+        >Örnek: & #xf2ab; Baştaki & den sonra boşluğu kaldırıp kullan</label
+      >
+      <vx-input-group class="mb-base">
+        <vs-input
+          title="Mobil Simge"
+          v-model="selectedPage.iconMobile"
+          placeholder="Mobil Simge"
+        />
+        <template slot="append">
+          <div
+            class="append-text bg-primary"
+            @click="
+              addIcon('https://pictogrammers.github.io/@mdi/font/2.0.46/')
+            "
+          >
+            <span>Mobil Simge</span>
+          </div>
+        </template>
+      </vx-input-group>
       <vs-select
         class="selectExample"
         label="Menü Tipi"
@@ -163,6 +205,7 @@
       />
 
       <br />
+      <label>Örnek: ActivityIcon</label>
       <vx-input-group class="mb-base">
         <vs-input
           title="Simge"
@@ -183,7 +226,7 @@
           </div>
         </template>
       </vx-input-group>
-
+      <label>Örnek: f7c8</label>
       <vx-input-group class="mb-base">
         <vs-input
           title="Mobil Simge"

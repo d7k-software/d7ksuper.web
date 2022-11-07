@@ -1,0 +1,347 @@
+<template>
+  <div>
+    <!-- COL AREA -->
+    <div class="vx-row" style="margin-top: 5px !important">
+      <!-- COL 2 -->
+      <div class="vx-col w-full lg:w-9/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          style="width: 200px; float: left"
+          width="100%"
+          @click="ListeleClick()"
+          >LİSTELE</vs-button
+        >
+      </div>
+      <div class="vx-col w-full lg:w-1/12">
+        <vs-button
+          style="width: 200px; float: right"
+          class="dropbtn"
+          color="success"
+          type="filled"
+          icon-pack="feather"
+          icon="icon-plus"
+          @click="popupSend()"
+          >E-Posta Gönder</vs-button
+        >
+      </div>
+    </div>
+    <!-- COL 2 -->
+    <div class="vx-row" style="margin-top: 15px !important">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          :data-source="dataSource"
+          :remote-operations="false"
+          :allow-column-resizing="true"
+          :allow-column-reordering="true"
+          column-resizing-mode="widget"
+          :row-alternation-enabled="true"
+          :column-min-width="50"
+          :show-borders="true"
+          @selection-changed="onSelectionChanged"
+        >
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="popup"
+          >
+          </DxEditing>
+          <DxPaging :page-size="10" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+          <DxSelection :recursive="recursive" mode="multiple" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+          <DxHeaderFilter :visible="true" />
+          <DxColumn data-field="TIP" caption="Tip" />
+          <DxColumn data-field="KOD" caption="Firma Kodu" />
+          <DxColumn data-field="AD" caption="Firma Adı" />
+
+          <DxColumn data-field="KONTAKT_KOD" caption="Kontakt Kodu" />
+          <DxColumn data-field="KONTAKT_AD" caption="Kontakt Adı" />
+
+          <DxColumn data-field="ULKE" caption="Ülke" align="center" />
+
+          <DxColumn data-field="SEHIR" caption="Şehir" align="center" />
+          <DxColumn data-field="ILCE" caption="İlçe" align="center" />
+          <DxColumn data-field="ADRES" caption="Adres" align="center" />
+          <DxColumn
+            data-field="FIRMAYETKILISI"
+            caption="Firma Yetkilisi"
+            align="center"
+          />
+          <DxColumn data-field="EMAIL" caption="Email" align="center" />
+
+          <DxColumnFixing :enabled="true" />
+
+          <DxColumnFixing :enabled="true" />
+
+          <DxGroupPanel :visible="true" />
+          <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+          <DxGrouping :auto-expand-all="true" />
+        </DxDataGrid>
+      </div>
+    </div>
+    <vs-popup class="holamundo" title="Şablon Seçim" :active.sync="popupSelect">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-4/12">
+          <label>Email Şablonu Seçimi</label>
+          <vs-select
+            autocomplete
+            class="selectExample"
+            v-model="sendMailRequest.emailSablon"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.baslik"
+              v-for="(item, index) in emailSablons"
+          /></vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <label>Göndericek Email Adresi</label>
+          <vs-select
+            autocomplete
+            class="selectExample"
+            v-model="sendMailRequest.mailAdres"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.email"
+              v-for="(item, index) in emailTanimlari"
+          /></vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 20px">
+        <div class="vx-col w-full lg:w-10/12"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="width: 200px; float: right"
+            width="100%"
+            @click="mailGonder()"
+            >EPosta Gönder</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+  </div>
+</template>
+<script>
+//import vSelect from "vue-select";
+import {
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxScrolling,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxSearchPanel,
+  DxFilterBuilderPopup,
+  DxEditing,
+} from "devextreme-vue/data-grid";
+import notify from "devextreme/ui/notify";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+import { exportDataGrid } from "devextreme/excel_exporter";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
+import DxButton from "devextreme-vue/button";
+import DxCheckBox from "devextreme-vue/check-box";
+import { VueContext } from "vue-context";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+
+export default {
+  props: ["url", "comp"],
+  components: {
+    DxCheckBox,
+    DxPopup,
+    DxScrollView,
+    DxButton,
+    DxDataGrid,
+    VueContext,
+    GrupPopup,
+    DxColumn,
+    DxScrolling,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxEditing,
+  },
+  data() {
+    return {
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
+
+      pageSizes: [20, 50, 100, 500],
+      filterBuilderPopupPosition: {
+        of: window,
+        at: "top",
+        my: "top",
+        offset: { y: 10 },
+      },
+      recursive: false,
+      popupSelect: false,
+      emailTanimlari: null,
+      emailSablons: null,
+      sendMailRequest: {
+        emailSablon: [],
+        mailAdres: [],
+        selectedRows: [],
+      },
+    };
+  },
+
+  methods: {
+    async mailGonder() {
+      console.log(this.sendMailRequest);
+      this.popupSelect = false;
+
+      //this.ListeleClick();
+    },
+    async onSelectionChanged(e) {
+      this.sendMailRequest.selectedRows = e.selectedRowsData;
+    },
+    async popupSend() {
+      if (this.sendMailRequest.selectedRows.length == 0) {
+        this.$vs.notify({
+          title: "Dikkat",
+          text: "Önce Gönderim Yapılacak Adresleri Seçin",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.popupSelect = true;
+    },
+    async ListeleClick() {
+      this.$vs.loading();
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      this.kriterler1 = {
+        queryKey: "TopluMailGonderimiCariKontakt",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: JSON.parse(response.data.data.dataJson),
+          key: "ID",
+        }),
+      });
+
+      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
+      this.$vs.loading.close();
+    },
+
+    async emailSablon() {
+      this.$vs.loading();
+
+      try {
+        var response = await this.$http.get("EmailActivite/GetAll");
+        if (response.status == 200) {
+          this.emailSablons = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+    async getEmailTanim() {
+      this.$vs.loading();
+      try {
+        // var response = await this.$http.get("GenelAmacli/GetAll");
+
+        var response = await this.$http.get("EmailTanimlama/GetAll");
+        if (response.status == 200) {
+          this.emailTanimlari = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center",
+        });
+      }
+    },
+  },
+  created() {
+    this.emailSablon();
+    this.getEmailTanim();
+  },
+};
+</script>
+ 
+ 
+
+
+
+
+
