@@ -61,7 +61,10 @@
 
           <!-- <DxColumn data-field="KONTAKT_KOD" caption="Kontakt Kodu" /> -->
 
-          <!-- <DxColumn data-field="ULKE" caption="Ülke" align="center" /> -->
+          <DxColumn data-field="GK_1" caption="GK 1" align="center" />
+          <DxColumn data-field="GK_2" caption="GK 2" align="center" />
+          <DxColumn data-field="GK_3" caption="GK 3" align="center" />
+          <DxColumn data-field="GK_4" caption="GK 4" align="center" />
 
           <DxColumn
             data-field="ILGILIKISI"
