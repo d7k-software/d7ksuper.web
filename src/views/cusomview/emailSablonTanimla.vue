@@ -80,7 +80,11 @@
           <DxColumn data-field="reftexT01" caption="DAC" align="center" />
           <DxColumn data-field="reftexT02" caption="Türü" align="center" />
 
-          <DxColumn data-field="desc" caption="Açıklama" align="center" />
+          <DxColumn
+            data-field="desc"
+            caption=" Aktivite Açıklaması"
+            align="center"
+          />
 
           <DxColumnFixing :enabled="true" />
           <DxColumn
@@ -247,7 +251,7 @@
             >
               <vs-select-item
                 :key="index"
-                :value="item.KOD + '-' + item.AD"
+                :value="item.KOD"
                 :text="item.KOD + '-' + item.AD"
                 v-for="(item, index) in dacs"
               />
@@ -290,7 +294,7 @@
         <div class="vx-col w-full lg:w-4/12">
           <vs-textarea
             v-model="sablonRequest.desc"
-            label="Açıklama"
+            label="Aktivite Açıklaması"
             height="100px"
           />
         </div>
@@ -395,7 +399,7 @@
             >
               <vs-select-item
                 :key="index"
-                :value="item.KOD + '-' + item.AD"
+                :value="item.KOD"
                 :text="item.KOD + '-' + item.AD"
                 v-for="(item, index) in dacs"
               />
@@ -438,7 +442,7 @@
         <div class="vx-col w-full lg:w-4/12">
           <vs-textarea
             v-model="editRequest.desc"
-            label="Açıklama"
+            label="Aktivite Açıklaması"
             height="100px"
           />
         </div>

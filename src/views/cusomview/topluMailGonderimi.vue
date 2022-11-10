@@ -4,24 +4,22 @@
     <div class="vx-row" style="margin-top: 5px !important">
       <!-- COL 2 -->
       <div class="vx-col w-full lg:w-9/12"></div>
-      <div class="vx-col w-full lg:w-2/12">
+      <div class="vx-col w-full lg:w-1/12">
         <vs-button
-          style="width: 200px; float: left"
+          style="width: 150px; float: left"
           width="100%"
           @click="ListeleClick()"
           >LİSTELE</vs-button
         >
       </div>
-      <div class="vx-col w-full lg:w-1/12">
+      <div class="vx-col w-full lg:w-2/12">
         <vs-button
-          style="width: 200px; float: right"
+          style="width: 280px; float: right"
           class="dropbtn"
           color="success"
           type="filled"
-          icon-pack="feather"
-          icon="icon-plus"
           @click="popupSend()"
-          >E-Posta Gönder</vs-button
+          >Mail Gönderim Oturum Oluştur</vs-button
         >
       </div>
     </div>
@@ -58,19 +56,15 @@
           <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
           <DxHeaderFilter :visible="true" />
           <DxColumn data-field="TIP" caption="Tip" />
-          <DxColumn data-field="KOD" caption="Firma Kodu" />
+          <!-- <DxColumn data-field="KOD" caption="Firma Kodu" /> -->
           <DxColumn data-field="AD" caption="Firma Adı" />
 
-          <DxColumn data-field="KONTAKT_KOD" caption="Kontakt Kodu" />
-          <DxColumn data-field="KONTAKT_AD" caption="Kontakt Adı" />
+          <!-- <DxColumn data-field="KONTAKT_KOD" caption="Kontakt Kodu" /> -->
 
-          <DxColumn data-field="ULKE" caption="Ülke" align="center" />
+          <!-- <DxColumn data-field="ULKE" caption="Ülke" align="center" /> -->
 
-          <DxColumn data-field="SEHIR" caption="Şehir" align="center" />
-          <DxColumn data-field="ILCE" caption="İlçe" align="center" />
-          <DxColumn data-field="ADRES" caption="Adres" align="center" />
           <DxColumn
-            data-field="FIRMAYETKILISI"
+            data-field="ILGILIKISI"
             caption="Firma Yetkilisi"
             align="center"
           />
@@ -223,15 +217,76 @@ export default {
         mailAdres: [],
         selectedRows: [],
       },
+      role: "TOPLUMAILGONDERIMI",
     };
   },
 
   methods: {
     async mailGonder() {
-      console.log(this.sendMailRequest);
+      this.$vs.loading();
+      await this.$http
+        .get("Sayac/Generate?count=1&name=TOPLUMAIL")
+        .then((response) => {
+          //console.log(response);
+          this.$vs.loading.close();
+          this.oturumOlusturList(response.data[0]);
+        });
+
       this.popupSelect = false;
 
-      //this.ListeleClick();
+      this.ListeleClick();
+    },
+    async oturumOlusturList(data) {
+      var orders = this.sendMailRequest.selectedRows;
+
+      const req = [];
+      orders.forEach((or) => {
+        const reqItem = {
+          REFTEXT01: this.role,
+          REFTEXT02: JSON.stringify(this.sendMailRequest.emailSablon.activite),
+          REFTEXT03: JSON.stringify(this.sendMailRequest.emailSablon), //Mail Şablonu
+          REFTEXT04: JSON.stringify(this.sendMailRequest.mailAdres), //Mail Adresi Bilgisi
+          REFTEXT05: JSON.stringify(or), //Satır Datası
+          REFTEXT06: this.sendMailRequest.emailSablon.baslik, //Şablon Adı
+          REFTEXT07: or.EMAIL, //Kime Attığım
+          REFTEXT08: or.AD, //Firma Kodu Attığım
+          REFTEXT09: this.sendMailRequest.mailAdres.email,
+          REFTEXT10: or.ILGILIKISI, //Firma kontakt kodu Attığım
+          REFNUM01: data, //Oturum id Si
+          REFNUM02: 0, //activite gittimi
+          REFNUM03: 0, //mail gittimi
+          REFNUM04: 0,
+          REFNUM05: 0,
+          REFNUM06: 0,
+          REFNUM07: 0,
+          REFNUM08: 0,
+          REFNUM09: 0,
+          REFNUM10: 0,
+        };
+        req.push(reqItem);
+      });
+
+      this.$http
+        .post("GenelAmacli/CreateList", req)
+        .then((response) => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kayıt başarılı.",
+            color: "success",
+            position: "top-center",
+          });
+
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
     async onSelectionChanged(e) {
       this.sendMailRequest.selectedRows = e.selectedRowsData;
@@ -268,7 +323,6 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID",
         }),
       });
 

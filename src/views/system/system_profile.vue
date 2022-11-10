@@ -228,6 +228,18 @@
                         <DxItem data-field="password">
                           <DxRequiredRule />
                         </DxItem>
+                        <DxItem data-field="port">
+                          <DxRequiredRule />
+                        </DxItem>
+                        <DxItem data-field="host">
+                          <DxRequiredRule />
+                        </DxItem>
+                        <DxItem data-field="bcc">
+                          <DxRequiredRule />
+                        </DxItem>
+                        <DxItem data-field="displayname">
+                          <DxRequiredRule />
+                        </DxItem>
                       </DxItem>
                     </DxForm>
                   </DxEditing>
@@ -237,7 +249,25 @@
                     caption="Parola"
                     :visible="false"
                   />
+                  <DxColumn
+                    data-field="port"
+                    caption="Port"
+                    dataType="number"
+                  />
+                  <DxColumn data-field="host" caption="Host" />
+                  <DxColumn data-field="displayname" caption="Firma Adı" />
 
+                  <DxColumn
+                    data-field="bcc"
+                    caption="BCC Olacak mı ?"
+                    :visible="false"
+                  >
+                    <DxLookup
+                      :data-source="simpleProducts"
+                      value-expr="selection"
+                      display-expr="selection"
+                    />
+                  </DxColumn>
                   <DxFilterRow :visible="true" />
                   <DxFilterPanel :visible="true" />
 
@@ -303,6 +333,8 @@
 <script>
 import notify from "devextreme/ui/notify";
 import { DxItem } from "devextreme-vue/form";
+import { DxSwitch } from "devextreme-vue/switch";
+import DxSelectBox from "devextreme-vue/select-box";
 import {
   DxDataGrid,
   DxColumn,
@@ -363,6 +395,8 @@ export default {
     DxPatternRule,
     DxAsyncRule,
     notify,
+    DxSwitch,
+    DxSelectBox,
   },
   data() {
     return {
@@ -378,10 +412,15 @@ export default {
         newPassword: "",
         tryPassword: "",
       },
+      simpleProducts: [{ selection: "Hayır" }, { selection: "Evet" }],
       dataSource: [],
       emailTanimRequest: {
         email: "",
         password: "",
+        host: "",
+        port: "",
+        bcc: "",
+        displayName: "",
       },
     };
   },
@@ -532,6 +571,15 @@ export default {
       this.$vs.loading();
       this.emailTanimRequest.email = e.data.email;
       this.emailTanimRequest.password = e.data.password;
+      this.emailTanimRequest.port = e.data.port;
+      this.emailTanimRequest.host = e.data.host;
+
+      if (e.data.bcc == "Evet") {
+        this.emailTanimRequest.bcc = true;
+      } else {
+        this.emailTanimRequest.bcc = false;
+      }
+      this.emailTanimRequest.displayName = e.data.displayname;
 
       this.$http
         .post("EmailTanimlama/Create", this.emailTanimRequest)
