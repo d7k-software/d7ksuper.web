@@ -910,11 +910,23 @@ export default {
     },
 
     async getDacs() {
-      var response = await this.getDatawithServer("GetDacs");
+      this.kriterler1 = {
+        queryKey: "GetDacs",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
       this.dacs = JSON.parse(response.data.data.dataJson);
     },
     async getTypes() {
-      var response = await this.getDatawithServer("GetActivityTypes");
+      this.kriterler1 = {
+        queryKey: "GetActivityTypes",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
       this.types = JSON.parse(response.data.data.dataJson);
     },
     async getDatawithServer(code) {
