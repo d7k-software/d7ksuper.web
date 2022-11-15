@@ -39,6 +39,11 @@
 
           <DxColumn data-field="baslik" caption="Başlık" />
           <DxColumn data-field="konu" caption="Konu" />
+          <DxColumn
+            data-field="createDate"
+            caption="Oluşturma Tarihi"
+            dataType="datetime"
+          />
 
           <DxColumn
             data-field="htmltext"
@@ -301,12 +306,12 @@
       </div>
       <vs-divider />
       <div class="vx-row" margin-top="2%">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-6/12">
           <label>HTML Template</label>
           <AceEditor
             style="margin-left: 10px; margin-top: 1%; font-size: 15px"
             v-model="sablonRequest.htmltext"
-            height="350px"
+            height="450px"
             width="98%"
             lang="html"
             :theme="themeSelect"
@@ -315,6 +320,17 @@
               showPrintMargin: false,
             }"
           />
+        </div>
+        <div
+          class="vx-col w-full lg:w-6/12"
+          style="
+            background-color: #ebebeb;
+            height: 450px !important;
+            overflow: scroll;
+            margin-top: 1%;
+          "
+        >
+          <div v-html="sablonRequest.htmltext" style="margin-top: 1%"></div>
         </div>
       </div>
 
@@ -449,7 +465,7 @@
       </div>
       <vs-divider />
       <div class="vx-row" margin-top="2%">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-6/12">
           <label>HTML Template</label>
           <AceEditor
             style="margin-left: 10px; margin-top: 1%; font-size: 15px"
@@ -463,6 +479,17 @@
               showPrintMargin: false,
             }"
           />
+        </div>
+        <div
+          class="vx-col w-full lg:w-6/12"
+          style="
+            background-color: #ebebeb;
+            height: 450px !important;
+            overflow: scroll;
+            margin-top: 1%;
+          "
+        >
+          <div v-html="editRequest.htmltext" style="margin-top: 1%"></div>
         </div>
       </div>
 
@@ -585,6 +612,7 @@ export default {
           key: "keyId",
         }),
       }),
+
       popupDelete: false,
       addSablonPopup: false,
       editSablonPopup: false,
@@ -626,7 +654,11 @@ export default {
     this.getTypes();
     //await this.SelectRole();
   },
+
   methods: {
+    load: function () {
+      this.iframe.loaded = true;
+    },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;

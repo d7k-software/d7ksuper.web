@@ -92,10 +92,10 @@
                 :use-icons="true"
               />
 
-              <DxPaging :page-size="20" />
+              <DxPaging :page-size="50" />
               <DxPager
                 :show-page-size-selector="true"
-                allowed-page-sizes="20"
+                :allowed-page-sizes="pageSizes"
                 :show-info="true"
               />
               <DxHeaderFilter :visible="true" />
@@ -155,11 +155,15 @@
                       Tümünü Sil
                     </vs-button>
                   </div>
-                  <div class="vx-col">
-                    Oluşturma Tarihi:{{ data.createDate }}
-                  </div>
                 </div>
               </template>
+              <DxColumn
+                data-field="createDate"
+                caption="Oluşturma Tarihi"
+                :allow-editing="false"
+                :visible="true"
+                dataType="datetime"
+              />
               <DxColumn
                 data-field="reftexT08"
                 caption="Firma Adı"
