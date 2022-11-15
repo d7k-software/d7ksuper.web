@@ -121,7 +121,7 @@
             style="width: 200px; float: right"
             width="100%"
             @click="mailGonder()"
-            >EPosta Gönder</vs-button
+            >EPosta Oturum Oluştur</vs-button
           >
         </div>
       </div>
@@ -393,10 +393,3 @@ export default {
   },
 };
 </script>
- 
- 
-
-
-
-
-

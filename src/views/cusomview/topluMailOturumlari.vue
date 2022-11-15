@@ -1,4 +1,4 @@
- <template>
+<template>
   <div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
@@ -101,7 +101,7 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxColumn data-field="ID" caption="ID" :visible="false" />
+              <DxColumn data-field="id" caption="ID" :visible="true" />
               <DxSelection mode="multiple" :allowSelectAll="true" />
               <!-- <DxColumn
                 data-field="refnuM01"
@@ -154,6 +154,9 @@
                     >
                       Tümünü Sil
                     </vs-button>
+                  </div>
+                  <div class="vx-col">
+                    Oluşturma Tarihi:{{ data.createDate }}
                   </div>
                 </div>
               </template>
