@@ -1,10 +1,37 @@
 <template>
   <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <vx-card class="mt-base">
+    <vx-card class="mt-base">
+      <div class="vx-row">
+        <div class="vx-col lg:w-7/12"></div>
+        <div class="vx-col lg:w-3/12">
+          <vs-select
+            class="selectExample w-full"
+            label="Firma"
+            v-model="selectedCustomer"
+            autocomplete
+          >
+            <vs-select-item
+              :value="customer.apiUrl"
+              :text="customer.apiUrl"
+              v-for="(customer, index) in customers"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-2/12" style="margin-top: 19px">
+          <vs-button
+            style="margin-left: 5px; float: right; width: 200px"
+            color="success"
+            type="filled"
+            @click="listele"
+            >Listele</vs-button
+          >
+        </div>
+      </div>
+      <!-- COL AREA -->
+      <div class="vx-row" style="margin-top: 10px">
+        <!-- COL 2 -->
+        <div class="vx-col w-full">
           <DxDataGrid
             :data-source="logs"
             :word-wrap-enabled="true"
@@ -29,23 +56,33 @@
             />
             <DxColumn data-field="requestData" caption="İstek Verisi" />
             <DxColumn data-field="requestUrl" caption="İstek Url" />
-            <DxColumn data-field="totalTime.days" caption="Gün" :width="70" />
-            <DxColumn data-field="totalTime.hours" caption="Saat" :width="70" />
             <DxColumn
-              data-field="totalTime.minutes"
-              caption="Dakika"
-              :width="80"
-            />
-            <DxColumn
-              data-field="totalTime.seconds"
-              caption="Saniye"
-              :width="80"
-            />
-            <DxColumn
-              data-field="totalTime.milliseconds"
-              caption="MiliSaniye"
-              :width="100"
-            />
+              :width="60"
+              :fixed="true"
+              caption="İşlemler"
+              fixedPosition="right"
+              cellTemplate="template4"
+            ></DxColumn>
+
+            <template #template4="{ data }">
+              <div class="row">
+                <vs-button
+                  style="
+                    padding: 0.15rem 2rem !important;
+                    padding-left: 0px !important;
+                    background-color: succcess !important;
+                    width: 40px;
+                  "
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="selectedCopy(data.data)"
+                  />
+                </vs-button>
+              </div>
+            </template>
 
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
@@ -56,9 +93,9 @@
             />
             <DxPaging :page-size="50" />
           </DxDataGrid>
-        </vx-card>
+        </div>
       </div>
-    </div>
+    </vx-card>
   </div>
 </template>
 
@@ -78,6 +115,7 @@ import {
   DxScrolling,
 } from "devextreme-vue/data-grid";
 import axios from "axios";
+import services from "../../adminServices";
 
 export default {
   data() {
@@ -85,6 +123,8 @@ export default {
       logs: [],
       isNavOpen: false,
       newsData: [],
+      customers: [],
+      selectedCustomer: "",
       wasSidebarOpen: null,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
@@ -93,32 +133,13 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
+      kopyaText: "",
     };
   },
   metaInfo() {
     return {
       title: "Home",
     };
-  },
-  methods: {
-    async getData() {
-      this.$vs.loading();
-      var token = localStorage.getItem("UserToken");
-      axios
-        .get("https://admin.api.d7ksuper.com/api/Log/GetRequestLogs", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-          },
-        })
-        .then((response) => {
-          this.logs = response.data;
-          this.$vs.loading.close();
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    },
   },
   components: {
     DxDataGrid,
@@ -148,10 +169,51 @@ export default {
     }
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-    this.getData();
+    // this.getData();
+    this.getCustomers();
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
+  },
+
+  methods: {
+    async selectedCopy(data) {
+      //console.log(data);
+      var varmi = "\\n";
+      this.kopyaText = data.requestData;
+      // console.log(varmi);
+      // console.log(data.requestData.includes(varmi));
+      if (data.requestData.includes(varmi) == true) {
+        this.kopyaText = data.requestData.replaceAll(varmi, " ");
+      }
+
+      navigator.clipboard.writeText(this.kopyaText);
+    },
+    async listele() {
+      this.$vs.loading();
+      var token = localStorage.getItem("UserToken");
+      axios
+        .get(
+          "https://admin.api.d7ksuper.com/api/Log/GetFirmRequestLogs?compurl=" +
+            this.selectedCustomer,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
+          }
+        )
+        .then((response) => {
+          this.logs = response.data;
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+    async getCustomers() {
+      this.customers = await services.get("Company/GetCompany", this);
+    },
   },
 };
 </script>

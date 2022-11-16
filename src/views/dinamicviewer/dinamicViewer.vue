@@ -532,6 +532,10 @@
       v-if="type == 0 && comp.key == 'TopluMailOturumlari'"
       :comp="comp"
     />
+    <operasyon-bildirim
+      v-if="type == 0 && comp.key == 'OperasyonBildirim'"
+      :comp="comp"
+    />
 
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
@@ -739,7 +743,10 @@ export default {
       import(
         /*webpackChunkName:"topluMailOturumlari"*/ "../cusomview/topluMailOturumlari.vue"
       ),
-
+    "operasyon-bildirim": () =>
+      import(
+        /*webpackChunkName:"operasyonBildirim"*/ "../cusomview/operasyonBildirim.vue"
+      ),
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
     //"lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,

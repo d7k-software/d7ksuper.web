@@ -14,7 +14,7 @@
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
-          style="margin-bottom: 5px; float: right; width: 220px"
+          style="margin-bottom: 5px; float: right"
           color="warning"
           type="filled"
           icon-pack="feather"
@@ -25,7 +25,7 @@
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
-          style="margin-bottom: 5px; float: right; width: 220px"
+          style="margin-bottom: 5px; float: right"
           color="success"
           type="filled"
           icon-pack="feather"
