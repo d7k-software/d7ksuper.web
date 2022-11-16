@@ -336,7 +336,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -351,7 +351,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-1/12">
             <label>Lokalde Çalışsın</label>
             <vs-checkbox
               label="Lokalde Çalışsın"
@@ -360,29 +360,89 @@
               >Lokalde Çalışsın</vs-checkbox
             >
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              color="warning"
+              icon="icon-print"
+              icon-pack="feather"
+              style="margin-top: 22px"
+              @click="addFComKey"
+              size="small"
+            >
+              F_Company
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-1/12">
             <vs-button
               color="primary"
               icon="icon-print"
               icon-pack="feather"
-              style="margin-top: 22px; width: 90%"
+              style="margin-top: 22px"
               @click="addComKey"
+              size="small"
             >
               Şirket
             </vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="height: 100%; padding-left: 3px; padding-right: 3px"
-          >
+
+          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
             <vs-button
               color="success"
               icon="icon-print"
               icon-pack="feather"
               @click="addComYear"
-              style="margin-top: 22px; width: 90%"
+              style="margin-top: 22px"
+              size="small"
             >
               Şirket Yılı
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              @click="addCode"
+              style="margin-top: 22px"
+              size="small"
+            >
+              CCode
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              @click="addFCode"
+              style="margin-top: 22px"
+              size="small"
+            >
+              F_CCode
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              @click="addPeriod"
+              style="margin-top: 22px"
+              size="small"
+            >
+              Period
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              @click="addFPeriod"
+              style="margin-top: 22px"
+              size="small"
+            >
+              F_Period
             </vs-button>
           </div>
         </div>
@@ -917,6 +977,21 @@ export default {
       setTimeout(() => {
         this.$vs.loading.close();
       }, 3000);
+    },
+    addFPeriod() {
+      this.requestQueryAdd.queryText += "{F_Period}";
+    },
+    addPeriod() {
+      this.requestQueryAdd.queryText += "{Period}";
+    },
+    addCode() {
+      this.requestQueryAdd.queryText += "{CCode}";
+    },
+    addFCode() {
+      this.requestQueryAdd.queryText += "{F_CCode}";
+    },
+    addFComKey() {
+      this.requestQueryAdd.queryText += "{F_Company_Name}";
     },
     addComKey() {
       this.requestQueryAdd.queryText += "{Company_Name}";

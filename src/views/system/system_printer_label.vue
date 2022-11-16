@@ -19,8 +19,8 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
-            :word-wrap-enabled="true"
             :allow-column-reordering="true"
+            :allow-column-resizing="true"
             :row-alternation-enabled="true"
             :show-borders="true"
           >
@@ -28,31 +28,23 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn data-field="key" caption="Key" :width="130" />
+            <DxColumn data-field="key" caption="Key" :width="250" />
             <DxColumn
               data-field="customer.caption"
               caption="Müşteri Adı"
-              :width="150"
+              :width="160"
             />
             <DxColumn
               data-field="bagliComponent"
               caption="Baglı Komponent"
-              :width="150"
+              :width="250"
             />
             <DxColumn data-field="labelData" caption="Etiket" />
 
             <DxColumn data-field="rowLabelData" caption="Etiket Satırı" />
-            <DxColumn
-              data-field="wrapCount"
-              caption="Karakter Sayısı"
-              :width="80"
-            />
+            <DxColumn data-field="wrapCount" caption="Karakter Sayısı" />
 
-            <DxColumn
-              caption="İşlem"
-              cell-template="settingTemplate"
-              :width="180"
-            />
+            <DxColumn caption="İşlem" cell-template="settingTemplate" />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
