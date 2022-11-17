@@ -116,6 +116,7 @@ import {
 } from "devextreme-vue/data-grid";
 import axios from "axios";
 import services from "../../adminServices";
+import notify from "devextreme/ui/notify";
 
 export default {
   data() {
@@ -154,6 +155,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
+    notify,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -190,6 +192,10 @@ export default {
       navigator.clipboard.writeText(this.kopyaText);
     },
     async listele() {
+      if (this.selectedCustomer == null || this.selectedCustomer == "") {
+        notify("Lütfen istek Apisi Seçiniz", "error", 1000);
+        return;
+      }
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
       axios
