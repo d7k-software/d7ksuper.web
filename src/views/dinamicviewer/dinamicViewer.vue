@@ -536,6 +536,10 @@
       v-if="type == 0 && comp.key == 'OperasyonBildirim'"
       :comp="comp"
     />
+    <uretim-programi
+      v-if="type == 0 && comp.key == 'UretimProgrami'"
+      :comp="comp"
+    />
 
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
@@ -747,6 +751,11 @@ export default {
       import(
         /*webpackChunkName:"operasyonBildirim"*/ "../cusomview/operasyonBildirim.vue"
       ),
+    "uretim-programi": () =>
+      import(
+        /*webpackChunkName:"UretimPlanlari"*/ "../cusomview/UretimProgrami.vue"
+      ),
+
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
     //"lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,

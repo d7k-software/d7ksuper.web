@@ -506,7 +506,8 @@ export default {
       this.componentRequest.pageId = this.pageId;
       this.componentRequest.permissionId = this.permissionId;
       this.componentRequest.componentAccessType = 0;
-      this.componentRequest.componentType = this.componentRequest.componentType.id;
+      this.componentRequest.componentType =
+        this.componentRequest.componentType.id;
 
       //this.componentRequest.componentKey = this.selectedComponentKey;
 
@@ -540,9 +541,9 @@ export default {
         `Component/AllUserSettingsRemove?componentKey=${this.selectedComponent.componentKey}`,
         this
       );
-       this.detailComponentPopup = false;
-        notify("Tüm Kullanıcı Ayarları Temizlendi.", "success", 1500);
-      this.initValues();     
+      this.detailComponentPopup = false;
+      notify("Tüm Kullanıcı Ayarları Temizlendi.", "success", 1500);
+      this.initValues();
     },
     selectComponent(val) {
       this.selectedComponent = val;

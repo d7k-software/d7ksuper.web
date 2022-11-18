@@ -204,6 +204,8 @@
               <div>
                 <span v-if="data.data.erpType == 0">Dinamo ERP</span>
                 <span v-if="data.data.erpType == 1">Freedom ERP</span>
+                <span v-if="data.data.erpType == 2">AKINSOFT</span>
+                <span v-if="data.data.erpType == 3">LOGO ERP</span>
               </div>
             </template>
 

@@ -156,6 +156,10 @@ import "prismjs/themes/prism-tomorrow.css";
 // Feather font icon
 require("./assets/css/iconfont.css");
 
+import vueCalendar from 'vue2-simple-calendar';
+
+Vue.use(vueCalendar);
+
 //import * as firebase from "firebase/app";
 //import "firebase/messaging";
 //import "firebase/firestore";

@@ -182,11 +182,19 @@ export default {
     async selectedCopy(data) {
       //console.log(data);
       var varmi = "\\n";
+      var varmi2 = '{"QueryText":"';
+      var varmi3 = '","DbType":0}';
       this.kopyaText = data.requestData;
       // console.log(varmi);
       // console.log(data.requestData.includes(varmi));
-      if (data.requestData.includes(varmi) == true) {
-        this.kopyaText = data.requestData.replaceAll(varmi, " ");
+      if (this.kopyaText.includes(varmi) == true) {
+        this.kopyaText = this.kopyaText.replaceAll(varmi, " ");
+      }
+      if (this.kopyaText.includes(varmi2) == true) {
+        this.kopyaText = this.kopyaText.replaceAll(varmi2, " ");
+      }
+      if (this.kopyaText.includes(varmi3) == true) {
+        this.kopyaText = this.kopyaText.replaceAll(varmi3, " ");
       }
 
       navigator.clipboard.writeText(this.kopyaText);
