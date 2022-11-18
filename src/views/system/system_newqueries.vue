@@ -1062,6 +1062,23 @@ export default {
       this.customers = await services.get("Customer/GetCustomers", this);
     },
     async updateQuery() {
+      if (this.selectedQuery.queryAccessType == 0) {
+        this.selectedQuery.customerId = null;
+        this.selectedQuery.companyId = null;
+        this.selectedQuery.userId = null;
+      }
+      if (this.selectedQuery.queryAccessType == 1) {
+        this.selectedQuery.companyId = null;
+        this.selectedQuery.userId = null;
+      }
+      if (this.selectedQuery.queryAccessType == 2) {
+        this.selectedQuery.customerId = null;
+        this.selectedQuery.userId = null;
+      }
+      if (this.selectedQuery.queryAccessType == 3) {
+        this.selectedQuery.customerId = null;
+        this.selectedQuery.companyId = null;
+      }
       if (
         this.selectedQuery.neredeCalissin == false ||
         this.selectedQuery.neredeCalissin == null
@@ -1070,6 +1087,7 @@ export default {
       } else {
         this.selectedQuery.neredeCalissin = "LocalERP";
       }
+
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async (response) => {
