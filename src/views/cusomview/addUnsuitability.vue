@@ -488,7 +488,13 @@ export default {
       this.qualifications = response.data.data;
     },
     async getCustomers() {
-      var response = await this.getDatawithServer("GetCustomers");
+      this.kriterler1 = {
+        queryKey: "GetCustomers",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
       this.customer = JSON.parse(response.data.data.dataJson);
 
       var firstUcantay = this.customer.forEach((or) => {

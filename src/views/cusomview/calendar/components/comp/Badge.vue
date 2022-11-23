@@ -1,7 +1,7 @@
 <template>
   <div class="badge">
     <span :class="['badge__title', `badge__title--${type}`]">{{
-      `${dateString} ${name} ${type}`
+      `${name}`
     }}</span>
   </div>
 </template>
@@ -26,13 +26,13 @@ export default {
 <style lang="scss" scoped>
 .badge {
   font-size: 14px;
-  margin: 0 0 3px 0;
-  width: 100%;
+  margin: 0 0 6px 0;
+  width: 135%;
   position: relative;
   line-height: 16px;
   &__title {
     border-radius: 5px;
-    padding: 0 2px;
+    padding: 0 3px;
     display: block;
     width: 200%;
     text-overflow: ellipsis;
