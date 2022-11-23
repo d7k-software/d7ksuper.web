@@ -184,6 +184,7 @@ export default {
       var varmi = "\\n";
       var varmi2 = '{"QueryText":"';
       var varmi3 = '","DbType":0}';
+      var varmi4 = "\\r";
       this.kopyaText = data.requestData;
       // console.log(varmi);
       // console.log(data.requestData.includes(varmi));
@@ -195,6 +196,9 @@ export default {
       }
       if (this.kopyaText.includes(varmi3) == true) {
         this.kopyaText = this.kopyaText.replaceAll(varmi3, " ");
+      }
+      if (this.kopyaText.includes(varmi4) == true) {
+        this.kopyaText = this.kopyaText.replaceAll(varmi4, " ");
       }
 
       navigator.clipboard.writeText(this.kopyaText);
