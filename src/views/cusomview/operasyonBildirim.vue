@@ -26,127 +26,149 @@
     </div>
     <div class="vx-row" style="margin-top: 10px">
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :remote-operations="false"
-          :allow-column-resizing="true"
-          :allow-column-reordering="true"
-          column-resizing-mode="widget"
-          :row-alternation-enabled="true"
-          :column-min-width="50"
-          :show-borders="true"
+        <b-card
+          title="Card Title"
+          img-src="https://picsum.photos/600/300/?image=25"
+          img-alt="Image"
+          img-top
+          tag="article"
+          style="max-width: 20rem"
+          class="mb-2"
         >
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            :allow-deleting="false"
-            mode="popup"
-          >
-          </DxEditing>
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-          <DxHeaderFilter :visible="true" />
+          <b-card-text>
+            Some quick example text to build on the card title and make up the
+            bulk of the card's content.
+          </b-card-text>
 
-          <DxColumn
-            data-field="IS_EMRI_NO"
-            caption="İş Emri No"
-            type="number"
-          />
-          <DxColumn data-field="TEZGAH" caption="Tezgah" />
-          <!-- <DxColumn
-            data-field="createDate"
-            caption="Oluşturma Tarihi"
-            dataType="datetime"
-          /> -->
-          <DxColumn data-field="OPERASYON" caption="Operasyon" align="center" />
-          <DxColumn data-field="STOK_KOD" caption="Stok Kodu" />
-          <DxColumn data-field="STOK_AD" caption="Stok Adı" />
-          <DxColumn data-field="IS_EMRI_MIKTAR" caption="İş Emri Miktarı" />
-          <DxColumn data-field="URETIM_MIKTAR" caption="Üretim Miktarı" />
-          <DxColumn data-field="BAKIYE" caption="Bakiye Miktarı" />
-          <DxColumn
-            :width="120"
-            cellTemplate="statu"
-            caption="Statü"
-          ></DxColumn>
-          <template #statu="{ data }">
-            <div class="flex flex-wrap">
-              <vx-tooltip text="Aktivite Var" v-if="data.data.STATU === true">
-                <vs-button
-                  style="margin-left: 5px"
-                  radius
-                  color="success"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-activity"
-                ></vs-button>
-              </vx-tooltip>
-              <vx-tooltip text="Aktivite Yok" v-else>
-                <vs-button
-                  style="margin-left: 5px"
-                  radius
-                  color="dark"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-activity"
-                ></vs-button>
-              </vx-tooltip>
+          <b-button href="#" variant="primary">Go somewhere</b-button>
+        </b-card>
+        <!-- <table v-for="satir in satirlar">
+          <th>
+            <vs-card>
+          <div class="vx-row" style="float: right">
+            <div
+              class="vx-row lg:w-4/12"
+              style="float: right; margin-right: 1px"
+            >
+              <div class="vx-col">
+                <vs-button color="success" style="padding: 8px; float: right">
+                  <feather-icon icon="ActivityIcon" svgClasses="w-5 h-5" />
+                </vs-button>
+              </div>
             </div>
-          </template>
-
-          <DxColumnFixing :enabled="true" />
-          <DxColumn
-            caption="İşlem"
-            :fixed="true"
-            fixedPosition="right"
-            cell-template="settingTemplate"
-            :width="120"
-          />
-          <DxColumnFixing :enabled="true" />
-
-          <template #settingTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vx-tooltip text="Düzenle">
+            <div
+              class="vx-row lg:w-4/12"
+              style="float: right; margin-right: 1px"
+            >
+              <div class="vx-col">
+                <vs-button color="warning" style="padding: 8px; float: right">
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </vs-button>
+              </div>
+            </div>
+            <div
+              class="vx-row lg:w-4/12"
+              style="float: right; margin-right: 1px"
+            >
+              <div class="vx-col">
                 <vs-button
-                  style="margin-left: 5px"
-                  radius
-                  color="warning"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                  @click="editSablon(data.data)"
-                ></vs-button>
-              </vx-tooltip>
-
-              <vx-tooltip text="Şablon Sil">
-                <vs-button
-                  style="margin-left: 5px"
-                  radius
                   color="danger"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                  @click="
-                    () => {
-                      popupDelete = true;
-                      selectedSablon = data.data;
-                    }
-                  "
-                ></vs-button>
-              </vx-tooltip>
+                  @click="iptal(satir)"
+                  style="padding: 8px; float: right"
+                >
+                  <feather-icon icon="TrashIcon" svgClasses="w-5 h-5" />
+                </vs-button>
+              </div>
             </div>
-          </template>
-
-          <DxGroupPanel :visible="true" />
-          <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
-          <DxPaging :page-size="100" />
-        </DxDataGrid>
+          </div>
+          <div class="vx-row" style="margin-top: 10px">
+            <div class="vx-col w-full">
+              <div class="vx-row" style="margin-top: 10px">
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>Operasyon</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="float: right; margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.OPERASYON }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="vx-col lg:w-1/12"></div>
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>Stok Kodu</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="float: right; margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.STOK_KOD }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="vx-col lg:w-1/12"></div>
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>Stok Adı</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.STOK_AD }}</h6>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <vs-divider />
+              <div class="vx-row" style="margin-top: 10px">
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>İş Emri Miktarı</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="float: right; margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.IS_EMRI_MIKTAR }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="vx-col lg:w-1/12"></div>
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>Üretim Miktarı</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="float: right; margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.URETIM_MIKTAR }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="vx-col lg:w-1/12"></div>
+                <div class="vx-col lg:w-4/12" style="min-width: 150px">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h4>Bakiye</h4>
+                    </div>
+                  </div>
+                  <div class="vx-row" style="float: right; margin-top: 5px">
+                    <div class="vx-col">
+                      <h6>{{ satir.BAKIYE }}</h6>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </vs-card>
+          </th>
+        </table> -->
       </div>
     </div>
     <vs-popup
@@ -206,7 +228,7 @@ import {
 } from "devextreme-vue/data-grid";
 
 import notify from "devextreme/ui/notify";
-
+import { BRow, BCol, BContainer, BCard } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
@@ -247,11 +269,16 @@ export default {
     DataSource,
     DxItem,
     DxButton,
+    BRow,
+    BCol,
+    BContainer,
+    BCard,
   },
   data() {
     return {
       barcodeCode: "",
       popupCamera: false,
+      satirlar: [],
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
