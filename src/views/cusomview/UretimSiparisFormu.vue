@@ -859,6 +859,16 @@
             >KAYDET</vs-button
           >
         </div>
+        <div class="vx-row" style="margin: auto">
+          <div
+            class="vx-col"
+            style="width: 100%; margin: 0px; margin-top: 10px"
+          >
+            <vs-button class="w-full" color="warning" @click="renkVer()"
+              >Renkleri Eşitle</vs-button
+            >
+          </div>
+        </div>
         <div class="vx-col" style="width: 100%; margin: 0px !important">
           <div
             class="vx-row options w-full"
@@ -1564,6 +1574,15 @@ export default {
   },
 
   methods: {
+    async renkVer() {
+      var satirlar = this.dataSourceRenk.store()._array;
+
+      if (satirlar[0].RENK != "0 ") {
+        satirlar.forEach(async (or) => {
+          or.RENK = satirlar[0].RENK;
+        });
+      }
+    },
     async renkKaydet() {
       var artno = this.TEKL40E.EVRAKNO.trim() + this.popuprenkdata.data.ID;
       var satirdata = this.dataSourceRenk.store()._array;

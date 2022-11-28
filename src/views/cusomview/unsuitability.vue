@@ -294,6 +294,7 @@ export default {
         { dataField: "stockName", caption: "Ürün Adı" },
         { dataField: "createdUser", caption: "Oluşturan Kişi" },
         { dataField: "errorDefinition", caption: "Hata Açıklaması" },
+        { dataField: "unsuitabilyAmount", caption: "Uygun Olmayan Miktar" },
         { dataField: "categoryOneItems.name", caption: "Kategori" },
         { dataField: "categoryTwoItems.name", caption: "Kategori 2" },
         { dataField: "nitelik.name", caption: "Nitelik" },

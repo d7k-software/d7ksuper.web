@@ -4,7 +4,9 @@
       <div class="vx-col w-full" style="float: center">
         <div
           style="
-            max-width: 640px !important;
+            max-width: 480px !important;
+            max-height: 360px !important;
+            overflow: auto;
             width: 100% !important;
             height: 100% !important;
             margin-left: auto;

@@ -8,7 +8,6 @@
             class="selectExample w-full"
             label="Firma"
             v-model="selectedCustomer"
-            autocomplete
           >
             <vs-select-item
               :value="customer.apiUrl"
