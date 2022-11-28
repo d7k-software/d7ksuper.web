@@ -22,155 +22,202 @@
           />
         </vx-input-group>
       </div>
+      <div
+        class="vx-col w-full lg:w-3/12"
+        style="
+          height: %100px;
+          padding-left: 3px;
+          padding-right: 3px;
+          float: right !important;
+        "
+      >
+        <vs-button
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="lg:w-2/12 sm:w-2/12 md:w-2/12"
+          style="height: %100px; float: right !important"
+          @click="listele"
+        >
+          Listele</vs-button
+        >
+      </div>
       <div class="vx-col w-full lg:w-9/12"></div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
       <div class="vx-col w-full">
-        <b-card
-          title="Card Title"
-          img-src="https://picsum.photos/600/300/?image=25"
-          img-alt="Image"
-          img-top
-          tag="article"
-          style="max-width: 20rem"
-          class="mb-2"
+        <DxDataGrid
+          :data-source="dataSource"
+          :remote-operations="false"
+          :allow-column-resizing="true"
+          :allow-column-reordering="true"
+          column-resizing-mode="widget"
+          :row-alternation-enabled="true"
+          :column-min-width="50"
+          :show-borders="true"
+          :show-column-headers="false"
+          height="800px"
         >
-          <b-card-text>
-            Some quick example text to build on the card title and make up the
-            bulk of the card's content.
-          </b-card-text>
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="popup"
+          >
+          </DxEditing>
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="false" />
+          <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+          <DxHeaderFilter :visible="false" />
 
-          <b-button href="#" variant="primary">Go somewhere</b-button>
-        </b-card>
-        <!-- <table v-for="satir in satirlar">
-          <th>
-            <vs-card>
-          <div class="vx-row" style="float: right">
-            <div
-              class="vx-row lg:w-4/12"
-              style="float: right; margin-right: 1px"
-            >
-              <div class="vx-col">
-                <vs-button color="success" style="padding: 8px; float: right">
-                  <feather-icon icon="ActivityIcon" svgClasses="w-5 h-5" />
-                </vs-button>
+          <DxColumnFixing :enabled="true" />
+          <DxColumn
+            caption="İşlem"
+            :fixed="true"
+            fixedPosition="right"
+            cell-template="settingTemplate"
+          />
+          <DxColumnFixing :enabled="true" />
+
+          <template #settingTemplate="{ data }">
+            <vs-card style="padding: 5px; border: 1px solid #dddddd">
+              <div class="vx-row">
+                <div class="vx-col lg:w-11/12">
+                  <div class="vx-row" style="margin-top: 10px">
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>Operasyon</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="float: right; margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>1356</h6>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>Stok Kodu</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="float: right; margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>AY-136000</h6>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>Stok Adı</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>Cosby - Fun</h6>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <vs-divider />
+                  <div class="vx-row" style="margin-top: 10px">
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>İş Emri Miktarı</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="float: right; margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>1506223</h6>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>Üretim Miktarı</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="float: right; margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>1506223</h6>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <div class="vx-row">
+                        <div class="vx-col">
+                          <h4>Bakiye</h4>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="float: right; margin-top: 5px">
+                        <div class="vx-col">
+                          <h6>1506223</h6>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="vx-col lg:w-1/12" style="float: right !important">
+                  <div class="vx-col" style="float: right !important">
+                    <div class="vx-row">
+                      <div class="vx-col">
+                        <vs-button
+                          color="success"
+                          style="padding: 8px; float: right"
+                        >
+                          <feather-icon
+                            icon="ActivityIcon"
+                            svgClasses="w-5 h-5"
+                          />
+                        </vs-button>
+                      </div>
+                    </div>
+                    <div class="vx-row" style="margin-top: 3px">
+                      <div class="vx-col">
+                        <vs-button
+                          color="warning"
+                          style="padding: 8px; float: right"
+                          @click="editSatir()"
+                        >
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </vs-button>
+                      </div>
+                    </div>
+                    <div class="vx-row" style="margin-top: 3px">
+                      <div class="vx-col">
+                        <vs-button
+                          color="danger"
+                          @click="silSatir()"
+                          style="padding: 8px; float: right"
+                        >
+                          <feather-icon icon="TrashIcon" svgClasses="w-5 h-5" />
+                        </vs-button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div
-              class="vx-row lg:w-4/12"
-              style="float: right; margin-right: 1px"
-            >
-              <div class="vx-col">
-                <vs-button color="warning" style="padding: 8px; float: right">
-                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                </vs-button>
-              </div>
-            </div>
-            <div
-              class="vx-row lg:w-4/12"
-              style="float: right; margin-right: 1px"
-            >
-              <div class="vx-col">
-                <vs-button
-                  color="danger"
-                  @click="iptal(satir)"
-                  style="padding: 8px; float: right"
-                >
-                  <feather-icon icon="TrashIcon" svgClasses="w-5 h-5" />
-                </vs-button>
-              </div>
-            </div>
-          </div>
-          <div class="vx-row" style="margin-top: 10px">
-            <div class="vx-col w-full">
-              <div class="vx-row" style="margin-top: 10px">
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>Operasyon</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="float: right; margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.OPERASYON }}</h6>
-                    </div>
-                  </div>
-                </div>
-                <div class="vx-col lg:w-1/12"></div>
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>Stok Kodu</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="float: right; margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.STOK_KOD }}</h6>
-                    </div>
-                  </div>
-                </div>
-                <div class="vx-col lg:w-1/12"></div>
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>Stok Adı</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.STOK_AD }}</h6>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <vs-divider />
-              <div class="vx-row" style="margin-top: 10px">
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>İş Emri Miktarı</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="float: right; margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.IS_EMRI_MIKTAR }}</h6>
-                    </div>
-                  </div>
-                </div>
-                <div class="vx-col lg:w-1/12"></div>
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>Üretim Miktarı</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="float: right; margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.URETIM_MIKTAR }}</h6>
-                    </div>
-                  </div>
-                </div>
-                <div class="vx-col lg:w-1/12"></div>
-                <div class="vx-col lg:w-4/12" style="min-width: 150px">
-                  <div class="vx-row">
-                    <div class="vx-col">
-                      <h4>Bakiye</h4>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="float: right; margin-top: 5px">
-                    <div class="vx-col">
-                      <h6>{{ satir.BAKIYE }}</h6>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </vs-card>
-          </th>
-        </table> -->
+            </vs-card>
+          </template>
+
+          <DxGroupPanel :visible="false" />
+          <DxSearchPanel :visible="false" :highlight-case-sensitive="true" />
+          <DxGrouping :auto-expand-all="false" />
+          <DxPager
+            :allowed-page-sizes="pageSizes"
+            :show-page-size-selector="true"
+          />
+          <DxPaging :page-size="100" />
+        </DxDataGrid>
       </div>
     </div>
+
     <vs-popup
       class="holamundo"
       title="Barkod Okutma"
@@ -228,7 +275,7 @@ import {
 } from "devextreme-vue/data-grid";
 
 import notify from "devextreme/ui/notify";
-import { BRow, BCol, BContainer, BCard } from "bootstrap-vue";
+
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
@@ -269,16 +316,11 @@ export default {
     DataSource,
     DxItem,
     DxButton,
-    BRow,
-    BCol,
-    BContainer,
-    BCard,
   },
   data() {
     return {
       barcodeCode: "",
       popupCamera: false,
-      satirlar: [],
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -296,6 +338,20 @@ export default {
   },
 
   methods: {
+    listele() {
+      var yeniSatir = [];
+      this.dataSource
+        .store()
+        .insert(yeniSatir)
+        .then(() => this.dataSource.reload());
+    },
+    editSatir() {
+      console.log("Edit");
+    },
+    silSatir() {
+      console.log("Sil Satir");
+    },
+
     BarcodeRead() {
       this.popupCamera = true;
     },
@@ -309,5 +365,4 @@ export default {
   },
 };
 </script>
-<style scoped>
-</style>
+<style scoped></style>

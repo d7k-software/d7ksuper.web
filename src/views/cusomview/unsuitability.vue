@@ -295,6 +295,7 @@ export default {
         { dataField: "createdUser", caption: "Oluşturan Kişi" },
         { dataField: "errorDefinition", caption: "Hata Açıklaması" },
         { dataField: "unsuitabilyAmount", caption: "Uygun Olmayan Miktar" },
+        { dataField: "amount", caption: "Toplam Miktar" },
         { dataField: "categoryOneItems.name", caption: "Kategori" },
         { dataField: "categoryTwoItems.name", caption: "Kategori 2" },
         { dataField: "nitelik.name", caption: "Nitelik" },
@@ -529,6 +530,14 @@ export default {
         "{{unsuitability.errorDefinition}}",
         data.errorDefinition
       );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.unsuitabilyAmount}}",
+        data.unsuitabilyAmount == null ? "" : data.unsuitabilyAmount
+      );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.amount}}",
+        data.amount == null ? "" : data.amount
+      );
 
       etiket = etiket.replaceAll(
         "{{cevapveren}}",
@@ -602,7 +611,7 @@ export default {
   },
 };
 </script>
-<style >
+<style>
 .dx-datagrid-headers .dx-header-row {
   background-color: #f8f8ff;
   color: black;
