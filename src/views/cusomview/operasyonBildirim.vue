@@ -56,6 +56,7 @@
           :column-min-width="50"
           :show-borders="true"
           :show-column-headers="false"
+          :word-wrap-enabled="true"
           height="800px"
         >
           <DxEditing
@@ -85,150 +86,112 @@
             style="margin-bottom: 0px !important"
           >
             <vs-card
-              :style="`border: 7px solid ${getRenkGorun(data.data.STATU)}`"
-            >
+              :style="`border: 8px solid ${getRenkGorun(data.data.STATU)}`"
+              ><div
+                class="vx-row"
+                v-if="
+                  data.data.MUSTERIAD != null && data.data.SIPARISNO != null
+                "
+              >
+                <div class="vx-col">
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h6>Firma Bilgisi: {{ data.data.MUSTERIAD }}</h6>
+                    </div>
+                  </div>
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h6>Sipariş No: {{ data.data.SIPARISNO }}</h6>
+                    </div>
+                  </div>
+                </div>
+                <vs-divider />
+              </div>
+
               <div class="vx-row">
-                <div class="vx-col lg:w-11/12">
+                <div class="vx-col w-full">
                   <div class="vx-row" style="margin-top: 5px">
-                    <div class="vx-col lg:w-2/12" style="min-width: 250px">
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>Operasyon</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="float: right; margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>{{ data.data.EVRAKNO }}</h6>
-                        </div>
-                      </div>
-                    </div>
                     <div class="vx-col lg:w-4/12" style="min-width: 250px">
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>Sipariş NO</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="float: right; margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>{{ data.data.SIPARISNO }}</h6>
-                        </div>
-                      </div>
+                      <label for="">Üretim Emri</label>
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        disabled
+                        v-model="data.data.EVRAKNO"
+                      />
                     </div>
-                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>{{ data.data.MUSTERIAD }}</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>{{ data.data.MUSTERIKOD }}</h6>
-                        </div>
-                      </div>
+                    <div class="vx-col lg:w-4/12">
+                      <label for="">Sipariş No</label>
+                      <vs-input
+                        class="w-full"
+                        disabled
+                        v-model="data.data.SIPARISNO"
+                      />
+                    </div>
+                    <div
+                      class="vx-col lg:w-4/12"
+                      style="min-width: 120px; max-width: 350px"
+                    >
+                      <h6>
+                        {{ data.data.AD }}
+                      </h6>
+                      <h6>
+                        {{ data.data.KOD }}
+                      </h6>
                     </div>
                   </div>
                   <vs-divider />
                   <div class="vx-row" style="margin-top: 10px">
-                    <div class="vx-col lg:w-2/12" style="min-width: 250px">
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>İş Emri No</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="float: right; margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>{{ data.data.JOBNO }}</h6>
-                        </div>
-                      </div>
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <label for="">İş Emri</label>
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        disabled
+                        v-model="data.data.JOBNO"
+                      />
                     </div>
 
                     <div class="vx-col lg:w-4/12" style="min-width: 250px">
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>Üretim Miktarı</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="float: right; margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>{{ data.data.URETIM_MIKTARI }}</h6>
-                        </div>
-                      </div>
+                      <label for="">Üretim Miktarı</label>
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        disabled
+                        v-model="data.data.URETIM_MIKTARI"
+                      />
                     </div>
 
-                    <div
-                      class="vx-col lg:w-4/12"
-                      style="min-width: 250px; background-color: #e6e6e6"
-                    >
-                      <div class="vx-row">
-                        <div class="vx-col">
-                          <h4>DURUM</h4>
-                        </div>
-                      </div>
-                      <div class="vx-row" style="float: right; margin-top: 5px">
-                        <div class="vx-col">
-                          <h6>
-                            {{
-                              data.data.STATU == "D"
-                                ? "DURUŞ"
-                                : "A"
-                                ? "AYAR"
-                                : "U"
-                                ? "ÜRETİM"
-                                : ""
-                            }}
-                          </h6>
-                        </div>
-                      </div>
+                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
+                      <h5>DURUM: {{ getAktifDurum(data.data["STATU"]) }}</h5>
                     </div>
                   </div>
                 </div>
-                <div class="vx-col lg:w-1/12" style="float: right !important">
-                  <div class="vx-col" style="float: right !important">
-                    <div class="vx-row">
-                      <div class="vx-col">
-                        <vs-button
-                          color="success"
-                          style="
-                            padding: 5px;
-                            float: right;
-                            min-width: 100px !important;
-                          "
-                        >
-                          Üretim Bildir
-                        </vs-button>
-                      </div>
-                    </div>
-                    <div class="vx-row" style="margin-top: 10px">
-                      <div class="vx-col">
-                        <vs-button
-                          color="warning"
-                          style="
-                            padding: 5px;
-                            float: right;
-                            min-width: 100px !important;
-                          "
-                          @click="editSatir(data)"
-                        >
-                          Ayara Başla
-                        </vs-button>
-                      </div>
-                    </div>
-                    <div class="vx-row" style="margin-top: 10px">
-                      <div class="vx-col">
-                        <vs-button
-                          color="danger"
-                          @click="silSatir()"
-                          style="
-                            padding: 5px;
-                            float: right;
-                            min-width: 100px !important;
-                          "
-                        >
-                          Duruş Başla
-                        </vs-button>
-                      </div>
-                    </div>
-                  </div>
+              </div>
+              <vs-divider />
+              <div class="vx-row">
+                <div class="vx-col lg:w-4/12">
+                  <vs-button color="success"> Üretim Bildir </vs-button>
+                </div>
+
+                <div class="vx-col lg:w-4/12">
+                  <vs-button
+                    color="warning"
+                    @click="
+                      () => {
+                        popupAyar = true;
+                        selectedRowAyar = data.data;
+                      }
+                    "
+                  >
+                    Ayara Başla
+                  </vs-button>
+                </div>
+
+                <div class="vx-col lg:w-4/12">
+                  <vs-button color="danger" @click="silSatir()">
+                    Duruş Başla
+                  </vs-button>
                 </div>
               </div>
             </vs-card>
@@ -268,6 +231,38 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupAyar"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Ayar Durumuna Geçmek İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="editSatir()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -301,7 +296,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
 } from "devextreme-vue/data-grid";
-
+import moment from "moment";
 import notify from "devextreme/ui/notify";
 
 import DxButton from "devextreme-vue/button";
@@ -345,11 +340,14 @@ export default {
     DxItem,
     DxButton,
     notify,
+    moment,
   },
   data() {
     return {
       barcodeCode: "",
       popupCamera: false,
+      selectedRowAyar: [],
+      popupAyar: false,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -388,92 +386,120 @@ export default {
           .then(() => this.dataSource.reload());
       });
     },
-    async olustur() {
-      // var yeniSatir = [];
-      // this.dataSource
-      //   .store()
-      //   .insert(yeniSatir)
-      //   .then(() => this.dataSource.reload());
-      // return;
-      //   this.kriterler1 = {
-
-      //   metin1: "141",
-      //   metin2: "1",
-      //   metin3: "SA-152",
-      //   metin4: "OY-153643",
-      //   metin5: "MARİFET DAN.",
-      //   metin6: "1500",
-      //   metin7: "29/11/2022 10:25:60",
-      //   metin8: "29/11/2022 12:25:60",
-      //   metin9: "U",
-      //   metin10: "A",
-      //   metin11: "AHMETMEHMET",
-      //   queryKey: "LogoOperasyonBildirimEkle",
-      // };
-      // //
+    async ayarOlustur() {
+      this.$vs.loading();
       var request = {
         queryKey: "LogoOperasyonBildirimEkle",
         args: [
           {
             key: "@EVRAKNO",
-            value: "142",
+            value: this.selectedRowAyar.EVRAKNO.toString(),
           },
           {
             key: "@JOBNO",
-            value: "2",
+            value: this.selectedRowAyar.JOBNO.toString(),
           },
           {
             key: "@SIPARISNO",
-            value: "SA-1540",
+            value: this.selectedRowAyar.SIPARISNO,
           },
           {
             key: "@MUSTERIKOD",
-            value: "OY-154523",
+            value: this.selectedRowAyar.MUSTERIKOD,
           },
           {
             key: "@MUSTERIAD",
-            value: "MARIFET DANISMANLIK",
+            value: this.selectedRowAyar.MUSTERIAD,
           },
           {
             key: "@URETIM_MIKTARI",
-            value: "1200",
+            value: this.selectedRowAyar.URETIM_MIKTARI.toString(),
           },
           {
             key: "@BASLANGICTARIH",
-            value: "29/11/2022 10:25:60",
+            value: this.selectedRowAyar.BASLANGICTARIH,
           },
           {
             key: "@BITISTARIH",
-            value: "29/11/2022 12:25:60",
-          },
-          {
-            key: "@BITISTARIH",
-            value: "29/11/2022 12:25:60",
+            value: "",
           },
           {
             key: "@STATU",
-            value: "D",
-          },
-          {
-            key: "@VARDIYA",
             value: "A",
           },
           {
+            key: "@VARDIYA",
+            value: this.selectedRowAyar.VARDIYA,
+          },
+          {
             key: "@OPERATORLER",
-            value: "AHMET-MEHMET",
+            value: this.selectedRowAyar.OPERATORLER,
           },
         ],
       };
 
-      //(@EVRAKNO,@JOBNO,'@SIPARISNO','@MUSTERIKOD','@MUSTERIAD',@URETIM_MIKTARI,'@BASLANGICTARIH','@BITISTARIH','@STATU','@VARDIYA','@OPERATORLER')
-      var response = await this.$http.post(
-        "v1/Dynamic/GetAllWithParams",
-        request
-      );
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            console.log("Başarılı");
+            console.log(response);
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
 
-    editSatir(data) {
-      console.log(data.data);
+    closePopup() {
+      this.popupAyar = false;
+    },
+    async editSatir() {
+      this.$vs.loading();
+      var request = {
+        queryKey: "LogoOperasyonBildirimDuzenle_Bitir",
+        args: [
+          {
+            key: "@ID",
+            value: this.selectedRowAyar.ID.toString(),
+          },
+          {
+            key: "@BITISTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.ayarOlustur();
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
     silSatir() {
       console.log("Sil Satir");
@@ -489,12 +515,20 @@ export default {
     CamClose() {
       this.popupCamera = false;
     },
+    getAktifDurum(STATU) {
+      switch (STATU) {
+        case "U":
+          return "Üretim";
+        case "A":
+          return "Ayar";
+        case "D":
+          return "Duruş";
+      }
+    },
     getRenkGorun(STATU) {
       switch (STATU) {
         case "D":
           return "#DB4747";
-        case "V":
-          return "#60C5F1";
         case "A":
           return "#FFF759";
         case "U":
@@ -509,5 +543,14 @@ export default {
 <style scoped>
 .con-vs-card.dx-template-wrapper {
   margin-bottom: 0px;
+}
+#myDIV {
+  height: 300px;
+  background-color: #ffffff;
+}
+#bluediv {
+  width: 150px;
+  background-color: lightblue;
+  word-wrap: break-word !important;
 }
 </style>

@@ -555,6 +555,10 @@ export default {
         "{{unsuitability.stockName}}",
         data.stockName == null ? "" : data.stockName
       );
+      etiket = etiket.replaceAll(
+        "{{unsuitability.orderNo}}",
+        data.orderNo == null ? "" : data.orderNo
+      );
 
       etiket = etiket.replaceAll(
         "{{unsuitability.asamalar}}",
