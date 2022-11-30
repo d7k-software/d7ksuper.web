@@ -141,6 +141,12 @@
               :allow-editing="false"
               :visible="true"
             />
+            <DxColumn
+              data-field="PaletTipi"
+              caption="Palet Tipi"
+              :allow-editing="false"
+              :visible="true"
+            />
           </DxDataGrid>
         </div>
       </div>

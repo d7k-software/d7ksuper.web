@@ -435,6 +435,14 @@ export default {
             key: "@OPERATORLER",
             value: this.selectedRowAyar.OPERATORLER,
           },
+          {
+            key: "@KOD",
+            value: this.selectedRowAyar.KOD,
+          },
+          {
+            key: "@AD",
+            value: this.selectedRowAyar.AD,
+          },
         ],
       };
 
@@ -449,8 +457,24 @@ export default {
               color: "success",
               position: "top-center",
             });
-            console.log("Başarılı");
-            console.log(response);
+            var cevap = JSON.parse(response.data.data.dataJson);
+            var yeniSatir = [];
+            yeniSatir.ID = cevap[0].ID;
+            yeniSatir.EVRAKNO = this.selectedRowAyar.EVRAKNO;
+            yeniSatir.JOBNO = this.selectedRowAyar.JOBNO;
+            yeniSatir.SIPARISNO = this.selectedRowAyar.SIPARISNO;
+            yeniSatir.MUSTERIKOD = this.selectedRowAyar.MUSTERIKOD;
+            yeniSatir.MUSTERIAD = this.selectedRowAyar.MUSTERIAD;
+            yeniSatir.URETIM_MIKTARI = this.selectedRowAyar.URETIM_MIKTARI;
+            yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
+            yeniSatir.STATU = "A";
+            yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
+            yeniSatir.OPERATORLER = this.selectedRowAyar.OPERATORLER;
+            yeniSatir.KOD = this.selectedRowAyar.KOD;
+            yeniSatir.AD = this.selectedRowAyar.AD;
+            this.dataSource.store().insert(yeniSatir);
+            this.popupAyar = false;
+            this.dataSource.reload();
           }
         })
         .catch((error) => {
@@ -488,6 +512,12 @@ export default {
         .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.ID == this.selectedRowAyar.ID) {
+                this.dataSource.store().remove(a);
+              }
+              this.dataSource.reload();
+            });
             this.ayarOlustur();
           }
         })
