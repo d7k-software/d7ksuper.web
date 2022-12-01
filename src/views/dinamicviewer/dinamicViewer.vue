@@ -496,6 +496,11 @@
       :comp="comp"
     />
 
+    <malzeme-talep-olustur
+      v-if="type == 0 && comp.key == 'MalzemeTalepOlustur'"
+      :comp="comp"
+    />
+
     <malzeme-talep-fisleri
       v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'"
       :comp="comp"
@@ -754,6 +759,10 @@ export default {
     "uretim-programi": () =>
       import(
         /*webpackChunkName:"UretimPlanlari"*/ "../cusomview/UretimProgrami.vue"
+      ),
+    "malzeme-talep-olustur": () =>
+      import(
+        /*webpackChunkName:"MalzemeTalebiOlustur"*/ "../cusomview/MalzemeTalebiOlustur.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
