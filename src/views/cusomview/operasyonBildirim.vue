@@ -39,7 +39,7 @@
           />
         </vs-select>
       </div>
-      <div
+      <!-- <div
         class="vx-col w-full lg:w-1/12"
         style="float: right !important; margin-top: 20px"
       >
@@ -50,7 +50,7 @@
         >
           Vardiya Sec</vs-button
         >
-      </div>
+      </div> -->
       <div class="vx-col w-full lg:w-4/12"></div>
       <div
         class="vx-col w-full lg:w-1/12"
@@ -94,6 +94,12 @@
 
           <DxColumnFixing :enabled="true" />
           <DxColumn
+            data-field="ID"
+            caption="ID"
+            :visible="false"
+            sort-order="desc"
+          />
+          <DxColumn
             caption="İşlem"
             :fixed="true"
             fixedPosition="right"
@@ -108,7 +114,9 @@
             style="margin-bottom: 0px !important"
           >
             <vs-card
-              :style="`border: 8px solid ${getRenkGorun(data.data.STATU)}`"
+              :style="`border: 8px solid ${getRenkGorun(
+                data.data.STATU
+              )}; background-color:${getRenkBG(data.data.VARDIYA_STATU)}`"
               ><div
                 class="vx-row"
                 v-if="
@@ -124,6 +132,11 @@
                   <div class="vx-row">
                     <div class="vx-col">
                       <h6>Sipariş No: {{ data.data.SIPARISNO }}</h6>
+                    </div>
+                  </div>
+                  <div class="vx-row">
+                    <div class="vx-col">
+                      <h6>Operator: {{ data.data.OPERATOR }}</h6>
                     </div>
                   </div>
                 </div>
@@ -181,9 +194,20 @@
                         v-model="data.data.MIKTAR"
                       />
                     </div>
+                    <div
+                      class="vx-col lg:w-4/12"
+                      style="min-width: 250px"
+                      v-if="data.data.VARDIYA_STATU == 'BITTI '"
+                    >
+                      <h3>DURUM: Vardiya Başlatılmayı Bekliyor.</h3>
+                    </div>
 
-                    <div class="vx-col lg:w-4/12" style="min-width: 250px">
-                      <h5>DURUM: {{ getAktifDurum(data.data["STATU"]) }}</h5>
+                    <div
+                      class="vx-col lg:w-4/12"
+                      style="min-width: 250px"
+                      v-if="data.data.VARDIYA_STATU == ''"
+                    >
+                      <h3>DURUM: {{ getAktifDurum(data.data["STATU"]) }}</h3>
                       <h5 v-if="data.data.STATU === 'D'">
                         SEBEP: {{ data.data.DURSEBEPAD }}
                       </h5>
@@ -192,9 +216,31 @@
                 </div>
               </div>
               <vs-divider />
-              <div class="vx-row">
+              <div
+                class="vx-row"
+                v-if="
+                  data.data.VARDIYA_STATU == null || data.data.STATU == null
+                "
+              >
                 <div class="vx-col lg:w-3/12">
-                  <vs-button color="success" :disabled="data.data.STATU != 'U'">
+                  <vs-button color="#138535"> Üretim Başlat </vs-button>
+                </div>
+              </div>
+              <div
+                class="vx-row"
+                v-if="
+                  data.data.VARDIYA_STATU != null && data.data.STATU != null
+                "
+              >
+                <div class="vx-col lg:w-3/12">
+                  <vs-button
+                    color="success"
+                    v-if="data.data.STATU != null"
+                    :disabled="
+                      data.data.STATU != 'U' ||
+                      data.data.VARDIYA_STATU == 'BITTI '
+                    "
+                  >
                     Üretim Bildir
                   </vs-button>
                 </div>
@@ -202,7 +248,10 @@
                 <div class="vx-col lg:w-3/12">
                   <vs-button
                     v-if="data.data.STATU != 'A'"
-                    :disabled="data.data.STATU === 'D'"
+                    :disabled="
+                      data.data.STATU === 'D' ||
+                      data.data.VARDIYA_STATU == 'BITTI '
+                    "
                     color="warning"
                     @click="
                       () => {
@@ -215,6 +264,7 @@
                   </vs-button>
                   <vs-button
                     v-if="data.data.STATU === 'A'"
+                    :disabled="data.data.VARDIYA_STATU == 'BITTI '"
                     color="warning"
                     @click="
                       () => {
@@ -230,6 +280,7 @@
                 <div class="vx-col lg:w-3/12">
                   <vs-button
                     color="danger"
+                    :disabled="data.data.VARDIYA_STATU == 'BITTI '"
                     @click="
                       () => {
                         popupDurusSec = true;
@@ -238,10 +289,11 @@
                     "
                     v-if="data.data.STATU != 'D'"
                   >
-                    Duruş Başla
+                    Duruş Başlat
                   </vs-button>
                   <vs-button
                     color="danger"
+                    :disabled="data.data.VARDIYA_STATU == 'BITTI '"
                     @click="
                       () => {
                         popupDurusBitir = true;
@@ -256,28 +308,31 @@
 
                 <div class="vx-col lg:w-3/12">
                   <vs-button
-                    color="danger"
-                    @click="
-                      () => {
-                        popupVardiyaBitir = true;
-                        selectedRowAyar = data.data;
-                      }
-                    "
-                    v-if="data.data.VARDIYA_STATU != 'BITTI '"
-                  >
-                    Vardiya Bitir
-                  </vs-button>
-                  <vs-button
-                    color="success"
+                    color="#54C1F0"
                     @click="
                       () => {
                         popupVardiyaBasla = true;
                         selectedRowAyar = data.data;
                       }
                     "
-                    v-if="data.data.VARDIYA_STATU == 'BITTI '"
+                    v-if="
+                      data.data.VARDIYA_STATU == 'BITTI ' ||
+                      data.data.VARDIYA_STATU == null
+                    "
                   >
                     Vardiya Başlat
+                  </vs-button>
+                  <vs-button
+                    color="#007AAE"
+                    @click="
+                      () => {
+                        popupVardiyaBitir = true;
+                        selectedRowAyar = data.data;
+                      }
+                    "
+                    v-if="data.data.VARDIYA_STATU == ''"
+                  >
+                    Vardiya Bitir
                   </vs-button>
                 </div>
               </div>
@@ -617,9 +672,123 @@ export default {
   },
 
   methods: {
-    async vardiyaBitirEdit() {
-      console.log("Bitir EDit");
+    async vardiyaBaslaEdit() {
       console.log(this.selectedRowAyar);
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center",
+        });
+        this.popupVardiyaBasla = false;
+        return;
+      }
+      var request = {
+        queryKey: "LogoOperasyonBildirimVardiyaBasla",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.selectedRowAyar.EVRAKNO,
+          },
+          {
+            key: "@JOBNO",
+            value: this.selectedRowAyar.JOBNO,
+          },
+          {
+            key: "@URETIM_MIKTARI",
+            value: this.selectedRowAyar.URETIM_MIKTARI.toString(),
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "",
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
+          },
+          {
+            key: "@BITISTARIH",
+            value: "",
+          },
+          {
+            key: "@STATU",
+            value: this.selectedRowAyar.STATU,
+          },
+          {
+            key: "@VARDIYA",
+            value: this.seciliVardiya,
+          },
+          {
+            key: "@OPERATOR",
+            value: this.selectedRowAyar.OPERATOR,
+          },
+          {
+            key: "@DURSEBEPAD",
+            value: "",
+          },
+          {
+            key: "@DURSEBEPKOD",
+            value: "",
+          },
+          {
+            key: "@ID",
+            value: this.selectedRowAyar.ID.toString(),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          this.popupVardiyaBasla = false;
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.ID == this.selectedRowAyar.ID) {
+                this.dataSource.store().remove(a);
+              }
+              this.dataSource.reload();
+            });
+            var cevap = JSON.parse(response.data.data.dataJson);
+            var yeniSatir = [];
+            yeniSatir.ID = cevap[0].ID;
+            yeniSatir.EVRAKNO = this.selectedRowAyar.EVRAKNO;
+            yeniSatir.JOBNO = this.selectedRowAyar.JOBNO;
+            yeniSatir.SIPARISNO = this.selectedRowAyar.SIPARISNO;
+            yeniSatir.MUSTERIKOD = this.selectedRowAyar.MUSTERIKOD;
+            yeniSatir.MUSTERIAD = this.selectedRowAyar.MUSTERIAD;
+            yeniSatir.URETIM_MIKTARI = this.selectedRowAyar.URETIM_MIKTARI;
+            yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
+            yeniSatir.STATU = this.selectedRowAyar.STATU;
+            yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
+            yeniSatir.VARDIYA_STATU = "";
+            yeniSatir.OPERATOR = this.selectedRowAyar.OPERATOR;
+            yeniSatir.KOD = this.selectedRowAyar.KOD;
+            yeniSatir.AD = this.selectedRowAyar.AD;
+            this.dataSource.store().insert(yeniSatir);
+            this.popupAyar = false;
+            this.dataSource.reload();
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+          this.popupVardiyaBasla = false;
+        });
+    },
+    async vardiyaBitirEdit() {
       var request = {
         queryKey: "LogoOperasyonBildirimVardiyaBitti",
         args: [
@@ -646,14 +815,12 @@ export default {
           if (response.status == 200) {
             this.dataSource.store()._array.forEach((a) => {
               if (a.ID == this.selectedRowAyar.ID) {
-                console.log("girdim");
-                a.VARDIYA_STATU = "BITTI";
+                a.VARDIYA_STATU = "BITTI ";
                 a.BITISTARIH = moment(new Date()).format(
                   "DD/MM/YYYY - HH:mm:ss"
                 );
+                this.dataSource.reload();
               }
-              this.dataSource.reload();
-              console.log(a);
             });
           }
         })
@@ -666,10 +833,6 @@ export default {
           });
           this.$vs.loading.close();
         });
-    },
-    async vardiyaBaslaEdit() {
-      console.log("Başla Edit");
-      console.log(this.selectedRowAyar);
     },
     async vardiyaSec() {
       if (this.seciliVardiya == "" || this.seciliVardiya == null) {
@@ -740,12 +903,12 @@ export default {
             value: this.selectedRowAyar.JOBNO,
           },
           {
-            key: "@VARDIYA_STATU",
-            value: "",
-          },
-          {
             key: "@URETIM_MIKTARI",
             value: this.selectedRowAyar.URETIM_MIKTARI.toString(),
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "",
           },
           {
             key: "@BASLANGICTARIH",
@@ -764,8 +927,8 @@ export default {
             value: this.selectedRowAyar.VARDIYA,
           },
           {
-            key: "@OPERATORLER",
-            value: this.selectedRowAyar.OPERATORLER,
+            key: "@OPERATOR",
+            value: this.selectedRowAyar.OPERATOR,
           },
           {
             key: "@DURSEBEPKOD",
@@ -801,7 +964,8 @@ export default {
             yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
             yeniSatir.STATU = "D";
             yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
-            yeniSatir.OPERATORLER = this.selectedRowAyar.OPERATORLER;
+            yeniSatir.VARDIYA_STATU = "";
+            yeniSatir.OPERATOR = this.selectedRowAyar.OPERATOR;
             yeniSatir.KOD = this.selectedRowAyar.KOD;
             yeniSatir.AD = this.selectedRowAyar.AD;
             yeniSatir.DURSEBEPKOD = durus.DURSEBEPKOD;
@@ -823,7 +987,7 @@ export default {
     },
     async durusBitir() {
       this.popupDurusBitir = false;
-      console.log("geldim");
+
       var request = {
         queryKey: "LogoOperasyonBildirimEkle",
         args: [
@@ -836,12 +1000,12 @@ export default {
             value: this.selectedRowAyar.JOBNO,
           },
           {
-            key: "@VARDIYA_STATU",
-            value: "",
-          },
-          {
             key: "@URETIM_MIKTARI",
             value: this.selectedRowAyar.URETIM_MIKTARI.toString(),
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "",
           },
           {
             key: "@BASLANGICTARIH",
@@ -860,8 +1024,8 @@ export default {
             value: this.selectedRowAyar.VARDIYA,
           },
           {
-            key: "@OPERATORLER",
-            value: this.selectedRowAyar.OPERATORLER,
+            key: "@OPERATOR",
+            value: this.selectedRowAyar.OPERATOR,
           },
           {
             key: "@DURSEBEPKOD",
@@ -897,7 +1061,8 @@ export default {
             yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
             yeniSatir.STATU = "U";
             yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
-            yeniSatir.OPERATORLER = this.selectedRowAyar.OPERATORLER;
+            yeniSatir.VARDIYA_STATU = "";
+            yeniSatir.OPERATOR = this.selectedRowAyar.OPERATOR;
             yeniSatir.KOD = this.selectedRowAyar.KOD;
             yeniSatir.AD = this.selectedRowAyar.AD;
             this.dataSource.store().insert(yeniSatir);
@@ -912,7 +1077,7 @@ export default {
           data: null,
         }),
       });
-      this.barcodeCode = "P100";
+
       var request = {
         queryKey: "LogoOperasyonBildirimListele",
         args: [
@@ -935,7 +1100,7 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
+            this.barcodeCode = "";
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -1043,8 +1208,8 @@ export default {
             value: this.selectedRowAyar.VARDIYA,
           },
           {
-            key: "@OPERATORLER",
-            value: this.selectedRowAyar.OPERATORLER,
+            key: "@OPERATOR",
+            value: this.selectedRowAyar.OPERATOR,
           },
           {
             key: "@DURSEBEPAD",
@@ -1080,7 +1245,8 @@ export default {
             yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
             yeniSatir.STATU = "A";
             yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
-            yeniSatir.OPERATORLER = this.selectedRowAyar.OPERATORLER;
+            yeniSatir.VARDIYA_STATU = "";
+            yeniSatir.OPERATOR = this.selectedRowAyar.OPERATOR;
             yeniSatir.KOD = this.selectedRowAyar.KOD;
             yeniSatir.AD = this.selectedRowAyar.AD;
             this.dataSource.store().insert(yeniSatir);
@@ -1137,8 +1303,8 @@ export default {
             value: this.selectedRowAyar.VARDIYA,
           },
           {
-            key: "@OPERATORLER",
-            value: this.selectedRowAyar.OPERATORLER,
+            key: "@OPERATOR",
+            value: this.selectedRowAyar.OPERATOR,
           },
           {
             key: "@DURSEBEPAD",
@@ -1174,7 +1340,8 @@ export default {
             yeniSatir.BASLANGICTARIH = this.selectedRowAyar.BASLANGICTARIH;
             yeniSatir.STATU = "U";
             yeniSatir.VARDIYA = this.selectedRowAyar.VARDIYA;
-            yeniSatir.OPERATORLER = this.selectedRowAyar.OPERATORLER;
+            yeniSatir.VARDIYA_STATU = "";
+            yeniSatir.OPERATOR = this.selectedRowAyar.OPERATOR;
             yeniSatir.KOD = this.selectedRowAyar.KOD;
             yeniSatir.AD = this.selectedRowAyar.AD;
             this.dataSource.store().insert(yeniSatir);
@@ -1245,6 +1412,15 @@ export default {
           return "#dfdfdf";
         case "":
           return "#dfdfdf";
+      }
+    },
+    getRenkBG(VARDIYA_STATU) {
+      if (VARDIYA_STATU == "BITTI ") {
+        return "#E0C2AE";
+      } else if (VARDIYA_STATU == null) {
+        return "#dfdfdf";
+      } else if (VARDIYA_STATU == "") {
+        return "#ffffff";
       }
     },
   },

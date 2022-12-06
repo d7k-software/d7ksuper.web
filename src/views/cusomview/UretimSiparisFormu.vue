@@ -241,7 +241,39 @@
         </div>
       </div>
     </div>
-
+    <div
+      class="vx-row sm:w-12/12 w-full"
+      style="
+        margin: 0px !important;
+        background-color: yellow;
+        margin-top: -10px !important;
+      "
+    >
+      <div
+        class="vx-col sm:w-12/12 w-full"
+        style="margin-left: 0px; padding: 10px !important"
+      >
+        <div class="vx-col w-full">
+          <span>Revizyon Açıklaması</span>
+        </div>
+        <div class="w-full">
+          <vs-input
+            disabled
+            placeholder="Revizyon Açıklaması"
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="TEKL40E.RNOT1"
+          />
+          <vs-input
+            disabled
+            placeholder="Revizyon Açıklaması"
+            class="w-full"
+            style="width: 100% !important; padding-bottom: 5px"
+            v-model="TEKL40E.RNOT2"
+          />
+        </div>
+      </div>
+    </div>
     <div
       class="vx-row w-full"
       style="width: 100%; margin: 0px; padding-bottom: 10px"
@@ -695,33 +727,6 @@
       </div>
       <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px"></div>
       <div class="vx-col sm:w-2/12 w-full"></div>
-    </div>
-
-    <div class="vx-row sm:w-12/12 w-full" style="margin: 0px !important">
-      <div
-        class="vx-col sm:w-12/12 w-full"
-        style="margin-left: 0px; padding: 0px !important"
-      >
-        <div class="vx-col w-full">
-          <span>Revizyon Açıklaması</span>
-        </div>
-        <div class="w-full">
-          <vs-input
-            disabled
-            placeholder="Revizyon Açıklaması"
-            class="w-full"
-            style="width: 100% !important; padding-bottom: 5px"
-            v-model="TEKL40E.RNOT1"
-          />
-          <vs-input
-            disabled
-            placeholder="Revizyon Açıklaması"
-            class="w-full"
-            style="width: 100% !important; padding-bottom: 5px"
-            v-model="TEKL40E.RNOT2"
-          />
-        </div>
-      </div>
     </div>
 
     <grup-popup

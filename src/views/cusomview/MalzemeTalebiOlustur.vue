@@ -57,7 +57,7 @@
           <vs-select-item
             :key="index"
             :value="item.Code"
-            :text="item.Name"
+            :text="item.Code + ' - ' + item.Name"
             v-for="(item, index) in verenDepolar"
           />
         </vs-select>
@@ -76,7 +76,7 @@
           <vs-select-item
             :key="index"
             :value="item.Code"
-            :text="item.Name"
+            :text="item.Code + ' - ' + item.Name"
             v-for="(item, index) in alanDepolar"
           />
         </vs-select>
@@ -621,6 +621,7 @@ export default {
         .then((response) => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
