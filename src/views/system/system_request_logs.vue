@@ -10,8 +10,8 @@
             v-model="selectedCustomer"
           >
             <vs-select-item
-              :value="customer.apiUrl"
-              :text="customer.apiUrl"
+              :value="customer.id"
+              :text="customer.caption"
               v-for="(customer, index) in customers"
               :key="index"
             />
