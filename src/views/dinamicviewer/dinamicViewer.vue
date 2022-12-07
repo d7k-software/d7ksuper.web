@@ -537,10 +537,12 @@
       v-if="type == 0 && comp.key == 'TopluMailOturumlari'"
       :comp="comp"
     />
-    <operasyon-bildirim
-      v-if="type == 0 && comp.key == 'OperasyonBildirim'"
+
+    <operasyon-bildirim-uretim-emirleri
+      v-if="type == 0 && comp.key == 'OperasyonBildirimUretimEmirleri'"
       :comp="comp"
     />
+
     <uretim-programi
       v-if="type == 0 && comp.key == 'UretimProgrami'"
       :comp="comp"
@@ -752,9 +754,10 @@ export default {
       import(
         /*webpackChunkName:"topluMailOturumlari"*/ "../cusomview/topluMailOturumlari.vue"
       ),
-    "operasyon-bildirim": () =>
+
+    "operasyon-bildirim-uretim-emirleri": () =>
       import(
-        /*webpackChunkName:"operasyonBildirim"*/ "../cusomview/operasyonBildirim.vue"
+        /*webpackChunkName:"operasyonBildirimUretimEmirleri"*/ "../cusomview/operasyonBildirimUretimEmirleri.vue"
       ),
     "uretim-programi": () =>
       import(

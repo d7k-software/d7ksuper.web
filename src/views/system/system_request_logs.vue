@@ -5,8 +5,9 @@
         <div class="vx-col lg:w-7/12"></div>
         <div class="vx-col lg:w-3/12">
           <vs-select
-            class="selectExample w-full"
             label="Firma"
+            autocomplete
+            class="selectExample"
             v-model="selectedCustomer"
           >
             <vs-select-item
