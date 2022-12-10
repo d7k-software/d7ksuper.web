@@ -24,23 +24,7 @@
               />
             </vx-input-group>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <label>Vardiya Seç</label>
-            <vs-select
-              autocomplate
-              class="selectExample"
-              label=""
-              v-model="seciliVardiya"
-              width="100%"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.VARDIYAKOD"
-                :text="item.VARDIYAKOD"
-                v-for="(item, index) in vardiyalar"
-              />
-            </vs-select>
-          </div>
+          <div class="vx-col w-full lg:w-3/12"></div>
 
           <div class="vx-col w-full lg:w-4/12"></div>
           <div
@@ -91,15 +75,67 @@
                 :visible="false"
                 sort-order="desc"
               />
-              <DxColumn data-field="ISEMRI_NO" caption="ISEMRI_NO" />
-              <DxColumn data-field="UE_NO" caption="UE_NO" />
-              <DxColumn data-field="IS_ISTASYONU" caption="IS_ISTASYONU" />
-              <DxColumn data-field="CALISAN_AD" caption="CALISAN_AD" />
-              <DxColumn data-field="CALISAN_KOD" caption="CALISAN_KOD" />
-              <DxColumn data-field="UE_PLN_MIKTAR" caption="UE_PLN_MIKTAR" />
+              <DxColumn data-field="UE_NO" caption="Üretim Emri" />
+              <DxColumn data-field="ISEMRI_NO" caption="İş Emri" />
+              <DxColumn data-field="SIPARIS_NO" caption="Sİpariş No" />
+              <DxColumn data-field="IS_ISTASYONU" caption="İş İstasyonu" />
+              <DxColumn
+                data-field="UE_PLN_MIKTAR"
+                caption="İş Emri Miktarı"
+                :width="90"
+                format="#,##0"
+                dataType="number"
+              />
+              <DxColumn
+                data-field="URETIM_MIKTARI"
+                caption="Üretilen Miktar"
+                :width="90"
+                format="#,##0"
+                dataType="number"
+              />
+              <DxColumn
+                data-field="BAKIYE_MIKTAR"
+                caption="Bakiye Miktar"
+                :width="90"
+                format="#,##0"
+                dataType="number"
+              />
+              <DxColumn
+                data-field="STATU"
+                caption="Durum"
+                :width="160"
+                cell-template="statuTemplate"
+              />
+              <template #statuTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vs-chip
+                    transparent
+                    color="success"
+                    v-if="data.data.STATU == 'U'"
+                  >
+                    Üretim Başladı
+                  </vs-chip>
+                  <vs-chip
+                    transparent
+                    color="danger"
+                    v-if="data.data.STATU == 'D'"
+                  >
+                    Duraklamada
+                  </vs-chip>
+                  <vs-chip
+                    transparent
+                    color="warning"
+                    v-if="data.data.STATU == 'A'"
+                  >
+                    Hazırlık Yapılıyor
+                  </vs-chip>
+                </div>
+              </template>
 
               <DxColumn
                 caption="İşlem"
+                :width="140"
+                alignment="right"
                 :fixed="true"
                 fixedPosition="right"
                 cell-template="settingTemplate"
@@ -110,13 +146,18 @@
               >
                 <div>
                   <vs-button
+                    style="width: 120px"
                     color="#007AAE"
                     @click="detayGit(data)"
                     v-if="data.data.SATIRID != null"
                   >
                     Detay
                   </vs-button>
-                  <vs-button color="#138535" v-if="data.data.SATIRID == null">
+                  <vs-button
+                    color="#138535"
+                    v-if="data.data.SATIRID == null"
+                    style="width: 120px"
+                  >
                     Üretim Başlat
                   </vs-button>
                 </div>
@@ -160,41 +201,36 @@
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
-                    <span>Bant/Tezgah</span>
+                    <span>İş İstasyonu</span>
                   </div>
                   <div class="vx-col sm:w-4/12">
                     <vs-input
                       class="w-full"
                       placeholder="Bant / Tezgah"
                       disabled
-                      v-model="detayGor.istasyonKod"
-                    />
-                  </div>
-                  <div class="vx-col sm:w-1/12">
-                    <vs-button icon-pack="feather" icon="icon-edit"></vs-button>
-                  </div>
-                  <div class="vx-col sm:w-5/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="İçerik"
-                      disabled
                       v-model="detayGor.istasyonAd"
                     />
                   </div>
+                  <div class="vx-col sm:w-1/12"></div>
+                  <div class="vx-col sm:w-5/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col w-full sm:w-2/12" style="margin-top: 7px">
-                    <span>Operasyon</span>
+                    <span>Üretim/İş Emri</span>
                   </div>
                   <div class="vx-col sm:w-4/12">
-                    <vs-input class="w-full" placeholder="Operasyon" disabled />
+                    <vs-input
+                      class="w-full"
+                      placeholder="Operasyon"
+                      disabled
+                      text-color="red"
+                      v-model="detayGor.evrakNo"
+                    />
                   </div>
                   <div class="vx-col sm:w-1/12">
-                    <vs-button icon-pack="feather" icon="icon-edit"></vs-button>
+                    <span></span>
                   </div>
-                  <div class="vx-col sm:w-5/12">
-                    <vs-input class="w-full" placeholder="İçerik" disabled />
-                  </div>
+                  <div class="vx-col sm:w-5/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
@@ -208,47 +244,24 @@
                       v-model="detayGor.operator"
                     />
                   </div>
-                  <div class="vx-col sm:w-1/12">
-                    <vs-button icon-pack="feather" icon="icon-edit"></vs-button>
-                  </div>
-                  <div class="vx-col sm:w-4/12">
-                    <vs-input class="w-full" placeholder="İçerik" disabled />
-                  </div>
-                  <div class="vx-col sm:w-1/12">
-                    <vs-button
-                      icon-pack="feather"
-                      icon="icon-edit"
-                      style="padding: 3px !important"
-                    ></vs-button>
-                  </div>
+                  <div class="vx-col sm:w-1/12"></div>
+                  <div class="vx-col sm:w-4/12"></div>
+                  <div class="vx-col sm:w-1/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col sm:w-2/12" style="margin-top: 25px">
-                    <span>MPS</span>
+                  <div class="vx-col sm:w-2/12" style="margin-top: 7px">
+                    <span>Vardiya</span>
                   </div>
-                  <div class="vx-col sm:w-4/12" style="margin-top: 19px">
-                    <vs-input class="w-full" placeholder="MPS" disabled />
-                  </div>
-                  <div class="vx-col sm:w-1/12" style="margin-top: 19px">
-                    <vs-button icon-pack="feather" icon="icon-edit"></vs-button>
+                  <div class="vx-col sm:w-4/12">
+                    <vs-input
+                      class="w-full"
+                      placeholder="Vardiya"
+                      disabled
+                      v-model="detayGor.vardiya"
+                    />
                   </div>
 
-                  <div class="vx-col sm:w-5/12">
-                    <span>Vardiya</span>
-                    <vs-select
-                      autocomplete
-                      class="w-full"
-                      label=""
-                      v-model="seciliVardiya"
-                    >
-                      <vs-select-item
-                        :key="index"
-                        :value="item.VARDIYAKOD"
-                        :text="item.VARDIYAKOD"
-                        v-for="(item, index) in vardiyalar"
-                      />
-                    </vs-select>
-                  </div>
+                  <div class="vx-col sm:w-6/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 12px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
@@ -262,17 +275,7 @@
                       v-model="detayGor.urunKod"
                     />
                   </div>
-                  <div class="vx-col sm:w-1/12" style="margin-top: 7px">
-                    <span>TÜRÜ</span>
-                  </div>
-                  <div class="vx-col sm:w-5/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="TÜRÜ"
-                      disabled
-                      v-model="detayGor.urunTur"
-                    />
-                  </div>
+                  <div class="vx-col sm:w-6/12" style="margin-top: 7px"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
@@ -291,32 +294,31 @@
                   class="vx-row"
                   style="margin-top: 10px; margin-bottom: 10px"
                 >
-                  <div class="vx-col sm:w-2/12">
+                  <div class="vx-col sm:w-3/12">
                     <span>İş Emri Miktarı</span>
                     <vs-input
                       class="w-full"
                       placeholder="İş Emri Miktarı"
                       disabled
-                      type="number"
-                      v-model="detayGor.pUretimMiktar"
+                      :value="detayGor.pUretimMiktar"
                     />
                   </div>
-                  <div class="vx-col w-full sm:w-2/12">
+                  <div class="vx-col w-full sm:w-3/12">
                     <span>Üretilen Miktar</span>
                     <vs-input
                       class="w-full"
                       placeholder="Üretilen Miktar"
                       disabled
-                      type="number"
+                      :value="detayGor.uretilenMiktar"
                     />
                   </div>
-                  <div class="vx-col w-full sm:w-2/12">
+                  <div class="vx-col w-full sm:w-3/12">
                     <span>Bakiye Miktar</span>
                     <vs-input
                       class="w-full"
                       placeholder="Bakiye Miktar"
                       disabled
-                      type="number"
+                      :value="detayGor.bakiyeMiktar"
                     />
                   </div>
                   <div class="vx-col w-full sm:w-3/12">
@@ -328,55 +330,53 @@
                       type="number"
                     />
                   </div>
-                  <div class="vx-col w-full sm:w-3/12">
-                    <span>Max Kazan</span>
-                    <vs-input
-                      class="w-full"
-                      placeholder="Max Kazan"
-                      disabled
-                      type="number"
-                    />
-                  </div>
                 </div>
               </div>
               <div class="vx-col w-full lg:w-5/12">
                 <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col w-full sm:w-4/12" style="margin-top: 7px">
-                    <span>Üretime Başlama Zamanı</span>
-                  </div>
-                  <div class="vx-col w-full sm:w-8/12">
-                    <vs-input
-                      class="w-full"
-                      disabled
-                      placeholder="Üretime Başlama Zamanı"
-                    />
-                  </div>
-                </div>
-                <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col sm:w-4/12" style="margin-top: 7px">
-                    <span>Tahmini Üretim Süresi</span>
-                  </div>
-                  <div class="vx-col sm:w-8/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="Tahmini Üretim Süresi"
-                      disabled
-                      v-model="detayGor.pUretimMiktar"
-                    />
+                  <div class="vx-col w-full">
+                    <table style="width: 100%">
+                      <th style="text-align: center" colspan="2">Planlanan</th>
+
+                      <tr>
+                        <td>Pl. Başlangıç Tarihi</td>
+                        <td>{{ detayGor.plBaslamaTarih }}</td>
+                      </tr>
+                      <tr>
+                        <td>Pl. Bitiş Tarihi</td>
+                        <td>{{ detayGor.plBitisTarih }}</td>
+                      </tr>
+                    </table>
                   </div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col w-full sm:w-4/12" style="margin-top: 7px">
-                    <span>Zaman Sayacı</span>
-                  </div>
-                  <div class="vx-col w-full sm:w-8/12">
-                    <vs-input
-                      class="w-full"
-                      disabled
-                      placeholder="Zaman Sayacı"
-                    />
+                  <div class="vx-col w-full">
+                    <table style="width: 100%">
+                      <tr>
+                        <th style="text-align: center" colspan="2">
+                          Gerçekleşen
+                        </th>
+                        <th style="text-align: center">Kalan</th>
+                      </tr>
+                      <tr>
+                        <td>Üretim Süresi</td>
+                        <td>{{ detayGor.toplamuretimSure }}</td>
+                        <td rowspan="3" style="text-align: center">
+                          {{ detayGor.kalanSure }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Hazırlık Süresi</td>
+                        <td>{{ detayGor.toplamHazirlikSure }}</td>
+                      </tr>
+                      <tr>
+                        <td>Duruş Süresi</td>
+                        <td>{{ detayGor.toplamDurusSure }}</td>
+                      </tr>
+                    </table>
                   </div>
                 </div>
+
                 <vs-divider />
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col w-full sm:w-6/12">
@@ -395,7 +395,7 @@
                         }
                       "
                     >
-                      Ayara Başla
+                      Hazırlık Başlat
                     </vs-button>
                     <vs-button
                       color="warning"
@@ -409,7 +409,7 @@
                         }
                       "
                     >
-                      Ayar Bitir
+                      Hazırlık Bitir
                     </vs-button>
                   </div>
                   <div class="vx-col w-full sm:w-6/12">
@@ -529,7 +529,7 @@
       :active.sync="popupAyar"
       ><div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Ayar Durumuna Geçmek İstediğinize Emin Misiniz?</b>
+          <b> Hazırlık Durumuna Geçmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -561,7 +561,7 @@
       :active.sync="popupAyarBitir"
       ><div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Ayar Durumunu Bitirmek İstediğinize Emin Misiniz?</b>
+          <b> Hazırlık Durumunu Bitirmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -760,6 +760,17 @@ export default {
         istasyonKod: "",
         pUretimSure: "",
         pUretimMiktar: 0,
+        evrakNo: "",
+        vardiya: "",
+        bakiyeMiktar: 0,
+        uretilenMiktar: 0,
+        kalanSure: "",
+        toplamDurusSure: "",
+        toplamHazirlikSure: "",
+        toplamuretimSure: "",
+        plBaslamaTarih: "",
+        plBitisTarih: "",
+        plSure: "",
       },
     };
   },
@@ -771,6 +782,7 @@ export default {
 
   methods: {
     async listele() {
+      this.barcodeCode = "01";
       if (this.barcodeCode == "" || this.barcodeCode == null) {
         notify("Lütfen Barkod Okutunuz", "error", 2000);
         return;
@@ -821,14 +833,30 @@ export default {
       }
 
       this.seciliSatir = data.data;
-      this.detayGor.operator = this.seciliSatir.CALISAN_AD;
+      this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
       this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
       this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
       this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
       this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
-      this.detayGor.pUretimMiktar = this.seciliSatir.UE_PLN_MIKTAR;
+      this.detayGor.pUretimMiktar =
+        this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
       this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
+      this.detayGor.evrakNo = this.seciliSatir.JOBNO;
+      this.detayGor.vardiya = this.seciliSatir.VARDIYA;
+      this.detayGor.bakiyeMiktar =
+        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+      this.detayGor.uretilenMiktar =
+        this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
+
+      this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
+      this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
+      this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
+      this.detayGor.toplamuretimSure = this.seciliSatir.TOPLAM_URETIM_SURE;
+      this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
+      this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
+      this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+
       console.log(this.seciliSatir);
     },
     async ayarEdit() {
@@ -886,7 +914,7 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
-            value: this.seciliSatir.URETIM_MIKTARI.toString(),
+            value: "0",
           },
           {
             key: "@BASLANGICTARIH",
@@ -974,7 +1002,7 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
-            value: this.seciliSatir.URETIM_MIKTARI.toString(),
+            value: "0",
           },
           {
             key: "@BASLANGICTARIH",
@@ -1089,7 +1117,7 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
-            value: this.seciliSatir.URETIM_MIKTARI.toString(),
+            value: "0",
           },
           {
             key: "@VARDIYA_STATU",
@@ -1180,7 +1208,7 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
-            value: this.seciliSatir.URETIM_MIKTARI.toString(),
+            value: "0",
           },
           {
             key: "@VARDIYA_STATU",
@@ -1249,9 +1277,9 @@ export default {
     getAktifDurum(STATU) {
       switch (STATU) {
         case "U":
-          return "Üretim Başladı";
+          return "Üretime Başlandı";
         case "A":
-          return "Ayar Yapılıyor";
+          return "Hazırlık Yapılıyor";
         case "D":
           return "Duruş Başlatıldı";
       }
@@ -1334,5 +1362,12 @@ export default {
   width: 150px;
   background-color: lightblue;
   word-wrap: break-word !important;
+}
+
+th,
+td {
+  border: 0.5px solid black;
+  width: 43%;
+  padding: 5px;
 }
 </style>
