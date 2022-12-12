@@ -1,7 +1,7 @@
 <template>
   <div class="hello">
     <vs-tabs alignment="fixed" ref="AktifSihirbaz" :value="tabIndex">
-      <vs-tab label="Operasyon Üretim Emirleri" icon="search">
+      <vs-tab label="Üretim Emirleri" icon="search">
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-3/12">
             <label>Barkod Okuma</label>
@@ -179,7 +179,7 @@
           </div>
         </div>
       </vs-tab>
-      <vs-tab label="Operasyon Detay" icon="settings" activeChild>
+      <vs-tab label="Operasyon" icon="settings" activeChild>
         <div
           class="vx-row"
           :style="`margin-top: 10px;border: 15px solid ${getRenkGorun(
@@ -337,10 +337,15 @@
                   <div class="vx-col w-full">
                     <table style="width: 100%">
                       <th style="text-align: center" colspan="2">Planlanan</th>
+                      <th style="text-align: center">Pl.Sure</th>
 
                       <tr>
                         <td>Pl. Başlangıç Tarihi</td>
                         <td>{{ detayGor.plBaslamaTarih }}</td>
+
+                        <td rowspan="3" style="text-align: center">
+                          {{ detayGor.plSure }} SAAT
+                        </td>
                       </tr>
                       <tr>
                         <td>Pl. Bitiş Tarihi</td>
