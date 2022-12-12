@@ -75,9 +75,11 @@
                 :visible="false"
                 sort-order="desc"
               />
-              <DxColumn data-field="UE_NO" caption="Üretim Emri" />
-              <DxColumn data-field="ISEMRI_NO" caption="İş Emri" />
+
+              <DxColumn data-field="ISEMRI_NO" caption="Üretim Emri" />
               <DxColumn data-field="SIPARIS_NO" caption="Sİpariş No" />
+              <DxColumn data-field="ANA_URUN_KODU" caption="Kod" />
+              <DxColumn data-field="ANA_URUN_ACIK" caption="Ad" />
               <DxColumn data-field="IS_ISTASYONU" caption="İş İstasyonu" />
               <DxColumn
                 data-field="UE_PLN_MIKTAR"
