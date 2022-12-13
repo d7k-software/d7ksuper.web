@@ -113,23 +113,36 @@
                   <vs-chip
                     transparent
                     color="success"
-                    v-if="data.data.STATU == 'U'"
+                    v-if="
+                      data.data.STATU == 'U' && data.data.VARDIYA_STATU == ''
+                    "
                   >
                     Üretim Başladı
                   </vs-chip>
                   <vs-chip
                     transparent
                     color="danger"
-                    v-if="data.data.STATU == 'D'"
+                    v-if="
+                      data.data.STATU == 'D' && data.data.VARDIYA_STATU == ''
+                    "
                   >
                     Duraklamada
                   </vs-chip>
                   <vs-chip
                     transparent
                     color="warning"
-                    v-if="data.data.STATU == 'A'"
+                    v-if="
+                      data.data.STATU == 'A' && data.data.VARDIYA_STATU == ''
+                    "
                   >
                     Hazırlık Yapılıyor
+                  </vs-chip>
+                  <vs-chip
+                    transparent
+                    color="danger"
+                    v-if="data.data.VARDIYA_STATU == 'BITTI'"
+                  >
+                    Vardiya Başlatılmayı Bekliyor
                   </vs-chip>
                 </div>
               </template>
@@ -197,8 +210,11 @@
                     class="vx-col w-full"
                     style="text-align: center !important"
                   >
-                    <h2>
+                    <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
                       <b> {{ getAktifDurum(seciliSatir["STATU"]) }}</b>
+                    </h2>
+                    <h2 v-if="seciliSatir.VARDIYA_STATU == 'BITTI'">
+                      Vardiya Başlatılmayı Bekliyor
                     </h2>
                   </div>
                 </div>
@@ -439,7 +455,7 @@
                       color="danger"
                       size="large"
                       class="w-full"
-                      :disabled="seciliSatir.VARDIYA_STATU == 'BITTI '"
+                      :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
                       v-if="seciliSatir.STATU === 'D'"
                       @click="
                         () => {
@@ -463,7 +479,7 @@
                       v-if="seciliSatir.STATU != null"
                       :disabled="
                         seciliSatir.STATU != 'U' ||
-                        seciliSatir.VARDIYA_STATU == 'BITTI '
+                        seciliSatir.VARDIYA_STATU == 'BITTI'
                       "
                     >
                       Üretim Bildir
@@ -471,17 +487,17 @@
                   </div>
                   <div class="vx-col w-full sm:w-6/12">
                     <vs-button
+                      color="#54C1F0"
                       size="large"
                       class="w-full"
-                      color="#54C1F0"
-                      v-if="
-                        seciliSatir.VARDIYA_STATU == 'BITTI ' ||
-                        seciliSatir.VARDIYA_STATU == null
-                      "
                       @click="
                         () => {
                           popupVardiyaBasla = true;
                         }
+                      "
+                      v-if="
+                        seciliSatir.VARDIYA_STATU == 'BITTI' ||
+                        seciliSatir.VARDIYA_STATU == null
                       "
                     >
                       Vardiya Başlat
@@ -490,12 +506,12 @@
                       color="#007AAE"
                       size="large"
                       class="w-full"
-                      v-if="seciliSatir.VARDIYA_STATU == ''"
                       @click="
                         () => {
                           popupVardiyaBitir = true;
                         }
                       "
+                      v-if="seciliSatir.VARDIYA_STATU == ''"
                     >
                       Vardiya Bitir
                     </vs-button>
@@ -638,6 +654,71 @@
             type="border"
             class="w-full"
             @click="durusEdit()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+    <!-- Vardiya popup -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupVardiyaBitir"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Vardiya Bitirmek İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="vardiyaBitirEdit()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupVardiyaBasla"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Vardiya Başlatmak İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="vardiyaBaslaEdit()"
             >Evet</vs-button
           >
         </div>
@@ -797,6 +878,169 @@ export default {
         return;
       }
     },
+    async vardiyaBaslaEdit() {
+      this.seciliVardiya = "4-12";
+      // Vardiya Seçimi Nereden Gelecek
+
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center",
+        });
+        this.popupVardiyaBasla = false;
+        return;
+      }
+      var request = {
+        queryKey: "LogoOperasyonBildirimVardiyaBasla",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.EVRAKNO,
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
+            key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "",
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
+          },
+          {
+            key: "@BITISTARIH",
+            value: "",
+          },
+          {
+            key: "@STATU",
+            value: this.seciliSatir.STATU,
+          },
+          {
+            key: "@VARDIYA",
+            value: this.seciliVardiya,
+          },
+          {
+            key: "@OPERATOR",
+            value: this.seciliSatir.CALISAN_AD,
+          },
+          {
+            key: "@DURSEBEPAD",
+            value: this.seciliSatir.DURSEBEPAD,
+          },
+          {
+            key: "@DURSEBEPKOD",
+            value: this.seciliSatir.DURSEBEPKOD,
+          },
+          {
+            key: "@ID",
+            value: this.seciliSatir.SATIRID.toString(),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          this.popupVardiyaBasla = false;
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.SATIRID == this.seciliSatir.SATIRID) {
+                a.SATIRID = cevap[0].ID;
+                a.VARDIYA = this.seciliVardiya;
+                a.VARDIYA_STATU = "";
+                a.BASLANGICTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+              }
+            });
+
+            this.popupAyar = false;
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+          this.popupVardiyaBasla = false;
+        });
+    },
+    async vardiyaBitirEdit() {
+      var request = {
+        queryKey: "LogoOperasyonBildirimVardiyaBitti",
+        args: [
+          {
+            key: "@ID",
+            value: this.seciliSatir.SATIRID.toString(),
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "BITTI",
+          },
+          {
+            key: "@BITISTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          this.popupVardiyaBitir = false;
+          if (response.status == 200) {
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.SATIRID == this.seciliSatir.SATIRID) {
+                a.VARDIYA_STATU = "BITTI";
+                a.BITISTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+              }
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async vardiyaSec() {
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
     async listele() {
       this.barcodeCode = "01";
       this.tabActive = false;
@@ -833,7 +1077,7 @@ export default {
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.barcodeCode = "";
-            console.log(satirlar);
+
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -981,8 +1225,8 @@ export default {
                   "DD/MM/YYYY - HH:mm:ss"
                 );
               }
-              this.dataSource.reload();
             });
+            //  this.dataSource.reload();
             this.popupAyar = false;
           }
         })
@@ -1069,9 +1313,8 @@ export default {
                   "DD/MM/YYYY - HH:mm:ss"
                 );
               }
-              this.dataSource.reload();
             });
-
+            //  this.dataSource.reload();
             this.popupAyar = false;
           }
         });
@@ -1189,9 +1432,8 @@ export default {
                   "DD/MM/YYYY - HH:mm:ss"
                 );
               }
-              this.dataSource.reload();
             });
-
+            // this.dataSource.reload();
             this.popupDurusSec = false;
           }
         })
@@ -1280,9 +1522,8 @@ export default {
                   "DD/MM/YYYY - HH:mm:ss"
                 );
               }
-              this.dataSource.reload();
             });
-
+            //this.dataSource.reload();
             this.popupAyar = false;
           }
         });
@@ -1362,18 +1603,33 @@ export default {
     },
   },
 };
-</script>
-<style lang="scss">
-@import "~bootstrap/scss/bootstrap.scss";
+</script> 
+ <style>
+.nav-pills .mytab:not(.active) {
+  background-color: red !important;
+}
+
+.nav-pills .mytab {
+  background-color: blue !important;
+}
 </style>
 <style scoped>
+.nav-item {
+  background-color: #4caf50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2px;
+  cursor: pointer;
+}
 .con-vs-card.dx-template-wrapper {
   margin-bottom: 0px;
 }
-#myDIV {
-  height: 300px;
-  background-color: #ffffff;
-}
+
 #bluediv {
   width: 150px;
   background-color: lightblue;
