@@ -28,10 +28,21 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
+            <DxColumn
+              data-field="id"
+              caption="ID"
+              :visible="false"
+              sort-order="desc"
+            />
             <DxColumn data-field="key" caption="Key" :width="250" />
             <DxColumn
               data-field="customer.caption"
               caption="Müşteri Adı"
+              :width="160"
+            />
+            <DxColumn
+              data-field="company.caption"
+              caption="Firma Adı"
               :width="160"
             />
             <DxColumn
@@ -131,11 +142,26 @@
         class="selectExample w-full"
         label="Müşteri"
         v-model="selectedLabel.customerId"
+        @change="getCompanysel(selectedLabel.customerId)"
       >
         <vs-select-item
           :value="labelCustomers.id"
           :text="labelCustomers.caption"
           v-for="(labelCustomers, index) in labelCustomers"
+          :key="index"
+        />
+      </vs-select>
+
+      <vs-select
+        autocomplete
+        label="Firma"
+        class="selectExample w-full"
+        v-model="selectedLabel.companyId"
+      >
+        <vs-select-item
+          :value="company.id"
+          :text="company.caption"
+          v-for="(company, index) in selcompanies"
           :key="index"
         />
       </vs-select>
@@ -183,11 +209,26 @@
         autocomplete
         class="selectExample w-full"
         v-model="requestLabel.customerId"
+        @change="getCompany(requestLabel.customerId)"
       >
         <vs-select-item
           :value="labelCustomers.id"
           :text="labelCustomers.caption"
           v-for="(labelCustomers, index) in labelCustomers"
+          :key="index"
+        />
+      </vs-select>
+
+      <span>Firma</span>
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        v-model="requestLabel.companyId"
+      >
+        <vs-select-item
+          :value="company.id"
+          :text="company.caption"
+          v-for="(company, index) in companies"
           :key="index"
         />
       </vs-select>
@@ -244,8 +285,11 @@ export default {
   data() {
     return {
       selectedCustomer: [],
+      selectedCompany: [],
       selectedLabel: [],
       labels: [],
+      companies: [],
+      selcompanies: [],
       labelCustomers: [],
       selectedCustomerId: 0,
       isNavOpen: false,
@@ -266,6 +310,7 @@ export default {
         bagliComponent: "",
         wrapCount: 0,
         rowLabelData: "",
+        companyId: null,
       },
       popupActivo: false,
       popupAdd: false,
@@ -300,6 +345,8 @@ export default {
       this.requestLabel.labelData = "";
       this.requestLabel.rowLabelData = "";
       this.requestLabel.customerId = "";
+      this.requestLabel.companyId == null;
+
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);
       this.labels = await services.get("Printer/GetPrinterLabel", this);
@@ -308,8 +355,38 @@ export default {
       this.popupActivo = true;
       this.selectedLabel = val.values;
     },
+    async getCompany(customerId) {
+      if (customerId != 0) {
+        this.companies = [];
+        this.requestLabel.companyId = null;
+
+        await services
+          .get(
+            "Company/GetCompaniesByCustomerId?customerId=" + customerId,
+            this
+          )
+          .then((response) => {
+            this.companies = response;
+          });
+      }
+    },
+    async getCompanysel(customerId) {
+      if (customerId != 0) {
+        this.selcompanies = [];
+
+        await services
+          .get(
+            "Company/GetCompaniesByCustomerId?customerId=" + customerId,
+            this
+          )
+          .then((response) => {
+            this.selcompanies = response;
+          });
+      }
+    },
     async updateLabel() {
       this.selectedLabel.wrapCount = parseInt(this.selectedLabel.wrapCount);
+
       await services.post(
         "Printer/UpdatePrinterLabel",
         this.selectedLabel,
@@ -317,6 +394,7 @@ export default {
       );
 
       this.popupActivo = false;
+      this.getData();
       notify("Etiketler Güncellendi", "success", 1500);
     },
     async deleteLabel() {
@@ -357,7 +435,6 @@ export default {
         break;
       default:
         window.location.href = "/";
-        $this.$vs.loading.close();
         return;
     }
     this.wasSidebarOpen = this.$store.state.reduceButton;

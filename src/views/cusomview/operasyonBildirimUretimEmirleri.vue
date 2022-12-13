@@ -1,7 +1,7 @@
 <template>
   <div class="hello">
-    <vs-tabs alignment="fixed" ref="AktifSihirbaz" :value="tabIndex">
-      <vs-tab label="Üretim Emirleri" icon="search">
+    <b-tabs no-body v-model="tabIndex">
+      <b-tab title="Üretim Emirleri" active>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-3/12">
             <label>Barkod Okuma</label>
@@ -180,10 +180,11 @@
             </DxDataGrid>
           </div>
         </div>
-      </vs-tab>
-      <vs-tab label="Operasyon" icon="settings" activeChild>
+      </b-tab>
+      <b-tab title="Operasyon" @click="tabnext()" :disabled="tabActive">
         <div
           class="vx-row"
+          v-if="this.seciliSatir.length != 0"
           :style="`margin-top: 10px;border: 15px solid ${getRenkGorun(
             seciliSatir.STATU
           )}; background-color:${getRenkBG(seciliSatir.VARDIYA_STATU)}`"
@@ -504,8 +505,8 @@
             </div>
           </div>
         </div>
-      </vs-tab>
-    </vs-tabs>
+      </b-tab>
+    </b-tabs>
     <vs-popup
       class="holamundo"
       title="Barkod Okutma"
@@ -686,7 +687,7 @@ import {
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
-
+import { BTabs, BTab } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
@@ -695,6 +696,8 @@ import BarcodeCamera from "./camera/cameraComponent.vue";
 
 export default {
   components: {
+    BTabs,
+    BTab,
     BarcodeCamera,
     DxDataGrid,
     DxColumn,
@@ -788,8 +791,15 @@ export default {
   },
 
   methods: {
+    tabnext() {
+      if (this.seciliSatir.length == 0) {
+        notify("Önce İş Emri Seçiniz", "error", 1500);
+        return;
+      }
+    },
     async listele() {
       this.barcodeCode = "01";
+      this.tabActive = false;
       if (this.barcodeCode == "" || this.barcodeCode == null) {
         notify("Lütfen Barkod Okutunuz", "error", 2000);
         return;
@@ -834,11 +844,10 @@ export default {
         });
     },
     async detayGit(data) {
-      if (this.$refs.AktifSihirbaz.childActive == 0) {
-        this.$refs.AktifSihirbaz.childActive = 1;
+      if (this.tabIndex == 0) {
         this.tabIndex = 1;
       }
-
+      this.seciliSatir = [];
       this.seciliSatir = data.data;
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
@@ -863,8 +872,6 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
-
-      console.log(this.seciliSatir);
     },
     async ayarEdit() {
       this.$vs.loading();
@@ -1069,7 +1076,6 @@ export default {
           }
         });
     },
-
     //Ayar Bitir kısmına kadar tamam
     async durusEdit(durus) {
       this.$vs.loading();
@@ -1357,6 +1363,9 @@ export default {
   },
 };
 </script>
+<style lang="scss">
+@import "~bootstrap/scss/bootstrap.scss";
+</style>
 <style scoped>
 .con-vs-card.dx-template-wrapper {
   margin-bottom: 0px;
