@@ -1,7 +1,7 @@
 <template>
   <div class="hello">
-    <b-tabs no-body v-model="tabIndex">
-      <b-tab title="Üretim Emirleri" active>
+    <b-tabs v-model="tabIndex" pills horizontal class="flex-tab-row">
+      <b-tab title="Üretim Emirleri" active title-item-class="mytab">
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-3/12">
             <label>Barkod Okuma</label>
@@ -194,7 +194,12 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Operasyon" @click="tabnext()" :disabled="tabActive">
+      <b-tab
+        title="Operasyon"
+        @click="tabnext()"
+        :disabled="tabActive"
+        title-item-class="mytab"
+      >
         <div
           class="vx-row"
           v-if="this.seciliSatir.length != 0"
@@ -1604,15 +1609,45 @@ export default {
   },
 };
 </script> 
- <style>
-.nav-pills .mytab:not(.active) {
-  background-color: red !important;
+<style >
+.flex-tab-row ul {
+  position: relative;
+}
+.flex-tab-row ul li:first-child {
+  float: left;
+}
+.nav-pills .mytab .nav-link:not(.active) {
+  background-color: #4caf50 !important;
+  opacity: 0.5;
 }
 
-.nav-pills .mytab {
-  background-color: blue !important;
+.nav-pills .mytab .nav-link {
+  background-color: #4caf50;
+  border-radius: 10px;
+  border: none;
+  color: white;
+  padding: 10px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2px;
+  cursor: pointer;
+}
+.nav .nav-pills {
+  position: relative !important;
+}
+.nav-item .mytab {
+  float: left !important;
+}
+.tab-content > .tab-pane {
+  border: 3px solid #4caf50;
+  border-left: 0px none;
+  border-right: 0px none;
+  border-bottom: 0px none;
 }
 </style>
+
 <style scoped>
 .nav-item {
   background-color: #4caf50;

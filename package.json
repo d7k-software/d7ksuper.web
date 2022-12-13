@@ -34,6 +34,7 @@
     "highcharts-vue": "^1.4.0",
     "instantsearch.css": "^7.3.1",
     "jsonwebtoken": "^8.5.1",
+    "less-loader": "^11.1.0",
     "material-icons": "^0.3.1",
     "mobile-device-detect": "^0.4.3",
     "perfect-scrollbar": "^1.4.0",
