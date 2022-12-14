@@ -548,6 +548,11 @@
       :comp="comp"
     />
 
+    <calisma-bildirimi
+      v-if="type == 0 && comp.key == 'CalismaBildirimi10'"
+      :comp="comp"
+    />
+
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
       :comp="comp"
@@ -762,6 +767,10 @@ export default {
     "uretim-programi": () =>
       import(
         /*webpackChunkName:"UretimPlanlari"*/ "../cusomview/UretimProgrami.vue"
+      ),
+    "calisma-bildirimi": () =>
+      import(
+        /*webpackChunkName:"CalismaBildirimi10"*/ "../cusomview/CalismaBildirimi10.vue"
       ),
     "malzeme-talep-olustur": () =>
       import(

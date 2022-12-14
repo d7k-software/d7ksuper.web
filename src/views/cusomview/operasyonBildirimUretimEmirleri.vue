@@ -1,7 +1,12 @@
 <template>
   <div class="hello">
     <b-tabs v-model="tabIndex" pills horizontal class="flex-tab-row">
-      <b-tab title="Üretim Emirleri" active title-item-class="mytab">
+      <b-tab
+        title="Üretim Emirleri"
+        active
+        title-item-class="mytab"
+        @click="tabback()"
+      >
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-3/12">
             <label>Barkod Okuma</label>
@@ -48,8 +53,8 @@
               :allow-column-resizing="true"
               :allow-column-reordering="true"
               column-resizing-mode="widget"
-              :row-alternation-enabled="true"
-              :column-min-width="50"
+              :column-min-width="120"
+              :row-alternation-enabled="false"
               :show-borders="true"
               :show-row-lines="true"
               :show-column-headers="true"
@@ -84,21 +89,21 @@
               <DxColumn
                 data-field="UE_PLN_MIKTAR"
                 caption="İş Emri Miktarı"
-                :width="90"
+                :width="120"
                 format="#,##0"
                 dataType="number"
               />
               <DxColumn
                 data-field="URETIM_MIKTARI"
                 caption="Üretilen Miktar"
-                :width="90"
+                :width="120"
                 format="#,##0"
                 dataType="number"
               />
               <DxColumn
                 data-field="BAKIYE_MIKTAR"
                 caption="Bakiye Miktar"
-                :width="90"
+                :width="120"
                 format="#,##0"
                 dataType="number"
               />
@@ -149,7 +154,7 @@
 
               <DxColumn
                 caption="İşlem"
-                :width="140"
+                :width="105"
                 alignment="right"
                 :fixed="true"
                 fixedPosition="right"
@@ -161,8 +166,9 @@
               >
                 <div>
                   <vs-button
-                    style="width: 120px"
+                    style="width: 90px"
                     color="#007AAE"
+                    size="small"
                     @click="detayGit(data)"
                     v-if="data.data.SATIRID != null"
                   >
@@ -171,7 +177,9 @@
                   <vs-button
                     color="#138535"
                     v-if="data.data.SATIRID == null"
-                    style="width: 120px"
+                    size="small"
+                    style="width: 90px"
+                    @click="uretimBasla(data)"
                   >
                     Üretim Başlat
                   </vs-button>
@@ -216,7 +224,10 @@
                     style="text-align: center !important"
                   >
                     <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
-                      <b> {{ getAktifDurum(seciliSatir["STATU"]) }}</b>
+                      <b> {{ getAktifDurum(seciliSatir["STATU"]) }} </b>
+                      <b v-if="seciliSatir.STATU == 'D'">
+                        - {{ seciliSatir.DURSEBEPAD }}</b
+                      >
                     </h2>
                     <h2 v-if="seciliSatir.VARDIYA_STATU == 'BITTI'">
                       Vardiya Başlatılmayı Bekliyor
@@ -486,6 +497,11 @@
                         seciliSatir.STATU != 'U' ||
                         seciliSatir.VARDIYA_STATU == 'BITTI'
                       "
+                      @click="
+                        {
+                          popupUretimBildir = true;
+                        }
+                      "
                     >
                       Üretim Bildir
                     </vs-button>
@@ -524,6 +540,218 @@
                 </div>
               </div>
             </div>
+            <div class="vx-row" style="margin-top: 15px">
+              <div class="vx-col sm:w-12/12 w-full">
+                <label>
+                  <h3>
+                    Üretim İçin Gerekli Hammadde ve Yardımcı Malzemeler
+                  </h3></label
+                >
+                <DxDataGrid
+                  :data-source="operasyondataSource"
+                  :remote-operations="false"
+                  :allow-column-resizing="true"
+                  :allow-column-reordering="true"
+                  column-resizing-mode="widget"
+                  :column-min-width="120"
+                  :row-alternation-enabled="false"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :show-column-headers="true"
+                  :word-wrap-enabled="true"
+                  height="450px"
+                  style="margin-top: 10px"
+                >
+                  <DxEditing
+                    :allow-updating="false"
+                    :allow-adding="false"
+                    :allow-deleting="false"
+                    mode="popup"
+                  >
+                  </DxEditing>
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="false" />
+                  <DxFilterBuilderPopup
+                    :position="filterBuilderPopupPosition"
+                  />
+                  <DxHeaderFilter :visible="false" />
+
+                  <DxColumnFixing :enabled="true" />
+                  <DxColumn
+                    data-field="ID"
+                    caption="ID"
+                    :visible="false"
+                    sort-order="desc"
+                  />
+
+                  <DxColumn data-field="STOKKOD" caption="Stok Kodu" />
+                  <DxColumn data-field="STOKAD" caption="Stok Adı" />
+                  <DxColumn
+                    data-field="ISEMRIMIKTAR"
+                    caption="İş Emri Miktarı"
+                    :width="180"
+                    format="#,##0"
+                    dataType="number"
+                  />
+                  <DxColumn
+                    data-field="ISEMRIMIKTARBIRIM"
+                    caption="Birim"
+                    :width="120"
+                  />
+                  <DxColumn
+                    data-field="STOKMIKTAR"
+                    caption="Stok Miktar"
+                    :width="180"
+                    format="#,##0"
+                    dataType="number"
+                  />
+                  <DxColumn
+                    data-field="STOKMIKTARBIRIM"
+                    caption="Birim"
+                    :width="120"
+                  />
+                  <DxColumn
+                    data-field="URETEBILECEKMIKTAR"
+                    caption="Üretilebilecek Miktar"
+                    :width="180"
+                    format="#,##0"
+                    dataType="number"
+                  />
+                  <DxColumn
+                    data-field="URETEBILECEKMIKTARBIRIM"
+                    caption="Birim"
+                    :width="120"
+                  />
+
+                  <DxColumnFixing :enabled="true" />
+
+                  <DxGroupPanel :visible="false" />
+                  <DxSearchPanel
+                    :visible="false"
+                    :highlight-case-sensitive="true"
+                  />
+                  <DxGrouping :auto-expand-all="false" />
+                  <DxPager
+                    :allowed-page-sizes="pageSizes"
+                    :show-page-size-selector="true"
+                  />
+                  <DxPaging :page-size="100" />
+                </DxDataGrid>
+              </div>
+            </div>
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Gizli" title-item-class="mytab">
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col sm:w-6/12 w-full">
+            <span>Üretilen Miktar</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              disabled
+              v-model="uretimBildir.uretilenMik"
+            />
+          </div>
+          <div class="vx-col sm:w-6/12 w-full">
+            <span>Üretim Yeterli Stok Miktarı</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              disabled
+              v-model="uretimBildir.uretimYeterliStokMik"
+            />
+          </div>
+          <div class="vx-col sm:w-8/12 w-full"></div>
+        </div>
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col sm:w-12/12 w-full">
+            <DxDataGrid
+              :data-source="uretimdataSource"
+              :remote-operations="false"
+              :allow-column-resizing="true"
+              :allow-column-reordering="true"
+              column-resizing-mode="widget"
+              :column-min-width="100"
+              :row-alternation-enabled="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :show-column-headers="true"
+              :word-wrap-enabled="true"
+              height="650px"
+            >
+              <DxEditing
+                :allow-updating="false"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="popup"
+              >
+              </DxEditing>
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="false" />
+              <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+              <DxHeaderFilter :visible="false" />
+
+              <DxColumnFixing :enabled="true" />
+              <DxColumn
+                data-field="ID"
+                caption="ID"
+                :visible="false"
+                sort-order="desc"
+              />
+
+              <DxColumn data-field="STOKKOD" caption="Stok Kodu" />
+              <DxColumn data-field="STOKAD" caption="Stok Adı" />
+
+              <DxColumn
+                data-field="STOKMIKTAR"
+                caption="Stok Miktarı"
+                :width="160"
+                format="#,##0"
+                dataType="number"
+              />
+              <DxColumn
+                data-field="STOKMIKTARBIRIM"
+                caption="Birim"
+                :width="160"
+              />
+              <DxColumn
+                data-field="TUKETMENGEREKENMIKTAR"
+                caption="Tüketmen Gereken"
+                :width="160"
+                format="#,##0"
+                dataType="number"
+              />
+
+              <DxColumn
+                data-field="SENNETUKETTIN"
+                caption="Sen Ne Tükettin"
+                :width="160"
+                format="#,##0"
+                dataType="number"
+              />
+              <DxColumn
+                data-field="FIRESEBEBI"
+                caption="Fire Sebebi"
+                :width="160"
+                format="#,##0"
+                dataType="number"
+              />
+
+              <DxColumnFixing :enabled="true" />
+
+              <DxGroupPanel :visible="false" />
+              <DxSearchPanel
+                :visible="false"
+                :highlight-case-sensitive="true"
+              />
+              <DxGrouping :auto-expand-all="false" />
+              <DxPager
+                :allowed-page-sizes="pageSizes"
+                :show-page-size-selector="true"
+              />
+              <DxPaging :page-size="100" />
+            </DxDataGrid>
           </div>
         </div>
       </b-tab>
@@ -738,6 +966,48 @@
         </div>
       </div>
     </vs-popup>
+    <!-- uretim Bildir -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupUretimBildir"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Bilgileri Doldurup Hesaplama Yapınız.</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Üretilen Miktar</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.uretilenMik"
+          />
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Üretim Yeterli Stok Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            disabled
+            v-model="uretimBildir.uretimYeterliStokMik"
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            @click="uretimBildirHesapla()"
+            >Hesapla</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -832,6 +1102,16 @@ export default {
           data: null,
         }),
       }),
+      uretimdataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
+      operasyondataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
       barcodeCode: "",
       popupAyar: false,
       popupCamera: false,
@@ -840,6 +1120,7 @@ export default {
       popupDurusSec: false,
       popupVardiyaBitir: false,
       popupVardiyaBasla: false,
+      popupUretimBildir: false,
       pageSizes: [50, 100, 200, 500],
       duruslar: [],
       seciliVardiya: "",
@@ -847,6 +1128,10 @@ export default {
       seciliSatir: [],
       tabIndex: 0,
       tabActive: true,
+      uretimBildir: {
+        uretilenMik: "",
+        uretimYeterliStokMik: 200,
+      },
       detayGor: {
         operator: "",
         urunKod: "",
@@ -877,11 +1162,37 @@ export default {
   },
 
   methods: {
+    async uretimBildirHesapla() {
+      if (
+        this.uretimBildir.uretilenMik == "" ||
+        this.uretimBildir.uretilenMik == 0
+      ) {
+        notify("Lütfen Üretim Miktarı Giriniz !", "error", 1200);
+        return;
+      }
+      if (
+        this.uretimBildir.uretimYeterliStokMik == "" ||
+        this.uretimBildir.uretimYeterliStokMik == 0
+      ) {
+        notify("Lütfen Yeterli Stok Miktarı Giriniz !", "error", 1200);
+        return;
+      }
+      console.log(this.uretimBildir, "geldi");
+      if (this.tabIndex == 1) {
+        this.tabIndex = 2;
+        this.popupUretimBildir = false;
+      }
+    },
     tabnext() {
       if (this.seciliSatir.length == 0) {
         notify("Önce İş Emri Seçiniz", "error", 1500);
         return;
       }
+    },
+    tabback() {
+      this.seciliSatir = [];
+      this.uretimBildir.uretilenMik = "";
+      this.uretimBildir.uretimYeterliStokMik = "";
     },
     async vardiyaBaslaEdit() {
       this.seciliVardiya = "4-12";
@@ -1325,6 +1636,129 @@ export default {
         });
     },
     //Ayar Bitir kısmına kadar tamam
+    // Üretim Başlat
+    async uretimBasla(data) {
+      this.$vs.loading();
+      this.seciliSatir = [];
+      this.seciliSatir = data.data;
+      this.seciliSatir.VARDIYA = "12-8";
+      this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
+      this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
+      this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
+
+      this.detayGor.operator = this.seciliSatir.OPERATOR;
+      this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
+      this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
+      this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
+      this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
+      this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
+      this.detayGor.pUretimMiktar =
+        this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
+      this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
+      this.detayGor.evrakNo = this.seciliSatir.JOBNO;
+      this.detayGor.vardiya = this.seciliSatir.VARDIYA;
+      this.detayGor.bakiyeMiktar =
+        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+      this.detayGor.uretilenMiktar =
+        this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
+
+      this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
+      this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
+      this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
+      this.detayGor.toplamuretimSure = this.seciliSatir.TOPLAM_URETIM_SURE;
+      this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
+      this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
+      this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+      var request = {
+        queryKey: "LogoOperasyonBildirimUretimBasla",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.EVRAKNO,
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: "",
+          },
+          {
+            key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
+          },
+          {
+            key: "@BITISTARIH",
+            value: "",
+          },
+          {
+            key: "@STATU",
+            value: "U",
+          },
+          {
+            key: "@VARDIYA",
+            value: this.seciliSatir.VARDIYA,
+          },
+          {
+            key: "@OPERATOR",
+            value: this.seciliSatir.CALISAN_AD,
+          },
+          {
+            key: "@DURSEBEPAD",
+            value: "",
+          },
+          {
+            key: "@DURSEBEPKOD",
+            value: "",
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
+                a.SATIRID = cevap[0].ID;
+                a.STATU = "U";
+                this.seciliSatir.STATU = "U";
+                this.seciliSatir.VARDIYA_STATU = "";
+                this.seciliSatir.SATIRID = cevap[0].ID;
+                a.BASLANGICTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+              }
+            });
+            if (this.tabIndex == 0) {
+              this.tabIndex = 1;
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
     async durusEdit(durus) {
       this.$vs.loading();
 
@@ -1544,22 +1978,26 @@ export default {
       }
     },
     getRenkGorun(STATU) {
-      switch (STATU) {
-        case "D":
-          return "#DB4747";
-        case "A":
-          return "#FFF759";
-        case "U":
-          return "#29E761";
-        case null:
-          return "#dfdfdf";
-        case "":
-          return "#dfdfdf";
+      if (this.seciliSatir.VARDIYA_STATU == "") {
+        switch (STATU) {
+          case "D":
+            return "#DB4747";
+          case "A":
+            return "#FFF759";
+          case "U":
+            return "#29E761";
+          case null:
+            return "#dfdfdf";
+          case "":
+            return "#dfdfdf";
+        }
+      } else {
+        return "#dfdfdf";
       }
     },
     getRenkBG(VARDIYA_STATU) {
-      if (VARDIYA_STATU == "BITTI ") {
-        return "#E0C2AE";
+      if (VARDIYA_STATU == "BITTI") {
+        return "#E6DBD4";
       } else if (VARDIYA_STATU == null) {
         return "#dfdfdf";
       } else if (VARDIYA_STATU == "") {
@@ -1615,6 +2053,9 @@ export default {
 }
 .flex-tab-row ul li:first-child {
   float: left;
+}
+.flex-tab-row ul li:last-child {
+  display: none;
 }
 .nav-pills .mytab .nav-link:not(.active) {
   background-color: #4caf50 !important;
