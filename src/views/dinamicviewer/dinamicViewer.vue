@@ -552,6 +552,10 @@
       v-if="type == 0 && comp.key == 'CalismaBildirimi10'"
       :comp="comp"
     />
+    <sevk-emirleri
+      v-if="type == 0 && comp.key == 'SevkEmirleri'"
+      :comp="comp"
+    />
 
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
@@ -771,6 +775,10 @@ export default {
     "calisma-bildirimi": () =>
       import(
         /*webpackChunkName:"CalismaBildirimi10"*/ "../cusomview/CalismaBildirimi10.vue"
+      ),
+      "sevk-emirleri": () =>
+      import(
+        /*webpackChunkName:"SevkEmirleri"*/ "../cusomview/SevkEmirleri.vue"
       ),
     "malzeme-talep-olustur": () =>
       import(
