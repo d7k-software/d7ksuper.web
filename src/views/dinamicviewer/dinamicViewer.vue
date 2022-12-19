@@ -557,6 +557,11 @@
       :comp="comp"
     />
 
+    <logo-stokkontrol01
+      v-if="type == 0 && comp.key == 'LogoStokKontrol01'"
+      :comp="comp"
+    />
+
     <gelir-gider-takip
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
       :comp="comp"
@@ -780,10 +785,15 @@ export default {
       import(
         /*webpackChunkName:"SevkEmirleri"*/ "../cusomview/SevkEmirleri.vue"
       ),
+      "logo-stokkontrol01": () =>
+      import(
+        /*webpackChunkName:"LogoStokKontrol01"*/ "../cusomview/LogoStokKontrol01.vue"
+      ),
     "malzeme-talep-olustur": () =>
       import(
         /*webpackChunkName:"MalzemeTalebiOlustur"*/ "../cusomview/MalzemeTalebiOlustur.vue"
       ),
+
 
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,

@@ -1,0 +1,356 @@
+<template>
+    <div class="hello">
+        <div class="vx-row" style="margin-top: 10px">
+            <div class="vx-col w-full">
+                <div class="vx-row">
+                    <div class="vx-col w-full">
+                        <div class="vx-row" >
+                            <div class="vx-col sm:w-5/6 w-full" style="float: right">
+
+                            </div>
+                            <div class="vx-col sm:w-1/6 w-full" style="float: right">
+                                <div class="w-full">
+                                    <span> . </span>
+                                </div>
+                                <vs-button width="100%" @click="listele()">LİSTELE</vs-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vx-row w-full">
+                    <div class="vx-col w-full">
+                        <DxDataGrid :data-source="dataSource" height="650px" :word-wrap-enabled="false"
+                            :show-borders="true" :show-row-lines="true" :row-alternation-enabled="true"
+                            :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true"
+                            :remote-operations="false" column-resizing-mode="widget" :column-min-width="50">
+                            <DxPaging :enabled="false" />
+
+                            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes"
+                                :show-info="true" />
+                            <DxColumnFixing :enabled="true" />
+                            <DxColumnChooser :enabled="true" />
+                            <DxGroupPanel :visible="true" />
+                            <DxHeaderFilter :visible="true" />
+                            <DxFilterRow :visible="true" />
+                            <DxFilterPanel :visible="true" />
+                            <DxGrouping :auto-expand-all="true" />
+                            <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+                            <DxColumn :width="100" data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
+                            <DxColumn :width="150" data-field="AD" caption="Stok Adı" :allow-editing="false" />
+                            <DxColumn :width="90" data-field="TOPLAM_STOK" caption="Toplam Stok" alignment="right"
+                                format="#,##0.###" dataType="number" :allow-editing="false">
+                            </DxColumn>
+                            <DxColumn :width="80" data-field="D10" caption="10" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+                            <DxColumn :width="80" data-field="D11" caption="11" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+                            <DxColumn :width="80" data-field="D12" caption="12" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D20" caption="20" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D21" caption="21" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D30" caption="30" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D31" caption="31" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D40" caption="40" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D41" caption="41" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D42" caption="42" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D43" caption="43" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D50" caption="50" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D52" caption="52" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D53" caption="53" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D54" caption="54" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D55" caption="55" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D60" caption="60" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D70" caption="70" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D80" caption="80" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D90" caption="90" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D91" caption="91" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D110" caption="110" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D120" caption="120" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D130" caption="130" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                        </DxDataGrid>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</template>
+
+<script>
+import {
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxEditing,
+    DxLookup,
+    DxForm,
+    DxPaging,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    DxRequiredRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxAsyncRule,
+    DxTotalItem,
+    DxSummary,
+} from "devextreme-vue/data-grid";
+import moment from "moment";
+import notify from "devextreme/ui/notify";
+import DxButton from "devextreme-vue/button";
+import DxCheckBox from "devextreme-vue/check-box";
+import { DxItem } from "devextreme-vue/form";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import DatePicker from "vue2-datepicker";
+import DxDateBox from "devextreme-vue/date-box";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+
+export default {
+    components: {
+        DxDataGrid,
+        DxColumn,
+        DxExport,
+        DxSelection,
+        DxGroupPanel,
+        DxGrouping,
+        DxFilterRow,
+        DxLoadPanel,
+        DxMasterDetail,
+        DxColumnFixing,
+        DxStateStoring,
+        DxHeaderFilter,
+        DxFilterPanel,
+        DxColumnChooser,
+        DxPager,
+        DxEditing,
+        DxPopup,
+        DxLookup,
+        DxForm,
+        DxPaging,
+        DxSearchPanel,
+        DxFilterBuilderPopup,
+        DxScrolling,
+        DxRequiredRule,
+        DxEmailRule,
+        DxPatternRule,
+        DxAsyncRule,
+        ArrayStore,
+        DataSource,
+        DxItem,
+        DxButton,
+        notify,
+        moment,
+        DxCheckBox,
+        DxScrollView,
+        DxDateBox,
+        DxSummary,
+        DxTotalItem,
+        DatePicker,
+    },
+    data() {
+        return {
+
+            pageSizes: [50, 100, 200, 500],
+            dataSource: new DataSource({
+                store: new ArrayStore({
+                    data: null,
+                }),
+            }),
+            d7ksatirlari: [],
+            logoSatirlari: []
+        };
+    },
+
+    mounted() { },
+
+    methods: {
+        async listele() {
+            this.$vs.loading();
+
+            this.dataSource = new DataSource({
+                store: new ArrayStore({
+                    data: null,
+                }),
+            }),
+
+                this.kriterler1 = {
+                    queryKey: "UcantayStokRaporuTumDepolar",
+                };
+            await this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                .then((response1) => {
+                    this.$vs.loading.close();
+
+                    if (response1.status == 200) {
+                        this.$vs.notify({
+                            title: "Başarılı",
+                            text: "D7k İşlem Başarılı.",
+                            color: "success",
+                            position: "top-center",
+                        });
+                        this.d7ksatirlari = JSON.parse(response1.data.data.dataJson);
+                    }
+                });
+
+            this.$vs.loading();
+            this.kriterler2 = {
+                queryKey: "UcantayStokRaporuTumDepolarLogo",
+            };
+            await this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler2)
+                .then((response2) => {
+                    this.$vs.loading.close();
+
+                    if (response2.status == 200) {
+                        this.$vs.notify({
+                            title: "Başarılı",
+                            text: "Logo İşlem Başarılı.",
+                            color: "success",
+                            position: "top-center",
+                        });
+                        this.logosatirlari = JSON.parse(response2.data.data.dataJson);
+
+                       
+                    }
+                });
+
+
+                this.d7ksatirlari.forEach((or) => {
+                            var ldata = this.logosatirlari.filter((x) => x.KOD.trim() == or.KOD.trim());
+                            if (ldata.length > 0) {
+                                or.TOPLAM_STOK = or.TOPLAM_STOK + ldata[0].TOPLAM_STOK;
+                                or.D10 = or.D10 + ldata[0].D10;
+                                or.D11 = or.D11 + ldata[0].D11;
+                                or.D12 = or.D12 + ldata[0].D12;
+                                or.D20 = or.D20 + ldata[0].D20;
+                                or.D21 = or.D21 + ldata[0].D21;
+                                or.D30 = or.D30 + ldata[0].D30;
+                                or.D31 = or.D31 + ldata[0].D31;
+                                or.D40 = or.D40 + ldata[0].D40;
+                                or.D41 = or.D41 + ldata[0].D41;
+                                or.D42 = or.D42 + ldata[0].D42;
+                                or.D43 = or.D43 + ldata[0].D43;
+                                or.D50 = or.D50 + ldata[0].D50;
+                                or.D52 = or.D52 + ldata[0].D52;
+                                or.D53 = or.D53 + ldata[0].D53;
+                                or.D54 = or.D54 + ldata[0].D54;
+                                or.D55 = or.D55 + ldata[0].D55;
+                                or.D60 = or.D60 + ldata[0].D60;
+                                or.D70 = or.D70 + ldata[0].D70;
+                                or.D80 = or.D80 + ldata[0].D80;
+                                or.D90 = or.D90 + ldata[0].D90;
+                                or.D91 = or.D91 + ldata[0].D91;
+                                or.D100 = or.D100 + ldata[0].D100;
+                                or.D110 = or.D110 + ldata[0].D110;
+                                or.D120 = or.D120 + ldata[0].D120;
+                                or.D130 = or.D130 + ldata[0].D130;
+                                this.dataSource
+                                    .store()
+                                    .insert(or)
+                                    .then(() => this.dataSource.reload());
+                            }
+                            else { 
+                                this.dataSource
+                                    .store()
+                                    .insert(or)
+                                    .then(() => this.dataSource.reload());
+                            }
+                        });
+
+                        this.logosatirlari.forEach((or) => {
+                            var ddata = this.d7ksatirlari.filter((x) => x.KOD.trim() == or.KOD.trim());
+                            console.log(ddata.length);
+                            if (ddata.length == 0) {
+                                this.dataSource
+                                    .store()
+                                    .insert(or)
+                                    .then(() => this.dataSource.reload());
+                            }
+                        });
+        },
+    },
+};
+</script>
+</script>
