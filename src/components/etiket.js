@@ -61,6 +61,24 @@ export default {
 
     etiket = etiket.replaceAll("@QrBarcodeBase64", qrbase64);
 
+
+    return etiket;
+  },
+
+
+  // üretim emirleri etiketi
+  etiketbarkodDoldur(etiket, data, stokadqr, partibarcode, uretimbarcode, sktbarcode) {
+
+    etiket = etiket.replaceAll("@SKTTarihBarcode", sktbarcode);
+    etiket = etiket.replaceAll("@UretimTarihBarcode", uretimbarcode);
+    etiket = etiket.replaceAll("@PartiNoBarcode", partibarcode);
+    etiket = etiket.replaceAll("@StokAdiQr", stokadqr);
+    etiket = etiket.replaceAll("@StokAdi", data.AD);
+    etiket = etiket.replaceAll("@SKTTarih", data.SKTTARIH);
+    etiket = etiket.replaceAll("@UretimTarih", data.URETIMTARIH);
+    etiket = etiket.replaceAll("@PartiNo", data.PARTINO);
+
+
     return etiket;
   },
 };

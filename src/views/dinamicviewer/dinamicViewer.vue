@@ -542,6 +542,10 @@
       v-if="type == 0 && comp.key == 'OperasyonBildirimUretimEmirleri'"
       :comp="comp"
     />
+    <operasyon-bildirim-etiket-cikar
+      v-if="type == 0 && comp.key == 'OperasyonBildirimEtiketCikar'"
+      :comp="comp"
+    />
 
     <uretim-programi
       v-if="type == 0 && comp.key == 'UretimProgrami'"
@@ -773,6 +777,11 @@ export default {
       import(
         /*webpackChunkName:"operasyonBildirimUretimEmirleri"*/ "../cusomview/operasyonBildirimUretimEmirleri.vue"
       ),
+
+    "operasyon-bildirim-etiket-cikar": () =>
+      import(
+        /*webpackChunkName:"OperasyonBildirimEtiketCikar"*/ "../cusomview/OperasyonBildirimEtiketCikar.vue"
+      ),
     "uretim-programi": () =>
       import(
         /*webpackChunkName:"UretimPlanlari"*/ "../cusomview/UretimProgrami.vue"
@@ -781,11 +790,11 @@ export default {
       import(
         /*webpackChunkName:"CalismaBildirimi10"*/ "../cusomview/CalismaBildirimi10.vue"
       ),
-      "sevk-emirleri": () =>
+    "sevk-emirleri": () =>
       import(
         /*webpackChunkName:"SevkEmirleri"*/ "../cusomview/SevkEmirleri.vue"
       ),
-      "logo-stokkontrol01": () =>
+    "logo-stokkontrol01": () =>
       import(
         /*webpackChunkName:"LogoStokKontrol01"*/ "../cusomview/LogoStokKontrol01.vue"
       ),
@@ -793,7 +802,6 @@ export default {
       import(
         /*webpackChunkName:"MalzemeTalebiOlustur"*/ "../cusomview/MalzemeTalebiOlustur.vue"
       ),
-
 
     //"dinamic-master-table": DinamicMasterTable,
     //"lokasyon-goruntule": LokasyonGoruntule,
