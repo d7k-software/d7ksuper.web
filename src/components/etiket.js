@@ -74,9 +74,9 @@ export default {
     etiket = etiket.replaceAll("@PartiNoBarcode", partibarcode);
     etiket = etiket.replaceAll("@StokAdiQr", stokadqr);
     etiket = etiket.replaceAll("@StokAdi", data.AD);
-    etiket = etiket.replaceAll("@SKTTarih", data.SKTTARIH);
-    etiket = etiket.replaceAll("@UretimTarih", data.URETIMTARIH);
-    etiket = etiket.replaceAll("@PartiNo", data.PARTINO);
+    etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
+    etiket = etiket.replaceAll("@UretimTarih", data.URT_TARIH);
+    etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
 
 
     return etiket;

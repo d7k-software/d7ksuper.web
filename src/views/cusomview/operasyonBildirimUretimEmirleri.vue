@@ -202,6 +202,7 @@
           </div>
         </div>
       </b-tab>
+      <!-- Operasyon Hareketleri Tabı -->
       <b-tab
         title="Operasyon"
         @click="tabnext()"
@@ -584,32 +585,25 @@
                     sort-order="desc"
                   />
 
-                  <DxColumn data-field="STOKKOD" caption="Stok Kodu" />
-                  <DxColumn data-field="STOKAD" caption="Stok Adı" />
+                  <DxColumn data-field="KOD" caption="Stok Kodu" />
+                  <DxColumn data-field="AD" caption="Stok Adı" />
                   <DxColumn
-                    data-field="ISEMRIMIKTAR"
-                    caption="İş Emri Miktarı"
+                    data-field="IHTIYAC_MIKTAR"
+                    caption="İhtiyaç Miktarı"
                     :width="180"
-                    format="#,##0"
+                    format="#,##0.###"
                     dataType="number"
                   />
+                  <DxColumn data-field="BIRIM" caption="Birim" :width="120" />
                   <DxColumn
-                    data-field="ISEMRIMIKTARBIRIM"
-                    caption="Birim"
-                    :width="120"
-                  />
-                  <DxColumn
-                    data-field="STOKMIKTAR"
+                    data-field="STOK_MIKTAR"
                     caption="Stok Miktar"
                     :width="180"
-                    format="#,##0"
+                    format="#,##0.###"
                     dataType="number"
                   />
-                  <DxColumn
-                    data-field="STOKMIKTARBIRIM"
-                    caption="Birim"
-                    :width="120"
-                  />
+                  <DxColumn data-field="BIRIM" caption="Birim" :width="120" />
+
                   <DxColumn
                     data-field="URETEBILECEKMIKTAR"
                     caption="Üretilebilecek Miktar"
@@ -618,7 +612,7 @@
                     dataType="number"
                   />
                   <DxColumn
-                    data-field="URETEBILECEKMIKTARBIRIM"
+                    data-field="URETEBILECEKBIRIM"
                     caption="Birim"
                     :width="120"
                   />
@@ -642,6 +636,170 @@
           </div>
         </div>
       </b-tab>
+      <!-- operasyon Kayıtları Tabı -->
+      <b-tab
+        title="Operasyon Kayıtları"
+        title-item-class="mytab"
+        :disabled="tabActive"
+      >
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col w-full"></div>
+        </div>
+      </b-tab>
+      <!-- Üretim Kayıtları Etiket Kısmı -->
+      <b-tab
+        title="Üretim Kayıtları"
+        title-item-class="mytab"
+        :disabled="tabActive"
+      >
+        <div class="vx-row w-full" style="margin-top: 15px">
+          <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
+          <div class="vx-col w-full lg:w-1/12" style="float: right">
+            <vs-button @click="etiketlistele()">LİSTELE</vs-button>
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="dataSourceEtiket"
+              height="650px"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :enabled="false" />
+
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxEditing
+                :allow-updating="false"
+                :allow-adding="false"
+                :allow-deleting="false"
+              />
+
+              <DxColumn
+                :width="100"
+                data-field="URT_TARIH"
+                caption="Üretim Tarih"
+                :allow-editing="false"
+                data-type="date"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="100"
+                data-field="SKT_TARIH"
+                caption="SKT Tarih"
+                :allow-editing="false"
+                data-type="date"
+              >
+              </DxColumn>
+              <DxColumn
+                data-field="EVRAKNO"
+                caption="Evrak No"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="LOTNUMBER"
+                alignment="right"
+                dataType="number"
+                caption="Lot No"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="SERINO"
+                alignment="right"
+                dataType="number"
+                caption="Seri No"
+                :allow-editing="false"
+              />
+              <DxColumn
+                :width="90"
+                data-field="SF_MIKTAR"
+                caption="Sipariş Miktarı"
+                alignment="right"
+                format="#,##0.###"
+                dataType="number"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                data-field="SF_UNIT"
+                caption="Birim"
+                :allow-editing="false"
+              >
+              </DxColumn>
+
+              <DxColumn
+                :width="100"
+                :fixed="true"
+                caption="İşlemler"
+                fixedPosition="right"
+                cellTemplate="cariKartTemplate"
+              ></DxColumn>
+
+              <template #cariKartTemplate="{ data }">
+                <div class="row">
+                  <vs-button
+                    style="
+                      padding: 0.15rem 2rem !important;
+                      padding-left: 0px !important;
+                      background-color: #6c7b8b !important;
+                      width: 40px;
+                    "
+                    @click="
+                      () => {
+                        yazdirPopup = true;
+                        selectedEtiketRow = data.data;
+                      }
+                    "
+                  >
+                    <vx-tooltip
+                      text="Yazdır"
+                      style="text-align: center; margin: auto"
+                    >
+                      <vs-avatar
+                        style="height: 100%"
+                        icon-pack="feather"
+                        icon="icon-printer"
+                      />
+                    </vx-tooltip>
+                  </vs-button>
+                </div>
+              </template>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
+      <!-- gizli Tab -->
       <b-tab title="Gizli" title-item-class="mytab">
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-6/12 w-full">
@@ -1008,6 +1166,125 @@
         </div>
       </div>
     </vs-popup>
+
+    <!-- Etiket Çıkarma  -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="yazdirPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table
+            width="100%"
+            height="100%"
+            :data="[1, 2, 3]"
+            style="color: red"
+          >
+            <template style="border: 1px solid #f8f8f8">
+              <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
+              <vs-th style="border: none; text-align: center">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY STANDART PALET ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'HedefLojistikPaletEtiketi';
+                          yazdir(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>HEDEF PALET ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'HedefLojistikPaletEtiketi';
+                          yazdir(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>ERTI PALET ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'HedefLojistikPaletEtiketi';
+                          yazdir(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
+    <div class="vx-row" style="display: none">
+      <div class="vx-col w-full">
+        <qr-code
+          style="display: none"
+          :text="barcode.anlikQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="qrGenerator"
+        ></qr-code>
+        <barcode
+          style="display: none"
+          ref="barcodeGeneratorparti"
+          :value="barcode.partiNo"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+        <barcode
+          style="display: none"
+          ref="barcodeGeneratoruretim"
+          :value="barcode.uretimTarih"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+        <barcode
+          style="display: none"
+          ref="barcodeGeneratorskt"
+          :value="barcode.sktTarih"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1040,18 +1317,28 @@ import {
   DxEmailRule,
   DxPatternRule,
   DxAsyncRule,
+  DxSummary,
+  DxTotalItem,
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
 import { BTabs, BTab } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+import DxCheckBox from "devextreme-vue/check-box";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import BarcodeCamera from "./camera/cameraComponent.vue";
-
+import DxDateBox from "devextreme-vue/date-box";
+import DatePicker from "vue2-datepicker";
+import _etiket from "../../components/etiket";
+import VueQRCodeComponent from "vue-qr-generator";
+import VueBarcode from "@chenfengyuan/vue-barcode";
 export default {
   components: {
+    VueQRCodeComponent,
+    barcode: VueBarcode,
     BTabs,
     BTab,
     BarcodeCamera,
@@ -1088,6 +1375,12 @@ export default {
     DxButton,
     notify,
     moment,
+    DxCheckBox,
+    DxScrollView,
+    DxDateBox,
+    DxSummary,
+    DxTotalItem,
+    DatePicker,
   },
   data() {
     return {
@@ -1113,6 +1406,26 @@ export default {
         }),
       }),
       barcodeCode: "",
+      // Etiket aralığı
+
+      yazdirPopup: false,
+      selectedEtiketRow: [],
+      selectedEtiket: "",
+      barcode: {
+        anlikQr: "",
+        partiNo: "bos",
+        uretimTarih: "bos",
+        sktTarih: "bos",
+        barcodeValue: "",
+      },
+      dataSourceEtiket: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
+
+      //Etiket Aralığı
       popupAyar: false,
       popupCamera: false,
       popupAyarBitir: false,
@@ -1152,6 +1465,7 @@ export default {
         plBaslamaTarih: "",
         plBitisTarih: "",
         plSure: "",
+        isEMriMik: 0,
       },
     };
   },
@@ -1415,6 +1729,7 @@ export default {
       this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
       this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
       this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
+      this.detayGor.isEMriMik = this.seciliSatir.UE_PLN_MIKTAR;
       this.detayGor.pUretimMiktar =
         this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
       this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
@@ -1432,6 +1747,66 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+
+      this.operasyondataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+
+      this.kriterler1 = {
+        metin1: this.detayGor.evrakNo,
+        queryKey: "LogoOperasyonBildirimTuketilmesiGerekenHammaddeler",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            satirlar.forEach(async (or) => {
+              this.kriterler1 = {
+                metin1: or.KOD,
+                queryKey: "LogoOperasyonBildirimStokGetir",
+              };
+              await this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                .then((response01) => {
+                  this.$vs.loading.close();
+                  if (response01.status == 200) {
+                    var satir = JSON.parse(response01.data.data.dataJson);
+                    console.log(satir);
+                    or.STOK_MIKTAR = satir[0].STOK;
+                    or.URETEBILECEKBIRIM = this.seciliSatir.BIRIM;
+                    if (
+                      or.STOK_MIKTAR > 0 &&
+                      or.IHTIYAC_MIKTAR > 0 &&
+                      this.detayGor.pUretimMiktar
+                    ) {
+                      or.URETEBILECEKMIKTAR =
+                        or.STOK_MIKTAR /
+                        (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik);
+                    } else {
+                      or.URETEBILECEKMIKTAR = 0;
+                    }
+                  } else {
+                    or.STOK_MIKTAR = 0;
+                  }
+                  this.operasyondataSource
+                    .store()
+                    .insert(or)
+                    .then(() => this.operasyondataSource.reload());
+                });
+            });
+          }
+        });
     },
     async ayarEdit() {
       this.$vs.loading();
@@ -1652,6 +2027,7 @@ export default {
       this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
       this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
       this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
+      this.detayGor.isEMriMik = this.seciliSatir.UE_PLN_MIKTAR;
       this.detayGor.pUretimMiktar =
         this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
       this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
@@ -2004,7 +2380,6 @@ export default {
         return "#ffffff";
       }
     },
-
     closePopup() {
       this.popupAyar = false;
       this.popupAyarBitir = false;
@@ -2022,7 +2397,6 @@ export default {
       );
       this.duruslar = JSON.parse(response.data.data.dataJson);
     },
-
     async vardiyalariGetir() {
       this.kriterler1 = {
         queryKey: "LogoOperasyonBildirimVardiyalar",
@@ -2033,7 +2407,6 @@ export default {
       );
       this.vardiyalar = JSON.parse(response.data.data.dataJson);
     },
-
     BarcodeRead() {
       this.popupCamera = true;
     },
@@ -2043,6 +2416,83 @@ export default {
     },
     CamClose() {
       this.popupCamera = false;
+    },
+
+    // Üretim Kayıtları İstekleri Buradan Altta
+
+    async yazdir(selectedEtiketRow) {
+      console.log(selectedEtiketRow);
+      this.barcode.anlikQr = selectedEtiketRow.AD;
+      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
+      this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
+      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
+      this.barcode.barcodeValue = selectedEtiketRow.SKT_TARIH;
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.etiketeGonder(etiket, selectedEtiketRow);
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    etiketeGonder(etiket, data) {
+      etiket = _etiket.etiketbarkodDoldur(
+        etiket,
+        data,
+        this.$refs.qrGenerator.$el.children[1].src,
+        this.$refs.barcodeGeneratorparti.$el.src,
+        this.$refs.barcodeGeneratoruretim.$el.src,
+        this.$refs.barcodeGeneratorskt.$el.src
+      );
+      return etiket;
+    },
+    async etiketlistele() {
+      this.dataSourceEtiket = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      this.kriterler1 = {
+        metin1: "UE.0003 - 0001",
+        queryKey: "UretimEmirleriListele",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            satirlar.forEach((or) => {
+              this.dataSourceEtiket
+                .store()
+                .insert(or)
+                .then(() => this.dataSourceEtiket.reload());
+            });
+          }
+        });
     },
   },
 };
@@ -2054,6 +2504,13 @@ export default {
 .flex-tab-row ul li:first-child {
   float: left;
 }
+.flex-tab-row ul li:nth-child(2) {
+  float: left;
+}
+.flex-tab-row ul li:nth-child(3) {
+  float: left;
+}
+
 .flex-tab-row ul li:last-child {
   display: none;
 }

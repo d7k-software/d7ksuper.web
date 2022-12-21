@@ -155,6 +155,12 @@
                   background-color: #6c7b8b !important;
                   width: 40px;
                 "
+                @click="
+                  () => {
+                    yazdirPopup = true;
+                    selectedRow = data.data;
+                  }
+                "
               >
                 <vx-tooltip
                   text="Yazdır"
@@ -164,7 +170,6 @@
                     style="height: 100%"
                     icon-pack="feather"
                     icon="icon-printer"
-                    @click="yazdir(data)"
                   />
                 </vx-tooltip>
               </vs-button>
@@ -202,6 +207,85 @@
       tag="img"
       :options="{ format: 'CODE128' }"
     />
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="yazdirPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1, 2, 3]">
+            <template slot="thead">
+              <vs-th sort-key="name">Etiket Adı</vs-th>
+              <vs-th sort-key="category">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody>
+                <vs-tr>
+                  <vs-td>
+                    <h4>Uçantay Standart Palet Etiketi</h4>
+                  </vs-td>
+
+                  <vs-td>
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'PaletEtiketi';
+                          yazdir(selectedRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr>
+                  <vs-td>
+                    <h4>Hedef Lojistik Palet Etiketi</h4>
+                  </vs-td>
+
+                  <vs-td>
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'PaletEtiketi';
+                          yazdir(selectedRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr>
+                  <vs-td>
+                    <h4>Hedef Lojistik Palet Etiketi</h4>
+                  </vs-td>
+
+                  <vs-td>
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'PaletEtiketi';
+                          yazdir(selectedRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -256,7 +340,6 @@ export default {
   components: {
     VueQRCodeComponent,
     barcode: VueBarcode,
-
     BTabs,
     BTab,
     DxDataGrid,
@@ -302,10 +385,13 @@ export default {
   data() {
     return {
       anlikQr: "",
-      partiNo: "",
-      uretimTarih: "",
-      sktTarih: "",
+      partiNo: "bos",
+      uretimTarih: "bos",
+      sktTarih: "bos",
       barcodeValue: "",
+      yazdirPopup: false,
+      selectedRow: [],
+      selectedEtiket: "",
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
@@ -325,8 +411,8 @@ export default {
   mounted() {},
 
   methods: {
-    async etiketGetir() {
-      var etiketAdi = "PaletEtiketi";
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
       var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
       if (response.status == 200) {
         var etiketMetni = response.data.data.labelData;
@@ -347,15 +433,15 @@ export default {
       );
       return etiket;
     },
-    async yazdir(data) {
-      this.anlikQr = data.data.AD;
-      this.partiNo = data.data.PARTINO;
-      this.uretimTarih = data.data.URETIMTARIH;
-      this.sktTarih = data.data.SKTTARIH;
-      this.barcodeValue = data.data.SKTTARIH;
-
-      var etiket = await this.etiketGetir(data.data.ETIKET_TIPI);
-      var printContent = this.etiketeGonder(etiket, data.data);
+    async yazdir(selectedRow) {
+      this.anlikQr = selectedRow.AD;
+      this.partiNo = selectedRow.PARTINO;
+      this.uretimTarih = selectedRow.URETIMTARIH;
+      this.sktTarih = selectedRow.SKTTARIH;
+      this.barcodeValue = selectedRow.SKTTARIH;
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.etiketeGonder(etiket, selectedRow);
+      this.yazdirPopup = false;
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
