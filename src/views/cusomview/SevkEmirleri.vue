@@ -103,7 +103,7 @@
                 @click="detayGetir(data)"
               >
                 <vx-tooltip
-                  text="Yazdır"
+                  text="Detay"
                   style="text-align: center; margin: auto"
                 >
                   <vs-avatar
@@ -692,7 +692,6 @@ export default {
           this.$vs.loading.close();
         });
     },
-
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
