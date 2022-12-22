@@ -399,6 +399,7 @@ export default {
           this.$vs.loading.close();
           return;
         }
+        var KalanMik = s.BAKIYE_MIKTAR - s.SF_SEVKEMRIMIK;
 
         var request = {
           queryKey: "SevkEmriSiparisGir",
@@ -409,7 +410,7 @@ export default {
             },
             {
               key: "@MIKTAR",
-              value: s.BAKIYE_MIKTAR.toString(),
+              value: KalanMik.toString(),
             },
           ],
         };
@@ -422,9 +423,9 @@ export default {
             if (response.status == 200) {
               this.dataSource.store()._array.forEach((a) => {
                 if (a.ARTNO == s.ARTNO) {
-                  a.SF_SEVKEMRIMIK = a.SF_SEVKEMRIMIK + s.BAKIYE_MIKTAR;
+                  a.SF_SEVKEMRIMIK = a.SF_SEVKEMRIMIK + KalanMik;
                   a.SEVK_EMRI_BAKIYE_MIKTAR =
-                    a.SEVK_EMRI_BAKIYE_MIKTAR - s.BAKIYE_MIKTAR;
+                    a.SEVK_EMRI_BAKIYE_MIKTAR - KalanMik;
                 }
               });
               this.$vs.notify({
