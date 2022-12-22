@@ -87,6 +87,10 @@
                                 dataType="number" :allow-editing="false">
                             </DxColumn>
 
+                            <DxColumn :width="80" data-field="D51" caption="51" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
                             <DxColumn :width="80" data-field="D52" caption="52" alignment="right" format="#,##0.###"
                                 dataType="number" :allow-editing="false">
                             </DxColumn>
@@ -313,6 +317,7 @@ export default {
                                 or.D42 = or.D42 + ldata[0].D42;
                                 or.D43 = or.D43 + ldata[0].D43;
                                 or.D50 = or.D50 + ldata[0].D50;
+                                or.D51 = or.D51 + ldata[0].D51;
                                 or.D52 = or.D52 + ldata[0].D52;
                                 or.D53 = or.D53 + ldata[0].D53;
                                 or.D54 = or.D54 + ldata[0].D54;
