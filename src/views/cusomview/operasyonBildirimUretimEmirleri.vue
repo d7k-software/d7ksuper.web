@@ -362,8 +362,8 @@
                     <vs-input
                       class="w-full"
                       placeholder="Yüklü Hammadde"
+                      :value="detayGor.yukluHammadde"
                       disabled
-                      type="number"
                     />
                   </div>
                 </div>
@@ -570,12 +570,11 @@
                     mode="popup"
                   >
                   </DxEditing>
-                  <DxFilterRow :visible="true" />
+                  <DxFilterRow :visible="false" />
                   <DxFilterPanel :visible="false" />
                   <DxFilterBuilderPopup
                     :position="filterBuilderPopupPosition"
                   />
-                  <DxHeaderFilter :visible="false" />
 
                   <DxColumnFixing :enabled="true" />
                   <DxColumn
@@ -802,7 +801,7 @@
       <!-- gizli Tab -->
       <b-tab title="Gizli" title-item-class="mytab">
         <div class="vx-row" style="margin-top: 15px">
-          <div class="vx-col sm:w-6/12 w-full">
+          <div class="vx-col sm:w-3/12 w-full">
             <span>Üretilen Miktar</span>
             <vs-input
               class="w-full"
@@ -811,7 +810,7 @@
               v-model="uretimBildir.uretilenMik"
             />
           </div>
-          <div class="vx-col sm:w-6/12 w-full">
+          <div class="vx-col sm:w-3/12 w-full">
             <span>Üretim Yeterli Stok Miktarı</span>
             <vs-input
               class="w-full"
@@ -819,6 +818,20 @@
               disabled
               v-model="uretimBildir.uretimYeterliStokMik"
             />
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>SKT Tarih</span>
+            <datepicker
+              style="margin-bottom: 20px"
+              v-model="uretimBildir.sktDate"
+              :language="languages.tr"
+              :format="format"
+              monday-first
+            ></datepicker>
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Lot No</span>
+            <vs-input class="w-full" v-model="uretimBildir.lotNo" />
           </div>
           <div class="vx-col sm:w-8/12 w-full"></div>
         </div>
@@ -1200,8 +1213,8 @@
                       width="120px"
                       @click="
                         () => {
-                          selectedEtiket = 'HedefLojistikPaletEtiketi';
-                          yazdir(selectedEtiketRow);
+                          selectedEtiket = 'UcantayStandartPaletEtiketi';
+                          yazdirStandart(selectedEtiketRow);
                         }
                       "
                       >Yazdır</vs-button
@@ -1220,7 +1233,7 @@
                       @click="
                         () => {
                           selectedEtiket = 'HedefLojistikPaletEtiketi';
-                          yazdir(selectedEtiketRow);
+                          hedefyazdir(selectedEtiketRow);
                         }
                       "
                       >Yazdır</vs-button
@@ -1238,8 +1251,8 @@
                       width="120px"
                       @click="
                         () => {
-                          selectedEtiket = 'HedefLojistikPaletEtiketi';
-                          yazdir(selectedEtiketRow);
+                          selectedEtiket = 'ErtiPaletEtiketi';
+                          ertiyazdir(selectedEtiketRow);
                         }
                       "
                       >Yazdır</vs-button
@@ -1262,10 +1275,25 @@
           error-level="L"
           ref="qrGenerator"
         ></qr-code>
+        <qr-code
+          style="display: none"
+          :text="barcode.serinoQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="serinoqrGenerator"
+        ></qr-code>
         <barcode
           style="display: none"
           ref="barcodeGeneratorparti"
           :value="barcode.partiNo"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+        <barcode
+          style="display: none"
+          ref="barcodeGeneratoreankod"
+          :value="barcode.eankod"
           tag="img"
           :options="{ format: 'CODE128' }"
         />
@@ -1280,6 +1308,13 @@
           style="display: none"
           ref="barcodeGeneratorskt"
           :value="barcode.sktTarih"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+        <barcode
+          style="display: none"
+          ref="barcodeGeneratortoplam"
+          :value="barcode.toplabarkod"
           tag="img"
           :options="{ format: 'CODE128' }"
         />
@@ -1335,11 +1370,14 @@ import DatePicker from "vue2-datepicker";
 import _etiket from "../../components/etiket";
 import VueQRCodeComponent from "vue-qr-generator";
 import VueBarcode from "@chenfengyuan/vue-barcode";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
 export default {
   components: {
     VueQRCodeComponent,
     barcode: VueBarcode,
     BTabs,
+    lang,
     BTab,
     BarcodeCamera,
     DxDataGrid,
@@ -1381,9 +1419,12 @@ export default {
     DxSummary,
     DxTotalItem,
     DatePicker,
+    Datepicker,
   },
   data() {
     return {
+      languages: lang,
+      format: "dd/MM/yyyy",
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
@@ -1417,6 +1458,9 @@ export default {
         uretimTarih: "bos",
         sktTarih: "bos",
         barcodeValue: "",
+        serinoQr: "",
+        eankod: "bos",
+        toplabarkod: "bos",
       },
       dataSourceEtiket: new DataSource({
         store: new ArrayStore({
@@ -1443,7 +1487,9 @@ export default {
       tabActive: true,
       uretimBildir: {
         uretilenMik: "",
-        uretimYeterliStokMik: 200,
+        uretimYeterliStokMik: 0,
+        sktDate: "",
+        lotNo: "",
       },
       detayGor: {
         operator: "",
@@ -1466,6 +1512,7 @@ export default {
         plBitisTarih: "",
         plSure: "",
         isEMriMik: 0,
+        yukluHammadde: 0,
       },
     };
   },
@@ -1484,16 +1531,14 @@ export default {
         notify("Lütfen Üretim Miktarı Giriniz !", "error", 1200);
         return;
       }
-      if (
-        this.uretimBildir.uretimYeterliStokMik == "" ||
-        this.uretimBildir.uretimYeterliStokMik == 0
-      ) {
-        notify("Lütfen Yeterli Stok Miktarı Giriniz !", "error", 1200);
+      if (this.uretimBildir.uretimYeterliStokMik == "") {
+        notify("Üretim İçin Yeterli Stok Miktarı Boş Olamaz !", "error", 1200);
         return;
       }
-      console.log(this.uretimBildir, "geldi");
+
       if (this.tabIndex == 1) {
-        this.tabIndex = 2;
+        //gizli Taba Gidiyr
+        this.tabIndex = 4;
         this.popupUretimBildir = false;
       }
     },
@@ -1507,6 +1552,12 @@ export default {
       this.seciliSatir = [];
       this.uretimBildir.uretilenMik = "";
       this.uretimBildir.uretimYeterliStokMik = "";
+      this.dataSourceEtiket = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
     },
     async vardiyaBaslaEdit() {
       this.seciliVardiya = "4-12";
@@ -1758,6 +1809,9 @@ export default {
         metin1: this.detayGor.evrakNo,
         queryKey: "LogoOperasyonBildirimTuketilmesiGerekenHammaddeler",
       };
+
+      var yuk_mik = 500000;
+
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
@@ -1782,7 +1836,7 @@ export default {
                   this.$vs.loading.close();
                   if (response01.status == 200) {
                     var satir = JSON.parse(response01.data.data.dataJson);
-                    console.log(satir);
+                    //console.log(satir);
                     or.STOK_MIKTAR = satir[0].STOK;
                     or.URETEBILECEKBIRIM = this.seciliSatir.BIRIM;
                     if (
@@ -1790,15 +1844,24 @@ export default {
                       or.IHTIYAC_MIKTAR > 0 &&
                       this.detayGor.pUretimMiktar
                     ) {
-                      or.URETEBILECEKMIKTAR =
-                        or.STOK_MIKTAR /
-                        (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik);
+                      or.URETEBILECEKMIKTAR = Number(
+                        Math.round(
+                          or.STOK_MIKTAR /
+                            (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
+                        ).toFixed(0)
+                      );
                     } else {
                       or.URETEBILECEKMIKTAR = 0;
                     }
+                    if (yuk_mik > or.URETEBILECEKMIKTAR) {
+                      yuk_mik = or.URETEBILECEKMIKTAR;
+                    }
                   } else {
                     or.STOK_MIKTAR = 0;
+                    yuk_mik = 0;
                   }
+                  this.detayGor.yukluHammadde = yuk_mik + " " + or.BIRIM;
+                  this.uretimBildir.uretimYeterliStokMik = yuk_mik;
                   this.operasyondataSource
                     .store()
                     .insert(or)
@@ -2420,15 +2483,17 @@ export default {
 
     // Üretim Kayıtları İstekleri Buradan Altta
 
-    async yazdir(selectedEtiketRow) {
-      console.log(selectedEtiketRow);
-      this.barcode.anlikQr = selectedEtiketRow.AD;
-      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
-      this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
-      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
-      this.barcode.barcodeValue = selectedEtiketRow.SKT_TARIH;
+    //Ucantay Standart Palet Etiketi
+    async yazdirStandart(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKOD;
+      this.yazdirPopup = false;
+
       var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.etiketeGonder(etiket, selectedEtiketRow);
+      var printContent = await this.standartetiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
       this.yazdirPopup = false;
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
@@ -2438,6 +2503,118 @@ export default {
       myWindow.document.close();
       myWindow.focus();
     },
+    standartetiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@EANKOD",
+        this.$refs.barcodeGeneratoreankod.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBER);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.MUSTERIADI);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll("@MPSNO", data.MPSNO);
+      return etiket;
+    },
+    //ERTI Palet Etiketi
+    async ertiyazdir(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKOD;
+      this.barcode.toplabarkod =
+        selectedEtiketRow.SERINO +
+        selectedEtiketRow.LOTNUMBER.replaceAll(".", "") +
+        selectedEtiketRow.SKT_TARIH.replaceAll("/", "");
+      this.yazdirPopup = false;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.ertietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+
+    ertietiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@TOPLABARKOD",
+        this.$refs.barcodeGeneratortoplam.$el.src
+      );
+      etiket = etiket.replaceAll(
+        "@EANKOD",
+        this.$refs.barcodeGeneratoreankod.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBER);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.MUSTERIADI);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll("@MPSNO", data.MPSNO);
+      return etiket;
+    },
+    //HEDEF PALET ETİKETİ
+    async hedefyazdir(selectedEtiketRow) {
+      this.barcode.anlikQr = selectedEtiketRow.AD;
+      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
+      this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
+      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
+      this.barcode.barcodeValue = selectedEtiketRow.SKT_TARIH;
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.hedefetiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    hedefetiketeGonder(etiket, data) {
+      etiket = _etiket.etiketbarkodDoldur(
+        etiket,
+        data,
+        this.$refs.qrGenerator.$el.children[1].src,
+        this.$refs.barcodeGeneratorparti.$el.src,
+        this.$refs.barcodeGeneratoruretim.$el.src,
+        this.$refs.barcodeGeneratorskt.$el.src
+      );
+      return etiket;
+    },
+
     async etiketGetir(selectedEtiket) {
       var etiketAdi = selectedEtiket;
       var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
@@ -2448,17 +2625,6 @@ export default {
       } else {
         return "HATA";
       }
-    },
-    etiketeGonder(etiket, data) {
-      etiket = _etiket.etiketbarkodDoldur(
-        etiket,
-        data,
-        this.$refs.qrGenerator.$el.children[1].src,
-        this.$refs.barcodeGeneratorparti.$el.src,
-        this.$refs.barcodeGeneratoruretim.$el.src,
-        this.$refs.barcodeGeneratorskt.$el.src
-      );
-      return etiket;
     },
     async etiketlistele() {
       this.dataSourceEtiket = new DataSource({
@@ -2498,6 +2664,12 @@ export default {
 };
 </script> 
 <style >
+.vs-con-input {
+  color: #911800;
+}
+[dir] .vs-input--input.normal {
+  font-weight: bold;
+}
 .flex-tab-row ul {
   position: relative;
 }
