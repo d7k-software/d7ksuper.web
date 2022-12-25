@@ -24,6 +24,7 @@
               <vs-input
                 placeholder="Barkod"
                 v-model="barcodeCode"
+                @input="listele()"
                 icon-no-border
                 class="w-full"
               />
@@ -39,7 +40,7 @@
             <vs-button
               color="success"
               style="height: %100px; float: right !important"
-              @click="listele"
+              @click="listele()"
             >
               Listele</vs-button
             >
@@ -649,7 +650,7 @@
       <b-tab
         title="Üretim Kayıtları"
         title-item-class="mytab"
-        :disabled="tabActive"
+        :disabled="yazdirtab"
       >
         <div class="vx-row w-full" style="margin-top: 15px">
           <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
@@ -774,12 +775,7 @@
                       background-color: #6c7b8b !important;
                       width: 40px;
                     "
-                    @click="
-                      () => {
-                        yazdirPopup = true;
-                        selectedEtiketRow = data.data;
-                      }
-                    "
+                    @click="getirYazdir(data)"
                   >
                     <vx-tooltip
                       text="Yazdır"
@@ -801,7 +797,7 @@
       <!-- gizli Tab -->
       <b-tab title="Gizli" title-item-class="mytab">
         <div class="vx-row" style="margin-top: 15px">
-          <div class="vx-col sm:w-3/12 w-full">
+          <div class="vx-col sm:w-1/12 w-full">
             <span>Üretilen Miktar</span>
             <vs-input
               class="w-full"
@@ -810,13 +806,55 @@
               v-model="uretimBildir.uretilenMik"
             />
           </div>
-          <div class="vx-col sm:w-3/12 w-full">
-            <span>Üretim Yeterli Stok Miktarı</span>
+
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Fire Miktarı</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              disabled
+              v-model="uretimBildir.fireMik"
+            />
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Iskarta Miktarı</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              disabled
+              v-model="uretimBildir.iskartaMik"
+            />
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Yeterli Stok Mik.</span>
             <vs-input
               class="w-full"
               type="number"
               disabled
               v-model="uretimBildir.uretimYeterliStokMik"
+            />
+          </div>
+          <div class="vx-col sm:w-8/12 w-full"></div>
+        </div>
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Üretim Tarih</span>
+            <datepicker
+              style="margin-bottom: 20px"
+              v-model="uretimBildir.urtDate"
+              :language="languages.tr"
+              :format="format"
+              @input="changeDate()"
+              monday-first
+            ></datepicker>
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Raf Ömrü (Ay)</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              disabled
+              v-model="uretimBildir.rafomur"
             />
           </div>
           <div class="vx-col sm:w-1/12 w-full">
@@ -829,11 +867,46 @@
               monday-first
             ></datepicker>
           </div>
+          <div class="vx-col sm:w-3/12 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample"
+              label="Lot Formatı"
+              @change="lotFormatCikis()"
+              v-model="uretimBildir.lotFormat"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in lotFormats"
+              />
+            </vs-select>
+          </div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Lot No</span>
-            <vs-input class="w-full" v-model="uretimBildir.lotNo" />
+            <vs-input class="w-full" disabled v-model="uretimBildir.lotNo" />
           </div>
-          <div class="vx-col sm:w-8/12 w-full"></div>
+          <div class="vx-col sm:w-2/12 w-full">
+            <span>Formatlı Lot No</span>
+            <vs-input
+              class="w-full"
+              disabled
+              v-model="uretimBildir.lotNoFormatli"
+            />
+          </div>
+          <div class="vx-col sm:w-2/12 w-full"></div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <vs-button
+              color="success"
+              class="w-full"
+              style="height: %100px; float: right !important; margin-top: 20px"
+              @click="uretimBildirPost()"
+            >
+              Bildir</vs-button
+            >
+          </div>
         </div>
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-12/12 w-full">
@@ -850,15 +923,17 @@
               :show-column-headers="true"
               :word-wrap-enabled="true"
               height="650px"
+              @row-updated="neTukettinKontrol"
             >
               <DxEditing
-                :allow-updating="false"
+                :allow-updating="true"
                 :allow-adding="false"
                 :allow-deleting="false"
-                mode="popup"
+                :allow-editing="true"
+                mode="cell"
               >
               </DxEditing>
-              <DxFilterRow :visible="true" />
+              <DxFilterRow :visible="false" />
               <DxFilterPanel :visible="false" />
               <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
               <DxHeaderFilter :visible="false" />
@@ -871,42 +946,47 @@
                 sort-order="desc"
               />
 
-              <DxColumn data-field="STOKKOD" caption="Stok Kodu" />
-              <DxColumn data-field="STOKAD" caption="Stok Adı" />
-
               <DxColumn
-                data-field="STOKMIKTAR"
+                :width="160"
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="STOK_MIKTAR"
                 caption="Stok Miktarı"
                 :width="160"
                 format="#,##0"
                 dataType="number"
+                :allow-editing="false"
               />
               <DxColumn
                 data-field="STOKMIKTARBIRIM"
                 caption="Birim"
                 :width="160"
+                :allow-editing="false"
               />
               <DxColumn
                 data-field="TUKETMENGEREKENMIKTAR"
-                caption="Tüketmen Gereken"
+                caption="Tüketmen Gereken Miktar"
                 :width="160"
-                format="#,##0"
+                format="#,##0.###"
                 dataType="number"
+                :allow-editing="false"
               />
-
               <DxColumn
                 data-field="SENNETUKETTIN"
-                caption="Sen Ne Tükettin"
+                caption="Ne Tükettin"
+                cssClass="ColumnsColor"
                 :width="160"
-                format="#,##0"
+                format="#,##0.###"
                 dataType="number"
-              />
-              <DxColumn
-                data-field="FIRESEBEBI"
-                caption="Fire Sebebi"
-                :width="160"
-                format="#,##0"
-                dataType="number"
+                :allow-editing="true"
               />
 
               <DxColumnFixing :enabled="true" />
@@ -1165,6 +1245,24 @@
             type="number"
             disabled
             v-model="uretimBildir.uretimYeterliStokMik"
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Iskarta Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.iskartaMik"
+          />
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Fire Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.fireMik"
           />
         </div>
       </div>
@@ -1451,7 +1549,9 @@ export default {
 
       yazdirPopup: false,
       selectedEtiketRow: [],
+
       selectedEtiket: "",
+      yazdirtab: true,
       barcode: {
         anlikQr: "",
         partiNo: "bos",
@@ -1485,11 +1585,18 @@ export default {
       seciliSatir: [],
       tabIndex: 0,
       tabActive: true,
+      lotFormats: null,
       uretimBildir: {
-        uretilenMik: "",
+        uretilenMik: 0,
         uretimYeterliStokMik: 0,
-        sktDate: "",
+        urtDate: new Date(),
+        sktDate: new Date(),
+        rafomur: 0,
         lotNo: "",
+        lotNoFormatli: "",
+        lotFormat: "",
+        iskartaMik: 0,
+        fireMik: 0,
       },
       detayGor: {
         operator: "",
@@ -1523,22 +1630,204 @@ export default {
   },
 
   methods: {
+    async uretimBildirPost() {
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+    },
+    changeDate() {
+      this.uretimBildir.sktDate = new Date(
+        this.uretimBildir.urtDate.getTime() +
+          this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      );
+      this.lotFormatCikis();
+    },
+    async lotFormatCikis() {
+      this.uretimBildir.lotNo =
+        this.dayOfTheYear(this.uretimBildir.urtDate) +
+        "." +
+        moment(this.uretimBildir.urtDate).format("YY");
+
+      if (this.uretimBildir.lotFormat == "TLS01") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " TETT: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS02") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " URT: " +
+          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          " TETT: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS03") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " BB: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS04") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " PD: " +
+          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          " BB: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS05") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " PD: " +
+          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          " ED: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS06") {
+        this.uretimBildir.lotNoFormatli =
+          "L: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " BB: " +
+          moment(this.uretimBildir.sktDate).format("MM/DD/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS07") {
+        this.uretimBildir.lotNoFormatli =
+          "L: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS09") {
+        this.uretimBildir.lotNoFormatli =
+          "L: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " BBD: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
+      if (this.uretimBildir.lotFormat == "TLS10") {
+        this.uretimBildir.lotNoFormatli = "Tanımsız";
+      }
+    },
+
+    dayOfTheYear(date) {
+      var datesay = Math.floor(
+        (date - new Date(date.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24
+      );
+      return ("000" + datesay).substr(-3);
+    },
+    async neTukettinKontrol(e) {
+      var satir = e.data;
+      if (satir.STOK_MIKTAR < satir.SENNETUKETTIN) {
+        notify(
+          "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
+          "error",
+          1200
+        );
+        satir.SENNETUKETTIN = 0;
+        return;
+      }
+    },
+
+    async lotformatgetir() {
+      this.kriterler1 = {
+        queryKey: "UcantayLotFormat",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.lotFormats = satirlar;
+        });
+    },
+    async uretimbildirDataDoldur() {
+      this.uretimdataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+
+      var satirdata = this.operasyondataSource.store()._array;
+      satirdata.forEach((or) => {
+        const reqItem = {
+          KOD: or.KOD,
+          AD: or.AD,
+          STOK_MIKTAR: or.STOK_MIKTAR,
+          STOKMIKTARBIRIM: or.BIRIM,
+          TUKETMENGEREKENMIKTAR:
+            (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
+            (Number(this.uretimBildir.uretilenMik) +
+              Number(this.uretimBildir.iskartaMik) +
+              Number(this.uretimBildir.fireMik)),
+        };
+        this.uretimdataSource
+          .store()
+          .insert(reqItem)
+          .then(() => this.uretimdataSource.reload());
+      });
+    },
     async uretimBildirHesapla() {
       if (
-        this.uretimBildir.uretilenMik == "" ||
-        this.uretimBildir.uretilenMik == 0
+        Number(this.uretimBildir.uretilenMik) +
+          Number(this.uretimBildir.iskartaMik) +
+          Number(this.uretimBildir.fireMik) ==
+        0
       ) {
         notify("Lütfen Üretim Miktarı Giriniz !", "error", 1200);
         return;
       }
-      if (this.uretimBildir.uretimYeterliStokMik == "") {
+      if (Number(this.uretimBildir.uretimYeterliStokMik) == 0) {
         notify("Üretim İçin Yeterli Stok Miktarı Boş Olamaz !", "error", 1200);
+        return;
+      }
+
+      if (
+        Number(this.uretimBildir.uretilenMik) +
+          Number(this.uretimBildir.iskartaMik) +
+          Number(this.uretimBildir.fireMik) >
+        Number(this.uretimBildir.uretimYeterliStokMik)
+      ) {
+        notify(
+          "Üretebileceğiniz Miktar Yeterli Stok Miktarından Fazla Olamaz !",
+          "error",
+          2000
+        );
         return;
       }
 
       if (this.tabIndex == 1) {
         //gizli Taba Gidiyr
         this.tabIndex = 4;
+        this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
+        this.uretimBildir.sktDate = new Date(
+          this.uretimBildir.urtDate.getTime() +
+            this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+        );
+        this.lotformatgetir();
+        this.uretimbildirDataDoldur();
         this.popupUretimBildir = false;
       }
     },
@@ -1550,8 +1839,11 @@ export default {
     },
     tabback() {
       this.seciliSatir = [];
-      this.uretimBildir.uretilenMik = "";
-      this.uretimBildir.uretimYeterliStokMik = "";
+      this.uretimBildir.uretilenMik = 0;
+      this.uretimBildir.iskartaMik = 0;
+      this.uretimBildir.fireMik = 0;
+      this.uretimBildir.uretimYeterliStokMik = 0;
+      this.yazdirtab = true;
       this.dataSourceEtiket = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1723,7 +2015,6 @@ export default {
       }
     },
     async listele() {
-      this.barcodeCode = "01";
       this.tabActive = false;
       if (this.barcodeCode == "" || this.barcodeCode == null) {
         notify("Lütfen Barkod Okutunuz", "error", 2000);
@@ -1772,8 +2063,13 @@ export default {
       if (this.tabIndex == 0) {
         this.tabIndex = 1;
       }
+      this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
+      this.operasyonDetayDoldur();
+      this.tukelilmesiGerekenMalzemeler();
+    },
+    async operasyonDetayDoldur() {
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
       this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
@@ -1790,7 +2086,6 @@ export default {
         this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
       this.detayGor.uretilenMiktar =
         this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
-
       this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
       this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
       this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
@@ -1798,7 +2093,8 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
-
+    },
+    async tukelilmesiGerekenMalzemeler() {
       this.operasyondataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -2476,6 +2772,7 @@ export default {
     listener(listener) {
       this.barcodeCode = listener;
       this.popupCamera = false;
+      this.listele();
     },
     CamClose() {
       this.popupCamera = false;
@@ -2486,7 +2783,7 @@ export default {
     //Ucantay Standart Palet Etiketi
     async yazdirStandart(selectedEtiketRow) {
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
-      this.barcode.eankod = selectedEtiketRow.EANKOD;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -2516,8 +2813,8 @@ export default {
       etiket = etiket.replaceAll("@NET", data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBER);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.MUSTERIADI);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.AD);
       etiket = etiket.replaceAll("@KOD", data.KOD);
@@ -2525,17 +2822,37 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll("@MPSNO", data.MPSNO);
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
       return etiket;
     },
     //ERTI Palet Etiketi
     async ertiyazdir(selectedEtiketRow) {
+      if (
+        selectedEtiketRow.EANKODU == "" ||
+        selectedEtiketRow.EANKODU == null
+      ) {
+        notify("EANKODU Logo ERP de Tanımlı Değil", "error", 2000);
+        return;
+      }
+      if (selectedEtiketRow.LOTNUMBER.length != 6) {
+        notify("Erti Lot Numarası 5 Karakter Olmalı !", "error", 2000);
+        return;
+      }
+      if (
+        selectedEtiketRow.MUSTERIURUNKODU == "" ||
+        selectedEtiketRow.MUSTERIURUNKODU == null
+      ) {
+        notify("Müşteri Ürün Kodu Logo ERP de Tanımlı Değil", "error", 2000);
+        return;
+      }
+
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
-      this.barcode.eankod = selectedEtiketRow.EANKOD;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.barcode.toplabarkod =
-        selectedEtiketRow.SERINO +
+        selectedEtiketRow.EANKODU +
         selectedEtiketRow.LOTNUMBER.replaceAll(".", "") +
-        selectedEtiketRow.SKT_TARIH.replaceAll("/", "");
+        selectedEtiketRow.SKT_TARIH.replaceAll("/", "").substr(0, 4) +
+        selectedEtiketRow.SKT_TARIH.substr(-2);
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -2570,8 +2887,8 @@ export default {
       etiket = etiket.replaceAll("@NET", data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBER);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.MUSTERIADI);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.AD);
       etiket = etiket.replaceAll("@KOD", data.KOD);
@@ -2579,7 +2896,7 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
-      etiket = etiket.replaceAll("@MPSNO", data.MPSNO);
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
       return etiket;
     },
     //HEDEF PALET ETİKETİ
@@ -2614,6 +2931,23 @@ export default {
       );
       return etiket;
     },
+    // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
+    async getirYazdir(data) {
+      var satir = data.data;
+      console.log(satir);
+
+      this.selectedEtiketRow = satir;
+      this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
+      this.selectedEtiketRow.ULKEAD = this.seciliSatir.ULKEAD;
+      this.selectedEtiketRow.CARI_UNVAN = this.seciliSatir.CARI_UNVAN;
+      this.selectedEtiketRow.MUSTERIURUNKODU = this.seciliSatir.MUSTERIURUNKODU;
+      this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
+      this.selectedEtiketRow.NET = this.seciliSatir.NET;
+      this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
+      console.log(this.selectedEtiketRow);
+      console.log(this.seciliSatir);
+      this.yazdirPopup = true;
+    },
 
     async etiketGetir(selectedEtiket) {
       var etiketAdi = selectedEtiket;
@@ -2627,6 +2961,10 @@ export default {
       }
     },
     async etiketlistele() {
+      if (this.detayGor.evrakNo == null || this.detayGor.evrakNo == "") {
+        notify("Lütfen Evrak Detayı Seçiniz !", "error", 1200);
+        return;
+      }
       this.dataSourceEtiket = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -2635,7 +2973,7 @@ export default {
       });
 
       this.kriterler1 = {
-        metin1: "UE.0003 - 0001",
+        metin1: this.detayGor.evrakNo,
         queryKey: "UretimEmirleriListele",
       };
       await this.$http
@@ -2664,6 +3002,16 @@ export default {
 };
 </script> 
 <style >
+.ColumnsColor {
+  background-color: #f8f8ff;
+}
+
+[dir] .vdp-datepicker input {
+  background-color: #f8f8ff;
+}
+[dir] .con-select .vs-select--input {
+  background-color: #f8f8ff;
+}
 .vs-con-input {
   color: #911800;
 }
