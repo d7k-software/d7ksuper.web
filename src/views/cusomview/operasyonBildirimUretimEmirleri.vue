@@ -1795,36 +1795,35 @@ export default {
           }
         }
       });
-      if (req.length != say) {
-        return;
+      if (req.length == say) {
+        var jsonmodel = {
+          modul: "",
+          fireler: req,
+        };
+        var jsonconvert = JSON.stringify(jsonmodel);
+        var request = {
+          FunctionName: "FireFisiOlustur",
+          MacroName: "D7KSUP010",
+          JsonParams: jsonconvert,
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then((response) => {
+            console.log(response);
+            if (response == null) {
+              notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
+              return;
+            }
+          })
+          .catch((response) => {
+            console.log(response);
+            notify(
+              "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              "error",
+              2000
+            );
+          });
       }
-      var jsonmodel = {
-        modul: "",
-        fireler: req,
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
-        FunctionName: "FireFisiOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert,
-      };
-      await this.$http
-        .post("Com/MacroRunnerWithAuth", request)
-        .then((response) => {
-          console.log(response);
-          if (response == null) {
-            notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
-            return;
-          }
-        })
-        .catch((response) => {
-          console.log(response);
-          notify(
-            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-            "error",
-            2000
-          );
-        });
     },
     //Fİre Bildirim Sayfasına Geçiş ve gridi doldurdugum alan
     async fireDetayGir() {
