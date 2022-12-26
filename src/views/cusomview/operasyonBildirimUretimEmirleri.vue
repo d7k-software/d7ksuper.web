@@ -1904,6 +1904,7 @@ export default {
           KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
           AD: this.seciliSatir.ANA_URUN_ACIK,
           KOD: this.seciliSatir.ANA_URUN_KODU,
+          BIRIM : this.seciliSatir.BIRIM,
         },
         uretim: {
           uretilenMik:
