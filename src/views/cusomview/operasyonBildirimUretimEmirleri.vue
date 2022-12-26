@@ -543,12 +543,20 @@
               </div>
             </div>
             <div class="vx-row" style="margin-top: 15px">
-              <div class="vx-col sm:w-12/12 w-full">
+              <div class="vx-col sm:w-4/12 w-full">
                 <label>
                   <h3>
                     Üretim İçin Gerekli Hammadde ve Yardımcı Malzemeler
                   </h3></label
                 >
+              </div>
+              <div class="vx-col sm:w-2/12 w-full">
+                <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
+              </div>
+              <div class="vx-col sm:w-6/12 w-full"></div>
+            </div>
+            <div class="vx-row" style="margin-top: 15px">
+              <div class="vx-col w-full">
                 <DxDataGrid
                   :data-source="operasyondataSource"
                   :remote-operations="false"
@@ -794,16 +802,15 @@
           </div>
         </div>
       </b-tab>
-      <!-- gizli Tab -->
+      <!-- gizli Tab üretim Bildirimi -->
       <b-tab title="Gizli" title-item-class="mytab">
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-1/12 w-full">
             <span>Üretilen Miktar</span>
             <vs-input
               class="w-full"
-              type="number"
               disabled
-              v-model="uretimBildir.uretilenMik"
+              :value="uretimBildir.uretilenMik + ' ' + seciliSatir.BIRIM"
             />
           </div>
 
@@ -811,27 +818,26 @@
             <span>Fire Miktarı</span>
             <vs-input
               class="w-full"
-              type="number"
               disabled
-              v-model="uretimBildir.fireMik"
+              :value="uretimBildir.fireMik + ' ' + seciliSatir.BIRIM"
             />
           </div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Iskarta Miktarı</span>
             <vs-input
               class="w-full"
-              type="number"
               disabled
-              v-model="uretimBildir.iskartaMik"
+              :value="uretimBildir.iskartaMik + ' ' + seciliSatir.BIRIM"
             />
           </div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Yeterli Stok Mik.</span>
             <vs-input
               class="w-full"
-              type="number"
               disabled
-              v-model="uretimBildir.uretimYeterliStokMik"
+              :value="
+                uretimBildir.uretimYeterliStokMik + ' ' + seciliSatir.BIRIM
+              "
             />
           </div>
           <div class="vx-col sm:w-8/12 w-full"></div>
@@ -986,6 +992,131 @@
                 :width="160"
                 format="#,##0.###"
                 dataType="number"
+                :allow-editing="true"
+              />
+
+              <DxColumnFixing :enabled="true" />
+
+              <DxGroupPanel :visible="false" />
+              <DxSearchPanel
+                :visible="false"
+                :highlight-case-sensitive="true"
+              />
+              <DxGrouping :auto-expand-all="false" />
+              <DxPager
+                :allowed-page-sizes="pageSizes"
+                :show-page-size-selector="true"
+              />
+              <DxPaging :page-size="100" />
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
+      <!-- gizli Tab Fire Bildirimi -->
+      <b-tab title="GizliFire" title-item-class="mytab">
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col sm:w-11/12 w-full"></div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <vs-button
+              color="success"
+              class="w-full"
+              style="height: %100px; float: right !important; margin-top: 20px"
+              @click="fireBildirPost()"
+            >
+              Bildir</vs-button
+            >
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col sm:w-12/12 w-full">
+            <DxDataGrid
+              :data-source="firedataSource"
+              :remote-operations="false"
+              :allow-column-resizing="true"
+              :allow-column-reordering="true"
+              column-resizing-mode="widget"
+              :column-min-width="100"
+              :row-alternation-enabled="false"
+              :show-borders="true"
+              :show-row-lines="true"
+              :show-column-headers="true"
+              :word-wrap-enabled="true"
+              height="650px"
+            >
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                :allow-editing="true"
+                mode="cell"
+              >
+              </DxEditing>
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" />
+              <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+              <DxHeaderFilter :visible="false" />
+
+              <DxColumnFixing :enabled="true" />
+              <DxColumn
+                data-field="ID"
+                caption="ID"
+                :visible="false"
+                sort-order="desc"
+              />
+
+              <DxColumn
+                :width="160"
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="STOK_MIKTAR"
+                caption="Stok Miktarı"
+                :width="160"
+                format="#,##0"
+                dataType="number"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="STOKMIKTARBIRIM"
+                caption="Birim"
+                :width="160"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="FIRE_MIKTAR"
+                caption="Fire Miktarı"
+                cssClass="ColumnsColor"
+                :width="160"
+                format="#,##0.###"
+                dataType="number"
+                :allow-editing="true"
+              />
+
+              <DxColumn
+                data-field="SEBEP"
+                caption="Sebep"
+                cssClass="ColumnsColor"
+                :width="160"
+                :allow-editing="true"
+              >
+                <DxLookup
+                  :data-source="fireSebepleri"
+                  display-expr="AD"
+                  value-expr="KOD"
+                />
+              </DxColumn>
+              <DxColumn
+                data-field="ACIKLAMA"
+                caption="Açıklama"
+                cssClass="ColumnsColor"
+                :width="350"
                 :allow-editing="true"
               />
 
@@ -1544,6 +1675,11 @@ export default {
           data: null,
         }),
       }),
+      firedataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
       barcodeCode: "",
       // Etiket aralığı
 
@@ -1586,6 +1722,7 @@ export default {
       tabIndex: 0,
       tabActive: true,
       lotFormats: null,
+      fireSebepleri: null,
       uretimBildir: {
         uretilenMik: 0,
         uretimYeterliStokMik: 0,
@@ -1630,6 +1767,109 @@ export default {
   },
 
   methods: {
+    //Fire Bildirimi Yapılan Kısım Makroyu tetiklediğim yer.
+    async fireBildirPost() {
+      var satirdata = this.firedataSource.store()._array;
+      const req = [];
+      var say = 0;
+      satirdata.forEach((or) => {
+        const reqItem = {
+          AD: or.AD,
+          KOD: or.KOD,
+          STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
+          FIRE_MIKTAR: or.FIRE_MIKTAR,
+          SEBEP: or.SEBEP,
+          ACIKLAMA: or.ACIKLAMA,
+        };
+        if (or.FIRE_MIKTAR > 0) {
+          say = say + 1;
+          if (or.SEBEP == "") {
+            notify(
+              "Fire Sebebi Boş Olamaz Lütfen Seçim Yapınız !",
+              "error",
+              1200
+            );
+            return;
+          } else {
+            req.push(reqItem);
+          }
+        }
+      });
+      if (req.length != say) {
+        return;
+      }
+      var jsonmodel = {
+        modul: "",
+        fireler: req,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "FireFisiOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: jsonconvert,
+      };
+      await this.$http
+        .post("Com/MacroRunnerWithAuth", request)
+        .then((response) => {
+          console.log(response);
+          if (response == null) {
+            notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
+            return;
+          }
+        })
+        .catch((response) => {
+          console.log(response);
+          notify(
+            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            "error",
+            2000
+          );
+        });
+    },
+    //Fİre Bildirim Sayfasına Geçiş ve gridi doldurdugum alan
+    async fireDetayGir() {
+      if (this.tabIndex == 1) {
+        this.tabIndex = 5;
+        this.firedataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+          }),
+        });
+        this.fireSebepleriGetir();
+
+        var satirdata = this.operasyondataSource.store()._array;
+        satirdata.forEach((or) => {
+          const reqItem = {
+            KOD: or.KOD,
+            AD: or.AD,
+            STOK_MIKTAR: or.STOK_MIKTAR,
+            STOKMIKTARBIRIM: or.BIRIM,
+            FIRE_MIKTAR: 0,
+            SEBEP: "",
+            ACIKLAMA: "",
+          };
+          this.firedataSource
+            .store()
+            .insert(reqItem)
+            .then(() => this.firedataSource.reload());
+        });
+      }
+    },
+    //Fire Bildirimi Yaparken Seçme kısmının datasını getiriyor
+    async fireSebepleriGetir() {
+      //
+      this.kriterler1 = {
+        queryKey: "OperasyonBildirimFireSebepleri",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.fireSebepleri = satirlar;
+        });
+    },
+
+    //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
       if (
         this.uretimBildir.lotFormat == null ||
@@ -1638,7 +1878,84 @@ export default {
         notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
         return;
       }
+      var satirdata = this.uretimdataSource.store()._array;
+      const req = [];
+      satirdata.forEach((or) => {
+        const reqItem = {
+          AD: or.AD,
+          KOD: or.KOD,
+          STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
+          TUKETMENGEREKENMIKTAR: or.TUKETMENGEREKENMIKTAR,
+          SENNETUKETTIN: or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN,
+        };
+        req.push(reqItem);
+      });
+      this.uretimBildir.sktDate = moment(this.uretimBildir.sktDate).format(
+        "YYYY/MM/DD"
+      );
+      this.uretimBildir.urtDate = moment(this.uretimBildir.urtDate).format(
+        "YYYY/MM/DD"
+      );
+
+      var jsonmodel = {
+        modul: "",
+        operasyon: {
+          UE_NO: this.seciliSatir.UE_NO,
+          ISEMRI_NO: this.seciliSatir.ISEMRI_NO,
+          KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
+          AD: this.seciliSatir.ANA_URUN_ACIK,
+          KOD: this.seciliSatir.ANA_URUN_KODU,
+        },
+        uretim: {
+          uretilenMik:
+            this.uretimBildir.uretilenMik == ""
+              ? 0
+              : this.uretimBildir.uretilenMik,
+          urtDate: moment(this.uretimBildir.urtDate).format("YYYY/MM/DD"),
+          sktDate: moment(this.uretimBildir.sktDate).format("YYYY/MM/DD"),
+          lotNo: this.uretimBildir.lotNo,
+          lotNoFormatli: this.uretimBildir.lotNoFormatli,
+          iskartaMik:
+            this.uretimBildir.iskartaMik == ""
+              ? 0
+              : this.uretimBildir.iskartaMik,
+          fireMik:
+            this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik,
+        },
+        tuketim: req,
+      };
+      console.log(jsonmodel);
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "UretimFisiOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: jsonconvert,
+      };
+
+      await this.$http
+        .post("Com/MacroRunnerWithAuth", request)
+        .then((response) => {
+          console.log(response);
+          if (response == null) {
+            notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
+            return;
+          }
+        })
+        .catch((response) => {
+          console.log(response);
+          notify(
+            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            "error",
+            2000
+          );
+        });
+
+      if (response.result == false) {
+      } else {
+      }
     },
+    //Üretim Gününü değiştirince otomatik hesap
     changeDate() {
       this.uretimBildir.sktDate = new Date(
         this.uretimBildir.urtDate.getTime() +
@@ -1646,6 +1963,7 @@ export default {
       );
       this.lotFormatCikis();
     },
+    // lot formatını seçince aktivitesi
     async lotFormatCikis() {
       this.uretimBildir.lotNo =
         this.dayOfTheYear(this.uretimBildir.urtDate) +
@@ -1732,13 +2050,14 @@ export default {
         this.uretimBildir.lotNoFormatli = "Tanımsız";
       }
     },
-
+    // Yılın Kaçıncı günü hesabı
     dayOfTheYear(date) {
       var datesay = Math.floor(
         (date - new Date(date.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24
       );
       return ("000" + datesay).substr(-3);
     },
+    // Üretim bildirimi yaparken satırlarda tüketimleri editleyince stok miktarından büyükse uyarı veriyor
     async neTukettinKontrol(e) {
       var satir = e.data;
       if (satir.STOK_MIKTAR < satir.SENNETUKETTIN) {
@@ -1751,7 +2070,7 @@ export default {
         return;
       }
     },
-
+    // üretim bildirimi yaparken lot formatları sorgudan getiriyor
     async lotformatgetir() {
       this.kriterler1 = {
         queryKey: "UcantayLotFormat",
@@ -2030,7 +2349,7 @@ export default {
         queryKey: "LogoOperasyonBildirimBarkodCikis",
         args: [
           {
-            key: "@OPERATOR",
+            key: "@KRITER1",
             value: this.barcodeCode.toString(),
           },
         ],
@@ -2060,15 +2379,47 @@ export default {
         });
     },
     async detayGit(data) {
-      if (this.tabIndex == 0) {
-        this.tabIndex = 1;
-      }
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      this.operasyonDetayDoldur();
-      this.tukelilmesiGerekenMalzemeler();
+      this.operasyonDetayYenile();
     },
+    //Seçili satırı yenilemek için kullanıyorum
+    async operasyonDetayYenile() {
+      var request = {
+        queryKey: "LogoOperasyonBildirimBarkodCikis",
+        args: [
+          {
+            key: "@KRITER1",
+            value: this.seciliSatir.ISEMRI_NO,
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.seciliSatir = satirlar[0];
+            if (this.seciliSatir.KARSILAMA_AMBARI == "") {
+              this.tabIndex = 0;
+              this.seciliSatir = [];
+              this.tabback();
+              notify(
+                "Seçtiğiniz İş Emrinin Karşılama Ambarı Boş Lütfen Logo Denışmanınız İle Görüşün !",
+                "error",
+                2000
+              );
+              return;
+            }
+            notify("İşlem Başarılı", "success", 2000);
+            this.operasyonDetayDoldur();
+          }
+        });
+    },
+    //Seçili satır datasını ekran güncellemede kullanıyorum
     async operasyonDetayDoldur() {
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
@@ -2093,6 +2444,8 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+      this.tabIndex = 1;
+      this.tukelilmesiGerekenMalzemeler();
     },
     async tukelilmesiGerekenMalzemeler() {
       this.operasyondataSource = new DataSource({
@@ -2156,7 +2509,8 @@ export default {
                     or.STOK_MIKTAR = 0;
                     yuk_mik = 0;
                   }
-                  this.detayGor.yukluHammadde = yuk_mik + " " + or.BIRIM;
+                  this.detayGor.yukluHammadde =
+                    yuk_mik + " " + this.seciliSatir.BIRIM;
                   this.uretimBildir.uretimYeterliStokMik = yuk_mik;
                   this.operasyondataSource
                     .store()
@@ -3030,7 +3384,9 @@ export default {
 .flex-tab-row ul li:nth-child(3) {
   float: left;
 }
-
+.flex-tab-row ul li:nth-child(5) {
+  display: none;
+}
 .flex-tab-row ul li:last-child {
   display: none;
 }
