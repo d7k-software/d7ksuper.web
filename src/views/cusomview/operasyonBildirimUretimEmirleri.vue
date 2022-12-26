@@ -502,6 +502,9 @@
                       @click="
                         {
                           popupUretimBildir = true;
+                          uretimBildir.uretilenMik = 0;
+                          uretimBildir.fireMik = 0;
+                          uretimBildir.iskartaMik = 0;
                         }
                       "
                     >
@@ -510,7 +513,7 @@
                   </div>
                   <div class="vx-col w-full sm:w-6/12">
                     <vs-button
-                      color="#54C1F0"
+                      color="#007AAE"
                       size="large"
                       class="w-full"
                       @click="
@@ -526,7 +529,7 @@
                       Vardiya Başlat
                     </vs-button>
                     <vs-button
-                      color="#007AAE"
+                      color="#54C1F0"
                       size="large"
                       class="w-full"
                       @click="
@@ -702,23 +705,8 @@
                 :allow-adding="false"
                 :allow-deleting="false"
               />
+              <DxColumn data-field="TIP" caption="Tip" />
 
-              <DxColumn
-                :width="100"
-                data-field="URT_TARIH"
-                caption="Üretim Tarih"
-                :allow-editing="false"
-                data-type="date"
-              >
-              </DxColumn>
-              <DxColumn
-                :width="100"
-                data-field="SKT_TARIH"
-                caption="SKT Tarih"
-                :allow-editing="false"
-                data-type="date"
-              >
-              </DxColumn>
               <DxColumn
                 data-field="EVRAKNO"
                 caption="Evrak No"
@@ -765,7 +753,22 @@
                 :allow-editing="false"
               >
               </DxColumn>
-
+              <DxColumn
+                :width="100"
+                data-field="URT_TARIH"
+                caption="Üretim Tarih"
+                :allow-editing="false"
+                data-type="date"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="100"
+                data-field="SKT_TARIH"
+                caption="SKT Tarih"
+                :allow-editing="false"
+                data-type="date"
+              >
+              </DxColumn>
               <DxColumn
                 :width="100"
                 :fixed="true"
@@ -1796,9 +1799,10 @@ export default {
         }
       });
       if (req.length == say) {
+        this.$vs.loading();
         var jsonmodel = {
-          modul: "",
           fireler: req,
+          KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
         };
         var jsonconvert = JSON.stringify(jsonmodel);
         var request = {
@@ -1808,15 +1812,31 @@ export default {
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then((response) => {
-            console.log(response);
-            if (response == null) {
-              notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
+          .then((response0) => {
+            var response = JSON.parse(response0.data.data);
+
+            if (response.result == true) {
+              notify(
+                "Bildirim Başarıyla Tamamlandı" + " " + response.message,
+                "success",
+                2000
+              );
+              this.$vs.loading.close();
+              this.operasyonDetayYenile();
+              this.operasyonDetayDoldur();
+            } else {
+              this.$vs.loading.close();
+              console.log();
+              notify(
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                "error",
+                2000
+              );
               return;
             }
           })
           .catch((response) => {
-            console.log(response);
+            this.$vs.loading.close();
             notify(
               "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
               "error",
@@ -1889,13 +1909,8 @@ export default {
         };
         req.push(reqItem);
       });
-      this.uretimBildir.sktDate = moment(this.uretimBildir.sktDate).format(
-        "YYYY/MM/DD"
-      );
-      this.uretimBildir.urtDate = moment(this.uretimBildir.urtDate).format(
-        "YYYY/MM/DD"
-      );
 
+      this.$vs.loading();
       var jsonmodel = {
         modul: "",
         operasyon: {
@@ -1904,7 +1919,7 @@ export default {
           KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
           AD: this.seciliSatir.ANA_URUN_ACIK,
           KOD: this.seciliSatir.ANA_URUN_KODU,
-          BIRIM : this.seciliSatir.BIRIM,
+          BIRIM: this.seciliSatir.BIRIM,
         },
         uretim: {
           uretilenMik:
@@ -1935,25 +1950,34 @@ export default {
 
       await this.$http
         .post("Com/MacroRunnerWithAuth", request)
-        .then((response) => {
-          console.log(response);
-          if (response == null) {
-            notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 1200);
-            return;
+        .then((response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            notify(
+              "Bildirim Başarıyla Tamamlandı" + " " + response.message,
+              "success",
+              2000
+            );
+            this.$vs.loading.close();
+            this.operasyonDetayYenile();
+            this.operasyonDetayDoldur();
+          } else {
+            this.$vs.loading.close();
+            notify(
+              "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              "error",
+              2000
+            );
           }
         })
-        .catch((response) => {
-          console.log(response);
+        .catch((error) => {
+          this.$vs.loading.close();
           notify(
-            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + error.message,
             "error",
             2000
           );
         });
-
-      if (response.result == false) {
-      } else {
-      }
     },
     //Üretim Gününü değiştirince otomatik hesap
     changeDate() {
@@ -2137,18 +2161,17 @@ export default {
         return;
       }
 
-      if (this.tabIndex == 1) {
-        //gizli Taba Gidiyr
-        this.tabIndex = 4;
-        this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
-        this.uretimBildir.sktDate = new Date(
-          this.uretimBildir.urtDate.getTime() +
-            this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
-        );
-        this.lotformatgetir();
-        this.uretimbildirDataDoldur();
-        this.popupUretimBildir = false;
-      }
+      //gizli Taba Gidiyr
+      this.popupUretimBildir = false;
+
+      this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
+      this.uretimBildir.sktDate = new Date(
+        this.uretimBildir.urtDate.getTime() +
+          this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      );
+      await this.lotformatgetir();
+      await this.uretimbildirDataDoldur();
+      this.tabIndex = 4;
     },
     tabnext() {
       if (this.seciliSatir.length == 0) {
@@ -2252,6 +2275,7 @@ export default {
             });
 
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.SATIRID = cevap[0].ID;
@@ -2302,6 +2326,7 @@ export default {
           this.$vs.loading.close();
           this.popupVardiyaBitir = false;
           if (response.status == 200) {
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.VARDIYA_STATU = "BITTI";
@@ -2383,6 +2408,7 @@ export default {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       this.operasyonDetayYenile();
+      this.operasyonDetayDoldur();
     },
     //Seçili satırı yenilemek için kullanıyorum
     async operasyonDetayYenile() {
@@ -2415,7 +2441,6 @@ export default {
               return;
             }
             notify("İşlem Başarılı", "success", 2000);
-            this.operasyonDetayDoldur();
           }
         });
     },
@@ -2477,6 +2502,7 @@ export default {
             satirlar.forEach(async (or) => {
               this.kriterler1 = {
                 metin1: or.KOD,
+                metin2: this.seciliSatir.KARSILAMA_AMBARI.toString(),
                 queryKey: "LogoOperasyonBildirimStokGetir",
               };
               await this.$http
@@ -2621,6 +2647,7 @@ export default {
               position: "top-center",
             });
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.SATIRID = cevap[0].ID;
@@ -2709,6 +2736,7 @@ export default {
               position: "top-center",
             });
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.SATIRID = cevap[0].ID;
@@ -2821,6 +2849,7 @@ export default {
             });
 
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
                 a.SATIRID = cevap[0].ID;
@@ -2950,6 +2979,7 @@ export default {
               position: "top-center",
             });
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.SATIRID = cevap[0].ID;
@@ -3040,6 +3070,7 @@ export default {
               position: "top-center",
             });
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach((a) => {
               if (a.SATIRID == this.seciliSatir.SATIRID) {
                 a.SATIRID = cevap[0].ID;
@@ -3328,7 +3359,7 @@ export default {
 
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
-        queryKey: "UretimEmirleriListele",
+        queryKey: "UretimFisleriListele",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -3354,8 +3385,8 @@ export default {
     },
   },
 };
-</script> 
-<style >
+</script>
+<style>
 .ColumnsColor {
   background-color: #f8f8ff;
 }
