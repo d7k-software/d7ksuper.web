@@ -711,6 +711,7 @@
                 data-field="EVRAKNO"
                 caption="Evrak No"
                 :allow-editing="false"
+                sort-order="desc"
               />
               <DxColumn
                 data-field="LOTNUMBER"
@@ -1045,6 +1046,7 @@
               :show-column-headers="true"
               :word-wrap-enabled="true"
               height="650px"
+              @row-updated="fireSatirKontrol"
             >
               <DxEditing
                 :allow-updating="true"
@@ -1365,7 +1367,7 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <span>Üretilen Miktar</span>
+          <span>Üretim Miktarı</span>
           <vs-input
             class="w-full"
             type="number"
@@ -1826,7 +1828,7 @@ export default {
               this.operasyonDetayDoldur();
             } else {
               this.$vs.loading.close();
-              console.log();
+
               notify(
                 "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
                 "error",
@@ -1887,7 +1889,19 @@ export default {
           this.fireSebepleri = satirlar;
         });
     },
-
+    // Fire girilen Tabloda Satır değerleri kontrolü
+    async fireSatirKontrol(e) {
+      var satir = e.data;
+      if (satir.STOK_MIKTAR < satir.FIRE_MIKTAR) {
+        notify(
+          "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
+          "error",
+          1200
+        );
+        satir.FIRE_MIKTAR = 0;
+        return;
+      }
+    },
     //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
       if (
@@ -1939,9 +1953,7 @@ export default {
         },
         tuketim: req,
       };
-      console.log(jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
-
       var request = {
         FunctionName: "UretimFisiOlustur",
         MacroName: "D7KSUP010",
@@ -1950,7 +1962,7 @@ export default {
 
       await this.$http
         .post("Com/MacroRunnerWithAuth", request)
-        .then((response0) => {
+        .then(async (response0) => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             notify(
@@ -1958,9 +1970,59 @@ export default {
               "success",
               2000
             );
-            this.$vs.loading.close();
-            this.operasyonDetayYenile();
-            this.operasyonDetayDoldur();
+            var sendurtMiktari =
+              this.uretimBildir.uretilenMik == ""
+                ? 0
+                : this.uretimBildir.uretilenMik;
+            var sendiskMiktari =
+              this.uretimBildir.iskartaMik == ""
+                ? 0
+                : this.uretimBildir.iskartaMik;
+            var sendfireMiktari =
+              this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik;
+
+            var request2 = {
+              queryKey: "LogoOperasyonUrtIskFireBildir",
+              args: [
+                {
+                  key: "@ID",
+                  value: this.seciliSatir.SATIRID.toString(),
+                },
+                {
+                  key: "@FIRE_MIKTARI",
+                  value: sendfireMiktari.toString(),
+                },
+                {
+                  key: "@ISKARTA_MIKTARI",
+                  value: sendiskMiktari.toString(),
+                },
+                {
+                  key: "@URETIM_MIKTARI",
+                  value: sendurtMiktari.toString(),
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", request2)
+              .then((response2) => {
+                this.$vs.loading.close();
+                if (response2.status == 200) {
+                  notify("Bildirim Başarıyla Tamamlandı", "success", 2000);
+                  this.$vs.loading.close();
+                  this.operasyonDetayYenile();
+                  this.operasyonDetayDoldur();
+                }
+              })
+              .catch((error) => {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.message,
+                  color: "danger",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+              });
           } else {
             this.$vs.loading.close();
             notify(
@@ -2093,6 +2155,15 @@ export default {
         satir.SENNETUKETTIN = 0;
         return;
       }
+      if (satir.SENNETUKETTIN < satir.TUKETMENGEREKENMIKTAR) {
+        notify(
+          "Tüketimin Tüketmen gereken miktardan küçük olamaz !",
+          "error",
+          1200
+        );
+        satir.SENNETUKETTIN = 0;
+        return;
+      }
     },
     // üretim bildirimi yaparken lot formatları sorgudan getiriyor
     async lotformatgetir() {
@@ -2114,6 +2185,7 @@ export default {
       });
 
       var satirdata = this.operasyondataSource.store()._array;
+
       satirdata.forEach((or) => {
         const reqItem = {
           KOD: or.KOD,
@@ -2126,6 +2198,7 @@ export default {
               Number(this.uretimBildir.iskartaMik) +
               Number(this.uretimBildir.fireMik)),
         };
+
         this.uretimdataSource
           .store()
           .insert(reqItem)
@@ -2192,6 +2265,30 @@ export default {
           key: "ID",
         }),
       });
+      this.operasyondataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.uretimdataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.firedataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.dataSourceEtiket = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
     },
     async vardiyaBaslaEdit() {
       this.seciliVardiya = "4-12";
@@ -2220,6 +2317,14 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
             value: "0",
           },
           {
@@ -2385,12 +2490,7 @@ export default {
         .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center",
-            });
+            notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.barcodeCode = "";
 
@@ -2401,6 +2501,15 @@ export default {
                 .then(() => this.dataSource.reload());
             });
           }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
     async detayGit(data) {
@@ -2424,10 +2533,11 @@ export default {
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+
             this.seciliSatir = satirlar[0];
             if (this.seciliSatir.KARSILAMA_AMBARI == "") {
               this.tabIndex = 0;
@@ -2439,6 +2549,9 @@ export default {
                 2000
               );
               return;
+            } else {
+              await this.operasyonDetayDoldur();
+              await this.tukelilmesiGerekenMalzemeler();
             }
             notify("İşlem Başarılı", "success", 2000);
           }
@@ -2470,7 +2583,6 @@ export default {
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
       this.tabIndex = 1;
-      this.tukelilmesiGerekenMalzemeler();
     },
     async tukelilmesiGerekenMalzemeler() {
       this.operasyondataSource = new DataSource({
@@ -2511,7 +2623,7 @@ export default {
                   this.$vs.loading.close();
                   if (response01.status == 200) {
                     var satir = JSON.parse(response01.data.data.dataJson);
-                    //console.log(satir);
+
                     or.STOK_MIKTAR = satir[0].STOK;
                     or.URETEBILECEKBIRIM = this.seciliSatir.BIRIM;
                     if (
@@ -2519,12 +2631,12 @@ export default {
                       or.IHTIYAC_MIKTAR > 0 &&
                       this.detayGor.pUretimMiktar
                     ) {
-                      or.URETEBILECEKMIKTAR = Number(
-                        Math.round(
-                          or.STOK_MIKTAR /
-                            (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
-                        ).toFixed(0)
+                      var hesap = Number(
+                        or.STOK_MIKTAR /
+                          (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
                       );
+
+                      or.URETEBILECEKMIKTAR = Number(Math.floor(hesap));
                     } else {
                       or.URETEBILECEKMIKTAR = 0;
                     }
@@ -2538,6 +2650,7 @@ export default {
                   this.detayGor.yukluHammadde =
                     yuk_mik + " " + this.seciliSatir.BIRIM;
                   this.uretimBildir.uretimYeterliStokMik = yuk_mik;
+
                   this.operasyondataSource
                     .store()
                     .insert(or)
@@ -2565,12 +2678,12 @@ export default {
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (this.seciliSatir.STATU != "A") {
-            this.ayarOlustur();
+            await this.ayarOlustur();
           } else {
-            this.ayarBitir();
+            await this.ayarBitir();
           }
         })
         .catch((error) => {
@@ -2602,6 +2715,14 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
             value: "0",
           },
           {
@@ -2691,6 +2812,14 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
             value: "0",
           },
           {
@@ -2803,6 +2932,14 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
             value: "0",
           },
           {
@@ -2933,6 +3070,14 @@ export default {
             value: "0",
           },
           {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
+            value: "0",
+          },
+          {
             key: "@VARDIYA_STATU",
             value: "",
           },
@@ -3021,6 +3166,14 @@ export default {
           },
           {
             key: "@URETIM_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0",
+          },
+          {
+            key: "@FIRE_MIKTARI",
             value: "0",
           },
           {
@@ -3319,7 +3472,6 @@ export default {
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
     async getirYazdir(data) {
       var satir = data.data;
-      console.log(satir);
 
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
@@ -3329,8 +3481,7 @@ export default {
       this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
       this.selectedEtiketRow.NET = this.seciliSatir.NET;
       this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
-      console.log(this.selectedEtiketRow);
-      console.log(this.seciliSatir);
+
       this.yazdirPopup = true;
     },
 
