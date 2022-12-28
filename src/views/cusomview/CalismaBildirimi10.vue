@@ -830,22 +830,24 @@
       :active.sync="popupVardiyaSec"
       ><div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Vardiya Seçiniz</b>
+          <b>Lütfen Vardiya Seçiniz</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
-        <table v-for="vardiya in vardiyalar">
-          <tr>
-            <th class="header">
-              <vs-button
-                style="width: 140px; padding: 5px"
-                @click="vardiyaSec(vardiya)"
-                >{{ vardiya.VARDIYAKOD }}
-              </vs-button>
-            </th>
-          </tr>
-        </table>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <table v-for="vardiya in vardiyalar">
+            <tr>
+              <th class="header" style="border: none !important">
+                <vs-button class="w-full" @click="vardiyaSec(vardiya)"
+                  >{{ vardiya.VARDIYAKOD }}
+                </vs-button>
+              </th>
+            </tr>
+          </table>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
       </div>
     </vs-popup>
 
@@ -903,17 +905,19 @@
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
-        <table v-for="vardiya in vardiyalar">
-          <tr>
-            <th class="header">
-              <vs-button
-                style="width: 140px; padding: 5px"
-                @click="vardiyaUretimSec(vardiya)"
-                >{{ vardiya.VARDIYAKOD }}
-              </vs-button>
-            </th>
-          </tr>
-        </table>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <table v-for="vardiya in vardiyalar">
+            <tr>
+              <th class="header" style="border: none !important">
+                <vs-button class="w-full" @click="vardiyaUretimSec(vardiya)"
+                  >{{ vardiya.VARDIYAKOD }}
+                </vs-button>
+              </th>
+            </tr>
+          </table>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1651,14 +1655,13 @@ export default {
     },
     async operatorGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimVardiyalar",
+        queryKey: "CalismaBildirimOperatorGetir",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.operatorler = JSON.parse(response.data.data.dataJson);
-      console.log(this.operatorler);
     },
     async tezgahGruplariGetir() {
       this.kriterler1 = {
