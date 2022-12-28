@@ -30,21 +30,7 @@
               />
             </vx-input-group>
           </div>
-          <div class="vx-col w-full lg:w-3/12"></div>
-
-          <div class="vx-col w-full lg:w-4/12"></div>
-          <div
-            class="vx-col w-full lg:w-1/12"
-            style="float: right !important; margin-top: 20px"
-          >
-            <vs-button
-              color="success"
-              style="height: %100px; float: right !important"
-              @click="listele()"
-            >
-              Listele</vs-button
-            >
-          </div>
+          <div class="vx-col w-full lg:w-9/12"></div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full">
@@ -2348,7 +2334,7 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      console.log(data);
+
       this.operasyonDetayYenile();
       this.operasyonDetayDoldur();
     },
@@ -2388,6 +2374,15 @@ export default {
             }
             notify("İşlem Başarılı", "success", 2000);
           }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
     //Seçili satır datasını ekran güncellemede kullanıyorum
@@ -2491,6 +2486,15 @@ export default {
                 });
             });
           }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
     async vardiyaBaslaEdit() {
@@ -2666,46 +2670,6 @@ export default {
         return;
       }
     },
-    //Ayar Kısmını Değiştiriyorum
-
-    async ayarEdit() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "LogoOperasyonBildirimDuzenle_Bitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString(),
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
-          },
-        ],
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async (response) => {
-          this.$vs.loading.close();
-          if (this.seciliSatir.STATU != "A") {
-            await this.ayarOlustur();
-          } else {
-            await this.ayarBitir();
-          }
-        })
-        .catch((error) => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center",
-          });
-          this.$vs.loading.close();
-        });
-    },
-    //Ayar Edit Artık kullanılmayacak
-
     async ayarOlustur() {
       this.$vs.loading();
       var request = {
@@ -2778,7 +2742,7 @@ export default {
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(async (response) => {
           this.$vs.loading.close();
-          console.log(response);
+
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
@@ -2885,7 +2849,7 @@ export default {
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(async (response) => {
           this.$vs.loading.close();
-          console.log(response);
+
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
@@ -3053,7 +3017,6 @@ export default {
           this.$vs.loading.close();
         });
     },
-
     async durusOlustur(durus) {
       this.$vs.loading();
       var request = {
@@ -3558,6 +3521,15 @@ export default {
                 .then(() => this.dataSourceEtiket.reload());
             });
           }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
   },

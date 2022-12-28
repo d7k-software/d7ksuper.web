@@ -531,6 +531,8 @@
                       @click="
                         {
                           popupUretimBildir = true;
+                          uretimBildir.uretilenMik = 0;
+                          uretimBildir.fireMik = 0;
                         }
                       "
                     >
@@ -572,24 +574,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </b-tab>
-      <b-tab title="Gizli" title-item-class="mytab">
-        <div class="vx-row" style="margin-top: 15px">
-          <div class="vx-col sm:w-3/12 w-full">
-            <span>Üretilen Miktar</span>
-            <vs-input
-              class="w-full"
-              type="number"
-              disabled
-              v-model="uretimBildir.uretilenMik"
-            />
-          </div>
-
-          <div class="vx-col sm:w-9/12 w-full"></div>
-        </div>
-        <div class="vx-row" style="margin-top: 15px">
-          <div class="vx-col sm:w-12/12 w-full"></div>
         </div>
       </b-tab>
     </b-tabs>
@@ -824,7 +808,7 @@
 
     <vs-popup
       class="holamundo"
-      title="Duruş Seç"
+      title="Vardiya Seç"
       height="auto"
       :active.sync="popupVardiyaSec"
       ><div class="text" style="margin: 5% !important">
@@ -886,7 +870,6 @@
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-2/4 w-full">
           <span>Üretilen Miktar</span>
           <vs-input
@@ -895,15 +878,20 @@
             v-model="uretimBildir.uretilenMik"
           />
         </div>
+        <div class="vx-col sm:w-2/4 w-full">
+          <span>Fire Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="uretimBildir.fireMik"
+          />
+        </div>
         <div class="vx-col sm:w-1/2 w-full"></div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            @click="uretimBildirHesapla()"
-            >Hesapla</vs-button
+          <vs-button class="w-full" color="danger" @click="uretimBildirimiYap()"
+            >Üretim Bildirimi Yap</vs-button
           >
         </div>
       </div>
@@ -1002,16 +990,7 @@ export default {
           data: null,
         }),
       }),
-      uretimdataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      }),
-      operasyondataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-        }),
-      }),
+
       barcodeCode: "",
       popupAyar: false,
       popupCamera: false,
@@ -1036,7 +1015,8 @@ export default {
       tabIndex: 0,
       tabActive: true,
       uretimBildir: {
-        uretilenMik: "",
+        uretilenMik: 0,
+        fireMik: 0,
       },
       detayGor: {
         operator: "",
@@ -1070,7 +1050,7 @@ export default {
   },
 
   methods: {
-    async uretimBildirHesapla() {
+    async uretimBildirimiYap() {
       if (
         this.uretimBildir.uretilenMik == "" ||
         this.uretimBildir.uretilenMik == 0
@@ -1078,11 +1058,9 @@ export default {
         notify("Lütfen Üretim Miktarı Giriniz !", "error", 1200);
         return;
       }
-
-      if (this.tabIndex == 1) {
-        this.tabIndex = 2;
-        this.popupUretimBildir = false;
-      }
+      console.log(this.uretimBildir);
+      console.log(this.seciliSatir);
+      this.popupUretimBildir = false;
     },
     tabnext() {
       if (this.seciliSatir.length == 0) {
@@ -1092,8 +1070,8 @@ export default {
     },
     tabback() {
       this.seciliSatir = [];
-      this.uretimBildir.uretilenMik = "";
-      this.uretimBildir.uretimYeterliStokMik = "";
+      this.uretimBildir.uretilenMik = 0;
+      this.uretimBildir.fireMik = 0;
     },
 
     async barkodCikis() {
@@ -1529,9 +1507,7 @@ export default {
 .flex-tab-row ul li:first-child {
   float: left;
 }
-.flex-tab-row ul li:last-child {
-  display: none;
-}
+
 .nav-pills .mytab .nav-link:not(.active) {
   background-color: #4caf50 !important;
   opacity: 0.5;
