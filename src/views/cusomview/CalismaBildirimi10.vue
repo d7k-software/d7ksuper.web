@@ -219,7 +219,7 @@
                     "
                     size="small"
                     style="width: 90px"
-                    @click="uretimBasla(data)"
+                    @click="uretimOperatorBasla(data)"
                   >
                     Üretim Başlat
                   </vs-button>
@@ -618,7 +618,12 @@
             type="border"
             class="w-full"
             @click="
-              ayarDurusEdit({ statu: 'A', duruskod: '', vardiyaStatu: '' })
+              ayarDurusEdit({
+                statu: 'A',
+                duruskod: '',
+                vardiyaStatu: '',
+                durusad: '',
+              })
             "
             >Evet</vs-button
           >
@@ -652,7 +657,12 @@
             type="border"
             class="w-full"
             @click="
-              ayarDurusEdit({ statu: 'U', duruskod: '', vardiyaStatu: '' })
+              ayarDurusEdit({
+                statu: 'U',
+                duruskod: '',
+                vardiyaStatu: '',
+                durusad: '',
+              })
             "
             >Evet</vs-button
           >
@@ -691,6 +701,7 @@
                     statu: 'D',
                     duruskod: durus.DURSEBEPKOD,
                     vardiyaStatu: '',
+                    durusad: durus.DURSEBEPAD,
                   })
                 "
                 >{{ durus.DURSEBEPAD }}
@@ -718,7 +729,12 @@
             type="border"
             class="w-full"
             @click="
-              ayarDurusEdit({ statu: 'U', duruskod: '', vardiyaStatu: '' })
+              ayarDurusEdit({
+                statu: 'U',
+                duruskod: '',
+                vardiyaStatu: '',
+                durusad: '',
+              })
             "
             >Evet</vs-button
           >
@@ -752,7 +768,7 @@
             color="success"
             type="border"
             class="w-full"
-            @click="vardiyaBaslat()"
+            @click="vardiyaOperator()"
             >Evet</vs-button
           >
         </div>
@@ -787,8 +803,9 @@
             @click="
               ayarDurusEdit({
                 statu: seciliSatir.STATU,
-                duruskod: '',
+                duruskod: seciliSatir.DURSEBEPKOD,
                 vardiyaStatu: 'BITTI',
+                durusad: seciliSatir.DURSEBEPAD,
               })
             "
             >Evet</vs-button
@@ -834,6 +851,48 @@
 
     <vs-popup
       class="holamundo"
+      title="Operator Seç"
+      height="auto"
+      :active.sync="popupOperatorSec"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Operator Seçiniz</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            label=""
+            v-model="seciliOperator"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.AD"
+              v-for="(item, index) in operatorler"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="vardiyaBaslat()"
+            >Seç</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+    <!-- Üretim Başlatırken -->
+    <vs-popup
+      class="holamundo"
       title="Duruş Seç"
       height="auto"
       :active.sync="popupVardiyaUretimSec"
@@ -855,6 +914,47 @@
             </th>
           </tr>
         </table>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Operator Seç"
+      height="auto"
+      :active.sync="popupUretimOperatorSec"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Operator Seçiniz</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            label=""
+            v-model="seciliOperator"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.AD"
+              v-for="(item, index) in operatorler"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="uretimOperatorSec()"
+            >Seç</vs-button
+          >
+        </div>
       </div>
     </vs-popup>
     <!-- uretim Bildir -->
@@ -1002,11 +1102,15 @@ export default {
       popupVardiyaBasla: false,
       popupUretimBildir: false,
       popupVardiyaUretimSec: false,
+      popupOperatorSec: false,
+      popupUretimOperatorSec: false,
       uretimBaslaSatir: [],
       pageSizes: [50, 100, 200, 500],
       duruslar: [],
       seciliVardiya: "",
       vardiyalar: [],
+      operatorler: [],
+      seciliOperator: "",
       seciliSatir: [],
       tezgahGruplari: [],
       tezgahlar: [],
@@ -1046,7 +1150,7 @@ export default {
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.tezgahGruplariGetir();
-    // this.tezgahlariGetir();
+    this.operatorGetir();
   },
 
   methods: {
@@ -1061,6 +1165,61 @@ export default {
       console.log(this.uretimBildir);
       console.log(this.seciliSatir);
       this.popupUretimBildir = false;
+      //
+      this.$vs.loading();
+      var jsonmodel = {
+        operasyon: {
+          IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
+          UE_NO: this.seciliSatir.UE_NO,
+          ISEMRI_NO: this.seciliSatir.ISEMRI_NO,
+          AD: this.seciliSatir.ANA_URUN_ACIK,
+          KOD: this.seciliSatir.ANA_URUN_KODU,
+          BIRIM: this.seciliSatir.BIRIM,
+        },
+        uretim: {
+          uretilenMik:
+            this.uretimBildir.uretilenMik == ""
+              ? 0
+              : this.uretimBildir.uretilenMik,
+
+          fireMik:
+            this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik,
+        },
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      console.log(jsonmodel);
+      console.log(jsonconvert);
+      this.$vs.loading.close();
+      return;
+      var request = {
+        FunctionName: "UretimFisiOlustur",
+        MacroName: "D7KSUP010",
+        JsonParams: jsonconvert,
+      };
+
+      await this.$http
+        .post("Com/MacroRunnerWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            notify("Bildirim Başarıyla Tamamlandı", "success", 2000);
+          } else {
+            this.$vs.loading.close();
+            notify(
+              "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              "error",
+              2000
+            );
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          notify(
+            "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + error.message,
+            "error",
+            2000
+          );
+        });
     },
     tabnext() {
       if (this.seciliSatir.length == 0) {
@@ -1183,12 +1342,14 @@ export default {
         });
     },
     async detayGit(data) {
+      this.seciliSatir = [];
+      this.seciliSatir = data.data;
+      await this.detayGorDoldur();
       if (this.tabIndex == 0) {
         this.tabIndex = 1;
       }
-      this.seciliSatir = [];
-      this.seciliSatir = data.data;
-
+    },
+    async detayGorDoldur() {
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
       this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
@@ -1220,13 +1381,24 @@ export default {
 
       this.ayarDurusEdit({
         statu: this.seciliSatir.STATU,
-        duruskod: "",
+        duruskod: this.seciliSatir.DURSEBEPKOD,
         vardiyaStatu: "BASLADI",
+        durusad: this.seciliSatir.DURSEBEPAD,
       });
     },
     async vardiyaBaslat() {
+      if (this.seciliOperator == "" || this.seciliOperator == null) {
+        notify("Lütfen Operator Seçiniz!", "error", 2000);
+        return;
+      }
+      this.popupOperatorSec = false;
       this.popupVardiyaBasla = false;
       this.popupVardiyaSec = true;
+    },
+    async vardiyaOperator() {
+      this.seciliOperator = null;
+      this.popupVardiyaBasla = false;
+      this.popupOperatorSec = true;
     },
     async ayarDurusEdit(data) {
       this.$vs.loading();
@@ -1236,6 +1408,7 @@ export default {
         DURSEBEPKOD: data.duruskod,
         VARDIYA_STATU: data.vardiyaStatu,
         VARDIYA: this.seciliSatir.VARDIYA,
+        OPERATOR: this.seciliOperator,
       };
       this.$vs.loading();
       try {
@@ -1274,7 +1447,9 @@ export default {
                 this.seciliSatir.VARDIYA_STATU = data.vardiyaStatu;
                 this.seciliSatir.SATIRID = cevap.data;
                 a.DURSEBEPKOD = data.duruskod;
+                a.DURSEBEPAD = data.durusad;
                 this.seciliSatir.DURSEBEPKOD = data.duruskod;
+                this.seciliSatir.DURSEBEPAD = data.durusad;
               }
             });
           });
@@ -1293,8 +1468,17 @@ export default {
       }
     },
 
-    async uretimBasla(data) {
+    async uretimOperatorSec() {
+      if (this.seciliOperator == "" || this.seciliOperator == null) {
+        notify("Lütfen Operator Seçiniz!", "error", 2000);
+        return;
+      }
+      this.popupUretimOperatorSec = false;
       this.popupVardiyaUretimSec = true;
+    },
+    async uretimOperatorBasla(data) {
+      this.seciliOperator = null;
+      this.popupUretimOperatorSec = true;
       this.uretimBaslaSatir = data.data;
     },
 
@@ -1338,7 +1522,8 @@ export default {
         BITISTARIH: "",
         STATU: "U",
         VARDIYA: this.seciliSatir.VARDIYA,
-        OPERATORKOD: this.seciliSatir.CALISAN_KOD,
+        OPERATORKOD: this.seciliOperator.KOD,
+        OPERATOR: this.seciliOperator.AD,
         DURSEBEPAD: "",
         DURSEBEPKOD: "",
       };
@@ -1463,6 +1648,17 @@ export default {
         this.kriterler1
       );
       this.vardiyalar = JSON.parse(response.data.data.dataJson);
+    },
+    async operatorGetir() {
+      this.kriterler1 = {
+        queryKey: "CalismaBildirimVardiyalar",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.operatorler = JSON.parse(response.data.data.dataJson);
+      console.log(this.operatorler);
     },
     async tezgahGruplariGetir() {
       this.kriterler1 = {
