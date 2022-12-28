@@ -485,14 +485,7 @@
                         seciliSatir.STATU != 'U' ||
                         seciliSatir.VARDIYA_STATU == 'BITTI'
                       "
-                      @click="
-                        {
-                          popupUretimBildir = true;
-                          uretimBildir.uretilenMik = 0;
-                          uretimBildir.fireMik = 0;
-                          uretimBildir.iskartaMik = 0;
-                        }
-                      "
+                      @click="iskartaKodlarıGetir()"
                     >
                       Üretim Bildir
                     </vs-button>
@@ -1710,6 +1703,7 @@ export default {
       seciliVardiya: "",
       vardiyalar: [],
       seciliSatir: [],
+      iskartaKodlari: [],
       tabIndex: 0,
       tabActive: true,
       lotFormats: null,
@@ -1724,6 +1718,7 @@ export default {
         lotNoFormatli: "",
         lotFormat: "",
         iskartaMik: 0,
+        iskartaKod: "",
         fireMik: 0,
       },
       detayGor: {
@@ -1890,6 +1885,56 @@ export default {
         satir.FIRE_MIKTAR = 0;
         return;
       }
+    },
+    //İskarta Kodlarını Getiriyorum
+    //
+    //
+    //Eğerki İskarta Kodu boş gelirse ilertletmeyip Uyarı veriyorum Logo ile görüşün!!!!!
+    async iskartaKodlarıGetir() {
+      console.log(this.seciliSatir);
+      this.kriterler1 = {
+        metin1: this.seciliSatir.ISEMRI_NO,
+        queryKey: "OperasyonBildirimiIsEmrininIskartaKodu",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
+            this.iskartaKodlari = satirlar;
+            console.log(this.iskartaKodlari);
+            this.popupUretimBildir = true;
+            this.uretimBildir.uretilenMik = 0;
+            this.uretimBildir.fireMik = 0;
+            this.uretimBildir.iskartaMik = 0;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: response.message,
+              color: "danger",
+              position: "top-center",
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
     //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
