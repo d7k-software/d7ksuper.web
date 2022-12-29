@@ -131,7 +131,9 @@
       :active.sync="seciliPopup"
       ><div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Siparişin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b>
+          <b>
+            Sevk Emrinin Tüm Bakiyesini Göndermek İstediğinize Eminmisiniz ?</b
+          >
         </p>
       </div>
 
@@ -141,7 +143,7 @@
             color="success"
             type="border"
             class="w-full"
-            @click="tumunukaydet()"
+            @click="tumunuGonder()"
             >Evet</vs-button
           >
         </div>
@@ -165,7 +167,10 @@
       ><div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-10/12" style="float: right"></div>
         <div class="vx-col w-full lg:w-2/12" style="float: right">
-          <vs-button class="w-full" @click="irsaliyeOlustur()"
+          <vs-button
+            :style="`display: ${cevapVer}`"
+            class="w-full"
+            @click="irsaliyeOlustur()"
             >İrsaliye Oluştur</vs-button
           >
         </div>
@@ -185,6 +190,7 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
+            @row-updated="sevkMikKontrol"
           >
             <DxPaging :enabled="false" />
 
@@ -239,9 +245,9 @@
               :allow-editing="false"
             />
             <DxColumn
-              :width="100"
+              :width="130"
               data-field="SF_MIKTAR"
-              caption="Sipariş Miktarı"
+              caption="Sevk Emri Miktarı"
               cssClass="ColumnsColor"
               alignment="right"
               format="#,##0.###"
@@ -280,6 +286,21 @@
             >
             </DxColumn>
           </DxDataGrid>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 1% !important">
+        <div class="vx-col w-full lg:w-9/12" style="float: right"></div>
+        <div class="vx-col w-full lg:w-3/12" style="float: right">
+          <vs-button
+            class="w-full"
+            :style="`display: ${cevapVer}`"
+            @click="
+              () => {
+                seciliPopup = true;
+              }
+            "
+            >TÜMÜNE SEVK EMRİ VER VE GÖNDER</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -376,6 +397,7 @@ export default {
   },
   data() {
     return {
+      cevapVer: "none",
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
@@ -405,11 +427,26 @@ export default {
     };
   },
 
-  mounted() {},
+  mounted() {
+    this.irsaliyeOlusturYetkisi();
+  },
 
   methods: {
     closePopup() {
       this.seciliPopup = false;
+    },
+    async sevkMikKontrol(e) {
+      var satir = e.data;
+      if (satir.SF_MIKTAR - satir.KP_MIKTAR < satir.EDIT_SEVK_MIKTAR) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Emri Bakiyesinden Büyük Giremezsiniz !",
+          color: "danger",
+          position: "top-center",
+        });
+        satir.EDIT_SEVK_MIKTAR = 0;
+        return;
+      }
     },
     async detayGetir(data) {
       this.selectedRow = data.data;
@@ -463,7 +500,11 @@ export default {
                 });
             } else {
               this.aktarimKontrolSatirlari = [];
-              notify("Sevk İrsaliyesi Aktarılmayı Bekliyor !", "error", 2000);
+              notify(
+                "Evrak aktarılmayı bekliyor İrsaliye Logoya aktarılmayı bekliyor. !",
+                "error",
+                2000
+              );
               return;
             }
           }
@@ -530,8 +571,6 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            await this.aktarimKontrol();
-            console.log(satirlar);
 
             satirlar.forEach((or) => {
               or.SEVKADRESI = or.SEVKADRESI + " " + or.AddressCode;
@@ -553,35 +592,174 @@ export default {
         });
     },
     async irsaliyeOlustur() {
-      console.log(this.selectedRow);
       var satirdata = this.detaySource.store()._array;
-      console.log(satirlar);
-      return;
-      const satirlar = [];
-      var say = 0;
+      const evraksatirlari = [];
       satirdata.forEach((or) => {
         const reqItem = {
-          AD: or.AD,
-          KOD: or.KOD,
-          STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
-          FIRE_MIKTAR: or.FIRE_MIKTAR,
-          SEBEP: or.SEBEP,
-          ACIKLAMA: or.ACIKLAMA,
+          Code: or.KOD,
+          NewUnit: or.EDIT_SEVK_MIKTAR,
+          UnitType: or.SF_SF_UNIT,
+          ArtNo: or.ARTNO,
+          SevkEmriId: or.SEVKEMRIID.toString(),
+          SevkEmriNo: or.SEVKEMRINO,
+          price: or.PRICEUNIT,
+          VatRateDB: or.KDV,
         };
         if (or.EDIT_SEVK_MIKTAR > 0) {
-          say = say + 1;
-          if (or.SEBEP == "") {
-            notify(
-              "Fire Sebebi Boş Olamaz Lütfen Seçim Yapınız !",
-              "error",
-              1200
-            );
-            return;
-          } else {
-            satirlar.push(reqItem);
-          }
+          evraksatirlari.push(reqItem);
         }
       });
+      if (evraksatirlari.length > 0) {
+        this.$vs.loading();
+        var jsonmodel = {
+          EvrakBilgileri: {
+            CARIKODU: this.selectedRow.CARIKODU,
+            CARIKODU_AD: this.selectedRow.CARIKODU_AD,
+            AddressCode: this.selectedRow.AddressCode,
+            AMBCODE: this.selectedRow.AMBCODE.toString(),
+          },
+          SatirBilgileri: evraksatirlari,
+        };
+        var jsonconvert = JSON.stringify(jsonmodel);
+        var request = {
+          FunctionName: "HedefSevkIrsaliyesiOlustur",
+          MacroName: "D7KSUP010",
+          JsonParams: jsonconvert,
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then((response0) => {
+            var response = JSON.parse(response0.data.data);
+            if (response.result == true) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              this.detayPopup = false;
+              this.$vs.loading.close();
+            } else {
+              this.$vs.loading.close();
+              return;
+            }
+          })
+          .catch((response) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } else {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+
+    async tumunuGonder() {
+      var satirdata = this.detaySource.store()._array;
+      const evraksatirlari = [];
+      satirdata.forEach((or) => {
+        or.EDIT_SEVK_MIKTAR = or.SF_MIKTAR - or.KP_MIKTAR;
+      });
+      this.seciliPopup = false;
+      satirdata.forEach((or) => {
+        const reqItem = {
+          Code: or.KOD,
+          NewUnit: or.EDIT_SEVK_MIKTAR,
+          UnitType: or.SF_SF_UNIT,
+          ArtNo: or.ARTNO,
+          SevkEmriId: or.SEVKEMRIID.toString(),
+          SevkEmriNo: or.SEVKEMRINO,
+          price: or.PRICEUNIT,
+          VatRateDB: or.KDV,
+        };
+        if (or.EDIT_SEVK_MIKTAR > 0) {
+          evraksatirlari.push(reqItem);
+        }
+      });
+      if (evraksatirlari.length > 0) {
+        this.$vs.loading();
+        var jsonmodel = {
+          EvrakBilgileri: {
+            CARIKODU: this.selectedRow.CARIKODU,
+            CARIKODU_AD: this.selectedRow.CARIKODU_AD,
+            AddressCode: this.selectedRow.AddressCode,
+            AMBCODE: this.selectedRow.AMBCODE.toString(),
+          },
+          SatirBilgileri: evraksatirlari,
+        };
+        var jsonconvert = JSON.stringify(jsonmodel);
+        var request = {
+          FunctionName: "HedefSevkIrsaliyesiOlustur",
+          MacroName: "D7KSUP010",
+          JsonParams: jsonconvert,
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then((response0) => {
+            var response = JSON.parse(response0.data.data);
+            if (response.result == true) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              this.detayPopup = false;
+
+              this.$vs.loading.close();
+            } else {
+              this.$vs.loading.close();
+              return;
+            }
+          })
+          .catch((response) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } else {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen Sevk Miktarı Girdiğinize Emin Olun !",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+
+    //Yetki kontrolü var
+    async irsaliyeOlusturYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "SevkIrsaliyesiOlusturmaYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.cevapVer = "block";
+              }
+            }
+          });
+        });
+
+      return;
     },
   },
 };
