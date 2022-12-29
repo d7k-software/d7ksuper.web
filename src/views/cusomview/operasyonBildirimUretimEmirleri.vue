@@ -2260,11 +2260,12 @@ export default {
           AD: or.AD,
           STOK_MIKTAR: or.STOK_MIKTAR,
           STOKMIKTARBIRIM: or.BIRIM,
-          TUKETMENGEREKENMIKTAR:
+          TUKETMENGEREKENMIKTAR: (
             (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
             (Number(this.uretimBildir.uretilenMik) +
               Number(this.uretimBildir.iskartaMik) +
-              Number(this.uretimBildir.fireMik)),
+              Number(this.uretimBildir.fireMik))
+          ).toFixed(3),
         };
 
         this.uretimdataSource
@@ -2550,6 +2551,7 @@ export default {
                         or.STOK_MIKTAR /
                           (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
                       ).toFixed(3);
+
                       or.URETEBILECEKMIKTAR = Number(Math.floor(hesap));
                     } else {
                       or.URETEBILECEKMIKTAR = 0;
