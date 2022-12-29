@@ -2549,8 +2549,7 @@ export default {
                       var hesap = Number(
                         or.STOK_MIKTAR /
                           (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
-                      );
-
+                      ).toFixed(3);
                       or.URETEBILECEKMIKTAR = Number(Math.floor(hesap));
                     } else {
                       or.URETEBILECEKMIKTAR = 0;
