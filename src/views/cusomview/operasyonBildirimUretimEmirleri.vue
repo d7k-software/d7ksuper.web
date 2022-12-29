@@ -1793,7 +1793,7 @@ export default {
           AD: or.AD,
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
-          FIRE_MIKTAR: or.FIRE_MIKTAR,
+          FIRE_MIKTAR: or.FIRE_MIKTAR.toFixed(3),
           SEBEP: or.SEBEP,
           ACIKLAMA: or.ACIKLAMA,
         };
@@ -1811,6 +1811,7 @@ export default {
           }
         }
       });
+
       if (req.length == say) {
         this.$vs.loading();
         var jsonmodel = {
@@ -1982,7 +1983,8 @@ export default {
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
           TUKETMENGEREKENMIKTAR: or.TUKETMENGEREKENMIKTAR,
-          SENNETUKETTIN: or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN,
+          SENNETUKETTIN:
+            or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN.toFixed(3),
         };
         req.push(reqItem);
       });

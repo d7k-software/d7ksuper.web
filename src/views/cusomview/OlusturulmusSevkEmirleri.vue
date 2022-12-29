@@ -271,7 +271,7 @@
             <DxColumn
               :width="100"
               data-field="EDIT_SEVK_MIKTAR"
-              caption="Sevk Düzenle"
+              caption="Sevk Miktarı"
               cssClass="ColumnsAutomatic"
               alignment="right"
               format="#,##0.###"
@@ -554,13 +554,13 @@ export default {
     },
     async irsaliyeOlustur() {
       console.log(this.selectedRow);
-      var satirlar = this.detaySource.store()._array;
+      var satirdata = this.detaySource.store()._array;
       console.log(satirlar);
       return;
-      const req = [];
+      const satirlar = [];
       var say = 0;
-      satirlar.forEach((or) => {
-        const satirlar = {
+      satirdata.forEach((or) => {
+        const reqItem = {
           AD: or.AD,
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
@@ -568,6 +568,19 @@ export default {
           SEBEP: or.SEBEP,
           ACIKLAMA: or.ACIKLAMA,
         };
+        if (or.EDIT_SEVK_MIKTAR > 0) {
+          say = say + 1;
+          if (or.SEBEP == "") {
+            notify(
+              "Fire Sebebi Boş Olamaz Lütfen Seçim Yapınız !",
+              "error",
+              1200
+            );
+            return;
+          } else {
+            satirlar.push(reqItem);
+          }
+        }
       });
     },
   },
