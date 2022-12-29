@@ -376,7 +376,6 @@ export default {
   },
   data() {
     return {
-      aktarimKontrolSatirlari: [],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
@@ -398,27 +397,10 @@ export default {
       }),
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       selectedRow: [],
+      aktarimKontrolSatirlari: [],
       detayPopup: false,
       seciliPopup: false,
-      url: "",
-      now: null,
-      columns: null,
-      selected: "",
-      taskEndPopup: false,
-      selectedEndTask: [],
-      openPopup: false,
-      isShowType: false,
-      isNavOpen: false,
-      newsData: [],
-      details: [],
-      wasSidebarOpen: null,
-      musteriadi: "",
-      stokadi: "",
-      tarih1: null,
-      tarih2: null,
-      acikkapali2: "A",
-      popupActivo: false,
-      popupAdd: false,
+
       languages: lang,
     };
   },
@@ -430,7 +412,7 @@ export default {
       this.seciliPopup = false;
     },
     async detayGetir(data) {
-      var satir = data.data;
+      this.selectedRow = data.data;
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -439,29 +421,44 @@ export default {
       });
 
       this.kriterler1 = {
-        metin1: satir.SEVKEMRINO,
-        queryKey: "OlusturulanSevkEmirleriSatirDetay",
+        queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          this.$vs.loading.close();
+        .then(async (response) => {
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center",
-            });
-            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.kriterler1 = {
+              metin1: this.selectedRow.SEVKEMRINO,
+              queryKey: "OlusturulanSevkEmirleriSatirDetay",
+            };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then((response2) => {
+                this.$vs.loading.close();
+                if (response2.status == 200) {
+                  this.aktarimKontrolSatirlari = JSON.parse(
+                    response.data.data.dataJson
+                  );
+                  var satirlar = JSON.parse(response2.data.data.dataJson);
 
-            satirlar.forEach((or) => {
-              this.detaySource
-                .store()
-                .insert(or)
-                .then(() => this.detaySource.reload());
-            });
-            this.detayPopup = true;
+                  satirlar.forEach((or) => {
+                    this.detaySource
+                      .store()
+                      .insert(or)
+                      .then(() => this.detaySource.reload());
+                  });
+                  this.detayPopup = true;
+                }
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data.Message,
+                  color: "red",
+                  position: "top-center",
+                });
+              });
           }
         })
         .catch((error) => {
@@ -527,7 +524,7 @@ export default {
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
             await this.aktarimKontrol();
-            console.log(this.aktarimKontrolSatirlari);
+            console.log(satirlar);
 
             satirlar.forEach((or) => {
               or.SEVKADRESI = or.SEVKADRESI + " " + or.AddressCode;
@@ -549,8 +546,33 @@ export default {
         });
     },
     async irsaliyeOlustur() {
+      console.log(this.selectedRow);
       var satirlar = this.detaySource.store()._array;
-      console.log(satirlar);
+      const req = [];
+      var say = 0;
+      satirlar.forEach((or) => {
+        const reqItem = {
+          AD: or.AD,
+          KOD: or.KOD,
+          STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
+          FIRE_MIKTAR: or.FIRE_MIKTAR,
+          SEBEP: or.SEBEP,
+          ACIKLAMA: or.ACIKLAMA,
+        };
+        if (or.FIRE_MIKTAR > 0) {
+          say = say + 1;
+          if (or.SEBEP == "") {
+            notify(
+              "Fire Sebebi Boş Olamaz Lütfen Seçim Yapınız !",
+              "error",
+              1200
+            );
+            return;
+          } else {
+            req.push(reqItem);
+          }
+        }
+      });
     },
   },
 };

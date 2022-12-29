@@ -962,7 +962,7 @@
                 data-field="STOK_MIKTAR"
                 caption="Stok Miktarı"
                 :width="160"
-                format="#,##0"
+                format="#,##0.###"
                 dataType="number"
                 :allow-editing="false"
               />
