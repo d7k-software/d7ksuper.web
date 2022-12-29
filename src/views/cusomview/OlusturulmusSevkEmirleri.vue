@@ -421,45 +421,51 @@ export default {
       });
 
       this.kriterler1 = {
+        metin1: this.selectedRow.SEVKEMRINO,
         queryKey: "OlusturulmusSevkEmirleriAktarımKontrolu",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(async (response) => {
           if (response.status == 200) {
-            console.log(response, "data");
-            this.kriterler1 = {
-              metin1: this.selectedRow.SEVKEMRINO,
-              queryKey: "OlusturulanSevkEmirleriSatirDetay",
-            };
-            await this.$http
-              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-              .then((response2) => {
-                this.$vs.loading.close();
-                if (response2.status == 200) {
-                  this.aktarimKontrolSatirlari = JSON.parse(
-                    response.data.data.dataJson
-                  );
-                  var satirlar = JSON.parse(response2.data.data.dataJson);
+            this.aktarimKontrolSatirlari = JSON.parse(
+              response.data.data.dataJson
+            );
+            if (this.aktarimKontrolSatirlari.length == 0) {
+              this.kriterler1 = {
+                metin1: this.selectedRow.SEVKEMRINO,
+                queryKey: "OlusturulanSevkEmirleriSatirDetay",
+              };
+              await this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                .then((response2) => {
+                  this.$vs.loading.close();
+                  if (response2.status == 200) {
+                    var satirlar = JSON.parse(response2.data.data.dataJson);
 
-                  satirlar.forEach((or) => {
-                    this.detaySource
-                      .store()
-                      .insert(or)
-                      .then(() => this.detaySource.reload());
+                    satirlar.forEach((or) => {
+                      this.detaySource
+                        .store()
+                        .insert(or)
+                        .then(() => this.detaySource.reload());
+                    });
+                    this.detayPopup = true;
+                  }
+                })
+                .catch((error) => {
+                  this.$vs.loading.close();
+                  this.$vs.notify({
+                    title: "Hata",
+                    text: error.response.data.Message,
+                    color: "red",
+                    position: "top-center",
                   });
-                  this.detayPopup = true;
-                }
-              })
-              .catch((error) => {
-                this.$vs.loading.close();
-                this.$vs.notify({
-                  title: "Hata",
-                  text: error.response.data.Message,
-                  color: "red",
-                  position: "top-center",
                 });
-              });
+            } else {
+              this.aktarimKontrolSatirlari = [];
+              notify("Sevk İrsaliyesi Aktarılmayı Bekliyor !", "error", 2000);
+              return;
+            }
           }
         })
         .catch((error) => {
@@ -549,10 +555,12 @@ export default {
     async irsaliyeOlustur() {
       console.log(this.selectedRow);
       var satirlar = this.detaySource.store()._array;
+      console.log(satirlar);
+      return;
       const req = [];
       var say = 0;
       satirlar.forEach((or) => {
-        const reqItem = {
+        const satirlar = {
           AD: or.AD,
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
@@ -560,19 +568,6 @@ export default {
           SEBEP: or.SEBEP,
           ACIKLAMA: or.ACIKLAMA,
         };
-        if (or.FIRE_MIKTAR > 0) {
-          say = say + 1;
-          if (or.SEBEP == "") {
-            notify(
-              "Fire Sebebi Boş Olamaz Lütfen Seçim Yapınız !",
-              "error",
-              1200
-            );
-            return;
-          } else {
-            req.push(reqItem);
-          }
-        }
       });
     },
   },

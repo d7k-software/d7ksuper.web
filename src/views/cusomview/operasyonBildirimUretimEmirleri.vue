@@ -1395,7 +1395,7 @@
             <vs-select-item
               :key="index"
               :value="item.KOD"
-              :text="item.AD"
+              :text="item.KOD + ' - ' + item.AD"
               v-for="(item, index) in iskartaKodlari"
             />
           </vs-select>
@@ -2519,7 +2519,6 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
-          this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
