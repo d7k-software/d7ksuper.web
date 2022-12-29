@@ -560,6 +560,10 @@
       v-if="type == 0 && comp.key == 'SevkEmirleri'"
       :comp="comp"
     />
+    <olusturulmus-sevk-emirleri
+      v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri'"
+      :comp="comp"
+    />
 
     <logo-stokkontrol01
       v-if="type == 0 && comp.key == 'LogoStokKontrol01'"
@@ -793,6 +797,10 @@ export default {
     "sevk-emirleri": () =>
       import(
         /*webpackChunkName:"SevkEmirleri"*/ "../cusomview/SevkEmirleri.vue"
+      ),
+    "olusturulmus-sevk-emirleri": () =>
+      import(
+        /*webpackChunkName:"OlusturulmusSevkEmirleri"*/ "../cusomview/OlusturulmusSevkEmirleri.vue"
       ),
     "logo-stokkontrol01": () =>
       import(

@@ -1819,6 +1819,7 @@ export default {
           IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
           UE_NO: this.seciliSatir.UE_NO,
           ISEMRI_NO: this.seciliSatir.ISEMRI_NO,
+          ISEMRI_REFNO: this.seciliSatir.ISEMRI_REFNO,
         };
         var jsonconvert = JSON.stringify(jsonmodel);
         var request = {
@@ -1997,6 +1998,7 @@ export default {
           AD: this.seciliSatir.ANA_URUN_ACIK,
           KOD: this.seciliSatir.ANA_URUN_KODU,
           BIRIM: this.seciliSatir.BIRIM,
+          ISEMRI_REFNO: this.seciliSatir.ISEMRI_REFNO,
         },
         uretim: {
           uretilenMik:

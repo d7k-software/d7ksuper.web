@@ -553,6 +553,7 @@ export default {
         });
     },
     async tumunuGonder() {
+      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
       this.selectedRow.forEach((s) => {
         if (s.BAKIYE_MIKTAR == 0 || s.BAKIYE_MIKTAR < 0) {
           this.$vs.loading.close();
@@ -579,7 +580,6 @@ export default {
           return;
         }
         var KalanMik = s.BAKIYE_MIKTAR - s.SF_SEVKEMRIMIK;
-
         var request = {
           queryKey: "SevkEmriSiparisGir",
           args: [
@@ -590,6 +590,10 @@ export default {
             {
               key: "@MIKTAR",
               value: KalanMik.toString(),
+            },
+            {
+              key: "@CREATEDTARIH",
+              value: createDate,
             },
           ],
         };
@@ -677,7 +681,7 @@ export default {
       this.seciliPopup = false;
       var syc = await this.sayac();
       syc = "SE" + syc;
-
+      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
       this.detaySource.store()._array.forEach(async (s) => {
         if (s.BAKIYE_MIKTAR == 0 || s.BAKIYE_MIKTAR < 0) {
           this.$vs.loading.close();
@@ -719,6 +723,10 @@ export default {
             {
               key: "@MIKTAR",
               value: KalanMik.toString(),
+            },
+            {
+              key: "@CREATEDTARIH",
+              value: createDate,
             },
           ],
         };
@@ -762,7 +770,7 @@ export default {
       } else {
         return;
       }
-
+      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
       this.$vs.loading();
       this.detaySource.store()._array.forEach(async (x) => {
         if (x.EDIT_SEVK_MIKTAR > 0) {
@@ -780,6 +788,10 @@ export default {
               {
                 key: "@MIKTAR",
                 value: x.EDIT_SEVK_MIKTAR.toString(),
+              },
+              {
+                key: "@CREATEDTARIH",
+                value: createDate,
               },
             ],
           };
