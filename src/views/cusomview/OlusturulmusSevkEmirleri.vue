@@ -427,6 +427,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(async (response) => {
           if (response.status == 200) {
+            console.log(response, "data");
             this.kriterler1 = {
               metin1: this.selectedRow.SEVKEMRINO,
               queryKey: "OlusturulanSevkEmirleriSatirDetay",
