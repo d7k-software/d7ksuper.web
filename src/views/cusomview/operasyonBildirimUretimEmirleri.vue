@@ -196,6 +196,9 @@
         :disabled="tabActive"
         title-item-class="mytab"
       >
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full"></div>
+        </div>
         <div
           class="vx-row"
           v-if="this.seciliSatir.length != 0"
@@ -207,8 +210,17 @@
             <div class="vx-row">
               <div class="vx-col w-full lg:w-7/12">
                 <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col w-full lg:w-2/12">
+                    <vs-button
+                      icon-pack="feather"
+                      icon="icon-refresh-ccw"
+                      color="black"
+                      @click="operasyonYenile()"
+                      >Yenile</vs-button
+                    >
+                  </div>
                   <div
-                    class="vx-col w-full"
+                    class="vx-col w-full lg:w-10/12"
                     style="text-align: center !important"
                   >
                     <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
@@ -1373,6 +1385,24 @@
           />
         </div>
         <div class="vx-col sm:w-1/2 w-full">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            label="İskarta Kodları"
+            v-model="uretimBildir.iskartaKod"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.AD"
+              v-for="(item, index) in iskartaKodlari"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
           <span>Fire Miktarı</span>
           <vs-input
             class="w-full"
@@ -1891,7 +1921,6 @@ export default {
     //
     //Eğerki İskarta Kodu boş gelirse ilertletmeyip Uyarı veriyorum Logo ile görüşün!!!!!
     async iskartaKodlarıGetir() {
-      console.log(this.seciliSatir);
       this.kriterler1 = {
         metin1: this.seciliSatir.ISEMRI_NO,
         queryKey: "OperasyonBildirimiIsEmrininIskartaKodu",
@@ -1909,13 +1938,12 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
-            this.iskartaKodlari = satirlar;
-            console.log(this.iskartaKodlari);
-            this.popupUretimBildir = true;
+            this.uretimBildir.iskartaKod = null;
             this.uretimBildir.uretilenMik = 0;
             this.uretimBildir.fireMik = 0;
             this.uretimBildir.iskartaMik = 0;
+            this.iskartaKodlari = satirlar;
+            this.popupUretimBildir = true;
           } else {
             this.$vs.loading.close();
             this.$vs.notify({
@@ -2084,6 +2112,11 @@ export default {
       );
       this.lotFormatCikis();
     },
+    // Operasyonu Yenilemek için kullandığım method
+    async operasyonYenile() {
+      await this.operasyonDetayDoldur();
+      await this.operasyonDetayYenile();
+    },
     // lot formatını seçince aktivitesi
     async lotFormatCikis() {
       this.uretimBildir.lotNo =
@@ -2241,6 +2274,15 @@ export default {
       });
     },
     async uretimBildirHesapla() {
+      if (Number(this.uretimBildir.iskartaMik) > 0) {
+        if (
+          this.uretimBildir.iskartaKod == "" ||
+          this.uretimBildir.iskartaKod == null
+        ) {
+          notify("Iskarta Kodu Seçimi Yapınız !", "error", 1200);
+          return;
+        }
+      }
       if (
         Number(this.uretimBildir.uretilenMik) +
           Number(this.uretimBildir.iskartaMik) +
