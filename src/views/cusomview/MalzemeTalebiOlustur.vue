@@ -138,6 +138,7 @@
           <vs-input
             placeholder="Barkod"
             v-model="barcodeCode"
+            @input="barcodeCikis()"
             icon-no-border
             class="w-full"
           />
@@ -189,22 +190,22 @@
           <template #acikkapaliTemp="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <vx-tooltip text="Açık" v-if="data.data.ACIKKAPALI === '1'">
+                <vx-tooltip text="Kapalı" v-if="data.data.ACIKKAPALI === '1'">
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="success"
+                    color="dark"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-activity"
                     @click="acikKapaliClick(data)"
                   ></vs-button>
                 </vx-tooltip>
-                <vx-tooltip text="Kapalı" v-else>
+                <vx-tooltip text="Açık" v-else>
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="dark"
+                    color="success"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-activity"
@@ -716,7 +717,7 @@ export default {
               },
               {
                 key: "@AD",
-                value: x.AD,
+                value: x.AD.replace("'", ""),
               },
               {
                 key: "@MIKTAR",
@@ -1028,11 +1029,22 @@ export default {
       }
     },
     async kodAdSourceCikis() {
-      this.dataSource
-        .store()
-        .insert(this.kriterler.kodAdSource)
-        .then(() => this.dataSource.reload());
+      var list = this.dataSource.store()._array;
 
+      var sonuc = list.filter((q) => q.KOD == this.kriterler.kodAdSource.KOD);
+      if (sonuc.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Ürün Listede Mevcut !",
+          color: "danger",
+          position: "top-center",
+        });
+      } else {
+        this.dataSource
+          .store()
+          .insert(this.kriterler.kodAdSource)
+          .then(() => this.dataSource.reload());
+      }
       this.kriterler.kodAdSource = {};
       this.options = [];
     },
@@ -1057,9 +1069,63 @@ export default {
     listener(listener) {
       this.barcodeCode = listener;
       this.popupCamera = false;
+      this.barcodeCikis();
     },
     BarcodeRead() {
       this.popupCamera = true;
+    },
+    async barcodeCikis() {
+      console.log(this.barcodeCode);
+      this.kriterler1 = {
+        metin1: this.barcodeCode,
+        queryKey: "MalzemeTalebiBarkodCikis",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            var list = this.dataSource.store()._array;
+
+            satirlar.forEach((s) => {
+              var sonuc = list.filter((q) => q.KOD == s.KOD);
+              if (sonuc.length > 0) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Ürün Miktarları Güncellendi",
+                  color: "success",
+                  position: "top-center",
+                });
+                console.log(sonuc[0]);
+                sonuc[0].MIKTAR += s.MIKTAR;
+              } else {
+                this.dataSource
+                  .store()
+                  .insert(s)
+                  .then(() => this.dataSource.reload());
+              }
+            });
+            this.dataSource.reload();
+
+            this.barcodeCode = "";
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
     },
     closePopup() {
       this.popupAyar = false;
