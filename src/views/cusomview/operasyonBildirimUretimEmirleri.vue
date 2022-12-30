@@ -762,7 +762,7 @@
               >
               </DxColumn>
               <DxColumn
-                :width="100"
+                :width="130"
                 :fixed="true"
                 caption="İşlemler"
                 fixedPosition="right"
@@ -775,13 +775,33 @@
                     style="
                       padding: 0.15rem 2rem !important;
                       padding-left: 0px !important;
-                      background-color: #6c7b8b !important;
                       width: 40px;
                     "
-                    @click="getirYazdir(data)"
+                    @click="paletYazdir(data)"
                   >
                     <vx-tooltip
-                      text="Yazdır"
+                      text="Palet Yazdır"
+                      style="text-align: center; margin: auto"
+                    >
+                      <vs-avatar
+                        style="height: 100%"
+                        icon-pack="feather"
+                        icon="icon-printer"
+                      />
+                    </vx-tooltip>
+                  </vs-button>
+                  <vs-button
+                    color="danger"
+                    style="
+                      margin-left: 10px;
+                      padding: 0.15rem 2rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                    @click="koliYazdir(data)"
+                  >
+                    <vx-tooltip
+                      text="Koli Yazdır"
                       style="text-align: center; margin: auto"
                     >
                       <vs-avatar
@@ -1508,6 +1528,91 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="koliyazdirPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table
+            width="100%"
+            height="100%"
+            :data="[1, 2, 3]"
+            style="color: red"
+          >
+            <template style="border: 1px solid #f8f8f8">
+              <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
+              <vs-th style="border: none; text-align: center">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY STANDART KOLİ ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayYazdirKoliStandart';
+                          yazdirKoliStandart(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY AHUDUDU KOLİ ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayAhududuKoliEtiketi';
+                          yazdirKoliAhududu(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY BÖĞÜRTLEN KOLİ ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayBogurtlenKoliEtiketi';
+                          yazdirKoliBogurtlen(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <qr-code
@@ -1698,6 +1803,7 @@ export default {
       // Etiket aralığı
 
       yazdirPopup: false,
+      koliyazdirPopup: false,
       selectedEtiketRow: [],
 
       selectedEtiket: "",
@@ -2436,7 +2542,6 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      console.log(this.seciliSatir);
 
       this.operasyonDetayYenile();
       this.operasyonDetayDoldur();
@@ -3430,6 +3535,7 @@ export default {
       myWindow.focus();
     },
     standartetiketeGonder(etiket, data) {
+      console.log(data);
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
@@ -3438,8 +3544,8 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT);
-      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
@@ -3512,8 +3618,8 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT);
-      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
@@ -3561,7 +3667,7 @@ export default {
       return etiket;
     },
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
-    async getirYazdir(data) {
+    async paletYazdir(data) {
       var satir = data.data;
 
       this.selectedEtiketRow = satir;
@@ -3574,6 +3680,153 @@ export default {
       this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
 
       this.yazdirPopup = true;
+    },
+
+    // Koli Etiketi Yazdırma Buradan Başlıyor
+    //Standart Koli Etiketi Yazdırma
+    async koliYazdir(data) {
+      var satir = data.data;
+
+      this.selectedEtiketRow = satir;
+      this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
+      this.selectedEtiketRow.ULKEAD = this.seciliSatir.ULKEAD;
+      this.selectedEtiketRow.CARI_UNVAN = this.seciliSatir.CARI_UNVAN;
+      this.selectedEtiketRow.MUSTERIURUNKODU = this.seciliSatir.MUSTERIURUNKODU;
+      this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
+      this.selectedEtiketRow.NET = this.seciliSatir.NET;
+      this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
+      this.koliyazdirPopup = true;
+    },
+    async yazdirKoliStandart(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.standartkolietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.koliyazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    standartkolietiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@EANKOD",
+        this.$refs.barcodeGeneratoreankod.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      return etiket;
+    },
+
+    async yazdirKoliAhududu(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.ahududukolietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.koliyazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    ahududukolietiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@EANKOD",
+        this.$refs.barcodeGeneratoreankod.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      return etiket;
+    },
+
+    async yazdirKoliBogurtlen(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.bogurtlenkolietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.koliyazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    bogurtlenkolietiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@EANKOD",
+        this.$refs.barcodeGeneratoreankod.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      return etiket;
     },
 
     async etiketGetir(selectedEtiket) {
