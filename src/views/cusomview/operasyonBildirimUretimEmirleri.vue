@@ -1812,55 +1812,60 @@ export default {
         }
       });
 
-      if (req.length == say) {
-        this.$vs.loading();
-        var jsonmodel = {
-          fireler: req,
-          KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
-          IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
-          UE_NO: this.seciliSatir.UE_NO,
-          ISEMRI_NO: this.seciliSatir.ISEMRI_NO,
-          ISEMRI_REFNO: this.seciliSatir.ISEMRI_REFNO,
-        };
-        var jsonconvert = JSON.stringify(jsonmodel);
-        var request = {
-          FunctionName: "FireFisiOlustur",
-          MacroName: "D7KSUP010",
-          JsonParams: jsonconvert,
-        };
-        await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
-          .then((response0) => {
-            var response = JSON.parse(response0.data.data);
+      if (req.length > 0) {
+        if (req.length == say) {
+          this.$vs.loading();
+          var jsonmodel = {
+            fireler: req,
+            KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
+            IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
+            UE_NO: this.seciliSatir.UE_NO,
+            ISEMRI_NO: this.seciliSatir.ISEMRI_NO,
+            ISEMRI_REFNO: this.seciliSatir.ISEMRI_REFNO,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "FireFisiOlustur",
+            MacroName: "D7KSUP010",
+            JsonParams: jsonconvert,
+          };
+          await this.$http
+            .post("Com/MacroRunnerWithAuth", request)
+            .then((response0) => {
+              var response = JSON.parse(response0.data.data);
 
-            if (response.result == true) {
-              notify(
-                "Bildirim Başarıyla Tamamlandı" + " " + response.message,
-                "success",
-                2000
-              );
-              this.$vs.loading.close();
-              this.operasyonDetayYenile();
-              this.operasyonDetayDoldur();
-            } else {
-              this.$vs.loading.close();
+              if (response.result == true) {
+                notify(
+                  "Bildirim Başarıyla Tamamlandı" + " " + response.message,
+                  "success",
+                  2000
+                );
+                this.$vs.loading.close();
+                this.operasyonDetayYenile();
+                this.operasyonDetayDoldur();
+              } else {
+                this.$vs.loading.close();
 
+                notify(
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                  "error",
+                  2000
+                );
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
               notify(
                 "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
                 "error",
                 2000
               );
-              return;
-            }
-          })
-          .catch((response) => {
-            this.$vs.loading.close();
-            notify(
-              "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-              "error",
-              2000
-            );
-          });
+            });
+        }
+      } else {
+        notify("Fire miktarı bulunamadı", "error", 1200);
+        return;
       }
     },
     //Fİre Bildirim Sayfasına Geçiş ve gridi doldurdugum alan
@@ -1914,6 +1919,11 @@ export default {
           "error",
           1200
         );
+        satir.FIRE_MIKTAR = 0;
+        return;
+      }
+      if (0 > satir.FIRE_MIKTAR) {
+        notify("Fire Miktarı 0 dan küçük Olamaz", "error", 1200);
         satir.FIRE_MIKTAR = 0;
         return;
       }
@@ -2426,6 +2436,7 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
+      console.log(this.seciliSatir);
 
       this.operasyonDetayYenile();
       this.operasyonDetayDoldur();

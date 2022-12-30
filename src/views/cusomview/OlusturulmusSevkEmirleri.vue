@@ -663,7 +663,6 @@ export default {
         return;
       }
     },
-
     async tumunuGonder() {
       var satirdata = this.detaySource.store()._array;
       const evraksatirlari = [];
@@ -741,7 +740,6 @@ export default {
         return;
       }
     },
-
     //Yetki kontrolü var
     async irsaliyeOlusturYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
