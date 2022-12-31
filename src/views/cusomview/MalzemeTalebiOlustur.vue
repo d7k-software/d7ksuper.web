@@ -622,7 +622,6 @@ export default {
         .then((response) => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -1075,7 +1074,7 @@ export default {
       this.popupCamera = true;
     },
     async barcodeCikis() {
-      console.log(this.barcodeCode);
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
         queryKey: "MalzemeTalebiBarkodCikis",
@@ -1094,27 +1093,37 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var list = this.dataSource.store()._array;
 
-            satirlar.forEach((s) => {
-              var sonuc = list.filter((q) => q.KOD == s.KOD);
-              if (sonuc.length > 0) {
-                this.$vs.notify({
-                  title: "Başarılı",
-                  text: "Ürün Miktarları Güncellendi",
-                  color: "success",
-                  position: "top-center",
-                });
-                console.log(sonuc[0]);
-                sonuc[0].MIKTAR += s.MIKTAR;
-              } else {
+            if (list.length > 0) {
+              satirlar.forEach(async (s) => {
+                var sonuc = list.filter((q) => q.KOD.trim() == s.KOD.trim());
+
+                if (sonuc.length > 0) {
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "Ürün Miktarları Güncellendi",
+                    color: "success",
+                    position: "top-center",
+                  });
+                  sonuc[0].MIKTAR = sonuc[0].MIKTAR + s.MIKTAR;
+                } else {
+                  this.dataSource
+                    .store()
+                    .insert(s)
+                    .then(() => this.dataSource.reload());
+                }
+              });
+            } else {
+              satirlar.forEach((satir) => {
                 this.dataSource
                   .store()
-                  .insert(s)
+                  .insert(satir)
                   .then(() => this.dataSource.reload());
-              }
-            });
+              });
+            }
             this.dataSource.reload();
 
             this.barcodeCode = "";
+            this.$vs.loading.close();
           }
         })
         .catch((error) => {
