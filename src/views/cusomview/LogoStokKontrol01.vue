@@ -41,6 +41,9 @@
                             <DxColumn :width="90" data-field="TOPLAM_STOK" caption="Toplam Stok" alignment="right"
                                 format="#,##0.###" dataType="number" :allow-editing="false">
                             </DxColumn>
+                            <DxColumn :width="80" data-field="D0" caption="0" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
                             <DxColumn :width="80" data-field="D10" caption="10" alignment="right" format="#,##0.###"
                                 dataType="number" :allow-editing="false">
                             </DxColumn>
@@ -114,6 +117,9 @@
                             <DxColumn :width="80" data-field="D70" caption="70" alignment="right" format="#,##0.###"
                                 dataType="number" :allow-editing="false">
                             </DxColumn>
+                            <DxColumn :width="80" data-field="D71" caption="71" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
 
                             <DxColumn :width="80" data-field="D80" caption="80" alignment="right" format="#,##0.###"
                                 dataType="number" :allow-editing="false">
@@ -124,6 +130,10 @@
                             </DxColumn>
 
                             <DxColumn :width="80" data-field="D91" caption="91" alignment="right" format="#,##0.###"
+                                dataType="number" :allow-editing="false">
+                            </DxColumn>
+
+                            <DxColumn :width="80" data-field="D100" caption="100" alignment="right" format="#,##0.###"
                                 dataType="number" :allow-editing="false">
                             </DxColumn>
 
@@ -300,43 +310,49 @@ export default {
                     }
                 });
 
-
                 this.d7ksatirlari.forEach((or) => {
                             var ldata = this.logosatirlari.filter((x) => x.KOD.trim() == or.KOD.trim());
                             if (ldata.length > 0) {
-                                or.TOPLAM_STOK = or.TOPLAM_STOK + ldata[0].TOPLAM_STOK;
-                                or.D10 = or.D10 + ldata[0].D10;
-                                or.D11 = or.D11 + ldata[0].D11;
-                                or.D12 = or.D12 + ldata[0].D12;
-                                or.D20 = or.D20 + ldata[0].D20;
-                                or.D21 = or.D21 + ldata[0].D21;
-                                or.D30 = or.D30 + ldata[0].D30;
-                                or.D31 = or.D31 + ldata[0].D31;
-                                or.D40 = or.D40 + ldata[0].D40;
-                                or.D41 = or.D41 + ldata[0].D41;
-                                or.D42 = or.D42 + ldata[0].D42;
-                                or.D43 = or.D43 + ldata[0].D43;
-                                or.D50 = or.D50 + ldata[0].D50;
-                                or.D51 = or.D51 + ldata[0].D51;
-                                or.D52 = or.D52 + ldata[0].D52;
-                                or.D53 = or.D53 + ldata[0].D53;
-                                or.D54 = or.D54 + ldata[0].D54;
-                                or.D55 = or.D55 + ldata[0].D55;
-                                or.D60 = or.D60 + ldata[0].D60;
-                                or.D70 = or.D70 + ldata[0].D70;
-                                or.D80 = or.D80 + ldata[0].D80;
-                                or.D90 = or.D90 + ldata[0].D90;
-                                or.D91 = or.D91 + ldata[0].D91;
-                                or.D100 = or.D100 + ldata[0].D100;
-                                or.D110 = or.D110 + ldata[0].D110;
-                                or.D120 = or.D120 + ldata[0].D120;
-                                or.D130 = or.D130 + ldata[0].D130;
-                                this.dataSource
-                                    .store()
-                                    .insert(or)
-                                    .then(() => this.dataSource.reload());
+                                or.TOPLAM_STOK =Number(Number(or.TOPLAM_STOK) + Number(ldata[0].TOPLAM_STOK)).toFixed(3);
+                                or.D0 = Number(or.D0) + Number(ldata[0].D0);
+                                or.D10 = Number(or.D10) + Number(ldata[0].D10);
+                                or.D11 = Number(or.D11) + Number(ldata[0].D11);
+                                or.D12 = Number(or.D12) + Number(ldata[0].D12);
+                                or.D20 = Number(or.D20) + Number(ldata[0].D20);
+                                or.D21 = Number(or.D21) + Number(ldata[0].D21);
+                                or.D30 = Number(or.D30) + Number(ldata[0].D30);
+                                or.D31 = Number(or.D31) + Number(ldata[0].D31);
+                                or.D40 = Number(or.D40) + Number(ldata[0].D40);
+                                or.D41 = Number(or.D41) + Number(ldata[0].D41);
+                                or.D42 = Number(or.D42) + Number(ldata[0].D42);
+                                or.D43 = Number(or.D43) + Number(ldata[0].D43);
+                                or.D50 = Number(or.D50) + Number(ldata[0].D50);
+                                or.D51 = Number(or.D51) + Number(ldata[0].D51);
+                                or.D52 = Number(or.D52) + Number(ldata[0].D52);
+                                or.D53 = Number(or.D53) + Number(ldata[0].D53);
+                                or.D54 = Number(or.D54) + Number(ldata[0].D54);
+                                or.D55 = Number(or.D55) + Number(ldata[0].D55);
+                                or.D60 = Number(or.D60) + Number(ldata[0].D60);
+                                or.D70 = Number(or.D70) + Number(ldata[0].D70);
+                                or.D71 = Number(or.D71) + Number(ldata[0].D71);
+                                or.D80 = Number(or.D80) + Number(ldata[0].D80);
+                                or.D90 = Number(or.D90) + Number(ldata[0].D90);
+                                or.D91 = Number(or.D91) + Number(ldata[0].D91);
+                                or.D100 = Number(or.D100) + Number(ldata[0].D100);
+                                or.D110 = Number(or.D110) + Number(ldata[0].D110);
+                                or.D120 = Number(or.D120) + Number(ldata[0].D120);
+                                or.D130 = Number(or.D130) + Number(ldata[0].D130);
+                                var rakam = 0;
+                               
+                                if (or.TOPLAM_STOK != 0) {
+                                    this.dataSource
+                                        .store()
+                                        .insert(or)
+                                        .then(() => this.dataSource.reload());
+                                }
                             }
                             else { 
+
                                 this.dataSource
                                     .store()
                                     .insert(or)
@@ -346,14 +362,16 @@ export default {
 
                         this.logosatirlari.forEach((or) => {
                             var ddata = this.d7ksatirlari.filter((x) => x.KOD.trim() == or.KOD.trim());
-                            console.log(ddata.length);
                             if (ddata.length == 0) {
+
+                                
                                 this.dataSource
                                     .store()
                                     .insert(or)
                                     .then(() => this.dataSource.reload());
                             }
                         });
+                        
         },
     },
 };
