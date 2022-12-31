@@ -599,7 +599,7 @@ export default {
       this.verenDepoKod = data.VERENDEPOKOD;
       this.alanDepoAd = data.ALANDEPOAD;
       this.alanDepoKod = data.ALANDEPOKOD;
-      this.evrakNo = data.ID + " - " + data.TALEPEDENBOLUM;
+      this.evrakNo = data.TALEPEDENBOLUM.trim() + " - " + data.ID;
       this.evrakNoSend = data.ID;
       this.evrakAciklama = data.ACIKLAMA;
 
@@ -1104,6 +1104,10 @@ export default {
                     color: "success",
                     position: "top-center",
                   });
+
+                  sonuc[0].MIKTAR = Number(sonuc[0].MIKTAR);
+                  s.MIKTAR = Number(s.MIKTAR);
+
                   sonuc[0].MIKTAR = sonuc[0].MIKTAR + s.MIKTAR;
                 } else {
                   this.dataSource
