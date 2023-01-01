@@ -1899,6 +1899,7 @@ export default {
           AD: or.AD,
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
+          KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
           FIRE_MIKTAR: or.FIRE_MIKTAR.toFixed(3),
           SEBEP: or.SEBEP,
           ACIKLAMA: or.ACIKLAMA,
@@ -1992,6 +1993,7 @@ export default {
             AD: or.AD,
             STOK_MIKTAR: or.STOK_MIKTAR,
             STOKMIKTARBIRIM: or.BIRIM,
+            KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
             FIRE_MIKTAR: 0,
             SEBEP: "",
             ACIKLAMA: "",
@@ -2093,7 +2095,9 @@ export default {
       }
       var satirdata = this.uretimdataSource.store()._array;
       const req = [];
+
       satirdata.forEach((or) => {
+        console.log(or);
         const reqItem = {
           AD: or.AD,
           KOD: or.KOD,
@@ -2101,10 +2105,12 @@ export default {
           TUKETMENGEREKENMIKTAR: or.TUKETMENGEREKENMIKTAR,
           SENNETUKETTIN:
             or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN.toFixed(3),
+            KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
+
         };
         req.push(reqItem);
       });
-
+      
       this.$vs.loading();
       var jsonmodel = {
         modul: "",
@@ -2380,6 +2386,7 @@ export default {
           AD: or.AD,
           STOK_MIKTAR: or.STOK_MIKTAR,
           STOKMIKTARBIRIM: or.BIRIM,
+          KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
           TUKETMENGEREKENMIKTAR: (
             (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
             (Number(this.uretimBildir.uretilenMik) +
@@ -2571,7 +2578,7 @@ export default {
               this.seciliSatir = [];
               this.tabback();
               notify(
-                "Seçtiğiniz İş Emrinin Karşılama Ambarı Boş Lütfen Logo Denışmanınız İle Görüşün !",
+                "Seçtiğiniz İş Emrinin Ambarı Boş Lütfen Logo Denışmanınız İle Görüşün !",
                 "error",
                 2000
               );
@@ -2649,7 +2656,7 @@ export default {
             satirlar.forEach(async (or) => {
               this.kriterler1 = {
                 metin1: or.KOD,
-                metin2: this.seciliSatir.KARSILAMA_AMBARI.toString(),
+                metin2: or.KARSILAMA_AMBARI.toString(),
                 queryKey: "LogoOperasyonBildirimStokGetir",
               };
               await this.$http
