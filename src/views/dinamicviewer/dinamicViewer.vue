@@ -501,6 +501,11 @@
       :comp="comp"
     />
 
+    <lokasyon-onerileri
+      v-if="type == 0 && comp.key == 'LokasyonOnerileri'"
+      :comp="comp"
+    />
+
     <malzeme-talep-fisleri
       v-if="type == 0 && comp.key == 'MalzemeTalepFisleri'"
       :comp="comp"
@@ -809,6 +814,10 @@ export default {
     "malzeme-talep-olustur": () =>
       import(
         /*webpackChunkName:"MalzemeTalebiOlustur"*/ "../cusomview/MalzemeTalebiOlustur.vue"
+      ),
+    "lokasyon-onerileri": () =>
+      import(
+        /*webpackChunkName:"LokasyonOnerileri"*/ "../cusomview/LokasyonOnerileri.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
