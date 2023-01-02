@@ -3608,13 +3608,12 @@ export default {
           this.$refs.barcodeGeneratoreankod.$el.src
         );
       }
+      var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
 
-      etiket = etiket.replaceAll(
-        "@BRUT",
-        this.seciliSatir.AGIRLIK * data.SF_MIKTAR
-      );
+      etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
+      var netToplam = data.NET * data.SF_MIKTAR;
 
-      etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
