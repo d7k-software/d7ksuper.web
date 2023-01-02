@@ -502,13 +502,13 @@ export default {
               talepSatiri.DEPO = stokLokasyonSatiri.DEPO;
               stokLokasyonSatiri.KALAN -= talepSatiri.BEKLENEN;
               talepSatiri.BEKLENEN -= talepSatiri.BEKLENEN;
-              talepSatiri.ACIKLAMA =
-                "T. Kalan: " +
-                talepSatiri.BEKLENEN +
-                ", L.: " +
-                stokLokasyonSatiri.STOK_MIKTAR +
-                ", L. Kalan: " +
-                stokLokasyonSatiri.KALAN;
+              // talepSatiri.ACIKLAMA =
+              //   "T. Kalan: " +
+              //   talepSatiri.BEKLENEN +
+              //   ", L.: " +
+              //   stokLokasyonSatiri.STOK_MIKTAR +
+              //   ", L. Kalan: " +
+              //   stokLokasyonSatiri.KALAN;
 
               break;
             } else if (stokLokasyonSatiri.KALAN > talepSatiri.BEKLENEN) {
@@ -521,13 +521,13 @@ export default {
               stokLokasyonSatiri.KALAN -= talepSatiri.BEKLENEN;
               talepSatiri.BEKLENEN -= talepSatiri.BEKLENEN;
 
-              talepSatiri.ACIKLAMA =
-                "T. Kalan: " +
-                talepSatiri.BEKLENEN +
-                ", L.: " +
-                stokLokasyonSatiri.STOK_MIKTAR +
-                ", L. Kalan: " +
-                stokLokasyonSatiri.KALAN;
+              // talepSatiri.ACIKLAMA =
+              //   "T. Kalan: " +
+              //   talepSatiri.BEKLENEN +
+              //   ", L.: " +
+              //   stokLokasyonSatiri.STOK_MIKTAR +
+              //   ", L. Kalan: " +
+              //   stokLokasyonSatiri.KALAN;
 
               break;
             } else {
@@ -545,13 +545,13 @@ export default {
               talepSatiri.L4 = stokLokasyonSatiri.LOCATION4;
               talepSatiri.DEPO = stokLokasyonSatiri.DEPO;
 
-              talepSatiri.ACIKLAMA =
-                "T. Kalan: " +
-                talepSatiri.BEKLENEN +
-                ", L.: " +
-                stokLokasyonSatiri.STOK_MIKTAR +
-                ", L. Kalan: " +
-                stokLokasyonSatiri.KALAN;
+              // talepSatiri.ACIKLAMA =
+              //   "T. Kalan: " +
+              //   talepSatiri.BEKLENEN +
+              //   ", L.: " +
+              //   stokLokasyonSatiri.STOK_MIKTAR +
+              //   ", L. Kalan: " +
+              //   stokLokasyonSatiri.KALAN;
 
               break;
             }
