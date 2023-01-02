@@ -3831,7 +3831,7 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      etiket = etiket.replaceAll("@KGR", data.KGRSAY);
+      etiket = etiket.replaceAll("@KGR", data.KGRSAY ? "" : data.KGRSAY);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
