@@ -3596,7 +3596,8 @@ export default {
       myWindow.focus();
     },
     standartetiketeGonder(etiket, data) {
-      console.log(data);
+      console.log(this.seciliSatir);
+
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
@@ -3605,7 +3606,11 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK * data.SF_MIKTAR);
+      etiket = etiket.replaceAll(
+        "@BRUT",
+        this.seciliSatir.AGIRLIK * data.SF_MIKTAR
+      );
+
       etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
@@ -3618,6 +3623,12 @@ export default {
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
       );
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
       return etiket;
     },
@@ -3679,7 +3690,7 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
@@ -3974,7 +3985,7 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            console.log(satirlar);
             satirlar.forEach((or) => {
               this.dataSourceEtiket
                 .store()
