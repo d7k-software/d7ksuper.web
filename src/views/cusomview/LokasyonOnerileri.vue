@@ -114,6 +114,15 @@
           >
           </DxColumn>
           <DxColumn
+            :width="150"
+            data-field="DEPO"
+            caption="Depo"
+            alignment="right"
+            dataType="string"
+            :allow-editing="false"
+          >
+          </DxColumn>
+          <DxColumn
             data-field="ACIKLAMA"
             caption="Açıklama"
             :allow-editing="false"
@@ -416,6 +425,7 @@ export default {
       this.selectedRows = e.selectedRowsData;
     },
     async seciliEvraklariYukle() {
+      //#region START
       var orgu = "";
       this.selectedRows.forEach((or) => {
         if (orgu.length != 0) {
@@ -439,30 +449,124 @@ export default {
         ],
       };
 
+      var stokKodlariListesi = [];
+
       var orgu = "";
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
-          if (response.status == 200) {
-            this.popupEvrakYukle = false;
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
+      var malzemeTalepleriJson = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var malzemeTalepleriSatirlari = JSON.parse(
+        malzemeTalepleriJson.data.data.dataJson
+      );
+
+      malzemeTalepleriSatirlari.forEach((or) => {
+        or.BEKLENEN = or.MIKTAR;
+        var stokKodlari = stokKodlariListesi.filter((q) => q == or.KOD.trim());
+        if (stokKodlari.length == 0) {
+          stokKodlariListesi.push(or.KOD.trim());
+        }
+      });
+
+      var urunidleri = stokKodlariListesi.join("','");
+      urunidleri = "'" + urunidleri + "'";
+
+      var lokasyonSatirlari = [];
+      this.kriterler1 = {
+        metin1: urunidleri,
+        queryKey: "UcantayLokasyonOneriRaporu",
+      };
+      var lokasyonSatirlariJson = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      lokasyonSatirlari = JSON.parse(lokasyonSatirlariJson.data.data.dataJson);
+      //#endregion
+
+      for (var talepSatiri of malzemeTalepleriSatirlari) {
+        if (
+          lokasyonSatirlari.filter(
+            (q) => q.KOD.trim() == talepSatiri.KOD.trim() && q.KALAN > 0
+          ).length == 0
+        ) {
+          talepSatiri.ACIKLAMA = "Lokasyonlu stok bulunamadı.";
+        } else {
+          for (var stokLokasyonSatiri of lokasyonSatirlari.filter(
+            (q) => q.KOD.trim() == talepSatiri.KOD.trim() && q.KALAN > 0
+          )) {
+            if (stokLokasyonSatiri.KALAN == talepSatiri.BEKLENEN) {
+              talepSatiri.L1 = stokLokasyonSatiri.LOCATION1;
+              talepSatiri.L2 = stokLokasyonSatiri.LOCATION2;
+              talepSatiri.L3 = stokLokasyonSatiri.LOCATION3;
+              talepSatiri.L4 = stokLokasyonSatiri.LOCATION4;
+              talepSatiri.DEPO = stokLokasyonSatiri.DEPO;
+              stokLokasyonSatiri.KALAN -= talepSatiri.BEKLENEN;
+              talepSatiri.BEKLENEN -= talepSatiri.BEKLENEN;
+              talepSatiri.ACIKLAMA =
+                "T. Kalan: " +
+                talepSatiri.BEKLENEN +
+                ", L.: " +
+                stokLokasyonSatiri.STOK_MIKTAR +
+                ", L. Kalan: " +
+                stokLokasyonSatiri.KALAN;
+
+              break;
+            } else if (stokLokasyonSatiri.KALAN > talepSatiri.BEKLENEN) {
+              talepSatiri.L1 = stokLokasyonSatiri.LOCATION1;
+              talepSatiri.L2 = stokLokasyonSatiri.LOCATION2;
+              talepSatiri.L3 = stokLokasyonSatiri.LOCATION3;
+              talepSatiri.L4 = stokLokasyonSatiri.LOCATION4;
+              talepSatiri.DEPO = stokLokasyonSatiri.DEPO;
+              console.log(talepSatiri.KOD, talepSatiri.BEKLENEN);
+              stokLokasyonSatiri.KALAN -= talepSatiri.BEKLENEN;
+              talepSatiri.BEKLENEN -= talepSatiri.BEKLENEN;
+
+              talepSatiri.ACIKLAMA =
+                "T. Kalan: " +
+                talepSatiri.BEKLENEN +
+                ", L.: " +
+                stokLokasyonSatiri.STOK_MIKTAR +
+                ", L. Kalan: " +
+                stokLokasyonSatiri.KALAN;
+
+              break;
+            } else {
+              talepSatiri.BEKLENEN -= stokLokasyonSatiri.KALAN;
+              stokLokasyonSatiri.KALAN -= stokLokasyonSatiri.KALAN;
+              var talepSatiriKopyasi = JSON.parse(JSON.stringify(talepSatiri));
+              talepSatiriKopyasi.MIKTAR = talepSatiri.BEKLENEN;
+              talepSatiriKopyasi.BEKLENEN = talepSatiri.BEKLENEN;
+              talepSatiri.MIKTAR -= talepSatiriKopyasi.MIKTAR;
+              malzemeTalepleriSatirlari.push(talepSatiriKopyasi);
+
+              talepSatiri.L1 = stokLokasyonSatiri.LOCATION1;
+              talepSatiri.L2 = stokLokasyonSatiri.LOCATION2;
+              talepSatiri.L3 = stokLokasyonSatiri.LOCATION3;
+              talepSatiri.L4 = stokLokasyonSatiri.LOCATION4;
+              talepSatiri.DEPO = stokLokasyonSatiri.DEPO;
+
+              talepSatiri.ACIKLAMA =
+                "T. Kalan: " +
+                talepSatiri.BEKLENEN +
+                ", L.: " +
+                stokLokasyonSatiri.STOK_MIKTAR +
+                ", L. Kalan: " +
+                stokLokasyonSatiri.KALAN;
+
+              break;
+            }
           }
-        })
-        .catch((error) => {
-          this.popupEvrakYukle = false;
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center",
-          });
-        });
+        }
+      }
+
+      malzemeTalepleriSatirlari.forEach((talepSatiri) => {
+        this.dataSource
+          .store()
+          .insert(talepSatiri)
+          .then(() => this.dataSource.reload());
+      });
+
+      this.popupEvrakYukle = false;
     },
 
     async evrakYukle() {
