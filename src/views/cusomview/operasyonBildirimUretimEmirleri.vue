@@ -3776,6 +3776,7 @@ export default {
       this.selectedEtiketRow.BRUT = satir.BRUT;
       this.selectedEtiketRow.NET = satir.NET;
       this.selectedEtiketRow.EANKODU = satir.EANKODU;
+
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
@@ -3786,16 +3787,17 @@ export default {
         notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
         return;
       }
+
       this.barcode.serinoQr = selectedEtiketRow.EANKODU;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
+
       this.barcode.toplabarkod =
         selectedEtiketRow.EANKODU +
         this.uretimBildir.lotNo.replaceAll(".", "") +
         moment(this.uretimBildir.sktDate)
-          .format("YYYY/MM/DD")
+          .format("DD/MM/YYYY")
           .replaceAll("/", "")
-          .substr(0, 4) +
-        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD").substr(-2);
+          .substr(-6);
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
       var printContent = await this.standartkolietiketeGonder(
@@ -3816,10 +3818,13 @@ export default {
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
       );
-      etiket = etiket.replaceAll(
-        "@EANKOD",
-        this.$refs.barcodeGeneratoreankod.$el.src
-      );
+      if (this.barcode.eankod != "") {
+        etiket = etiket.replaceAll(
+          "@EANKOD",
+          this.$refs.barcodeGeneratoreankod.$el.src
+        );
+      }
+
       etiket = etiket.replaceAll(
         "@TOPLABARKOD",
         this.$refs.barcodeGeneratortoplam.$el.src
@@ -3836,7 +3841,13 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      etiket = etiket.replaceAll("@KGR", data.KGRSAY ? "" : data.KGRSAY);
+      var KGRDATA = 0;
+      if (data.KGRSAY == 0 || data.KGRSAY == "") {
+        KGRDATA = "";
+      } else {
+        KGRDATA = data.KGRSAY;
+      }
+      etiket = etiket.replaceAll("@KGR", KGRDATA);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
