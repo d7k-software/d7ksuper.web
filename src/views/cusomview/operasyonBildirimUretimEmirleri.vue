@@ -2152,7 +2152,6 @@ export default {
       const req = [];
 
       satirdata.forEach((or) => {
-        console.log(or);
         const reqItem = {
           AD: or.AD,
           KOD: or.KOD,
@@ -2581,7 +2580,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.barcodeCode = "";
             this.lotformatgetir();
-            console.log(satirlar, "gel");
+
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -3598,8 +3597,6 @@ export default {
       myWindow.focus();
     },
     standartetiketeGonder(etiket, data) {
-      console.log(this.seciliSatir);
-
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
@@ -3995,7 +3992,7 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
+
             satirlar.forEach((or) => {
               this.dataSourceEtiket
                 .store()
