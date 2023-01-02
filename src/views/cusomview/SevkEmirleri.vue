@@ -323,7 +323,7 @@
             <DxColumn
               :width="120"
               data-field="RTESTARIH"
-              caption="Termin Tarihi"
+              caption="Teslim Tarihi"
               :allow-editing="false"
               data-type="date"
             >
