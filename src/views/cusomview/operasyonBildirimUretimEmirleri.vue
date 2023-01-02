@@ -3580,6 +3580,7 @@ export default {
     async yazdirStandart(selectedEtiketRow) {
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
+
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -3603,10 +3604,14 @@ export default {
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
       );
-      etiket = etiket.replaceAll(
-        "@EANKOD",
-        this.$refs.barcodeGeneratoreankod.$el.src
-      );
+
+      if (this.barcode.eankod != "") {
+        etiket = etiket.replaceAll(
+          "@EANKOD",
+          this.$refs.barcodeGeneratoreankod.$el.src
+        );
+      }
+
       etiket = etiket.replaceAll(
         "@BRUT",
         this.seciliSatir.AGIRLIK * data.SF_MIKTAR
@@ -3620,6 +3625,8 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.AD);
       etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll("@MPSMIKTAR", this.seciliSatir.UE_PLN_MIKTAR);
+      etiket = etiket.replaceAll("@SIPARISNO", this.seciliSatir.SIPARIS_NO);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
@@ -3759,10 +3766,11 @@ export default {
     //Standart Koli Etiketi Yazdırma
     async koliYazdir(data) {
       var satir = data.data;
-      console.log(satir);
+
       this.uretimBildir.rafomur = satir.RAF_OMRU;
       this.uretimBildir.lotFormat = null;
       this.uretimBildir.lotNo = "";
+      this.changeDate();
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = satir.UE_NO;
       this.selectedEtiketRow.ULKEAD = satir.ULKEAD;

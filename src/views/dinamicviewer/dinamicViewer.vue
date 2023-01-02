@@ -565,6 +565,11 @@
       v-if="type == 0 && comp.key == 'SevkEmirleri'"
       :comp="comp"
     />
+    <sevk-emirleri-raporu
+      v-if="type == 0 && comp.key == 'SevkEmirleriRaporu'"
+      :comp="comp"
+    />
+
     <olusturulmus-sevk-emirleri
       v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri'"
       :comp="comp"
@@ -818,6 +823,10 @@ export default {
     "lokasyon-onerileri": () =>
       import(
         /*webpackChunkName:"LokasyonOnerileri"*/ "../cusomview/LokasyonOnerileri.vue"
+      ),
+    "sevk-emirleri-raporu": () =>
+      import(
+        /*webpackChunkName:"SevkEmirleriRaporu"*/ "../cusomview/SevkEmirleriRaporu.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
