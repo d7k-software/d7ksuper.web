@@ -2581,6 +2581,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.barcodeCode = "";
             this.lotformatgetir();
+            console.log(satirlar, "gel");
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -3830,6 +3831,7 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
+      etiket = etiket.replaceAll("@KGR", data.KGRSAY);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
