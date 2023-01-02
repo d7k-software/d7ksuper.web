@@ -141,7 +141,7 @@
 
               <DxColumn
                 caption="İşlem"
-                :width="105"
+                :width="155"
                 alignment="right"
                 :fixed="true"
                 fixedPosition="right"
@@ -151,25 +151,48 @@
                 #settingTemplate="{ data }"
                 style="margin-bottom: 0px !important"
               >
-                <div>
-                  <vs-button
-                    style="width: 90px"
-                    color="#007AAE"
-                    size="small"
-                    @click="detayGit(data)"
-                    v-if="data.data.SATIRID != null"
-                  >
-                    Detay
-                  </vs-button>
-                  <vs-button
-                    color="#138535"
-                    v-if="data.data.SATIRID == null"
-                    size="small"
-                    style="width: 90px"
-                    @click="uretimBasla(data)"
-                  >
-                    Üretim Başlat
-                  </vs-button>
+                <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      style="width: 90px"
+                      color="#007AAE"
+                      size="small"
+                      @click="detayGit(data)"
+                      v-if="data.data.SATIRID != null"
+                    >
+                      Detay
+                    </vs-button>
+                    <vs-button
+                      color="#138535"
+                      v-if="data.data.SATIRID == null"
+                      size="small"
+                      style="width: 90px"
+                      @click="uretimBasla(data)"
+                    >
+                      Üretim Başlat
+                    </vs-button>
+                    <vs-button
+                      color="danger"
+                      style="
+                        margin-left: 10px;
+                        padding: 0.15rem 2rem !important;
+                        padding-left: 0px !important;
+                        width: 40px;
+                      "
+                      @click="koliYazdir(data)"
+                    >
+                      <vx-tooltip
+                        text="Koli Yazdır"
+                        style="text-align: center; margin: auto"
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-printer"
+                        />
+                      </vx-tooltip>
+                    </vs-button>
+                  </div>
                 </div>
               </template>
               <DxColumnFixing :enabled="true" />
@@ -781,27 +804,6 @@
                   >
                     <vx-tooltip
                       text="Palet Yazdır"
-                      style="text-align: center; margin: auto"
-                    >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-printer"
-                      />
-                    </vx-tooltip>
-                  </vs-button>
-                  <vs-button
-                    color="danger"
-                    style="
-                      margin-left: 10px;
-                      padding: 0.15rem 2rem !important;
-                      padding-left: 0px !important;
-                      width: 40px;
-                    "
-                    @click="koliYazdir(data)"
-                  >
-                    <vx-tooltip
-                      text="Koli Yazdır"
                       style="text-align: center; margin: auto"
                     >
                       <vs-avatar
@@ -1535,6 +1537,59 @@
       height="auto"
       :active.sync="koliyazdirPopup"
     >
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Üretim Tarih</span>
+          <datepicker
+            style="margin-bottom: 20px"
+            v-model="uretimBildir.urtDate"
+            :language="languages.tr"
+            :format="format"
+            @input="changeDate()"
+            monday-first
+          ></datepicker>
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Raf Ömrü (Ay)</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            disabled
+            v-model="uretimBildir.rafomur"
+          />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>SKT Tarih</span>
+          <datepicker
+            style="margin-bottom: 20px"
+            v-model="uretimBildir.sktDate"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+        <div class="vx-col sm:w-4/12 w-full">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            label="Lot Formatı"
+            @change="lotFormatCikis()"
+            v-model="uretimBildir.lotFormat"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in lotFormats"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Lot No</span>
+          <vs-input class="w-full" disabled v-model="uretimBildir.lotNo" />
+        </div>
+      </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <vs-table
@@ -1899,7 +1954,7 @@ export default {
           AD: or.AD,
           KOD: or.KOD,
           STOKMIKTARBIRIM: or.STOKMIKTARBIRIM,
-          KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
+          KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
           FIRE_MIKTAR: or.FIRE_MIKTAR.toFixed(3),
           SEBEP: or.SEBEP,
           ACIKLAMA: or.ACIKLAMA,
@@ -1993,7 +2048,7 @@ export default {
             AD: or.AD,
             STOK_MIKTAR: or.STOK_MIKTAR,
             STOKMIKTARBIRIM: or.BIRIM,
-            KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
+            KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
             FIRE_MIKTAR: 0,
             SEBEP: "",
             ACIKLAMA: "",
@@ -2105,12 +2160,11 @@ export default {
           TUKETMENGEREKENMIKTAR: or.TUKETMENGEREKENMIKTAR,
           SENNETUKETTIN:
             or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN.toFixed(3),
-            KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
-
+          KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
         };
         req.push(reqItem);
       });
-      
+
       this.$vs.loading();
       var jsonmodel = {
         modul: "",
@@ -2386,7 +2440,7 @@ export default {
           AD: or.AD,
           STOK_MIKTAR: or.STOK_MIKTAR,
           STOKMIKTARBIRIM: or.BIRIM,
-          KARSILAMA_AMBARI:or.KARSILAMA_AMBARI,
+          KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
           TUKETMENGEREKENMIKTAR: (
             (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
             (Number(this.uretimBildir.uretilenMik) +
@@ -2447,7 +2501,7 @@ export default {
         this.uretimBildir.urtDate.getTime() +
           this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
       );
-      await this.lotformatgetir();
+
       await this.uretimbildirDataDoldur();
       this.tabIndex = 4;
     },
@@ -2526,7 +2580,7 @@ export default {
             notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.barcodeCode = "";
-
+            this.lotformatgetir();
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -3551,7 +3605,7 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
@@ -3569,24 +3623,24 @@ export default {
     },
     //ERTI Palet Etiketi
     async ertiyazdir(selectedEtiketRow) {
-      if (
-        selectedEtiketRow.EANKODU == "" ||
-        selectedEtiketRow.EANKODU == null
-      ) {
-        notify("EANKODU Logo ERP de Tanımlı Değil", "error", 2000);
-        return;
-      }
-      if (selectedEtiketRow.LOTNUMBER.length != 6) {
-        notify("Erti Lot Numarası 5 Karakter Olmalı !", "error", 2000);
-        return;
-      }
-      if (
-        selectedEtiketRow.MUSTERIURUNKODU == "" ||
-        selectedEtiketRow.MUSTERIURUNKODU == null
-      ) {
-        notify("Müşteri Ürün Kodu Logo ERP de Tanımlı Değil", "error", 2000);
-        return;
-      }
+      // if (
+      //   selectedEtiketRow.EANKODU == "" ||
+      //   selectedEtiketRow.EANKODU == null
+      // ) {
+      //   notify("EANKODU Logo ERP de Tanımlı Değil", "error", 2000);
+      //   return;
+      // }
+      // if (selectedEtiketRow.LOTNUMBER.length != 6) {
+      //   notify("Erti Lot Numarası 5 Karakter Olmalı !", "error", 2000);
+      //   return;
+      // }
+      // if (
+      //   selectedEtiketRow.MUSTERIURUNKODU == "" ||
+      //   selectedEtiketRow.MUSTERIURUNKODU == null
+      // ) {
+      //   notify("Müşteri Ürün Kodu Logo ERP de Tanımlı Değil", "error", 2000);
+      //   return;
+      // }
 
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
@@ -3625,7 +3679,7 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
@@ -3693,20 +3747,38 @@ export default {
     //Standart Koli Etiketi Yazdırma
     async koliYazdir(data) {
       var satir = data.data;
-
+      console.log(satir);
+      this.uretimBildir.rafomur = satir.RAF_OMRU;
+      this.uretimBildir.lotFormat = null;
+      this.uretimBildir.lotNo = "";
       this.selectedEtiketRow = satir;
-      this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
-      this.selectedEtiketRow.ULKEAD = this.seciliSatir.ULKEAD;
-      this.selectedEtiketRow.CARI_UNVAN = this.seciliSatir.CARI_UNVAN;
-      this.selectedEtiketRow.MUSTERIURUNKODU = this.seciliSatir.MUSTERIURUNKODU;
-      this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
-      this.selectedEtiketRow.NET = this.seciliSatir.NET;
-      this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
+      this.selectedEtiketRow.UE_NO = satir.UE_NO;
+      this.selectedEtiketRow.ULKEAD = satir.ULKEAD;
+      this.selectedEtiketRow.CARI_UNVAN = satir.CARI_UNVAN;
+      this.selectedEtiketRow.MUSTERIURUNKODU = satir.MUSTERIURUNKODU;
+      this.selectedEtiketRow.BRUT = satir.BRUT;
+      this.selectedEtiketRow.NET = satir.NET;
+      this.selectedEtiketRow.EANKODU = satir.EANKODU;
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+      this.barcode.serinoQr = selectedEtiketRow.EANKODU;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
+      this.barcode.toplabarkod =
+        selectedEtiketRow.EANKODU +
+        this.uretimBildir.lotNo.replaceAll(".", "") +
+        moment(this.uretimBildir.sktDate)
+          .format("YYYY/MM/DD")
+          .replaceAll("/", "")
+          .substr(0, 4) +
+        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD").substr(-2);
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
       var printContent = await this.standartkolietiketeGonder(
@@ -3731,15 +3803,22 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll(
+        "@TOPLABARKOD",
+        this.$refs.barcodeGeneratortoplam.$el.src
+      );
+      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
       etiket = etiket.replaceAll("@NET", data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
+      );
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.AD);
-      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
@@ -3749,7 +3828,14 @@ export default {
     },
 
     async yazdirKoliAhududu(selectedEtiketRow) {
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+      this.barcode.serinoQr = selectedEtiketRow.EANKODU;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -3775,15 +3861,18 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
       etiket = etiket.replaceAll("@NET", data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
+      );
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.AD);
-      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
@@ -3793,7 +3882,14 @@ export default {
     },
 
     async yazdirKoliBogurtlen(selectedEtiketRow) {
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+      this.barcode.serinoQr = selectedEtiketRow.EANKODU;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -3819,15 +3915,18 @@ export default {
         "@EANKOD",
         this.$refs.barcodeGeneratoreankod.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT);
+      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
       etiket = etiket.replaceAll("@NET", data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
+      );
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.AD);
-      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
