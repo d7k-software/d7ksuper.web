@@ -1505,25 +1505,6 @@
                     >
                   </vs-td>
                 </vs-tr>
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>ERTI PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'ErtiPaletEtiketi';
-                          ertiyazdir(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
               </tbody>
             </template>
           </vs-table>
@@ -2176,6 +2157,7 @@ export default {
           KOD: this.seciliSatir.ANA_URUN_KODU,
           BIRIM: this.seciliSatir.BIRIM,
           ISEMRI_REFNO: this.seciliSatir.ISEMRI_REFNO,
+          ISEMRI_SATIR_REFNO: this.seciliSatir.ISEMRI_SATIR_REFNO,
         },
         uretim: {
           uretilenMik:
@@ -3615,6 +3597,7 @@ export default {
 
       etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
@@ -3636,80 +3619,7 @@ export default {
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
       return etiket;
     },
-    //ERTI Palet Etiketi
-    async ertiyazdir(selectedEtiketRow) {
-      // if (
-      //   selectedEtiketRow.EANKODU == "" ||
-      //   selectedEtiketRow.EANKODU == null
-      // ) {
-      //   notify("EANKODU Logo ERP de Tanımlı Değil", "error", 2000);
-      //   return;
-      // }
-      // if (selectedEtiketRow.LOTNUMBER.length != 6) {
-      //   notify("Erti Lot Numarası 5 Karakter Olmalı !", "error", 2000);
-      //   return;
-      // }
-      // if (
-      //   selectedEtiketRow.MUSTERIURUNKODU == "" ||
-      //   selectedEtiketRow.MUSTERIURUNKODU == null
-      // ) {
-      //   notify("Müşteri Ürün Kodu Logo ERP de Tanımlı Değil", "error", 2000);
-      //   return;
-      // }
 
-      this.barcode.serinoQr = selectedEtiketRow.SERINO;
-      this.barcode.eankod = selectedEtiketRow.EANKODU;
-      this.barcode.toplabarkod =
-        selectedEtiketRow.EANKODU +
-        selectedEtiketRow.LOTNUMBER.replaceAll(".", "") +
-        selectedEtiketRow.SKT_TARIH.replaceAll("/", "").substr(0, 4) +
-        selectedEtiketRow.SKT_TARIH.substr(-2);
-      this.yazdirPopup = false;
-
-      var etiket = await this.etiketGetir(this.selectedEtiket);
-      var printContent = await this.ertietiketeGonder(
-        etiket,
-        selectedEtiketRow
-      );
-      this.yazdirPopup = false;
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-      myWindow.document.write(printContent);
-      myWindow.document.close();
-      myWindow.focus();
-    },
-
-    ertietiketeGonder(etiket, data) {
-      etiket = etiket.replaceAll(
-        "@SERINO",
-        this.$refs.serinoqrGenerator.$el.children[1].src
-      );
-      etiket = etiket.replaceAll(
-        "@TOPLABARKOD",
-        this.$refs.barcodeGeneratortoplam.$el.src
-      );
-      etiket = etiket.replaceAll(
-        "@EANKOD",
-        this.$refs.barcodeGeneratoreankod.$el.src
-      );
-      etiket = etiket.replaceAll("@BRUT", data.BRUT * data.SF_MIKTAR);
-      etiket = etiket.replaceAll("@NET", data.NET * data.SF_MIKTAR);
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
-      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
-      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
-      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
-      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
-      etiket = etiket.replaceAll("@AD", data.AD);
-      etiket = etiket.replaceAll("@KOD", data.KOD);
-      etiket = etiket.replaceAll(
-        "@SAAT",
-        moment(new Date()).format("HH:mm:ss")
-      );
-      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
-      return etiket;
-    },
     //HEDEF PALET ETİKETİ
     async hedefyazdir(selectedEtiketRow) {
       this.barcode.anlikQr = selectedEtiketRow.AD;
@@ -3757,6 +3667,8 @@ export default {
 
       this.yazdirPopup = true;
     },
+    //
+    //
 
     // Koli Etiketi Yazdırma Buradan Başlıyor
     //Standart Koli Etiketi Yazdırma

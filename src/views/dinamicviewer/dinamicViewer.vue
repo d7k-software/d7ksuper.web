@@ -593,6 +593,11 @@
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporuParametreleri'"
       :comp="comp"
     />
+
+    <butce-hedef-tanimlari
+      v-if="type == 0 && comp.key == 'ButceHedefTanimlari'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -827,6 +832,10 @@ export default {
     "sevk-emirleri-raporu": () =>
       import(
         /*webpackChunkName:"SevkEmirleriRaporu"*/ "../cusomview/SevkEmirleriRaporu.vue"
+      ),
+    "butce-hedef-tanimlari": () =>
+      import(
+        /*webpackChunkName:"ButceHedefTanimlari"*/ "../cusomview/ButceHedefTanimlari.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
