@@ -641,6 +641,14 @@ export default {
               this.$vs.loading.close();
             } else {
               this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+
               return;
             }
           })
@@ -718,6 +726,13 @@ export default {
               this.$vs.loading.close();
             } else {
               this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
               return;
             }
           })
