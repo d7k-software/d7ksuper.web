@@ -1,7 +1,13 @@
 <template>
   <div class="hello">
     <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
+      <div class="vx-col w-full lg:w-10/12" style="float: right"></div>
+      <div class="vx-col w-full lg:w-1/12" style="float: right">
+        <vs-switch v-model="sevkStatu" style="width: 80%; margin-top: 3%">
+          <span slot="on">Açık</span>
+          <span slot="off">Kapalı</span>
+        </vs-switch>
+      </div>
       <div class="vx-col w-full lg:w-1/12" style="float: right">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
@@ -44,6 +50,40 @@
             mode="cell"
           />
           <DxColumn
+            :width="65"
+            cellTemplate="statutemp"
+            caption="Durum"
+          ></DxColumn>
+          <template #statutemp="{ data }">
+            <div class="flex flex-wrap">
+              <vx-tooltip
+                text="Açık"
+                v-if="data.data.STATU == null || data.data.STATU == 'A'"
+              >
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="editStatu(data)"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Kapalı" v-else>
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="editStatu(data)"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
+          <DxColumn
             :width="120"
             data-field="EVRAKNO"
             caption="Sipariş No"
@@ -82,40 +122,7 @@
             caption="Lokasyon"
             :allow-editing="false"
           />
-          <DxColumn
-            :width="65"
-            cellTemplate="statutemp"
-            caption="Durum"
-          ></DxColumn>
-          <template #statutemp="{ data }">
-            <div class="flex flex-wrap">
-              <vx-tooltip
-                text="Açık"
-                v-if="data.data.STATU == null || data.data.STATU == 'A'"
-              >
-                <vs-button
-                  style="margin-left: 5px"
-                  radius
-                  color="success"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-activity"
-                  @click="editStatu(data)"
-                ></vs-button>
-              </vx-tooltip>
-              <vx-tooltip text="Kapalı" v-else>
-                <vs-button
-                  style="margin-left: 5px"
-                  radius
-                  color="dark"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-activity"
-                  @click="editStatu(data)"
-                ></vs-button>
-              </vx-tooltip>
-            </div>
-          </template>
+
           <DxColumn
             :width="100"
             :fixed="true"
@@ -534,6 +541,7 @@ export default {
       popupActivo: false,
       popupAdd: false,
       languages: lang,
+      sevkStatu: true,
     };
   },
 
@@ -872,6 +880,7 @@ export default {
       });
 
       this.kriterler1 = {
+        metin1: this.sevkStatu == true ? "A" : "K",
         queryKey: "SevkEmriSiparisEvrakListele",
       };
       await this.$http
@@ -924,6 +933,7 @@ export default {
                   position: "top-center",
                 });
               });
+
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
