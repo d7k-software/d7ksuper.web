@@ -163,6 +163,7 @@
       class="holamundo"
       title="Detay"
       height="auto"
+      style="z-index: 9 !important"
       :active.sync="detayPopup"
       ><div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-10/12" style="float: right"></div>
@@ -193,7 +194,7 @@
             @row-updated="sevkMikKontrol"
           >
             <DxPaging :enabled="false" />
-
+            <DxFilterPanel :visible="true" style="z-index: 10 !important" />
             <DxPager
               :show-page-size-selector="true"
               :allowed-page-sizes="pageSizes"

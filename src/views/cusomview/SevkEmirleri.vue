@@ -83,6 +83,40 @@
             :allow-editing="false"
           />
           <DxColumn
+            :width="65"
+            cellTemplate="statutemp"
+            caption="Durum"
+          ></DxColumn>
+          <template #statutemp="{ data }">
+            <div class="flex flex-wrap">
+              <vx-tooltip
+                text="Açık"
+                v-if="data.data.STATU == null || data.data.STATU == 'A'"
+              >
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="editStatu(data)"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Kapalı" v-else>
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="editStatu(data)"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
+          <DxColumn
             :width="100"
             :fixed="true"
             caption="İşlemler"
@@ -154,6 +188,7 @@
       class="holamundo"
       title="Detay"
       height="auto"
+      style="z-index: 9 !important"
       :active.sync="detayPopup"
       ><div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
@@ -188,7 +223,7 @@
             <DxColumnFixing :enabled="true" />
             <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
-
+            <DxFilterPanel :visible="true" style="z-index: 10 !important" />
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxEditing
@@ -408,6 +443,7 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
+import satisAkibetRaporu01Vue from "./satisAkibetRaporu01.vue";
 
 export default {
   components: {
@@ -676,7 +712,6 @@ export default {
         return;
       }
     },
-
     async tumunukaydet() {
       this.seciliPopup = false;
       var syc = await this.sayac();
@@ -841,7 +876,7 @@ export default {
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
@@ -851,7 +886,44 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            this.kriterler2 = {
+              queryKey: "SevkEmriStatuGetir",
+            };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler2)
+              .then((response) => {
+                this.$vs.loading.close();
+                if (response.status == 200) {
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "İşlem Başarılı.",
+                    color: "success",
+                    position: "top-center",
+                  });
+                  var statuler = JSON.parse(response.data.data.dataJson);
+                  satirlar.forEach((s) => {
+                    var sonuc = statuler.filter(
+                      (q) => q.EVRAKNO.trim() == s.EVRAKNO.trim()
+                    );
+                    if (sonuc.length > 0) {
+                      s.STATU = sonuc[0].STATU;
+                      s.STATUID = sonuc[0].ID;
+                    } else {
+                      s.STATU = null;
+                      s.STATUID = null;
+                    }
+                  });
+                }
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data.Message,
+                  color: "red",
+                  position: "top-center",
+                });
+              });
             satirlar.forEach((or) => {
               this.dataSource
                 .store()
@@ -869,6 +941,159 @@ export default {
             position: "top-center",
           });
         });
+    },
+    async editStatu(data) {
+      var satir = data.data;
+
+      if (satir.STATU != null && satir.STATUID != null) {
+        if (satir.STATU == "A") {
+          var request = {
+            queryKey: "SevkEmriStatuUpdate",
+            args: [
+              {
+                key: "@ID",
+                value: satir.STATUID.toString(),
+              },
+              {
+                key: "@EVRAKNO",
+                value: satir.EVRAKNO,
+              },
+              {
+                key: "@STATU",
+                value: "K",
+              },
+            ],
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center",
+                });
+
+                var satirdata = this.dataSource
+                  .store()
+                  ._array.filter(
+                    (f) => f.EVRAKNO.trim() == satir.EVRAKNO.trim()
+                  );
+
+                satirdata.forEach((or) => {
+                  or.STATU = "K";
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        } else {
+          var request = {
+            queryKey: "SevkEmriStatuUpdate",
+            args: [
+              {
+                key: "@ID",
+                value: satir.STATUID.toString(),
+              },
+              {
+                key: "@EVRAKNO",
+                value: satir.EVRAKNO,
+              },
+              {
+                key: "@STATU",
+                value: "A",
+              },
+            ],
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center",
+                });
+
+                var satirdata = this.dataSource
+                  .store()
+                  ._array.filter(
+                    (f) => f.EVRAKNO.trim() == satir.EVRAKNO.trim()
+                  );
+
+                satirdata.forEach((or) => {
+                  or.STATU = "A";
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        }
+      } else {
+        var request = {
+          queryKey: "SevkEmriStatuOlustur",
+          args: [
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO,
+            },
+            {
+              key: "@STATU",
+              value: "K",
+            },
+          ],
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              var statuid = JSON.parse(response.data.data.dataJson);
+
+              var satirdata = this.dataSource
+                .store()
+                ._array.filter((f) => f.EVRAKNO.trim() == satir.EVRAKNO.trim());
+
+              satirdata.forEach((or) => {
+                or.STATUID = statuid[0].ID;
+                or.STATU = "K";
+              });
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      }
     },
   },
 };
