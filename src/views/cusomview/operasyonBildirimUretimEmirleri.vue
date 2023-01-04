@@ -911,7 +911,7 @@
             <span>Lot No</span>
             <vs-input class="w-full" disabled v-model="uretimBildir.lotNo" />
           </div>
-          <div class="vx-col sm:w-2/12 w-full">
+          <div class="vx-col sm:w-3/12 w-full">
             <span>Formatlı Lot No</span>
             <vs-input
               class="w-full"
@@ -919,7 +919,7 @@
               v-model="uretimBildir.lotNoFormatli"
             />
           </div>
-          <div class="vx-col sm:w-2/12 w-full"></div>
+          <div class="vx-col sm:w-1/12 w-full"></div>
           <div class="vx-col sm:w-1/12 w-full">
             <vs-button
               color="success"
