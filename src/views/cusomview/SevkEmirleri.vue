@@ -404,6 +404,23 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="uyariPopup"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>
+            Sipariş Sevk Edilebilir Değil Lütfen Sipariş Sorumlusu ile Görüşün
+            !</b
+          >
+        </p>
+        <p style="text-align: center !important">
+          <b>Sipariş Sorumlusu: {{ sevkelemani }}</b>
+        </p>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -517,6 +534,7 @@ export default {
           key: "ID",
         }),
       }),
+      uyariPopup: false,
       selectedRow: [],
       seciliPopup: false,
       detayPopup: false,
@@ -542,6 +560,8 @@ export default {
       popupAdd: false,
       languages: lang,
       sevkStatu: true,
+      sevkizni: null,
+      sevkelemani: "",
     };
   },
 
@@ -552,6 +572,13 @@ export default {
       this.seciliPopup = false;
     },
     async detayGetir(data) {
+      console.log(data);
+      this.sevkizni = data.data.STATUS;
+      this.sevkelemani = data.data.SATISELEMANI_ADI;
+      if (this.sevkizni != 4) {
+        this.uyariPopup = true;
+        return;
+      }
       var satir = data.data;
       this.detaySource = new DataSource({
         store: new ArrayStore({
