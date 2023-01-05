@@ -357,7 +357,21 @@
       height="auto"
       :active.sync="popupEvrakYukle"
     >
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row w-full">
+        <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
+        <div class="vx-col w-full lg:w-2/12" style="float: right">
+          <vs-switch v-model="oneriStatu" style="width: 80%; margin-top: 3%">
+            <span slot="on">Açık</span>
+            <span slot="off">Kapalı</span>
+          </vs-switch>
+        </div>
+        <div class="vx-col w-full lg:w-3/12" style="float: right">
+          <vs-button class="w-full" @click="evraklariGetir()"
+            >LİSTELE</vs-button
+          >
+        </div>
+      </div>
+      <div class="vx-row w-full" style="margin-top: 10px">
         <div class="vx-col w-full">
           <DxDataGrid
             id="gridContainer"
@@ -386,6 +400,7 @@
               data-field="TALEPEDENBOLUM"
               caption="Talep Eden Bölüm"
               :allow-editing="false"
+              :width="50"
             />
             <DxColumn
               data-field="VERENDEPOAD"
@@ -579,6 +594,7 @@ export default {
       //barcode
       barcodeCode: "",
       popupCamera: false,
+      oneriStatu: true,
 
       //kodadsource
       kriterler: {
@@ -649,6 +665,7 @@ export default {
         }),
       });
       this.kriterler1 = {
+        metin1: this.oneriStatu == true ? "A" : "K",
         queryKey: "MalzemeTalebiOlusturEvrakGetir",
       };
       var response = await this.$http.post(

@@ -729,7 +729,8 @@ export default {
           }
         });
       }
-      if (satir.SF_SEVKEMRIMIK + satir.EDIT_SEVK_MIKTAR > satir.BAKIYE_MIKTAR) {
+
+      if (satir.EDIT_SEVK_MIKTAR > satir.SEVK_EMRI_BAKIYE_MIKTAR) {
         this.$vs.notify({
           title: "Hata",
           text: "Sevk Emri, Sipariş Miktarından Büyük Olamaz",

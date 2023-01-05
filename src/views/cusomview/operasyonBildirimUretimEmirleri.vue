@@ -1916,12 +1916,15 @@ export default {
         isEMriMik: 0,
         yukluHammadde: 0,
       },
+      //yetki kontrolü
+      yetkiBilgisi: "yok",
     };
   },
 
   mounted() {
     this.vardiyalariGetir();
     this.duruslariGetir();
+    this.bildirimVermeYetkisi();
   },
 
   methods: {
@@ -2384,14 +2387,16 @@ export default {
         satir.SENNETUKETTIN = 0;
         return;
       }
-      if (satir.SENNETUKETTIN < satir.TUKETMENGEREKENMIKTAR) {
-        notify(
-          "Tüketimin Tüketmen gereken miktardan küçük olamaz !",
-          "error",
-          1200
-        );
-        satir.SENNETUKETTIN = 0;
-        return;
+      if (this.yetkiBilgisi == "yok") {
+        if (satir.SENNETUKETTIN < satir.TUKETMENGEREKENMIKTAR) {
+          notify(
+            "Tüketimin Tüketmen gereken miktardan küçük olamaz !",
+            "error",
+            1200
+          );
+          satir.SENNETUKETTIN = 0;
+          return;
+        }
       }
     },
     // üretim bildirimi yaparken lot formatları sorgudan getiriyor
@@ -2455,23 +2460,31 @@ export default {
         notify("Lütfen Üretim Miktarı Giriniz !", "error", 1200);
         return;
       }
-      if (Number(this.uretimBildir.uretimYeterliStokMik) == 0) {
-        notify("Üretim İçin Yeterli Stok Miktarı Boş Olamaz !", "error", 1200);
-        return;
+      if (this.yetkiBilgisi == "yok") {
+        if (Number(this.uretimBildir.uretimYeterliStokMik) == 0) {
+          notify(
+            "Üretim İçin Yeterli Stok Miktarı Boş Olamaz !",
+            "error",
+            1200
+          );
+          return;
+        }
       }
-
-      if (
-        Number(this.uretimBildir.uretilenMik) +
-          Number(this.uretimBildir.iskartaMik) +
-          Number(this.uretimBildir.fireMik) >
-        Number(this.uretimBildir.uretimYeterliStokMik)
-      ) {
-        notify(
-          "Üretebileceğiniz Miktar Yeterli Stok Miktarından Fazla Olamaz !",
-          "error",
-          2000
-        );
-        return;
+      //burada yetki kontrolu var
+      if (this.yetkiBilgisi == "yok") {
+        if (
+          Number(this.uretimBildir.uretilenMik) +
+            Number(this.uretimBildir.iskartaMik) +
+            Number(this.uretimBildir.fireMik) >
+          Number(this.uretimBildir.uretimYeterliStokMik)
+        ) {
+          notify(
+            "Üretebileceğiniz Miktar Yeterli Stok Miktarından Fazla Olamaz !",
+            "error",
+            2000
+          );
+          return;
+        }
       }
 
       //gizli Taba Gidiyr
@@ -3932,6 +3945,29 @@ export default {
           });
           this.$vs.loading.close();
         });
+    },
+
+    //yetki kontrolü Üretim için yetterli stok miktarından fazla giriş yapma yetkisi
+    async bildirimVermeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "Uretimicinyeterlistokmiktarindanfazla") {
+              if (or.value.includes(userData.email)) {
+                this.yetkiBilgisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.yetkiBilgisi = "var";
+              }
+            }
+          });
+        });
+
+      return;
     },
   },
 };
