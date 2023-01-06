@@ -3819,9 +3819,9 @@ export default {
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll(
         "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
+        moment(this.uretimBildir.sktDate).format("DD/MM/YYYY")
       );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
@@ -3873,9 +3873,9 @@ export default {
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll(
         "@SKT_TARIH",
-        moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
+        moment(this.uretimBildir.sktDate).format("DD/MM/YYYY")
       );
-      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNoFormatli);
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
