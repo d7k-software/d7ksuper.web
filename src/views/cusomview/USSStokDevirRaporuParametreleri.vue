@@ -120,7 +120,7 @@
               <DxColumn
                 data-field="reftexT02"
                 caption="Stok Kodu"
-                :allow-editing="false"
+                :allow-editing="true"
                 :visible="true"
               />
               <DxColumn
