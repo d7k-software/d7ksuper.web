@@ -24,13 +24,22 @@
               <vs-input
                 placeholder="Barkod"
                 v-model="barcodeCode"
-                @input="listele()"
+                @input="listele('BARKOD')"
                 icon-no-border
                 class="w-full"
               />
             </vx-input-group>
           </div>
-          <div class="vx-col w-full lg:w-9/12"></div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-button
+              color="success"
+              @click="listele('ACIKISLER')"
+              style="margin-top: 20px"
+            >
+              Açık Olan İşleri Listele
+            </vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-3/12"></div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full">
@@ -102,40 +111,47 @@
               />
               <template #statuTemplate="{ data }">
                 <div class="flex flex-wrap">
-                  <vs-chip
-                    transparent
-                    color="success"
-                    v-if="
-                      data.data.STATU == 'U' && data.data.VARDIYA_STATU == ''
-                    "
-                  >
-                    Üretim Başladı
-                  </vs-chip>
-                  <vs-chip
-                    transparent
-                    color="danger"
-                    v-if="
-                      data.data.STATU == 'D' && data.data.VARDIYA_STATU == ''
-                    "
-                  >
-                    Duraklamada
-                  </vs-chip>
-                  <vs-chip
-                    transparent
-                    color="warning"
-                    v-if="
-                      data.data.STATU == 'A' && data.data.VARDIYA_STATU == ''
-                    "
-                  >
-                    Hazırlık Yapılıyor
-                  </vs-chip>
-                  <vs-chip
-                    transparent
-                    color="danger"
-                    v-if="data.data.VARDIYA_STATU == 'BITTI'"
-                  >
-                    Vardiya Başlatılmayı Bekliyor
-                  </vs-chip>
+                  <div v-if="data.data.LINESTATUS != 3">
+                    <vs-chip
+                      transparent
+                      color="success"
+                      v-if="
+                        data.data.STATU == 'U' && data.data.VARDIYA_STATU == ''
+                      "
+                    >
+                      Üretim Başladı
+                    </vs-chip>
+                    <vs-chip
+                      transparent
+                      color="danger"
+                      v-if="
+                        data.data.STATU == 'D' && data.data.VARDIYA_STATU == ''
+                      "
+                    >
+                      Duraklamada
+                    </vs-chip>
+                    <vs-chip
+                      transparent
+                      color="warning"
+                      v-if="
+                        data.data.STATU == 'A' && data.data.VARDIYA_STATU == ''
+                      "
+                    >
+                      Hazırlık Yapılıyor
+                    </vs-chip>
+                    <vs-chip
+                      transparent
+                      color="danger"
+                      v-if="data.data.VARDIYA_STATU == 'BITTI'"
+                    >
+                      Vardiya Başlatılmayı Bekliyor
+                    </vs-chip>
+                  </div>
+                  <div v-if="data.data.LINESTATUS == 3">
+                    <vs-chip transparent color="#303030">
+                      Üretim Tamamlandı
+                    </vs-chip>
+                  </div>
                 </div>
               </template>
 
@@ -570,7 +586,21 @@
               <div class="vx-col sm:w-2/12 w-full">
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
-              <div class="vx-col sm:w-6/12 w-full"></div>
+              <div class="vx-col sm:w-4/12 w-full"></div>
+              <div class="vx-col sm:w-2/12 w-full">
+                <vs-button
+                  @click="
+                    () => {
+                      uretimBitirPopup = true;
+                    }
+                  "
+                  color="#304040"
+                  size="large"
+                  class="w-full"
+                  style="float: right"
+                  >Üretim Tamamlandı / Bitti</vs-button
+                >
+              </div>
             </div>
             <div class="vx-row" style="margin-top: 15px">
               <div class="vx-col w-full">
@@ -755,7 +785,7 @@
               <DxColumn
                 :width="90"
                 data-field="SF_MIKTAR"
-                caption="Sipariş Miktarı"
+                caption="Üretim Miktarı"
                 alignment="right"
                 format="#,##0.###"
                 dataType="number"
@@ -1366,6 +1396,40 @@
         </div>
       </div>
     </vs-popup>
+    <!-- //Üretim Bİtir popup -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="uretimBitirPopup"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Üretimi Bitirmek İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="uretimBitir()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+
     <!-- uretim Bildir -->
     <vs-popup
       class="holamundo"
@@ -1862,6 +1926,7 @@ export default {
       }),
 
       //Etiket Aralığı
+      uretimBitirPopup: false,
       popupAyar: false,
       popupCamera: false,
       popupAyarBitir: false,
@@ -2544,9 +2609,13 @@ export default {
       });
     },
 
-    async listele() {
+    async listele(tip) {
       this.tabActive = false;
-      if (this.barcodeCode == "" || this.barcodeCode == null) {
+
+      if (
+        (this.barcodeCode == "" || this.barcodeCode == null) &&
+        tip == "BARKOD"
+      ) {
         notify("Lütfen Barkod Okutunuz", "error", 2000);
         return;
       }
@@ -2562,6 +2631,10 @@ export default {
           {
             key: "@KRITER1",
             value: this.barcodeCode.toString(),
+          },
+          {
+            key: "@KRITER2",
+            value: tip,
           },
         ],
       };
@@ -2787,6 +2860,10 @@ export default {
             value: this.seciliSatir.JOBNO,
           },
           {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
             key: "@URETIM_MIKTARI",
             value: "0",
           },
@@ -2885,6 +2962,10 @@ export default {
             value: this.seciliSatir.SATIRID.toString(),
           },
           {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
             key: "@VARDIYA_STATU",
             value: "BITTI",
           },
@@ -2941,6 +3022,10 @@ export default {
           {
             key: "@ID",
             value: this.seciliSatir.SATIRID.toString(),
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
           },
           {
             key: "@BITISTARIH",
@@ -3050,6 +3135,10 @@ export default {
             value: this.seciliSatir.SATIRID.toString(),
           },
           {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
             key: "@BITISTARIH",
             value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss"),
           },
@@ -3146,6 +3235,48 @@ export default {
           this.$vs.loading.close();
         });
     },
+    async uretimBitir() {
+      this.uretimBitirPopup = false;
+      this.$vs.loading();
+      var request = {
+        queryKey: "OperasyonBildirimUretimBitir",
+        args: [
+          {
+            key: "@ID",
+            value: this.seciliSatir.SATIRID.toString(),
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
+          },
+        ],
+      };
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(async (response) => {
+          this.$vs.loading.close();
+
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            this.tabIndex = 0;
+            this.tabback();
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
     //Ayar Bitir kısmına kadar tamam
     // Üretim Başlat
     async uretimBasla(data) {
@@ -3190,6 +3321,10 @@ export default {
           },
           {
             key: "@JOBNO",
+            value: this.seciliSatir.JOBNO,
+          },
+          {
+            key: "@ISEMRINO",
             value: this.seciliSatir.JOBNO,
           },
           {
@@ -3288,6 +3423,10 @@ export default {
           {
             key: "@ID",
             value: this.seciliSatir.SATIRID.toString(),
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
           },
           {
             key: "@BITISTARIH",
@@ -3391,6 +3530,10 @@ export default {
           {
             key: "@ID",
             value: this.seciliSatir.SATIRID.toString(),
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO,
           },
           {
             key: "@BITISTARIH",
@@ -3535,6 +3678,7 @@ export default {
       this.popupDurusBitir = false;
       this.popupVardiyaBitir = false;
       this.popupVardiyaBasla = false;
+      this.uretimBitirPopup = false;
     },
     async duruslariGetir() {
       this.kriterler1 = {
