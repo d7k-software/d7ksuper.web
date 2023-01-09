@@ -3789,7 +3789,10 @@ export default {
       etiket = etiket.replaceAll("@AD", data.AD);
       etiket = etiket.replaceAll("@KOD", data.KOD);
       etiket = etiket.replaceAll("@MPSMIKTAR", this.seciliSatir.UE_PLN_MIKTAR);
-      etiket = etiket.replaceAll("@SIPARISNO", this.seciliSatir.SIPARIS_NO);
+      etiket = etiket.replaceAll(
+        "@SIPARISNO",
+        this.seciliSatir.SIPARIS_NO == null ? "" : this.seciliSatir.SIPARIS_NO
+      );
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")
@@ -3919,13 +3922,15 @@ export default {
           this.$refs.barcodeGeneratoreankod.$el.src
         );
       }
-
       etiket = etiket.replaceAll(
         "@TOPLABARKOD",
         this.$refs.barcodeGeneratortoplam.$el.src
       );
-      etiket = etiket.replaceAll("@BRUT", data.AGIRLIK);
-      etiket = etiket.replaceAll("@NET", data.NET);
+      etiket = etiket.replaceAll(
+        "@BRUT",
+        data.AGIRLIK == null ? "" : data.AGIRLIK
+      );
+      etiket = etiket.replaceAll("@NET", data.NET == null ? "" : data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
       etiket = etiket.replaceAll(
         "@SKT_TARIH",
