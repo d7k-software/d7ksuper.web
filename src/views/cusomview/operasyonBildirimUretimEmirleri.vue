@@ -2432,6 +2432,33 @@ export default {
       if (this.uretimBildir.lotFormat == "TLS10") {
         this.uretimBildir.lotNoFormatli = "Tanımsız";
       }
+      if (this.uretimBildir.lotFormat == "TLS11") {
+        this.uretimBildir.lotNoFormatli =
+          "L: 0" +
+          moment(this.uretimBildir.urtDate).format("MM") +
+          " BBE: " +
+          moment(this.uretimBildir.sktDate).format("MM.YYYY");
+      }
+
+      if (this.uretimBildir.lotFormat == "TLS12") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " Mindestens Haltbar Bis Ende: " +
+          moment(this.uretimBildir.sktDate).format("MM.YYYY");
+      }
+
+      if (this.uretimBildir.lotFormat == "TLS13") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " Mindestens Haltbar Bis: " +
+          moment(this.uretimBildir.sktDate).format("DD.MM.YYYY");
+      }
     },
     // Yılın Kaçıncı günü hesabı
     dayOfTheYear(date) {
