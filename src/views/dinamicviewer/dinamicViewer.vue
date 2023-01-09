@@ -575,6 +575,10 @@
       :comp="comp"
     />
 
+    <senkron-fis-kontrolu
+      v-if="type == 0 && comp.key == 'SenkronFisKontrolu'"
+      :comp="comp"
+    />
     <logo-stokkontrol01
       v-if="type == 0 && comp.key == 'LogoStokKontrol01'"
       :comp="comp"
@@ -836,6 +840,10 @@ export default {
     "butce-hedef-tanimlari": () =>
       import(
         /*webpackChunkName:"ButceHedefTanimlari"*/ "../cusomview/ButceHedefTanimlari.vue"
+      ),
+    "senkron-fis-kontrolu": () =>
+      import(
+        /*webpackChunkName:"SenkronFisKontrolu"*/ "../cusomview/SenkronFisKontrolu.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
