@@ -183,7 +183,7 @@
                       v-if="data.data.SATIRID == null"
                       size="small"
                       style="width: 90px"
-                      @click="uretimBasla(data)"
+                      @click="vardiyaSec(data)"
                     >
                       Üretim Başlat
                     </vs-button>
@@ -548,7 +548,7 @@
                       class="w-full"
                       @click="
                         () => {
-                          popupVardiyaBasla = true;
+                          popupVardiyaSecbasla = true;
                         }
                       "
                       v-if="
@@ -1396,6 +1396,62 @@
         </div>
       </div>
     </vs-popup>
+    <!-- vardiya sec Üretim Secerken -->
+    <vs-popup
+      class="holamundo"
+      title="Vardiya Seç"
+      height="auto"
+      :active.sync="popupVardiyaSec"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Lütfen Vardiya Seçiniz</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <table v-for="vardiya in vardiyalar">
+            <tr>
+              <th class="header" style="border: none !important">
+                <vs-button class="w-full" @click="uretimBasla(vardiya)"
+                  >{{ vardiya.KOD + " - " + vardiya.AD }}
+                </vs-button>
+              </th>
+            </tr>
+          </table>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+      </div>
+    </vs-popup>
+    <!-- vardiya sec Vardiya Baslarken Secerken -->
+    <vs-popup
+      class="holamundo"
+      title="Vardiya Seç"
+      height="auto"
+      :active.sync="popupVardiyaSecbasla"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Lütfen Vardiya Seçiniz</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <table v-for="vardiya in vardiyalar">
+            <tr>
+              <th class="header" style="border: none !important">
+                <vs-button class="w-full" @click="vardiyaBaslaEdit(vardiya)"
+                  >{{ vardiya.KOD + " - " + vardiya.AD }}
+                </vs-button>
+              </th>
+            </tr>
+          </table>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+      </div>
+    </vs-popup>
     <!-- //Üretim Bİtir popup -->
     <vs-popup
       class="holamundo"
@@ -1973,6 +2029,8 @@ export default {
       popupVardiyaBitir: false,
       popupVardiyaBasla: false,
       popupUretimBildir: false,
+      popupVardiyaSec: false,
+      popupVardiyaSecbasla: false,
       pageSizes: [50, 100, 200, 500],
       duruslar: [],
       seciliVardiya: "",
@@ -2898,10 +2956,11 @@ export default {
           this.$vs.loading.close();
         });
     },
-    async vardiyaBaslaEdit() {
-      this.seciliVardiya = "4-12";
-      // Vardiya Seçimi Nereden Gelecek
 
+    async vardiyaBaslaEdit(vardiya) {
+      this.seciliSatir.VARDIYA = vardiya.KOD;
+      this.seciliVardiya = vardiya.KOD;
+      this.popupVardiyaSecbasla = false;
       if (this.seciliVardiya == "" || this.seciliVardiya == null) {
         this.$vs.notify({
           title: "Hata",
@@ -3068,17 +3127,7 @@ export default {
           this.$vs.loading.close();
         });
     },
-    async vardiyaSec() {
-      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Önce Vardiya Seçiniz",
-          color: "danger",
-          position: "top-center",
-        });
-        return;
-      }
-    },
+
     async ayarOlustur() {
       this.$vs.loading();
       var request = {
@@ -3343,12 +3392,11 @@ export default {
         });
     },
     //Ayar Bitir kısmına kadar tamam
-    // Üretim Başlat
-    async uretimBasla(data) {
-      this.$vs.loading();
+
+    //Vardiya sec Üretim Başlatırken
+    async vardiyaSec(data) {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      this.seciliSatir.VARDIYA = "12-8";
       this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
       this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
       this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
@@ -3377,6 +3425,25 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+      this.popupVardiyaSec = true;
+    },
+    // Üretim Başlat
+    async uretimBasla(vardiya) {
+      this.seciliSatir.VARDIYA = vardiya.KOD;
+      this.seciliVardiya = vardiya.KOD;
+      this.popupVardiyaSec = false;
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+
       var request = {
         queryKey: "LogoOperasyonBildirimUretimBasla",
         args: [
