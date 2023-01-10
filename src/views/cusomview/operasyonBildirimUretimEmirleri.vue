@@ -1640,7 +1640,7 @@
           <vs-table
             width="100%"
             height="100%"
-            :data="[1, 2, 3]"
+            :data="[1, 2, 3, 4]"
             style="color: red"
           >
             <template style="border: 1px solid #f8f8f8">
@@ -1701,6 +1701,44 @@
                         () => {
                           selectedEtiket = 'UcantayBogurtlenKoliEtiketi';
                           yazdirKoliBogurtlen(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY HANGTAG KOLİ ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayKoliHangtag';
+                          yazdirHangtag(selectedEtiketRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY MSI/JGI KOLİ ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayKoliMSI';
+                          yazdirMsiJgi(selectedEtiketRow);
                         }
                       "
                       >Yazdır</vs-button
@@ -4061,6 +4099,101 @@ export default {
         moment(new Date()).format("HH:mm:ss")
       );
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      return etiket;
+    },
+
+    async yazdirHangtag(selectedEtiketRow) {
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.hangtagkolietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.koliyazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    hangtagkolietiketeGonder(etiket, data) {
+      if (this.barcode.eankod != "") {
+        etiket = etiket.replaceAll(
+          "@EANKOD",
+          this.$refs.barcodeGeneratoreankod.$el.src
+        );
+      }
+
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(this.uretimBildir.sktDate).format("DD.MM.YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@LOTNUMBER",
+        this.uretimBildir.lotNo.replaceAll(".", "")
+      );
+
+      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
+
+      return etiket;
+    },
+
+    async yazdirMsiJgi(selectedEtiketRow) {
+      if (
+        this.uretimBildir.lotFormat == null ||
+        this.uretimBildir.lotFormat == ""
+      ) {
+        notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
+        return;
+      }
+
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.msijgikolietiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.koliyazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    msijgikolietiketeGonder(etiket, data) {
+      if (this.barcode.eankod != "") {
+        etiket = etiket.replaceAll(
+          "@EANKOD",
+          this.$refs.barcodeGeneratoreankod.$el.src
+        );
+      }
+
+      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(this.uretimBildir.sktDate).format("DD.MM.YYYY")
+      );
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
+
+      etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
+
       return etiket;
     },
 

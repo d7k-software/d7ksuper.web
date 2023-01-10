@@ -588,6 +588,10 @@
       v-if="type == 0 && comp.key == 'GelirGiderTakip'"
       :comp="comp"
     />
+    <operasyon-kayitlari
+      v-if="type == 0 && comp.key == 'OperasyonKayitlari'"
+      :comp="comp"
+    />
 
     <turn-over
       v-if="type == 0 && comp.key == 'TurnOverHedefRaporu'"
@@ -844,6 +848,10 @@ export default {
     "senkron-fis-kontrolu": () =>
       import(
         /*webpackChunkName:"SenkronFisKontrolu"*/ "../cusomview/SenkronFisKontrolu.vue"
+      ),
+    "operasyon-kayitlari": () =>
+      import(
+        /*webpackChunkName:"OperasyonKayitlari"*/ "../cusomview/OperasyonKayitlari.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
