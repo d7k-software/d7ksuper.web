@@ -606,6 +606,10 @@
       v-if="type == 0 && comp.key == 'ButceHedefTanimlari'"
       :comp="comp"
     />
+    <kalite-onay-mal-kabul
+      v-if="type == 0 && comp.key == 'KaliteOnayMalKabul'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -852,6 +856,10 @@ export default {
     "operasyon-kayitlari": () =>
       import(
         /*webpackChunkName:"OperasyonKayitlari"*/ "../cusomview/OperasyonKayitlari.vue"
+      ),
+    "kalite-onay-mal-kabul": () =>
+      import(
+        /*webpackChunkName:"KaliteOnayMalKabul"*/ "../cusomview/KaliteOnayMalKabul.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
