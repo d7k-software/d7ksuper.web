@@ -1688,7 +1688,7 @@
         </div>
         <div class="vx-col sm:w-2/12 w-full">
           <span>Lot No</span>
-          <vs-input class="w-full" disabled v-model="uretimBildir.lotNo" />
+          <vs-input class="w-full" v-model="uretimBildir.lotNo" />
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">

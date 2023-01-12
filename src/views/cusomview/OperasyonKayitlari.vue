@@ -109,6 +109,13 @@
             caption="Üretim Mik"
             :allow-editing="false"
           />
+          <DxColumn
+            data-field="SARF_MIKTARI"
+            alignment="right"
+            dataType="number"
+            caption="Sarf Mik"
+            :allow-editing="false"
+          />
 
           <DxColumn
             data-field="OPERATOR"
@@ -272,7 +279,7 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            console.log(satirlar);
             satirlar.forEach((or) => {
               this.dataSource
                 .store()

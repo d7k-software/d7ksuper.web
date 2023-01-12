@@ -610,6 +610,10 @@
       v-if="type == 0 && comp.key == 'KaliteOnayMalKabul'"
       :comp="comp"
     />
+    <calisma-bildirim-etiket
+      v-if="type == 0 && comp.key == 'CalismaBildirimEtiket'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -860,6 +864,10 @@ export default {
     "kalite-onay-mal-kabul": () =>
       import(
         /*webpackChunkName:"KaliteOnayMalKabul"*/ "../cusomview/KaliteOnayMalKabul.vue"
+      ),
+    "calisma-bildirim-etiket": () =>
+      import(
+        /*webpackChunkName:"CalismaBildirimEtiket"*/ "../cusomview/CalismaBildirimEtiket.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

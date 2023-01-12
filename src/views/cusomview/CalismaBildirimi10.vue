@@ -1877,7 +1877,6 @@ export default {
         this.kriterler1
       );
       this.vardiyalar = JSON.parse(response.data.data.dataJson);
-      console.log(this.vardiyalar);
     },
     async operatorGetir() {
       this.kriterler1 = {
