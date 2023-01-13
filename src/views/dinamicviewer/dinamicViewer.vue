@@ -589,7 +589,7 @@
       :comp="comp"
     />
     <operasyon-kayitlari
-      v-if="type == 0 && comp.key == 'OperasyonKayitlari'"
+      v-if="type == 0 && comp.key == 'UretimKayitlari'"
       :comp="comp"
     />
 
@@ -612,6 +612,18 @@
     />
     <calisma-bildirim-etiket
       v-if="type == 0 && comp.key == 'CalismaBildirimEtiket'"
+      :comp="comp"
+    />
+    <uretim-fisi-kayitlari
+      v-if="type == 0 && comp.key == 'UretimFisiKayitlari'"
+      :comp="comp"
+    />
+    <sarf-miktar-raporu
+      v-if="type == 0 && comp.key == 'SarfMiktarRaporu'"
+      :comp="comp"
+    />
+    <fire-miktar-raporu
+      v-if="type == 0 && comp.key == 'FireMiktarRaporu'"
       :comp="comp"
     />
   </div>
@@ -859,7 +871,7 @@ export default {
       ),
     "operasyon-kayitlari": () =>
       import(
-        /*webpackChunkName:"OperasyonKayitlari"*/ "../cusomview/OperasyonKayitlari.vue"
+        /*webpackChunkName:"UretimKayitlari"*/ "../cusomview/OperasyonKayitlari.vue"
       ),
     "kalite-onay-mal-kabul": () =>
       import(
@@ -868,6 +880,18 @@ export default {
     "calisma-bildirim-etiket": () =>
       import(
         /*webpackChunkName:"CalismaBildirimEtiket"*/ "../cusomview/CalismaBildirimEtiket.vue"
+      ),
+    "uretim-fisi-kayitlari": () =>
+      import(
+        /*webpackChunkName:"UretimFisiKayitlari"*/ "../cusomview/UretimFisiKayitlari.vue"
+      ),
+    "sarf-miktar-raporu": () =>
+      import(
+        /*webpackChunkName:"SarfMiktarRaporu"*/ "../cusomview/SarfMiktarRaporu.vue"
+      ),
+    "fire-miktar-raporu": () =>
+      import(
+        /*webpackChunkName:"FireMiktarRaporu"*/ "../cusomview/FireMiktarRaporu.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

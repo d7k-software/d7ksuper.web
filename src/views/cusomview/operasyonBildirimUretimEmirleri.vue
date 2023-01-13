@@ -943,11 +943,7 @@
           </div>
           <div class="vx-col sm:w-3/12 w-full">
             <span>Formatlı Lot No</span>
-            <vs-input
-              class="w-full"
-              disabled
-              v-model="uretimBildir.lotNoFormatli"
-            />
+            <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
           </div>
           <div class="vx-col sm:w-1/12 w-full"></div>
           <div class="vx-col sm:w-1/12 w-full">
@@ -2297,6 +2293,19 @@ export default {
         notify("Lütfen lot Formatı Seçiniz !", "error", 1200);
         return;
       }
+      if (
+        this.uretimBildir.lotNoFormatli == null ||
+        this.uretimBildir.lotNoFormatli == "" ||
+        this.uretimBildir.lotNoFormatli.length < 6
+      ) {
+        notify(
+          "Formatlı Lot No Alanı 6 Karakterden Kısa Olamaz",
+          "error",
+          1200
+        );
+        return;
+      }
+
       var satirdata = this.uretimdataSource.store()._array;
       const req = [];
 
