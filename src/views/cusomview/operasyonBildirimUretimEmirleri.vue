@@ -1690,6 +1690,10 @@
           <span>Lot No</span>
           <vs-input class="w-full" v-model="uretimBildir.lotNo" />
         </div>
+        <div class="vx-col sm:w-4/12 w-full">
+          <span>Lot Number formatlı</span>
+          <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
+        </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
