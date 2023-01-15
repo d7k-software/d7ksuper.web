@@ -141,7 +141,105 @@
             caption="Evrak No"
             :allow-editing="false"
           />
+          <DxColumn
+            :width="100"
+            :fixed="true"
+            caption="İşlemler"
+            fixedPosition="right"
+            cellTemplate="cariKartTemplate"
+          ></DxColumn>
+
+          <template #cariKartTemplate="{ data }">
+            <div class="row">
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  background-color: #6c7b8b !important;
+                  width: 40px;
+                "
+                @click="
+                  () => {
+                    yazdirPopup = true;
+                    selectedRow = data.data;
+                  }
+                "
+              >
+                <vx-tooltip
+                  text="Yazdır"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-avatar
+                    style="height: 100%"
+                    icon-pack="feather"
+                    icon="icon-printer"
+                  />
+                </vx-tooltip>
+              </vs-button>
+            </div>
+          </template>
         </DxDataGrid>
+      </div>
+    </div>
+    <vs-popup
+      class="holamundo"
+      title="Etiket Çıkar"
+      height="auto"
+      :active.sync="yazdirPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1]">
+            <template slot="thead">
+              <vs-th sort-key="name">Etiket Adı</vs-th>
+              <vs-th sort-key="category">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody>
+                <vs-tr>
+                  <vs-td>
+                    <h4>Kalite Etiketi</h4>
+                  </vs-td>
+
+                  <vs-td>
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayKaliteEtiketi';
+                          yazdir(selectedRow);
+                        }
+                      "
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
+    <div class="vx-row" style="display: none">
+      <div class="vx-col w-full">
+        <qr-code
+          style="display: none"
+          :text="serinoQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="serinoqrGenerator"
+        ></qr-code>
+
+        <barcode
+          style="display: none"
+          ref="barcodeGenerator"
+          :value="barcode"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
       </div>
     </div>
   </div>
@@ -190,6 +288,7 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
+import _etiket from "../../components/etiket";
 
 export default {
   components: {
@@ -252,6 +351,13 @@ export default {
       }),
 
       languages: lang,
+      selectedRow: [],
+      selectedEtiketRow: [],
+      selectedEtiket: "",
+      yazdirPopup: false,
+      selectedDate: new Date(),
+      serinoQr: "",
+      barcode: "bos",
     };
   },
 
@@ -298,9 +404,95 @@ export default {
           });
         });
     },
+    async yazdir(selectedRow) {
+      this.serinoQr = selectedRow.SERINO;
+
+      this.yazdirPopup = false;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.standartetiketeGonder(etiket, selectedRow);
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    standartetiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@STOKQR",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+
+      etiket = etiket.replaceAll("@AD", data.STOK_ADI);
+      etiket = etiket.replaceAll("@KOD", data.STOK_KODU);
+      etiket = etiket.replaceAll(
+        "@GELIS_TARIH",
+        moment(data.URT_TARIH).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(data.SKT_TARIH).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@ANALIZTARIH",
+        moment(data.EVRAKTARIHI).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@TEDARIKCILOTNO",
+        data.TEDARIKLOT == null ? "" : data.TEDARIKLOT
+      );
+      etiket = etiket.replaceAll(
+        "@MIKTAR",
+        data.MIKTAR == null ? "" : data.MIKTAR
+      );
+      etiket = etiket.replaceAll(
+        "@BIRIM",
+        data.BIRIM == null ? "" : data.BIRIM
+      );
+      etiket = etiket.replaceAll(
+        "@TEDARIKCIAD",
+        data.TEDARIKCIAD == null ? "" : data.TEDARIKCIAD
+      );
+      etiket = etiket.replaceAll(
+        "@KALITECI",
+        data.KALITECI == null ? "" : data.KALITECI
+      );
+      etiket = etiket.replaceAll(
+        "@KERVANLOTNO",
+        data.KERVANLOTNO == null ? "" : data.KERVANLOTNO
+      );
+      etiket = etiket.replaceAll(
+        "@ANALIZNO",
+        data.ANALIZNO == null ? "" : data.ANALIZNO
+      );
+      etiket = etiket.replaceAll(
+        "@IADEKARAR",
+        data.IADEKARAR == null ? "" : data.IADEKARAR
+      );
+      etiket = etiket.replaceAll(
+        "@ACIKLAMA",
+        data.ACIKLAMA == null ? "" : data.ACIKLAMA
+      );
+
+      return etiket;
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
   },
 };
-</script> 
+</script>
 <style type="text/css">
 .ColumnsAutomatic {
   background-color: #b9ceff;
