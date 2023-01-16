@@ -110,6 +110,11 @@
             caption="T. Lot No"
             :allow-editing="false"
           />
+          <DxColumn
+            data-field="CARI_AD"
+            caption="Tedarikçi Adı"
+            :allow-editing="false"
+          />
 
           <DxColumn
             data-field="UCTLOTNUMARASI"
@@ -430,7 +435,7 @@ export default {
       etiket = etiket.replaceAll("@KOD", data.STOK_KODU);
       etiket = etiket.replaceAll(
         "@GELIS_TARIH",
-        moment(data.URT_TARIH).format("DD/MM/YYYY")
+        moment(data.EVRAKTARIHI).format("DD/MM/YYYY")
       );
       etiket = etiket.replaceAll(
         "@SKT_TARIH",
@@ -438,7 +443,7 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@ANALIZTARIH",
-        moment(data.EVRAKTARIHI).format("DD/MM/YYYY")
+        moment(data.URT_TARIH).format("DD/MM/YYYY")
       );
       etiket = etiket.replaceAll(
         "@TEDARIKCILOTNO",
@@ -454,7 +459,7 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@TEDARIKCIAD",
-        data.TEDARIKCIAD == null ? "" : data.TEDARIKCIAD
+        data.CARI_AD == null ? "" : data.CARI_AD
       );
       etiket = etiket.replaceAll(
         "@KALITECI",
@@ -462,11 +467,11 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@KERVANLOTNO",
-        data.KERVANLOTNO == null ? "" : data.KERVANLOTNO
+        data.TEDARIKLOT == null ? "" : data.TEDARIKLOT
       );
       etiket = etiket.replaceAll(
         "@ANALIZNO",
-        data.ANALIZNO == null ? "" : data.ANALIZNO
+        data.UCTLOTNUMARASI == null ? "" : data.UCTLOTNUMARASI
       );
       etiket = etiket.replaceAll(
         "@IADEKARAR",

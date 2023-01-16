@@ -77,6 +77,7 @@ export default {
     etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
     etiket = etiket.replaceAll("@UretimTarih", data.URT_TARIH);
     etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
+    etiket = etiket.replaceAll("@SeriNo", data.SERINO);
 
 
     return etiket;

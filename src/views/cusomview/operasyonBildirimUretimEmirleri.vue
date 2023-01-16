@@ -2345,6 +2345,10 @@ export default {
           sktDate: moment(this.uretimBildir.sktDate).format("YYYY/MM/DD"),
           lotNo: this.uretimBildir.lotNo,
           lotNoFormatli: this.uretimBildir.lotNoFormatli,
+          iskartaKod:
+            this.uretimBildir.iskartaKod == ""
+              ? 0
+              : this.uretimBildir.iskartaKod,
           iskartaMik:
             this.uretimBildir.iskartaMik == ""
               ? 0
@@ -3927,7 +3931,7 @@ export default {
 
     //HEDEF PALET ETİKETİ
     async hedefyazdir(selectedEtiketRow) {
-      this.barcode.anlikQr = selectedEtiketRow.AD;
+      this.barcode.anlikQr = selectedEtiketRow.SERINO;
       this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
       this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;

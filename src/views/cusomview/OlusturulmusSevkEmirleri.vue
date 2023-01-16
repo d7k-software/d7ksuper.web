@@ -603,8 +603,8 @@ export default {
           ArtNo: or.ARTNO,
           SevkEmriId: or.SEVKEMRIID.toString(),
           SevkEmriNo: or.SEVKEMRINO,
-          price: or.PRICEUNIT,
-          VatRateDB: or.KDV,
+          Price: or.PRICEUNIT,
+          VatRate: or.KDV,
         };
         if (or.EDIT_SEVK_MIKTAR > 0) {
           evraksatirlari.push(reqItem);
@@ -687,8 +687,8 @@ export default {
           ArtNo: or.ARTNO,
           SevkEmriId: or.SEVKEMRIID.toString(),
           SevkEmriNo: or.SEVKEMRINO,
-          price: or.PRICEUNIT,
-          VatRateDB: or.KDV,
+          Price: or.PRICEUNIT,
+          VatRate: or.KDV,
         };
         if (or.EDIT_SEVK_MIKTAR > 0) {
           evraksatirlari.push(reqItem);
