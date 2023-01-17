@@ -929,7 +929,20 @@
               "
             />
           </div>
-          <div class="vx-col sm:w-8/12 w-full"></div>
+
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Yanürün Mik ({{ seciliSatir.BIRIM }})</span>
+            <vs-input
+              class="w-full"
+              type="number"
+              v-model="uretimBildir.uretimYanUrunMik"
+            />
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Yan Ürün Kod</span>
+            <vs-input class="w-full" v-model="uretimBildir.uretimYanUrunKod" />
+          </div>
+          <div class="vx-col sm:w-6/12 w-full"></div>
         </div>
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-1/12 w-full">
@@ -2176,6 +2189,8 @@ export default {
         iskartaMik: 0,
         iskartaKod: "",
         fireMik: 0,
+        uretimYanUrunKod: "",
+        uretimYanUrunMik: 0,
       },
       detayGor: {
         operator: "",
@@ -2223,6 +2238,7 @@ export default {
   },
 
   methods: {
+    // Tuketilen ürünleri değiştirme alanı
     async tuketimSatirGuncelle(data) {
       var satir = data.data;
       var satirdata = this.operasyondataSource.store()._array;
@@ -2236,7 +2252,6 @@ export default {
           s.BIRIM = "";
           s.URETEBILECEKMIKTAR = 0;
           s.URETEBILECEKBIRIM = "";
-          this.tuketimDegisecekSatir = "";
         }
       });
 
@@ -2867,6 +2882,7 @@ export default {
           );
           return;
         }
+        this.uretimBildir.uretimYanUrunMik = this.uretimBildir.uretilenMik;
       }
       //burada yetki kontrolu var
       if (this.yetkiBilgisi == "yok") {
