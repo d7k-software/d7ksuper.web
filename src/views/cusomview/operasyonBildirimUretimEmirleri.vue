@@ -685,6 +685,48 @@
                     :show-page-size-selector="true"
                   />
                   <DxPaging :page-size="100" />
+                  <DxColumn
+                    caption="İşlem"
+                    :width="70"
+                    alignment="right"
+                    :fixed="true"
+                    fixedPosition="right"
+                    cell-template="settingTemplate"
+                  />
+                  <template
+                    #settingTemplate="{ data }"
+                    style="margin-bottom: 0px !important"
+                  >
+                    <div class="vx-row" style="margin-top: 10px">
+                      <div class="vx-col w-full">
+                        <vs-button
+                          color="danger"
+                          style="
+                            margin-left: 10px;
+                            padding: 0.15rem 2rem !important;
+                            padding-left: 0px !important;
+                            width: 40px;
+                          "
+                          @click="
+                            () => {
+                              tuketimDegisecekDataGetir(data);
+                            }
+                          "
+                        >
+                          <vx-tooltip
+                            text="Değiştir"
+                            style="text-align: center; margin: auto"
+                          >
+                            <vs-avatar
+                              style="height: 100%"
+                              icon-pack="feather"
+                              icon="icon-copy"
+                            />
+                          </vx-tooltip>
+                        </vs-button>
+                      </div>
+                    </div>
+                  </template>
                 </DxDataGrid>
               </div>
             </div>
@@ -1807,6 +1849,87 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Tüketilecek Ürün Değiştir"
+      height="auto"
+      :active.sync="popupTuketim"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="tuketimGuncelledataSource"
+            :remote-operations="false"
+            :column-min-width="50"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :show-row-lines="true"
+            :show-column-lines="true"
+            :show-borders="true"
+          >
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="false" />
+            <DxSelection mode="single" :width="40" />
+            <DxColumn
+              data-field="KOD"
+              caption="Kod"
+              :width="100"
+              :allow-editing="false"
+            />
+
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn
+              caption="İşlem"
+              :width="70"
+              alignment="right"
+              :fixed="true"
+              fixedPosition="right"
+              cell-template="settingTemplate"
+            />
+            <template
+              #settingTemplate="{ data }"
+              style="margin-bottom: 0px !important"
+            >
+              <div class="vx-row" style="margin-top: 10px">
+                <div class="vx-col w-full">
+                  <vs-button
+                    color="danger"
+                    style="
+                      margin-left: 10px;
+                      padding: 0.15rem 2rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                    @click="tuketimSatirGuncelle(data)"
+                  >
+                    <vx-tooltip
+                      text="Değiştir"
+                      style="text-align: center; margin: auto"
+                    >
+                      <vs-avatar
+                        style="height: 100%"
+                        icon-pack="feather"
+                        icon="icon-copy"
+                      />
+                    </vx-tooltip>
+                  </vs-button>
+                </div>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <qr-code
@@ -2077,8 +2200,19 @@ export default {
         isEMriMik: 0,
         yukluHammadde: 0,
       },
+      //Uretim Palet Etiketi Koli Barkodu
+      koliPaletBarcode: "",
+      PaletMusteriKod: "",
       //yetki kontrolü
       yetkiBilgisi: "yok",
+      //tuketim degis altta
+      popupTuketim: false,
+      tuketimDegisecekSatir: "",
+      tuketimGuncelledataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
     };
   },
 
@@ -2089,6 +2223,65 @@ export default {
   },
 
   methods: {
+    async tuketimSatirGuncelle(data) {
+      var satir = data.data;
+      var satirdata = this.operasyondataSource.store()._array;
+      satirdata.forEach((s) => {
+        if (this.tuketimDegisecekSatir.KOD == s.KOD) {
+          s.KOD = satir.KOD;
+          s.AD = satir.AD;
+          s.IHTIYAC_MIKTAR = 0;
+          s.STOK_MIKTAR = 0;
+          s.BIRIM = "";
+          s.BIRIM = "";
+          s.URETEBILECEKMIKTAR = 0;
+          s.URETEBILECEKBIRIM = "";
+          this.tuketimDegisecekSatir = "";
+        }
+      });
+
+      this.popupTuketim = false;
+    },
+    async tuketimDegisecekDataGetir(data) {
+      this.tuketimDegisecekSatir = data.data;
+      this.tuketimGuncelledataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      this.kriterler1 = {
+        metin1: this.detayGor.evrakNo,
+        queryKey: "LogoOperasyonBildirimTuketilmesiGerekenHammaddeler",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            satirlar.forEach((or) => {
+              this.tuketimGuncelledataSource
+                .store()
+                .insert(or)
+                .then(() => this.tuketimGuncelledataSource.reload());
+            });
+
+            this.popupTuketim = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
+
+    //
     //Fire Bildirimi Yapılan Kısım Makroyu tetiklediğim yer.
     async fireBildirPost() {
       var satirdata = this.firedataSource.store()._array;
@@ -2748,7 +2941,7 @@ export default {
         }),
       });
     },
-
+    //Üretim emirleri listele
     async listele(tip) {
       this.tabActive = false;
 
@@ -2807,10 +3000,13 @@ export default {
           this.$vs.loading.close();
         });
     },
+    //ilk detay gitme refleksi
     async detayGit(data) {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
+      this.koliPaletBarcode = data.data.KOLI_BARKODU;
+      this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
       this.operasyonDetayYenile();
       this.operasyonDetayDoldur();
@@ -3931,7 +4127,7 @@ export default {
 
     //HEDEF PALET ETİKETİ
     async hedefyazdir(selectedEtiketRow) {
-      this.barcode.anlikQr = selectedEtiketRow.SERINO;
+      this.barcode.anlikQr = selectedEtiketRow.EANKODU;
       this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
       this.barcode.uretimTarih = selectedEtiketRow.URT_TARIH;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
@@ -3964,16 +4160,14 @@ export default {
     // Bu kısmda etiket satırı için gerekli mapleme işlemini yapıyorum satır datasını ona göre oluşturyorum
     async paletYazdir(data) {
       var satir = data.data;
-
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
       this.selectedEtiketRow.ULKEAD = this.seciliSatir.ULKEAD;
       this.selectedEtiketRow.CARI_UNVAN = this.seciliSatir.CARI_UNVAN;
-      this.selectedEtiketRow.MUSTERIURUNKODU = this.seciliSatir.MUSTERIURUNKODU;
+      this.selectedEtiketRow.MUSTERIURUNKODU = this.PaletMusteriKod;
       this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
       this.selectedEtiketRow.NET = this.seciliSatir.NET;
-      this.selectedEtiketRow.EANKODU = this.seciliSatir.EANKODU;
-
+      this.selectedEtiketRow.EANKODU = this.koliPaletBarcode;
       this.yazdirPopup = true;
     },
     //
@@ -3982,8 +4176,8 @@ export default {
     // Koli Etiketi Yazdırma Buradan Başlıyor
     //Standart Koli Etiketi Yazdırma
     async koliYazdir(data) {
+      console.log(data.data);
       var satir = data.data;
-
       this.uretimBildir.rafomur = satir.RAF_OMRU;
       this.uretimBildir.lotFormat = null;
       this.uretimBildir.lotNo = "";
@@ -3995,8 +4189,7 @@ export default {
       this.selectedEtiketRow.MUSTERIURUNKODU = satir.MUSTERIURUNKODU;
       this.selectedEtiketRow.BRUT = satir.BRUT;
       this.selectedEtiketRow.NET = satir.NET;
-      this.selectedEtiketRow.EANKODU = satir.EANKODU;
-
+      this.selectedEtiketRow.EANKODU = satir.KOLI_BARKODU;
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
@@ -4012,7 +4205,7 @@ export default {
       this.barcode.eankod = selectedEtiketRow.EANKODU;
 
       this.barcode.toplabarkod =
-        selectedEtiketRow.EANKODU +
+        selectedEtiketRow.KOLI_BARKODU +
         this.uretimBildir.lotNo.replaceAll(".", "") +
         moment(this.uretimBildir.sktDate)
           .format("DD/MM/YYYY")
