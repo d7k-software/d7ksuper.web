@@ -931,18 +931,23 @@
           </div>
 
           <div class="vx-col sm:w-1/12 w-full">
-            <span>Yanürün Mik ({{ seciliSatir.BIRIM }})</span>
+            <span>Yanürün Mik ({{ yanUrun.birim }})</span>
             <vs-input
               class="w-full"
               type="number"
-              v-model="uretimBildir.uretimYanUrunMik"
+              disabled
+              v-model="yanUrun.miktar"
             />
           </div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Yan Ürün Kod</span>
-            <vs-input class="w-full" v-model="uretimBildir.uretimYanUrunKod" />
+            <vs-input class="w-full" disabled v-model="yanUrun.urunKod" />
           </div>
-          <div class="vx-col sm:w-6/12 w-full"></div>
+          <div class="vx-col sm:w-2/12 w-full">
+            <span>Yan Ürün Ad</span>
+            <vs-input class="w-full" disabled v-model="yanUrun.urunAd" />
+          </div>
+          <div class="vx-col sm:w-4/12 w-full"></div>
         </div>
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-1/12 w-full">
@@ -2189,8 +2194,6 @@ export default {
         iskartaMik: 0,
         iskartaKod: "",
         fireMik: 0,
-        uretimYanUrunKod: "",
-        uretimYanUrunMik: 0,
       },
       detayGor: {
         operator: "",
@@ -2214,6 +2217,13 @@ export default {
         plSure: "",
         isEMriMik: 0,
         yukluHammadde: 0,
+      },
+      yanUrun: {
+        ihtiyacMik: 0,
+        urunAd: "",
+        urunKod: "",
+        birim: "",
+        miktar: 0,
       },
       //Uretim Palet Etiketi Koli Barkodu
       koliPaletBarcode: "",
@@ -2283,6 +2293,36 @@ export default {
             });
 
             this.popupTuketim = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
+
+    async yanUrunGetir() {
+      this.kriterler1 = {
+        metin1: this.detayGor.evrakNo,
+        queryKey: "LogoOperasyonYanUrunler",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              this.yanUrun.ihtiyacMik = satirlar[0].IHTIYAC_MIKTAR;
+              this.yanUrun.urunAd = satirlar[0].AD;
+              this.yanUrun.urunKod = satirlar[0].KOD;
+              this.yanUrun.birim = satirlar[0].BIRIM;
+            }
           }
         })
         .catch((error) => {
@@ -2882,7 +2922,6 @@ export default {
           );
           return;
         }
-        this.uretimBildir.uretimYanUrunMik = this.uretimBildir.uretilenMik;
       }
       //burada yetki kontrolu var
       if (this.yetkiBilgisi == "yok") {
@@ -2903,6 +2942,17 @@ export default {
 
       //gizli Taba Gidiyr
       this.popupUretimBildir = false;
+
+      //Yan ürün Hesaplama
+
+      if (this.yanUrun.ihtiyacMik > 0) {
+        this.yanUrun.miktar =
+          (Number(this.yanUrun.ihtiyacMik) /
+            Number(this.seciliSatir.UE_PLN_MIKTAR)) *
+          Number(this.uretimBildir.uretilenMik);
+      }
+
+      console.log(this.yanUrun.miktar, "yanmik");
 
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
       this.uretimBildir.sktDate = new Date(
@@ -3060,6 +3110,7 @@ export default {
             } else {
               await this.operasyonDetayDoldur();
               await this.tukelilmesiGerekenMalzemeler();
+              await this.yanUrunGetir();
             }
             notify("İşlem Başarılı", "success", 2000);
           }
