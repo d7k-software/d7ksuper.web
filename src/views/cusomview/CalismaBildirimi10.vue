@@ -369,7 +369,7 @@
                   class="vx-row"
                   style="margin-top: 10px; margin-bottom: 10px"
                 >
-                  <div class="vx-col sm:w-4/12">
+                  <div class="vx-col sm:w-3/12">
                     <span>İş Emir Miktarı</span>
                     <vs-input
                       class="w-full"
@@ -378,7 +378,7 @@
                       :value="detayGor.pUretimMiktar"
                     />
                   </div>
-                  <div class="vx-col w-full sm:w-4/12">
+                  <div class="vx-col w-full sm:w-3/12">
                     <span>Üretilen Miktar</span>
                     <vs-input
                       class="w-full"
@@ -387,13 +387,22 @@
                       :value="detayGor.uretilenMiktar"
                     />
                   </div>
-                  <div class="vx-col w-full sm:w-4/12">
+                  <div class="vx-col w-full sm:w-3/12">
                     <span>Bakiye Miktar</span>
                     <vs-input
                       class="w-full"
                       placeholder="Bakiye Miktar"
                       disabled
                       :value="detayGor.bakiyeMiktar"
+                    />
+                  </div>
+                  <div class="vx-col w-full sm:w-3/12">
+                    <span>Bir önceki Operasyon Ürt Mik.</span>
+                    <vs-input
+                      class="w-full"
+                      placeholder="Bir önceki Ope. Ürt Mik."
+                      disabled
+                      :value="detayGor.birOncekiOperasyonMiktar"
                     />
                   </div>
                 </div>
@@ -1266,6 +1275,7 @@ export default {
         firesebep2: null,
       },
       detayGor: {
+        birOncekiOperasyonMiktar: 0,
         operator: "",
         urunKod: "",
         urunAd: "",
@@ -1287,6 +1297,7 @@ export default {
         plSure: "",
       },
       uretimKontrol: "",
+      oncekiOperasyonVar: "yok",
     };
   },
 
@@ -1302,7 +1313,7 @@ export default {
     async uretimBitir() {
       this.$vs.loading();
       var jsonmodel = {
-        EVRAKNO: this.seciliSatir.EVRAKNO,
+        EVRAKNO: this.seciliSatir.SATIRID,
         STATU: "",
         DURSEBEPKOD: "",
         VARDIYA_STATU: "",
@@ -1320,11 +1331,11 @@ export default {
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
           .then((response) => {
-            if (response.succeeded == false) {
+            if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
-                text: response.message,
+                text: response.data.message,
                 acceptText: "Kapat",
                 accept: null,
               });
@@ -1353,6 +1364,24 @@ export default {
       }
     },
     async uretimBildirimiYap() {
+      if (this.oncekiOperasyonVar == "var") {
+        var kontrol =
+          this.detayGor.birOncekiOperasyonMiktar -
+          this.seciliSatir.URETIM_MIKTARI;
+        var kalan = kontrol - this.uretimBildir.uretilenMiktar;
+
+        if (kalan < 0) {
+          notify(
+            "Bir Önceki Operasyon Miktarından Fazla Üretim Bildirimi Yapamazsınız. " +
+              kontrol +
+              " Miktar Kadar bildirim yapabilirsiniz",
+            "error",
+            3000
+          );
+          return;
+        }
+      }
+
       if (this.uretimBildir.fireMiktar1 > 0) {
         if (this.uretimBildir.fireSebep1 == null) {
           notify("Lütfen Fire Sebebi Seçiniz !", "error", 1200);
@@ -1370,7 +1399,7 @@ export default {
       //
       this.$vs.loading();
       var jsonmodel = {
-        EVRAKNO: this.seciliSatir.EVRAKNO,
+        EVRAKNO: this.seciliSatir.SATIRID,
         uretilenMiktar:
           this.uretimBildir.uretilenMiktar == ""
             ? 0
@@ -1414,15 +1443,20 @@ export default {
               Number(this.uretimBildir.uretilenMiktar) +
               " " +
               this.seciliSatir.BIRIM;
+            this.seciliSatir.URETIM_MIKTARI =
+              Number(this.seciliSatir.URETIM_MIKTARI) +
+              Number(this.uretimBildir.uretilenMiktar);
 
             notify("Bildirim Başarıyla Tamamlandı", "success", 2000);
           } else {
             this.$vs.loading.close();
-            notify(
-              "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-              "error",
-              2000
-            );
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null,
+            });
           }
         })
         .catch((error) => {
@@ -1557,9 +1591,46 @@ export default {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       await this.detayGorDoldur();
+      await this.birOncekiOperasyon();
       if (this.tabIndex == 0) {
         this.tabIndex = 1;
       }
+    },
+    async birOncekiOperasyon() {
+      var kriterler1 = {
+        metin1: this.seciliSatir.UE_NO,
+        metin2: this.seciliSatir.SRNUM,
+        queryKey: "CalismaBildirimOncekiUretimMiktari",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satir = JSON.parse(response.data.data.dataJson);
+            console.log(satir);
+            if (satir.length > 0) {
+              this.detayGor.birOncekiOperasyonMiktar =
+                satir[0].ONCEKI_URETIM_MIKTARI;
+              this.oncekiOperasyonVar = "var";
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
     async detayGorDoldur() {
       this.detayGor.operator = this.seciliSatir.OPERATOR;
@@ -1615,7 +1686,7 @@ export default {
     async ayarDurusEdit(data) {
       this.$vs.loading();
       var jsonmodel = {
-        EVRAKNO: this.seciliSatir.EVRAKNO,
+        EVRAKNO: this.seciliSatir.SATIRID,
         STATU: data.statu,
         DURSEBEPKOD: data.duruskod,
         VARDIYA_STATU: data.vardiyaStatu,
@@ -1633,11 +1704,12 @@ export default {
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
           .then((response) => {
-            if (response.succeeded == false) {
+            console.log(response);
+            if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
-                text: response.message,
+                text: response.data.message,
                 acceptText: "Kapat",
                 accept: null,
               });
@@ -1756,11 +1828,11 @@ export default {
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
           .then((response) => {
-            if (response.succeeded == false) {
+            if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
-                text: response.message,
+                text: response.data.message,
                 acceptText: "Kapat",
                 accept: null,
               });
@@ -1779,10 +1851,13 @@ export default {
                 a.BASLANGICTARIH = moment(new Date()).format(
                   "DD/MM/YYYY - HH:mm:ss"
                 );
+                console.log(a);
+                console.log(this.seciliSatir, "sati");
               }
             });
             this.$vs.loading.close();
             if (this.tabIndex == 0) {
+              this.birOncekiOperasyon();
               this.tabIndex = 1;
               this.$vs.loading.close();
             }

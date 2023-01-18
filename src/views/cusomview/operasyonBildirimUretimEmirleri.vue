@@ -787,9 +787,10 @@
               <DxGrouping :auto-expand-all="true" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxEditing
-                :allow-updating="false"
+                :allow-updating="true"
                 :allow-adding="false"
                 :allow-deleting="false"
+                mode="cell"
               />
               <DxColumn data-field="TIP" caption="Tip" />
 
@@ -844,7 +845,7 @@
                 :width="100"
                 data-field="URT_TARIH"
                 caption="Üretim Tarih"
-                :allow-editing="false"
+                :allow-editing="true"
                 data-type="date"
               >
               </DxColumn>
@@ -852,7 +853,7 @@
                 :width="100"
                 data-field="SKT_TARIH"
                 caption="SKT Tarih"
-                :allow-editing="false"
+                :allow-editing="true"
                 data-type="date"
               >
               </DxColumn>
