@@ -768,7 +768,6 @@
               :allow-column-resizing="true"
               :column-auto-width="true"
               :remote-operations="false"
-              column-resizing-mode="widget"
               :column-min-width="50"
             >
               <DxPaging :enabled="false" />
@@ -842,19 +841,17 @@
               >
               </DxColumn>
               <DxColumn
-                :width="100"
+                :width="120"
                 data-field="URT_TARIH"
                 caption="Üretim Tarih"
                 :allow-editing="true"
-                data-type="date"
               >
               </DxColumn>
               <DxColumn
-                :width="100"
+                :width="120"
                 data-field="SKT_TARIH"
                 caption="SKT Tarih"
                 :allow-editing="true"
-                data-type="date"
               >
               </DxColumn>
               <DxColumn
