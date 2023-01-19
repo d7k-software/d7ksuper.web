@@ -586,8 +586,10 @@ export default {
       talepBolumu: "",
       verenDepoKod: null,
       verenDepoAd: "",
+      verenDepoMail: "",
       alanDepoKod: null,
       alanDepoAd: "",
+      alanDepoMail: "",
       evrakNo: "",
       evrakNoSend: "",
       evrakAciklama: "",
@@ -684,6 +686,8 @@ export default {
     async temizleEvrak() {
       this.talepBolumu = "";
       this.verenDepoAd = "";
+      this.verenDepoMail = "";
+      this.alanDepoMail = "";
       this.verenDepoKod = null;
       this.alanDepoAd = "";
       this.alanDepoKod = null;
@@ -818,11 +822,13 @@ export default {
       this.verenDepolar.forEach((s) => {
         if (s.Code == this.verenDepoKod) {
           this.verenDepoAd = s.Name;
+          this.verenDepoMail = s.Mail;
         }
       });
       this.alanDepolar.forEach((s) => {
         if (s.Code == this.alanDepoKod) {
           this.alanDepoAd = s.Name;
+          this.alanDepoMail = s.Mail;
         }
       });
 
@@ -913,13 +919,20 @@ export default {
       this.verenDepolar.forEach((s) => {
         if (s.Code == this.verenDepoKod) {
           this.verenDepoAd = s.Name;
+          this.verenDepoMail = s.Mail.split(";");
         }
       });
       this.alanDepolar.forEach((s) => {
         if (s.Code == this.alanDepoKod) {
           this.alanDepoAd = s.Name;
+          this.alanDepoMail = s.Mail.split(";");
         }
       });
+
+      var emailList = [];
+      emailList.push(...this.verenDepoMail);
+      // emailList.push(...this.alanDepoMail);
+
       this.$vs.loading();
       var request = {
         queryKey: "MalzemeTalebiOlusturEvrakGuncelle",
@@ -961,7 +974,7 @@ export default {
       };
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(async (response) => {
           this.evraklariGetir();
           this.$vs.loading.close();
           if (response.status == 200) {
@@ -971,6 +984,70 @@ export default {
               color: "success",
               position: "top-center",
             });
+            var mailAt = true;
+
+            if (this.verenDepoMail.length == 1) {
+              if (this.verenDepoMail[0] == "") {
+                this.$vs.dialog({
+                  color: "warning",
+                  title: "Bildirim",
+                  text: "Talep Oluşturma Başarılı. Fakat Veren Depo Mail Adresi Tanımlı Olmadığı için Mail Gönderilemedi",
+                  acceptText: "Kapat",
+                  accept: null,
+                });
+
+                mailAt = false;
+              }
+            }
+
+            if (mailAt == true) {
+              const reqItem = {
+                To: this.talepedenEmail,
+                IsBcc: false,
+                Bcc: "",
+                Tos: emailList,
+                Subject:
+                  this.talepBolumu.trim() +
+                  " - " +
+                  this.evrakNoSend +
+                  " 'Nolu Malzeme Talebi Oluşturuldu",
+                Body:
+                  this.talepBolumu +
+                  " - " +
+                  this.evrakNoSend +
+                  "' Nolu malzeme talebi oluşturulmuştur. Veren depo: " +
+                  this.verenDepoKod +
+                  " - " +
+                  this.verenDepoAd +
+                  " . Alan depo: " +
+                  this.alanDepoKod +
+                  " - " +
+                  this.alanDepoAd,
+                From: "",
+                Attrs: [],
+              };
+              await this.$http
+                .post("TopluEmail/MailSend", reqItem)
+                .then((response) => {
+                  this.$vs.dialog({
+                    color: "success",
+                    title: "Bildirim",
+                    text: response.data,
+                    acceptText: "Kapat",
+                    accept: null,
+                  });
+                })
+                .catch((error) => {
+                  this.$vs.notify({
+                    title: "Hata",
+                    text: error.response.data,
+                    color: "danger",
+                    position: "top-center",
+                  });
+                  this.$vs.loading.close();
+                });
+            }
+
             this.evrakKaydet();
           }
         })
@@ -1198,7 +1275,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           this.verenDepolar = JSON.parse(response.data.data.dataJson);
-
+          console.log(this.verenDepolar);
           this.$vs.loading.close();
         })
         .catch((error) => {
@@ -1222,8 +1299,81 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           this.alanDepolar = JSON.parse(response.data.data.dataJson);
-
+          console.log(this.alanDepolar);
           this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async sendMail() {
+      this.verenDepolar.forEach((s) => {
+        if (s.Code == this.verenDepoKod) {
+          this.verenDepoAd = s.Name;
+          this.verenDepoMail = s.Mail.split(";");
+        }
+      });
+      this.alanDepolar.forEach((s) => {
+        if (s.Code == this.alanDepoKod) {
+          this.alanDepoAd = s.Name;
+          this.alanDepoMail = s.Mail.split(";");
+        }
+      });
+      var emailList = [];
+      emailList.push(...this.verenDepoMail);
+      emailList.push(...this.alanDepoMail);
+
+      if (this.alanDepoMail.length == 1) {
+        if (this.alanDepoMail[0] == "") {
+          notify("Alan Depo Mail Adresi Tanımlı Değil", "error", 2000);
+          return;
+        }
+      }
+      if (this.verenDepoMail.length == 1) {
+        if (this.verenDepoMail[0] == "") {
+          notify("Veren Depo Mail Adresi Tanımlı Değil", "error", 2000);
+          return;
+        }
+      }
+
+      this.evrakNoSend = 15;
+      const reqItem = {
+        To: this.verenDepoMail[0],
+        IsBcc: false,
+        Bcc: "",
+        Tos: emailList,
+        Subject: "Malzeme Talebi Oluşturuldu",
+        Body:
+          this.talepBolumu +
+          " bölümü tarafından " +
+          this.evrakNoSend +
+          "' Nolu malzeme talebi oluşturulmuştur. Veren depo: " +
+          this.verenDepoKod +
+          " - " +
+          this.verenDepoAd +
+          " . Alan depo: " +
+          this.alanDepoKod +
+          " - " +
+          this.alanDepoAd,
+        From: "",
+        Attrs: [],
+      };
+      await this.$http
+        .post("TopluEmail/MailSend", reqItem)
+        .then((response) => {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Bildirim",
+            text: response.data,
+            acceptText: "Kapat",
+            accept: null,
+          });
         })
         .catch((error) => {
           this.$vs.notify({
