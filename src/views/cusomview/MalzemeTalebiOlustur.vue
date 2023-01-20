@@ -1275,7 +1275,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           this.verenDepolar = JSON.parse(response.data.data.dataJson);
-          console.log(this.verenDepolar);
+
           this.$vs.loading.close();
         })
         .catch((error) => {
@@ -1299,7 +1299,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           this.alanDepolar = JSON.parse(response.data.data.dataJson);
-          console.log(this.alanDepolar);
+
           this.$vs.loading.close();
         })
         .catch((error) => {

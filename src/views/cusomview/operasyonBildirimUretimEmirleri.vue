@@ -1905,6 +1905,12 @@
 
             <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn
+              data-field="ALT_KOD"
+              caption="Alt Kod"
+              :width="100"
+              :allow-editing="false"
+            />
+            <DxColumn
               caption="İşlem"
               :width="70"
               alignment="right"
@@ -2249,6 +2255,7 @@ export default {
     // Tuketilen ürünleri değiştirme alanı
     async tuketimSatirGuncelle(data) {
       var satir = data.data;
+      console.log(satir);
       var satirdata = this.operasyondataSource.store()._array;
       satirdata.forEach((s) => {
         if (this.tuketimDegisecekSatir.KOD == s.KOD) {
@@ -2267,6 +2274,7 @@ export default {
     },
     async tuketimDegisecekDataGetir(data) {
       this.tuketimDegisecekSatir = data.data;
+      console.log(this.tuketimDegisecekSatir);
       this.tuketimGuncelledataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -2274,7 +2282,7 @@ export default {
       });
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
-        queryKey: "LogoOperasyonBildirimTuketilmesiGerekenHammaddeler",
+        queryKey: "LogoOperasyonIlgılıUrunAlternatif",
       };
 
       await this.$http
@@ -2304,6 +2312,7 @@ export default {
         });
     },
 
+    //yanürünleri getirme
     async yanUrunGetir() {
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
@@ -2949,8 +2958,6 @@ export default {
             Number(this.seciliSatir.UE_PLN_MIKTAR)) *
           Number(this.uretimBildir.uretilenMik);
       }
-
-      console.log(this.yanUrun.miktar, "yanmik");
 
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
       this.uretimBildir.sktDate = new Date(
@@ -4241,7 +4248,6 @@ export default {
     // Koli Etiketi Yazdırma Buradan Başlıyor
     //Standart Koli Etiketi Yazdırma
     async koliYazdir(data) {
-      console.log(data.data);
       var satir = data.data;
       this.uretimBildir.rafomur = satir.RAF_OMRU;
       this.uretimBildir.lotFormat = null;
