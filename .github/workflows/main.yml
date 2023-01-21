@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@main
       - name: Install dependencies
-        run: npm cli
+        run: npm ci
       - name: Build dependencies
         run: npm run build
       - name: Archive production artifact
