@@ -2648,6 +2648,7 @@ export default {
           sktDate: moment(this.uretimBildir.sktDate).format("YYYY/MM/DD"),
           lotNo: this.uretimBildir.lotNo,
           lotNoFormatli: this.uretimBildir.lotNoFormatli,
+          lotNoFormat: this.uretimBildir.lotFormat,
           iskartaKod:
             this.uretimBildir.iskartaKod == ""
               ? 0
@@ -2927,6 +2928,22 @@ export default {
           this.lotFormats = satirlar;
         });
     },
+    //daha önce bildirilmiş üretim varsa onun lot formatını getirmek için
+    async lotformatvarmi() {
+      console.log(this.seciliSatir);
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonBildirimTLSGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+          }
+        });
+    },
     async uretimbildirDataDoldur() {
       this.uretimdataSource = new DataSource({
         store: new ArrayStore({
@@ -3006,9 +3023,25 @@ export default {
 
       //gizli Taba Gidiyr
       this.popupUretimBildir = false;
-      if (this.seciliSatir.TLSKOD != null) {
-        this.uretimBildir.lotFormat = this.seciliSatir.TLSKOD;
-      }
+      this.uretimBildir.lotFormat == "";
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonBildirimTLSGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+          }
+          if (
+            this.uretimBildir.lotFormat == null ||
+            this.uretimBildir.lotFormat == ""
+          ) {
+            this.uretimBildir.lotFormat = this.seciliSatir.TLSKOD;
+          }
+        });
 
       //Yan ürün Hesaplama
 
@@ -4316,9 +4349,25 @@ export default {
       this.uretimBildir.lotFormat = null;
       this.uretimBildir.lotNo = "";
       this.uretimBildir.lotNoFormatli = "";
-      if (satir.TLSKOD != null) {
-        this.uretimBildir.lotFormat = satir.TLSKOD;
-      }
+
+      this.kriterler1 = {
+        metin1: satir.JOBNO,
+        queryKey: "OperasyonBildirimTLSGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.uretimBildir.lotFormat = satirlar[0].TLSKOD.trim();
+          }
+          if (
+            this.uretimBildir.lotFormat == null ||
+            this.uretimBildir.lotFormat == ""
+          ) {
+            this.uretimBildir.lotFormat = satir.TLSKOD;
+          }
+        });
       this.changeDate();
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = satir.UE_NO;
