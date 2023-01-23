@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@main
       - name: Install dependencies
-        run: npm install --force
+        run: node --max-old-space-size=8000 $(which npm) install --force
       - name: Build dependencies
         run: npm run build
       - name: Archive production artifact
