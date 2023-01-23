@@ -927,7 +927,7 @@
               "
             />
           </div>
-
+          <div class="vx-col sm:w-4/12 w-full"></div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Yanürün Mik ({{ yanUrun.birim }})</span>
             <vs-input
@@ -945,7 +945,6 @@
             <span>Yan Ürün Ad</span>
             <vs-input class="w-full" disabled v-model="yanUrun.urunAd" />
           </div>
-          <div class="vx-col sm:w-4/12 w-full"></div>
         </div>
         <div class="vx-row" style="margin-top: 15px">
           <div class="vx-col sm:w-1/12 w-full">
@@ -975,6 +974,7 @@
               v-model="uretimBildir.sktDate"
               :language="languages.tr"
               :format="format"
+              @input="changeDateSKT()"
               monday-first
             ></datepicker>
           </div>
@@ -1093,6 +1093,13 @@
                 :width="160"
                 format="#,##0.###"
                 dataType="number"
+                :allow-editing="true"
+              />
+              <DxColumn
+                data-field="ACIKLAMA"
+                caption="Açıklama"
+                cssClass="ColumnsColor"
+                :width="200"
                 :allow-editing="true"
               />
 
@@ -1719,6 +1726,7 @@
             style="margin-bottom: 20px"
             v-model="uretimBildir.sktDate"
             :language="languages.tr"
+            @input="changeDateSKT()"
             :format="format"
             monday-first
           ></datepicker>
@@ -1897,19 +1905,13 @@
             <DxPaging :enabled="false" />
             <DxSelection mode="single" :width="40" />
             <DxColumn
-              data-field="KOD"
+              data-field="ALT_KOD"
               caption="Kod"
               :width="100"
               :allow-editing="false"
             />
+            <DxColumn data-field="ALT_AD" caption="Ad" :allow-editing="false" />
 
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
-            <DxColumn
-              data-field="ALT_KOD"
-              caption="Alt Kod"
-              :width="100"
-              :allow-editing="false"
-            />
             <DxColumn
               caption="İşlem"
               :width="70"
@@ -2255,33 +2257,69 @@ export default {
     // Tuketilen ürünleri değiştirme alanı
     async tuketimSatirGuncelle(data) {
       var satir = data.data;
-      console.log(satir);
-      var satirdata = this.operasyondataSource.store()._array;
-      satirdata.forEach((s) => {
-        if (this.tuketimDegisecekSatir.KOD == s.KOD) {
-          s.KOD = satir.KOD;
-          s.AD = satir.AD;
-          s.IHTIYAC_MIKTAR = 0;
-          s.STOK_MIKTAR = 0;
-          s.BIRIM = "";
-          s.BIRIM = "";
-          s.URETEBILECEKMIKTAR = 0;
-          s.URETEBILECEKBIRIM = "";
-        }
-      });
+
+      var request = {
+        queryKey: "LogoOperasyonIlgılıUrunAlternatifUpdate",
+        args: [
+          {
+            key: "@MLZKOD",
+            value: satir.ALT_KOD,
+          },
+          {
+            key: "@MLZ_REF",
+            value: this.tuketimDegisecekSatir.MLZ_REF.toString(),
+          },
+          {
+            key: "@IEREF",
+            value: this.tuketimDegisecekSatir.IE_REF.toString(),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then((response) => {
+          this.$vs.loading.close();
+          var cevap = JSON.parse(response.data.data.dataJson);
+
+          this.operasyonYenile();
+          this.popupTuketim = false;
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonYenile();
+            this.popupTuketim = false;
+          }
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
+        });
 
       this.popupTuketim = false;
     },
     async tuketimDegisecekDataGetir(data) {
       this.tuketimDegisecekSatir = data.data;
-      console.log(this.tuketimDegisecekSatir);
+
       this.tuketimGuncelledataSource = new DataSource({
         store: new ArrayStore({
           data: null,
         }),
       });
+      //
+      //"13033615"
       this.kriterler1 = {
-        metin1: this.detayGor.evrakNo,
+        metin1: this.tuketimDegisecekSatir.KOD,
         queryKey: "LogoOperasyonIlgılıUrunAlternatif",
       };
 
@@ -2563,8 +2601,13 @@ export default {
 
       var satirdata = this.uretimdataSource.store()._array;
       const req = [];
-
+      var neTukettinBuyuk = "yok";
       satirdata.forEach((or) => {
+        if (or.SENNETUKETTIN > or.TUKETMENGEREKENMIKTAR) {
+          if (or.ACIKLAMA == "") {
+            neTukettinBuyuk = "var";
+          }
+        }
         const reqItem = {
           AD: or.AD,
           KOD: or.KOD,
@@ -2573,9 +2616,14 @@ export default {
           SENNETUKETTIN:
             or.SENNETUKETTIN == undefined ? 0 : or.SENNETUKETTIN.toFixed(3),
           KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
+          ACIKLAMA: or.ACIKLAMA,
         };
         req.push(reqItem);
       });
+      if (neTukettinBuyuk == "var") {
+        notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
+        return;
+      }
 
       this.$vs.loading();
       var jsonmodel = {
@@ -2610,6 +2658,11 @@ export default {
               : this.uretimBildir.iskartaMik,
           fireMik:
             this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik,
+
+          yanUrunMik: this.yanUrun.miktar == "" ? 0 : this.yanUrun.miktar,
+          yanUrunKod: this.yanUrunMik.urunKod,
+          yanUrunBirim: this.yanUrunMik.birim,
+          yanUrunAd: this.yanUrun.urunAd,
         },
         tuketim: req,
       };
@@ -2707,6 +2760,9 @@ export default {
         this.uretimBildir.urtDate.getTime() +
           this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
       );
+      this.lotFormatCikis();
+    },
+    changeDateSKT() {
       this.lotFormatCikis();
     },
     // Operasyonu Yenilemek için kullandığım method
@@ -2893,6 +2949,7 @@ export default {
               Number(this.uretimBildir.iskartaMik) +
               Number(this.uretimBildir.fireMik))
           ).toFixed(3),
+          ACIKLAMA: "",
         };
 
         this.uretimdataSource
@@ -2949,14 +3006,18 @@ export default {
 
       //gizli Taba Gidiyr
       this.popupUretimBildir = false;
+      if (this.seciliSatir.TLSKOD != null) {
+        this.uretimBildir.lotFormat = this.seciliSatir.TLSKOD;
+      }
 
       //Yan ürün Hesaplama
 
       if (this.yanUrun.ihtiyacMik > 0) {
-        this.yanUrun.miktar =
+        this.yanUrun.miktar = (
           (Number(this.yanUrun.ihtiyacMik) /
             Number(this.seciliSatir.UE_PLN_MIKTAR)) *
-          Number(this.uretimBildir.uretilenMik);
+          Number(this.uretimBildir.uretilenMik)
+        ).toFixed(3);
       }
 
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
@@ -3074,6 +3135,7 @@ export default {
     //ilk detay gitme refleksi
     async detayGit(data) {
       this.yazdirtab = false;
+
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
@@ -4249,9 +4311,14 @@ export default {
     //Standart Koli Etiketi Yazdırma
     async koliYazdir(data) {
       var satir = data.data;
+
       this.uretimBildir.rafomur = satir.RAF_OMRU;
       this.uretimBildir.lotFormat = null;
       this.uretimBildir.lotNo = "";
+      this.uretimBildir.lotNoFormatli = "";
+      if (satir.TLSKOD != null) {
+        this.uretimBildir.lotFormat = satir.TLSKOD;
+      }
       this.changeDate();
       this.selectedEtiketRow = satir;
       this.selectedEtiketRow.UE_NO = satir.UE_NO;
