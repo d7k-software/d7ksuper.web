@@ -14,7 +14,7 @@ jobs:
       - name: Install dependencies
         run: npm install --force
       - name: Build dependencies
-        run: yarn build --max_old_space_size=8192
+        run: npm run build
       - name: Archive production artifact
         uses: actions/upload-artifact@main
         with:
