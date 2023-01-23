@@ -1,0 +1,44 @@
+name: D7KSuper Web Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@main
+      - name: Install dependencies
+        run: npm install --force
+      - name: Build dependencies
+        env:
+          NODE_OPTIONS: "--max_old_space_size=12288"
+        run: npm run build
+      - name: Archive production artifact
+        uses: actions/upload-artifact@main
+        with:
+          name: dist
+          path: dist
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+       - name: Checkout repository
+         uses: actions/checkout@main
+       - name: Download artifact
+         uses: actions/download-artifact@main
+         with:
+            name: dist
+            path: dist
+       - name: Push Ftp Files
+         uses: SamKirkland/FTP-Deploy-Action@4.0.0
+         with:
+            server: ${{ secrets.ftp_ip }}
+            username: ${{ secrets.ftp_username }}
+            password: ${{ secrets.ftp_password }}
+    
+      
