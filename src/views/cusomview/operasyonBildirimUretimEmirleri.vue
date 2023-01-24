@@ -2661,8 +2661,8 @@ export default {
             this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik,
 
           yanUrunMik: this.yanUrun.miktar == "" ? 0 : this.yanUrun.miktar,
-          yanUrunKod: this.yanUrunMik.urunKod,
-          yanUrunBirim: this.yanUrunMik.birim,
+          yanUrunKod: this.yanUrun.urunKod,
+          yanUrunBirim: this.yanUrun.birim,
           yanUrunAd: this.yanUrun.urunAd,
         },
         tuketim: req,

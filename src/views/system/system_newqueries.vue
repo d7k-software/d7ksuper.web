@@ -143,16 +143,20 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn data-field="id" caption="Id" align="center" :width="75" />
+            <DxColumn data-field="id" caption="Id" align="center" :width="50" />
 
             <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
-            <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
+            <DxColumn
+              data-field="queryKey"
+              caption="Sorgu Anahtarı"
+              :width="300"
+            />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
             <DxColumn
               data-field="neredeCalissin"
               caption="Nerede Çalışsın"
               align="center"
-              :width="200"
+              :width="100"
             />
 
             <DxColumn
@@ -168,8 +172,12 @@
                 }}</span>
               </div>
             </template>
-
             <DxColumn
+              data-field="company.companyKey"
+              caption="Firma"
+              :width="120"
+            />
+            <!-- <DxColumn
               data-field="user.firstName"
               cell-template="userName"
               caption="Kullanıcı Adı"
@@ -181,8 +189,9 @@
                   data.data.user.firstName + " " + data.data.user.lastName
                 }}</span>
               </div>
-            </template>
+            </template> -->
             <DxColumn
+              :width="150"
               data-field="user.email"
               cell-template="userEmail"
               caption="Email"
@@ -196,6 +205,7 @@
               </div>
             </template>
             <DxColumn
+              :width="120"
               data-field="erpType"
               caption="Erp Tipi"
               cell-template="type"
@@ -210,6 +220,7 @@
             </template>
 
             <DxColumn
+              :width="120"
               data-field="erpDbType"
               caption="Erp DB Tipi"
               cell-template="dbType"
@@ -975,6 +986,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
+      console.log(this.tempQuerys);
 
       setTimeout(() => {
         this.$vs.loading.close();

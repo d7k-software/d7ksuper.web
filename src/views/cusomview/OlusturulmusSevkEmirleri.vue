@@ -249,7 +249,7 @@
               :width="130"
               data-field="SF_MIKTAR"
               caption="Sevk Emri Miktarı"
-              cssClass="ColumnsColor"
+              cssClass="ColumnsAutomatic"
               alignment="right"
               format="#,##0.###"
               dataType="number"
@@ -286,6 +286,48 @@
               :allow-editing="true"
             >
             </DxColumn>
+            <DxColumn
+              :width="140"
+              :fixed="true"
+              caption="İşlemler"
+              fixedPosition="right"
+              cellTemplate="cariKartTemplate"
+            ></DxColumn>
+
+            <template #cariKartTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vx-tooltip
+                  text="Sil"
+                  v-if="data.data.OLUSTURAN.trim() == olusturanEmail"
+                >
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-delete"
+                    @click="
+                      () => {
+                        popupDeleteQuestion = true;
+                        selectedQuestion = data.data;
+                      }
+                    "
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Güncelle">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                    @click="SevkEdit(data)"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
           </DxDataGrid>
         </div>
       </div>
@@ -303,6 +345,70 @@
             >TÜMÜNE SEVK EMRİ VER VE GÖNDER</vs-button
           >
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupDeleteQuestion"
+      ><div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="deleteQuestion()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="popupEdit"
+    >
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full" style="margin-top: 7px; text-align: center">
+          <span style="color: red">Sipariş Miktarı: {{ maxSevkMiktar }}</span>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full" style="margin-top: 7px; text-align: center">
+          <span style="color: red"
+            >Sevk Edilen Miktar: {{ minSevkMiktar }}</span
+          >
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col sm:w-4/12" style="margin-top: 7px"></div>
+        <div class="vx-col sm:w-4/12">
+          <span>Sevk Miktarı</span>
+          <vs-input
+            class="w-full"
+            type="number"
+            v-model="sevkMiktar"
+            @change="sevkEmriSatırGuncelle()"
+          />
+        </div>
+        <div class="vx-col sm:w-4/12"></div>
       </div>
     </vs-popup>
   </div>
@@ -423,19 +529,134 @@ export default {
       aktarimKontrolSatirlari: [],
       detayPopup: false,
       seciliPopup: false,
-
+      popupEdit: false,
+      olusturanEmail: "",
+      selectedQuestion: [],
+      popupDeleteQuestion: false,
+      sevkMiktar: 0,
+      minSevkMiktar: 0,
+      maxSevkMiktar: 0,
+      detaySeciliSatir: [],
       languages: lang,
     };
   },
 
   mounted() {
     this.irsaliyeOlusturYetkisi();
+    var userData = JSON.parse(localStorage.getItem("UserData"));
+    this.olusturanEmail = userData.email;
   },
 
   methods: {
     closePopup() {
       this.seciliPopup = false;
     },
+    async SevkEdit(data) {
+      this.detaySeciliSatir = data.data;
+      if (
+        this.detaySeciliSatir.OLUSTURAN == this.detaySeciliSatir.olusturanEmail
+      ) {
+        this.kriterler1 = {
+          metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),
+          queryKey: "OlusturulmusSevkEmirleriSilmeKontrolMiktar",
+        };
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(async (response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              var gelensatir = JSON.parse(response.data.data.dataJson);
+              this.minSevkMiktar = gelensatir[0].SEVKMIKTAR;
+              this.maxSevkMiktar = gelensatir[0].SIPMIKTAR;
+              var satirdata = this.detaySource.store()._array;
+              satirdata.forEach((s) => {
+                if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
+                  if (gelensatir[0].SEVKMIKTAR > 0) {
+                    s.KP_MIKTAR = gelensatir[0].SEVKMIKTAR;
+                  }
+                }
+              });
+              this.popupEdit = true;
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center",
+            });
+          });
+      } else {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sevk Emrini Sadece Oluşturan Kişi Güncelleyebilir",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+    },
+    async sevkEmriSatırGuncelle() {
+      console.log(this.detaySeciliSatir);
+      console.log(this.sevkMiktar);
+      if (this.sevkMiktar < this.minSevkMiktar) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sevk Edilmiş Miktardan Az Olamaz !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        this.sevkMiktar = 0;
+        return;
+      } else if (this.sevkMiktar > this.maxSevkMiktar) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sipariş Miktarından Büyük Olamaz !",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        this.sevkMiktar = 0;
+        return;
+      } else {
+        this.$vs.loading();
+        this.kriterler1 = {
+          metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),
+          metin2: this.sevkMiktar.toString(),
+          queryKey: "OlusturulmusSevkEmirleriMiktarGuncelle",
+        };
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(async (response) => {
+            this.$vs.loading.close();
+
+            if (response.status == 200) {
+              this.detaySource.store()._array.forEach((s) => {
+                if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
+                  s.SF_MIKTAR = this.sevkMiktar;
+                }
+              });
+
+              this.sevkMiktar = 0;
+              this.popupEdit = false;
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center",
+            });
+          });
+      }
+    },
+
     async sevkMikKontrol(e) {
       var satir = e.data;
       if (satir.SF_MIKTAR - satir.KP_MIKTAR < satir.EDIT_SEVK_MIKTAR) {
@@ -449,8 +670,10 @@ export default {
         return;
       }
     },
+
     async detayGetir(data) {
       this.selectedRow = data.data;
+      this.$vs.loading();
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -774,6 +997,96 @@ export default {
         });
 
       return;
+    },
+    closePopup() {
+      this.popupDeleteQuestion = false;
+    },
+    async deleteQuestion() {
+      this.kriterler1 = {
+        metin1: this.selectedQuestion.SEVKEMRIID.toString(),
+        queryKey: "OlusturulmusSevkEmirleriSilmeKontrolMiktar",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var gelensatir = JSON.parse(response.data.data.dataJson);
+            var seciliSatir = this.detaySource
+              .store()
+              ._array.filter(
+                (s) => s.SEVKEMRIID == this.selectedQuestion.SEVKEMRIID
+              );
+            if (seciliSatir.length > 0) {
+              if (gelensatir[0].SEVKMIKTAR > 0) {
+                this.detaySource.store()._array.forEach((s) => {
+                  if (s.SEVKEMRIID == this.selectedQuestion.SEVKEMRIID) {
+                    s.KP_MIKTAR = gelensatir[0].SEVKMIKTAR;
+                  }
+                });
+                this.popupDeleteQuestion = false;
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata",
+                  text: "Silmek istediğiniz Satır Sevk Edilmiş.",
+                  acceptText: "Kapat",
+                  accept: null,
+                });
+              } else if (gelensatir[0].SEVKMIKTAR == 0) {
+                // Bu kısımda Silme İşlemini yapıyorum.
+                this.$vs.loading();
+                this.kriterler1 = {
+                  metin1: this.selectedQuestion.SEVKEMRIID.toString(),
+                  queryKey: "OlusturulmusSevkEmirleriSil",
+                };
+                await this.$http
+                  .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                  .then(async (response) => {
+                    this.$vs.loading.close();
+                    if (response.status == 200) {
+                      this.detaySource.store().remove(seciliSatir[0].ID);
+                      this.detaySource.reload();
+                      this.popupDeleteQuestion = false;
+                      this.$vs.dialog({
+                        color: "success",
+                        title: "Başarılı",
+                        text: "Silme İşlemi Tamamlandı.",
+                        acceptText: "Kapat",
+                        accept: null,
+                      });
+                    }
+                  })
+                  .catch((error) => {
+                    this.$vs.loading.close();
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: error.response.data.Message,
+                      color: "red",
+                      position: "top-center",
+                    });
+                  });
+              } else {
+                this.popupDeleteQuestion = false;
+                this.$vs.dialog({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "Bir Sorun Oluştu Lütfen Daha Sonra Tekrar Deneyiniz !",
+                  acceptText: "Kapat",
+                  accept: null,
+                });
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
   },
 };

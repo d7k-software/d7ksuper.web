@@ -562,10 +562,14 @@ export default {
       sevkStatu: true,
       sevkizni: null,
       sevkelemani: "",
+      olusturanEmail: "",
     };
   },
 
-  mounted() {},
+  mounted() {
+    var userData = JSON.parse(localStorage.getItem("UserData"));
+    this.olusturanEmail = userData.email;
+  },
 
   methods: {
     closePopup() {
@@ -665,6 +669,10 @@ export default {
             {
               key: "@CREATEDTARIH",
               value: createDate,
+            },
+            {
+              key: "@OLUSTURAN",
+              value: this.olusturanEmail,
             },
           ],
         };
@@ -799,6 +807,10 @@ export default {
               key: "@CREATEDTARIH",
               value: createDate,
             },
+            {
+              key: "@OLUSTURAN",
+              value: this.olusturanEmail,
+            },
           ],
         };
 
@@ -863,6 +875,10 @@ export default {
               {
                 key: "@CREATEDTARIH",
                 value: createDate,
+              },
+              {
+                key: "@OLUSTURAN",
+                value: this.olusturanEmail,
               },
             ],
           };
