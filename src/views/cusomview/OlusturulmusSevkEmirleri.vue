@@ -553,7 +553,6 @@ export default {
     },
     async SevkEdit(data) {
       this.detaySeciliSatir = data.data;
-
       if (this.detaySeciliSatir.OLUSTURAN == this.olusturanEmail) {
         this.kriterler1 = {
           metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),

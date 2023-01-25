@@ -1040,6 +1040,11 @@
                 mode="cell"
               >
               </DxEditing>
+              <DxKeyboardNavigation
+                :edit-on-key-press="true"
+                enter-key-action="moveFocus"
+                enter-key-direction="column"
+              />
               <DxFilterRow :visible="false" />
               <DxFilterPanel :visible="false" />
               <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -2043,6 +2048,7 @@ import {
   DxAsyncRule,
   DxSummary,
   DxTotalItem,
+  DxKeyboardNavigation,
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -2063,6 +2069,7 @@ import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 export default {
   components: {
+    DxKeyboardNavigation,
     VueQRCodeComponent,
     barcode: VueBarcode,
     BTabs,
@@ -2916,6 +2923,7 @@ export default {
         }
       }
     },
+
     // üretim bildirimi yaparken lot formatları sorgudan getiriyor
     async lotformatgetir() {
       this.kriterler1 = {
