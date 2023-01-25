@@ -553,9 +553,8 @@ export default {
     },
     async SevkEdit(data) {
       this.detaySeciliSatir = data.data;
-      if (
-        this.detaySeciliSatir.OLUSTURAN == this.detaySeciliSatir.olusturanEmail
-      ) {
+
+      if (this.detaySeciliSatir.OLUSTURAN == this.olusturanEmail) {
         this.kriterler1 = {
           metin1: this.detaySeciliSatir.SEVKEMRIID.toString(),
           queryKey: "OlusturulmusSevkEmirleriSilmeKontrolMiktar",
@@ -600,8 +599,6 @@ export default {
       }
     },
     async sevkEmriSatırGuncelle() {
-      console.log(this.detaySeciliSatir);
-      console.log(this.sevkMiktar);
       if (this.sevkMiktar < this.minSevkMiktar) {
         this.$vs.dialog({
           color: "danger",
