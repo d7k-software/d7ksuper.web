@@ -66,6 +66,56 @@
         <DxExport :enabled="true" :allow-export-selected-data="true" />
 
         <DxColumn
+          :width="230"
+          :fixed="true"
+          cellTemplate="template"
+          caption="KOD"
+        ></DxColumn>
+
+        <template #template="{ data }">
+          <div class="row">
+            <div class="vx-col w-full lg:w-1/12"></div>
+            <div class="vx-col w-full lg:w-10/12">
+              <barcode :value="data.data.KOD" tag="img" />
+            </div>
+            <div class="vx-col w-full lg:w-1/12"></div>
+          </div>
+        </template>
+        <DxColumn
+          :width="65"
+          cellTemplate="acikkapaliTemp"
+          caption="Durum"
+        ></DxColumn>
+        <template #acikkapaliTemp="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vx-tooltip text="Tamamlandı" v-if="data.data.ACIKKAPALI === '1'">
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="acikKapaliClick(data)"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Bekliyor" v-else>
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-activity"
+                  @click="acikKapaliClick(data)"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </div>
+        </template>
+
+        <DxColumn
           data-field="EVRAKNO"
           :group-index="0"
           caption="Sipariş No"
@@ -89,6 +139,31 @@
         </DxColumn>
         <DxColumn data-field="SF_UNIT" caption="BİRİM" :allow-editing="false">
         </DxColumn>
+
+        <DxColumn
+          :width="70"
+          :fixed="true"
+          fixedPosition="right"
+          cellTemplate="mailtemplate"
+          caption="MAİL"
+        ></DxColumn>
+
+        <template #mailtemplate="{ data }">
+          <div class="row">
+            <div class="vx-col w-full lg:w-1/12"></div>
+            <div class="vx-col w-full lg:w-10/12">
+              <vs-button
+                size="large"
+                @click="mailSend(data)"
+                icon-pack="feather"
+                icon="icon-mail"
+                color="primary"
+              >
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-1/12"></div>
+          </div>
+        </template>
       </DxDataGrid>
     </div>
     <vs-popup fullscreen title="Evrak Seç" :active.sync="siparisSecPopup">
@@ -204,6 +279,7 @@ import {
   DxToolbar,
   DxItem,
 } from "devextreme-vue/data-grid";
+import VueBarcode from "@chenfengyuan/vue-barcode";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "devextreme/dist/css/dx.light.css";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -245,6 +321,7 @@ import vSelect from "vue-select";
 export default {
   props: ["url", "comp"],
   components: {
+    barcode: VueBarcode,
     DxList,
     DxCheckBox,
     DxPopup,
@@ -360,6 +437,7 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
+      console.log(degerT);
       degerT.forEach((or) => {
         this.dataSource
           .store()
@@ -367,6 +445,57 @@ export default {
           .then(() => this.dataSource.reload());
       });
       this.$vs.loading.close();
+    },
+    async acikKapaliClick(data) {
+      if (data.data.ACIKKAPALI == "0") {
+        data.data.ACIKKAPALI = "1";
+      } else if (data.data.ACIKKAPALI == "1") {
+        data.data.ACIKKAPALI = "0";
+      }
+    },
+
+    async mailSend(data) {
+      var satir = data.data;
+
+      this.$vs.loading();
+      const reqItem = {
+        To: "uretim@alaskasogutma.com",
+        IsBcc: false,
+        Bcc: "",
+        Tos: [], //mail adresleri
+        Subject: satir.KOD + " 'lu parçanın tasarımı yok",
+        Body:
+          " Sipariş No: " +
+          satir.EVRAKNO +
+          " Stok Kodu: " +
+          satir.KOD +
+          " Sac Tipi: " +
+          satir.SAC_TIPI +
+          " BU PARÇANIN TASARIMI YOKTUR.",
+        From: "",
+        Attrs: [],
+      };
+      await this.$http
+        .post("TopluEmail/MailSend", reqItem)
+        .then((response) => {
+          this.$vs.loading.close();
+          this.$vs.dialog({
+            color: "danger",
+            title: "Bildirim",
+            text: response.data,
+            acceptText: "Kapat",
+            accept: null,
+          });
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
   },
   async created() {},
@@ -389,5 +518,9 @@ export default {
 
 .option {
   margin-top: 10px;
+}
+.vx-card .vx-card__collapsible-content img {
+  width: 200px !important;
+  height: 65px !important;
 }
 </style>

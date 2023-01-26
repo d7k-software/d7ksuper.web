@@ -1342,7 +1342,7 @@ export default {
         }
       }
 
-      this.evrakNoSend = 15;
+      //this.evrakNoSend = 15;
       const reqItem = {
         To: this.verenDepoMail[0],
         IsBcc: false,
