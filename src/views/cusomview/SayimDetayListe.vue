@@ -391,7 +391,7 @@ export default {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.selectedRow.EVRAKNO,
-        metin1: this.selectedRow.TRNUM,
+        metin2: this.selectedRow.TRNUM,
         queryKey: "Saym11DetaySonucRaporuSatirSil",
       };
       await this.$http
