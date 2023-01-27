@@ -2768,6 +2768,7 @@ export default {
         this.uretimBildir.urtDate.getTime() +
           this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
       );
+
       this.lotFormatCikis();
     },
     changeDateSKT() {

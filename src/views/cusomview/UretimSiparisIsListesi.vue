@@ -89,7 +89,7 @@
         <template #acikkapaliTemp="{ data }">
           <div class="vx-row">
             <div class="vx-col w-full">
-              <vx-tooltip text="Tamamlandı" v-if="data.data.ACIKKAPALI === '1'">
+              <vx-tooltip text="Tamamlandı" v-if="data.data.ACIKKAPALI === 'A'">
                 <vs-button
                   style="margin-left: 5px"
                   radius
@@ -437,7 +437,7 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      console.log(degerT);
+
       degerT.forEach((or) => {
         this.dataSource
           .store()
@@ -447,10 +447,131 @@ export default {
       this.$vs.loading.close();
     },
     async acikKapaliClick(data) {
-      if (data.data.ACIKKAPALI == "0") {
-        data.data.ACIKKAPALI = "1";
-      } else if (data.data.ACIKKAPALI == "1") {
-        data.data.ACIKKAPALI = "0";
+      var satir = data.data;
+
+      if (satir.ACIKKAPALI == "A") {
+        var request = {
+          queryKey: "UretimSiparisFormuListeUpdate",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim(),
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim(),
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "K",
+            },
+          ],
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              satir.ACIKKAPALI = "K";
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } else if (satir.ACIKKAPALI == null) {
+        var request = {
+          queryKey: "UretimSiparisFormuListeKaydet",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim(),
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim(),
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "A",
+            },
+          ],
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              satir.ACIKKAPALI = "A";
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
+      } else {
+        var request = {
+          queryKey: "UretimSiparisFormuListeUpdate",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim(),
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim(),
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "A",
+            },
+          ],
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then((response) => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center",
+              });
+              satir.ACIKKAPALI = "A";
+            }
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+          });
       }
     },
 

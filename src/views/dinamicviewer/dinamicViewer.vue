@@ -626,6 +626,18 @@
       v-if="type == 0 && comp.key == 'FireMiktarRaporu'"
       :comp="comp"
     />
+    <sayim-detay-listesi
+      v-if="type == 0 && comp.key == 'SayimDetayListesi'"
+      :comp="comp"
+    />
+    <sayim-ozet-listesi
+      v-if="type == 0 && comp.key == 'SayimOzetListesi'"
+      :comp="comp"
+    />
+    <sayim-genel-listesi
+      v-if="type == 0 && comp.key == 'SayimGenelListesi'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -892,6 +904,18 @@ export default {
     "fire-miktar-raporu": () =>
       import(
         /*webpackChunkName:"FireMiktarRaporu"*/ "../cusomview/FireMiktarRaporu.vue"
+      ),
+    "sayim-detay-listesi": () =>
+      import(
+        /*webpackChunkName:"SayimDetayListe"*/ "../cusomview/SayimDetayListe.vue"
+      ),
+    "sayim-ozet-listesi": () =>
+      import(
+        /*webpackChunkName:"SayimOzetListesi"*/ "../cusomview/SayimOzetListesi.vue"
+      ),
+    "sayim-genel-listesi": () =>
+      import(
+        /*webpackChunkName:"SayimGenelListesi"*/ "../cusomview/SayimGenelListesi.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,
