@@ -1614,7 +1614,7 @@ export default {
               position: "top-center",
             });
             var satir = JSON.parse(response.data.data.dataJson);
-            console.log(satir);
+            this.oncekiOperasyonVar = "yok";
             if (satir.length > 0) {
               this.detayGor.birOncekiOperasyonMiktar =
                 satir[0].ONCEKI_URETIM_MIKTARI;
