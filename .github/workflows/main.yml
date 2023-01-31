@@ -17,11 +17,6 @@ jobs:
         env:
           NODE_OPTIONS: "--max_old_space_size=12288"
         run: npm run build
-        
-      - name: Remove File
-        uses: JesseTG/rm@v1.0.3
-        with:
-          path: C:/Hosting/testdev.d7ksuper.com
 
       - name: Deploy to IIS
         run: |
