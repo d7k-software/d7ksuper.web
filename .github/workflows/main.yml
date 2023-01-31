@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@main
@@ -17,29 +17,16 @@ jobs:
         env:
           NODE_OPTIONS: "--max_old_space_size=12288"
         run: npm run build
-      - name: Archive production artifact
-        uses: actions/upload-artifact@main
+        
+      - name: Remove File
+        uses: JesseTG/rm@v1.0.3
         with:
-          name: dist
-          path: dist
-  deploy:
-    name: Deploy
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-       - name: Checkout repository
-         uses: actions/checkout@main
-       - name: Download artifact
-         uses: actions/download-artifact@main
-         with:
-            name: dist
-            path: dist
-       - name: Push Ftp Files
-         uses: SamKirkland/FTP-Deploy-Action@4.0.0
-         with:
-            server: ${{ secrets.ftp_ip }}
-            port: ${{ secrets.ftp_port }}
-            username: ${{ secrets.ftp_username }}
-            password: ${{ secrets.ftp_password }}
+          path: C:/Hosting/testdev.d7ksuper.com
+
+      - name: Deploy to IIS
+        run: |
+          iisreset /stop
+          Copy-Item ./dist/* C:/Hosting/testdev.d7ksuper.com -Recurse -Force
+          iisreset /start
     
       
