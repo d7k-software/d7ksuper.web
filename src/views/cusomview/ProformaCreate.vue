@@ -1323,6 +1323,7 @@ export default {
           this.dataSource.store().remove(key);
         });
         this.selectedItemKeys = [];
+        
         this.dataSource.reload();
       },
 
