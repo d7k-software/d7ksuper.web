@@ -17,8 +17,8 @@
           <DxDataGrid
             :data-source="customers"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :word-wrap-enabled="true"
             :row-alternation-enabled="true"
@@ -115,6 +115,19 @@
       height="auto"
       :active.sync="popupActivo"
     >
+      <vs-select
+        autocomplete
+        class="selectExample w-full"
+        label="Şirket Durumu"
+        v-model="selectedCustomer.isListLogin"
+      >
+        <vs-select-item
+          :value="isLog.id"
+          :text="isLog.companyValue"
+          v-for="(isLog, index) in isLogin"
+          :key="index"
+        />
+      </vs-select>
       <vs-input
         style="width: 100%"
         label="Başlık"
@@ -203,6 +216,7 @@
           :key="index"
         />
       </vs-select>
+
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
@@ -459,6 +473,16 @@ export default {
           id: 1,
         },
       ],
+      isLogin: [
+        {
+          companyValue: "Aktif",
+          id: true,
+        },
+        {
+          companyValue: "Pasif",
+          id: false,
+        },
+      ],
       dbTypes: [
         {
           dbTypeValue: "MSSQL",
@@ -468,7 +492,7 @@ export default {
           dbTypeValue: "ORACLE",
           id: 1,
         },
-         {
+        {
           dbTypeValue: "IBMDB2",
           id: 2,
         },
