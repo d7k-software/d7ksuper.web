@@ -20,8 +20,6 @@ jobs:
 
       - name: Deploy to IIS
         run: |
-          iisreset /stop
           Copy-Item ./dist/* C:/Hosting/testdev.d7ksuper.com -Recurse -Force
-          iisreset /start
     
       
