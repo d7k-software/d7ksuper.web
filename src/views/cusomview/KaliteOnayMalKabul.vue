@@ -49,6 +49,7 @@
             caption="Kalite Onay"
             :allow-editing="false"
           />
+
           <DxColumn
             data-field="IRSSERI"
             alignment="right"
@@ -146,6 +147,7 @@
             caption="Evrak No"
             :allow-editing="false"
           />
+          <DxColumn data-field="KARAR" caption="Karar" :allow-editing="false" />
           <DxColumn
             :width="100"
             :fixed="true"
@@ -465,21 +467,18 @@ export default {
         "@KALITECI",
         data.KALITECI == null ? "" : data.KALITECI
       );
-      etiket = etiket.replaceAll(
-        "@KERVANLOTNO",
-        data.TEDARIKLOT == null ? "" : data.TEDARIKLOT
-      );
+      var irsseriTedarik = data.IRSSERI + data.TEDARIKCIIRSALIYENO;
+      etiket = etiket.replaceAll("@IRSSERITEDARIK", irsseriTedarik);
       etiket = etiket.replaceAll(
         "@ANALIZNO",
         data.UCTLOTNUMARASI == null ? "" : data.UCTLOTNUMARASI
       );
+
+      etiket = etiket.replaceAll("@ACIKLAMA", "");
+
       etiket = etiket.replaceAll(
         "@IADEKARAR",
-        data.IADEKARAR == null ? "" : data.IADEKARAR
-      );
-      etiket = etiket.replaceAll(
-        "@ACIKLAMA",
-        data.ACIKLAMA == null ? "" : data.ACIKLAMA
+        data.KARAR == null ? "" : data.KARAR
       );
 
       return etiket;
