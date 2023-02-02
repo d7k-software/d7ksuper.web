@@ -526,7 +526,10 @@
                   class="vx-row"
                   style="margin-top: 10px; margin-bottom: 10px"
                 >
-                  <div class="vx-col w-full sm:w-6/12">
+                  <div
+                    class="vx-col w-full sm:w-6/12"
+                    v-if="seciliSatir.LINESTATUS != 3"
+                  >
                     <vs-button
                       color="success"
                       size="large"
@@ -587,7 +590,10 @@
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
               <div class="vx-col sm:w-4/12 w-full"></div>
-              <div class="vx-col sm:w-2/12 w-full">
+              <div
+                class="vx-col sm:w-2/12 w-full"
+                v-if="seciliSatir.LINESTATUS != 3"
+              >
                 <vs-button
                   @click="
                     () => {
@@ -4157,13 +4163,17 @@ export default {
         });
     },
     getAktifDurum(STATU) {
-      switch (STATU) {
-        case "U":
-          return "Üretime Başlandı";
-        case "A":
-          return "Hazırlık Yapılıyor";
-        case "D":
-          return "Duruş Başlatıldı";
+      if (this.seciliSatir.LINESTATUS != 3) {
+        switch (STATU) {
+          case "U":
+            return "Üretime Başlandı";
+          case "A":
+            return "Hazırlık Yapılıyor";
+          case "D":
+            return "Duruş Başlatıldı";
+        }
+      } else {
+        return "Üretim Tamamlandı";
       }
     },
     getRenkGorun(STATU) {
