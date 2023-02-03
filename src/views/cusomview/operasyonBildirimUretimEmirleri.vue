@@ -526,7 +526,10 @@
                   class="vx-row"
                   style="margin-top: 10px; margin-bottom: 10px"
                 >
-                  <div class="vx-col w-full sm:w-6/12">
+                  <div
+                    class="vx-col w-full sm:w-6/12"
+                    v-if="seciliSatir.LINESTATUS != 3"
+                  >
                     <vs-button
                       color="success"
                       size="large"
@@ -587,7 +590,10 @@
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
               <div class="vx-col sm:w-4/12 w-full"></div>
-              <div class="vx-col sm:w-2/12 w-full">
+              <div
+                class="vx-col sm:w-2/12 w-full"
+                v-if="seciliSatir.LINESTATUS != 3"
+              >
                 <vs-button
                   @click="
                     () => {
@@ -2359,8 +2365,14 @@ export default {
 
     //yanürünleri getirme
     async yanUrunGetir() {
+      this.yanUrun.ihtiyacMik = 0;
+      this.yanUrun.urunAd = "";
+      this.yanUrun.urunKod = "";
+      this.yanUrun.birim = "";
+      this.yanUrun.miktar = 0;
+
       this.kriterler1 = {
-        metin1: this.detayGor.evrakNo,
+        metin1: this.seciliSatir.JOBNO,
         queryKey: "LogoOperasyonYanUrunler",
       };
 
@@ -2726,13 +2738,13 @@ export default {
 
             this.$http
               .post("v1/Dynamic/GetAllWithParams", request2)
-              .then((response2) => {
+              .then(async (response2) => {
                 this.$vs.loading.close();
                 if (response2.status == 200) {
                   notify("Bildirim Başarıyla Tamamlandı", "success", 2000);
                   this.$vs.loading.close();
-                  this.operasyonDetayYenile();
-                  this.operasyonDetayDoldur();
+                  await this.operasyonDetayYenile();
+                  await this.operasyonDetayDoldur();
                 }
               })
               .catch((error) => {
@@ -3217,9 +3229,9 @@ export default {
               );
               return;
             } else {
+              await this.yanUrunGetir();
               await this.operasyonDetayDoldur();
               await this.tukelilmesiGerekenMalzemeler();
-              await this.yanUrunGetir();
             }
             notify("İşlem Başarılı", "success", 2000);
           }
@@ -4157,13 +4169,17 @@ export default {
         });
     },
     getAktifDurum(STATU) {
-      switch (STATU) {
-        case "U":
-          return "Üretime Başlandı";
-        case "A":
-          return "Hazırlık Yapılıyor";
-        case "D":
-          return "Duruş Başlatıldı";
+      if (this.seciliSatir.LINESTATUS != 3) {
+        switch (STATU) {
+          case "U":
+            return "Üretime Başlandı";
+          case "A":
+            return "Hazırlık Yapılıyor";
+          case "D":
+            return "Duruş Başlatıldı";
+        }
+      } else {
+        return "Üretim Tamamlandı";
       }
     },
     getRenkGorun(STATU) {
