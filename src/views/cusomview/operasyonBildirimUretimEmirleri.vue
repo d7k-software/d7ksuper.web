@@ -2365,8 +2365,14 @@ export default {
 
     //yanürünleri getirme
     async yanUrunGetir() {
+      this.yanUrun.ihtiyacMik = 0;
+      this.yanUrun.urunAd = "";
+      this.yanUrun.urunKod = "";
+      this.yanUrun.birim = "";
+      this.yanUrun.miktar = 0;
+
       this.kriterler1 = {
-        metin1: this.detayGor.evrakNo,
+        metin1: this.seciliSatir.JOBNO,
         queryKey: "LogoOperasyonYanUrunler",
       };
 
@@ -2732,13 +2738,13 @@ export default {
 
             this.$http
               .post("v1/Dynamic/GetAllWithParams", request2)
-              .then((response2) => {
+              .then(async (response2) => {
                 this.$vs.loading.close();
                 if (response2.status == 200) {
                   notify("Bildirim Başarıyla Tamamlandı", "success", 2000);
                   this.$vs.loading.close();
-                  this.operasyonDetayYenile();
-                  this.operasyonDetayDoldur();
+                  await this.operasyonDetayYenile();
+                  await this.operasyonDetayDoldur();
                 }
               })
               .catch((error) => {
@@ -3223,9 +3229,9 @@ export default {
               );
               return;
             } else {
+              await this.yanUrunGetir();
               await this.operasyonDetayDoldur();
               await this.tukelilmesiGerekenMalzemeler();
-              await this.yanUrunGetir();
             }
             notify("İşlem Başarılı", "success", 2000);
           }
