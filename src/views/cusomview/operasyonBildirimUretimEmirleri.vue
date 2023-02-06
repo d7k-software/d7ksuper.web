@@ -3189,7 +3189,6 @@ export default {
     //ilk detay gitme refleksi
     async detayGit(data) {
       this.yazdirtab = false;
-
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
@@ -4708,7 +4707,7 @@ export default {
           key: "ID",
         }),
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
         queryKey: "UretimFisleriListele",
@@ -4735,13 +4734,13 @@ export default {
           }
         })
         .catch((error) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.message,
             color: "danger",
             position: "top-center",
           });
-          this.$vs.loading.close();
         });
     },
 
