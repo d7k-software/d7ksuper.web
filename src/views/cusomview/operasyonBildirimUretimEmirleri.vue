@@ -807,13 +807,19 @@
                 mode="cell"
               />
               <DxColumn data-field="TIP" caption="Tip" />
-
+              <DxColumn
+                :width="60"
+                data-field="SIRANO"
+                caption="Sıra No"
+                :allow-editing="false"
+              />
               <DxColumn
                 data-field="EVRAKNO"
                 caption="Evrak No"
                 :allow-editing="false"
                 sort-order="desc"
               />
+
               <DxColumn
                 data-field="LOTNUMBER"
                 alignment="right"
@@ -4328,6 +4334,7 @@ export default {
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
       etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      etiket = etiket.replaceAll("@SIRANO", data.SIRANO);
       return etiket;
     },
 
