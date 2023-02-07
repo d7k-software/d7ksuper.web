@@ -40,6 +40,15 @@
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-3/12"></div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-button
+              color="warning"
+              @click="listele('TUMISLER')"
+              style="margin-top: 20px; float: right"
+            >
+              Tüm İşleri Listele
+            </vs-button>
+          </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full">
@@ -843,6 +852,13 @@
               <DxColumn
                 data-field="SF_UNIT"
                 caption="Birim"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="160"
+                data-field="OLUSMATARIH"
+                caption="Bildirim Tarih"
                 :allow-editing="false"
               >
               </DxColumn>
@@ -2951,7 +2967,6 @@ export default {
     },
     //daha önce bildirilmiş üretim varsa onun lot formatını getirmek için
     async lotformatvarmi() {
-      console.log(this.seciliSatir);
       this.kriterler1 = {
         metin1: this.seciliSatir.JOBNO,
         queryKey: "OperasyonBildirimTLSGetir",

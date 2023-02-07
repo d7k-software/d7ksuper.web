@@ -217,6 +217,15 @@
           </template>
           <DxColumn
             :width="150"
+            data-field="STOK"
+            caption="Stok Miktar"
+            alignment="right"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </DxColumn>
+          <DxColumn
+            :width="150"
             data-field="MIKTAR"
             caption="Miktar"
             alignment="right"
@@ -1148,6 +1157,10 @@ export default {
       }
     },
     search(loading, search, vm) {
+      if (this.alanDepoKod == null || this.alanDepoKod == "") {
+        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+        return;
+      }
       this.kriterler1 = {
         metin1: search,
         queryKey: "MalzemeTalebiOlusturKodAdSource",
@@ -1168,9 +1181,14 @@ export default {
       this.popupCamera = true;
     },
     async barcodeCikis() {
+      if (this.alanDepoKod == null || this.alanDepoKod == "") {
+        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+        return;
+      }
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
+        metin2: this.alanDepoKod,
         queryKey: "MalzemeTalebiBarkodCikis",
       };
 
@@ -1186,6 +1204,7 @@ export default {
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
             var list = this.dataSource.store()._array;
+            console.log(satirlar);
 
             if (list.length > 0) {
               satirlar.forEach(async (s) => {
