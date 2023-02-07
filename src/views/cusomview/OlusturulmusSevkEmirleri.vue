@@ -166,7 +166,12 @@
       style="z-index: 9 !important"
       :active.sync="detayPopup"
       ><div class="vx-row" style="margin: 1% !important">
-        <div class="vx-col w-full lg:w-10/12" style="float: right"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button color="warning" class="w-full" @click="yazdir()"
+            >Yazdır</vs-button
+          >
+        </div>
+        <div class="vx-col w-full lg:w-8/12" style="float: right"></div>
         <div class="vx-col w-full lg:w-2/12" style="float: right">
           <vs-button
             :style="`display: ${cevapVer}`"
@@ -411,6 +416,43 @@
         <div class="vx-col sm:w-4/12"></div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="yazdirPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1]" style="color: red">
+            <template style="border: 1px solid #f8f8f8">
+              <vs-th style="border: none; text-align: center">Form Adı</vs-th>
+              <vs-th style="border: none; text-align: center">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>İç Piyasa Formu</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      width="120px"
+                      @click="icPiyasa()"
+                      >Yazdır</vs-button
+                    >
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -457,7 +499,7 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
-
+import _etiket from "../../components/etiket";
 export default {
   components: {
     BTabs,
@@ -538,6 +580,7 @@ export default {
       maxSevkMiktar: 0,
       detaySeciliSatir: [],
       languages: lang,
+      yazdirPopup: false,
     };
   },
 
@@ -975,6 +1018,84 @@ export default {
         return;
       }
     },
+    async yazdir() {
+      this.yazdirPopup = true;
+    },
+
+    async disPiyasa() {
+      var etiket = await this.etiketGetir("UcantayDisPiyasaForm");
+      var printContent = await this.disyazdir(etiket);
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+      this.yazdirPopup = false;
+      this.detayPopup = false;
+    },
+    disyazdir(etiket) {
+      etiket = etiket.replaceAll(
+        "@REF02",
+        moment(this.selectedRow.TARIH).format("DD/MM/YYYY")
+      );
+
+      return etiket;
+    },
+
+    async icPiyasa() {
+      var etiket = await this.etiketGetir("UcantayIcPiyasaForm");
+      var printContent = await this.icyazdir(etiket.labelData);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+      this.yazdirPopup = false;
+      this.detayPopup = false;
+    },
+
+    icyazdir(etiket) {
+      var satirlar = this.detaySource.store()._array;
+      var yenisatir = "";
+      var formSatir = [];
+      satirlar.forEach((s) => {
+        yenisatir =
+          " <tr><th>@REF01</th><th>@REF02</th><td>@REF03</td><td>@REF04</td><td>@REF05</td><td>@REF06</td></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", this.selectedRow.SEVKEMRINO);
+        yenisatir = yenisatir.replaceAll(
+          "@REF02",
+          this.selectedRow.CARIKODU_AD
+        );
+        yenisatir = yenisatir.replaceAll("@REF03", this.selectedRow.SEVKADRESI);
+        yenisatir = yenisatir.replaceAll("@REF05", s.AD);
+        yenisatir = yenisatir.replaceAll("@REF04", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF06", s.SF_MIKTAR);
+        formSatir.push(yenisatir);
+      });
+
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+
+      return etiket;
+    },
+
+    async etiketGetir(selectedEtiket) {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=" + selectedEtiket
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    //
+    //
     //Yetki kontrolü var
     async irsaliyeOlusturYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
