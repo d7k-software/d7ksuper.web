@@ -171,6 +171,7 @@
             :allow-deleting="false"
             mode="cell"
           />
+
           <DxPaging :enabled="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
           <DxColumn
@@ -301,6 +302,17 @@
               class="lg:w-full"
               @click="evrakGuncelle()"
               >Evrak Kaydet</vs-button
+            >
+          </div>
+          <div class="vx-col w-full">
+            <!-- :disabled="evrakNo == ''" -->
+            <vs-button
+              :disabled="evrakNo == ''"
+              style="float: right !important; margin-top: 6% !important"
+              color="grey"
+              class="lg:w-full"
+              @click="evrakYazdir()"
+              >Evrak Yazdır</vs-button
             >
           </div>
         </div>
@@ -602,11 +614,11 @@ export default {
       evrakNo: "",
       evrakNoSend: "",
       evrakAciklama: "",
+      evrakKayitTarihi: "",
       //barcode
       barcodeCode: "",
       popupCamera: false,
       oneriStatu: true,
-
       //kodadsource
       kriterler: {
         barkod: "",
@@ -629,6 +641,7 @@ export default {
       this.evrakNo = data.TALEPEDENBOLUM.trim() + " - " + data.ID;
       this.evrakNoSend = data.ID;
       this.evrakAciklama = data.ACIKLAMA;
+      this.evrakKayitTarihi = data.CREATEDATETIME;
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -685,6 +698,7 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
+      console.log(satirlar);
       satirlar.forEach((or) => {
         this.evrakdataSource
           .store()
@@ -1403,6 +1417,62 @@ export default {
           });
           this.$vs.loading.close();
         });
+    },
+
+    async evrakYazdir() {
+      var etiket = await this.etiketGetir("UcantayMalzemeTalepFormu");
+      var printContent = await this.icyazdir(etiket.labelData);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+
+    icyazdir(etiket) {
+      var satirlar = this.dataSource.store()._array;
+      var yenisatir = "";
+      var formSatir = [];
+      satirlar.forEach((s) => {
+        yenisatir =
+          "<tr><th>@REF01</th><th>@REF02</th><th>@REF03</th><th>@REF04</th></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF02", s.AD);
+        yenisatir = yenisatir.replaceAll("@REF03", s.MIKTAR);
+        yenisatir = yenisatir.replaceAll("@REF04", "");
+        formSatir.push(yenisatir);
+      });
+
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+      etiket = etiket.replaceAll("@TALEPEDEN", this.talepBolumu);
+      etiket = etiket.replaceAll("@EVRAKNO", this.evrakNoSend);
+      etiket = etiket.replaceAll("@TARIH", this.evrakKayitTarihi.trim());
+
+      etiket = etiket.replaceAll(
+        "@VERENDEPO",
+        this.verenDepoKod + " - " + this.verenDepoAd
+      );
+      etiket = etiket.replaceAll(
+        "@ALANDEPO",
+        this.alanDepoKod + " - " + this.alanDepoAd
+      );
+
+      return etiket;
+    },
+    async etiketGetir(selectedEtiket) {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=" + selectedEtiket
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
     },
   },
   mounted() {

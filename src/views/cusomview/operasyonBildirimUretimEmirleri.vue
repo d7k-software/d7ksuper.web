@@ -1668,12 +1668,7 @@
     >
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-table
-            width="100%"
-            height="100%"
-            :data="[1, 2, 3]"
-            style="color: red"
-          >
+          <vs-table width="100%" height="100%" :data="[1]" style="color: red">
             <template style="border: 1px solid #f8f8f8">
               <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
               <vs-th style="border: none; text-align: center">İşlem</vs-th>
@@ -1700,7 +1695,7 @@
                     >
                   </vs-td>
                 </vs-tr>
-                <vs-tr style="border: 1px solid #f8f8f8">
+                <!-- <vs-tr style="border: 1px solid #f8f8f8">
                   <vs-td style="border: 1px solid #f8f8f8">
                     <h5>HEDEF PALET ETİKETİ</h5>
                   </vs-td>
@@ -1718,7 +1713,7 @@
                       >Yazdır</vs-button
                     >
                   </vs-td>
-                </vs-tr>
+                </vs-tr> -->
               </tbody>
             </template>
           </vs-table>
@@ -4275,7 +4270,8 @@ export default {
     async yazdirStandart(selectedEtiketRow) {
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
-
+      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
+      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -4304,13 +4300,28 @@ export default {
           this.$refs.barcodeGeneratoreankod.$el.src
         );
       }
+      if (this.barcode.partiNo != "") {
+        etiket = etiket.replaceAll(
+          "@PartiNoBarcode",
+          this.$refs.barcodeGeneratorparti.$el.src
+        );
+      }
+      if (this.barcode.sktTarih != "") {
+        etiket = etiket.replaceAll(
+          "@SKTTarihBarcode",
+          this.$refs.barcodeGeneratorskt.$el.src
+        );
+      }
       var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
       var netToplam = data.NET * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll(
+        "@MUSTERIURUNKODU",
+        data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
+      );
       etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
@@ -4331,6 +4342,8 @@ export default {
         "@TARIH",
         moment(new Date()).format("DD/MM/YYYY")
       );
+      etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
       etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
