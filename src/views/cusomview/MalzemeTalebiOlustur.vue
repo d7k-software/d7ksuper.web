@@ -122,7 +122,7 @@
           </template>
         </v-select>
       </div>
-      <div class="vx-col w-full lg:w-5/12">
+      <div class="vx-col w-full lg:w-5/12" style="margin-top: 10px">
         <label>Barkod Okuma</label>
         <vx-input-group
           class="mb-base"
@@ -155,7 +155,7 @@
       </div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col lg:w-10/12">
+      <div class="vx-col lg:w-10/12" style="overflow: auto">
         <DxDataGrid
           id="gridContainer"
           ref="Detay1Gridi"
@@ -163,7 +163,7 @@
           :show-borders="true"
           :remote-operations="false"
           column-resizing-mode="widget"
-          :column-min-width="50"
+          :column-min-width="100"
         >
           <DxEditing
             :allow-updating="true"
@@ -219,10 +219,11 @@
           <DxColumn
             :width="150"
             data-field="STOK"
-            caption="Stok Miktar"
+            caption="A.D.Stok Miktar"
             alignment="right"
             format="#,##0.###"
             dataType="number"
+            :allow-editing="false"
           >
           </DxColumn>
           <DxColumn
@@ -1177,6 +1178,7 @@ export default {
       }
       this.kriterler1 = {
         metin1: search,
+        metin2: this.alanDepoKod,
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
