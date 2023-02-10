@@ -638,6 +638,10 @@
       v-if="type == 0 && comp.key == 'SayimGenelListesi'"
       :comp="comp"
     />
+    <boyutlu-lokasyon
+      v-if="type == 0 && comp.key == '3BoyutluLokasyon'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -916,6 +920,10 @@ export default {
     "sayim-genel-listesi": () =>
       import(
         /*webpackChunkName:"SayimGenelListesi"*/ "../cusomview/SayimGenelListesi.vue"
+      ),
+    "boyutlu-lokasyon": () =>
+      import(
+        /*webpackChunkName:"3BoyutluLokasyon"*/ "../cusomview/3BoyutluLokasyon.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

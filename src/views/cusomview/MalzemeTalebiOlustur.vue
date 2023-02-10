@@ -699,7 +699,7 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
-      console.log(satirlar);
+
       satirlar.forEach((or) => {
         this.evrakdataSource
           .store()
@@ -1178,7 +1178,7 @@ export default {
       }
       this.kriterler1 = {
         metin1: search,
-        metin2: this.alanDepoKod,
+        metin2: this.alanDepoKod.toString(),
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
@@ -1204,7 +1204,7 @@ export default {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
-        metin2: this.alanDepoKod,
+        metin2: this.alanDepoKod.toString(),
         queryKey: "MalzemeTalebiBarkodCikis",
       };
 
@@ -1220,7 +1220,6 @@ export default {
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
             var list = this.dataSource.store()._array;
-            console.log(satirlar);
 
             if (list.length > 0) {
               satirlar.forEach(async (s) => {
