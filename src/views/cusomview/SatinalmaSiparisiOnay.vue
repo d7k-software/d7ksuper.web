@@ -458,6 +458,26 @@
         />
       </div>
     </vs-prompt>
+
+    <vs-prompt
+      @cancel="clearValMultiple"
+      @accept="acceptAlert"
+      @close="close"
+      is-valid="true"
+      accept-text="Onayla"
+      cancel-text="Vazgeç"
+      title="Onay Açıklaması"
+      :active.sync="activePromptOnay"
+    >
+      <div class="con-exemple-prompt">
+        <b>Onay</b> için bir açıklama girebilirsiniz.
+        <vs-input
+          placeholder="Açıklama"
+          v-model="valMultipe.value1"
+          class="mt-4 mb-2 w-full"
+        />
+      </div>
+    </vs-prompt>
   </div>
 </template>
 
@@ -777,6 +797,7 @@ export default {
         REFTEXT02: "",
       },
       activePrompt: false,
+      activePromptOnay: false,
       val: "",
       valMultipe: {
         value1: "",
@@ -798,6 +819,7 @@ export default {
 
       this.$refs.detayGridi.dataSource.reload();
     },
+
     close() {},
     clearValMultiple() {
       this.valMultipe.value1 = "";
@@ -991,6 +1013,9 @@ export default {
     },
 
     onay(data) {
+      this.activePromptOnay = true;
+      this.valMultipe.value1 = data.data.REFTEXT02;
+      this.odaklansatirdataid = data.data.ID;
       data.data.STATUS = "O";
     },
 

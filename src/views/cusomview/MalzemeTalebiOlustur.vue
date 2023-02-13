@@ -122,7 +122,7 @@
           </template>
         </v-select>
       </div>
-      <div class="vx-col w-full lg:w-5/12">
+      <div class="vx-col w-full lg:w-5/12" style="margin-top: 10px">
         <label>Barkod Okuma</label>
         <vx-input-group
           class="mb-base"
@@ -155,7 +155,7 @@
       </div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
-      <div class="vx-col lg:w-10/12">
+      <div class="vx-col lg:w-10/12" style="overflow: auto">
         <DxDataGrid
           id="gridContainer"
           ref="Detay1Gridi"
@@ -163,7 +163,7 @@
           :show-borders="true"
           :remote-operations="false"
           column-resizing-mode="widget"
-          :column-min-width="50"
+          :column-min-width="100"
         >
           <DxEditing
             :allow-updating="true"
@@ -171,6 +171,7 @@
             :allow-deleting="false"
             mode="cell"
           />
+
           <DxPaging :enabled="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
           <DxColumn
@@ -215,6 +216,16 @@
               </div>
             </div>
           </template>
+          <DxColumn
+            :width="150"
+            data-field="STOK"
+            caption="A.D.Stok Miktar"
+            alignment="right"
+            format="#,##0.###"
+            dataType="number"
+            :allow-editing="false"
+          >
+          </DxColumn>
           <DxColumn
             :width="150"
             data-field="MIKTAR"
@@ -292,6 +303,17 @@
               class="lg:w-full"
               @click="evrakGuncelle()"
               >Evrak Kaydet</vs-button
+            >
+          </div>
+          <div class="vx-col w-full">
+            <!-- :disabled="evrakNo == ''" -->
+            <vs-button
+              :disabled="evrakNo == ''"
+              style="float: right !important; margin-top: 6% !important"
+              color="grey"
+              class="lg:w-full"
+              @click="evrakYazdir()"
+              >Evrak Yazdır</vs-button
             >
           </div>
         </div>
@@ -593,11 +615,11 @@ export default {
       evrakNo: "",
       evrakNoSend: "",
       evrakAciklama: "",
+      evrakKayitTarihi: "",
       //barcode
       barcodeCode: "",
       popupCamera: false,
       oneriStatu: true,
-
       //kodadsource
       kriterler: {
         barkod: "",
@@ -620,6 +642,7 @@ export default {
       this.evrakNo = data.TALEPEDENBOLUM.trim() + " - " + data.ID;
       this.evrakNoSend = data.ID;
       this.evrakAciklama = data.ACIKLAMA;
+      this.evrakKayitTarihi = data.CREATEDATETIME;
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -676,6 +699,7 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
+
       satirlar.forEach((or) => {
         this.evrakdataSource
           .store()
@@ -1148,8 +1172,13 @@ export default {
       }
     },
     search(loading, search, vm) {
+      if (this.alanDepoKod == null || this.alanDepoKod == "") {
+        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+        return;
+      }
       this.kriterler1 = {
         metin1: search,
+        metin2: this.alanDepoKod.toString(),
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
@@ -1168,9 +1197,14 @@ export default {
       this.popupCamera = true;
     },
     async barcodeCikis() {
+      if (this.alanDepoKod == null || this.alanDepoKod == "") {
+        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+        return;
+      }
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
+        metin2: this.alanDepoKod.toString(),
         queryKey: "MalzemeTalebiBarkodCikis",
       };
 
@@ -1384,6 +1418,62 @@ export default {
           });
           this.$vs.loading.close();
         });
+    },
+
+    async evrakYazdir() {
+      var etiket = await this.etiketGetir("UcantayMalzemeTalepFormu");
+      var printContent = await this.icyazdir(etiket.labelData);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+
+    icyazdir(etiket) {
+      var satirlar = this.dataSource.store()._array;
+      var yenisatir = "";
+      var formSatir = [];
+      satirlar.forEach((s) => {
+        yenisatir =
+          "<tr><th>@REF01</th><th>@REF02</th><th>@REF03</th><th>@REF04</th></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF02", s.AD);
+        yenisatir = yenisatir.replaceAll("@REF03", s.MIKTAR);
+        yenisatir = yenisatir.replaceAll("@REF04", "");
+        formSatir.push(yenisatir);
+      });
+
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+      etiket = etiket.replaceAll("@TALEPEDEN", this.talepBolumu);
+      etiket = etiket.replaceAll("@EVRAKNO", this.evrakNoSend);
+      etiket = etiket.replaceAll("@TARIH", this.evrakKayitTarihi.trim());
+
+      etiket = etiket.replaceAll(
+        "@VERENDEPO",
+        this.verenDepoKod + " - " + this.verenDepoAd
+      );
+      etiket = etiket.replaceAll(
+        "@ALANDEPO",
+        this.alanDepoKod + " - " + this.alanDepoAd
+      );
+
+      return etiket;
+    },
+    async etiketGetir(selectedEtiket) {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=" + selectedEtiket
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
     },
   },
   mounted() {

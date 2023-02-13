@@ -40,6 +40,15 @@
             </vs-button>
           </div>
           <div class="vx-col w-full lg:w-3/12"></div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-button
+              color="warning"
+              @click="listele('TUMISLER')"
+              style="margin-top: 20px; float: right"
+            >
+              Tüm İşleri Listele
+            </vs-button>
+          </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full">
@@ -798,13 +807,19 @@
                 mode="cell"
               />
               <DxColumn data-field="TIP" caption="Tip" />
-
+              <DxColumn
+                :width="60"
+                data-field="SIRANO"
+                caption="Sıra No"
+                :allow-editing="false"
+              />
               <DxColumn
                 data-field="EVRAKNO"
                 caption="Evrak No"
                 :allow-editing="false"
                 sort-order="desc"
               />
+
               <DxColumn
                 data-field="LOTNUMBER"
                 alignment="right"
@@ -843,6 +858,13 @@
               <DxColumn
                 data-field="SF_UNIT"
                 caption="Birim"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="160"
+                data-field="OLUSMATARIH"
+                caption="Bildirim Tarih"
                 :allow-editing="false"
               >
               </DxColumn>
@@ -1646,12 +1668,7 @@
     >
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-table
-            width="100%"
-            height="100%"
-            :data="[1, 2, 3]"
-            style="color: red"
-          >
+          <vs-table width="100%" height="100%" :data="[1]" style="color: red">
             <template style="border: 1px solid #f8f8f8">
               <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
               <vs-th style="border: none; text-align: center">İşlem</vs-th>
@@ -1672,25 +1689,6 @@
                         () => {
                           selectedEtiket = 'UcantayStandartPaletEtiketi';
                           yazdirStandart(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr>
-                <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>HEDEF PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'HedefLojistikPaletEtiketi';
-                          hedefyazdir(selectedEtiketRow);
                         }
                       "
                       >Yazdır</vs-button
@@ -2257,6 +2255,7 @@ export default {
           data: null,
         }),
       }),
+      fazlaTuketimSatirlar: [],
     };
   },
 
@@ -2621,11 +2620,13 @@ export default {
       var satirdata = this.uretimdataSource.store()._array;
       const req = [];
       var neTukettinBuyuk = "yok";
+      this.fazlaTuketimSatirlar = [];
       satirdata.forEach((or) => {
         if (or.SENNETUKETTIN > or.TUKETMENGEREKENMIKTAR) {
           if (or.ACIKLAMA == "") {
             neTukettinBuyuk = "var";
           }
+          this.fazlaTuketimSatirlar.push(or);
         }
         const reqItem = {
           AD: or.AD,
@@ -2639,8 +2640,10 @@ export default {
         };
         req.push(reqItem);
       });
+
       if (neTukettinBuyuk == "var") {
         notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
+        this.fazlaTuketimSatirlar = [];
         return;
       }
 
@@ -2703,6 +2706,9 @@ export default {
               "success",
               2000
             );
+            if (this.fazlaTuketimSatirlar.length > 0) {
+              this.fazlaTuketimBildir();
+            }
             var sendurtMiktari =
               this.uretimBildir.uretilenMik == ""
                 ? 0
@@ -2772,6 +2778,83 @@ export default {
             "error",
             2000
           );
+        });
+    },
+    // Mail Template getir
+    async mailTempGetir() {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=UcantayFazlaTuketimTemp"
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    icyazdir(etiket) {
+      var satirlar = this.fazlaTuketimSatirlar;
+      var yenisatir = "";
+      var formSatir = [];
+      var tuketmenGerekMiktar = 0;
+      satirlar.forEach((s) => {
+        yenisatir =
+          "<tr><th>@REF01</th><th>@REF02</th><th style='text-align: right !important;'>@REF03</th><th style='text-align: right !important;'>@REF04</th><th>@REF05</th></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF02", s.AD);
+        tuketmenGerekMiktar = Number(s.TUKETMENGEREKENMIKTAR);
+        tuketmenGerekMiktar = tuketmenGerekMiktar.toFixed(1);
+        yenisatir = yenisatir.replaceAll("@REF03", tuketmenGerekMiktar);
+        yenisatir = yenisatir.replaceAll("@REF04", s.SENNETUKETTIN);
+        yenisatir = yenisatir.replaceAll("@REF05", s.ACIKLAMA);
+        formSatir.push(yenisatir);
+      });
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+
+      etiket = etiket.replaceAll("@ISEMRINO", this.seciliSatir.ISEMRI_NO);
+      etiket = etiket.replaceAll("@URETIMAD", this.seciliSatir.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@URETIMKOD", this.seciliSatir.ANA_URUN_KODU);
+
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+      );
+
+      return etiket;
+    },
+    // Fazla Tüketim Mail Gönder
+    async fazlaTuketimBildir() {
+      var etiket = await this.mailTempGetir("UcantayMalzemeTalepFormu");
+      var printContent = await this.icyazdir(etiket.labelData);
+
+      const reqItem = {
+        To: "mehmetalpergulle@ucantay.com",
+        IsBcc: false,
+        Bcc: "",
+        Tos: ["omerturker@ucantay.com", "ismailyasin@ucantay.com"],
+        Subject: this.seciliSatir.ISEMRI_NO + " Nolu İş Emrinde Fazla Tüketim",
+        Body: printContent,
+        From: "",
+        Attrs: [],
+      };
+      await this.$http
+        .post("TopluEmail/MailSend", reqItem)
+        .then((response) => {
+          this.$vs.notify({
+            color: "success",
+            title: "Mail Başarıyla İletildi",
+            text: response.data,
+          });
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
     //Üretim Gününü değiştirince otomatik hesap
@@ -2919,17 +3002,18 @@ export default {
         notify(
           "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
           "error",
-          1200
+          2000
         );
         satir.SENNETUKETTIN = 0;
         return;
       }
+
       if (this.yetkiBilgisi == "yok") {
         if (satir.SENNETUKETTIN < satir.TUKETMENGEREKENMIKTAR) {
           notify(
             "Tüketimin Tüketmen gereken miktardan küçük olamaz !",
             "error",
-            1200
+            2000
           );
           satir.SENNETUKETTIN = 0;
           return;
@@ -2951,7 +3035,6 @@ export default {
     },
     //daha önce bildirilmiş üretim varsa onun lot formatını getirmek için
     async lotformatvarmi() {
-      console.log(this.seciliSatir);
       this.kriterler1 = {
         metin1: this.seciliSatir.JOBNO,
         queryKey: "OperasyonBildirimTLSGetir",
@@ -3189,7 +3272,6 @@ export default {
     //ilk detay gitme refleksi
     async detayGit(data) {
       this.yazdirtab = false;
-
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
@@ -4255,7 +4337,8 @@ export default {
     async yazdirStandart(selectedEtiketRow) {
       this.barcode.serinoQr = selectedEtiketRow.SERINO;
       this.barcode.eankod = selectedEtiketRow.EANKODU;
-
+      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
+      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -4284,13 +4367,28 @@ export default {
           this.$refs.barcodeGeneratoreankod.$el.src
         );
       }
+      if (this.barcode.partiNo != "") {
+        etiket = etiket.replaceAll(
+          "@PartiNoBarcode",
+          this.$refs.barcodeGeneratorparti.$el.src
+        );
+      }
+      if (this.barcode.sktTarih != "") {
+        etiket = etiket.replaceAll(
+          "@SKTTarihBarcode",
+          this.$refs.barcodeGeneratorskt.$el.src
+        );
+      }
       var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
       var netToplam = data.NET * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll(
+        "@MUSTERIURUNKODU",
+        data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
+      );
       etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
@@ -4311,9 +4409,12 @@ export default {
         "@TARIH",
         moment(new Date()).format("DD/MM/YYYY")
       );
+      etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
       etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
       etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
       etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      etiket = etiket.replaceAll("@SIRANO", data.SIRANO);
       return etiket;
     },
 
@@ -4708,7 +4809,7 @@ export default {
           key: "ID",
         }),
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
         queryKey: "UretimFisleriListele",
@@ -4735,13 +4836,13 @@ export default {
           }
         })
         .catch((error) => {
+          this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.message,
             color: "danger",
             position: "top-center",
           });
-          this.$vs.loading.close();
         });
     },
 
