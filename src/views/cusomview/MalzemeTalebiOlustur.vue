@@ -1248,13 +1248,21 @@ export default {
       }
     },
     search(loading, search, vm) {
-      if (this.alanDepoKod == null || this.alanDepoKod == "") {
-        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+      if (this.talepBolumu == null || this.talepBolumu == "") {
+        notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+
+      var talepBol = "";
+      this.talepBolumleri.forEach((s) => {
+        if (this.talepBolumu.trim() == s.BOLUMKOD) {
+          talepBol = s.DEPOKOD;
+        }
+      });
+
       this.kriterler1 = {
         metin1: search,
-        metin2: this.alanDepoKod.toString(),
+        metin2: talepBol.toString(),
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
@@ -1273,17 +1281,22 @@ export default {
       this.popupCamera = true;
     },
     async barcodeCikis() {
-      if (this.alanDepoKod == null || this.alanDepoKod == "") {
-        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+      if (this.talepBolumu == null || this.talepBolumu == "") {
+        notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+      var talepBol = "";
+      this.talepBolumleri.forEach((s) => {
+        if (this.talepBolumu.trim() == s.BOLUMKOD) {
+          talepBol = s.DEPOKOD;
+        }
+      });
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
-        metin2: this.alanDepoKod.toString(),
+        metin2: talepBol.toString(),
         queryKey: "MalzemeTalebiBarkodCikis",
       };
-
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
