@@ -1695,25 +1695,6 @@
                     >
                   </vs-td>
                 </vs-tr>
-                <!-- <vs-tr style="border: 1px solid #f8f8f8">
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <h5>HEDEF PALET ETİKETİ</h5>
-                  </vs-td>
-
-                  <vs-td style="border: 1px solid #f8f8f8">
-                    <vs-button
-                      color="success"
-                      width="120px"
-                      @click="
-                        () => {
-                          selectedEtiket = 'HedefLojistikPaletEtiketi';
-                          hedefyazdir(selectedEtiketRow);
-                        }
-                      "
-                      >Yazdır</vs-button
-                    >
-                  </vs-td>
-                </vs-tr> -->
               </tbody>
             </template>
           </vs-table>
@@ -2274,6 +2255,7 @@ export default {
           data: null,
         }),
       }),
+      fazlaTuketimSatirlar: [],
     };
   },
 
@@ -2638,11 +2620,13 @@ export default {
       var satirdata = this.uretimdataSource.store()._array;
       const req = [];
       var neTukettinBuyuk = "yok";
+      this.fazlaTuketimSatirlar = [];
       satirdata.forEach((or) => {
         if (or.SENNETUKETTIN > or.TUKETMENGEREKENMIKTAR) {
           if (or.ACIKLAMA == "") {
             neTukettinBuyuk = "var";
           }
+          this.fazlaTuketimSatirlar.push(or);
         }
         const reqItem = {
           AD: or.AD,
@@ -2656,8 +2640,10 @@ export default {
         };
         req.push(reqItem);
       });
+
       if (neTukettinBuyuk == "var") {
         notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
+        this.fazlaTuketimSatirlar = [];
         return;
       }
 
@@ -2720,6 +2706,9 @@ export default {
               "success",
               2000
             );
+            if (this.fazlaTuketimSatirlar.length > 0) {
+              this.fazlaTuketimBildir();
+            }
             var sendurtMiktari =
               this.uretimBildir.uretilenMik == ""
                 ? 0
@@ -2789,6 +2778,83 @@ export default {
             "error",
             2000
           );
+        });
+    },
+    // Mail Template getir
+    async mailTempGetir() {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=UcantayFazlaTuketimTemp"
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    icyazdir(etiket) {
+      var satirlar = this.fazlaTuketimSatirlar;
+      var yenisatir = "";
+      var formSatir = [];
+      var tuketmenGerekMiktar = 0;
+      satirlar.forEach((s) => {
+        yenisatir =
+          "<tr><th>@REF01</th><th>@REF02</th><th style='text-align: right !important;'>@REF03</th><th style='text-align: right !important;'>@REF04</th><th>@REF05</th></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF02", s.AD);
+        tuketmenGerekMiktar = Number(s.TUKETMENGEREKENMIKTAR);
+        tuketmenGerekMiktar = tuketmenGerekMiktar.toFixed(1);
+        yenisatir = yenisatir.replaceAll("@REF03", tuketmenGerekMiktar);
+        yenisatir = yenisatir.replaceAll("@REF04", s.SENNETUKETTIN);
+        yenisatir = yenisatir.replaceAll("@REF05", s.ACIKLAMA);
+        formSatir.push(yenisatir);
+      });
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+
+      etiket = etiket.replaceAll("@ISEMRINO", this.seciliSatir.ISEMRI_NO);
+      etiket = etiket.replaceAll("@URETIMAD", this.seciliSatir.ANA_URUN_ACIK);
+      etiket = etiket.replaceAll("@URETIMKOD", this.seciliSatir.ANA_URUN_KODU);
+
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+      );
+
+      return etiket;
+    },
+    // Fazla Tüketim Mail Gönder
+    async fazlaTuketimBildir() {
+      var etiket = await this.mailTempGetir("UcantayMalzemeTalepFormu");
+      var printContent = await this.icyazdir(etiket.labelData);
+
+      const reqItem = {
+        To: "mehmetalpergulle@ucantay.com",
+        IsBcc: false,
+        Bcc: "",
+        Tos: ["omerturker@ucantay.com", "ismailyasin@ucantay.com"],
+        Subject: this.seciliSatir.ISEMRI_NO + " Nolu İş Emrinde Fazla Tüketim",
+        Body: printContent,
+        From: "",
+        Attrs: [],
+      };
+      await this.$http
+        .post("TopluEmail/MailSend", reqItem)
+        .then((response) => {
+          this.$vs.notify({
+            color: "success",
+            title: "Mail Başarıyla İletildi",
+            text: response.data,
+          });
+        })
+        .catch((error) => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+          this.$vs.loading.close();
         });
     },
     //Üretim Gününü değiştirince otomatik hesap
@@ -2936,17 +3002,18 @@ export default {
         notify(
           "Stok Miktarından Büyük Olamaz, Yetersiz Stok Miktarı",
           "error",
-          1200
+          2000
         );
         satir.SENNETUKETTIN = 0;
         return;
       }
+
       if (this.yetkiBilgisi == "yok") {
         if (satir.SENNETUKETTIN < satir.TUKETMENGEREKENMIKTAR) {
           notify(
             "Tüketimin Tüketmen gereken miktardan küçük olamaz !",
             "error",
-            1200
+            2000
           );
           satir.SENNETUKETTIN = 0;
           return;
