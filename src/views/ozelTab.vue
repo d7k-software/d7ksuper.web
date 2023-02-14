@@ -141,7 +141,10 @@ export default {
       notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
     },
   },
-  mounted() {},
+  mounted() {
+console.log();
+
+  },
   computed: {
     stylex() {
       return {
