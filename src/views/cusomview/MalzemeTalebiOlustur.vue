@@ -1671,7 +1671,10 @@ export default {
       etiket = etiket.replaceAll("@TALEPEDEN", this.talepBolumu);
       etiket = etiket.replaceAll("@EVRAKNO", this.evrakNoSend);
       etiket = etiket.replaceAll("@ACIKLAMA", this.evrakAciklama);
-      etiket = etiket.replaceAll("@TARIH", this.evrakKayitTarihi.trim());
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY - HH:mm")
+      );
 
       etiket = etiket.replaceAll(
         "@VERENDEPO",
