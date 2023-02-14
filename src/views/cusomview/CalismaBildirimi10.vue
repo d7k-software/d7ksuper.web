@@ -143,6 +143,7 @@
                 caption="Durum"
                 :width="160"
                 cell-template="statuTemplate"
+                sort-order="desc"
               />
               <template #statuTemplate="{ data }">
                 <div class="flex flex-wrap">
