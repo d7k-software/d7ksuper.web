@@ -256,12 +256,28 @@
           >
           </DxColumn>
           <DxColumn
+            data-field="ACIKLAMA"
+            caption="Açıklama"
+            :allow-editing="false"
+          />
+          <DxColumn
             caption="İşlemler"
             cell-template="settingTemplate"
-            :width="90"
+            :width="110"
           />
           <template #settingTemplate="{ data }">
             <div class="flex flex-wrap">
+              <vx-tooltip text="Açıklama">
+                <vs-button
+                  color="success"
+                  radius
+                  style="margin-left: 5px"
+                  @click="onay(data)"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                >
+                </vs-button>
+              </vx-tooltip>
               <vx-tooltip text="Sil">
                 <vs-button
                   style="margin-left: 5px"
@@ -376,7 +392,7 @@
     <vs-popup
       class="holamundo"
       title="Evrak Yükle"
-      height="auto"
+      fullscreen
       :active.sync="popupEvrakYukle"
     >
       <div class="vx-row w-full">
@@ -425,20 +441,37 @@
               :width="50"
             />
             <DxColumn
+              data-field="TALEPEDENUSER"
+              caption="Talep Eden Kullanıcı"
+              :allow-editing="false"
+              :width="150"
+            />
+            <DxColumn
+              data-field="CREATEDATETIME"
+              caption="Olusturma Tarihi"
+              format="dd/MM/yyyy - hh:mm"
+              :allow-editing="false"
+              data-type="date"
+              :width="80"
+            />
+            <DxColumn
               data-field="VERENDEPOAD"
               caption="Veren Depo"
               :allow-editing="false"
+              :width="150"
             />
             <DxColumn
               data-field="ALANDEPOAD"
               caption="Alan Depo"
               :allow-editing="false"
+              :width="150"
             />
 
             <DxColumn
               data-field="ACIKLAMA"
               caption="Açıklama"
               :allow-editing="false"
+              :width="150"
             />
 
             <DxColumn
@@ -465,6 +498,21 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-prompt
+      @cancel="clearValMultiple"
+      @accept="acceptAlert"
+      is-valid="true"
+      accept-text="Tamam"
+      cancel-text="Vazgeç"
+      title="Açıklama"
+      :active.sync="activePrompt"
+    >
+      <div class="con-exemple-prompt">
+        Satır Açıklaması
+        <vs-textarea v-model="satirAciklama" class="mt-4 mb-2 w-full" />
+      </div>
+    </vs-prompt>
   </div>
 </template>
 
@@ -625,13 +673,33 @@ export default {
         barkod: "",
         kodAdSource: {},
       },
+      activePrompt: false,
       options: [],
       kriterler1: {},
       pageSizes: [20, 50, 100, 200, 500],
+      satirAciklama: "",
+      seciliSatir: [],
     };
   },
 
   methods: {
+    acceptAlert() {
+      this.dataSource.store()._array.forEach((or) => {
+        if (or.KOD == this.seciliSatir.KOD) {
+          or.ACIKLAMA = this.satirAciklama;
+        }
+      });
+    },
+    clearValMultiple() {
+      this.satirAciklama = "";
+    },
+    onay(data) {
+      this.seciliSatir = data.data;
+      this.activePrompt = true;
+      this.satirAciklama = "";
+      this.satirAciklama = data.data.ACIKLAMA.trim();
+    },
+
     async seciliEvrakYukle(data) {
       this.popupEvrakYukle = false;
       this.talepBolumu = data.TALEPEDENBOLUM;
@@ -771,6 +839,10 @@ export default {
                 key: "@ACIKKAPALI",
                 value: x.ACIKKAPALI.toString(),
               },
+              {
+                key: "@ACIKLAMA",
+                value: x.ACIKLAMA == null ? "" : x.ACIKLAMA,
+              },
             ],
           };
           this.$http
@@ -808,6 +880,10 @@ export default {
               {
                 key: "@ACIKKAPALI",
                 value: x.ACIKKAPALI.toString(),
+              },
+              {
+                key: "@ACIKLAMA",
+                value: x.ACIKLAMA == null ? "" : x.ACIKLAMA,
               },
             ],
           };
@@ -1172,13 +1248,21 @@ export default {
       }
     },
     search(loading, search, vm) {
-      if (this.alanDepoKod == null || this.alanDepoKod == "") {
-        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+      if (this.talepBolumu == null || this.talepBolumu == "") {
+        notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+
+      var talepBol = "";
+      this.talepBolumleri.forEach((s) => {
+        if (this.talepBolumu.trim() == s.BOLUMKOD) {
+          talepBol = s.DEPOKOD;
+        }
+      });
+
       this.kriterler1 = {
         metin1: search,
-        metin2: this.alanDepoKod.toString(),
+        metin2: talepBol.toString(),
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
@@ -1197,17 +1281,22 @@ export default {
       this.popupCamera = true;
     },
     async barcodeCikis() {
-      if (this.alanDepoKod == null || this.alanDepoKod == "") {
-        notify("Önce Alan Depoyu seçiniz.", "error", 1000);
+      if (this.talepBolumu == null || this.talepBolumu == "") {
+        notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+      var talepBol = "";
+      this.talepBolumleri.forEach((s) => {
+        if (this.talepBolumu.trim() == s.BOLUMKOD) {
+          talepBol = s.DEPOKOD;
+        }
+      });
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcodeCode,
-        metin2: this.alanDepoKod.toString(),
+        metin2: talepBol.toString(),
         queryKey: "MalzemeTalebiBarkodCikis",
       };
-
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
@@ -1443,7 +1532,10 @@ export default {
         yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
         yenisatir = yenisatir.replaceAll("@REF02", s.AD);
         yenisatir = yenisatir.replaceAll("@REF03", s.MIKTAR);
-        yenisatir = yenisatir.replaceAll("@REF04", "");
+        yenisatir = yenisatir.replaceAll(
+          "@REF04",
+          s.ACIKLAMA == null ? "" : s.ACIKLAMA
+        );
         formSatir.push(yenisatir);
       });
 
@@ -1451,6 +1543,7 @@ export default {
       etiket = etiket.replaceAll("@YeniSatir", formSatir);
       etiket = etiket.replaceAll("@TALEPEDEN", this.talepBolumu);
       etiket = etiket.replaceAll("@EVRAKNO", this.evrakNoSend);
+      etiket = etiket.replaceAll("@ACIKLAMA", this.evrakAciklama);
       etiket = etiket.replaceAll("@TARIH", this.evrakKayitTarihi.trim());
 
       etiket = etiket.replaceAll(
