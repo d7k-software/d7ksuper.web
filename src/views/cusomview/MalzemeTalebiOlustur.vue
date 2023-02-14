@@ -509,7 +509,6 @@
         </div>
       </div>
     </vs-popup>
-
     <vs-prompt
       @cancel="clearValMultiple"
       @accept="acceptAlert"
@@ -692,6 +691,7 @@ export default {
       seciliSatir: [],
       aktifKontrol: false,
       arrayCont: "",
+      verenBuyukSatirlar: [],
     };
   },
   methods: {
@@ -706,6 +706,7 @@ export default {
       this.dataSource.store()._array.forEach((or) => {
         if (or.KOD == this.seciliSatir.KOD) {
           or.ACIKLAMA = this.satirAciklama;
+          this.dataSource.reload();
         }
       });
     },
@@ -843,8 +844,14 @@ export default {
         return;
       }
       // MalzemeTalebiOlusturEvrakListeGuncelle
+      this.verenBuyukSatirlar = [];
       this.dataSource.store()._array.forEach((x) => {
         if (x.ID == null) {
+          if (x.STOKVEREN != null) {
+            if (x.MIKTAR > x.STOKVEREN) {
+              this.verenBuyukSatirlar.push(x);
+            }
+          }
           var request = {
             queryKey: "MalzemeTalebiOlusturEvrakListeOlustur",
             args: [
@@ -933,7 +940,53 @@ export default {
             });
         }
       });
-      this.temizleEvrak();
+      // Malzeme talebinde veren depo yetersiz kalırsa yetersiz kaldığı satırları mail olarak atıyorum.
+      if (this.verenBuyukSatirlar.length > 0) {
+        var email = "";
+        if (this.talepBolumu == "OY") {
+          email = "seldakarakoc@ucantay.com";
+        } else {
+          email = "emelakca@ucantay.com";
+        }
+        var etiket = await this.etiketGetir("UcantayMalzemeTalepEksikFormu");
+        var printContent = await this.mailformat(etiket.labelData);
+        const reqItem = {
+          To: email,
+          IsBcc: false,
+          Bcc: "",
+          Tos: [
+            "ismailyasin@ucantay.com",
+            "seracettinkorsu@ucantay.com",
+            "omerturker@ucantay.com",
+            "bulutcelik@ucantay.com",
+          ],
+          Subject: this.evrakNo + " Nolu Evrakta Stok Yetersiz",
+          Body: printContent,
+          From: "",
+          Attrs: [],
+        };
+
+        await this.$http
+          .post("TopluEmail/MailSend", reqItem)
+          .then((response) => {
+            this.$vs.notify({
+              color: "success",
+              title: "Eksik Ürünler Planlamaya Mail İletildi",
+            });
+            this.temizleEvrak();
+          })
+          .catch((error) => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center",
+            });
+            this.$vs.loading.close();
+          });
+      } else {
+        this.temizleEvrak();
+      }
     },
     async evrakOlustur() {
       if (this.talepBolumu == null || this.talepBolumu == "") {
@@ -1573,6 +1626,41 @@ export default {
         yenisatir = yenisatir.replaceAll("@REF03", s.MIKTAR);
         yenisatir = yenisatir.replaceAll(
           "@REF04",
+          s.ACIKLAMA == null ? "" : s.ACIKLAMA
+        );
+        formSatir.push(yenisatir);
+      });
+
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+      etiket = etiket.replaceAll("@TALEPEDEN", this.talepBolumu);
+      etiket = etiket.replaceAll("@EVRAKNO", this.evrakNoSend);
+      etiket = etiket.replaceAll("@ACIKLAMA", this.evrakAciklama);
+      etiket = etiket.replaceAll("@TARIH", this.evrakKayitTarihi.trim());
+
+      etiket = etiket.replaceAll(
+        "@VERENDEPO",
+        this.verenDepoKod + " - " + this.verenDepoAd
+      );
+      etiket = etiket.replaceAll(
+        "@ALANDEPO",
+        this.alanDepoKod + " - " + this.alanDepoAd
+      );
+
+      return etiket;
+    },
+    mailformat(etiket) {
+      var yenisatir = "";
+      var formSatir = [];
+      this.verenBuyukSatirlar.forEach((s) => {
+        yenisatir =
+          "<tr><th>@REF01</th><th>@REF02</th><th style='text-align: right !important;'>@REF03</th><th style='text-align: right !important;'>@REF04</th><th>@REF05</th></tr>";
+        yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
+        yenisatir = yenisatir.replaceAll("@REF02", s.AD);
+        yenisatir = yenisatir.replaceAll("@REF03", s.STOKVEREN);
+        yenisatir = yenisatir.replaceAll("@REF04", s.MIKTAR);
+        yenisatir = yenisatir.replaceAll(
+          "@REF05",
           s.ACIKLAMA == null ? "" : s.ACIKLAMA
         );
         formSatir.push(yenisatir);

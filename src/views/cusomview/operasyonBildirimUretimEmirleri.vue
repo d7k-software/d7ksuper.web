@@ -2285,6 +2285,10 @@ export default {
             key: "@IEREF",
             value: this.tuketimDegisecekSatir.IE_REF.toString(),
           },
+          {
+            key: "@LOGICALREF",
+            value: this.tuketimDegisecekSatir.LOGICAL_REF.toString(),
+          },
         ],
       };
 
