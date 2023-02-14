@@ -53,6 +53,7 @@
           label=""
           v-model="verenDepoKod"
           width="100%"
+          :disabled="aktifKontrol"
         >
           <vs-select-item
             :key="index"
@@ -219,7 +220,17 @@
           <DxColumn
             :width="150"
             data-field="STOK"
-            caption="A.D.Stok Miktar"
+            caption="Cep Depo Stok M."
+            alignment="right"
+            format="#,##0.###"
+            dataType="number"
+            :allow-editing="false"
+          >
+          </DxColumn>
+          <DxColumn
+            :width="150"
+            data-field="STOKVEREN"
+            caption="V.D. Stok M."
             alignment="right"
             format="#,##0.###"
             dataType="number"
@@ -679,10 +690,18 @@ export default {
       pageSizes: [20, 50, 100, 200, 500],
       satirAciklama: "",
       seciliSatir: [],
+      aktifKontrol: false,
+      arrayCont: "",
     };
   },
-
   methods: {
+    checkControl() {
+      if (this.dataSource.store()._array.length > 0) {
+        this.aktifKontrol = true;
+      } else {
+        this.aktifKontrol = false;
+      }
+    },
     acceptAlert() {
       this.dataSource.store()._array.forEach((or) => {
         if (or.KOD == this.seciliSatir.KOD) {
@@ -716,6 +735,11 @@ export default {
         store: new ArrayStore({
           data: null,
         }),
+        onLoadingChanged: (isLoading) => {
+          if (isLoading) {
+            this.checkControl();
+          }
+        },
       });
       var request = {
         queryKey: "MalzemeTalebiOlusturEvrakListesiGetir",
@@ -790,6 +814,11 @@ export default {
         store: new ArrayStore({
           data: null,
         }),
+        onLoadingChanged: (isLoading) => {
+          if (isLoading) {
+            this.checkControl();
+          }
+        },
       });
     },
     async evrakKaydet() {
@@ -1252,6 +1281,10 @@ export default {
         notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+      if (this.verenDepoKod == null || this.verenDepoKod == "") {
+        notify("Önce Veren Depoyu seçiniz.", "error", 1000);
+        return;
+      }
 
       var talepBol = "";
       this.talepBolumleri.forEach((s) => {
@@ -1263,6 +1296,7 @@ export default {
       this.kriterler1 = {
         metin1: search,
         metin2: talepBol.toString(),
+        metin3: this.verenDepoKod.toString(),
         queryKey: "MalzemeTalebiOlusturKodAdSource",
       };
       this.$http
@@ -1285,6 +1319,10 @@ export default {
         notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
         return;
       }
+      if (this.verenDepoKod == null || this.verenDepoKod == "") {
+        notify("Önce Veren Depoyu seçiniz.", "error", 1000);
+        return;
+      }
       var talepBol = "";
       this.talepBolumleri.forEach((s) => {
         if (this.talepBolumu.trim() == s.BOLUMKOD) {
@@ -1295,6 +1333,7 @@ export default {
       this.kriterler1 = {
         metin1: this.barcodeCode,
         metin2: talepBol.toString(),
+        metin3: this.verenDepoKod.toString(),
         queryKey: "MalzemeTalebiBarkodCikis",
       };
       await this.$http
@@ -1569,6 +1608,7 @@ export default {
       }
     },
   },
+
   mounted() {
     this.bolumGetir();
     this.verenDepoGetir();
