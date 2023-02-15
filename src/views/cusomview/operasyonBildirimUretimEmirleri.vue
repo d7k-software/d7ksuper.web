@@ -2991,6 +2991,10 @@ export default {
           " Mindestens Haltbar Bis: " +
           moment(this.uretimBildir.sktDate).format("DD.MM.YYYY");
       }
+      if (this.uretimBildir.lotFormat == "TLS14") {
+        this.uretimBildir.lotNoFormatli =
+          "L: " + moment(this.uretimBildir.sktDate).format("MMM/DD/YYYY");
+      }
     },
     // Yılın Kaçıncı günü hesabı
     dayOfTheYear(date) {

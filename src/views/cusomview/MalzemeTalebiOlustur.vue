@@ -649,6 +649,11 @@ export default {
         store: new ArrayStore({
           data: null,
         }),
+        onLoadingChanged: (isLoading) => {
+          if (isLoading) {
+            this.checkControl();
+          }
+        },
       }),
       evrakdataSource: new DataSource({
         store: new ArrayStore({
