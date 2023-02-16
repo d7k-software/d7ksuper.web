@@ -7,7 +7,12 @@
             >Menü Bazlı Kullanım</vs-button
           >
         </div>
-        <div class="vx-col lg:w-5/12"></div>
+        <div class="vx-col lg:w-2/12">
+          <vs-button class="w-full" color="danger" @click="getMenuCompany()"
+            >Firma Bazlı Menü Kullanım</vs-button
+          >
+        </div>
+        <div class="vx-col lg:w-3/12"></div>
 
         <div class="vx-col lg:w-1/12">
           <datepicker
@@ -220,6 +225,33 @@ export default {
       axios
         .get(
           " https://dev-api.d7ksuper.com/api/Hareket/MenuBazliEnCokKullanilan"
+        )
+        .then((response) => {
+          var satirlar = response.data;
+          satirlar.forEach((or) => {
+            this.dataSource
+              .store()
+              .insert(or)
+              .then(() => this.dataSource.reload());
+          });
+
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+    async getMenuCompany() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      axios
+        .get(
+          " https://dev-api.d7ksuper.com/api/Hareket/FirmaMenuBazliEnCokKullanilan"
         )
         .then((response) => {
           var satirlar = response.data;
