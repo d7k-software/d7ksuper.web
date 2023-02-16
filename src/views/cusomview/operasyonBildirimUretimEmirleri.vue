@@ -917,6 +917,129 @@
           </div>
         </div>
       </b-tab>
+      <!-- Tüketim Kayıtları Kısmı -->
+      <b-tab
+        title="Tüketim Kayıtları"
+        title-item-class="mytab"
+        :disabled="yazdirtab"
+      >
+        <div class="vx-row w-full" style="margin-top: 15px">
+          <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
+          <div class="vx-col w-full lg:w-1/12" style="float: right">
+            <vs-button @click="tuketimlistele()">LİSTELE</vs-button>
+          </div>
+        </div>
+        <div class="vx-row" style="margin-top: 15px">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="dataSourceTuketim"
+              height="650px"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              :column-min-width="50"
+            >
+              <DxPaging :enabled="false" />
+
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="cell"
+              />
+
+              <DxColumn
+                data-field="EVRAKNO"
+                caption="Evrak No"
+                :allow-editing="false"
+                sort-order="desc"
+                :group-index="0"
+              />
+
+              <DxColumn
+                data-field="LOTNUMBER"
+                alignment="right"
+                dataType="number"
+                caption="Lot No"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="AD"
+                caption="Stok Adı"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="SERINO"
+                alignment="right"
+                dataType="number"
+                caption="Seri No"
+                :allow-editing="false"
+              />
+              <DxColumn
+                :width="90"
+                data-field="MIKTAR"
+                caption="Miktarı"
+                alignment="right"
+                format="#,##0.###"
+                dataType="number"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                data-field="SF_UNIT"
+                caption="Birim"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="160"
+                data-field="TARIH"
+                caption="Bildirim Tarih"
+                :allow-editing="false"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="120"
+                data-field="URT_TARIH"
+                caption="Üretim Tarih"
+                :allow-editing="true"
+              >
+              </DxColumn>
+              <DxColumn
+                :width="120"
+                data-field="SKT_TARIH"
+                caption="SKT Tarih"
+                :allow-editing="true"
+              >
+              </DxColumn>
+            </DxDataGrid>
+          </div>
+        </div>
+      </b-tab>
       <!-- gizli Tab üretim Bildirimi -->
       <b-tab title="Gizli" title-item-class="mytab">
         <div class="vx-row" style="margin-top: 15px">
@@ -2151,6 +2274,11 @@ export default {
           data: null,
         }),
       }),
+      dataSourceTuketim: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
       barcodeCode: "",
       // Etiket aralığı
 
@@ -3172,7 +3300,7 @@ export default {
       );
 
       await this.uretimbildirDataDoldur();
-      this.tabIndex = 4;
+      this.tabIndex = 5;
     },
     tabnext() {
       if (this.seciliSatir.length == 0) {
@@ -3211,7 +3339,7 @@ export default {
           key: "ID",
         }),
       });
-      this.dataSourceEtiket = new DataSource({
+      this.dataSourceTuketim = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
@@ -4853,6 +4981,53 @@ export default {
           });
         });
     },
+    async tuketimlistele() {
+      if (this.detayGor.evrakNo == null || this.detayGor.evrakNo == "") {
+        notify("Lütfen Evrak Detayı Seçiniz !", "error", 1200);
+        return;
+      }
+      this.dataSourceTuketim = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.detayGor.evrakNo,
+        queryKey: "OperasyonBildirimTuketimKayitlari",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            satirlar.forEach((or) => {
+              this.dataSourceTuketim
+                .store()
+                .insert(or)
+                .then(() => this.dataSourceTuketim.reload());
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
 
     //yetki kontrolü Üretim için yetterli stok miktarından fazla giriş yapma yetkisi
     async bildirimVermeYetkisi() {
@@ -4908,7 +5083,10 @@ export default {
 .flex-tab-row ul li:nth-child(3) {
   float: left;
 }
-.flex-tab-row ul li:nth-child(5) {
+.flex-tab-row ul li:nth-child(4) {
+  float: left;
+}
+.flex-tab-row ul li:nth-child(6) {
   display: none;
 }
 .flex-tab-row ul li:last-child {
