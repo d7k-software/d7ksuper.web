@@ -157,7 +157,7 @@
           ></DxColumn>
 
           <template #cariKartTemplate="{ data }">
-            <div class="row">
+            <div class="row" v-if="data.data.KALITEONAY != 'H'">
               <vs-button
                 style="
                   padding: 0.15rem 2rem !important;

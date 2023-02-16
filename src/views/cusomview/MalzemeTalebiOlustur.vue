@@ -947,12 +947,7 @@ export default {
       });
       // Malzeme talebinde veren depo yetersiz kalırsa yetersiz kaldığı satırları mail olarak atıyorum.
       if (this.verenBuyukSatirlar.length > 0) {
-        var email = "";
-        if (this.talepBolumu == "OY") {
-          email = "seldakarakoc@ucantay.com";
-        } else {
-          email = "emelakca@ucantay.com";
-        }
+        var email = "seldakarakoc@ucantay.com";
         var etiket = await this.etiketGetir("UcantayMalzemeTalepEksikFormu");
         var printContent = await this.mailformat(etiket.labelData);
         const reqItem = {
@@ -960,10 +955,16 @@ export default {
           IsBcc: false,
           Bcc: "",
           Tos: [
+            "emelakca@ucantay.com",
             "ismailyasin@ucantay.com",
             "seracettinkorsu@ucantay.com",
             "omerturker@ucantay.com",
             "bulutcelik@ucantay.com",
+            "yelizkaradas@ucantay.com",
+            "aylakurt@ucantay.com",
+            "bernasungur@ucantay.com",
+            "mervekorkmaz@ucantay.com",
+            "zeynepgul@ucantay.com",
           ],
           Subject: this.evrakNo + " Nolu Evrakta Stok Yetersiz",
           Body: printContent,

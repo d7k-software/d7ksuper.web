@@ -131,6 +131,11 @@ const router = new Router({
           component: () => import(/*webpackChunkName:"system_otpLog"*/"./views/system/system_otpLog.vue"),
         },
         {
+          path: "/system/system_newLogs",
+          name: "system_newLogs",
+          component: () => import(/*webpackChunkName:"system_newLogs"*/"./views/system/system_newLogs.vue"),
+        },
+        {
           path: "/system/system_profile",
           name: "system_profile",
           component: () => import(/*webpackChunkName:"system_profile"*/"./views/system/system_profile.vue"),
@@ -252,6 +257,7 @@ const router = new Router({
           name: "localadmin_istekLoglari",
           component: () => import(/*webpackChunkName:"istekLoglari"*/"./views/localadmin/istekLoglari.vue"),
         },
+
       ],
     },
     // =============================================================================

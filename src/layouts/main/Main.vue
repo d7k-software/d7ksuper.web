@@ -483,12 +483,13 @@ export default {
       menu_addedCustomer.items.push(sub_menu_items_tasks);
       returnedMenu.push(menu_addedCustomer);
 
-      returnedMenu.push({
-        url: "/system/rolmodul",
-        name: "ROL MODÜL İŞLEMLERİ",
-        slug: "home",
-        icon: "SlidersIcon",
-      });
+      // ESKİ ROL İŞLEMLERİ
+      // returnedMenu.push({
+      //   url: "/system/rolmodul",
+      //   name: "ROL MODÜL İŞLEMLERİ",
+      //   slug: "home",
+      //   icon: "SlidersIcon",
+      // });
 
       var menu_addedBecoca = {
         header: "LOGLAR",
@@ -513,10 +514,17 @@ export default {
         slug: "/system/system_otpLog",
         icon: "SmartphoneIcon",
       };
+      var sub_menu_itemsLog4 = {
+        url: "/system/system_newLogs",
+        name: "YENİ SİSTEM LOGLARI",
+        slug: "/system/system_newLogs",
+        icon: "KeyIcon",
+      };
 
       menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
+      menu_addedBecoca.items.push(sub_menu_itemsLog4);
       returnedMenu.push(menu_addedBecoca);
 
       var menu_addedRoles = {
