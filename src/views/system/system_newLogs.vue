@@ -2,17 +2,25 @@
   <div id="profile-page">
     <vx-card class="mt-base">
       <div class="vx-row">
-        <div class="vx-col lg:w-2/12">
-          <vs-button class="w-full" color="warning" @click="getMenu()"
-            >Menü Bazlı Kullanım</vs-button
-          >
+        <div class="vx-col lg:w-1/12">
+          <datepicker
+            v-model="Tarihi"
+            :format="format"
+            monday-first
+            weekStart="0"
+          ></datepicker>
         </div>
         <div class="vx-col lg:w-2/12">
           <vs-button class="w-full" color="danger" @click="getMenuCompany()"
             >Firma Bazlı Menü Kullanım</vs-button
           >
         </div>
-        <div class="vx-col lg:w-3/12"></div>
+        <div class="vx-col lg:w-2/12">
+          <vs-button class="w-full" color="warning" @click="getMenu()"
+            >Menü Bazlı Kullanım</vs-button
+          >
+        </div>
+        <div class="vx-col lg:w-2/12"></div>
 
         <div class="vx-col lg:w-1/12">
           <datepicker
@@ -43,7 +51,7 @@
             :column-min-width="50"
             :show-borders="true"
             height="700px"
-          >
+            ><DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -102,6 +110,7 @@ import {
   DxFilterPanel,
   DxFilterBuilderPopup,
   DxScrolling,
+  DxExport,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
@@ -131,12 +140,14 @@ export default {
     axios,
     moment,
     Datepicker,
+    DxExport,
   },
   data() {
     return {
       languages: lang,
       format: "dd/MM/yyyy",
       baslangicTarihi: new Date(),
+      Tarihi: new Date(),
       hareketler: [],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -248,10 +259,12 @@ export default {
           key: "ID",
         }),
       });
-
+      var date = moment(this.Tarihi).format("YYYY/MM/DD");
+      var datetime = date + "T00:00:00.000Z";
       axios
         .get(
-          " https://dev-api.d7ksuper.com/api/Hareket/FirmaMenuBazliEnCokKullanilan"
+          " https://dev-api.d7ksuper.com/api/Hareket/FirmaMenuBazliEnCokKullanilan?oncesi=" +
+            datetime
         )
         .then((response) => {
           var satirlar = response.data;
