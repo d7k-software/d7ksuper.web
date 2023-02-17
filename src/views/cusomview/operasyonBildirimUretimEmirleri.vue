@@ -2621,7 +2621,7 @@ export default {
     //Fİre Bildirim Sayfasına Geçiş ve gridi doldurdugum alan
     async fireDetayGir() {
       if (this.tabIndex == 1) {
-        this.tabIndex = 5;
+        this.tabIndex = 6;
         this.firedataSource = new DataSource({
           store: new ArrayStore({
             data: null,
