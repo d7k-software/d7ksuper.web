@@ -1,6 +1,7 @@
 <template>
   <div id="profile-page">
     <!-- COL AREA -->
+
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
@@ -38,8 +39,10 @@
           >LİSTELE & YENİLE
         </vs-button>
       </div>
-      <!-- COL 2 -->
-      <div class="vx-row options w-full">
+    </div>
+    <!-- COL 2 -->
+    <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
@@ -295,147 +298,161 @@
         </div>
       </div>
       <div class="vx-row">
-        <div class="vx-col w-full" style="margin: 0px">
+        <div class="vx-col w-full lg:w-8/12" style="margin: 0px">
           <vs-input
-            class="w-full sm:w-10/12"
+            class="w-full"
             label="Açıklama"
             placeholder="Açıklama"
             v-model="STOK46E.REFTEXT02"
           />
         </div>
+        <div class="vx-col w-full lg:w-4/12" style="margin: 0px">
+          <vs-input
+            class="w-full"
+            label="Ödeme Koşulları"
+            placeholder="Ödeme Koşulları"
+            disabled
+            v-model="ODEMEKOSULLARI_1"
+          />
+        </div>
       </div>
 
       <div class="vx-row" style="margin: auto">
-        <DxDataGrid
-          :data-source="dataSourceDetay"
-          width="100%"
-          :word-wrap-enabled="false"
-          ref="detayGridi"
-          :columns="columnsDetay"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          key-expr="ID"
-          @selection-changed="selectionChanged"
-          @content-ready="contentReady"
-        >
-          <DxSelection mode="single" />
-          <DxMasterDetail :enabled="true" template="detailTemplate" />
-          <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
-          <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayoutDetay"
-          />
+        <div class="vx-col w-full" style="margin: 0px">
+          <DxDataGrid
+            :data-source="dataSourceDetay"
+            width="100%"
+            :word-wrap-enabled="false"
+            ref="detayGridi"
+            :columns="columnsDetay"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            key-expr="ID"
+            @selection-changed="selectionChanged"
+            @content-ready="contentReady"
+          >
+            <DxSelection mode="single" />
+            <DxMasterDetail :enabled="true" template="detailTemplate" />
+            <DxPaging :page-size="10" />
+            <!-- <DxPaging :enabled="false" /> -->
+            <DxScrolling column-rendering-mode="virtual" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxStateStoring
+              :enabled="true"
+              type="custom"
+              storage-key="storage"
+              :customSave="saveLayoutDetay"
+            />
 
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="false" style="z-index: 11 !important" />
-          <DxFilterPanel :visible="false" style="z-index: 11 !important" />
-          <DxGrouping :auto-expand-all="true" />
+            <DxGroupPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="false" style="z-index: 11 !important" />
+            <DxFilterPanel :visible="false" style="z-index: 11 !important" />
+            <DxGrouping :auto-expand-all="true" />
 
-          <template #durumTemplate="{ data }">
-            <div class="demo-alignment">
-              <vs-chip
-                v-if="data.data.STATUS == 'Y'"
-                color="warning"
-                style="margin-top: 0 !important"
-              >
-                Yeni
-              </vs-chip>
-              <vs-chip
-                v-else-if="data.data.STATUS == 'O'"
-                color="success"
-                style="margin-top: 0 !important"
-              >
-                Onay
-              </vs-chip>
-              <vs-chip
-                v-else-if="data.data.STATUS == 'R'"
-                color="danger"
-                style="margin-top: 0 !important"
-              >
-                Red
-              </vs-chip>
-              <vs-chip
-                v-else-if="data.data.STATUS == 'İ'"
-                color="close"
-                style="margin-top: 0 !important"
-              >
-                İptal
-              </vs-chip>
-            </div>
-          </template>
-          <template #template2="{ data }">
-            <div class="flex flex-wrap">
-              <vx-tooltip text="Onay" style="text-align: center; margin: auto">
-                <vs-button
+            <template #durumTemplate="{ data }">
+              <div class="demo-alignment">
+                <vs-chip
+                  v-if="data.data.STATUS == 'Y'"
+                  color="warning"
+                  style="margin-top: 0 !important"
+                >
+                  Yeni
+                </vs-chip>
+                <vs-chip
+                  v-else-if="data.data.STATUS == 'O'"
                   color="success"
-                  @click="onay(data)"
-                  style="
-                    padding: 0.2rem 2rem !important;
-                    padding-left: 0px !important;
-                    width: 40px;
-                  "
+                  style="margin-top: 0 !important"
                 >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-check"
-                  />
-                </vs-button>
-              </vx-tooltip>
-
-              <vx-tooltip text="Red" style="text-align: center; margin: auto">
-                <vs-button
+                  Onay
+                </vs-chip>
+                <vs-chip
+                  v-else-if="data.data.STATUS == 'R'"
                   color="danger"
-                  @click="red(data)"
-                  style="
-                    padding: 0.15rem 2rem !important;
-                    margin-left: 10px;
-                    padding-left: 0px !important;
-                    width: 40px;
-                  "
+                  style="margin-top: 0 !important"
                 >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-x"
-                  />
-                </vs-button>
-              </vx-tooltip>
-            </div>
-          </template>
-          <template #detailTemplate="{ data }">
-            <satinalmaonay-detail-view
-              :kod="data.data.KOD"
-              :artNo="data.data.ARTNO"
-              :teklifler="sonTeklifler"
-              :alimlar="sonAlimlar"
-              :bolum="data.data.BOLUM"
-              :kisi="data.data.KISI"
-              :note0="data.data.NOTE0"
-              :note1="data.data.NOTE1"
-              :note2="data.data.NOTE2"
-              :talepmiktari="data.data.TALEP_MIKTAR"
-            ></satinalmaonay-detail-view>
-          </template>
-        </DxDataGrid>
+                  Red
+                </vs-chip>
+                <vs-chip
+                  v-else-if="data.data.STATUS == 'İ'"
+                  color="close"
+                  style="margin-top: 0 !important"
+                >
+                  İptal
+                </vs-chip>
+              </div>
+            </template>
+            <template #template2="{ data }">
+              <div class="flex flex-wrap">
+                <vx-tooltip
+                  text="Onay"
+                  style="text-align: center; margin: auto"
+                >
+                  <vs-button
+                    color="success"
+                    @click="onay(data)"
+                    style="
+                      padding: 0.2rem 2rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-check"
+                    />
+                  </vs-button>
+                </vx-tooltip>
+
+                <vx-tooltip text="Red" style="text-align: center; margin: auto">
+                  <vs-button
+                    color="danger"
+                    @click="red(data)"
+                    style="
+                      padding: 0.15rem 2rem !important;
+                      margin-left: 10px;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-x"
+                    />
+                  </vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
+            <template #detailTemplate="{ data }">
+              <satinalmaonay-detail-view
+                :kod="data.data.KOD"
+                :artNo="data.data.ARTNO"
+                :teklifler="sonTeklifler"
+                :alimlar="sonAlimlar"
+                :bolum="data.data.BOLUM"
+                :kisi="data.data.KISI"
+                :note0="data.data.NOTE0"
+                :note1="data.data.NOTE1"
+                :note2="data.data.NOTE2"
+                :talepmiktari="data.data.TALEP_MIKTAR"
+              ></satinalmaonay-detail-view>
+            </template>
+          </DxDataGrid>
+        </div>
       </div>
     </vs-popup>
 
@@ -796,6 +813,7 @@ export default {
         ODEMEGUNU: "",
         REFTEXT02: "",
       },
+      ODEMEKOSULLARI_1: "",
       activePrompt: false,
       activePromptOnay: false,
       val: "",
@@ -840,7 +858,6 @@ export default {
       if (this.acikkapali == "A") {
         key = "SatinalmaSiparisiOnayEvrakGetir";
       }
-
       if (this.acikkapali == "K") {
         key = "SatinalmaSiparisiOnayEvrakGetirKapali";
       }
@@ -877,6 +894,7 @@ export default {
       this.STOK46E.PRICEUNIT = data.data.PRICEUNIT.trim();
       this.STOK46E.ODEMEGUNU = data.data.ODEMEGUNU;
       this.STOK46E.REFTEXT02 = data.data.REFTEXT02;
+      this.ODEMEKOSULLARI_1 = data.data.ODEMEKOSULLARI_1;
       var orgu = "";
       if (data.data.ARTIKEL_REF_NUM_2 > 0) {
         if (orgu !== "") {
