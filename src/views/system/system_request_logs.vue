@@ -7,12 +7,12 @@
           <vs-select
             label="Firma"
             autocomplete
-            class="selectExample"
+            class="w-full"
             v-model="selectedCustomer"
           >
             <vs-select-item
               :value="customer.id"
-              :text="customer.caption"
+              :text="customer.customer.caption + ' - ' + customer.caption"
               v-for="(customer, index) in customers"
               :key="index"
             />
@@ -231,6 +231,7 @@ export default {
     },
     async getCustomers() {
       this.customers = await services.get("Company/GetCompany", this);
+      console.log(this.customers);
     },
   },
 };
