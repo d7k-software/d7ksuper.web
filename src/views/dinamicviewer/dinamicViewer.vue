@@ -226,6 +226,9 @@
     <sayim-ozet-listesi v-if="type == 0 && comp.key == 'SayimOzetListesi'" :comp="comp" />
     <sayim-genel-listesi v-if="type == 0 && comp.key == 'SayimGenelListesi'" :comp="comp" />
     <boyutlu-lokasyon v-if="type == 0 && comp.key == '3BoyutluLokasyon'" :comp="comp" />
+    <mal-kabul-duzeltme v-if="type == 0 && comp.key == 'MalKabulDuzeltme'" :comp="comp" />
+
+   
 </div>
 </template>
 
@@ -544,6 +547,11 @@ export default {
             import(
                 /*webpackChunkName:"3BoyutluLokasyon"*/
                 "../cusomview/3BoyutluLokasyon.vue"
+            ),
+            "mal-kabul-duzeltme": () =>
+            import(
+                /*webpackChunkName:"MalKabulDuzeltme"*/
+                "../cusomview/MalKabulDuzeltme.vue"
             ),
 
         //"dinamic-master-table": DinamicMasterTable,

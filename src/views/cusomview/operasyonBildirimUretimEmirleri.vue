@@ -2961,10 +2961,10 @@ export default {
       var printContent = await this.icyazdir(etiket.labelData);
 
       const reqItem = {
-        To: "mehmetalpergulle@ucantay.com",
+        To: "omerturker@ucantay.com",
         IsBcc: false,
         Bcc: "",
-        Tos: ["omerturker@ucantay.com", "ismailyasin@ucantay.com"],
+        Tos: ["ismailyasin@ucantay.com"],
         Subject: this.seciliSatir.ISEMRI_NO + " Nolu İş Emrinde Fazla Tüketim",
         Body: printContent,
         From: "",
