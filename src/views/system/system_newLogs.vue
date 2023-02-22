@@ -235,7 +235,7 @@ export default {
 
       axios
         .get(
-          " https://dev-api.d7ksuper.com/api/Hareket/MenuBazliEnCokKullanilan"
+          " https://dev-api.d7ksuper.com/api/Hareket/MenuBazliEnCokKullanilan?platform=Hepsi&size=9999"
         )
         .then((response) => {
           var satirlar = response.data;
