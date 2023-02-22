@@ -1,12 +1,7 @@
 <template>
   <div class="hello">
     <b-tabs v-model="tabIndex" pills horizontal class="flex-tab-row">
-      <b-tab
-        title="İş Emirleri"
-        active
-        title-item-class="mytab"
-        @click="tabback()"
-      >
+      <b-tab title="İş Emirleri" active title-item-class="mytab" @click="tabback()">
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-3/12">
             <vs-select
@@ -64,17 +59,12 @@
               />
             </vs-select>
           </div>
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="float: right !important; margin-top: 20px"
-          >
+          <div class="vx-col w-full lg:w-2/12" style="float: right !important; margin-top: 20px">
             <vs-button
               color="success"
               style="height: %100px; float: right !important"
               @click="listele"
-            >
-              Listele</vs-button
-            >
+            >Listele</vs-button>
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
@@ -98,20 +88,14 @@
                 :allow-adding="false"
                 :allow-deleting="false"
                 mode="popup"
-              >
-              </DxEditing>
+              ></DxEditing>
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="false" />
               <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
               <DxHeaderFilter :visible="false" />
 
               <DxColumnFixing :enabled="true" />
-              <DxColumn
-                data-field="ID"
-                caption="ID"
-                :visible="false"
-                sort-order="desc"
-              />
+              <DxColumn data-field="ID" caption="ID" :visible="false" sort-order="desc" />
 
               <DxColumn data-field="UE_NO" caption="MPS No" />
               <DxColumn data-field="ANA_URUN_KODU" caption="Kod" />
@@ -122,21 +106,21 @@
                 caption="İş Emri Miktarı"
                 :width="120"
                 format="#,##0"
-                dataType="number"
+                data-type="number"
               />
               <DxColumn
                 data-field="URETIM_MIKTARI"
                 caption="Üretilen Miktar"
                 :width="120"
                 format="#,##0"
-                dataType="number"
+                data-type="number"
               />
               <DxColumn
                 data-field="BAKIYE_MIKTAR"
                 caption="Bakiye Miktar"
                 :width="120"
                 format="#,##0"
-                dataType="number"
+                data-type="number"
               />
               <DxColumn
                 data-field="STATU"
@@ -154,9 +138,7 @@
                       data.data.STATU.trim() == 'U' &&
                       data.data.VARDIYA_STATU.trim() == ''
                     "
-                  >
-                    Üretim Başladı
-                  </vs-chip>
+                  >Üretim Başladı</vs-chip>
                   <vs-chip
                     transparent
                     color="danger"
@@ -164,9 +146,7 @@
                       data.data.STATU.trim() == 'D' &&
                       data.data.VARDIYA_STATU.trim() == ''
                     "
-                  >
-                    Duraklamada
-                  </vs-chip>
+                  >Duraklamada</vs-chip>
                   <vs-chip
                     transparent
                     color="warning"
@@ -174,16 +154,12 @@
                       data.data.STATU.trim() == 'A' &&
                       data.data.VARDIYA_STATU.trim() == ''
                     "
-                  >
-                    Hazırlık Yapılıyor
-                  </vs-chip>
+                  >Hazırlık Yapılıyor</vs-chip>
                   <vs-chip
                     transparent
                     color="#0098D9"
                     v-if="data.data.VARDIYA_STATU.trim() == 'BITTI'"
-                  >
-                    Vardiya Başlatılmayı Bekliyor
-                  </vs-chip>
+                  >Vardiya Başlatılmayı Bekliyor</vs-chip>
                 </div>
               </template>
 
@@ -195,10 +171,7 @@
                 fixedPosition="right"
                 cell-template="settingTemplate"
               />
-              <template
-                #settingTemplate="{ data }"
-                style="margin-bottom: 0px !important"
-              >
+              <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
                 <div>
                   <vs-button
                     style="width: 90px"
@@ -209,9 +182,7 @@
                       data.data.SATIRID.trim() != null &&
                       data.data.SATIRID != ' '
                     "
-                  >
-                    Detay
-                  </vs-button>
+                  >Detay</vs-button>
                   <vs-button
                     color="#138535"
                     v-if="
@@ -221,34 +192,21 @@
                     size="small"
                     style="width: 90px"
                     @click="uretimOperatorBasla(data)"
-                  >
-                    Üretim Başlat
-                  </vs-button>
+                  >Üretim Başlat</vs-button>
                 </div>
               </template>
               <DxColumnFixing :enabled="true" />
 
               <DxGroupPanel :visible="false" />
-              <DxSearchPanel
-                :visible="false"
-                :highlight-case-sensitive="true"
-              />
+              <DxSearchPanel :visible="false" :highlight-case-sensitive="true" />
               <DxGrouping :auto-expand-all="false" />
-              <DxPager
-                :allowed-page-sizes="pageSizes"
-                :show-page-size-selector="true"
-              />
+              <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
               <DxPaging :page-size="100" />
             </DxDataGrid>
           </div>
         </div>
       </b-tab>
-      <b-tab
-        title="Operasyon"
-        @click="tabnext()"
-        :disabled="tabActive"
-        title-item-class="mytab"
-      >
+      <b-tab title="Operasyon" @click="tabnext()" :disabled="tabActive" title-item-class="mytab">
         <div
           class="vx-row"
           v-if="this.seciliSatir.length != 0"
@@ -260,19 +218,14 @@
             <div class="vx-row">
               <div class="vx-col w-full lg:w-7/12">
                 <div class="vx-row" style="margin-top: 10px">
-                  <div
-                    class="vx-col w-full"
-                    style="text-align: center !important"
-                  >
+                  <div class="vx-col w-full" style="text-align: center !important">
                     <h2 v-if="seciliSatir.VARDIYA_STATU.trim() == ''">
-                      <b> {{ getAktifDurum(seciliSatir["STATU"]) }} </b>
-                      <b v-if="seciliSatir.STATU.trim() == 'D'">
-                        - {{ seciliSatir.DURSEBEPAD }}</b
-                      >
+                      <b>{{ getAktifDurum(seciliSatir["STATU"]) }}</b>
+                      <b v-if="seciliSatir.STATU.trim() == 'D'">- {{ seciliSatir.DURSEBEPAD }}</b>
                     </h2>
-                    <h2 v-if="seciliSatir.VARDIYA_STATU.trim() == 'BITTI'">
-                      Vardiya Başlatılmayı Bekliyor
-                    </h2>
+                    <h2
+                      v-if="seciliSatir.VARDIYA_STATU.trim() == 'BITTI'"
+                    >Vardiya Başlatılmayı Bekliyor</h2>
                   </div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
@@ -344,12 +297,7 @@
                     <span>KOD</span>
                   </div>
                   <div class="vx-col sm:w-4/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="KOD"
-                      disabled
-                      v-model="detayGor.urunKod"
-                    />
+                    <vs-input class="w-full" placeholder="KOD" disabled v-model="detayGor.urunKod" />
                   </div>
                   <div class="vx-col sm:w-6/12" style="margin-top: 7px"></div>
                 </div>
@@ -358,18 +306,10 @@
                     <span>AD</span>
                   </div>
                   <div class="vx-col sm:w-10/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="AD"
-                      disabled
-                      v-model="detayGor.urunAd"
-                    />
+                    <vs-input class="w-full" placeholder="AD" disabled v-model="detayGor.urunAd" />
                   </div>
                 </div>
-                <div
-                  class="vx-row"
-                  style="margin-top: 10px; margin-bottom: 10px"
-                >
+                <div class="vx-row" style="margin-top: 10px; margin-bottom: 10px">
                   <div class="vx-col sm:w-3/12">
                     <span>İş Emir Miktarı</span>
                     <vs-input
@@ -419,9 +359,7 @@
                         <td>Pl. Başlangıç Tarihi</td>
                         <td>{{ detayGor.plBaslamaTarih }}</td>
 
-                        <td rowspan="3" style="text-align: center">
-                          {{ detayGor.plSure }} SAAT
-                        </td>
+                        <td rowspan="3" style="text-align: center">{{ detayGor.plSure }} SAAT</td>
                       </tr>
                       <tr>
                         <td>Pl. Bitiş Tarihi</td>
@@ -434,17 +372,13 @@
                   <div class="vx-col w-full">
                     <table style="width: 100%">
                       <tr>
-                        <th style="text-align: center" colspan="2">
-                          Gerçekleşen
-                        </th>
+                        <th style="text-align: center" colspan="2">Gerçekleşen</th>
                         <th style="text-align: center">Kalan</th>
                       </tr>
                       <tr>
                         <td>Üretim Süresi</td>
                         <td>{{ detayGor.toplamuretimSure }}</td>
-                        <td rowspan="3" style="text-align: center">
-                          {{ detayGor.kalanSure }}
-                        </td>
+                        <td rowspan="3" style="text-align: center">{{ detayGor.kalanSure }}</td>
                       </tr>
                       <tr>
                         <td>Hazırlık Süresi</td>
@@ -475,9 +409,7 @@
                           popupAyar = true;
                         }
                       "
-                    >
-                      Hazırlık Başlat
-                    </vs-button>
+                    >Hazırlık Başlat</vs-button>
                     <vs-button
                       color="warning"
                       size="large"
@@ -489,9 +421,7 @@
                           popupAyarBitir = true;
                         }
                       "
-                    >
-                      Hazırlık Bitir
-                    </vs-button>
+                    >Hazırlık Bitir</vs-button>
                   </div>
                   <div class="vx-col w-full sm:w-6/12">
                     <vs-button
@@ -505,9 +435,7 @@
                           popupDurusSec = true;
                         }
                       "
-                    >
-                      Duruş Başlat
-                    </vs-button>
+                    >Duruş Başlat</vs-button>
                     <vs-button
                       color="danger"
                       size="large"
@@ -519,15 +447,10 @@
                           popupDurusBitir = true;
                         }
                       "
-                    >
-                      Duruş Bitir
-                    </vs-button>
+                    >Duruş Bitir</vs-button>
                   </div>
                 </div>
-                <div
-                  class="vx-row"
-                  style="margin-top: 10px; margin-bottom: 10px"
-                >
+                <div class="vx-row" style="margin-top: 10px; margin-bottom: 10px">
                   <div class="vx-col w-full sm:w-6/12">
                     <vs-button
                       color="success"
@@ -548,9 +471,7 @@
                           uretimBildir.fireSebep2 = null;
                         }
                       "
-                    >
-                      Üretim Bildir
-                    </vs-button>
+                    >Üretim Bildir</vs-button>
                   </div>
                   <div class="vx-col w-full sm:w-3/12">
                     <vs-button
@@ -566,9 +487,7 @@
                         seciliSatir.VARDIYA_STATU.trim() == 'BITTI' ||
                         seciliSatir.VARDIYA_STATU.trim() == null
                       "
-                    >
-                      Vardiya Başlat
-                    </vs-button>
+                    >Vardiya Başlat</vs-button>
                     <vs-button
                       color="#007AAE"
                       size="large"
@@ -579,9 +498,7 @@
                         }
                       "
                       v-if="seciliSatir.VARDIYA_STATU.trim() == ''"
-                    >
-                      Vardiya Bitir
-                    </vs-button>
+                    >Vardiya Bitir</vs-button>
                   </div>
                   <div class="vx-col w-full sm:w-3/12">
                     <vs-button
@@ -593,9 +510,7 @@
                           uretimBitirPopup = true;
                         }
                       "
-                    >
-                      Üretim Bitir
-                    </vs-button>
+                    >Üretim Bitir</vs-button>
                   </div>
                 </div>
               </div>
@@ -604,11 +519,7 @@
         </div>
       </b-tab>
     </b-tabs>
-    <vs-popup
-      class="holamundo"
-      title="Barkod Okutma"
-      :active.sync="popupCamera"
-    >
+    <vs-popup class="holamundo" title="Barkod Okutma" :active.sync="popupCamera">
       <div class="vx-row">
         <div class="vx-col w-full">
           <BarcodeCamera @listener="listener" v-if="this.popupCamera == true" />
@@ -616,25 +527,15 @@
       </div>
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full">
-          <vs-button
-            color="orange"
-            class="w-full"
-            style="float: center"
-            @click="CamClose()"
-            >Kapat
-          </vs-button>
+          <vs-button color="orange" class="w-full" style="float: center" @click="CamClose()">Kapat</vs-button>
         </div>
       </div>
     </vs-popup>
     <!-- ayar popup -->
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupAyar"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupAyar">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Hazırlık Durumuna Geçmek İstediğinize Emin Misiniz?</b>
+          <b>Hazırlık Durumuna Geçmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -652,28 +553,17 @@
                 durusad: '',
               })
             "
-            >Evet</vs-button
-          >
+          >Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupAyarBitir"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupAyarBitir">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Hazırlık Durumunu Bitirmek İstediğinize Emin Misiniz?</b>
+          <b>Hazırlık Durumunu Bitirmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -691,29 +581,18 @@
                 durusad: '',
               })
             "
-            >Evet</vs-button
-          >
+          >Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
     <!-- durus popup -->
-    <vs-popup
-      class="holamundo"
-      title="Duruş Seç"
-      height="auto"
-      :active.sync="popupDurusSec"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Duruş Seç" height="auto" :active.sync="popupDurusSec">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Duruş Seçiniz</b>
+          <b>Duruş Seçiniz</b>
         </p>
       </div>
 
@@ -731,21 +610,16 @@
                     durusad: durus.DURSEBEPAD,
                   })
                 "
-                >{{ durus.DURSEBEPAD }}
-              </vs-button>
+              >{{ durus.DURSEBEPAD }}</vs-button>
             </th>
           </tr>
         </table>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDurusBitir"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDurusBitir">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Duruşu Bitirmek İstediğinize Emin Misiniz?</b>
+          <b>Duruşu Bitirmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -763,62 +637,35 @@
                 durusad: '',
               })
             "
-            >Evet</vs-button
-          >
+          >Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
 
     <!-- Vardiya popup -->
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupVardiyaBasla"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupVardiyaBasla">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Vardiya Başlatmak İstediğinize Emin Misiniz?</b>
+          <b>Vardiya Başlatmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="vardiyaOperator()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="vardiyaOperator()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupVardiyaBitir"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupVardiyaBitir">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Vardiya Bitirmek İstediğinize Emin Misiniz?</b>
+          <b>Vardiya Bitirmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
@@ -836,27 +683,16 @@
                 durusad: seciliSatir.DURSEBEPAD,
               })
             "
-            >Evet</vs-button
-          >
+          >Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Vardiya Seç"
-      height="auto"
-      :active.sync="popupVardiyaSec"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Vardiya Seç" height="auto" :active.sync="popupVardiyaSec">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Lütfen Vardiya Seçiniz</b>
         </p>
@@ -868,9 +704,10 @@
           <table v-for="vardiya in vardiyalar">
             <tr>
               <th class="header" style="border: none !important">
-                <vs-button class="w-full" @click="vardiyaSec(vardiya)"
-                  >{{ vardiya.KOD + " - " + vardiya.AD }}
-                </vs-button>
+                <vs-button
+                  class="w-full"
+                  @click="vardiyaSec(vardiya)"
+                >{{ vardiya.KOD + " - " + vardiya.AD }}</vs-button>
               </th>
             </tr>
           </table>
@@ -879,26 +716,16 @@
       </div>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Operator Seç"
-      height="auto"
-      :active.sync="popupOperatorSec"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Operator Seç" height="auto" :active.sync="popupOperatorSec">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Operator Seçiniz</b>
+          <b>Operator Seçiniz</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample"
-            label=""
-            v-model="seciliOperator"
-            width="100%"
-          >
+          <vs-select autocomplete class="selectExample" label v-model="seciliOperator" width="100%">
             <vs-select-item
               :key="index"
               :value="item"
@@ -910,25 +737,15 @@
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="vardiyaBaslat()"
-            >Seç</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="vardiyaBaslat()">Seç</vs-button>
         </div>
       </div>
     </vs-popup>
     <!-- Üretim Başlatırken -->
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="ayarKontrolPopup"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="ayarKontrolPopup">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Ayar ile Başlamak İstiyormusunuz ?</b>
+          <b>Ayar ile Başlamak İstiyormusunuz ?</b>
         </p>
       </div>
 
@@ -943,8 +760,7 @@
                 uretimAyarKontrol('A');
               }
             "
-            >Evet</vs-button
-          >
+          >Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button
@@ -956,8 +772,7 @@
                 uretimAyarKontrol('U');
               }
             "
-            >Hayır</vs-button
-          >
+          >Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -966,7 +781,8 @@
       title="Vardiya Seç"
       height="auto"
       :active.sync="popupVardiyaUretimSec"
-      ><div class="text" style="margin: 5% !important">
+    >
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Başlatılacak Vardiyayı Seçiniz</b>
         </p>
@@ -978,9 +794,10 @@
           <table v-for="vardiya in vardiyalar">
             <tr>
               <th class="header" style="border: none !important">
-                <vs-button class="w-full" @click="vardiyaUretimSec(vardiya)"
-                  >{{ vardiya.KOD + " - " + vardiya.AD }}
-                </vs-button>
+                <vs-button
+                  class="w-full"
+                  @click="vardiyaUretimSec(vardiya)"
+                >{{ vardiya.KOD + " - " + vardiya.AD }}</vs-button>
               </th>
             </tr>
           </table>
@@ -993,21 +810,16 @@
       title="Operator Seç"
       height="auto"
       :active.sync="popupUretimOperatorSec"
-      ><div class="text" style="margin: 5% !important">
+    >
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Operator Seçiniz</b>
+          <b>Operator Seçiniz</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-select
-            autocomplete
-            class="selectExample"
-            label=""
-            v-model="seciliOperator"
-            width="100%"
-          >
+          <vs-select autocomplete class="selectExample" label v-model="seciliOperator" width="100%">
             <vs-select-item
               :key="index"
               :value="item"
@@ -1019,45 +831,27 @@
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="uretimOperatorSec()"
-            >Seç</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="uretimOperatorSec()">Seç</vs-button>
         </div>
       </div>
     </vs-popup>
     <!-- uretim Bildir -->
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupUretimBildir"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupUretimBildir">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Bilgileri Doldurup Bildirim Yapınız.</b>
+          <b>Bilgileri Doldurup Bildirim Yapınız.</b>
         </p>
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <span>Üretilen Miktar</span>
-          <vs-input
-            class="w-full"
-            type="number"
-            v-model="uretimBildir.uretilenMiktar"
-          />
+          <vs-input class="w-full" type="number" v-model="uretimBildir.uretilenMiktar" />
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col lg:w-6/12">
           <span>Fire Miktarı</span>
-          <vs-input
-            class="w-full"
-            type="number"
-            v-model="uretimBildir.fireMiktar1"
-          />
+          <vs-input class="w-full" type="number" v-model="uretimBildir.fireMiktar1" />
         </div>
         <div class="vx-col lg:w-6/12">
           <vs-select
@@ -1078,12 +872,8 @@
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col lg:w-6/12">
-          <span>Fire Miktarı </span>
-          <vs-input
-            class="w-full"
-            type="number"
-            v-model="uretimBildir.fireMiktar2"
-          />
+          <span>Fire Miktarı</span>
+          <vs-input class="w-full" type="number" v-model="uretimBildir.fireMiktar2" />
         </div>
         <div class="vx-col lg:w-6/12">
           <vs-select
@@ -1104,42 +894,28 @@
       </div>
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="danger" @click="uretimBildirimiYap()"
-            >Üretim Bildirimi Yap</vs-button
-          >
+          <vs-button
+            class="w-full"
+            color="danger"
+            @click="uretimBildirimiYap()"
+          >Üretim Bildirimi Yap</vs-button>
         </div>
       </div>
     </vs-popup>
     <!-- üretim Bitir -->
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="uretimBitirPopup"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="uretimBitirPopup">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Üretimi Bitirmek İstediğinize Emin Misiniz?</b>
+          <b>Üretimi Bitirmek İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="uretimBitir()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="uretimBitir()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -1174,7 +950,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -1222,7 +998,7 @@ export default {
     DxItem,
     DxButton,
     notify,
-    moment,
+    moment
   },
   data() {
     return {
@@ -1230,12 +1006,12 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       dataSource: new DataSource({
         store: new ArrayStore({
-          data: null,
-        }),
+          data: null
+        })
       }),
 
       barcodeCode: "",
@@ -1273,7 +1049,7 @@ export default {
         fireMiktar1: 0,
         fireMiktar2: 0,
         firesebep1: null,
-        firesebep2: null,
+        firesebep2: null
       },
       detayGor: {
         birOncekiOperasyonMiktar: 0,
@@ -1295,10 +1071,10 @@ export default {
         toplamuretimSure: "",
         plBaslamaTarih: "",
         plBitisTarih: "",
-        plSure: "",
+        plSure: ""
       },
       uretimKontrol: "",
-      oncekiOperasyonVar: "yok",
+      oncekiOperasyonVar: "yok"
     };
   },
 
@@ -1320,25 +1096,25 @@ export default {
         VARDIYA_STATU: "",
         VARDIYA: "",
         OPERATOR: "",
-        BITTIMI: "E",
+        BITTIMI: "E"
       };
       this.$vs.loading();
       try {
         var request = {
           FunctionName: "CalismaBildirimDuzenle_Bitir",
           MacroName: "D7KSUP010",
-          JsonParams: JSON.stringify(jsonmodel),
+          JsonParams: JSON.stringify(jsonmodel)
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
                 text: response.data.message,
                 acceptText: "Kapat",
-                accept: null,
+                accept: null
               });
               this.$vs.loading.close();
               return;
@@ -1348,8 +1124,8 @@ export default {
             this.tabback();
             this.dataSource = new DataSource({
               store: new ArrayStore({
-                data: null,
-              }),
+                data: null
+              })
             });
             this.$vs.loading.close();
           });
@@ -1360,7 +1136,7 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       }
     },
@@ -1421,7 +1197,7 @@ export default {
         fireSebep2:
           this.uretimBildir.fireSebep2 == null
             ? ""
-            : this.uretimBildir.fireSebep2,
+            : this.uretimBildir.fireSebep2
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -1430,11 +1206,11 @@ export default {
       var request = {
         FunctionName: "CalismaBildirimUretimFireBildir",
         MacroName: "D7KSUP010",
-        JsonParams: jsonconvert,
+        JsonParams: jsonconvert
       };
       await this.$http
         .post("Com/MacroRunnerWithAuth", request)
-        .then(async (response0) => {
+        .then(async response0 => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             this.$vs.loading.close();
@@ -1456,11 +1232,11 @@ export default {
               title: "Hata",
               text: response.message,
               acceptText: "Kapat",
-              accept: null,
+              accept: null
             });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           notify(
             "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + error.message,
@@ -1493,8 +1269,8 @@ export default {
       }
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null,
-        }),
+          data: null
+        })
       });
       this.listDataGetir("barkod");
     },
@@ -1510,8 +1286,8 @@ export default {
       }
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null,
-        }),
+          data: null
+        })
       });
       this.listDataGetir("list");
     },
@@ -1520,8 +1296,8 @@ export default {
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null,
-        }),
+          data: null
+        })
       });
 
       if (kk == "barkod") {
@@ -1530,17 +1306,17 @@ export default {
           args: [
             {
               key: "@KRITER1",
-              value: this.barcodeCode.toString(),
+              value: this.barcodeCode.toString()
             },
             {
               key: "@KRITER2",
-              value: "XXXXXXXXXXX",
+              value: "XXXXXXXXXXX"
             },
             {
               key: "@KRITER3",
-              value: this.selectedTezgahGrup.toString(),
-            },
-          ],
+              value: this.selectedTezgahGrup.toString()
+            }
+          ]
         };
       } else if (kk == "list") {
         var request = {
@@ -1548,45 +1324,43 @@ export default {
           args: [
             {
               key: "@KRITER1",
-              value: "XXXXXXXXXXX",
+              value: "XXXXXXXXXXX"
             },
             {
               key: "@KRITER2",
-              value: this.selectedTezgah.toString(),
+              value: this.selectedTezgah.toString()
             },
             {
               key: "@KRITER3",
-              value: "XXXXXXXXXXX",
-            },
-          ],
+              value: "XXXXXXXXXXX"
+            }
+          ]
         };
       } else {
         notify("Lütfen D7K Yönetici ile Görüşünüz", "error", 2000);
       }
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center",
-            });
-            var satirlar = JSON.parse(response.data.data.dataJson);
+      this.$http.post("v1/Dynamic/GetAllWithParams", request).then(response => {
+        this.$vs.loading.close();
+        if (response.status == 200) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Başarılı.",
+            color: "success",
+            position: "top-center"
+          });
+          var satirlar = JSON.parse(response.data.data.dataJson);
 
-            this.barcodeCode = "";
+          this.barcodeCode = "";
 
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
-          }
-        });
+          satirlar.forEach(or => {
+            this.dataSource
+              .store()
+              .insert(or)
+              .then(() => this.dataSource.reload());
+          });
+        }
+      });
     },
     async detayGit(data) {
       this.seciliSatir = [];
@@ -1601,18 +1375,18 @@ export default {
       var kriterler1 = {
         metin1: this.seciliSatir.UE_NO,
         metin2: this.seciliSatir.SRNUM,
-        queryKey: "CalismaBildirimOncekiUretimMiktari",
+        queryKey: "CalismaBildirimOncekiUretimMiktari"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             var satir = JSON.parse(response.data.data.dataJson);
             this.oncekiOperasyonVar = "yok";
@@ -1623,13 +1397,13 @@ export default {
             }
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -1667,7 +1441,7 @@ export default {
         statu: this.seciliSatir.STATU,
         duruskod: this.seciliSatir.DURSEBEPKOD,
         vardiyaStatu: "BASLADI",
-        durusad: this.seciliSatir.DURSEBEPAD,
+        durusad: this.seciliSatir.DURSEBEPAD
       });
     },
     async vardiyaBaslat() {
@@ -1693,33 +1467,32 @@ export default {
         VARDIYA_STATU: data.vardiyaStatu,
         VARDIYA: this.seciliSatir.VARDIYA,
         OPERATOR: this.seciliOperator,
-        BITTIMI: "",
+        BITTIMI: ""
       };
       this.$vs.loading();
       try {
         var request = {
           FunctionName: "CalismaBildirimDuzenle_Bitir",
           MacroName: "D7KSUP010",
-          JsonParams: JSON.stringify(jsonmodel),
+          JsonParams: JSON.stringify(jsonmodel)
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then((response) => {
-            console.log(response);
+          .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
                 text: response.data.message,
                 acceptText: "Kapat",
-                accept: null,
+                accept: null
               });
               this.$vs.loading.close();
               return;
             }
             var cevap = JSON.parse(response.data.data);
 
-            this.dataSource.store()._array.forEach((a) => {
+            this.dataSource.store()._array.forEach(a => {
               if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
                 a.SATIRID = cevap.data;
                 a.STATU = data.statu;
@@ -1749,7 +1522,7 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       }
     },
@@ -1817,32 +1590,32 @@ export default {
         OPERATORKOD: this.seciliOperator.KOD,
         OPERATOR: this.seciliOperator.AD,
         DURSEBEPAD: "",
-        DURSEBEPKOD: "",
+        DURSEBEPKOD: ""
       };
       this.$vs.loading();
       try {
         var request = {
           FunctionName: "CalismaBildirimUretimBasla",
           MacroName: "D7KSUP010",
-          JsonParams: JSON.stringify(jsonmodel),
+          JsonParams: JSON.stringify(jsonmodel)
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
                 color: "danger",
                 title: "Hata",
                 text: response.data.message,
                 acceptText: "Kapat",
-                accept: null,
+                accept: null
               });
               this.$vs.loading.close();
               return;
             }
             var response = JSON.parse(response.data.data);
 
-            this.dataSource.store()._array.forEach((a) => {
+            this.dataSource.store()._array.forEach(a => {
               if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
                 a.SATIRID = response.data;
                 a.STATU = "U";
@@ -1852,8 +1625,6 @@ export default {
                 a.BASLANGICTARIH = moment(new Date()).format(
                   "DD/MM/YYYY - HH:mm:ss"
                 );
-                console.log(a);
-                console.log(this.seciliSatir, "sati");
               }
             });
             this.$vs.loading.close();
@@ -1871,7 +1642,7 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       }
     },
@@ -1926,7 +1697,7 @@ export default {
     },
     async duruslariGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimDuruslar",
+        queryKey: "CalismaBildirimDuruslar"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1936,7 +1707,7 @@ export default {
     },
     async fireSebepleriGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimFireSebepleri",
+        queryKey: "CalismaBildirimFireSebepleri"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1946,7 +1717,7 @@ export default {
     },
     async vardiyalariGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimVardiyalar",
+        queryKey: "CalismaBildirimVardiyalar"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1956,7 +1727,7 @@ export default {
     },
     async operatorGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimOperatorGetir",
+        queryKey: "CalismaBildirimOperatorGetir"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1966,7 +1737,7 @@ export default {
     },
     async tezgahGruplariGetir() {
       this.kriterler1 = {
-        queryKey: "CalismaBildirimTezgahGruplariGetir",
+        queryKey: "CalismaBildirimTezgahGruplariGetir"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1978,7 +1749,7 @@ export default {
       this.selectedTezgah = null;
       this.kriterler1 = {
         queryKey: "CalismaBildirimTezgahlariGetir",
-        metin1: selectedTezgahGrup,
+        metin1: selectedTezgahGrup
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1996,8 +1767,8 @@ export default {
     },
     CamClose() {
       this.popupCamera = false;
-    },
-  },
+    }
+  }
 };
 </script>
 <style>
