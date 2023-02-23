@@ -5,7 +5,7 @@
         <!-- :disabled="buttonVisible" -->
         <vs-button
           class="w-full"
-          disabled
+          :disabled="buttonVisible"
           color="success"
           @click="birlestir()"
         >Sevk Emirlerini Birleştir</vs-button>
@@ -61,7 +61,13 @@
             caption="Sevk Emri No"
             :allow-editing="false"
           />
-          <DxColumn :width="120" data-field="EVRAKNO" caption="Sipariş No" :allow-editing="false" />
+          <DxColumn
+            :width="120"
+            data-field="EVRAKNO"
+            caption="Sipariş No"
+            :allow-editing="false"
+            :visible="false"
+          />
           <DxColumn
             :width="120"
             data-field="CARIKODU"
@@ -74,18 +80,29 @@
             :width="100"
             data-field="ARTNO"
             caption="Art No"
-            :allow-editing="false"
             :visible="false"
+            :allow-editing="false"
           ></DxColumn>
           <DxColumn
             :width="90"
             data-field="TARIH"
+            :visible="false"
             caption="Sipariş Tarih"
             :allow-editing="false"
             data-type="date"
           ></DxColumn>
-
-          <DxColumn data-field="SEVKADRESI" caption="Lokasyon" :allow-editing="false" />
+          <DxColumn
+            :width="120"
+            data-field="AddressCode"
+            caption="Adres Kod"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="SEVKADRESI"
+            caption="Lokasyon"
+            :allow-editing="false"
+            :visible="false"
+          />
           <DxColumn
             :width="100"
             :fixed="true"
@@ -211,6 +228,7 @@
 
             <DxColumn :width="100" data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
             <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+            <DxColumn data-field="SEVKADRESI" caption="Lokasyon" :allow-editing="false" />
             <DxColumn
               :width="130"
               data-field="SF_MIKTAR"
@@ -596,18 +614,90 @@ export default {
           acceptText: "Kapat",
           accept: null
         });
-      } else {
+      } else if (miktarKontrol == "bos") {
         this.popupEvrakBirlestir = true;
       }
     },
     async evrakBirlestir() {
-      this.popupEvrakBirlestir = false;
-      console.log(this.evraklar);
-    },
+      this.$vs.loading();
 
-    async onSelectionChanged(e) {
+      var syc = await this.sayac();
+      syc = "SE" + syc;
+      var say = 0;
+      this.selectedRows.forEach(s => {
+        say = say + 1;
+        var request = {
+          queryKey: "SevkEmriSiparisBirlestir",
+          args: [
+            {
+              key: "@ESAYAC",
+              value: s.SEVKEMRINO
+            },
+            {
+              key: "@YSAYAC",
+              value: syc.toString()
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.dataSource.store().remove(s.ID);
+              if (this.selectedRows.length == say) {
+                this.$vs.loading.close();
+                this.popupEvrakBirlestir = false;
+                this.dataSource = new DataSource({
+                  store: new ArrayStore({
+                    data: null,
+                    key: "ID"
+                  })
+                });
+                this.listele();
+              }
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+          });
+      });
+    },
+    //Bu kısımda cari bazlı ve adress bazlı kontrol yapıyorum
+    onSelectionChanged(e) {
+      e.selectedRowsData.forEach(s => {
+        if (e.selectedRowsData[0].CARIKODU != s.CARIKODU) {
+          e.component.deselectRows(s.ID);
+          notify("Cari Kodları Eşleşmedi !", "error", 2000);
+          return;
+        }
+        if (e.selectedRowsData[0].AddressCode != s.AddressCode) {
+          e.component.deselectRows(s.ID);
+          notify("Adresler Eşleşmedi !", "error", 2000);
+          return;
+        }
+        if (s.AddressCode == "" || s.AddressCode == null) {
+          e.component.deselectRows(s.ID);
+          notify("Adres Kodu Boş !", "error", 2000);
+          return;
+        }
+      });
       this.selectedRows = e.selectedRowsData;
     },
+
+    async sayac() {
+      var response = await this.$http.get(
+        "Sayac/Generate?count=1&name=SEVKSAYAC"
+      );
+      return response.data[0];
+    },
+
     async closePopup() {
       this.seciliPopup = false;
       this.popupEvrakBirlestir = false;
@@ -629,6 +719,7 @@ export default {
               this.minSevkMiktar = gelensatir[0].SEVKMIKTAR;
               this.maxSevkMiktar = gelensatir[0].SIPMIKTAR;
               var satirdata = this.detaySource.store()._array;
+
               satirdata.forEach(s => {
                 if (s.SEVKEMRIID == this.detaySeciliSatir.SEVKEMRIID) {
                   if (gelensatir[0].SEVKMIKTAR > 0) {
@@ -763,7 +854,7 @@ export default {
                   if (response2.status == 200) {
                     console.log(response2);
                     var satirlar = JSON.parse(response2.data.data.dataJson);
-
+                    console.log(satirlar);
                     satirlar.forEach(or => {
                       this.detaySource
                         .store()

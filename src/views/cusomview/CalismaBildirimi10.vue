@@ -1531,7 +1531,6 @@ export default {
       this.ayarKontrolPopup = false;
       this.popupVardiyaUretimSec = true;
     },
-
     async uretimOperatorSec() {
       if (this.seciliOperator == "" || this.seciliOperator == null) {
         notify("Lütfen Operator Seçiniz!", "error", 2000);
@@ -1540,19 +1539,17 @@ export default {
       this.popupUretimOperatorSec = false;
       this.ayarKontrolPopup = true;
     },
-
     async uretimOperatorBasla(data) {
       this.seciliOperator = null;
       this.popupUretimOperatorSec = true;
       this.uretimBaslaSatir = data.data;
     },
-
     async vardiyaUretimSec(vardiya) {
       this.seciliSatir = [];
       this.uretimBaslaSatir.VARDIYA = vardiya.KOD;
 
       this.seciliSatir = this.uretimBaslaSatir;
-      this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
+      this.seciliSatir.OPERATOR = this.seciliOperator.AD;
       this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
       this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
       this.detayGor.operator = this.seciliSatir.OPERATOR;
@@ -1646,7 +1643,6 @@ export default {
         });
       }
     },
-
     getAktifDurum(STATU) {
       switch (STATU) {
         case "U":
