@@ -98,10 +98,10 @@
             :allow-editing="false"
           />
           <DxColumn
-            data-field="SEVKADRESI"
+            data-field="SEVKACIKLAMA"
             caption="Lokasyon"
             :allow-editing="false"
-            :visible="false"
+            :visible="true"
           />
           <DxColumn
             :width="100"
