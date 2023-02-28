@@ -98,6 +98,14 @@
                 data-type="number"
               />
               <DxColumn
+                :width="90"
+                data-field="UE_TARIH"
+                :visible="true"
+                caption="UE Tarih"
+                :allow-editing="false"
+                data-type="date"
+              ></DxColumn>
+              <DxColumn
                 data-field="STATU"
                 caption="Durum"
                 :width="160"
@@ -105,7 +113,9 @@
               />
               <template #statuTemplate="{ data }">
                 <div class="flex flex-wrap">
-                  <div v-if="data.data.LINESTATUS != 3">
+                  <div
+                    v-if="data.data.LINESTATUS == 2||data.data.LINESTATUS == 1||data.data.LINESTATUS == 0"
+                  >
                     <vs-chip
                       transparent
                       color="success"
@@ -136,6 +146,9 @@
                   <div v-if="data.data.LINESTATUS == 3">
                     <vs-chip transparent color="#303030">Üretim Tamamlandı</vs-chip>
                   </div>
+                  <div v-if="data.data.LINESTATUS == 4">
+                    <vs-chip transparent color="#303030">Kapandı</vs-chip>
+                  </div>
                 </div>
               </template>
 
@@ -149,7 +162,10 @@
               />
               <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
                 <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col w-full">
+                  <div
+                    class="vx-col w-full"
+                    v-if="data.data.LINESTATUS == 2||data.data.LINESTATUS == 1||data.data.LINESTATUS == 0"
+                  >
                     <vs-button
                       style="width: 90px"
                       color="#007AAE"
@@ -164,6 +180,54 @@
                       style="width: 90px"
                       @click="vardiyaSec(data)"
                     >Üretim Başlat</vs-button>
+                    <vs-button
+                      color="danger"
+                      style="
+                        margin-left: 10px;
+                        padding: 0.15rem 2rem !important;
+                        padding-left: 0px !important;
+                        width: 40px;
+                      "
+                      @click="koliYazdir(data)"
+                    >
+                      <vx-tooltip text="Koli Yazdır" style="text-align: center; margin: auto">
+                        <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                      </vx-tooltip>
+                    </vs-button>
+                  </div>
+                  <div class="vx-col w-full" v-if="data.data.LINESTATUS == 4">
+                    <vs-button
+                      style="width: 90px"
+                      color="#007AAE"
+                      size="small"
+                      @click="detayGit(data)"
+                      v-if="data.data.SATIRID != null"
+                    >Detay</vs-button>
+
+                    <vs-button
+                      color="danger"
+                      style="
+                        margin-left: 10px;
+                        padding: 0.15rem 2rem !important;
+                        padding-left: 0px !important;
+                        width: 40px;
+                      "
+                      @click="koliYazdir(data)"
+                    >
+                      <vx-tooltip text="Koli Yazdır" style="text-align: center; margin: auto">
+                        <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                      </vx-tooltip>
+                    </vs-button>
+                  </div>
+                  <div class="vx-col w-full" v-if="data.data.LINESTATUS == 3">
+                    <vs-button
+                      style="width: 90px"
+                      color="#007AAE"
+                      size="small"
+                      @click="detayGit(data)"
+                      v-if="data.data.SATIRID != null"
+                    >Detay</vs-button>
+
                     <vs-button
                       color="danger"
                       style="
@@ -447,7 +511,10 @@
                   </div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px; margin-bottom: 10px">
-                  <div class="vx-col w-full sm:w-6/12" v-if="seciliSatir.LINESTATUS != 3">
+                  <div
+                    class="vx-col w-full sm:w-6/12"
+                    v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+                  >
                     <vs-button
                       color="success"
                       size="large"
@@ -496,11 +563,17 @@
                   <h3>Üretim İçin Gerekli Hammadde ve Yardımcı Malzemeler</h3>
                 </label>
               </div>
-              <div class="vx-col sm:w-2/12 w-full">
+              <div
+                class="vx-col sm:w-2/12 w-full"
+                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+              >
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
               <div class="vx-col sm:w-4/12 w-full"></div>
-              <div class="vx-col sm:w-2/12 w-full" v-if="seciliSatir.LINESTATUS != 3">
+              <div
+                class="vx-col sm:w-2/12 w-full"
+                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+              >
                 <vs-button
                   @click="
                     () => {
@@ -2197,6 +2270,28 @@ export default {
     },
     //Fİre Bildirim Sayfasına Geçiş ve gridi doldurdugum alan
     async fireDetayGir() {
+      var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
+      var bildirimtarihkontrol = moment(new Date()).format("MM");
+      if (bildirimtarihkontrol > uetarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
+      if (uetarihkontrol > bildirimtarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
       if (this.tabIndex == 1) {
         this.tabIndex = 6;
         this.firedataSource = new DataSource({
@@ -2261,6 +2356,28 @@ export default {
     //
     //Eğerki İskarta Kodu boş gelirse ilertletmeyip Uyarı veriyorum Logo ile görüşün!!!!!
     async iskartaKodlarıGetir() {
+      var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
+      var bildirimtarihkontrol = moment(new Date()).format("MM");
+      if (bildirimtarihkontrol > uetarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
+      if (uetarihkontrol > bildirimtarihkontrol) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Üretim Emri Bu Ay'a Ait Değil Bildirim Yapamaz sınız !",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
       this.kriterler1 = {
         metin1: this.seciliSatir.ISEMRI_NO,
         queryKey: "OperasyonBildirimiIsEmrininIskartaKodu"
@@ -2961,6 +3078,7 @@ export default {
           if (response.status == 200) {
             notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
+
             this.barcodeCode = "";
             this.lotformatgetir();
 
@@ -3964,7 +4082,11 @@ export default {
         });
     },
     getAktifDurum(STATU) {
-      if (this.seciliSatir.LINESTATUS != 3) {
+      if (
+        this.seciliSatir.LINESTATUS == 0 ||
+        this.seciliSatir.LINESTATUS == 1 ||
+        this.seciliSatir.LINESTATUS == 2
+      ) {
         switch (STATU) {
           case "U":
             return "Üretime Başlandı";
@@ -3978,6 +4100,12 @@ export default {
       }
     },
     getRenkGorun(STATU) {
+      if (
+        this.seciliSatir.LINESTATUS == 3 ||
+        this.seciliSatir.LINESTATUS == 4
+      ) {
+        return "#dfdfdf";
+      }
       if (this.seciliSatir.VARDIYA_STATU == "") {
         switch (STATU) {
           case "D":

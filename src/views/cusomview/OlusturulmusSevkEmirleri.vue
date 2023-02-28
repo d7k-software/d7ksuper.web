@@ -104,7 +104,7 @@
             :visible="true"
           />
           <DxColumn
-            :width="100"
+            :width="120"
             :fixed="true"
             caption="İşlemler"
             fixedPosition="right"
@@ -112,20 +112,37 @@
           ></DxColumn>
 
           <template #cariKartTemplate="{ data }">
-            <div class="row">
-              <vs-button
-                style="
+            <div class="vx-row">
+              <div class="vx-col sm:w-1/2 w-full">
+                <vs-button
+                  style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   background-color: #6c7b8b !important;
                   width: 40px;
                 "
-                @click="detayGetir(data)"
-              >
-                <vx-tooltip text="Detay" style="text-align: center; margin: auto">
-                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-search" />
-                </vx-tooltip>
-              </vs-button>
+                  @click="detayGetir(data)"
+                >
+                  <vx-tooltip text="Detay" style="text-align: center; margin: auto">
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-search" />
+                  </vx-tooltip>
+                </vs-button>
+              </div>
+              <div class="vx-col sm:w-1/2 w-full" style="margin-left:-5px">
+                <vs-button
+                  style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  background-color: #6c7b8b !important;
+                  width: 40px;
+                "
+                  @click="printExcelPopup(data)"
+                >
+                  <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                  </vx-tooltip>
+                </vs-button>
+              </div>
             </div>
           </template>
         </DxDataGrid>
@@ -204,6 +221,7 @@
               :allow-deleting="false"
               mode="cell"
             />
+            <DxColumn :width="120" data-field="SEVKEMRIID" caption="ID" :allow-editing="false" />
 
             <DxColumn
               :width="120"
@@ -412,6 +430,53 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="proformayazdirPopup">
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1,2]" style="color: red">
+            <template style="border: 1px solid #f8f8f8">
+              <vs-th style="border: none; text-align: center">Form Adı</vs-th>
+              <vs-th style="border: none; text-align: center">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>İhracat Proforma</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      width="120px"
+                      @click="printExcelihracat()"
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>İhraç Proforma</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      width="120px"
+                      @click="printExcelihrac()"
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -543,7 +608,10 @@ export default {
       yazdirPopup: false,
       buttonVisible: true,
       popupEvrakBirlestir: false,
-      evraklar: []
+      evraklar: [],
+      printRow: "",
+      printRows: "",
+      proformayazdirPopup: false
     };
   },
 
@@ -563,6 +631,40 @@ export default {
   },
 
   methods: {
+    // Yazdırma kısmını yapıyorum
+    async printExcelPopup(data) {
+      this.printRow = data.data;
+      this.proformayazdirPopup = true;
+    },
+    async printExcelihracat() {
+      this.$vs.loading();
+      var response = await this.$http.get(
+        "Import/ExcelExport?evrakNo=" +
+          this.printRow.SEVKEMRINO +
+          "&compKey=OlusturulmusSevkEmirleri" +
+          "&gkey=SevkGenelBilgileriihracat" +
+          "&ekey=SevkEvrakBilgileri" +
+          "&skey=SevkSatirBilgileriihracat"
+      );
+      window.open(response.data, "_blank");
+      this.proformayazdirPopup = false;
+      this.$vs.loading.close();
+    },
+    async printExcelihrac() {
+      this.$vs.loading();
+      var response = await this.$http.get(
+        "Import/ExcelExport?evrakNo=" +
+          this.printRow.SEVKEMRINO +
+          "&compKey=OlusturulmusSevkEmirleri" +
+          "&gkey=SevkGenelBilgileriihrac" +
+          "&ekey=SevkEvrakBilgileri" +
+          "&skey=SevkSatirBilgileriihrac"
+      );
+      window.open(response.data, "_blank");
+      this.proformayazdirPopup = false;
+      this.$vs.loading.close();
+    },
+    //Birleştir kısmı altta
     async birlestir() {
       var miktarKontrol = "bos";
       var evrakKontrol = [];
@@ -690,14 +792,12 @@ export default {
       });
       this.selectedRows = e.selectedRowsData;
     },
-
     async sayac() {
       var response = await this.$http.get(
         "Sayac/Generate?count=1&name=SEVKSAYAC"
       );
       return response.data[0];
     },
-
     async closePopup() {
       this.seciliPopup = false;
       this.popupEvrakBirlestir = false;
@@ -805,7 +905,6 @@ export default {
           });
       }
     },
-
     async sevkMikKontrol(e) {
       var satir = e.data;
       if (satir.SF_MIKTAR - satir.KP_MIKTAR < satir.EDIT_SEVK_MIKTAR) {
@@ -819,7 +918,6 @@ export default {
         return;
       }
     },
-
     async detayGetir(data) {
       this.selectedRow = data.data;
 
@@ -852,9 +950,7 @@ export default {
                 .then(response2 => {
                   this.$vs.loading.close();
                   if (response2.status == 200) {
-                    console.log(response2);
                     var satirlar = JSON.parse(response2.data.data.dataJson);
-                    console.log(satirlar);
                     satirlar.forEach(or => {
                       this.detaySource
                         .store()
@@ -946,9 +1042,7 @@ export default {
               position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
             satirlar.forEach(or => {
-              or.SEVKADRESI = or.SEVKADRESI + " " + or.AddressCode;
               this.dataSource
                 .store()
                 .insert(or)
@@ -1133,7 +1227,6 @@ export default {
     async yazdir() {
       this.yazdirPopup = true;
     },
-
     async disPiyasa() {
       var etiket = await this.etiketGetir("UcantayDisPiyasaForm");
       var printContent = await this.disyazdir(etiket);
@@ -1155,7 +1248,6 @@ export default {
 
       return etiket;
     },
-
     async icPiyasa() {
       var etiket = await this.etiketGetir("UcantayIcPiyasaForm");
       var printContent = await this.icyazdir(etiket.labelData);
@@ -1170,7 +1262,6 @@ export default {
       this.yazdirPopup = false;
       this.detayPopup = false;
     },
-
     icyazdir(etiket) {
       var satirlar = this.detaySource.store()._array;
       var yenisatir = "";
@@ -1183,7 +1274,10 @@ export default {
           "@REF02",
           this.selectedRow.CARIKODU_AD
         );
-        yenisatir = yenisatir.replaceAll("@REF03", this.selectedRow.SEVKADRESI);
+        yenisatir = yenisatir.replaceAll(
+          "@REF03",
+          this.selectedRow.AddressCode + " - " + s.SEVKADRESI
+        );
         yenisatir = yenisatir.replaceAll("@REF05", s.AD);
         yenisatir = yenisatir.replaceAll("@REF04", s.KOD);
         yenisatir = yenisatir.replaceAll("@REF06", s.SF_MIKTAR);
@@ -1194,7 +1288,6 @@ export default {
 
       return etiket;
     },
-
     async etiketGetir(selectedEtiket) {
       var response = await this.$http.get(
         "v1/User/GetLabel?key=" + selectedEtiket
@@ -1206,8 +1299,6 @@ export default {
         return "HATA";
       }
     },
-    //
-    //
     //Yetki kontrolü var
     async irsaliyeOlusturYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
@@ -1227,7 +1318,6 @@ export default {
 
       return;
     },
-
     async deleteQuestion() {
       this.kriterler1 = {
         metin1: this.selectedQuestion.SEVKEMRIID.toString(),

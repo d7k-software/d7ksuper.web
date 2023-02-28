@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
       <div
@@ -18,9 +18,7 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="listele"
-        >
-          Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
@@ -46,17 +44,9 @@
         :column-min-width="50"
         key-expr="id"
       >
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" allowed-page-sizes="0" :show-info="true" />
         <DxSummary>
-          <DxTotalItem
-            column="createDate"
-            summary-type="sum"
-            value-format="#00.00.00"
-          />
+          <DxTotalItem column="createDate" summary-type="sum" value-format="#00.00.00" />
         </DxSummary>
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
@@ -78,15 +68,8 @@
               "
               @click="yazdirClick(data)"
             >
-              <vx-tooltip
-                text="Yazdır"
-                style="text-align: center; margin: auto"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-printer"
-                />
+              <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
               </vx-tooltip>
             </vs-button>
           </div>
@@ -121,7 +104,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -161,13 +144,13 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -222,27 +205,27 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       dataSourceDetay1: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       dataSourceDetay2: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       checkBoxesMode: "always",
       columns: [
@@ -256,7 +239,7 @@ export default {
           dataField: "TARIH",
           caption: "Tarih",
           dataType: "date",
-          format: "dd/MM/yyyy",
+          format: "dd/MM/yyyy"
         },
         { dataField: "ULKE", caption: "Ülke" },
         { dataField: "VADE", caption: "Vade" },
@@ -269,8 +252,8 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "writerowcell",
-        },
+          cellTemplate: "writerowcell"
+        }
       ],
       sevkcounterDanger: 50,
       notcounterDanger: 70,
@@ -278,7 +261,7 @@ export default {
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay(),
+        day: new Date().getDay()
       },
       TEKL40E: {
         EVRAKNO: "",
@@ -302,7 +285,7 @@ export default {
         NOT3: "",
         NOT4: "",
         RNOT1: "",
-        RNOT2: "",
+        RNOT2: ""
       },
       gk_1_leri: null,
       TEKL40T: [
@@ -320,8 +303,8 @@ export default {
           MIKTAR: 0,
           KAPANAN: 0,
           BAKIYE: 0,
-          BIRIM: "",
-        },
+          BIRIM: ""
+        }
       ],
       popupAdd: false,
       popupAdd1: false,
@@ -340,7 +323,7 @@ export default {
       selected: "",
       kriterler: {
         barkod: "",
-        kodAdSource: {},
+        kodAdSource: {}
       },
       options: [],
       languages: lang,
@@ -350,7 +333,7 @@ export default {
       selectedItemKeys: [],
       selectedRowKeys: [],
       deleteRecords: () => {
-        this.selectedItemKeys.forEach((key) => {
+        this.selectedItemKeys.forEach(key => {
           this.dataSource.store().remove(key);
         });
         this.selectedItemKeys = [];
@@ -361,7 +344,7 @@ export default {
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
       secilililer: [],
-      aktifPopupAc: false,
+      aktifPopupAc: false
     };
   },
 
@@ -369,14 +352,14 @@ export default {
     created() {
       var self = this;
 
-      emitter.on("EvragiYukleSTOK40", function (evrakno) {
+      emitter.on("EvragiYukleSTOK40", function(evrakno) {
         self.EvrakYukle(evrakno, "");
       });
     },
     async listele() {
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "ProformaInvoiceEvrakBilgileri",
+        queryKey: "ProformaInvoiceEvrakBilgileri"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -384,7 +367,7 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      degerT.forEach((or) => {
+      degerT.forEach(or => {
         this.dataSource
           .store()
           .insert(or)
@@ -406,7 +389,7 @@ export default {
       this.kriterler1 = {
         metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
         metin2: users.erpUserName,
-        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri",
+        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri"
       };
 
       var response = await this.$http.post(
@@ -418,21 +401,21 @@ export default {
         this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
             data: JSON.parse(response.data.data.dataJson),
-            key: "ID",
-          }),
+            key: "ID"
+          })
         });
         this.secilililer = this.dataSourceDetay1
           .store()
-          ._array.filter((s) => s.DEGER.trim() === "E");
-        this.secilililer.forEach((s) => {
+          ._array.filter(s => s.DEGER.trim() === "E");
+        this.secilililer.forEach(s => {
           this.selectedRowKeys.push(s.ID);
         });
       } else {
         this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "ID",
-          }),
+            key: "ID"
+          })
         });
       }
 
@@ -466,17 +449,20 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
     },
     async yazdirClick(row) {
       //console.log(row.data);
       this.$vs.loading();
       var response = await this.$http.get(
-        "Import/ProformaInvoice?evrakNo=" +
+        "Import/ExcelExport?evrakNo=" +
           String(row.data.EVRAKNO2) +
-          "&compKey=ProformaInvoice"
+          "&compKey=ProformaInvoice" +
+          "&gkey=GenelBilgiler" +
+          "&ekey=EvrakBilgileri" +
+          "&skey=SatirBilgileri"
       );
       window.open(response.data, "_blank");
       this.$vs.loading.close();
@@ -488,14 +474,14 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "SonEvrakNoGetir",
+          queryKey: "SonEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -508,7 +494,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "IlkEvrakNoGetir",
+          queryKey: "IlkEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -523,7 +509,7 @@ export default {
           metin1: "ORFICHE",
           metin2:
             String(evrakno) == "" ? String(999999999999999) : String(evrakno),
-          queryKey: "BirOncekiEvrakNoGetir",
+          queryKey: "BirOncekiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -537,7 +523,7 @@ export default {
         this.kriterler1 = {
           metin1: "ORFICHE",
           metin2: String(evrakno) == "" ? String(0) : String(evrakno),
-          queryKey: "BirSonrakiEvrakNoGetir",
+          queryKey: "BirSonrakiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -559,7 +545,7 @@ export default {
       if (String(this.TEKL40E.EVRAKNO2) != "") {
         this.kriterler1 = {
           metin1: String(this.TEKL40E.EVRAKNO2),
-          queryKey: "ProformaInvoiceEvrakBilgileri",
+          queryKey: "ProformaInvoiceEvrakBilgileri"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -596,7 +582,7 @@ export default {
 
         this.kriterler1 = {
           metin1: String(this.TEKL40E.EVRAKNO2),
-          queryKey: "ProformaInvoiceSatirBilgileri",
+          queryKey: "ProformaInvoiceSatirBilgileri"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -604,7 +590,7 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
-        degerT.forEach((or) => {
+        degerT.forEach(or => {
           this.dataSource
             .store()
             .insert(or)
@@ -617,8 +603,8 @@ export default {
 
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
-    },
-  },
+    }
+  }
 };
 </script>
 <style lang="scss">
