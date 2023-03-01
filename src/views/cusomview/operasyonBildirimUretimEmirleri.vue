@@ -3105,6 +3105,7 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
+      console.log(this.seciliSatir);
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
@@ -3348,6 +3349,10 @@ export default {
           {
             key: "@ID",
             value: this.seciliSatir.SATIRID.toString()
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -3402,6 +3407,10 @@ export default {
           {
             key: "@ISEMRINO",
             value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           },
           {
             key: "@VARDIYA_STATU",
@@ -3510,6 +3519,10 @@ export default {
           {
             key: "@DURSEBEPKOD",
             value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -3621,6 +3634,10 @@ export default {
           {
             key: "@DURSEBEPKOD",
             value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -3676,6 +3693,10 @@ export default {
           {
             key: "@ISEMRINO",
             value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -3816,6 +3837,10 @@ export default {
           {
             key: "@DURSEBEPKOD",
             value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -3929,6 +3954,10 @@ export default {
           {
             key: "@DURSEBEPAD",
             value: durus.DURSEBEPAD
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
@@ -4036,6 +4065,10 @@ export default {
           {
             key: "@DURSEBEPAD",
             value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
           }
         ]
       };
