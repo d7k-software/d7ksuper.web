@@ -4,13 +4,13 @@
       <vs-card style="background-color: grey">
         <iframe
           src="https://lokasyon.shaesk.com/"
-          width="100%"
-          height="800"
-          style="border: none"
+          width="960"
+          height="600"
+          style="border: none;margin-left:12px"
           allowfullscreen="true"
           webkitallowfullscreen="true"
-        >
-        </iframe>
+          id="scaled-frame"
+        ></iframe>
       </vs-card>
     </div>
   </div>
@@ -23,7 +23,19 @@ export default {
   data() {
     return {};
   },
-
-  methods: {},
+  created() {
+    this.baslangic();
+  },
+  methods: {
+    async baslangic() {
+      var token = localStorage.getItem("UserToken");
+      unityGame.SendMessage("MyObjectCreatedInUnityEngine", "getToken", token);
+    }
+  }
 };
 </script>
+<style >
+#scaled-frame {
+  zoom: 2;
+}
+</style>

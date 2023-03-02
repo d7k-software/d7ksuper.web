@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
       <div
@@ -18,9 +18,7 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="listele"
-        >
-          Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
@@ -81,29 +79,24 @@
         <template #writerowcell="{ data }">
           <div>
             {{
-              data.data.KOD2 +
-              " " +
-              data.data.KOD3 +
-              " " +
-              data.data.KOD4 +
-              " " +
-              data.data.KOD5
+            data.data.KOD2 +
+            " " +
+            data.data.KOD3 +
+            " " +
+            data.data.KOD4 +
+            " " +
+            data.data.KOD5
             }}
           </div>
         </template>
-        <DxColumn
-          data-field="AD"
-          caption="Stok Adı"
-          :allow-editing="false"
-          :visible="true"
-        />
+        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
 
         <DxColumn caption="Stoklar" alignment="center">
           <DxColumn
             :width="120"
             format="#,##0"
             alignment="center"
-            dataType="number"
+            data-type="number"
             data-field="MIKTAR"
             caption="Uçantay"
             :allow-editing="false"
@@ -113,7 +106,7 @@
             :width="120"
             format="#,##0"
             alignment="center"
-            dataType="number"
+            data-type="number"
             data-field="SISTEMSTOK"
             caption="Sistem Paz"
             :allow-editing="false"
@@ -123,7 +116,7 @@
             :width="120"
             format="#,##0"
             alignment="center"
-            dataType="number"
+            data-type="number"
             data-field="SISNETSTOK"
             caption="Sisnet"
             :allow-editing="false"
@@ -135,7 +128,7 @@
           format="#,##0"
           :width="120"
           alignment="center"
-          dataType="number"
+          data-type="number"
           data-field="TOPLAMSTOK"
           caption="Toplam Stok"
           :allow-editing="false"
@@ -144,7 +137,7 @@
           :allow-filtering="false"
         />
 
-        <DxColumn caption="Stok Devir Hızları" alignment="center">
+        <DxColumn caption="Aylık Ortalama Satış" alignment="center">
           <DxColumn
             :width="90"
             alignment="center"
@@ -180,7 +173,7 @@
           format="#,##0"
           :width="80"
           alignment="center"
-          dataType="number"
+          data-type="number"
           data-field="NOKTASAYISI"
           caption="Satış Nokta Sayısı"
           :allow-editing="false"
@@ -206,15 +199,8 @@
               color="success"
               @click="detaySec(data), (detaySecPopup = true)"
             >
-              <vx-tooltip
-                text="Satır Kopyala"
-                style="text-align: center; margin: auto"
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-eye"
-                />
+              <vx-tooltip text="Satır Kopyala" style="text-align: center; margin: auto">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
               </vx-tooltip>
             </vs-button>
           </div>
@@ -223,12 +209,12 @@
           <div>
             <div
               style="color: #006100; background-color: #c6efce"
-              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 4 > 1"
+              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 3 > 1"
             >
               {{
-                Number(
-                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
             <div
@@ -236,9 +222,9 @@
               v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
             >
               {{
-                Number(
-                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
             <div
@@ -246,9 +232,9 @@
               v-if="data.data.UCANTAYHIZ >= 45"
             >
               {{
-                Number(
-                  Math.round(data.data.UCANTAYHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
           </div>
@@ -257,12 +243,12 @@
           <div>
             <div
               style="color: #006100; background-color: #c6efce"
-              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ / 4 > 1"
+              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ / 3 > 1"
             >
               {{
-                Number(
-                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
             <div
@@ -270,19 +256,16 @@
               v-if="data.data.SISTEMHIZ >= 30 && data.data.SISTEMHIZ < 45"
             >
               {{
-                Number(
-                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
-            <div
-              style="color: #9c0006; background-color: #ffc7ce"
-              v-if="data.data.SISTEMHIZ >= 45"
-            >
+            <div style="color: #9c0006; background-color: #ffc7ce" v-if="data.data.SISTEMHIZ >= 45">
               {{
-                Number(
-                  Math.round(data.data.SISTEMHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
           </div>
@@ -291,12 +274,12 @@
           <div>
             <div
               style="color: #006100; background-color: #c6efce"
-              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ / 4 > 1"
+              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ / 3 > 1"
             >
               {{
-                Number(
-                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
             <div
@@ -304,19 +287,16 @@
               v-if="data.data.SISNETHIZ >= 30 && data.data.SISNETHIZ < 45"
             >
               {{
-                Number(
-                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
-            <div
-              style="color: #9c0006; background-color: #ffc7ce"
-              v-if="data.data.SISNETHIZ >= 45"
-            >
+            <div style="color: #9c0006; background-color: #ffc7ce" v-if="data.data.SISNETHIZ >= 45">
               {{
-                Number(
-                  Math.round(data.data.SISNETHIZ / 4).toFixed(0)
-                ).toLocaleString()
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
               }}
             </div>
           </div>
@@ -343,12 +323,7 @@
           <DxFilterPanel :visible="true" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-          <DxColumn
-            data-field="DS_BAYI"
-            caption="Bayi Adı"
-            :allow-editing="false"
-            :visible="true"
-          />
+          <DxColumn data-field="DS_BAYI" caption="Bayi Adı" :allow-editing="false" :visible="true" />
           <DxColumn
             data-field="DS_GEOCODE"
             caption="GeoCode"
@@ -368,12 +343,7 @@
             :visible="true"
           />
 
-          <DxColumn
-            data-field="ID_BAYI"
-            caption="Bayi No"
-            :allow-editing="false"
-            :visible="true"
-          />
+          <DxColumn data-field="ID_BAYI" caption="Bayi No" :allow-editing="false" :visible="true" />
           <DxColumn
             data-field="ID_CARIKOD"
             caption="Cari No"
@@ -386,17 +356,12 @@
             :allow-editing="false"
             :visible="true"
           />
-          <DxColumn
-            data-field="KOLI"
-            caption="Koli"
-            :allow-editing="false"
-            :visible="true"
-          />
+          <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
 
           <DxColumn
             data-field="FATURA_TARIHI"
             caption="Fatura Tarihi"
-            dataType="date"
+            data-type="date"
             format="dd/MM/yyyy"
             :allow-editing="false"
             :visible="true"
@@ -432,7 +397,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -470,7 +435,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
@@ -480,7 +445,7 @@ var convert = require("xml-js");
 var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -536,7 +501,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
@@ -549,7 +514,7 @@ export default {
       Ucantaykodlar: "",
       detaySecPopup: false,
       detayData: null,
-      sisnetSatislardetay: null,
+      sisnetSatislardetay: null
     };
   },
 
@@ -570,7 +535,7 @@ export default {
         { width: 15 },
         { width: 15 },
         { width: 15 },
-        { width: 15 },
+        { width: 15 }
       ];
       exportDataGrid({
         component: e.component,
@@ -581,7 +546,7 @@ export default {
             excelCell.fill = {
               type: "pattern",
               pattern: "solid",
-              fgColor: { argb: "FFFFFFFF" },
+              fgColor: { argb: "FFFFFFFF" }
             };
             if (gridCell.column.dataField != undefined) {
               if (gridCell.column.dataField == "PIYASAOZEL") {
@@ -595,103 +560,103 @@ export default {
                   gridCell.data.KOD5;
               }
               if (gridCell.column.dataField == "OZEL1") {
-                excelCell.value = Math.round(gridCell.data.UCANTAYHIZ / 4)
+                excelCell.value = Math.round(gridCell.data.UCANTAYHIZ / 3)
                   .toFixed(0)
                   .toLocaleString();
 
                 if (
-                  Math.round(gridCell.data.UCANTAYHIZ / 4) < 30 &&
-                  Math.round(gridCell.data.UCANTAYHIZ / 4) > 1
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) > 1
                 ) {
                   excelCell.font = {
                     color: { argb: "FF008000" },
-                    fgColor: { argb: "00FA9A" },
+                    fgColor: { argb: "00FA9A" }
                   };
                 }
 
                 if (
-                  Math.round(gridCell.data.UCANTAYHIZ / 4) >= 30 &&
-                  Math.round(gridCell.data.UCANTAYHIZ / 4) < 45
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) < 45
                 ) {
                   excelCell.font = {
                     color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFF8DC" },
+                    fgColor: { argb: "FFF8DC" }
                   };
                 }
-                if (Math.round(gridCell.data.UCANTAYHIZ / 4) >= 45) {
+                if (Math.round(gridCell.data.UCANTAYHIZ / 3) >= 45) {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFC0CB" },
+                    fgColor: { argb: "FFC0CB" }
                   };
                 }
               }
               if (gridCell.column.dataField == "OZEL2") {
-                excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 4)
+                excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 3)
                   .toFixed(0)
                   .toLocaleString();
 
                 if (
-                  Math.round(gridCell.data.SISTEMHIZ / 4) < 30 &&
-                  Math.round(gridCell.data.SISTEMHIZ / 4) > 1
+                  Math.round(gridCell.data.SISTEMHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 3) > 1
                 ) {
                   excelCell.font = {
                     color: { argb: "FF008000" },
-                    fgColor: { argb: "FF00FA9A" },
+                    fgColor: { argb: "FF00FA9A" }
                   };
                 }
 
                 if (
-                  Math.round(gridCell.data.SISTEMHIZ / 4) >= 30 &&
-                  Math.round(gridCell.data.SISTEMHIZ / 4) < 45
+                  Math.round(gridCell.data.SISTEMHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 3) < 45
                 ) {
                   excelCell.font = {
                     color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFFFF8DC" },
+                    fgColor: { argb: "FFFFF8DC" }
                   };
                 }
-                if (Math.round(gridCell.data.SISTEMHIZ / 4) >= 45) {
+                if (Math.round(gridCell.data.SISTEMHIZ / 3) >= 45) {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFFFC0CB" },
+                    fgColor: { argb: "FFFFC0CB" }
                   };
                 }
               }
               if (gridCell.column.dataField == "OZEL3") {
-                excelCell.value = Math.round(gridCell.data.SISNETHIZ / 4)
+                excelCell.value = Math.round(gridCell.data.SISNETHIZ / 3)
                   .toFixed(0)
                   .toLocaleString();
 
                 if (
-                  Math.round(gridCell.data.SISNETHIZ / 4) < 30 &&
-                  Math.round(gridCell.data.SISNETHIZ / 4) > 1
+                  Math.round(gridCell.data.SISNETHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 3) > 1
                 ) {
                   excelCell.font = {
                     color: { argb: "FF008000" },
-                    fgColor: { argb: "FF00FA9A" },
+                    fgColor: { argb: "FF00FA9A" }
                   };
                 }
 
                 if (
-                  Math.round(gridCell.data.SISNETHIZ / 4) >= 30 &&
-                  Math.round(gridCell.data.SISNETHIZ / 4) < 45
+                  Math.round(gridCell.data.SISNETHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 3) < 45
                 ) {
                   excelCell.font = {
                     color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFFFF8DC" },
+                    fgColor: { argb: "FFFFF8DC" }
                   };
                 }
-                if (Math.round(gridCell.data.SISNETHIZ / 4) >= 45) {
+                if (Math.round(gridCell.data.SISNETHIZ / 3) >= 45) {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFFFC0CB" },
+                    fgColor: { argb: "FFFFC0CB" }
                   };
                 }
               }
             }
           }
-        },
+        }
       }).then(() => {
-        workbook.xlsx.writeBuffer().then((buffer) => {
+        workbook.xlsx.writeBuffer().then(buffer => {
           saveAs(
             new Blob([buffer], { type: "application/octet-stream" }),
             "Data.xlsx"
@@ -707,11 +672,11 @@ export default {
       var uzakKaynakCalistirmaIstegi2 = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
       uzakKaynakCalistirmaIstegi2.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem30_Detay",
+        Value: "UcantaySisnetSistem30_Detay"
       });
 
       uzakKaynakCalistirmaIstegi2.DataList.push({
@@ -727,7 +692,7 @@ export default {
           data.data.KOD4 +
           "','" +
           data.data.KOD5 +
-          "'",
+          "'"
       });
 
       var sqlResult2 = await this.$http.post(
@@ -747,9 +712,9 @@ export default {
           "Sisnet Bayi Stokları Getiriliyor",
           "Sisnet Araç Stokları Getiriliyor",
           "Sisnet Satış Verileri Getiriliyor",
-          "Veriler Hazırlanıyor",
+          "Veriler Hazırlanıyor"
         ],
-        type: "corners",
+        type: "corners"
       });
       stepBar.$data.activeStep = 0;
 
@@ -770,7 +735,7 @@ export default {
 
       this.kriterler1 = {
         metin1: responseParam1.data,
-        queryKey: "UcantaySisnetSistem10",
+        queryKey: "UcantaySisnetSistem10"
       };
 
       var response = await this.$http.post(
@@ -779,8 +744,8 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
-      satirlar.forEach((or) => {
-        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
+      satirlar.forEach(or => {
+        var dbdat = responseData.data.filter(s => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
         or.KOD2 =
           dbdat.reftexT05 == null || dbdat.reftexT05 == ""
@@ -813,7 +778,7 @@ export default {
       await this.SisnetSatislarOracleIstek(responseParam2.data);
       stepBar.$data.activeStep = 5;
 
-      satirlar.forEach((or) => {
+      satirlar.forEach(or => {
         or.SISTEMSTOK = 0;
         or.SISNETSTOK = 0;
         or.SISTEMHIZ = 0;
@@ -821,79 +786,79 @@ export default {
 
         this.sistemStoklar
           .filter(
-            (s) =>
+            s =>
               s.KOD == or.KOD ||
               s.KOD == or.KOD2 ||
               s.KOD == or.KOD3 ||
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach((item) => (or.SISTEMSTOK += item.MIKTAR));
+          .forEach(item => (or.SISTEMSTOK += item.MIKTAR));
 
         this.sisnetBayiStoklari
           .filter(
-            (s) =>
+            s =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
               s.MAMUL_NO == or.KOD3 ||
               s.MAMUL_NO == or.KOD4 ||
               s.MAMUL_NO == or.KOD5
           )
-          .forEach((item) => (or.SISNETSTOK += item.KOLI));
+          .forEach(item => (or.SISNETSTOK += item.KOLI));
 
         this.sisnetAracStoklari
           .filter(
-            (s) =>
+            s =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
               s.MAMUL_NO == or.KOD3 ||
               s.MAMUL_NO == or.KOD4 ||
               s.MAMUL_NO == or.KOD5
           )
-          .forEach((item) => (or.SISNETSTOK += item.KOLI));
+          .forEach(item => (or.SISNETSTOK += item.KOLI));
 
         this.sistemSatislar
           .filter(
-            (s) =>
+            s =>
               s.KOD == or.KOD ||
               s.KOD == or.KOD2 ||
               s.KOD == or.KOD3 ||
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach((item) => (or.SISTEMHIZ += item.MIKTAR));
+          .forEach(item => (or.SISTEMHIZ += item.MIKTAR));
 
         this.sisnetSatislar
           .filter(
-            (s) =>
+            s =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
               s.MAMUL_NO == or.KOD3 ||
               s.MAMUL_NO == or.KOD4 ||
               s.MAMUL_NO == or.KOD5
           )
-          .forEach((item) => (or.SISNETHIZ += item.KOLI));
+          .forEach(item => (or.SISNETHIZ += item.KOLI));
 
         const rekrarReq = [];
         this.sisnetSatislar
           .filter(
-            (s) =>
+            s =>
               s.MAMUL_NO == or.KOD ||
               s.MAMUL_NO == or.KOD2 ||
               s.MAMUL_NO == or.KOD3 ||
               s.MAMUL_NO == or.KOD4 ||
               s.MAMUL_NO == or.KOD5
           )
-          .forEach((item) => {
+          .forEach(item => {
             var datacc = rekrarReq.filter(
-              (z) =>
+              z =>
                 z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
             );
 
             if (datacc.length == 0) {
               const reqItem = {
                 MAMUL_NO: item.MAMUL_NO,
-                ID_CARIKOD: item.ID_CARIKOD,
+                ID_CARIKOD: item.ID_CARIKOD
               };
               rekrarReq.push(reqItem);
             }
@@ -911,7 +876,7 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 0, //0 POST //1 GET
         ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
 
       //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
@@ -929,7 +894,7 @@ export default {
       //iskeletin RowValues kısmına gelecek değerin iskeleti.
       var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
 
-      satirlar.forEach((item) => {
+      satirlar.forEach(item => {
         if (item.reftexT02 != null && item.reftexT02 != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
@@ -995,18 +960,18 @@ export default {
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "ReqData",
-        Value: reqDataValue,
+        Value: reqDataValue
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "UrlPath",
         Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding",
+          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "SOAPAction",
-        Value: "",
+        Value: ""
       });
       try {
         var soapResult = await this.$http.post(
@@ -1017,7 +982,7 @@ export default {
         var cleanJson = convert.xml2js(soapResult.data, {
           compact: true,
           trim: true,
-          nativeType: true,
+          nativeType: true
         });
         var ZKR_SAP_TO_UCT_TT01 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
@@ -1030,7 +995,7 @@ export default {
           ]["ZKR_SAP_TO_UCT_TT02"];
 
         var ZKR_SAP_TO_UCT_TT01Satirlari = [];
-        ZKR_SAP_TO_UCT_TT01.item.forEach((or) => {
+        ZKR_SAP_TO_UCT_TT01.item.forEach(or => {
           const satir = {
             TARIH: or.FKDAT._text,
             MIKTAR: or.FKIMG._text,
@@ -1038,18 +1003,18 @@ export default {
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
             MUSTERI: or.NAME1._text,
-            BIRIM: or.VRKME._text,
+            BIRIM: or.VRKME._text
           };
           ZKR_SAP_TO_UCT_TT01Satirlari.push(satir);
         });
 
         var ZKR_SAP_TO_UCT_TT02Satirlari = [];
-        ZKR_SAP_TO_UCT_TT02.item.forEach((or) => {
+        ZKR_SAP_TO_UCT_TT02.item.forEach(or => {
           const satir = {
             MIKTAR: or.LABST._text - or.OMENG._text,
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
-            BIRIM: or.MEINS._text,
+            BIRIM: or.MEINS._text
           };
           ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
         });
@@ -1064,15 +1029,15 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem35",
+        Value: "UcantaySisnetSistem35"
       });
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "@KRITER1",
-        Value: tumkodlar,
+        Value: tumkodlar
       });
 
       var sqlResult = await this.$http.post(
@@ -1085,16 +1050,16 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem36",
+        Value: "UcantaySisnetSistem36"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "@KRITER1",
-        Value: tumkodlar,
+        Value: tumkodlar
       });
 
       var sqlResult = await this.$http.post(
@@ -1107,16 +1072,16 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem30",
+        Value: "UcantaySisnetSistem30"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "@KRITER1",
-        Value: tumkodlar,
+        Value: tumkodlar
       });
 
       var sqlResult = await this.$http.post(
@@ -1124,9 +1089,9 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetSatislar = sqlResult.data;
-    },
+    }
   },
-  async created() {},
+  async created() {}
 };
 </script>
 <style lang="scss">
