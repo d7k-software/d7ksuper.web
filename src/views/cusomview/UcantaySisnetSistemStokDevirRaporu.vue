@@ -208,7 +208,7 @@
         <template #uctdevirtemplate="{ data }">
           <div>
             <div
-              style="color: #006100; background-color: #c6efce"
+              style="color: #000; background-color: #fff"
               v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 3 > 1"
             >
               {{
@@ -218,7 +218,7 @@
               }}
             </div>
             <div
-              style="color: #9c6500; background-color: #ffeb9c"
+              style="color: #000; background-color: #fff"
               v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
             >
               {{
@@ -227,10 +227,7 @@
               ).toLocaleString()
               }}
             </div>
-            <div
-              style="color: #9c0006; background-color: #ffc7ce"
-              v-if="data.data.UCANTAYHIZ >= 45"
-            >
+            <div style="color: #000; background-color: #fff" v-if="data.data.UCANTAYHIZ >= 45">
               {{
               Number(
               Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
@@ -242,7 +239,7 @@
         <template #sistemdevirtemplate="{ data }">
           <div>
             <div
-              style="color: #006100; background-color: #c6efce"
+              style="color: #000; background-color: #fff"
               v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ / 3 > 1"
             >
               {{
@@ -252,7 +249,7 @@
               }}
             </div>
             <div
-              style="color: #9c6500; background-color: #ffeb9c"
+              style="color: #000; background-color: #fff"
               v-if="data.data.SISTEMHIZ >= 30 && data.data.SISTEMHIZ < 45"
             >
               {{
@@ -261,7 +258,7 @@
               ).toLocaleString()
               }}
             </div>
-            <div style="color: #9c0006; background-color: #ffc7ce" v-if="data.data.SISTEMHIZ >= 45">
+            <div style="color: #000; background-color: #fff" v-if="data.data.SISTEMHIZ >= 45">
               {{
               Number(
               Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
@@ -273,7 +270,7 @@
         <template #sisnetdevirtemplate="{ data }">
           <div>
             <div
-              style="color: #006100; background-color: #c6efce"
+              style="color: #000; background-color: #fff"
               v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ / 3 > 1"
             >
               {{
@@ -283,7 +280,7 @@
               }}
             </div>
             <div
-              style="color: #9c6500; background-color: #ffeb9c"
+              style="color: #000; background-color: #fff"
               v-if="data.data.SISNETHIZ >= 30 && data.data.SISNETHIZ < 45"
             >
               {{
@@ -292,7 +289,7 @@
               ).toLocaleString()
               }}
             </div>
-            <div style="color: #9c0006; background-color: #ffc7ce" v-if="data.data.SISNETHIZ >= 45">
+            <div style="color: #000; background-color: #fff" v-if="data.data.SISNETHIZ >= 45">
               {{
               Number(
               Math.round(data.data.SISNETHIZ / 3).toFixed(0)
