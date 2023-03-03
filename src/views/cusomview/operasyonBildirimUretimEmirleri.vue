@@ -1460,12 +1460,12 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row" style="margin: 5% !important">
+      <!-- <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <span>Fire Miktarı</span>
           <vs-input class="w-full" type="number" v-model="uretimBildir.fireMik" />
         </div>
-      </div>
+      </div>-->
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <vs-button class="w-full" color="danger" @click="uretimBildirHesapla()">Hesapla</vs-button>
@@ -2400,6 +2400,8 @@ export default {
             this.uretimBildir.fireMik = 0;
             this.uretimBildir.iskartaMik = 0;
             this.iskartaKodlari = satirlar;
+
+            console.log(this.iskartaKodlari);
             this.popupUretimBildir = true;
           } else {
             this.$vs.loading.close();

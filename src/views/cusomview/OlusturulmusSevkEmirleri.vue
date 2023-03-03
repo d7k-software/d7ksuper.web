@@ -643,7 +643,7 @@ export default {
           this.printRow.SEVKEMRINO +
           "&compKey=OlusturulmusSevkEmirleri" +
           "&gkey=SevkGenelBilgileriihracat" +
-          "&ekey=SevkEvrakBilgileri" +
+          "&ekey=SevkEvrakBilgileriihracat" +
           "&skey=SevkSatirBilgileriihracat"
       );
       window.open(response.data, "_blank");
@@ -657,7 +657,7 @@ export default {
           this.printRow.SEVKEMRINO +
           "&compKey=OlusturulmusSevkEmirleri" +
           "&gkey=SevkGenelBilgileriihrac" +
-          "&ekey=SevkEvrakBilgileri" +
+          "&ekey=SevkEvrakBilgileriihrac" +
           "&skey=SevkSatirBilgileriihrac"
       );
       window.open(response.data, "_blank");
