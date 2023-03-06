@@ -2,15 +2,20 @@
   <div class="vx-row">
     <div class="vx-col w-full">
       <vs-card style="background-color: grey">
-        <iframe
-          src="https://lokasyon.shaesk.com/"
-          width="960"
-          height="600"
-          style="border: none;margin-left:12px"
-          allowfullscreen="true"
-          webkitallowfullscreen="true"
-          id="scaled-frame"
-        ></iframe>
+        <vs-button size="large" color="success" class="w-full" @click="baslangic()">Yetki Ver</vs-button>
+        <div class="vx-row" style="margin-top: 10px">
+          <div class="vx-col w-full">
+            <iframe
+              src="https://lokasyon.shaesk.com/"
+              width="960"
+              height="600"
+              style="border: none;margin-left:12px"
+              allowfullscreen="true"
+              webkitallowfullscreen="true"
+              id="scaled-frame"
+            ></iframe>
+          </div>
+        </div>
       </vs-card>
     </div>
   </div>
@@ -23,13 +28,11 @@ export default {
   data() {
     return {};
   },
-  created() {
-    this.baslangic();
-  },
+
   methods: {
     async baslangic() {
       var token = localStorage.getItem("UserToken");
-      unityGame.SendMessage("MyObjectCreatedInUnityEngine", "getToken", token);
+      unityInstance.SendMessage("mc_camera", "token_control", token);
     }
   }
 };

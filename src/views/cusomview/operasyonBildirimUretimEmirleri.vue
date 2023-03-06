@@ -1439,25 +1439,44 @@
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full">
+        <div class="vx-col w-full">
+          <label>Iskarta Ürün Seç</label>
+          <v-select
+            @input="kodAdSourceCikis"
+            :filterable="false"
+            :options="options"
+            :getOptionLabel="(options) => options.KOD"
+            @search="onSearch"
+            v-model="kriterler.kodAdSource"
+            style="width: 100%; height: 30px"
+          >
+            <template slot="no-options">Ürün ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">
+                <b>{{ option["KOD"] }}</b>
+                -
+                {{ option["AD"] }}
+              </div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-5/12 w-full">
           <span>Iskarta Miktarı</span>
           <vs-input class="w-full" type="number" v-model="uretimBildir.iskartaMik" />
         </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-select
-            autocomplete
-            class="selectExample"
-            label="İskarta Kodları"
-            v-model="uretimBildir.iskartaKod"
-            width="100%"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD + ' - ' + item.AD"
-              v-for="(item, index) in iskartaKodlari"
-            />
-          </vs-select>
+
+        <div class="vx-col sm:w-5/12 w-full">
+          <span>Iskarta Kod</span>
+          <vs-input class="w-full" disabled v-model="uretimBildir.iskartaKod" />
+        </div>
+
+        <div class="vx-col sm:w-2/12 w-full" style="margin-top:20px">
+          <vs-button class="w-full" color="success" @click="iskartaTemizle()">Temizle</vs-button>
         </div>
       </div>
       <!-- <div class="vx-row" style="margin: 5% !important">
@@ -1844,6 +1863,7 @@ import VueQRCodeComponent from "vue-qr-generator";
 import VueBarcode from "@chenfengyuan/vue-barcode";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
+import vSelect from "vue-select";
 export default {
   components: {
     DxKeyboardNavigation,
@@ -1892,7 +1912,8 @@ export default {
     DxSummary,
     DxTotalItem,
     DatePicker,
-    Datepicker
+    Datepicker,
+    vSelect
   },
   data() {
     return {
@@ -2033,7 +2054,12 @@ export default {
           data: null
         })
       }),
-      fazlaTuketimSatirlar: []
+      fazlaTuketimSatirlar: [],
+      options: [],
+      kriterler: {
+        barkod: "",
+        kodAdSource: {}
+      }
     };
   },
 
@@ -2422,6 +2448,35 @@ export default {
           });
           this.$vs.loading.close();
         });
+    },
+    onSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.search(loading, search, this);
+      }
+    },
+    search(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "OperasyonBildirimKodAdSource"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.options = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    async kodAdSourceCikis() {
+      this.uretimBildir.iskartaMik = 0;
+      this.uretimBildir.iskartaKod = null;
+      this.uretimBildir.iskartaKod = this.kriterler.kodAdSource.KOD;
+      this.kriterler.kodAdSource = {};
+      this.options = [];
+    },
+    iskartaTemizle() {
+      this.uretimBildir.iskartaMik = 0;
+      this.uretimBildir.iskartaKod = null;
     },
     //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
