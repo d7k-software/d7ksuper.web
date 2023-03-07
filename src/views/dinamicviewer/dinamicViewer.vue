@@ -518,8 +518,8 @@
     <mal-kabul-duzeltme v-if="type == 0 && comp.key == 'MalKabulDuzeltme'" :comp="comp" />
 
     <satin-alma-siparis-logo v-if="type == 0 && comp.key == 'LogoSatinAlmaSiparisi'" :comp="comp" />
-    <satin-alma-siparis-logo-onay
-      v-if="type == 0 && comp.key == 'LogoSatinAlmaSiparisiOnay'"
+    <satin-alma-siparis-talep-fisleri
+      v-if="type == 0 && comp.key == 'LogoSatinAlmaTalepFisleri'"
       :comp="comp"
     />
   </div>
@@ -851,10 +851,10 @@ export default {
         /*webpackChunkName:"LogoSatinAlmaSiparisi"*/
         "../cusomview/LogoSatinAlmaSiparisi.vue"
       ),
-    "satin-alma-siparis-logo-onay": () =>
+    "satin-alma-siparis-talep-fisleri": () =>
       import(
-        /*webpackChunkName:"LogoSatinAlmaSiparisiOnay"*/
-        "../cusomview/LogoSatinAlmaSiparisiOnay.vue"
+        /*webpackChunkName:"LogoSatinAlmaTalepFisleri"*/
+        "../cusomview/LogoSatinAlmaTalepFisleri.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

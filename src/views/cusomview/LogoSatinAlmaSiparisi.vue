@@ -1,7 +1,9 @@
 <template>
   <div>
     <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-2/12" style="float: right">aek</div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right">
+        <vs-input label="Gelen" v-model="inputData"></vs-input>
+      </div>
     </div>
   </div>
 </template>
@@ -41,6 +43,7 @@ import moment from "moment";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+var emitter = require("tiny-emitter/instance");
 export default {
   components: {
     DxDataGrid,
@@ -77,9 +80,22 @@ export default {
     ArrayStore
   },
   data() {
-    return {};
+    return {
+      inputData: ""
+    };
   },
-  methods: {}
+  created() {
+    var self = this;
+    emitter.on("test", function(gelen) {
+      self.gelenData(gelen);
+    });
+  },
+  methods: {
+    async gelenData(gelen) {
+      this.inputData = "";
+      this.inputData = gelen;
+    }
+  }
 };
 </script>
 
