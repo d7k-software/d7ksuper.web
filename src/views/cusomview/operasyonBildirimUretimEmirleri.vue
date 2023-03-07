@@ -4321,6 +4321,7 @@ export default {
         data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
       );
       etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
+      etiket = etiket.replaceAll("@EVRAKNO", data.EVRAKNO);
       etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
       etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
       etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);

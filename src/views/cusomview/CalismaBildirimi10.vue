@@ -1074,7 +1074,8 @@ export default {
         plSure: ""
       },
       uretimKontrol: "",
-      oncekiOperasyonVar: "yok"
+      oncekiOperasyonVar: "yok",
+      yetkiModel: true
     };
   },
 
@@ -1084,6 +1085,7 @@ export default {
     this.tezgahGruplariGetir();
     this.operatorGetir();
     this.fireSebepleriGetir();
+    this.bildirimVermeYetkisi();
   },
 
   methods: {
@@ -1141,21 +1143,23 @@ export default {
       }
     },
     async uretimBildirimiYap() {
-      if (this.oncekiOperasyonVar == "var") {
-        var kontrol =
-          this.detayGor.birOncekiOperasyonMiktar -
-          this.seciliSatir.URETIM_MIKTARI;
-        var kalan = kontrol - this.uretimBildir.uretilenMiktar;
+      if (this.yetkiModel == true) {
+        if (this.oncekiOperasyonVar == "var") {
+          var kontrol =
+            this.detayGor.birOncekiOperasyonMiktar -
+            this.seciliSatir.URETIM_MIKTARI;
+          var kalan = kontrol - this.uretimBildir.uretilenMiktar;
 
-        if (kalan < 0) {
-          notify(
-            "Bir Önceki Operasyon Miktarından Fazla Üretim Bildirimi Yapamazsınız. " +
-              kontrol +
-              " Miktar Kadar bildirim yapabilirsiniz",
-            "error",
-            3000
-          );
-          return;
+          if (kalan < 0) {
+            notify(
+              "Bir Önceki Operasyon Miktarından Fazla Üretim Bildirimi Yapamazsınız. " +
+                kontrol +
+                " Miktar Kadar bildirim yapabilirsiniz",
+              "error",
+              3000
+            );
+            return;
+          }
         }
       }
 
@@ -1366,7 +1370,9 @@ export default {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
       await this.detayGorDoldur();
-      await this.birOncekiOperasyon();
+      if (this.yetkiModel == true) {
+        await this.birOncekiOperasyon();
+      }
       if (this.tabIndex == 0) {
         this.tabIndex = 1;
       }
@@ -1626,7 +1632,9 @@ export default {
             });
             this.$vs.loading.close();
             if (this.tabIndex == 0) {
-              this.birOncekiOperasyon();
+              if (this.yetkiModel == true) {
+                this.birOncekiOperasyon();
+              }
               this.tabIndex = 1;
               this.$vs.loading.close();
             }
@@ -1680,7 +1688,6 @@ export default {
         return "#ffffff";
       }
     },
-
     closePopup() {
       this.popupAyar = false;
       this.popupAyarBitir = false;
@@ -1753,7 +1760,6 @@ export default {
       );
       this.tezgahlar = JSON.parse(response.data.data.dataJson);
     },
-
     BarcodeRead() {
       this.popupCamera = true;
     },
@@ -1763,6 +1769,24 @@ export default {
     },
     CamClose() {
       this.popupCamera = false;
+    },
+    async bildirimVermeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "OncekiBildirimlerKontrolEdilecekmi") {
+              if (or.value == "Hayır") {
+                this.yetkiModel = false;
+              }
+            }
+          });
+        });
+
+      return;
     }
   }
 };

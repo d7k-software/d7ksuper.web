@@ -2,17 +2,18 @@
   <div class="vx-row">
     <div class="vx-col w-full">
       <vs-card style="background-color: grey">
-        <vs-button size="large" color="success" class="w-full" @click="baslangic()">Yetki Ver</vs-button>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full">
             <iframe
-              src="https://lokasyon.shaesk.com/"
+              :src="link"
               width="960"
               height="600"
               style="border: none;margin-left:12px"
               allowfullscreen="true"
+              allow
               webkitallowfullscreen="true"
               id="scaled-frame"
+              name="myIframe"
             ></iframe>
           </div>
         </div>
@@ -20,19 +21,23 @@
     </div>
   </div>
 </template>
-
 <script>
 export default {
   props: ["url", "comp"],
 
   data() {
-    return {};
+    return {
+      link: ""
+    };
+  },
+  created() {
+    this.getToken();
   },
 
   methods: {
-    async baslangic() {
-      var token = localStorage.getItem("UserToken");
-      unityInstance.SendMessage("mc_camera", "token_control", token);
+    async getToken() {
+      var token = await this.$http.get("UnityAuth/get_session_id");
+      this.link = "https://lokasyon.shaesk.com?session=" + token.data;
     }
   }
 };
