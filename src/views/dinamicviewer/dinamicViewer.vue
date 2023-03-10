@@ -522,6 +522,8 @@
       v-if="type == 0 && comp.key == 'LogoSatinAlmaTalepFisleri'"
       :comp="comp"
     />
+    <satin-alma-talep-onay v-if="type == 0 && comp.key == 'SatinAlmaTalepOnay'" :comp="comp" />
+    <calisma-sayfasi v-if="type == 0 && comp.key == 'CalismaSayfasi'" :comp="comp" />
   </div>
 </template>
 
@@ -855,6 +857,16 @@ export default {
       import(
         /*webpackChunkName:"LogoSatinAlmaTalepFisleri"*/
         "../cusomview/LogoSatinAlmaTalepFisleri.vue"
+      ),
+    "satin-alma-talep-onay": () =>
+      import(
+        /*webpackChunkName:"SatinAlmaTalepOnay"*/
+        "../cusomview/SatinAlmaTalepOnay.vue"
+      ),
+    "calisma-sayfasi": () =>
+      import(
+        /*webpackChunkName:"CalismaSayfasi"*/
+        "../cusomview/CalismaSayfasi.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

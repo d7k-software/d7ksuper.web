@@ -60,6 +60,7 @@
     "vue-select": "^3.18.3",
     "vue-simple-suggest": "^1.9.5",
     "vue-step-progress-indicator": "^1.0.3",
+    "vue-svg-map": "^1.2.0",
     "vue-tweet-embed": "^2.4.0",
     "vue2-ace-editor": "^0.0.15",
     "vue2-datepicker": "^3.10.2",

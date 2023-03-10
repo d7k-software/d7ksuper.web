@@ -9922,6 +9922,11 @@ vue-style-loader@^4.1.0:
     hash-sum "^1.0.2"
     loader-utils "^1.0.2"
 
+vue-svg-map@^1.2.0:
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/vue-svg-map/-/vue-svg-map-1.2.0.tgz#44256a330045c73e7474af0714b5ca1c19ed270b"
+  integrity sha512-CAz4G80dnZ61+X8jAa7aeXHJBg3gNnJdTzUyVXbkZmwBLeh0hL9M47tm5Fpmd20AMsTY+GF7bbL+HvhWM3NlGw==
+
 vue-template-compiler@^2.6.10:
   version "2.7.14"
   resolved "https://registry.yarnpkg.com/vue-template-compiler/-/vue-template-compiler-2.7.14.tgz#4545b7dfb88090744c1577ae5ac3f964e61634b1"

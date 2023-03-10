@@ -1956,7 +1956,7 @@ export default {
       yazdirPopup: false,
       koliyazdirPopup: false,
       selectedEtiketRow: [],
-
+      tuketimKontrolEt: [],
       selectedEtiket: "",
       yazdirtab: true,
       barcode: {
@@ -2478,6 +2478,8 @@ export default {
       this.uretimBildir.iskartaMik = 0;
       this.uretimBildir.iskartaKod = null;
     },
+    //Tüketilmesi gereken malzemeleri kontrol sayı kontrolü yapmak için tekrar sorgu attığım yer post atarken bekliyorum.
+
     //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
       if (
@@ -2524,13 +2526,20 @@ export default {
         req.push(reqItem);
       });
 
+      var webhmsay = req.length;
+      var logohmsay = this.tuketimKontrolEt.length;
+
+      if (webhmsay != logohmsay) {
+        notify("Tüketilmesi Gereken Hammaddeler Eşit Değil !", "error", 2500);
+        return;
+      }
+
       if (neTukettinBuyuk == "var") {
         notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
         this.fazlaTuketimSatirlar = [];
         return;
       }
 
-      this.$vs.loading();
       var jsonmodel = {
         modul: "",
         operasyon: {
@@ -2570,7 +2579,9 @@ export default {
           yanUrunBirim: this.yanUrun.birim,
           yanUrunAd: this.yanUrun.urunAd
         },
-        tuketim: req
+        tuketim: req,
+        webhmsay: webhmsay,
+        logohmsay: logohmsay
       };
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
@@ -2579,6 +2590,7 @@ export default {
         JsonParams: jsonconvert
       };
 
+      this.$vs.loading();
       await this.$http
         .post("Com/MacroRunnerWithAuth", request)
         .then(async response0 => {
@@ -3268,8 +3280,9 @@ export default {
               color: "success",
               position: "top-center"
             });
+            this.tuketimKontrolEt = [];
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            this.tuketimKontrolEt = satirlar;
             satirlar.forEach(async or => {
               this.kriterler1 = {
                 metin1: or.KOD,
