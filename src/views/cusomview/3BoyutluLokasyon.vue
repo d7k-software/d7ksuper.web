@@ -37,7 +37,7 @@ export default {
   methods: {
     async getToken() {
       var token = await this.$http.get("UnityAuth/get_session_id");
-      this.link = "https://lokasyon.shaesk.com?session=" + token.data;
+      this.link = "https://lokasyon.d7ksuper.com?session=" + token.data;
     }
   }
 };
