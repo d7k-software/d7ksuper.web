@@ -116,7 +116,7 @@
             height="400px"
           >
             <DxSelection mode="single" />
-            <DxMasterDetail :enabled="true" template="detailTemplate" />
+            <DxMasterDetail :enabled="true" :autoExpandAll="true" template="detailTemplate" />
             <DxPaging :page-size="10" />
             <!-- <DxPaging :enabled="false" /> -->
             <DxScrolling column-rendering-mode="virtual" />

@@ -869,7 +869,6 @@ export default {
         /*webpackChunkName:"CalismaSayfasi"*/
         "../cusomview/CalismaSayfasi.vue"
       ),
-
     "masraf-formu": () =>
       import(
         /*webpackChunkName:"MasrafFormu"*/
