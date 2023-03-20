@@ -1,18 +1,9 @@
 <template>
   <div>
     <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-10/12"></div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          style="
-            width: 220px;
-            margin-left: 5px;
-            float: right;
-            margin-top: -12px !important;
-          "
-          width="100%"
-          @click="ListeleClick()"
-        >LİSTELE & YENİLE</vs-button>
+      <div class="vx-col w-full lg:w-11/12"></div>
+      <div class="vx-col w-full lg:w-1/12">
+        <vs-button class="w-full" color="success" @click="ListeleClick()">YENİLE</vs-button>
       </div>
     </div>
 
@@ -31,36 +22,52 @@
             class="vx-col w-full"
             style="height:600px;overflow: auto;background-color:#dfdfdf"
           >
-            <table style="width:100%">
-              <tr @click="masrafSec(form)" class="w-full" v-for="form in formlar">
-                <vs-card
+            <div class="vx-row">
+              <div class="vx-col w-full" style="height:510px;overflow: auto;">
+                <table style="width:100%">
+                  <tr @click="masrafSec(form)" class="w-full" v-for="form in formlar">
+                    <vs-card
+                      class="w-full"
+                      style="height:100px"
+                      id="masraf"
+                      v-bind:style="`background-color:${(selectedMasraf &&  selectedMasraf.EVRAKNO == form.EVRAKNO) ? '#c1ffd1': 'white'}`"
+                    >
+                      <div class="vx-row" style="margin-top:5px">
+                        <div class="vx-col w-full lg:w-6/12">
+                          <h6>{{form.EVRAKNO}}</h6>
+                        </div>
+                        <div class="vx-col w-full lg:w-6/12" style="float:right">
+                          <h6 style="float:right">Detay</h6>
+                        </div>
+                      </div>
+                      <div class="vx-row" style="margin-top:15px">
+                        <div class="vx-col w-full lg:w-6/12">
+                          <h6>
+                            Oluşturan:
+                            <b>{{form.OLUSTURAN}}</b>
+                          </h6>
+                        </div>
+                        <div class="vx-col w-full lg:w-6/12" style="float:right">
+                          <h6 style="float:right">{{form.DURUM_AD }}</h6>
+                        </div>
+                      </div>
+                    </vs-card>
+                  </tr>
+                </table>
+              </div>
+            </div>
+            <div class="vx-row" style="margin-top:10px;" v-if="formDetaylari.length>0">
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-button
+                  color="warning"
                   class="w-full"
-                  style="height:100px"
-                  id="masraf"
-                  v-bind:style="`background-color:${(selectedMasraf &&  selectedMasraf.EVRAKNO == form.EVRAKNO) ? '#c1ffd1': 'white'}`"
-                >
-                  <div class="vx-row" style="margin-top:5px">
-                    <div class="vx-col w-full lg:w-6/12">
-                      <h6>{{form.EVRAKNO}}</h6>
-                    </div>
-                    <div class="vx-col w-full lg:w-6/12" style="float:right">
-                      <h6 style="float:right">Detay</h6>
-                    </div>
-                  </div>
-                  <div class="vx-row" style="margin-top:15px">
-                    <div class="vx-col w-full lg:w-6/12">
-                      <h6>
-                        Oluşturan:
-                        <b>{{form.OLUSTURAN}}</b>
-                      </h6>
-                    </div>
-                    <div class="vx-col w-full lg:w-6/12" style="float:right">
-                      <h6 style="float:right">{{form.DURUM_AD }}</h6>
-                    </div>
-                  </div>
-                </vs-card>
-              </tr>
-            </table>
+                  @click="()=>{duzeltPopup=true}"
+                >Düzeltme İste</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-button color="success" class="w-full" @click="()=>{onayPopup=true}">Onayla</vs-button>
+              </div>
+            </div>
           </vs-card>
         </div>
       </div>
@@ -115,14 +122,6 @@
               </tr>
             </table>
           </vs-card>
-        </div>
-        <div class="vx-row" style="margin-top:10px;" v-if="formDetaylari.length>0">
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-button color="warning" class="w-full" @click="editSend()">Düzeltme İste</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-button color="success" class="w-full" @click="okSend()">Onayla</vs-button>
-          </div>
         </div>
       </div>
       <div class="vx-col w-full lg:w-1/12"></div>
@@ -279,7 +278,12 @@
                           class="vx-col w-full lg:w-2/12"
                           v-for="document in masrafDetay.Documents"
                         >
-                          <img id="myImg" :src="document" width="100" height="100px" />
+                          <img
+                            :src="document"
+                            width="100"
+                            height="100px"
+                            @click="resimAc(document)"
+                          />
                         </div>
                       </div>
                     </vs-card>
@@ -291,6 +295,45 @@
         </div>
       </div>
     </div>
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="onayPopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Masraf Formunu Onaylamak İstediğinize Eminmisiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="okSend()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="duzeltPopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Masraf Formuna Düzeltme Talebinde Bulunmak İstediğinize Eminmisiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="editSend()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Resim" :active.sync="resimPopup">
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full">
+          <img :src="seciliResim" width="960" height="640" />
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
   
@@ -371,7 +414,6 @@ export default {
     return {
       selectedMasraf: [], // masraf renk değişimi için
       selectedDetay: [], //detay renk değişimi için
-
       formlar: [],
       formDetaylari: [],
       satirDetaylari: [],
@@ -396,22 +438,39 @@ export default {
         FATURANO: "",
         CARIACIKLAMA: "",
         Documents: []
-      }
+      },
+      resimPopup: false,
+      seciliResim: "",
+      onayPopup: false,
+      duzeltPopup: false,
+      olusturan: ""
     };
   },
   watch: {},
   created() {
     this.ListeleClick();
+    var user = JSON.parse(localStorage.getItem("UserData"));
+
+    this.olusturan = user.erpUserName;
     //this.getOdemeYontem();
     //this.getMasrafKodlari();
     //this.getParaBirimleri();
   },
 
   methods: {
+    closePopup() {
+      this.onayPopup = false;
+      this.duzeltPopup = false;
+    },
+    resimAc(document) {
+      this.seciliResim = "";
+      this.resimPopup = true;
+      this.seciliResim = document;
+    },
     async okSend() {
       this.kriterler1 = {
         metin1: this.selectedMasraf.EVRAKNO.trim(),
-        metin2: "02",
+        metin2: "04",
         queryKey: "MasrafFormuStatuDegistir"
       };
       await this.$http
@@ -419,7 +478,9 @@ export default {
         .then(response => {
           if (response.status == 200) {
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.onayPopup = false;
             this.ListeleClick();
+            notify("İşlem Başarılı", "success", 2000);
           }
         })
         .catch(error => {
@@ -433,8 +494,6 @@ export default {
         });
     },
     async editSend() {
-      console.log(this.selectedMasraf);
-
       this.kriterler1 = {
         metin1: this.selectedMasraf.EVRAKNO.trim(),
         metin2: "03",
@@ -445,7 +504,9 @@ export default {
         .then(response => {
           if (response.status == 200) {
             var cevap = JSON.parse(response.data.data.dataJson);
+            this.duzeltPopup = false;
             this.ListeleClick();
+            notify("İşlem Başarılı", "success", 2000);
           }
         })
         .catch(error => {
@@ -499,6 +560,7 @@ export default {
         .then(async response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+
             satirlar.forEach(or => {
               const reqItem = {
                 LINK: [],
@@ -582,7 +644,15 @@ export default {
         .then(response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            this.formlar = satirlar;
+            this.formlar = [];
+            satirlar.forEach(s => {
+              if (s.DURUM.trim() == "02") {
+                if (s.ONAYLAYAN.trim() == this.olusturan.trim()) {
+                  this.formlar.push(s);
+                }
+              }
+            });
+            //this.formlar = satirlar;
           }
         })
         .catch(error => {
