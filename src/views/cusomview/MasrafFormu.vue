@@ -49,7 +49,9 @@
                                   </h6>
                                 </div>
                                 <div class="vx-col w-full lg:w-6/12" style="float:right">
-                                  <h6 style="float:right">{{form.DURUM_AD }}</h6>
+                                  <h6
+                                    :style="` float:right;color: ${getRenkGorun(form.DURUM)};`"
+                                  >{{form.DURUM_AD }}</h6>
                                 </div>
                               </div>
                               <div class="vx-row" style="margin-top:5px">
@@ -158,11 +160,14 @@
                           </div>
                         </div>
                         <div class="vx-row" style="margin-top:10px">
-                          <div class="vx-col w-full lg:w-6/12">
+                          <div class="vx-col w-full lg:w-4/12">
                             <vs-button class="w-full" @click="masrafFormKaydet()">Kaydet</vs-button>
                           </div>
+                          <div class="vx-col w-full lg:w-4/12">
+                            <vs-button class="w-full" color="black" @click="evrakYazdir()">Yazdır</vs-button>
+                          </div>
 
-                          <div class="vx-col w-full lg:w-6/12">
+                          <div class="vx-col w-full lg:w-4/12">
                             <vs-button
                               class="w-full"
                               color="success"
@@ -571,14 +576,14 @@ export default {
   },
   methods: {
     async resimSil(document) {
-      console.log(document);
-      console.log(this.masrafDetay.Documents);
+      //console.log(document);
+      //console.log(this.masrafDetay.Documents);
 
       var satirlar = [];
       this.masrafDetay.Documents.forEach(s => {
         if (s != document) {
           satirlar.push(s);
-          console.log(s);
+          //console.log(s);
         }
       });
       this.masrafDetay.Documents = [];
@@ -697,7 +702,6 @@ export default {
       };
       this.formlar.push(reqItem);
     },
-
     async onaySend() {
       if (this.formDetaylari.length == 0) {
         notify("Onaya Gönderilecek Masraf Yok !", "error", 2000);
@@ -1094,6 +1098,22 @@ export default {
 
       this.$vs.loading.close();
     },
+    getRenkGorun(DURUM) {
+      switch (DURUM) {
+        case "01":
+          return "#585858";
+        case "02":
+          return "#0077F0";
+        case "03":
+          return "#DB4747";
+        case "04":
+          return "#00D13E";
+        case null:
+          return "#dfdfdf";
+        case "":
+          return "#dfdfdf";
+      }
+    },
     projeonSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -1138,7 +1158,66 @@ export default {
     closePopup() {
       this.masrafSilPopup = false;
     },
+    async evrakYazdir() {
+      var etiket = await this.etiketGetir("MasrafFormuYazdir");
+      //console.log(etiket);
+      var printContent = await this.icyazdir(etiket.labelData);
 
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    icyazdir(etiket) {
+      var satirlar = this.formDetaylari;
+      //console.log(satirlar);
+      //console.log(this.selectedMasraf);
+      var yenisatir = "";
+      var formSatir = [];
+      satirlar.forEach(s => {
+        yenisatir =
+          "<tr><th style='text-align: left;'>@MASRAF</th><th style='text-align: left;'>@ACIKLAMA</th><th style='text-align: left;'>@ODEMETURU</th><th style='text-align: left;'>@FIRMA</th><th style='text-align: left;'>@TARIH</th><th style='text-align: right;'>@TUTAR</th><th style='text-align: left;'>@PBR</th></tr>";
+        yenisatir = yenisatir.replaceAll(
+          "@MASRAF",
+          s.MASRAFKODU + " - " + s.MASRAFADI
+        );
+        yenisatir = yenisatir.replaceAll("@ACIKLAMA", s.ACIKLAMA);
+        yenisatir = yenisatir.replaceAll("@ODEMETURU", s.ODEMETURU);
+        yenisatir = yenisatir.replaceAll(
+          "@FIRMA",
+          s.CARIAD == "" ? s.CARIACIKLAMA : s.CARIAD
+        );
+        yenisatir = yenisatir.replaceAll("@TARIH", this.selectedMasraf.TARIH);
+        yenisatir = yenisatir.replaceAll("@TUTAR", s.TUTAR);
+        yenisatir = yenisatir.replaceAll("@PBR", s.PBR);
+
+        formSatir.push(yenisatir);
+      });
+
+      formSatir = formSatir.toString().replaceAll(",", "");
+      etiket = etiket.replaceAll("@YeniSatir", formSatir);
+      etiket = etiket.replaceAll("@FORMNO", this.selectedMasraf.EVRAKNO);
+      etiket = etiket.replaceAll("@DEPARTMAN", "");
+      etiket = etiket.replaceAll("@OLUSTURAN", this.selectedMasraf.OLUSTURAN);
+      etiket = etiket.replaceAll("@ONAYLAYAN", this.selectedMasraf.ONAYLAYAN);
+      etiket = etiket.replaceAll("@TARIH", this.selectedMasraf.TARIH);
+
+      return etiket;
+    },
+    async etiketGetir(selectedEtiket) {
+      var response = await this.$http.get(
+        "v1/User/GetLabel?key=" + selectedEtiket
+      );
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
     async getOdemeYontem() {
       this.kriterler1 = {
         queryKey: "MasrafFormuOdemeTurleri"
