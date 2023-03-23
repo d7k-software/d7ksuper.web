@@ -525,6 +525,7 @@
     <satin-alma-talep-onay v-if="type == 0 && comp.key == 'SatinAlmaTalepOnay'" :comp="comp" />
     <calisma-sayfasi v-if="type == 0 && comp.key == 'CalismaSayfasi'" :comp="comp" />
     <masraf-formu v-if="type == 0 && comp.key == 'MasrafFormu'" :comp="comp" />
+    <satis-siparisleri v-if="type == 0 && comp.key == 'SatisSiparisleri'" :comp="comp" />
   </div>
 </template>
 
@@ -873,6 +874,11 @@ export default {
       import(
         /*webpackChunkName:"MasrafFormu"*/
         "../cusomview/MasrafFormu.vue"
+      ),
+    "satis-siparisleri": () =>
+      import(
+        /*webpackChunkName:"SatisSiparisleri"*/
+        "../cusomview/SatisSiparisleri.vue"
       ),
 
     //"dinamic-master-table": DinamicMasterTable,

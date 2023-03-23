@@ -28,10 +28,7 @@
         >
           <DxPaging :enabled="true" />
 
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
           <DxColumnFixing :enabled="true" />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
@@ -40,11 +37,7 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            :allow-deleting="false"
-          />
+          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
 
           <DxColumn
             :width="80"
@@ -56,7 +49,7 @@
           <DxColumn
             data-field="MPSNO"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="MPS No"
             :allow-editing="false"
           />
@@ -64,7 +57,7 @@
           <DxColumn
             data-field="LOTNUMBER"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Lot No"
             :allow-editing="false"
           />
@@ -74,20 +67,15 @@
             caption="Tarih"
             :allow-editing="false"
             data-type="date"
-          >
-          </DxColumn>
+          ></DxColumn>
           <DxColumn
             data-field="SERINO"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Seri No"
             :allow-editing="false"
           />
-          <DxColumn
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
 
           <DxColumn
@@ -96,33 +84,15 @@
             caption="Üretim Miktarı"
             alignment="right"
             format="#,##0.###"
-            dataType="number"
+            data-type="number"
             :allow-editing="false"
-          >
-          </DxColumn>
-          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false">
-          </DxColumn>
+          ></DxColumn>
+          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false"></DxColumn>
 
-          <DxColumn
-            data-field="TEZGAH"
-            caption="Tezgah"
-            :allow-editing="true"
-          />
-          <DxColumn
-            data-field="TEZGAHADI"
-            caption="Tezgah Ad"
-            :allow-editing="true"
-          />
-          <DxColumn
-            data-field="OPERSYON"
-            caption="Operasyon"
-            :allow-editing="true"
-          />
-          <DxColumn
-            data-field="OPERASYONADI"
-            caption="Operasyon Ad"
-            :allow-editing="true"
-          />
+          <DxColumn data-field="TEZGAH" caption="Tezgah" :allow-editing="true" />
+          <DxColumn data-field="TEZGAHADI" caption="Tezgah Ad" :allow-editing="true" />
+          <DxColumn data-field="OPERSYON" caption="Operasyon" :allow-editing="true" />
+          <DxColumn data-field="OPERASYONADI" caption="Operasyon Ad" :allow-editing="true" />
 
           <DxColumn
             :width="100"
@@ -148,15 +118,8 @@
                   }
                 "
               >
-                <vx-tooltip
-                  text="Yazdır"
-                  style="text-align: center; margin: auto"
-                >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-printer"
-                  />
+                <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
                 </vx-tooltip>
               </vs-button>
             </div>
@@ -164,12 +127,7 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="yazdirPopup"
-    >
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="yazdirPopup">
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <vs-table width="100%" height="100%" :data="[1, 2, 3]">
@@ -195,8 +153,7 @@
                           yazdir(selectedRow);
                         }
                       "
-                      >Yazdır</vs-button
-                    >
+                    >Yazdır</vs-button>
                   </vs-td>
                 </vs-tr>
               </tbody>
@@ -256,7 +213,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
   DxTotalItem,
-  DxSummary,
+  DxSummary
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -318,7 +275,7 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker,
+    DatePicker
   },
   data() {
     return {
@@ -326,14 +283,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
       languages: lang,
@@ -343,7 +300,7 @@ export default {
       yazdirPopup: false,
       selectedDate: new Date(),
       serinoQr: "",
-      barcode: "bos",
+      barcode: "bos"
     };
   },
 
@@ -352,28 +309,28 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
         metin1: moment(this.selectedDate).format("YYYY/MM/DD"),
-        queryKey: "CalismaBildirimKayitlariGetir",
+        queryKey: "CalismaBildirimKayitlariGetir"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -381,13 +338,13 @@ export default {
             });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -465,8 +422,8 @@ export default {
       } else {
         return "HATA";
       }
-    },
-  },
+    }
+  }
 };
 </script> 
 <style type="text/css">
