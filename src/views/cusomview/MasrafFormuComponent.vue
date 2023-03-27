@@ -147,6 +147,19 @@
                 <div class="vx-row" style="margin-top:10px">
                   <div class="vx-col w-full">
                     <h6>
+                      <b>Tarih</b>
+                    </h6>
+                    <vs-input
+                      v-model="masrafDetay.TARIH"
+                      disabled
+                      class="w-full"
+                      style="background-color:white;color:black !important"
+                    ></vs-input>
+                  </div>
+                </div>
+                <div class="vx-row" style="margin-top:10px">
+                  <div class="vx-col w-full">
+                    <h6>
                       <b>Masraf Kodu</b>
                     </h6>
                     <vs-input
@@ -437,7 +450,8 @@ export default {
         EFATURAMI: null,
         FATURANO: "",
         CARIACIKLAMA: "",
-        Documents: []
+        Documents: [],
+        TARIH: ""
       },
       resimPopup: false,
       seciliResim: "",
@@ -540,6 +554,7 @@ export default {
       this.masrafDetay.FATURANO = this.satirDetaylari.FATURANO;
       this.masrafDetay.CARIACIKLAMA = this.satirDetaylari.CARIACIKLAMA;
       this.masrafDetay.Documents = this.satirDetaylari.LINK;
+      this.masrafDetay.TARIH = this.satirDetaylari.TARIH;
     },
     //2.Seçme alanı bu kısımda seçilen evrak satır bilgileri cagırılıp ve dokumanlar cagırılıp listedeki srnumlar ile eşleştirilip detaylara dağıtılıyor.
     async masrafSec(form) {
@@ -579,7 +594,8 @@ export default {
                 PBR: or.PBR,
                 EFATURAMI: or.EFATURAMI,
                 FATURANO: or.FATURANO,
-                CARIACIKLAMA: or.CARIACIKLAMA
+                CARIACIKLAMA: or.CARIACIKLAMA,
+                TARIH: or.TARIH
               };
               this.formDetaylari.push(reqItem);
             });

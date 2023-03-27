@@ -199,6 +199,21 @@
                             <div class="vx-row" style="margin-top:10px">
                               <div class="vx-col w-full">
                                 <h6>
+                                  <b>Tarih</b>
+                                </h6>
+                                <datepicker
+                                  v-model="masrafDetay.TARIH"
+                                  @input="dateChange()"
+                                  :language="languages.tr"
+                                  :format="format"
+                                  monday-first
+                                  weekStart="0"
+                                />
+                              </div>
+                            </div>
+                            <div class="vx-row" style="margin-top:10px">
+                              <div class="vx-col w-full">
+                                <h6>
                                   <b>Masraf Kodu</b>
                                 </h6>
                                 <vs-select
@@ -478,9 +493,12 @@ import ArrayStore from "devextreme/data/array_store";
 import axios from "axios";
 import vSelect from "vue-select";
 import MasrafFormuComponent from "./MasrafFormuComponent.vue";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
 export default {
   props: ["url", "comp"],
   components: {
+    Datepicker,
     DxDataGrid,
     DxColumn,
     DxExport,
@@ -526,6 +544,8 @@ export default {
           key: "ID"
         })
       }),
+      languages: lang,
+      format: "yyyy/MM/dd",
       formlar: [], //Masraf Formları
       formDetaylari: [], //Masraf Formu Satırları
       urlRequest: "",
@@ -555,7 +575,8 @@ export default {
         EFATURAMI: false,
         FATURANO: "",
         CARIACIKLAMA: "",
-        Documents: []
+        Documents: [],
+        TARIH: ""
       },
       resimPopup: false,
       seciliResim: "",
@@ -684,7 +705,8 @@ export default {
         PBR: "",
         EFATURAMI: false,
         FATURANO: "",
-        CARIACIKLAMA: ""
+        CARIACIKLAMA: "",
+        TARIH: moment(new Date()).format("YYYY/MM/DD")
       };
       this.formDetaylari.push(reqItem);
     },
@@ -731,6 +753,10 @@ export default {
             position: "top-center"
           });
         });
+    },
+    async dateChange() {
+      var tarih = moment(new Date(this.masrafDetay.TARIH)).format("YYYY/MM/DD");
+      this.masrafDetay.TARIH = tarih;
     },
     //Masraf detay ekranındaki kaydet Resim yükleme alanı
     // MASRAF kaydet sonra çalışıyor
@@ -828,6 +854,7 @@ export default {
           s.EFATURAMI = this.masrafDetay.EFATURAMI;
           s.FATURANO = this.masrafDetay.FATURANO;
           s.ACIKLAMA = this.masrafDetay.ACIKLAMA;
+          s.TARIH = this.masrafDetay.TARIH;
           s.ODEMETURU = this.masrafDetay.ODEMETURU;
           s.CARIAD = this.masrafDetay.CARI.AD;
           s.CARIKOD = this.masrafDetay.CARI.KOD;
@@ -955,6 +982,7 @@ export default {
         AD: detay.PROJEADI
       };
       this.masrafDetay.PROJE = projeItem;
+      this.masrafDetay.TARIH = detay.TARIH;
     },
     //2.Seçme alanı bu kısımda seçilen evrak satır bilgileri cagırılıp ve dokumanlar cagırılıp listedeki srnumlar ile eşleştirilip detaylara dağıtılıyor.
     async masrafSec(form) {
@@ -995,10 +1023,12 @@ export default {
                 PBR: or.PBR,
                 EFATURAMI: or.EFATURAMI,
                 FATURANO: or.FATURANO,
-                CARIACIKLAMA: or.CARIACIKLAMA
+                CARIACIKLAMA: or.CARIACIKLAMA,
+                TARIH: or.TARIH
               };
               i = i + 1;
               this.formDetaylari.push(reqItem);
+              // console.log(this.formDetaylari);
             });
             // bu kısımda document cagirip dagitim yapıcam.
             this.kriterler1 = {
