@@ -5,7 +5,7 @@
         <vs-radio
           color="success"
           v-model="acikkapali"
-          vs-value="Y"
+          vs-value="A"
           style="width: 190px"
         >Onay Bekleyenler</vs-radio>
       </div>
@@ -317,7 +317,7 @@ export default {
         my: "top",
         offset: { y: 10 }
       },
-      acikkapali: "Y",
+      acikkapali: "A",
       selectedRow: "",
       popupDetay: false,
       columns: [

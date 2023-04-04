@@ -1220,7 +1220,7 @@ export default {
           "@FIRMA",
           s.CARIAD == "" ? s.CARIACIKLAMA : s.CARIAD
         );
-        yenisatir = yenisatir.replaceAll("@TARIH", this.selectedMasraf.TARIH);
+        yenisatir = yenisatir.replaceAll("@TARIH", s.TARIH);
         yenisatir = yenisatir.replaceAll("@TUTAR", s.TUTAR);
         yenisatir = yenisatir.replaceAll("@PBR", s.PBR);
 

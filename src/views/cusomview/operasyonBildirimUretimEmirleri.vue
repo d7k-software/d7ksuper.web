@@ -4451,6 +4451,7 @@ export default {
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
+      console.log(selectedEtiketRow);
       if (
         this.uretimBildir.lotFormat == null ||
         this.uretimBildir.lotFormat == ""
@@ -4514,13 +4515,16 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      var KGRDATA = 0;
-      if (data.KGRSAY == 0 || data.KGRSAY == "") {
-        KGRDATA = "";
-      } else {
-        KGRDATA = data.KGRSAY;
-      }
-      etiket = etiket.replaceAll("@KGR", KGRDATA);
+      // var KGRDATA = 0;
+      // if (data.KGRSAY == 0 || data.KGRSAY == "") {
+      //   KGRDATA = "";
+      // } else {
+      //   KGRDATA = data.KGRSAY;
+      // }
+      etiket = etiket.replaceAll(
+        "@KGR",
+        data.EXPCTGNO == null ? "" : data.EXPCTGNO
+      );
       etiket = etiket.replaceAll(
         "@SAAT",
         moment(new Date()).format("HH:mm:ss")

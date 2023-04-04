@@ -611,6 +611,24 @@ export default {
         },
         {
           visibleIndex: 25,
+          caption: "FL İşçilik",
+          dataField: "FL_ISCILIK",
+          visible: true,
+          format: "#,##0.###",
+          dataType: "number",
+          width: "120px"
+        },
+        {
+          visibleIndex: 26,
+          caption: "FL LME",
+          dataField: "FL_LME",
+          visible: true,
+          format: "#,##0.###",
+          dataType: "number",
+          width: "120px"
+        },
+        {
+          visibleIndex: 27,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
