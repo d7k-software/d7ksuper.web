@@ -224,10 +224,10 @@
                       style="width: 90px"
                       color="#007AAE"
                       size="small"
-                      @click="detayGit(data)"
                       v-if="data.data.SATIRID != null"
+                      @click="detayGit(data)"
                     >Detay</vs-button>
-
+                    <!-- v-if="data.data.SATIRID != null" -->
                     <vs-button
                       color="danger"
                       style="
@@ -3147,7 +3147,7 @@ export default {
           if (response.status == 200) {
             notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            console.log(satirlar);
             this.barcodeCode = "";
             this.lotformatgetir();
 
@@ -4521,6 +4521,34 @@ export default {
       // } else {
       //   KGRDATA = data.KGRSAY;
       // }
+      //data.EXPCTGNO = "A.KIZ";
+
+      if (data.EXPCTGNO == "R.KAHVE") {
+        etiket = etiket.replaceAll("@KGR", "кофе");
+      } else if (data.EXPCTGNO == "R.NANE") {
+        etiket = etiket.replaceAll("@KGR", "мята");
+      } else if (data.EXPCTGNO == "R.KIZ") {
+        etiket = etiket.replaceAll("@KGR", "ДЕВОЧКА");
+      } else if (data.EXPCTGNO == "R.ERKEK") {
+        etiket = etiket.replaceAll("@KGR", "МУЖСКОЙ");
+      } else if (data.EXPCTGNO == "A.ERKEK") {
+        etiket = etiket.replaceAll("@KGR", "ذكر");
+      } else if (data.EXPCTGNO == "A.KIZ") {
+        etiket = etiket.replaceAll("@KGR", "بنت");
+      } else {
+        etiket = etiket.replaceAll(
+          "@KGR",
+          data.EXPCTGNO == null ? "" : data.EXPCTGNO
+        );
+      }
+
+      //кофе R.KAHVE
+      //мята R.NANE
+      //ДЕВОЧКА R.KIZ
+      // МУЖСКОЙ R.ERKEK
+      //ذكر A.ERKEK
+      //بنت A.KIZ
+
       etiket = etiket.replaceAll(
         "@KGR",
         data.EXPCTGNO == null ? "" : data.EXPCTGNO
@@ -4758,6 +4786,8 @@ export default {
           key: "ID"
         })
       });
+      // this.detayGor.evrakNo
+      // var evrakno = "U.30311.040 - 0001";
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.detayGor.evrakNo,
