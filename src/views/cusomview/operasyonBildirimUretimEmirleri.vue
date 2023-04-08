@@ -2886,6 +2886,15 @@ export default {
         this.uretimBildir.lotNoFormatli =
           "L: " + moment(this.uretimBildir.sktDate).format("MMM/DD/YYYY");
       }
+      if (this.uretimBildir.lotFormat == "TLS15") {
+        this.uretimBildir.lotNoFormatli =
+          " E.D " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY") +
+          " L.N: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "/" +
+          moment(this.uretimBildir.sktDate).format("YY");
+      }
     },
     // Yılın Kaçıncı günü hesabı
     dayOfTheYear(date) {
