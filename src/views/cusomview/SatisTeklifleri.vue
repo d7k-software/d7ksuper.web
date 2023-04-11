@@ -160,7 +160,7 @@
             <div class="vx-col w-full">
               <div class="vx-col w-full" style="display: none">
                 <DxDateBox
-                  placeholder="Sevk Tarihi"
+                  placeholder="Geçerlilik Tarihi"
                   :value="bugun"
                   type="date"
                   v-model="TEKL40E.REFTARIH1"
@@ -247,7 +247,8 @@
           color="success"
           class="lg:w-full"
           style="height: 83px; padding: 0"
-          @click="evrakYazdir()"
+          v-if="TEKL40E.EVRAKNO!=''"
+          @click="yazdirPopupAktif()"
         >
           <feather-icon icon="PrinterIcon"></feather-icon>
           <br />Yazdır
@@ -331,14 +332,14 @@
           <DxColumn :width="80" data-field="REFTEXT02" caption="Dış Renk" :allow-editing="true" />
 
           <DxColumn
-            :width="500"
+            :width="340"
             data-field="FOACIKLAMA"
             caption="Özellikleri"
             :allow-editing="false"
             :visible="true"
           ></DxColumn>
 
-          <DxColumn :width="190" data-field="NOTES" caption="Ek Notlar" :allow-editing="true" />
+          <DxColumn :width="140" data-field="NOTES" caption="Ek Notlar" :allow-editing="true" />
 
           <DxColumn
             :width="60"
@@ -352,12 +353,12 @@
 
           <DxColumn
             :width="90"
-            data-field="OR_FIYAT"
+            data-field="B_OR_FIYAT_1"
             format="#,##0.00"
             alignment="right"
             data-type="number"
             caption="Birim Fiyat"
-            :visible="false"
+            :visible="true"
           />
           <DxColumn
             :width="80"
@@ -368,7 +369,7 @@
             caption="Tutar"
             :allow-editing="false"
             :calculate-cell-value="orTutarHesapla"
-            :visible="false"
+            :visible="true"
           />
 
           <DxColumn
@@ -381,71 +382,9 @@
             :visible="false"
           />
 
-          <DxColumn :width="90" data-field="PRICEUNIT" caption="Para Birimi" :visible="false">
+          <DxColumn :width="90" data-field="PRICEUNIT_1" caption="Para Birimi" :visible="true">
             <DxLookup :data-source="parabirimleri" display-expr="KOD" value-expr="KOD" />
           </DxColumn>
-
-          <DxColumn
-            :width="90"
-            data-field="TL_TUTAR"
-            format="#,##0.00"
-            alignment="right"
-            data-type="number"
-            caption="TL Tutar"
-            :allow-editing="false"
-            :calculate-cell-value="tlTutarHesapla"
-            :visible="false"
-          />
-          <DxColumn
-            :width="80"
-            data-field="OR_TISKONTO_1"
-            format="#,##0.00"
-            alignment="right"
-            data-type="number"
-            caption="İskonto"
-            :visible="false"
-          />
-          <DxColumn
-            :width="90"
-            data-field="OR_ISKONTOLU_TUTAR"
-            format="#,##0.00"
-            alignment="right"
-            data-type="number"
-            caption="Net Tutar"
-            :allow-editing="false"
-            :visible="false"
-            :calculate-cell-value="iskontoluTutarHesapla"
-          />
-          <DxColumn
-            :width="110"
-            data-field="RTESTARIH"
-            data-type="date"
-            caption="Teslim Tarihi"
-            :visible="false"
-          />
-
-          <DxColumn
-            :width="120"
-            data-field="SEVK_MIKTAR"
-            caption="Sevk Miktar"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-            :allow-editing="false"
-            :visible="false"
-          ></DxColumn>
-
-          <DxColumn
-            :width="120"
-            data-field="BAKIYE_MIKTAR"
-            caption="Bakiye Miktar"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-            :allow-editing="false"
-            :calculate-cell-value="bakiyeHesapla"
-            :visible="false"
-          ></DxColumn>
 
           <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template1"></DxColumn>
 
@@ -493,13 +432,6 @@
           <DxSummary>
             <DxTotalItem
               column="OR_TUTAR"
-              value-format="#,##0.00"
-              summary-type="sum"
-              display-format="{0}"
-              alignment="right"
-            />
-            <DxTotalItem
-              column="TL_TUTAR"
               value-format="#,##0.00"
               summary-type="sum"
               display-format="{0}"
@@ -882,6 +814,152 @@
         </DxDataGrid>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Logo Seçim"
+      height="auto"
+      :active.sync="yazdirPopup"
+      style="z-index:9 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>İskonto Tutarı</span>
+          <vs-input class="w-full" v-model="TEKL40E.ISKONTO" type="number" />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Navlun</span>
+          <vs-input class="w-full" v-model="TEKL40E.NAVLUN" type="number" />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Sigorta</span>
+          <vs-input class="w-full" v-model="TEKL40E.SIGORTA" type="number" />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Kargo</span>
+          <vs-input class="w-full" v-model="TEKL40E.KARGO" type="number" />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Vade</span>
+          <vs-input class="w-full" v-model="TEKL40E.VADE" type="number" />
+        </div>
+        <div class="vx-col sm:w-2/12 w-full">
+          <span>Geçerlilik</span>
+          <DxDateBox
+            style="z-index:10 !important"
+            placeholder="Tarih"
+            :value="bugun"
+            type="date"
+            v-model="TEKL40E.GECERLILIK"
+            :format="kriterDateFormat"
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col w-full">
+          <vs-button color="success" class="w-full" @click="popupKaydet()">Kaydet</vs-button>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>1.Özel Satır Başlığı</span>
+          <vs-input class="w-full" v-model="reftext01" />
+        </div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>1.Özel Satır Değeri</span>
+          <vs-input class="w-full" v-model="refnum01" type="number" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>2.Özel Satır Başlığı</span>
+          <vs-input class="w-full" v-model="reftext02" />
+        </div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>2.Özel Satır Değeri</span>
+          <vs-input class="w-full" v-model="refnum02" type="number" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>3.Özel Satır Başlığı</span>
+          <vs-input class="w-full" v-model="reftext03" />
+        </div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <span>3.Özel Satır Değeri</span>
+          <vs-input class="w-full" v-model="refnum03" type="number" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1, 2, 3]" style="color: red">
+            <template style="border: 1px solid #f8f8f8">
+              <vs-th style="border: none; text-align: center">Etiket Adı</vs-th>
+              <vs-th style="border: none; text-align: center">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>Alaska Logo</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      @click="
+                        () => {
+                          selectedLogo = 'https://link.d7ksuper.com/logo/alaska.png';
+                          evrakYazdir();
+                        }
+                      "
+                    >Alaska Logo</vs-button>
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>Cold Logo</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      @click="
+                        () => {
+                          selectedLogo = 'https://link.d7ksuper.com/logo/coldco.png';
+                          evrakYazdir();
+                        }
+                      "
+                    >Cold Logo</vs-button>
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>Alascold Logo</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      class="w-full"
+                      @click="
+                        () => {
+                          selectedLogo = 'https://link.d7ksuper.com/logo/alascold.png';
+                          evrakYazdir();
+                        }
+                      "
+                    >AlasCold Logo</vs-button>
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1125,7 +1203,13 @@ export default {
         NOT3: "",
         NOT4: "",
         RNOT1: "",
-        RNOT2: ""
+        RNOT2: "",
+        NAVLUN: 0,
+        SIGORTA: 0,
+        ISKONTO: 0,
+        KARGO: 0,
+        VADE: 0,
+        GECERLILIK: moment(new Date()).format("DD/MM/YYYY")
       },
       gk_1_leri: null,
       TEKL40T: [
@@ -1137,9 +1221,9 @@ export default {
           AD: "",
           SF_MIKTAR: 0,
           SF_SF_UNIT: "",
-          OR_FIYAT: 0,
+          B_OR_FIYAT_1: 0,
           KUR: 0,
-          PRICEUNIT: "",
+          PRICEUNIT_1: "",
           OR_TISKONTO_1: 0,
           SEVK_MIKTAR: 0,
           BAKIYE: 0,
@@ -1190,11 +1274,193 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
-      aktifPopupAc: false
+      aktifPopupAc: false,
+      yazdirPopup: false,
+      selectedLogo: "",
+      refnum01: 0,
+      refnum02: 0,
+      refnum03: 0,
+      reftext01: "",
+      reftext02: "",
+      reftext03: ""
     };
   },
 
   methods: {
+    //yazdırma popup açarken alan temizliyorum
+    async yazdirPopupAktif() {
+      this.yazdirPopup = true;
+      this.reftext01 = "";
+      this.reftext02 = "";
+      this.reftext03 = "";
+      this.refnum01 = 0;
+      this.refnum02 = 0;
+      this.refnum03 = 0;
+    },
+    // Popup içinde kaydet butonu aynı işlev ile ama popup kapatmalı
+    async popupKaydet() {
+      this.yazdirPopup = false;
+      if (
+        this.TEKL40E.SHIPTO_UNVAN_2.trim().length > 50 ||
+        this.TEKL40E.SEVKADRESI_1.trim().length > 50 ||
+        this.TEKL40E.SEVKADRESI_2.trim().length > 50 ||
+        this.TEKL40E.SEVKADRESI_3.trim().length > 50
+      ) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Sevk Adresi satır 50 karekteri geçmemeli.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
+
+      if (
+        this.TEKL40E.SIPLEILGILINOTLAR_1.trim().length > 70 ||
+        this.TEKL40E.SIPLEILGILINOTLAR_2.trim().length > 70 ||
+        this.TEKL40E.SIPLEILGILINOTLAR_3.trim().length > 70 ||
+        this.TEKL40E.SIPLEILGILINOTLAR_4.trim().length > 70
+      ) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "sipariş Notları satır 70 karekteri geçmemeli.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
+
+      var satirdata = this.dataSource.store()._array;
+      const req = [];
+      satirdata.forEach(or => {
+        const reqItem = {
+          ACIKKAPALI: or.ACIKKAPALI,
+          ID: or.ID,
+          KOD: or.KOD,
+          FOKOD: or.FOKOD,
+          AD: or.AD,
+          SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: or.SF_SF_UNIT,
+          B_OR_FIYAT_1: or.B_OR_FIYAT_1,
+          KUR: or.KUR,
+          PRICEUNIT_1: or.PRICEUNIT_1,
+          OR_TISKONTO_1: or.OR_TISKONTO_1,
+          RTESTARIH: or.RTESTARIH,
+          SGK_1: or.SGK_1,
+          SGK_2: or.SGK_2,
+          SGK_3: or.SGK_3,
+          REFTEXT01: or.REFTEXT01,
+          REFTEXT02: or.REFTEXT02,
+          NOTES: or.NOTES
+        };
+        req.push(reqItem);
+      });
+
+      var jsonmodel = {
+        EVRAKNO: this.TEKL40E.EVRAKNO,
+        MUSTERIKODU: this.secilenMusteri.KOD,
+        SIPLEILGILINOTLAR_1: this.TEKL40E.SIPLEILGILINOTLAR_1.trim(),
+        SIPLEILGILINOTLAR_2: this.TEKL40E.SIPLEILGILINOTLAR_2.trim(),
+        SIPLEILGILINOTLAR_3: this.TEKL40E.SIPLEILGILINOTLAR_3.trim(),
+        SIPLEILGILINOTLAR_4: this.TEKL40E.SIPLEILGILINOTLAR_4.trim(),
+        SIPIVEREN: this.TEKL40E.SIPIVEREN,
+        SIPIALAN: this.secilenSipiAlan == null ? "" : this.secilenSipiAlan.KOD,
+        GK_1: this.TEKL40E.GK_1,
+        TARIH: this.formatDate(this.TEKL40E.TARIH),
+        REFTARIH1: this.formatDate(this.TEKL40E.REFTARIH1),
+        SHIPTO_UNVAN_1: this.TEKL40E.SHIPTO_UNVAN_1.trim(),
+        SHIPTO_UNVAN_2: this.TEKL40E.SHIPTO_UNVAN_2.trim(),
+        SEVKADRESI_1: this.TEKL40E.SEVKADRESI_1.trim(),
+        SEVKADRESI_2: this.TEKL40E.SEVKADRESI_2.trim(),
+        SEVKADRESI_3: this.TEKL40E.SEVKADRESI_3.trim(),
+
+        NOT1: this.TEKL40E.NOT1.trim(),
+        NOT2: this.TEKL40E.NOT2.trim(),
+        NOT3: this.TEKL40E.NOT3.trim(),
+        NOT4: this.TEKL40E.NOT4.trim(),
+        RNOT1: this.TEKL40E.RNOT1.trim(),
+        RNOT2: this.TEKL40E.RNOT2.trim(),
+        NAVLUN: this.TEKL40E.NAVLUN,
+        SIGORTA: this.TEKL40E.SIGORTA,
+        ISKONTO: this.TEKL40E.ISKONTO,
+        KARGO: this.TEKL40E.KARGO,
+        VADE: this.TEKL40E.VADE,
+        GECERLILIK: this.TEKL40E.GECERLILIK,
+
+        data: req
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "YeniTeklifOlustur2",
+        MacroName: "D7KSUP009",
+        JsonParams: jsonconvert
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+
+      if (response0.succeeded == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response0.message,
+          acceptText: "Kapat",
+          accept: null
+        });
+        this.$vs.loading.close();
+
+        return;
+      }
+
+      try {
+        var response = JSON.parse(response0.data.data);
+        this.$vs.loading.close();
+        if (response == null) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "Evrak İşlenirken Hata Oluştu.!",
+            acceptText: "Kapat",
+            accept: null
+          });
+          return;
+        }
+
+        if (response.result == false) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: response.message,
+            acceptText: "Kapat",
+            accept: null
+          });
+        } else {
+          this.$vs.dialog({
+            color: "success",
+            title: "Başarılı",
+            text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+            acceptText: "Kapat",
+            accept: null
+          });
+          this.EvrakYukle(this.TEKL40E.EVRAKNO, "");
+        }
+      } catch {
+        this.$vs.loading.close();
+
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
+    },
+
     async siparisAc(data) {
       this.siparisSecPopup = false;
 
@@ -1210,7 +1476,7 @@ export default {
     async siparisSec() {
       this.siparisSecPopup = true;
       this.kriterler1 = {
-        queryKey: "FoSatisEvraklariGetir"
+        queryKey: "FoSatisEvraklariGetirTeklif"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1504,13 +1770,13 @@ export default {
       }
     },
     orTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT;
+      return row.SF_MIKTAR * row.B_OR_FIYAT_1;
     },
     tlTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT * row.KUR;
+      return row.SF_MIKTAR * row.B_OR_FIYAT_1 * row.KUR;
     },
     iskontoluTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT - row.OR_TISKONTO_1;
+      return row.SF_MIKTAR * row.B_OR_FIYAT_1 - row.OR_TISKONTO_1;
     },
     bakiyeHesapla(row) {
       return row.SF_MIKTAR - row.SEVK_MIKTAR;
@@ -1610,12 +1876,13 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource"
+        queryKey: "UrunkodAdSourceTeklif"
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(res => {
           vm.urunler = JSON.parse(res.data.data.dataJson);
+
           loading(false);
         });
     },
@@ -1758,9 +2025,9 @@ export default {
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
-          OR_FIYAT: or.OR_FIYAT,
+          B_OR_FIYAT_1: or.B_OR_FIYAT_1,
           KUR: or.KUR,
-          PRICEUNIT: or.PRICEUNIT,
+          PRICEUNIT_1: or.PRICEUNIT_1,
           OR_TISKONTO_1: or.OR_TISKONTO_1,
           RTESTARIH: or.RTESTARIH,
           SGK_1: or.SGK_1,
@@ -1797,13 +2064,20 @@ export default {
         NOT4: this.TEKL40E.NOT4.trim(),
         RNOT1: this.TEKL40E.RNOT1.trim(),
         RNOT2: this.TEKL40E.RNOT2.trim(),
+        NAVLUN: this.TEKL40E.NAVLUN,
+        SIGORTA: this.TEKL40E.SIGORTA,
+        ISKONTO: this.TEKL40E.ISKONTO,
+        KARGO: this.TEKL40E.KARGO,
+        VADE: this.TEKL40E.VADE,
+        GECERLILIK: this.TEKL40E.GECERLILIK,
+
         data: req
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "YeniTeklifOlustur",
+        FunctionName: "YeniTeklifOlustur2",
         MacroName: "D7KSUP009",
         JsonParams: jsonconvert
       };
@@ -1989,7 +2263,7 @@ export default {
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "TEKL40E",
-          queryKey: "SonEvrakNoGetir"
+          queryKey: "SonEvrakNoGetirTeklif"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -2002,7 +2276,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "TEKL40E",
-          queryKey: "IlkEvrakNoGetir"
+          queryKey: "IlkEvrakNoGetirTeklif"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -2016,7 +2290,7 @@ export default {
         this.kriterler1 = {
           metin1: "TEKL40E WHERE",
           metin2: evrakno,
-          queryKey: "BirOncekiEvrakNoGetir"
+          queryKey: "BirOncekiEvrakNoGetirTeklif"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -2030,7 +2304,7 @@ export default {
         this.kriterler1 = {
           metin1: "TEKL40E WHERE",
           metin2: evrakno,
-          queryKey: "BirSonrakiEvrakNoGetir"
+          queryKey: "BirSonrakiEvrakNoGetirTeklif"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -2069,7 +2343,7 @@ export default {
           KOD: degerE[0].SIPIALAN,
           AD: degerE[0].SIPIALAN_AD
         };
-        console.log(degerE[0]);
+
         this.TEKL40E.SIPIVEREN = degerE[0].SIPIVEREN.trim();
         this.getgk_1_leri(degerE[0].GK_1 !== "" ? degerE[0].GK_1 : null);
         this.TEKL40E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1.trim();
@@ -2090,6 +2364,13 @@ export default {
         this.TEKL40E.NOT4 = degerE[0].NOT4.trim();
         this.TEKL40E.RNOT1 = degerE[0].RNOT1.trim();
         this.TEKL40E.RNOT2 = degerE[0].RNOT2.trim();
+        //
+        this.TEKL40E.NAVLUN = degerE[0].NAVLUN;
+        this.TEKL40E.SIGORTA = degerE[0].SIGORTA;
+        this.TEKL40E.ISKONTO = degerE[0].ISKONTO;
+        this.TEKL40E.KARGO = degerE[0].KARGO;
+        this.TEKL40E.VADE = degerE[0].VADE;
+        this.TEKL40E.GECERLILIK = degerE[0].GECERLILIK;
 
         this.kriterler1 = {
           metin1: this.TEKL40E.EVRAKNO,
@@ -2101,7 +2382,6 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
-        console.log("Deger", degerT);
 
         degerT.forEach(or => {
           or.LINK =
@@ -2128,12 +2408,12 @@ export default {
           ACIKKAPALI: "",
           FOKOD: "",
           KOD: this.secilenUrun.KOD,
-          AD: this.secilenUrun.AD,
+          AD: this.secilenUrun.KOD2,
           SF_MIKTAR: 0,
           SF_SF_UNIT: this.secilenUrun.IUNIT,
-          OR_FIYAT: 0,
+          B_OR_FIYAT_1: this.secilenUrun.B_OR_FIYAT_1,
           KUR: 0,
-          PRICEUNIT: "",
+          PRICEUNIT_1: this.secilenUrun.PRICEUNIT_1,
           OR_TISKONTO_1: 0,
           RTESTARIH: this.formatDate(new Date()),
           SEVK_MIKTAR: 0,
@@ -2145,15 +2425,62 @@ export default {
           NOTES: ""
         })
         .then(() => this.dataSource.reload());
+
       this.popupAdd = false;
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
+    async yazdirProforma(selectedLogo) {
+      await this.evrakYazdir();
+    },
     async evrakYazdir() {
+      if (this.dataSource.store()._array == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Yazdırılacak Satır Mevcut Değil !",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+      if (this.refnum01 > 0) {
+        if (this.reftext01 == "") {
+          this.$vs.notify({
+            title: "Hata",
+            text: "1.Özel Değer Alanı Girilmedi",
+            color: "danger",
+            position: "top-center"
+          });
+          return;
+        }
+      }
+      if (this.refnum02 > 0) {
+        if (this.reftext02 == "") {
+          this.$vs.notify({
+            title: "Hata",
+            text: "3.Özel Değer Alanı Girilmedi",
+            color: "danger",
+            position: "top-center"
+          });
+          return;
+        }
+      }
+      if (this.refnum03 > 0) {
+        if (this.reftext03 == "") {
+          this.$vs.notify({
+            title: "Hata",
+            text: "3.Özel Değer Alanı Girilmedi",
+            color: "danger",
+            position: "top-center"
+          });
+          return;
+        }
+      }
       var etiket = await this.etiketGetir("AlaskaProformaEng");
-      //console.log(etiket);
+
       var printContent = await this.icyazdir(etiket.labelData);
+      this.yazdirPopup = false;
 
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
@@ -2163,13 +2490,17 @@ export default {
       myWindow.document.close();
       myWindow.focus();
     },
-    icyazdir(etiket) {
+    async icyazdir(etiket) {
       var satirlar = this.dataSource.store()._array;
-      //console.log(satirlar);
-      //console.log(this.selectedMasraf);
+
+      etiket = etiket.replaceAll("@LOGO", this.selectedLogo);
       var yenisatir = "";
       var formSatir = [];
+      var toplamTutar = 0; // Satır Toplamlarını alıyorum
       satirlar.forEach(s => {
+        // Satır Toplamlarını alıyorum
+        toplamTutar = s.B_OR_FIYAT_1 * s.SF_MIKTAR + toplamTutar;
+
         yenisatir =
           " <tr ><th style='text-align: left;'>@REF01</th><th style='text-align: left;'>@REF02</th><th style='text-align: left;'>@REF03</th><th style='text-align: left;'>@REF04</th><th style='text-align: left;'>@REF05</th><th style='text-align: left;'>@REF06</th><th style='text-align: left;font-size:7px'>@REF07</th><th style='text-align: center;'>@REF08</th><th style='text-align: center;'>@REF09</th><th style='text-align: left;'>@REF10</th><th style='text-align: right;'>@REF11</th><th style='text-align: center;'>@REF13</th><th style='text-align: right;'>@REF12</th></tr>";
         yenisatir = yenisatir.replaceAll("@REF01", s.AD);
@@ -2192,9 +2523,12 @@ export default {
             '.jpg alt="" style="margin: 0px;width: 60px;height: 60px;">'
         );
         yenisatir = yenisatir.replaceAll("@REF10", s.SF_MIKTAR);
-        yenisatir = yenisatir.replaceAll("@REF11", s.OR_FIYAT);
-        yenisatir = yenisatir.replaceAll("@REF12", s.SF_MIKTAR * s.OR_FIYAT);
-        yenisatir = yenisatir.replaceAll("@REF13", s.PRICEUNIT);
+        yenisatir = yenisatir.replaceAll("@REF11", s.B_OR_FIYAT_1);
+        yenisatir = yenisatir.replaceAll(
+          "@REF12",
+          s.SF_MIKTAR * s.B_OR_FIYAT_1
+        );
+        yenisatir = yenisatir.replaceAll("@REF13", s.PRICEUNIT_1);
 
         formSatir.push(yenisatir);
       });
@@ -2213,6 +2547,47 @@ export default {
       });
       etiket = etiket.replaceAll("@YUKLEME", yuklemeSekli);
       etiket = etiket.replaceAll("@LOGO", satirlar[0].LINK);
+      // hesap Yapımı
+
+      var geneltoplamtutar = 0;
+      geneltoplamtutar = Number(toplamTutar);
+      geneltoplamtutar = Number(this.TEKL40E.ISKONTO) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.TEKL40E.SIGORTA) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.TEKL40E.KARGO) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.TEKL40E.NAVLUN) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.refnum01) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.refnum02) + geneltoplamtutar;
+      geneltoplamtutar = Number(this.refnum03) + geneltoplamtutar;
+      //
+      var refnum01 = await this.formatPrice(this.refnum01);
+      var refnum02 = await this.formatPrice(this.refnum02);
+      var refnum03 = await this.formatPrice(this.refnum03);
+      //
+      etiket = etiket.replaceAll("@REFNUM01", refnum01);
+      etiket = etiket.replaceAll("@REFNUM02", refnum02);
+      etiket = etiket.replaceAll("@REFNUM03", refnum03);
+      etiket = etiket.replaceAll("@REFTEXT01", this.reftext01);
+      etiket = etiket.replaceAll("@REFTEXT02", this.reftext02);
+      etiket = etiket.replaceAll("@REFTEXT03", this.reftext03);
+
+      //
+      var sigorta = await this.formatPrice(this.TEKL40E.SIGORTA);
+      var iskonto = await this.formatPrice(this.TEKL40E.ISKONTO);
+      var kargo = await this.formatPrice(this.TEKL40E.KARGO);
+      var navlun = await this.formatPrice(this.TEKL40E.NAVLUN);
+      etiket = etiket.replaceAll("@ISKONTO", iskonto);
+      etiket = etiket.replaceAll("@SIGORTA", sigorta);
+      etiket = etiket.replaceAll("@CARGO", kargo);
+      etiket = etiket.replaceAll("@NAVLUN", navlun);
+
+      //Satır toplamlarını
+      toplamTutar = await this.formatPrice(toplamTutar);
+      geneltoplamtutar = await this.formatPrice(geneltoplamtutar);
+      etiket = etiket.replaceAll("@TOPLAM", toplamTutar);
+      etiket = etiket.replaceAll("@GTOPLAM", geneltoplamtutar);
+      etiket = etiket.replaceAll("@VADE", this.TEKL40E.VADE);
+      etiket = etiket.replaceAll("@GECERLILIK", this.TEKL40E.GECERLILIK);
+
       return etiket;
     },
     async etiketGetir(selectedEtiket) {
@@ -2225,6 +2600,16 @@ export default {
       } else {
         return "HATA";
       }
+    },
+    formatPrice(tutar) {
+      var formatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2
+      });
+      var send = formatter.format(tutar);
+      send = send.replace("$", "");
+      return send;
     }
   },
 
