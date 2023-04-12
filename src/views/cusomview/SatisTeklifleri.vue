@@ -824,7 +824,7 @@
     >
       <div class="vx-row">
         <div class="vx-col sm:w-2/12 w-full">
-          <span>İskonto Tutarı</span>
+          <span>İskonto Tutarı %</span>
           <vs-input class="w-full" v-model="TEKL40E.ISKONTO" type="number" />
         </div>
         <div class="vx-col sm:w-2/12 w-full">
@@ -862,6 +862,13 @@
       </div>
       <div class="vx-row" style="margin-top:15px">
         <div class="vx-col sm:w-6/12 w-full">
+          <span>Para Birimi Simgesi</span>
+          <vs-input class="w-full" v-model="parabirimi" />
+        </div>
+        <div class="vx-col sm:w-6/12 w-full"></div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col sm:w-6/12 w-full">
           <span>1.Özel Satır Başlığı</span>
           <vs-input class="w-full" v-model="reftext01" />
         </div>
@@ -890,6 +897,7 @@
           <vs-input class="w-full" v-model="refnum03" type="number" />
         </div>
       </div>
+
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <vs-table width="100%" height="100%" :data="[1, 2, 3]" style="color: red">
@@ -933,7 +941,7 @@
                           evrakYazdir();
                         }
                       "
-                    >Cold Logo</vs-button>
+                    >Cold Co Logo</vs-button>
                   </vs-td>
                 </vs-tr>
                 <vs-tr style="border: 1px solid #f8f8f8">
@@ -1282,7 +1290,8 @@ export default {
       refnum03: 0,
       reftext01: "",
       reftext02: "",
-      reftext03: ""
+      reftext03: "",
+      parabirimi: ""
     };
   },
 
@@ -1293,6 +1302,7 @@ export default {
       this.reftext01 = "";
       this.reftext02 = "";
       this.reftext03 = "";
+      this.parabirimi = "";
       this.refnum01 = 0;
       this.refnum02 = 0;
       this.refnum03 = 0;
@@ -2551,7 +2561,15 @@ export default {
 
       var geneltoplamtutar = 0;
       geneltoplamtutar = Number(toplamTutar);
-      geneltoplamtutar = Number(this.TEKL40E.ISKONTO) + geneltoplamtutar;
+      // iskonto yüzdelik hesabı
+      geneltoplamtutar =
+        geneltoplamtutar -
+        (Number(this.TEKL40E.ISKONTO) * geneltoplamtutar) / 100;
+      var iskontoluTutar = 0;
+      iskontoluTutar = Number(geneltoplamtutar);
+      iskontoluTutar = await this.formatPrice(iskontoluTutar);
+      etiket = etiket.replaceAll("@DTOPLAM", iskontoluTutar);
+
       geneltoplamtutar = Number(this.TEKL40E.SIGORTA) + geneltoplamtutar;
       geneltoplamtutar = Number(this.TEKL40E.KARGO) + geneltoplamtutar;
       geneltoplamtutar = Number(this.TEKL40E.NAVLUN) + geneltoplamtutar;
@@ -2572,7 +2590,7 @@ export default {
 
       //
       var sigorta = await this.formatPrice(this.TEKL40E.SIGORTA);
-      var iskonto = await this.formatPrice(this.TEKL40E.ISKONTO);
+      var iskonto = "% " + this.TEKL40E.ISKONTO;
       var kargo = await this.formatPrice(this.TEKL40E.KARGO);
       var navlun = await this.formatPrice(this.TEKL40E.NAVLUN);
       etiket = etiket.replaceAll("@ISKONTO", iskonto);
@@ -2587,6 +2605,7 @@ export default {
       etiket = etiket.replaceAll("@GTOPLAM", geneltoplamtutar);
       etiket = etiket.replaceAll("@VADE", this.TEKL40E.VADE);
       etiket = etiket.replaceAll("@GECERLILIK", this.TEKL40E.GECERLILIK);
+      etiket = etiket.replaceAll("@PARA", this.parabirimi);
 
       return etiket;
     },
