@@ -754,7 +754,7 @@
                 alignment="right"
                 data-type="number"
                 caption="Lot No"
-                :allow-editing="false"
+                :allow-editing="true"
               />
 
               <DxColumn data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
@@ -4512,6 +4512,10 @@ export default {
       etiket = etiket.replaceAll(
         "@BRUT",
         data.AGIRLIK == null ? "" : data.AGIRLIK
+      );
+      etiket = etiket.replaceAll(
+        "@BIRIM",
+        data.BIRIM == null ? "" : data.BIRIM
       );
       etiket = etiket.replaceAll("@NET", data.NET == null ? "" : data.NET);
       etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);

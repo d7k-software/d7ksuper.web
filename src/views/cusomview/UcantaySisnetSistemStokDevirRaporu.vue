@@ -511,7 +511,9 @@ export default {
       Ucantaykodlar: "",
       detaySecPopup: false,
       detayData: null,
-      sisnetSatislardetay: null
+      sisnetSatislardetay: null,
+      sendType: "Update",
+      updateId: 0
     };
   },
 
@@ -866,7 +868,8 @@ export default {
       ozelLoading.close();
 
       this.dataSource = satirlar;
-      this.dataSource.reload();
+
+      this.raporGuncelle();
     },
 
     async SoapServisiCalistirma(satirlar) {
@@ -1086,9 +1089,127 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetSatislar = sqlResult.data;
+    },
+    // burada raporun sonucunu postgre sql e genel amaclı tabloya kaydediyorum.
+    async raporKaydet() {
+      this.$vs.loading();
+      var jsonData = JSON.stringify(this.dataSource);
+      let newRecordRequest = {
+        REFTEXT01: "RAPORSONUCU",
+        REFTEXT02: "UCANTAYSISNETRAPORKAYDI",
+        REFTEXT03: jsonData,
+        REFTEXT04: new Date(),
+        REFTEXT05: "",
+        REFTEXT06: "",
+        REFTEXT07: "",
+        REFTEXT08: "",
+        REFTEXT09: "",
+        REFTEXT10: ""
+      };
+
+      this.$http
+        .post("GenelAmacli/Create", newRecordRequest)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kayıt Başarılı!",
+            color: "success",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async raporGuncelle() {
+      var jsonData = JSON.stringify(this.dataSource);
+      let newRecordRequest = {
+        id: this.updateId,
+        REFTEXT01: "RAPORSONUCU",
+        REFTEXT02: "UCANTAYSISNETRAPORKAYDI",
+        REFTEXT03: jsonData,
+        REFTEXT04: new Date(),
+        REFTEXT05: "",
+        REFTEXT06: "",
+        REFTEXT07: "",
+        REFTEXT08: "",
+        REFTEXT09: "",
+        REFTEXT10: ""
+      };
+
+      this.$http
+        .put("GenelAmacli/Update", newRecordRequest)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Güncellendi.",
+            color: "success",
+            position: "top-center"
+          });
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    // async requestType() {
+    //   if (this.sendType == "Update") {
+    //     this.raporGuncelle();
+    //   } else if (this.sendType == "Create") {
+    //     this.raporKaydet();
+    //   } else {
+    //     return;
+    //   }
+    // },
+
+    // Rapor Kayıt Tipimi Belirliyorum.
+    async selectList() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef02?ref01=RAPORSONUCU&ref02=UCANTAYSISNETRAPORKAYDI"
+        );
+        if (response.status == 200) {
+          if (response.data.length > 0) {
+            this.sendType = "Update";
+            this.updateId = response.data[0].id;
+          } else {
+            this.sendType = "Create";
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
     }
   },
-  async created() {}
+  async created() {
+    this.selectList();
+  }
 };
 </script>
 <style lang="scss">
