@@ -423,6 +423,7 @@
       v-if="type == 0 && comp.key == 'SisnetAracStoklari'"
       :comp="comp"
     />
+    <avans-formu-logo v-if="type == 0 && comp.key == 'AvansFormuLogo'" :comp="comp" />
 
     <!-- @dinamic-viewer-soyle="soyle" -->
 
@@ -481,6 +482,7 @@
       v-if="type == 0 && comp.key == 'OperasyonBildirimEtiketCikar'"
       :comp="comp"
     />
+    <operasyon-sure-takip v-if="type == 0 && comp.key == 'OperasyonSureTakip'" :comp="comp" />
 
     <uretim-programi v-if="type == 0 && comp.key == 'UretimProgrami'" :comp="comp" />
 
@@ -886,18 +888,16 @@ export default {
         /*webpackChunkName:"SatisTeklifleri"*/
         "../cusomview/SatisTeklifleri.vue"
       ),
-
-    //"dinamic-master-table": DinamicMasterTable,
-    //"lokasyon-goruntule": LokasyonGoruntule,
-    //"lokasyon-goruntule-ekstra": LokasyonGoruntulemeEkstra,
-    //"ithalat-stoklari": OyuncakStokTablosuUcantay,
-    //"turn-over": TurnOverHedefRaporu,
-    //"turn-over-parameter": TurnOverHedefRaporuParametreleri,
-    //"dinamic-table": DinamicTable,
-    //"crm-added": CrmAdded,
-    //"uretim-SiparisFormu": UretimSiparisFormu,
-    //"ucantay-SisnetAracStoklari": SisnetAracStoklari,
-
+    "operasyon-sure-takip": () =>
+      import(
+        /*webpackChunkName:"OperasyonSureTakip"*/
+        "../cusomview/OperasyonSureTakip.vue"
+      ),
+    "avans-formu-logo": () =>
+      import(
+        /*webpackChunkName:"AvansFormuLogo"*/
+        "../cusomview/AvansFormuLogo.vue"
+      ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
 

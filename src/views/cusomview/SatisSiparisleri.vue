@@ -902,8 +902,8 @@ export default {
         orgu = orgu + " and E.TARIH <= '" + dates[1] + "' ";
       }
       if (this.selectedFirm != "" && this.selectedFirm != null) {
-        if (this.selectedFirm.AD != "" || this.selectedFirm.AD != null) {
-          orgu = orgu + " and C.AD like '%" + this.selectedFirm.AD + "%' ";
+        if (this.selectedFirm.KOD != "" || this.selectedFirm.KOD != null) {
+          orgu = orgu + " and C.KOD like '%" + this.selectedFirm.KOD + "%'";
         }
       }
 

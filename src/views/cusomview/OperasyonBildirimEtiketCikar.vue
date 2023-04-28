@@ -20,11 +20,13 @@
           <div class="vx-col w-full lg:w-1/12" style="float: right;margin-top:20px">
             <vs-button class="w-full" @click="barcodeSearch('BARKOD')" color="success">Ara</vs-button>
           </div>
-          <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
-
-          <div class="vx-col w-full lg:w-1/12" style="float: right;margin-top:14px">
+          <div class="vx-col w-full lg:w-1/12" style="float: right;margin-top:20px">
             <vs-button class="w-full" @click="listele('ACIKISLER')">Açık İşler</vs-button>
           </div>
+          <div class="vx-col w-full lg:w-2/12" style="float: right;margin-top:20px">
+            <vs-button color="warning" class="w-full" @click="detayEkle">Etiket Değeri Tanımla</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-5/12" style="float: right"></div>
         </div>
         <div class="vx-row w-full" style="margin-top: 10px">
           <div class="vx-col w-full">
@@ -124,7 +126,7 @@
         </div>
       </vs-tab>
       <vs-tab vs-label="Profile" label="Palet Etiketleri" vs-icon="account_circle">
-        <div>aek</div>
+        <div>Çalışma Devam Ediyor..</div>
       </vs-tab>
     </vs-tabs>
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="koliyazdirPopup">
@@ -142,7 +144,7 @@
         </div>
         <div class="vx-col sm:w-2/12 w-full">
           <span>Raf Ömrü (Ay)</span>
-          <vs-input class="w-full" type="number" disabled v-model="uretimBildir.rafomur" />
+          <vs-input class="w-full" type="number" v-model="uretimBildir.rafomur" />
         </div>
         <div class="vx-col sm:w-2/12 w-full">
           <span>SKT Tarih</span>
@@ -285,6 +287,71 @@
             </template>
           </vs-table>
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="İşlem Tipi Ekle" :active.sync="showStatusPopup">
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <label>Logodan Gelecek</label>
+            <vs-input class="w-full" placeholder="Logodaki Değeri" v-model="requestTip.reftexT02" />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <label>Etikete Yazılacak</label>
+            <vs-input class="w-full" placeholder="Etiket Değeri" v-model="requestTip.reftexT03" />
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button
+              class="mr-3 mb-2"
+              width="100%"
+              style="float: right;margin-top:20px"
+              @click="saveStatus()"
+            >Kaydet</vs-button>
+          </div>
+        </div>
+        <vs-table
+          ref="table"
+          width="100%"
+          height="80%"
+          single
+          v-model="selected"
+          max-items="6"
+          pagination
+          :data="Statutes"
+        >
+          <template slot="thead">
+            <vs-th sort-key="id">Logodan Gelen</vs-th>
+            <vs-th sort-key="name">Etikete Yazılacak</vs-th>
+            <vs-th sort-key="id">İşlem</vs-th>
+          </template>
+
+          <template slot-scope="{ data }">
+            <tbody>
+              <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                <vs-td>
+                  <p class="product-category">{{ tr.reftexT02 }}</p>
+                </vs-td>
+
+                <vs-td>
+                  <p class="product-category">{{ tr.reftexT03 }}</p>
+                </vs-td>
+                <vs-td>
+                  <vx-tooltip text="Durum Sil">
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="removeTip(tr.id)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </vs-td>
+              </vs-tr>
+            </tbody>
+          </template>
+        </vs-table>
       </div>
     </vs-popup>
     <div class="vx-row" style="display: none">
@@ -490,15 +557,104 @@ export default {
           data: null,
           key: "ID"
         })
-      })
+      }),
+      showStatusPopup: false,
+      role: "ETIKETDEGERI",
+      requestTip: {
+        reftexT01: "ETIKETDEGERI",
+        reftexT02: "",
+        reftexT03: ""
+      },
+      Statutes: [],
+      statuName: "",
+      selected: ""
     };
   },
 
   created() {
     this.lotformatgetir();
+    this.islemTipi();
   },
 
   methods: {
+    async saveStatus() {
+      this.$vs.loading();
+      this.showStatusPopup = false;
+      this.$http
+        .post("GenelAmacli/Create", this.requestTip)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Tipi kaydı başarılı.",
+            color: "success",
+            position: "top-center"
+          });
+          this.islemTipi();
+          this.$vs.loading.close();
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+      this.requestTip.reftexT02 = "";
+      this.requestTip.reftexT03 = "";
+    },
+    async removeTip(e) {
+      this.showStatusPopup = false;
+      this.$http
+        .delete("GenelAmacli/Delete?id=" + e)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "İşlem Tipi silindi.",
+            color: "success",
+            position: "top-center"
+          });
+          this.islemTipi();
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.islemTipi();
+        });
+    },
+    async islemTipi() {
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
+        if (response.status == 200) {
+          this.Statutes = response.data;
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+      } catch (e) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
+    },
+    detayEkle() {
+      this.showStatusPopup = true;
+    },
+    //
     async etiketGetir(selectedEtiket) {
       var etiketAdi = selectedEtiket;
       var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
@@ -710,7 +866,6 @@ export default {
       myWindow.focus();
     },
     standartkolietiketeGonder(etiket, data) {
-      console.log(data, "aa");
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
@@ -747,39 +902,13 @@ export default {
       etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
-      // var KGRDATA = 0;
-      // if (data.KGRSAY == 0 || data.KGRSAY == "") {
-      //   KGRDATA = "";
-      // } else {
-      //   KGRDATA = data.KGRSAY;
-      // }
-      //data.EXPCTGNO = "A.KIZ";
 
-      if (data.EXPCTGNO == "R.KAHVE") {
-        etiket = etiket.replaceAll("@KGR", "кофе");
-      } else if (data.EXPCTGNO == "R.NANE") {
-        etiket = etiket.replaceAll("@KGR", "мята");
-      } else if (data.EXPCTGNO == "R.KIZ") {
-        etiket = etiket.replaceAll("@KGR", "ДЕВОЧКА");
-      } else if (data.EXPCTGNO == "R.ERKEK") {
-        etiket = etiket.replaceAll("@KGR", "МУЖСКОЙ");
-      } else if (data.EXPCTGNO == "A.ERKEK") {
-        etiket = etiket.replaceAll("@KGR", "ذكر");
-      } else if (data.EXPCTGNO == "A.KIZ") {
-        etiket = etiket.replaceAll("@KGR", "بنت");
-      } else {
-        etiket = etiket.replaceAll(
-          "@KGR",
-          data.EXPCTGNO == null ? "" : data.EXPCTGNO
-        );
-      }
-
-      //кофе R.KAHVE
-      //мята R.NANE
-      //ДЕВОЧКА R.KIZ
-      // МУЖСКОЙ R.ERKEK
-      //ذكر A.ERKEK
-      //بنت A.KIZ
+      console.log(data.EXPCTGNO);
+      this.Statutes.forEach(s => {
+        if (data.EXPCTGNO == s.reftexT02) {
+          etiket = etiket.replaceAll("@KGR", s.reftexT03);
+        }
+      });
 
       etiket = etiket.replaceAll(
         "@KGR",
