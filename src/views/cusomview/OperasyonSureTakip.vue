@@ -961,6 +961,10 @@ export default {
                 });
                 var cevap = JSON.parse(response.data.data.dataJson);
                 s.ID = cevap[0].ID;
+                s.BASLANGICTARIH = moment(s.BTARIH).format(
+                  "YYYY/MM/DD HH:mm:ss"
+                );
+                s.BITISTARIH = moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss");
                 s.KONTROL = "";
               }
             })
@@ -1366,14 +1370,14 @@ export default {
     async baslangicZamaniDegis(data) {
       this.baslangicZamani.ID = data.items[0].ID;
       this.baslangicZamani.BASID = data.items[0].BASID;
-      this.baslangicZamani.TARIH = new Date();
+      this.baslangicZamani.TARIH = new Date(data.items[0].BASLANGICTARIH);
       this.tarihPopup = true;
     },
     async baslangicDegis() {
       this.tarihPopup = false;
-      this.baslangicZamani.TARIH = moment(
-        new Date(this.baslangicZamani.TARIH)
-      ).format("YYYY/MM/DD HH:MM:SS");
+      this.baslangicZamani.TARIH = moment(this.baslangicZamani.TARIH).format(
+        "YYYY/MM/DD HH:mm:ss"
+      );
       var i = 0;
       this.detaySource.forEach(s => {
         if (s.BASID == this.baslangicZamani.BASID) {

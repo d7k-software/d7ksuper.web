@@ -1,20 +1,14 @@
 <template>
   <!-- NOTIFICATIONS -->
   <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
-    <feather-icon
-      icon="ApertureIcon"
-      class="cursor-pointer mt-1 sm:mr-6 mr-2"
-      badge=""
-    />
+    <feather-icon icon="ApertureIcon" class="cursor-pointer mt-1 sm:mr-6 mr-2" badge />
 
-    <vs-dropdown-menu
-      class="notification-dropdown dropdown-custom vx-navbar-dropdown"
-    >
+    <vs-dropdown-menu class="notification-dropdown dropdown-custom vx-navbar-dropdown">
       <!-- 
         <div class="notification-top text-center p-5 bg-primary text-white">
             <h3 class="text-white">{{ selectedFirm.firmSelected }}</h3>
             <p class="opacity-75">Aktif Firma</p>
-        </div> -->
+      </div>-->
 
       <component
         :is="scrollbarTag"
@@ -42,35 +36,23 @@
                 <span
                   class="font-medium block notification-title"
                   :class="[`text-${ntf.caption}`]"
-                  >{{ ntf.caption }}</span
-                >
+                >{{ ntf.caption }}</span>
                 <small>{{ ntf.companyKey }}</small>
               </div>
             </div>
-            <small class="mt-1 whitespace-no-wrap">{{
+            <small class="mt-1 whitespace-no-wrap">
+              {{
               selectedFirm.firmSelected == ntf.id + " - " + ntf.caption
-                ? "AKTİF"
-                : ""
-            }}</small>
+              ? "AKTİF"
+              : ""
+              }}
+            </small>
           </li>
         </ul>
       </component>
 
       <div
-        class="
-          checkout-footer
-          fixed
-          bottom-0
-          rounded-b-lg
-          text-primary
-          w-full
-          p-2
-          font-semibold
-          text-center
-          border border-b-0 border-l-0 border-r-0 border-solid
-          d-theme-border-grey-light
-          cursor-pointer
-        "
+        class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
         <span>Firma Seçim Alanı</span>
       </div>
@@ -84,16 +66,16 @@ import axios from "axios";
 import { baseURL } from "../../../../productionStatus";
 export default {
   components: {
-    VuePerfectScrollbar,
+    VuePerfectScrollbar
   },
   data() {
     return {
       settings: {
         maxScrollbarLength: 60,
-        wheelSpeed: 0.6,
+        wheelSpeed: 0.6
       },
       selectedFirm: [],
-      firmList: [],
+      firmList: []
     };
   },
   mounted() {
@@ -102,7 +84,7 @@ export default {
   computed: {
     scrollbarTag() {
       return this.$store.getters.scrollbarTag;
-    },
+    }
   },
   methods: {
     getUserData() {
@@ -156,24 +138,24 @@ export default {
     getAuthentication() {
       return {
         headers: {
-          Authorization: "Bearer " + this.selectedFirm.firstToken,
-        },
+          Authorization: "Bearer " + this.selectedFirm.firstToken
+        }
       };
     },
     changeFirm(firm) {
       this.$vs.loading();
       const req = {
-        companyId: firm.id,
+        companyId: firm.id
       };
       this.popupActive = false;
       const apiUr = `${baseURL}v1/Account/SelectCompany`;
       axios
         .post(apiUr, req, this.getAuthentication())
-        .then(async (response) => {
+        .then(async response => {
           localStorage.setItem("UserToken", response.data.data.jwToken);
           localStorage.setItem(
             "secilenFirmaKeyi",
-            this.firmList.filter((s) => s.id == firm.id)[0].companyKey
+            this.firmList.filter(s => s.id == firm.id)[0].companyKey
           );
           var userData = {
             email: response.data.data.email,
@@ -189,20 +171,37 @@ export default {
             companies: this.firmList,
             isAdmin: response.data.data.isAdmin,
             isDemo: response.data.data.isDemo,
-            isUser: response.data.data.isUser,
+            isUser: response.data.data.isUser
           };
+          var cevap = await this.$http.get(
+            `v1/User/GetUserCompanyByRole?Id=` + 1025 + "&companyId=" + firm.id
+          );
+
+          if (cevap.data != null && cevap.data != "") {
+            if (cevap.data.roleId != "" && cevap.data.roleId != null) {
+              userData.roleId = cevap.data.roleId;
+            }
+          }
 
           localStorage.setItem("UserData", JSON.stringify(userData));
+
+          const uData = JSON.parse(localStorage.getItem("UserData"));
+          var menuResponse = await this.$http.get(
+            "v1/User/GetMyMenus?roleId=" + uData.roleId
+          );
+          var menu = menuResponse.data.data;
+
+          localStorage.setItem("UserMenu", JSON.stringify(menu));
 
           this.$vs.loading.close();
           location.reload();
         })
-        .catch((error) => {
+        .catch(error => {
           this.errorMessage = error.message;
           console.error("There was an error!", error);
           this.$vs.loading.close();
         });
-    },
-  },
+    }
+  }
 };
 </script>
