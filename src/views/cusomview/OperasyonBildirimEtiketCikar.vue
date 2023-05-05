@@ -126,7 +126,7 @@
         </div>
       </vs-tab>
       <vs-tab vs-label="Profile" label="Palet Etiketleri" vs-icon="account_circle">
-        <div>Çalışma Devam Ediyor..</div>
+        <PaletEtiketi></PaletEtiketi>
       </vs-tab>
     </vs-tabs>
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="koliyazdirPopup">
@@ -459,6 +459,7 @@ import _etiket from "../../components/etiket";
 import VueQRCodeComponent from "vue-qr-generator";
 import VueBarcode from "@chenfengyuan/vue-barcode";
 import * as lang from "vuejs-datepicker/src/locale";
+import PaletEtiketi from "./paletEtiketiYazdir.vue";
 export default {
   components: {
     Datepicker,
@@ -505,7 +506,8 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker
+    DatePicker,
+    PaletEtiketi
   },
   data() {
     return {
