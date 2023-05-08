@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
       <div
@@ -18,9 +18,7 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="evrakYukle"
-        >
-          Evrak Yükle</vs-button
-        >
+        >Evrak Yükle</vs-button>
       </div>
     </div>
 
@@ -44,11 +42,7 @@
         column-resizing-mode="widget"
         :column-min-width="50"
       >
-        <DxPager
-          :show-page-size-selector="false"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="false" allowed-page-sizes="0" :show-info="true" />
         <DxPaging :page-size="0" />
         <DxEditing
           :allow-updating="false"
@@ -65,12 +59,7 @@
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-        <DxColumn
-          :width="230"
-          :fixed="true"
-          cellTemplate="template"
-          caption="KOD"
-        ></DxColumn>
+        <DxColumn :width="230" :fixed="true" cellTemplate="template" caption="KOD"></DxColumn>
 
         <template #template="{ data }">
           <div class="row">
@@ -81,11 +70,7 @@
             <div class="vx-col w-full lg:w-1/12"></div>
           </div>
         </template>
-        <DxColumn
-          :width="65"
-          cellTemplate="acikkapaliTemp"
-          caption="Durum"
-        ></DxColumn>
+        <DxColumn :width="65" cellTemplate="acikkapaliTemp" caption="Durum"></DxColumn>
         <template #acikkapaliTemp="{ data }">
           <div class="vx-row">
             <div class="vx-col w-full">
@@ -115,6 +100,36 @@
           </div>
         </template>
 
+        <DxColumn :width="120" cellTemplate="renkTemp" caption="Boya Durumu"></DxColumn>
+        <template #renkTemp="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vx-tooltip text="Boyandı" v-if="data.data.RENKTAKIP === 'A'">
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-link"
+                  @click="renkUpdateClick(data)"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Bekliyor" v-else>
+                <vs-button
+                  style="margin-left: 5px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-link"
+                  @click="renkUpdateClick(data)"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </div>
+        </template>
+
         <DxColumn
           data-field="EVRAKNO"
           :group-index="0"
@@ -125,20 +140,18 @@
         />
 
         <!-- <DxColumn data-field="MAMULADI" caption="Mamul Adı"> </DxColumn> -->
-        <DxColumn data-field="KOD" caption="MALZEME KODU"> </DxColumn>
-        <DxColumn data-field="AD" caption="MALZEME ADI"> </DxColumn>
-        <DxColumn data-field="SAC_TIPI" caption="SAC TİPİ"> </DxColumn>
-        <DxColumn data-field="RENK" caption="RENK"> </DxColumn>
+        <DxColumn data-field="KOD" caption="MALZEME KODU"></DxColumn>
+        <DxColumn data-field="AD" caption="MALZEME ADI"></DxColumn>
+        <DxColumn data-field="SAC_TIPI" caption="SAC TİPİ"></DxColumn>
+        <DxColumn data-field="RENK" caption="RENK"></DxColumn>
         <DxColumn
           data-field="MIKTAR"
           caption="MİKTAR"
           alignment="right"
           format="#,##0.###"
-          dataType="number"
-        >
-        </DxColumn>
-        <DxColumn data-field="SF_UNIT" caption="BİRİM" :allow-editing="false">
-        </DxColumn>
+          data-type="number"
+        ></DxColumn>
+        <DxColumn data-field="SF_UNIT" caption="BİRİM" :allow-editing="false"></DxColumn>
 
         <DxColumn
           :width="70"
@@ -158,8 +171,7 @@
                 icon-pack="feather"
                 icon="icon-mail"
                 color="primary"
-              >
-              </vs-button>
+              ></vs-button>
             </div>
             <div class="vx-col w-full lg:w-1/12"></div>
           </div>
@@ -179,11 +191,7 @@
         >
           <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
-          <DxPager
-            :show-page-size-selector="true"
-            allowed-page-sizes="20"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
@@ -210,17 +218,12 @@
           <DxColumn
             data-field="TARIH"
             caption="Tarih"
-            dataType="date"
+            data-type="date"
             format="dd/MM/yyyy"
             :allow-editing="false"
             :visible="true"
           />
-          <DxColumn
-            :width="60"
-            :fixed="true"
-            fixedPosition="right"
-            cellTemplate="template"
-          ></DxColumn>
+          <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
 
           <template #template="{ data }">
             <div class="row">
@@ -233,15 +236,8 @@
                 color="success"
                 @click="siparisGetir(data)"
               >
-                <vx-tooltip
-                  text="Evrak Seç"
-                  style="text-align: center; margin: auto"
-                >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-download"
-                  />
+                <vx-tooltip text="Evrak Seç" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-download" />
                 </vx-tooltip>
               </vs-button>
             </div>
@@ -277,7 +273,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import VueBarcode from "@chenfengyuan/vue-barcode";
 import { FormWizard, TabContent } from "vue-form-wizard";
@@ -314,7 +310,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -375,30 +371,30 @@ export default {
     moment,
     exportDataGrid,
     DataSource,
-    ArrayStore,
+    ArrayStore
   },
   data() {
     return {
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay(),
+        day: new Date().getDay()
       },
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       tumSiparislerGelen: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
       languages: lang,
-      siparisSecPopup: false,
+      siparisSecPopup: false
     };
   },
 
@@ -407,7 +403,7 @@ export default {
       this.siparisSecPopup = true;
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "UretimSiparisGetirDoldur",
+        queryKey: "UretimSiparisGetirDoldur"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -424,12 +420,12 @@ export default {
       (this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       })),
         (this.kriterler1 = {
           metin1: seciliMetin,
-          queryKey: "UretimSiparisIsListesi",
+          queryKey: "UretimSiparisIsListesi"
         });
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -438,7 +434,7 @@ export default {
 
       var degerT = JSON.parse(response.data.data.dataJson);
 
-      degerT.forEach((or) => {
+      degerT.forEach(or => {
         this.dataSource
           .store()
           .insert(or)
@@ -455,39 +451,39 @@ export default {
           args: [
             {
               key: "@KOD",
-              value: satir.KOD.trim(),
+              value: satir.KOD.trim()
             },
             {
               key: "@EVRAKNO",
-              value: satir.EVRAKNO.trim(),
+              value: satir.EVRAKNO.trim()
             },
             {
               key: "@ACIKKAPALI",
-              value: "K",
-            },
-          ],
+              value: "K"
+            }
+          ]
         };
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then((response) => {
+          .then(response => {
             this.$vs.loading.close();
             if (response.status == 200) {
               this.$vs.notify({
                 title: "Başarılı",
                 text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center",
+                position: "top-center"
               });
               satir.ACIKKAPALI = "K";
             }
           })
-          .catch((error) => {
+          .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center",
+              position: "top-center"
             });
           });
       } else if (satir.ACIKKAPALI == null) {
@@ -496,39 +492,39 @@ export default {
           args: [
             {
               key: "@KOD",
-              value: satir.KOD.trim(),
+              value: satir.KOD.trim()
             },
             {
               key: "@EVRAKNO",
-              value: satir.EVRAKNO.trim(),
+              value: satir.EVRAKNO.trim()
             },
             {
               key: "@ACIKKAPALI",
-              value: "A",
-            },
-          ],
+              value: "A"
+            }
+          ]
         };
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then((response) => {
+          .then(response => {
             this.$vs.loading.close();
             if (response.status == 200) {
               this.$vs.notify({
                 title: "Başarılı",
                 text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center",
+                position: "top-center"
               });
               satir.ACIKKAPALI = "A";
             }
           })
-          .catch((error) => {
+          .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center",
+              position: "top-center"
             });
           });
       } else {
@@ -537,39 +533,167 @@ export default {
           args: [
             {
               key: "@KOD",
-              value: satir.KOD.trim(),
+              value: satir.KOD.trim()
             },
             {
               key: "@EVRAKNO",
-              value: satir.EVRAKNO.trim(),
+              value: satir.EVRAKNO.trim()
             },
             {
               key: "@ACIKKAPALI",
-              value: "A",
-            },
-          ],
+              value: "A"
+            }
+          ]
         };
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then((response) => {
+          .then(response => {
             this.$vs.loading.close();
             if (response.status == 200) {
               this.$vs.notify({
                 title: "Başarılı",
                 text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center",
+                position: "top-center"
               });
               satir.ACIKKAPALI = "A";
             }
           })
-          .catch((error) => {
+          .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center",
+              position: "top-center"
+            });
+          });
+      }
+    },
+    async renkUpdateClick(data) {
+      var satir = data.data;
+
+      if (satir.RENKTAKIP == "A") {
+        var request = {
+          queryKey: "UretimSiparisFormuListeRenkTakip",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim()
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim()
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "K"
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              satir.RENKTAKIP = "K";
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+          });
+      } else if (satir.RENKTAKIP == null) {
+        var request = {
+          queryKey: "UretimSiparisFormuListeRenkKaydet",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim()
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim()
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "A"
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              satir.RENKTAKIP = "A";
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+          });
+      } else {
+        var request = {
+          queryKey: "UretimSiparisFormuListeRenkTakip",
+          args: [
+            {
+              key: "@KOD",
+              value: satir.KOD.trim()
+            },
+            {
+              key: "@EVRAKNO",
+              value: satir.EVRAKNO.trim()
+            },
+            {
+              key: "@ACIKKAPALI",
+              value: "A"
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              satir.RENKTAKIP = "A";
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
             });
           });
       }
@@ -594,32 +718,32 @@ export default {
           satir.SAC_TIPI +
           " BU PARÇANIN TASARIMI YOKTUR.",
         From: "",
-        Attrs: [],
+        Attrs: []
       };
       await this.$http
         .post("TopluEmail/MailSend", reqItem)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           this.$vs.dialog({
             color: "danger",
             title: "Bildirim",
             text: response.data,
             acceptText: "Kapat",
-            accept: null,
+            accept: null
           });
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
-    },
+    }
   },
-  async created() {},
+  async created() {}
 };
 </script>
 <style lang="scss">

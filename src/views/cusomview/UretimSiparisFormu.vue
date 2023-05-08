@@ -1573,7 +1573,6 @@ export default {
       });
       this.popupKalite = false;
     },
-
     async kaliteOnay(data) {
       this.kaliteSatir = data.data;
       this.dolapMiktar = this.kaliteSatir.SF_MIKTAR;
@@ -1761,7 +1760,6 @@ export default {
 
       this.$vs.loading.close();
     },
-
     async montajKaydet() {
       //this.$vs.loading();
 
@@ -1819,7 +1817,6 @@ export default {
       this.secilililer = selectedRowsData;
       this.selectedRowKeys = selectedRowKeys;
     },
-
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
