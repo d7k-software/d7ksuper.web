@@ -292,12 +292,6 @@
       :comp="comp"
     />
 
-    <stok-hareketleriRaporu
-      :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
-      :comp="comp"
-    />
-
     <stok-girisFisi
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'StokGirisFisi'"
@@ -529,6 +523,16 @@
     <masraf-formu v-if="type == 0 && comp.key == 'MasrafFormu'" :comp="comp" />
     <satis-siparisleri v-if="type == 0 && comp.key == 'SatisSiparisleri'" :comp="comp" />
     <satis-teklifleri v-if="type == 0 && comp.key == 'SatisTeklifleri'" :comp="comp" />
+
+    <ucantay-stok-hareket-raporu
+      v-if="type == 0 && comp.key == 'UcantayStokHareketRaporu'"
+      :comp="comp"
+    />
+    <stok-hareketleriRaporu
+      :tasinacakveri="tasinacakveri"
+      v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -536,6 +540,7 @@
 import DinamicApexChart from "./dinamicApexPieChart";
 import DinamicApexColumnChart from "./dinamicApexColumnChart";
 
+import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
 import DinamicStock from "./dinamicStock";
 import DinamicPivot from "./dinamicPivot";
 
@@ -612,7 +617,6 @@ import SatinalmaIrsaliyesiListele from "../cusomview/SatinalmaIrsaliyesiListele"
 import StokAcilisFisi from "../cusomview/StokAcilisFisi";
 
 import StokDurumRaporu from "../cusomview/StokDurumRaporu";
-import StokHareketleriRaporu from "../cusomview/StokHareketleriRaporu";
 
 import StokGirisFisi from "../cusomview/StokGirisFisi";
 import StokCikisFisi from "../cusomview/StokCikisFisi";
@@ -660,6 +664,11 @@ export default {
       import(
         /*webpackChunkName:"LokasyonGoruntuleme"*/
         "../cusomview/LokasyonGoruntuleme.vue"
+      ),
+    "ucantay-stok-hareket-raporu": () =>
+      import(
+        /*webpackChunkName:"UcantayStokHareketRaporu"*/
+        "../cusomview/UcantayStokHareketRaporu.vue"
       ),
     "lokasyon-goruntule-ekstra": () =>
       import(
@@ -903,12 +912,11 @@ export default {
 
     "dinamic-stock": DinamicStock,
     "dinamic-pivot": DinamicPivot,
-
     "grp-added": GraphicAdded,
     "todo-added": TodoAdd,
     "special-work-added": SpecialCreate,
     "special-worklist": SpecialGetWorkFull,
-
+    "stok-hareketleriRaporu": StokHareketleriRaporu,
     "counting-add": CountingAdd,
     "dinamic-apex-chart": DinamicApexChart,
     "dinamic-apex-column-chart": DinamicApexColumnChart,
@@ -958,7 +966,6 @@ export default {
     "satinalma-irsaliyesiListele": SatinalmaIrsaliyesiListele,
     "stok-acilisFisi": StokAcilisFisi,
     "stok-durumRaporu": StokDurumRaporu,
-    "stok-hareketleriRaporu": StokHareketleriRaporu,
     "stok-girisFisi": StokGirisFisi,
     "stok-cikisFisi": StokCikisFisi,
     "malzeme-talep-fisleri": MalzemeTalepFisleri,

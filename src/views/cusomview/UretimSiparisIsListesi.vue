@@ -460,6 +460,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "K"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };
@@ -501,6 +505,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "A"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };
@@ -542,6 +550,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "A"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };
@@ -588,6 +600,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "K"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };
@@ -629,6 +645,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "A"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };
@@ -670,6 +690,10 @@ export default {
             {
               key: "@ACIKKAPALI",
               value: "A"
+            },
+            {
+              key: "@RENK",
+              value: satir.RENK.trim()
             }
           ]
         };

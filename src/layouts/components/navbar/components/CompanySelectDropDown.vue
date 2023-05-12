@@ -174,7 +174,10 @@ export default {
             isUser: response.data.data.isUser
           };
           var cevap = await this.$http.get(
-            `v1/User/GetUserCompanyByRole?Id=` + 1025 + "&companyId=" + firm.id
+            `v1/User/GetUserCompanyByRole?Id=` +
+              userData.id +
+              "&companyId=" +
+              firm.id
           );
 
           if (cevap.data != null && cevap.data != "") {
