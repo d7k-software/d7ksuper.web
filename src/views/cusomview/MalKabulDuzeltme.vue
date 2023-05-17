@@ -37,11 +37,7 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            :allow-deleting="false"
-          />
+          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
           <DxColumn
             :width="130"
             data-field="XIRSALIYENO"
@@ -55,24 +51,14 @@
             :allow-editing="false"
             sort-order="desc"
           />
-          <DxColumn
-            :width="70"
-            data-field="DEPO"
-            caption="Depo"
-            :allow-editing="false"
-          />
-          <DxColumn
-            :width="110"
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-          />
+          <DxColumn :width="70" data-field="DEPO" caption="Depo" :allow-editing="false" />
+          <DxColumn :width="110" data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
 
           <DxColumn
             data-field="MIKTAR"
             alignment="right"
-            dataType="number"
+            data-type="number"
             format="#,##0.00"
             caption="Miktar"
             :allow-editing="false"
@@ -80,33 +66,18 @@
           <DxColumn
             data-field="STOK"
             alignment="right"
-            dataType="number"
+            data-type="number"
             format="#,##0.00"
             caption="Stok"
             :allow-editing="false"
           />
 
-          <DxColumn
-            data-field="LOTNUMBER"
-            caption="Lot No"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" />
 
-          <DxColumn
-            data-field="SERINO"
-            caption="Seri No"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="TEDARIKCI"
-            caption="Tedarikçi"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="TED_LOTNUMBER"
-            caption="Ted. Lot No"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
+          <DxColumn data-field="TEDARIKCI" caption="Tedarikçi" :allow-editing="false" />
+          <DxColumn data-field="IHRACAT_NO" caption="İhracat No" :allow-editing="false" />
+          <DxColumn data-field="TED_LOTNUMBER" caption="Ted. Lot No" :allow-editing="false" />
 
           <DxColumn
             :width="90"
@@ -124,7 +95,7 @@
           />
 
           <DxColumn
-            :width="100"
+            :width="110"
             :fixed="true"
             caption="İşlemler"
             fixedPosition="right"
@@ -142,15 +113,21 @@
                 "
                 @click="editSatir(data)"
               >
-                <vx-tooltip
-                  text="Düzenle"
-                  style="text-align: center; margin: auto"
-                >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-edit"
-                  />
+                <vx-tooltip text="Düzenle" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+                </vx-tooltip>
+              </vs-button>
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;                  
+                  width: 40px;margin-left:10px
+                "
+                color="danger"
+                @click="editReftext(data)"
+              >
+                <vx-tooltip text="İhracat No Düzenle" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
                 </vx-tooltip>
               </vs-button>
             </div>
@@ -167,22 +144,12 @@
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col lg:w-3/12">
-          <label> Üretim Tarihi</label>
-          <datepicker
-            v-model="urtTarih"
-            :format="format"
-            monday-first
-            weekStart="0"
-          ></datepicker>
+          <label>Üretim Tarihi</label>
+          <datepicker v-model="urtTarih" :format="format" monday-first weekStart="0"></datepicker>
         </div>
         <div class="vx-col lg:w-3/12">
-          <label> SKT Tarihi</label>
-          <datepicker
-            v-model="sktTarih"
-            :format="format"
-            monday-first
-            weekStart="0"
-          ></datepicker>
+          <label>SKT Tarihi</label>
+          <datepicker v-model="sktTarih" :format="format" monday-first weekStart="0"></datepicker>
         </div>
       </div>
       <div class="vx-row" style="margin-top: 20px">
@@ -196,7 +163,30 @@
       <div class="vx-row" style="margin-top: 20px; height: 200px">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full">
-          <vs-button class="w-full" @click="saveLoad()">Kaydet </vs-button>
+          <vs-button class="w-full" @click="saveLoad()">Kaydet</vs-button>
+        </div>
+        <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="İhracat No Düzenle"
+      :active.sync="ihracatPopup"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="margin-top: 20px">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <label>İhracat No</label>
+          <vs-textarea class="w-full" v-model="reftext02" maxlength="250" />
+        </div>
+        <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
+      </div>
+      <div class="vx-row" style="margin-top: 20px; height: 200px">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <vs-button class="w-full" @click="ihracatUpdate()">Kaydet</vs-button>
         </div>
         <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
       </div>
@@ -232,7 +222,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
   DxTotalItem,
-  DxSummary,
+  DxSummary
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -294,7 +284,7 @@ export default {
     DxSummary,
     DxTotalItem,
     DatePicker,
-    Datepicker,
+    Datepicker
   },
   data() {
     return {
@@ -302,14 +292,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       selectedRow: [],
       format: "dd/MM/yyyy",
@@ -318,49 +308,54 @@ export default {
       lotno: "",
       urtTarih: new Date(),
       sktTarih: new Date(),
+      ihracatPopup: false,
+      reftext02: "",
+      selected: ""
     };
   },
   //* 30 * 24 * 60 * 60 * 1000
 
   methods: {
     async listele() {
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
-        queryKey: "MalKabulDuzenleListele",
+        queryKey: "MalKabulDuzenleListele"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          this.$vs.loading.close();
+        .then(response => {
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
+
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -421,7 +416,7 @@ export default {
         STOK: this.selectedRow.STOK,
         Y_URT_TARIH: moment(this.urtTarih).format("YYYY/MM/DD"),
         Y_SKT_TARIH: moment(this.sktTarih).format("YYYY/MM/DD"),
-        Y_TED_LOTNUMBER: this.lotno,
+        Y_TED_LOTNUMBER: this.lotno
       };
 
       this.$vs.loading();
@@ -429,11 +424,11 @@ export default {
         var request = {
           FunctionName: "MalKabulDuzenleme",
           MacroName: "D7KSUP010",
-          JsonParams: JSON.stringify(satirmodel),
+          JsonParams: JSON.stringify(satirmodel)
         };
         await this.$http
           .post("Com/MacroRunnerWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == true) {
               this.selectedRow.URT_TARIH = satirmodel.Y_URT_TARIH;
               this.selectedRow.SKT_TARIH = satirmodel.Y_SKT_TARIH;
@@ -444,7 +439,7 @@ export default {
                 title: "Başarılı",
                 text: "Başarıyla güncellendi",
                 acceptText: "Kapat",
-                accept: null,
+                accept: null
               });
               this.$vs.loading.close();
               return;
@@ -455,7 +450,7 @@ export default {
                 title: "Hata",
                 text: response.data.message,
                 acceptText: "Kapat",
-                accept: null,
+                accept: null
               });
               this.$vs.loading.close();
               return;
@@ -470,11 +465,54 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       }
     },
-  },
+    async editReftext(data) {
+      var satir = data.data;
+      this.reftext02 = satir.IHRACAT_NO.trim();
+      this.selected = satir;
+      this.ihracatPopup = true;
+    },
+    async ihracatUpdate() {
+      if (this.reftext02 == null || this.reftext02 == "") {
+        notify("İhracat No Alanı Boş Olamaz!", "error", 2000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.reftext02,
+        metin2: this.selected.SERINO.trim(),
+        metin3: this.selected.EVRAKNO.trim(),
+        metin4: this.selected.KOD.trim(),
+        queryKey: "MalKabulIhracatNoDuzenle"
+      };
+      this.$vs.loading();
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            notify("Kayıt Başarılı !", "success", 1000);
+            this.dataSource.store()._array.forEach(s => {
+              if ((s.ID = this.selected.ID)) {
+                s.IHRACAT_NO = this.reftext02;
+              }
+            });
+            this.ihracatPopup = false;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    }
+  }
 };
 </script>
 <style type="text/css">
