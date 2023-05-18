@@ -12,6 +12,7 @@
         "
       >
         <vs-button
+          id="myButton"
           color="success"
           icon="icon-print"
           icon-pack="feather"
