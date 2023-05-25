@@ -4,7 +4,7 @@
     <div class="vx-row">
       <div class="vx-col w-full" style="margin-left: 0px">
         <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 0px">
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
               <span>Stok Kodu</span>
             </div>
@@ -12,7 +12,7 @@
               <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
               <span>Stok Adı</span>
             </div>
@@ -20,7 +20,31 @@
               <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span>İş Emri</span>
+            </div>
+            <div class="w-full">
+              <vs-input v-model="isemrino" label class="w-full" autocomplete="nope" />
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span>Lot Numarası</span>
+            </div>
+            <div class="w-full">
+              <vs-input v-model="lotnumber" label class="w-full" autocomplete="nope" />
+            </div>
+          </div>
+          <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span>Seri No</span>
+            </div>
+            <div class="w-full">
+              <vs-input v-model="serino" label class="w-full" autocomplete="nope" />
+            </div>
+          </div>
+          <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
             <div class="vx-col w-full">
               <span>Başlangıç Tarihi</span>
             </div>
@@ -35,7 +59,7 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
             <div class="vx-col w-full">
               <span>Bitiş Tarihi</span>
             </div>
@@ -50,18 +74,15 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right;margin-top:20px">
+          <div class="vx-col sm:w-1/12 w-full" style="float: right;margin-top:20px">
             <vs-button class="w-full" @click="ListeleClick2()">Listele</vs-button>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right;margin-top:20px">
+          <div class="vx-col sm:w-1/12 w-full" style="float: right;margin-top:20px">
             <vs-button class="w-full" color="success" @click="temizle()">Temizle</vs-button>
           </div>
         </div>
       </div>
 
-      <!-- COL 2 -->
-
-      <!-- COL 2 -->
       <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 10px">
         <div class="vx-col w-full" style="margin-left: 0px">
           <DxDataGrid
@@ -91,12 +112,7 @@
               :show-navigation-buttons="true"
             />
             <DxColumnFixing :enabled="true" />
-            <DxStateStoring
-              :enabled="false"
-              type="custom"
-              storage-key="storage"
-              :customSave="saveLayout"
-            />
+
             <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
             <DxHeaderFilter :visible="true" />
@@ -120,7 +136,6 @@
   </div>
 </template>
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -144,9 +159,6 @@ import {
 } from "devextreme-vue/data-grid";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
-import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
-import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import * as lang from "vuejs-datepicker/src/locale";
@@ -157,9 +169,8 @@ import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
-
 export default {
-  props: ["url", "comp"],
+  props: ["comp"],
   components: {
     DxCheckBox,
     DxPopup,
@@ -212,6 +223,9 @@ export default {
         offset: { y: 500 }
       },
       stokkodu: "",
+      lotnumber: "",
+      serino: "",
+      isemrino: "",
       stokadi: "",
       tarih1: null,
       tarih2: null,
@@ -230,6 +244,9 @@ export default {
       this.tarih2 = "";
       this.stokadi = "";
       this.stokkodu = "";
+      this.lotnumber = "";
+      this.serino = "";
+      this.isemrino = "";
     },
     async ListeleClick2() {
       if (this.tarih1 == "" || this.tarih1 == null) {
@@ -257,6 +274,27 @@ export default {
           this.stokadi.trim() +
           "%' ";
       }
+      if (this.lotnumber != "") {
+        orgu =
+          orgu +
+          " and (CASE WHEN STOK00.TEXT_TECH_1 <> '' THEN STOK00.TEXT_TECH_1 ELSE STOK10A.LOTNUMBER END) like '%" +
+          this.lotnumber.trim() +
+          "%' ";
+      }
+      if (this.serino != "") {
+        orgu =
+          orgu +
+          " and (CASE WHEN STOK00.TEXT_TECH_1 <> '' THEN STOK00.TEXT_TECH_1 ELSE STOK10A.SERINO END) like '%" +
+          this.serino.trim() +
+          "%' ";
+      }
+      if (this.isemrino != "") {
+        orgu =
+          orgu +
+          " and (CASE WHEN STOK00.TEXT_TECH_1 <> '' THEN STOK00.TEXT_TECH_1 ELSE STOK20E.REFTEXT02 END) like '%" +
+          this.isemrino.trim() +
+          "%' ";
+      }
       if (this.tarih1 != "" && this.tarih1 != null) {
         orgu =
           orgu + " and STOK10A.TARIH >= '" + dateConvert(this.tarih1) + "' ";
@@ -275,9 +313,6 @@ export default {
         this.kriterler1
       );
       this.dataSource = JSON.parse(response.data.data.dataJson);
-
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
-      //this.$vs.loading.close();
     }
   },
   created() {}
@@ -328,67 +363,10 @@ function dateConvert(deger) {
   var yil = deger.substr(11, 4);
   return yil + "/" + ay + "/" + gun;
 }
-</script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+</script> 
 
 
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-
+ 
 
 
 

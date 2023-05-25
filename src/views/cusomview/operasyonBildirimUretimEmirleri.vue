@@ -885,12 +885,7 @@
 
               <DxColumn data-field="KOD" caption="Stok Kodu" :allow-editing="false" />
               <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-              <DxColumn
-                data-field="IHRACAT_NO"
-                data-type="number"
-                caption="İhracat No"
-                :allow-editing="false"
-              />
+              <DxColumn data-field="IHRACAT_NO" caption="İthalat Bil." :allow-editing="false" />
               <DxColumn
                 data-field="SERINO"
                 alignment="right"

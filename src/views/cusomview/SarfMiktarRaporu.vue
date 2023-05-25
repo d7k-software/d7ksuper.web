@@ -77,12 +77,7 @@
               value-format="0,###"
             />
           </DxSummary>
-          <DxColumn
-            data-field="IHRACAT_NO"
-            data-type="number"
-            caption="İhracat No"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="IHRACAT_NO" caption="İthalat Bil." :allow-editing="false" />
           <DxColumn
             data-field="IS_EMRI_NO"
             caption="İş Emri No"
