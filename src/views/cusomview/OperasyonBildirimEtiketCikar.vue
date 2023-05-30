@@ -195,6 +195,24 @@
               <tbody style="border: 1px solid #f8f8f8">
                 <vs-tr style="border: 1px solid #f8f8f8">
                   <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY STANDART KOLİ ETİKETİ KÜÇÜK 10X6</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayYazdirKoliKucuk';
+                          yazdirKoliStandart(selectedEtiketRow);
+                        }
+                      "
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
                     <h5>UCANTAY STANDART KOLİ ETİKETİ</h5>
                   </vs-td>
 
