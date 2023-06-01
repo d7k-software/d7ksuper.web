@@ -322,12 +322,6 @@
       :comp="comp"
     />
 
-    <!-- <rapor-AlacakYaslandirma
-      :tasinacakveri="tasinacakveri"
-      v-if="type == 0 && comp.key == 'AlacakYaslandirma'"
-      :comp="comp"
-    />-->
-
     <onay-SatinalmaSiparisiOnay
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'SatinalmaSiparisiOnay'"
@@ -625,8 +619,6 @@ import SatinalmaIadeIrsaliyesi from "../cusomview/SatinalmaIadeIrsaliyesi";
 import SatisIadeIrsaliyesi from "../cusomview/SatisIadeIrsaliyesi";
 
 import OnGorulenGiderler from "../cusomview/OnGorulenGiderler";
-
-import AlacakYaslandirma from "../cusomview/AlacakYaslandirma";
 
 import SatinalmaSiparisiOnay from "../cusomview/SatinalmaSiparisiOnay";
 import FoSatisTeklif from "../cusomview/FoSatisTeklif";
@@ -973,7 +965,6 @@ export default {
     "satinalma-iadeIrsaliyesi": SatinalmaIadeIrsaliyesi,
     "satis-iadeIrsaliyesi": SatisIadeIrsaliyesi,
     "sistem-OnGorulenGiderler": OnGorulenGiderler,
-    "rapor-AlacakYaslandirma": AlacakYaslandirma,
     "onay-SatinalmaSiparisiOnay": SatinalmaSiparisiOnay,
     "satis-FoSatisTeklif": FoSatisTeklif,
 
