@@ -50,6 +50,7 @@
                   />
                   <DxSelection mode="single" :allowSelectAll="true" :width="40" />
                   <DxColumn data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
+                  <DxColumn data-field="VARDIYA" caption="Vardiya Bilgisi" :allow-editing="false" />
 
                   <DxColumn
                     :width="120"
@@ -84,9 +85,24 @@
           </vs-tab>
           <vs-tab label="Düzenle" vs-label="Edit">
             <div class="vx-row">
-              <div class="vx-col w-full lg:w-10/12"></div>
-
               <div class="vx-col w-full lg:w-2/12">
+                <vs-input
+                  style="width: 100%"
+                  label="Vardiya Başlangıç"
+                  disabled
+                  v-model="zamanDilimiBaslangic"
+                />
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <vs-input
+                  style="width: 100%"
+                  disabled
+                  label="Vardiya Bitiş"
+                  v-model="zamanDilimiBitis"
+                />
+              </div>
+              <div class="vx-col w-full lg:w-6/12"></div>
+              <div class="vx-col w-full lg:w-2/12" style="margin-top:7px">
                 <vs-button
                   color="success"
                   class="w-full"
@@ -576,7 +592,9 @@ export default {
         TARIH: ""
       },
       aktarimItems: [],
-      yeniSatir: { duruskod: "", durusad: "", fark: 0, statu: "" }
+      yeniSatir: { duruskod: "", durusad: "", fark: 0, statu: "" },
+      zamanDilimiBaslangic: "",
+      zamanDilimiBitis: ""
     };
   },
   created() {
@@ -590,6 +608,7 @@ export default {
           data: null
         })
       });
+      this.detaySource = [];
       this.kriterler1 = {
         queryKey: "OperasyonKayıtJobNoGetir"
       };
@@ -605,6 +624,9 @@ export default {
               position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
+            this.zamanDilimiBaslangic = "";
+            this.zamanDilimiBitis = "";
+
             satirlar.forEach(or => {
               this.dataSource
                 .store()
@@ -623,11 +645,11 @@ export default {
           });
         });
     },
+
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
       this.selectedRow = data.data;
       this.selectedJobNo = this.selectedRow.JOBNO;
-      this.tabIndex = 1;
 
       this.kriterler1 = {
         metin1: this.selectedJobNo,
@@ -635,15 +657,9 @@ export default {
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then(async response => {
           this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılıdır.",
-              color: "success",
-              position: "top-center"
-            });
             var satirlar = JSON.parse(response.data.data.dataJson);
             var dakika = 60;
             var i = 0;
@@ -725,7 +741,50 @@ export default {
               req.push(or);
             });
             this.detaySource = req;
+
+            if (
+              this.selectedRow.VARDIYA == "" ||
+              this.selectedRow.VARDIYA == null
+            ) {
+              this.$vs.notify({
+                title: "Hata",
+                text: "Vardiya Bilgisi Boş Olamaz !",
+                color: "red",
+                position: "top-center"
+              });
+            }
+            await this.getVardiyaSure(this.selectedRow.VARDIYA);
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılıdır.",
+              color: "success",
+              position: "top-center"
+            });
+            this.tabIndex = 1;
           }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async getVardiyaSure(kriter) {
+      this.kriterler1 = {
+        queryKey: "VardiyaSaatBilgisiGetir",
+        metin1: kriter
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          var cevap = JSON.parse(response.data.data.dataJson);
+
+          this.zamanDilimiBaslangic = cevap[0].Column1;
+          this.zamanDilimiBitis = cevap[0].Column2;
         })
         .catch(error => {
           this.$vs.loading.close();
@@ -1290,9 +1349,6 @@ export default {
     //Vardyia Aktarım
     async vardiyaAktar(data) {
       this.aktarimItems = data.items;
-      this.aktarPopup = true;
-    },
-    async aktarSend() {
       var aktarKontrol = this.aktarimItems.filter(q => q.KONTROL == "NEW");
       if (aktarKontrol.length > 0) {
         this.$vs.notify({
@@ -1304,6 +1360,35 @@ export default {
         this.aktarPopup = false;
         return;
       }
+      const tarihAl = this.aktarimItems[0].BTARIH.slice(0, 10);
+      var sonSatir = this.aktarimItems.length - 1;
+      var baslangicSureFark =
+        new Date(this.aktarimItems[0].BTARIH) -
+        new Date(tarihAl + " " + this.zamanDilimiBaslangic);
+
+      var bitisSureFark =
+        new Date(tarihAl + " " + this.zamanDilimiBitis) -
+        new Date(this.aktarimItems[sonSatir].BITTARIH);
+
+      if (baslangicSureFark < 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Başlangıç Süresi Vardiya Başlangıcından Önce Olamaz !",
+          color: "red",
+          position: "top-center"
+        });
+        return;
+      }
+      if (bitisSureFark < 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bitiş Süresi Vardiya Bitişinden Sonra Olamaz !",
+          color: "red",
+          position: "top-center"
+        });
+        return;
+      }
+
       var sureKontrol = this.aktarimItems.filter(q => q.BITISTARIH == "");
       if (sureKontrol.length > 0) {
         this.$vs.notify({
@@ -1315,7 +1400,9 @@ export default {
         this.aktarPopup = false;
         return;
       }
-
+      this.aktarPopup = true;
+    },
+    async aktarSend() {
       this.aktarimItems.forEach(s => {
         var request = {
           queryKey: "OperasyonSureTakipAktarim",
