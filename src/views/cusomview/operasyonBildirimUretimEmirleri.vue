@@ -227,6 +227,7 @@
                       v-if="data.data.SATIRID != null"
                       @click="detayGit(data)"
                     >Detay</vs-button>
+
                     <!-- v-if="data.data.SATIRID != null" -->
                     <vs-button
                       color="danger"
@@ -453,102 +454,106 @@
                 </div>
 
                 <vs-divider />
-                <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col w-full sm:w-6/12">
-                    <vs-button
-                      size="large"
-                      color="warning"
-                      class="w-full"
-                      v-if="seciliSatir.STATU != 'A'"
-                      :disabled="
+                <div class="vx-row" v-if="seciliSatir.LINESTATUS != 3">
+                  <div class="vx-col w-full" v-if="seciliSatir.LINESTATUS != 4">
+                    <div class="vx-row" style="margin-top: 10px">
+                      <div class="vx-col w-full sm:w-6/12">
+                        <vs-button
+                          size="large"
+                          color="warning"
+                          class="w-full"
+                          v-if="seciliSatir.STATU != 'A'"
+                          :disabled="
                         seciliSatir.STATU === 'D' ||
                         seciliSatir.VARDIYA_STATU == 'BITTI'
                       "
-                      @click="
+                          @click="
                         () => {
                           popupAyar = true;
                         }
                       "
-                    >Hazırlık Başlat</vs-button>
-                    <vs-button
-                      color="warning"
-                      size="large"
-                      class="w-full"
-                      v-if="seciliSatir.STATU === 'A'"
-                      :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                      @click="
+                        >Hazırlık Başlat</vs-button>
+                        <vs-button
+                          color="warning"
+                          size="large"
+                          class="w-full"
+                          v-if="seciliSatir.STATU === 'A'"
+                          :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
+                          @click="
                         () => {
                           popupAyarBitir = true;
                         }
                       "
-                    >Hazırlık Bitir</vs-button>
-                  </div>
-                  <div class="vx-col w-full sm:w-6/12">
-                    <vs-button
-                      color="danger"
-                      class="w-full"
-                      size="large"
-                      v-if="seciliSatir.STATU != 'D'"
-                      :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                      @click="
+                        >Hazırlık Bitir</vs-button>
+                      </div>
+                      <div class="vx-col w-full sm:w-6/12">
+                        <vs-button
+                          color="danger"
+                          class="w-full"
+                          size="large"
+                          v-if="seciliSatir.STATU != 'D'"
+                          :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
+                          @click="
                         () => {
                           popupDurusSec = true;
                         }
                       "
-                    >Duruş Başlat</vs-button>
-                    <vs-button
-                      color="danger"
-                      size="large"
-                      class="w-full"
-                      :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                      v-if="seciliSatir.STATU === 'D'"
-                      @click="
+                        >Duruş Başlat</vs-button>
+                        <vs-button
+                          color="danger"
+                          size="large"
+                          class="w-full"
+                          :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
+                          v-if="seciliSatir.STATU === 'D'"
+                          @click="
                         () => {
                           popupDurusBitir = true;
                         }
                       "
-                    >Duruş Bitir</vs-button>
-                  </div>
-                </div>
-                <div class="vx-row" style="margin-top: 10px; margin-bottom: 10px">
-                  <div
-                    class="vx-col w-full sm:w-6/12"
-                    v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
-                  >
-                    <vs-button
-                      color="success"
-                      size="large"
-                      class="w-full"
-                      v-if="seciliSatir.STATU != null"
-                      :disabled="
+                        >Duruş Bitir</vs-button>
+                      </div>
+                    </div>
+                    <div class="vx-row" style="margin-top: 10px; margin-bottom: 10px">
+                      <div
+                        class="vx-col w-full sm:w-6/12"
+                        v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2 "
+                      >
+                        <vs-button
+                          color="success"
+                          size="large"
+                          class="w-full"
+                          v-if="seciliSatir.STATU != null"
+                          :disabled="
                         seciliSatir.STATU != 'U' ||
                         seciliSatir.VARDIYA_STATU == 'BITTI'
                       "
-                      @click="iskartaKodlarıGetir()"
-                    >Üretim Bildir</vs-button>
-                  </div>
-                  <div class="vx-col w-full sm:w-6/12">
-                    <vs-button
-                      color="#007AAE"
-                      size="large"
-                      class="w-full"
-                      @click="vardiyaBaslaEdit()"
-                      v-if="
+                          @click="iskartaKodlarıGetir()"
+                        >Üretim Bildir</vs-button>
+                      </div>
+                      <div class="vx-col w-full sm:w-6/12">
+                        <vs-button
+                          color="#007AAE"
+                          size="large"
+                          class="w-full"
+                          @click="vardiyaBaslaEdit()"
+                          v-if="
                         seciliSatir.VARDIYA_STATU == 'BITTI' ||
                         seciliSatir.VARDIYA_STATU == null
                       "
-                    >Vardiya Başlat</vs-button>
-                    <vs-button
-                      color="#54C1F0"
-                      size="large"
-                      class="w-full"
-                      @click="
+                        >Vardiya Başlat</vs-button>
+                        <vs-button
+                          color="#54C1F0"
+                          size="large"
+                          class="w-full"
+                          @click="
                         () => {
                           popupVardiyaBitir = true;
                         }
                       "
-                      v-if="seciliSatir.VARDIYA_STATU == ''"
-                    >Vardiya Bitir</vs-button>
+                          v-if="seciliSatir.VARDIYA_STATU == ''"
+                        >Vardiya Bitir</vs-button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -561,7 +566,7 @@
               </div>
               <div
                 class="vx-col sm:w-2/12 w-full"
-                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2||seciliSatir.LINESTATUS == 3"
               >
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
@@ -2424,7 +2429,6 @@ export default {
             this.uretimBildir.iskartaMik = 0;
             this.iskartaKodlari = satirlar;
 
-            console.log(this.iskartaKodlari);
             this.popupUretimBildir = true;
           } else {
             this.$vs.loading.close();
@@ -3153,7 +3157,7 @@ export default {
           if (response.status == 200) {
             notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
+
             this.barcodeCode = "";
             this.lotformatgetir();
 
@@ -3180,13 +3184,14 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      console.log(this.seciliSatir);
+
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
       this.operasyonDetayYenile();
       this.operasyonDetayDoldur();
     },
+
     //Seçili satırı yenilemek için kullanıyorum
     async operasyonDetayYenile() {
       var request = {
@@ -4457,7 +4462,6 @@ export default {
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
-      console.log(selectedEtiketRow);
       if (
         this.uretimBildir.lotFormat == null ||
         this.uretimBildir.lotFormat == ""
