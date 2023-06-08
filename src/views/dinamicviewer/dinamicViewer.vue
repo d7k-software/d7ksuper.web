@@ -522,6 +522,8 @@
       v-if="type == 0 && comp.key == 'UcantayStokHareketRaporu'"
       :comp="comp"
     />
+    <dssraporu-parametreleri v-if="type == 0 && comp.key == 'DSSRaporuParametreleri'" :comp="comp" />
+
     <stok-hareketleriRaporu
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
@@ -652,6 +654,11 @@ export default {
   components: {
     "dinamic-master-table": () =>
       import(/*webpackChunkName:"dinamicMasterTable"*/ "./dinamicMasterTable"),
+    "dssraporu-parametreleri": () =>
+      import(
+        /*webpackChunkName:"DSSRaporuParametreleri"*/
+        "../cusomview/DSSRaporuParametreleri.vue"
+      ),
     "lokasyon-goruntule": () =>
       import(
         /*webpackChunkName:"LokasyonGoruntuleme"*/

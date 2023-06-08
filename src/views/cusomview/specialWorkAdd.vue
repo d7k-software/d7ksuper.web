@@ -1,38 +1,32 @@
 <template>
   <div>
-    <div class="vx-row mb-6">
+    <div class="vx-row" :style="`display: ${kilitle}`">
+      <div class="vx-col w-full">
+        <h4>İş Girişi</h4>
+      </div>
+      <vs-switch v-model="verifyStatus" @click="saveStatus" style="width: 150px; margin: 10px">
+        <span slot="on">Açık</span>
+        <span slot="off">Kapalı</span>
+      </vs-switch>
+    </div>
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
-        <span>MÜŞTERİ </span>
+        <span>MÜŞTERİ</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-        <vs-button
-          width="100%"
-          color="success"
-          @click="openCustomerPopup()"
-          type="relief"
-        >
-          <span
-            v-if="requestGraphic == null || requestGraphic.customerName == ''"
-          >
-            MÜŞTERİ SEÇ</span
-          >
+        <vs-button width="100%" color="success" @click="openCustomerPopup()" type="relief">
+          <span v-if="requestGraphic == null || requestGraphic.customerName == ''">MÜŞTERİ SEÇ</span>
           <span v-else>{{ requestGraphic.customerName }}</span>
         </vs-button>
       </div>
     </div>
 
-    <div class="vx-row mb-6">
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Proje</span>
       </div>
       <div class="vx-col sm:w-1/3 w-full">
-        <vs-select
-          autocomplete
-          class="selectExample"
-          label=""
-          v-model="selectedStatus"
-          width="100%"
-        >
+        <vs-select autocomplete class="selectExample" label v-model="selectedStatus" width="100%">
           <vs-select-item
             :key="index"
             :value="item.id"
@@ -45,18 +39,15 @@
         <vs-button type="filled" @click="showWorkStats()">PROJELER</vs-button>
       </div>
     </div>
-    <div class="vx-row mb-6">
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Açıklama</span>
       </div>
       <div class="vx-col sm:w-2/3 w-full">
-        <vs-textarea
-          placeholder="Açıklama"
-          v-model="requestGraphic.description"
-        />
+        <vs-textarea placeholder="Açıklama" v-model="requestGraphic.description" />
       </div>
     </div>
-    <div class="vx-row mb-6">
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Tarih</span>
       </div>
@@ -70,7 +61,7 @@
         ></datepicker>
       </div>
     </div>
-    <div class="vx-row mb-6">
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Çalışma Saati</span>
       </div>
@@ -83,7 +74,7 @@
         />
       </div>
     </div>
-    <div class="vx-row mb-6">
+    <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Çalışma Tipi</span>
       </div>
@@ -104,14 +95,15 @@
         </vs-select>
       </div>
     </div>
+    <div class="vx-row" style="margin-top: 1%">
+      <div class="vx-col w-full" v-if="verifyStatus==true">
+        <vs-button class="w-full" @click="saveWork()">KAYDET</vs-button>
+      </div>
+      <div class="vx-col w-full" style="text-align:center;" v-if="verifyStatus==false">
+        <h2 style="color:red;">İş Girişi Geçici Süre ile Kapatıldı Lütfen Daha Sonra Deneyiniz !!</h2>
+      </div>
+    </div>
 
-    <vs-row>
-      <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
-        <vs-button class="mr-3 mb-2" width="100%" @click="saveWork()"
-          >KAYDET</vs-button
-        >
-      </vs-col>
-    </vs-row>
     <vs-popup class="holamundo" title="MÜŞTERİ SEÇ" :active.sync="openCustomer">
       <div id="data-list-list-view" class="data-list-container">
         <div class="vx-row mb-6">
@@ -123,12 +115,7 @@
             />
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button
-              class="mr-3 mb-2"
-              width="100%"
-              @click="saveSpecialCustomer()"
-              >Özel Seç</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveSpecialCustomer()">Özel Seç</vs-button>
           </div>
         </div>
         <vs-table
@@ -151,9 +138,7 @@
             <tbody>
               <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                 <vs-td>
-                  <p class="product-name font-medium truncate">
-                    {{ tr.KOD }}
-                  </p>
+                  <p class="product-name font-medium truncate">{{ tr.KOD }}</p>
                 </vs-td>
 
                 <vs-td>
@@ -172,9 +157,7 @@
             <vs-input class="sm:w-2/3" placeholder="Proje" v-model="statName" />
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()"
-              >Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()">Kaydet</vs-button>
           </div>
         </div>
 
@@ -199,9 +182,7 @@
             <tbody>
               <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                 <vs-td>
-                  <p class="product-name font-medium truncate">
-                    {{ tr.id }}
-                  </p>
+                  <p class="product-name font-medium truncate">{{ tr.id }}</p>
                 </vs-td>
 
                 <vs-td>
@@ -264,7 +245,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 export default {
   components: {
@@ -286,7 +267,7 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
-    flatPickr,
+    flatPickr
   },
   props: {
     requestGraphic: {
@@ -310,22 +291,22 @@ export default {
         workTime: "",
         workDate: "",
 
-        modifiedUser: "",
-      }),
+        modifiedUser: ""
+      })
     },
     mainActivityNo: {
       type: String,
-      default: () => null,
+      default: () => null
     },
     selected: {
       type: Object,
-      default: () => null,
-    },
+      default: () => null
+    }
   },
   data() {
     return {
       rules: {
-        X: /[02-9]/,
+        X: /[02-9]/
       },
       dacs: null,
       types: null,
@@ -350,20 +331,37 @@ export default {
       workTypeModel: [
         { text: "Mesai içi", value: "Mesai içi" },
         { text: "Mesai Dışı", value: "Mesai Dışı" },
-        { text: "Freelance", value: "Freelance" },
+        { text: "Freelance", value: "Freelance" }
       ],
+      kilitle: "none",
+      verifyStatus: null,
+      role: "OZELISKILIT",
+      requestTip: {
+        id: 384,
+        reftexT01: "OZELISKILIT",
+        reftexT02: ""
+      }
     };
   },
   watch: {
-    selected: function (val, old) {
+    selected: function(val, old) {
       if (val != null) {
         this.openCustomer = false;
         this.requestGraphic.customerName = val.AD;
       }
     },
-    "requestGraphic.id": function (val, old) {
+    "requestGraphic.id": function(val, old) {
       this.getCustomers();
-    },
+    }
+  },
+
+  created() {
+    this.users = JSON.parse(localStorage.getItem("UserData"));
+    this.requestGraphic.modifiedUser = this.users.erpUserName;
+    this.getCustomers();
+    this.procData();
+    this.cevapVermeYetkisi();
+    this.islemTipi();
   },
   methods: {
     async saveWorkStatus() {
@@ -375,7 +373,7 @@ export default {
       this.showWorkStatus = false;
 
       var response = await this.$http.post("v2/SpecialWork/CreateStatus", {
-        Name: this.statName,
+        Name: this.statName
       });
       this.procData();
       this.statName = "";
@@ -406,16 +404,14 @@ export default {
 
           notify("Proje Silindi.", "success", 1000);
           this.$vs.loading.close();
-        },
+        }
       });
     },
     async procData() {
       this.$vs.loading();
 
       var responseStatutes = await this.$http.get("v2/SpecialWork/GetStatuses");
-      this.todoStatutes = responseStatutes.data.filter(
-        (s) => s.isActive == true
-      );
+      this.todoStatutes = responseStatutes.data.filter(s => s.isActive == true);
 
       this.$vs.loading.close();
     },
@@ -476,7 +472,7 @@ export default {
         WorkDate: this.requestGraphic.workDate,
         StatusId: this.selectedStatus,
         WorkType: this.workType,
-        WorkPay: this.workPay,
+        WorkPay: this.workPay
       });
 
       this.requestGraphic.productName = "";
@@ -496,11 +492,10 @@ export default {
       );
       this.$vs.loading.close();
     },
-
     async getDatawithServerParams(code, params) {
       var request = {
         queryKey: code,
-        args: params,
+        args: params
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetAllWithParams",
@@ -508,13 +503,110 @@ export default {
       );
       return response;
     },
-  },
-  created() {
-    this.users = JSON.parse(localStorage.getItem("UserData"));
-    this.requestGraphic.modifiedUser = this.users.erpUserName;
-    this.getCustomers();
-    this.procData();
-  },
+    async cevapVermeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "SaatGirebilmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.kilitle = "block";
+              }
+              if (or.value == userData.email) {
+                this.kilitle = "block";
+              }
+            }
+          });
+        });
+      return;
+    },
+    async islemTipi() {
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
+        if (response.status == 200) {
+          console.log(response.data);
+          var cevap = response.data;
+          if (cevap.length == 0) {
+            this.verifyStatus = false;
+          } else {
+            this.requestTip.reftexT02 = cevap[0].reftexT02;
+            if (this.requestTip.reftexT02 == "false") {
+              this.verifyStatus = false;
+            } else {
+              this.verifyStatus = true;
+            }
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+      } catch (e) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
+    },
+    async saveStatus() {
+      if (this.verifyStatus == false) {
+        this.requestTip.reftexT02 = "true";
+      } else if (this.verifyStatus == true) {
+        this.requestTip.reftexT02 = "false";
+      }
+      let newRecordRequest = {
+        id: 384,
+        REFTEXT01: this.requestTip.reftexT01,
+        REFTEXT02: this.requestTip.reftexT02,
+        REFTEXT03: "",
+        REFTEXT04: "",
+        REFTEXT05: "",
+        REFTEXT06: "",
+        REFTEXT07: "",
+        REFTEXT08: "",
+        REFTEXT09: "",
+        REFTEXT10: "",
+        REFNUM01: 0,
+        REFNUM02: 0,
+        REFNUM03: 0,
+        REFNUM04: 0,
+        REFNUM05: 0,
+        REFNUM06: 0,
+        REFNUM07: 0,
+        REFNUM08: 0,
+        REFNUM09: 0,
+        REFNUM10: 0
+      };
+      this.$http
+        .put("GenelAmacli/Update", newRecordRequest)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Güncellendi.",
+            color: "success",
+            position: "top-center"
+          });
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    }
+  }
 };
 </script>
 
