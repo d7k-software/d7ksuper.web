@@ -434,6 +434,42 @@ export default {
       this.openCustomer = false;
     },
     async saveWork() {
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.role
+        );
+        if (response.status == 200) {
+          var cevap = response.data;
+          if (cevap.length == 0) {
+            this.verifyStatus = false;
+          } else {
+            this.requestTip.reftexT02 = cevap[0].reftexT02;
+            if (this.requestTip.reftexT02 == "false") {
+              this.verifyStatus = false;
+              notify(
+                "Geçici Süre İle İş Girişi Askıya Alındı...",
+                "error",
+                2000
+              );
+              return;
+            }
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+      } catch (e) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
       if (
         this.requestGraphic.customerName == null ||
         this.requestGraphic.customerName == ""
@@ -529,7 +565,6 @@ export default {
           "GenelAmacli/GetByRef01?ref01=" + this.role
         );
         if (response.status == 200) {
-          console.log(response.data);
           var cevap = response.data;
           if (cevap.length == 0) {
             this.verifyStatus = false;
