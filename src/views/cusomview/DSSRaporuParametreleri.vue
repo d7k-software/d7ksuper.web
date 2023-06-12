@@ -300,7 +300,9 @@ export default {
               position: "top-center"
             });
             cevap = cevap[0];
-            var satirlar = JSON.parse(cevap.JSONDATA);
+            var data = JSON.parse(cevap.JSONDATA);
+
+            var satirlar = data[0].data;
             satirlar.forEach(or => {
               this.gelenData
                 .store()
@@ -337,7 +339,10 @@ export default {
 
     async updateTable() {
       var satirlar = this.gelenData.store()._array;
-      var jsonconvert = JSON.stringify(satirlar);
+      var data = [{ data: satirlar }];
+
+      var jsonconvert = JSON.stringify(data);
+
       this.kriterler1 = {
         queryKey: "DSSRaporuUpdateDb",
         metin1: jsonconvert,
@@ -365,7 +370,10 @@ export default {
     },
     async insertTable() {
       var satirlar = this.gelenData.store()._array;
-      var jsonconvert = JSON.stringify(satirlar);
+      var data = [{ data: satirlar }];
+
+      var jsonconvert = JSON.stringify(data);
+
       this.kriterler1 = {
         queryKey: "DSSRaporuInsertDb",
         metin1: jsonconvert
