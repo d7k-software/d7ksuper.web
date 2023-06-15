@@ -2,20 +2,25 @@
   <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
-      <div
-        class="vx-col w-full"
-        style="
-          height: %100px;
-          padding-left: 3px;
-          padding-right: 3px;
-          float: right !important;
-        "
-      >
+      <div class="vx-col lg:w-8/12"></div>
+
+      <div class="vx-col lg:w-2/12">
+        <vs-button
+          :disabled="selectedRows.length==0"
+          color="warning"
+          icon="icon-printer"
+          icon-pack="feather"
+          class="w-full"
+          style="height: %100px; float: right !important"
+          @click="topluYazdir()"
+        >Toplu Etiket</vs-button>
+      </div>
+      <div class="vx-col lg:w-2/12">
         <vs-button
           color="success"
           icon="icon-print"
           icon-pack="feather"
-          class="lg:w-2/12 sm:w-2/12 md:w-2/12"
+          class="w-full"
           style="height: %100px; float: right !important"
           @click="evrakYukle"
         >Evrak Yükle</vs-button>
@@ -41,7 +46,9 @@
         :remote-operations="false"
         column-resizing-mode="widget"
         :column-min-width="50"
+        @selection-changed="onSelectionChanged"
       >
+        <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
         <DxPager :show-page-size-selector="false" allowed-page-sizes="0" :show-info="true" />
         <DxPaging :page-size="0" />
         <DxEditing
@@ -65,7 +72,7 @@
           <div class="row">
             <div class="vx-col w-full lg:w-1/12"></div>
             <div class="vx-col w-full lg:w-10/12">
-              <barcode :value="data.data.KOD" tag="img" />
+              <barcode :value="data.data.KOD" tag="img" ref="barcode" />
             </div>
             <div class="vx-col w-full lg:w-1/12"></div>
           </div>
@@ -245,6 +252,11 @@
         </DxDataGrid>
       </div>
     </vs-popup>
+    <div class="vx-row" style="display: none">
+      <div class="vx-col w-full">
+        <barcode style="display: none" ref="barcodeGenerator" :value="barcode" tag="img" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -392,9 +404,11 @@ export default {
           key: "ID"
         })
       }),
-
+      barcode: "bos",
       languages: lang,
-      siparisSecPopup: false
+      siparisSecPopup: false,
+      selectedRows: [],
+      etiketler: []
     };
   },
 
@@ -765,6 +779,83 @@ export default {
             position: "top-center"
           });
         });
+    },
+    async onSelectionChanged(e) {
+      this.selectedRows = e.selectedRowsData;
+    },
+
+    async topluYazdir() {
+      var rows = this.selectedRows;
+      var etiket = await this.etiketGetir("AlaskaUretimSiparisEtiket");
+      var printContent = await this.etiketReplace(etiket, rows);
+      if (rows.length == this.etiketler.length) {
+        this.openWindow();
+      }
+    },
+    async openWindow() {
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(this.etiketler.join(""));
+      // for (let i = 0; i < this.etiketler.length; i++) {
+      //   myWindow.document.write(this.etiketler);
+      // }
+      myWindow.document.close();
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    etiketReplace(etiket, datas) {
+      this.etiketler = [];
+      var temizEtiket = etiket;
+
+      for (let i = 0; i < datas.length; i++) {
+        etiket = temizEtiket;
+
+        etiket = etiket.replaceAll(
+          "@BARKOD",
+          datas[i].KOD == null ? "" : datas[i].KOD
+        );
+        etiket = etiket.replaceAll("@INDEX", i);
+
+        etiket = etiket.replaceAll(
+          "@PARCAKOD",
+          datas[i].KOD == null ? "" : datas[i].KOD
+        );
+        etiket = etiket.replaceAll(
+          "@PARCAADI",
+          datas[i].AD == null ? "" : datas[i].AD
+        );
+        etiket = etiket.replaceAll(
+          "@RENK",
+          datas[i].RENK == null ? "" : datas[i].RENK
+        );
+        etiket = etiket.replaceAll(
+          "@SACTIPI",
+          datas[i].SAC_TIPI == null ? "" : datas[i].SAC_TIPI
+        );
+        etiket = etiket.replaceAll(
+          "@SIPNO",
+          datas[i].EVRAKNO == null ? "" : datas[i].EVRAKNO
+        );
+        etiket = etiket.replaceAll(
+          "@MIKTAR",
+          datas[i].MIKTAR == null ? "" : datas[i].MIKTAR
+        );
+
+        this.etiketler.push(etiket);
+      }
+
+      return;
     }
   },
   async created() {}

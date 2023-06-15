@@ -23,6 +23,7 @@
     "exceljs": "^4.1.1",
     "file-saver": "2.0.1",
     "highcharts-vue": "^1.4.0",
+    "jsbarcode": "^3.11.5",
     "less-loader": "^11.1.0",
     "material-icons": "^0.3.1",
     "mobile-device-detect": "^0.4.3",
