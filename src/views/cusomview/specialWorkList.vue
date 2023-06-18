@@ -8,7 +8,7 @@
         <div class="vx-col w-full">
           <Datepicker range v-model="selectedDate" @change="dateRangeChange" />
         </div>
-      </div> -->
+      </div>-->
 
       <div class="vx-col w-full">
         <div
@@ -27,9 +27,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="listele"
-          >
-            LİSTELE
-          </vs-button>
+          >LİSTELE</vs-button>
         </div>
         <div
           class="vx-col w-full lg:w-2/12"
@@ -47,9 +45,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="listeleFull"
-          >
-            Tümünü Getir
-          </vs-button>
+          >Tümünü Getir</vs-button>
         </div>
         <div class="vx-col w-full lg:w-1/12" style="float: right !important">
           <div class="vx-col w-full">
@@ -80,11 +76,7 @@
         <DxColumnChooser :enabled="true" />
         <DxLoadPanel :enabled="true" />
         <DxPaging :page-size="50" />
-        <DxPager
-          :show-page-size-selector="true"
-          :allowed-page-sizes="pageSizes"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
 
         <DxEditing
           :allow-updating="false"
@@ -100,13 +92,7 @@
         <DxHeaderFilter :visible="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-        <DxColumn
-          data-field="Id"
-          caption="Id"
-          :width="70"
-          :allow-editing="false"
-          :visible="true"
-        />
+        <DxColumn data-field="Id" caption="Id" :width="70" :allow-editing="false" :visible="true" />
 
         <DxColumn
           data-field="CustomerName"
@@ -114,24 +100,14 @@
           :allow-editing="false"
           :visible="true"
         />
-        <DxColumn
-          data-field="Status.Name"
-          caption="Proje"
-          :allow-editing="false"
-          :visible="true"
-        />
+        <DxColumn data-field="Status.Name" caption="Proje" :allow-editing="false" :visible="true" />
         <DxColumn
           data-field="Description"
           caption="Açıklama"
           :allow-editing="true"
           :visible="true"
         />
-        <DxColumn
-          data-field="From"
-          caption="Oluşturan"
-          :allow-editing="false"
-          :visible="true"
-        />
+        <DxColumn data-field="From" caption="Oluşturan" :allow-editing="false" :visible="true" />
         <DxColumn
           data-field="WorkType"
           caption="Çalışma Tipi"
@@ -141,7 +117,7 @@
         <DxColumn
           data-field="WorkDate"
           caption="Tarih"
-          dataType="date"
+          data-type="date"
           sort-order="desc"
           format="dd/MM/yyyy"
           :allow-editing="false"
@@ -151,14 +127,15 @@
           data-field="WorkTime"
           caption="Çalışma Saati"
           :allow-editing="false"
+          data-type="number"
           :visible="true"
         />
         <DxSummary>
           <DxTotalItem
             caption="Çalışma Saati"
             column="WorkTime"
-            value-format="#,##0.0"
             summary-type="sum"
+            data-type="number"
             alignment="right"
           />
         </DxSummary>
@@ -166,29 +143,22 @@
         <DxColumn
           data-field="WorkVerify"
           caption="Onay Durumu"
-          dataType="boolean"
+          data-type="boolean"
           :allow-editing="false"
           :visible="true"
         />
         <DxColumn
           data-field="WorkPay"
           caption="Ödeme Onay"
-          dataType="boolean"
+          data-type="boolean"
           :allow-editing="false"
           :visible="true"
         />
 
-        <DxColumn
-          :width="200"
-          cellTemplate="specialWorkTemp"
-          caption="İşlemler"
-        ></DxColumn>
+        <DxColumn :width="200" cellTemplate="specialWorkTemp" caption="İşlemler"></DxColumn>
         <template #specialWorkTemp="{ data }">
           <div class="flex flex-wrap">
-            <vx-tooltip
-              text="İş Onaylandı"
-              v-if="data.data.WorkVerify === true"
-            >
+            <vx-tooltip text="İş Onaylandı" v-if="data.data.WorkVerify === true">
               <vs-button
                 style="margin-left: 5px"
                 radius
@@ -265,10 +235,7 @@
             <span>Açıklama</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-textarea
-              placeholder="Açıklama"
-              v-model="selectedWork.Description"
-            />
+            <vs-textarea placeholder="Açıklama" v-model="selectedWork.Description" />
           </div>
         </div>
         <div class="vx-row mb-6">
@@ -281,9 +248,7 @@
         </div>
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()"
-              >Düzenlemeyi Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()">Düzenlemeyi Kaydet</vs-button>
           </div>
         </div>
       </div>
@@ -319,7 +284,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import flatPickr from "vue-flatpickr-component";
 import { FormWizard, TabContent } from "vue-form-wizard";
@@ -351,7 +316,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -411,21 +376,21 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "keyId",
-        }),
+          key: "keyId"
+        })
       }),
       source: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "keyId",
-        }),
+          key: "keyId"
+        })
       }),
 
       pageSizes: [50, 100, 200, 500],
@@ -433,16 +398,16 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       selectedDate: [
         new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000),
-        new Date(new Date().getTime()),
+        new Date(new Date().getTime())
       ],
       editWork: false,
       selectedWork: [],
       verifyStatus: false,
-      selectedItemKeys: [],
+      selectedItemKeys: []
     };
   },
 
@@ -462,14 +427,14 @@ export default {
           var response = await this.$http.get(
             "v2/SpecialWork/DeleteWork?id=" + data.data.Id
           );
-          this.dataSource.store()._array.forEach((keyId) => {
+          this.dataSource.store()._array.forEach(keyId => {
             this.dataSource.store().remove(this.selectedItemKeys);
           });
           this.selectedItemKeys = [];
           this.dataSource.reload();
 
           notify("İş Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async saveUpdateWork() {
@@ -544,14 +509,17 @@ export default {
         this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "keyId",
-          }),
+            key: "keyId"
+          })
         });
       }
 
       var degerT = JSON.parse(response.data.data.dataJson);
 
-      degerT.forEach((or) => {
+      degerT.forEach(or => {
+        if (or.WorkTime.includes(",")) {
+          or.WorkTime = or.WorkTime.replace(",", ".");
+        }
         this.dataSource
           .store()
           .insert(or)
@@ -568,14 +536,17 @@ export default {
         this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "keyID",
-          }),
+            key: "keyID"
+          })
         });
       }
 
       var degerT = JSON.parse(response.data.data.dataJson);
 
-      degerT.forEach((or) => {
+      degerT.forEach(or => {
+        if (or.WorkTime.includes(",")) {
+          or.WorkTime = or.WorkTime.replace(",", ".");
+        }
         this.dataSource
           .store()
           .insert(or)
@@ -589,9 +560,9 @@ export default {
     },
     formatDate(newDate) {
       return moment(newDate).format("DD/MM/YYYY");
-    },
+    }
   },
-  mounted() {},
+  mounted() {}
 };
 </script>
 

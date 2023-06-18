@@ -529,6 +529,11 @@
       v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
       :comp="comp"
     />
+    <bekleyen-grafikler v-if="type == 0 && comp.key == 'BekleyenGrafikler'" :comp="comp" />
+    <depodan-depoya-transfer
+      v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -652,6 +657,14 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 
 export default {
   components: {
+    "depodan-depoya-transfer": () =>
+      import(
+        /*webpackChunkName:"DepodanDepoyaTransferRaporu"*/ "../cusomview/DepodanDepoyaTransferRaporu.vue"
+      ),
+    "bekleyen-grafikler": () =>
+      import(
+        /*webpackChunkName:"BekleyenGrafikler"*/ "../cusomview/BekleyenGrafikler.vue"
+      ),
     "dinamic-master-table": () =>
       import(/*webpackChunkName:"dinamicMasterTable"*/ "./dinamicMasterTable"),
     "dssraporu-parametreleri": () =>

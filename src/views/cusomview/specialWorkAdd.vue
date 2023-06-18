@@ -498,6 +498,15 @@ export default {
         return;
       }
 
+      var desen = ",";
+      var sonuc = this.requestGraphic.workTime.includes(desen);
+
+      if (sonuc) {
+        console.log("Desen metin içinde geçiyor.");
+      } else {
+        console.log("Desen metin içinde geçmiyor.");
+      }
+
       this.$vs.loading();
 
       var response = await this.$http.post("v2/SpecialWork/CreateWork", {
