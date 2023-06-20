@@ -304,6 +304,15 @@
               data-type="number"
               :allow-editing="false"
             ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="OLUSTURULMUS_SEVKEMRI_MIKTAR"
+              caption="Oluşturulmuş Sevk.Mik"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
             <DxColumn data-field="ACIKKAPALI" caption="Açık Kapalı" :allow-editing="false"></DxColumn>
           </DxDataGrid>
         </div>
@@ -490,6 +499,7 @@ export default {
       this.seciliPopup = false;
     },
     async detayGetir(data) {
+      this.$vs.loading();
       this.sevkizni = data.data.STATUS;
       this.sevkelemani = data.data.SATISELEMANI_ADI;
       if (this.sevkizni != 4) {
@@ -520,7 +530,6 @@ export default {
               position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-
             satirlar.forEach(or => {
               this.detaySource
                 .store()
@@ -650,6 +659,20 @@ export default {
           }
         });
       }
+      var izinliStok = satir.STOK_MIKTAR - satir.OLUSTURULMUS_SEVKEMRI_MIKTAR;
+      if (satir.EDIT_SEVK_MIKTAR > izinliStok) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Yeterli Stok Mevcut Değil",
+          color: "danger",
+          position: "top-center"
+        });
+        this.detaySource.store()._array.forEach(a => {
+          if (a.ARTNO == satir.ARTNO) {
+            a.EDIT_SEVK_MIKTAR = 0;
+          }
+        });
+      }
 
       if (satir.EDIT_SEVK_MIKTAR > satir.SEVK_EMRI_BAKIYE_MIKTAR) {
         this.$vs.notify({
@@ -671,9 +694,10 @@ export default {
     },
     async tumunukaydet() {
       this.seciliPopup = false;
-      var syc = await this.sayac();
-      syc = "SE" + syc;
+
       var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
+      var liste = this.detaySource.store()._array;
+
       this.detaySource.store()._array.forEach(async s => {
         if (s.BAKIYE_MIKTAR == 0 || s.BAKIYE_MIKTAR < 0) {
           this.$vs.loading.close();
@@ -701,6 +725,22 @@ export default {
         }
         var KalanMik = s.BAKIYE_MIKTAR - s.SF_SEVKEMRIMIK;
 
+        for (var i = 0; i < liste.length; i++) {
+          var satir = liste[i];
+          var izinliStok =
+            satir.STOK_MIKTAR - satir.OLUSTURULMUS_SEVKEMRI_MIKTAR;
+          if (KalanMik > izinliStok) {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Yeterli Stok Mevcut Değil",
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        }
+        var syc = await this.sayac();
+        syc = "SE" + syc;
         var request = {
           queryKey: "SevkEmriSiparisGir",
           args: [
