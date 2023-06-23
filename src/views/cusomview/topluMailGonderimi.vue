@@ -5,12 +5,7 @@
       <!-- COL 2 -->
       <div class="vx-col w-full lg:w-9/12"></div>
       <div class="vx-col w-full lg:w-1/12">
-        <vs-button
-          style="width: 150px; float: left"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        <vs-button style="width: 150px; float: left" width="100%" @click="ListeleClick()">LİSTELE</vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -19,8 +14,7 @@
           color="success"
           type="filled"
           @click="popupSend()"
-          >Mail Gönderim Oturum Oluştur</vs-button
-        >
+        >Mail Gönderim Oturum Oluştur</vs-button>
       </div>
     </div>
     <!-- COL 2 -->
@@ -42,8 +36,7 @@
             :allow-adding="false"
             :allow-deleting="false"
             mode="popup"
-          >
-          </DxEditing>
+          ></DxEditing>
           <DxPaging :page-size="10" />
           <DxPager
             :show-page-size-selector="true"
@@ -66,11 +59,7 @@
           <DxColumn data-field="GK_3" caption="GK 3" align="center" />
           <DxColumn data-field="GK_4" caption="GK 4" align="center" />
 
-          <DxColumn
-            data-field="ILGILIKISI"
-            caption="Firma Yetkilisi"
-            align="center"
-          />
+          <DxColumn data-field="ILGILIKISI" caption="Firma Yetkilisi" align="center" />
           <DxColumn data-field="EMAIL" caption="Email" align="center" />
 
           <DxColumnFixing :enabled="true" />
@@ -87,31 +76,25 @@
       <div class="vx-row">
         <div class="vx-col w-full lg:w-4/12">
           <label>Email Şablonu Seçimi</label>
-          <vs-select
-            class="selectExample"
-            v-model="sendMailRequest.emailSablon"
-            width="100%"
-          >
+          <vs-select class="selectExample" v-model="sendMailRequest.emailSablon" width="100%">
             <vs-select-item
               :key="index"
               :value="item"
               :text="item.baslik"
               v-for="(item, index) in emailSablons"
-          /></vs-select>
+            />
+          </vs-select>
         </div>
         <div class="vx-col w-full lg:w-4/12">
           <label>Göndericek Email Adresi</label>
-          <vs-select
-            class="selectExample"
-            v-model="sendMailRequest.mailAdres"
-            width="100%"
-          >
+          <vs-select class="selectExample" v-model="sendMailRequest.mailAdres" width="100%">
             <vs-select-item
               :key="index"
               :value="item"
               :text="item.email"
               v-for="(item, index) in emailTanimlari"
-          /></vs-select>
+            />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row" style="margin-top: 20px">
@@ -121,8 +104,7 @@
             style="width: 200px; float: right"
             width="100%"
             @click="mailGonder()"
-            >EPosta Oturum Oluştur</vs-button
-          >
+          >EPosta Oturum Oluştur</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -150,7 +132,7 @@ import {
   DxPaging,
   DxSearchPanel,
   DxFilterBuilderPopup,
-  DxEditing,
+  DxEditing
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -193,15 +175,15 @@ export default {
     DxPaging,
     DxSearchPanel,
     DxFilterBuilderPopup,
-    DxEditing,
+    DxEditing
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
       pageSizes: [20, 50, 100, 500],
@@ -209,7 +191,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       recursive: false,
       popupSelect: false,
@@ -218,9 +200,9 @@ export default {
       sendMailRequest: {
         emailSablon: [],
         mailAdres: [],
-        selectedRows: [],
+        selectedRows: []
       },
-      role: "TOPLUMAILGONDERIMI",
+      role: "TOPLUMAILGONDERIMI"
     };
   },
 
@@ -229,7 +211,7 @@ export default {
       this.$vs.loading();
       await this.$http
         .get("Sayac/Generate?count=1&name=TOPLUMAIL")
-        .then((response) => {
+        .then(response => {
           //console.log(response);
           this.$vs.loading.close();
           this.oturumOlusturList(response.data[0]);
@@ -243,7 +225,7 @@ export default {
       var orders = this.sendMailRequest.selectedRows;
 
       const req = [];
-      orders.forEach((or) => {
+      orders.forEach(or => {
         const reqItem = {
           REFTEXT01: this.role,
           REFTEXT02: JSON.stringify(this.sendMailRequest.emailSablon.activite),
@@ -264,29 +246,29 @@ export default {
           REFNUM07: 0,
           REFNUM08: 0,
           REFNUM09: 0,
-          REFNUM10: 0,
+          REFNUM10: 0
         };
         req.push(reqItem);
       });
 
       this.$http
         .post("GenelAmacli/CreateList", req)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kayıt başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
 
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -300,7 +282,7 @@ export default {
           title: "Dikkat",
           text: "Önce Gönderim Yapılacak Adresleri Seçin",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
         return;
       }
@@ -311,12 +293,12 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
-        queryKey: "TopluMailGonderimiCariKontakt",
+        queryKey: "TopluMailGonderimiCariKontakt"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -325,11 +307,26 @@ export default {
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: JSON.parse(response.data.data.dataJson),
-        }),
+          data: JSON.parse(response.data.data.dataJson)
+        })
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
+      // Toplu mail göndermek gerektiğinde kullanmak için ekledim..
+
+      // var response = await this.$http.get("v1/User/GetAllUsers", this);
+
+      // var users = response.data.data;
+      // users.forEach(s => {
+      //   s.EMAIL = s.email;
+      //   s.ILGILIKISI = s.fullName;
+      // });
+
+      // this.dataSource = new DataSource({
+      //   store: new ArrayStore({
+      //     data: users
+      //   })
+      // });
+
       this.$vs.loading.close();
     },
 
@@ -345,7 +342,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -355,7 +352,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -372,7 +369,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -382,14 +379,14 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
-    },
+    }
   },
   created() {
     this.emailSablon();
     this.getEmailTanim();
-  },
+  }
 };
 </script>
