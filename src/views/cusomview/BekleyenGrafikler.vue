@@ -143,6 +143,27 @@
           <vs-input label="Ürün Adı" v-model="bicakAd" class="w-full" />
         </div>
       </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="En" type="number" v-model="req.en" class="w-full" />
+        </div>
+
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Boy" type="number" v-model="req.boy" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Yan Yana Adet" type="number" v-model="req.yanadet" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Yan Yana Aralık" type="number" v-model="req.yanaralik" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Alt Alta Aralık" type="number" v-model="req.altaralik" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Alt Alta Adet" type="number" v-model="req.altadet" class="w-full" />
+        </div>
+      </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
@@ -274,7 +295,15 @@ export default {
       selectedType: null,
       musteriler: [],
       secilenMusteri: "",
-      bicakAd: ""
+      bicakAd: "",
+      req: {
+        en: 0,
+        boy: 0,
+        yanadet: 0,
+        yanaralik: 0,
+        altadet: 0,
+        altaralik: 0
+      }
     };
   },
   mounted() {
@@ -396,6 +425,12 @@ export default {
       this.selectedType = null;
       this.secilenMusteri = null;
       this.bicakAd = "";
+      this.req.altadet = 0;
+      this.req.altaralik = 0;
+      this.req.boy = 0;
+      this.req.en = 0;
+      this.req.yanadet = 0;
+      this.req.yanaralik = 0;
     },
     musterionSearch(search, loading) {
       if (search.length >= 4) {
@@ -457,7 +492,13 @@ export default {
         BICAKTIP: this.selectedType,
         EVRAKNO: this.selectedRow.EVRAKNO,
         URUNAD: this.bicakAd,
-        TRNUM: this.selectedRow.TRNUM
+        TRNUM: this.selectedRow.TRNUM,
+        EN: this.req.en == "" ? 0 : this.req.en,
+        BOY: this.req.boy == "" ? 0 : this.req.boy,
+        YANYANAADET: this.req.yanadet == "" ? 0 : this.req.yanadet,
+        YANYANAARALIK: this.req.yanaralik == "" ? 0 : this.req.yanaralik,
+        ALTALTAARALIK: this.req.altaralik == "" ? 0 : this.req.altaralik,
+        ALTALTAADET: this.req.altadet == "" ? 0 : this.req.altadet
       };
       this.$vs.loading();
       try {
