@@ -334,7 +334,7 @@ export default {
               position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
+            //console.log(satirlar);
             satirlar.forEach(or => {
               this.dataSource
                 .store()
