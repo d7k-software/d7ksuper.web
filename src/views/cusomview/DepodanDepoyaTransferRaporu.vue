@@ -98,6 +98,7 @@
               <DxColumn data-field="URT" caption="Üretim Tarihi" :allow-editing="false" />
               <DxColumn data-field="SKT" caption="SKT Tarihi" :allow-editing="false" />
               <DxColumn data-field="DIIB" caption="İhraacat" :allow-editing="false" />
+              <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
               <DxColumn
                 data-field="ADSOYAD"
                 width="250"
@@ -269,13 +270,14 @@ export default {
       var formSatir = [];
       satirlar.forEach(s => {
         yenisatir =
-          "<tr><th style='text-align: left;'>@SERINO</th><th style='text-align: left;'>@KOD</th><th style='text-align: left;'>@AD</th><th style='text-align: right;'>@MIKTAR</th><th style='text-align: center;'>@BIRIM</th></tr>";
+          "<tr><th style='text-align: left;'>@SERINO</th><th style='text-align: left;'>@KOD</th><th style='text-align: left;'>@AD</th><th style='text-align: right;'>@MIKTAR</th><th style='text-align: center;'>@BIRIM</th><th style='text-align: left;'>@ACIKLAMA</th></tr>";
         yenisatir = yenisatir.replaceAll("@SERINO", s.SERINO);
         yenisatir = yenisatir.replaceAll("@KOD", s.KOD);
         yenisatir = yenisatir.replaceAll("@AD", s.AD);
 
         yenisatir = yenisatir.replaceAll("@MIKTAR", s.MIKTAR);
         yenisatir = yenisatir.replaceAll("@BIRIM", s.BIRIM);
+        yenisatir = yenisatir.replaceAll("@ACIKLAMA", s.ACIKLAMA);
 
         formSatir.push(yenisatir);
       });

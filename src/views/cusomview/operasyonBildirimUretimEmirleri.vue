@@ -2578,7 +2578,11 @@ export default {
           yanUrunMik: this.yanUrun.miktar == "" ? 0 : this.yanUrun.miktar,
           yanUrunKod: this.yanUrun.urunKod,
           yanUrunBirim: this.yanUrun.birim,
-          yanUrunAd: this.yanUrun.urunAd
+          yanUrunAd: this.yanUrun.urunAd,
+          sipNo:
+            this.seciliSatir.SIPARIS_NO == null
+              ? ""
+              : this.seciliSatir.SIPARIS_NO
         },
         tuketim: req,
         webhmsay: webhmsay,
@@ -3242,6 +3246,7 @@ export default {
     },
     //Seçili satır datasını ekran güncellemede kullanıyorum
     async operasyonDetayDoldur() {
+      console.log(this.seciliSatir);
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
       this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
