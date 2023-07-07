@@ -5,8 +5,14 @@
         <vx-card class="mt-base">
           <DxDataGrid :show-borders="true" :data-source="dataSource" :remote-operations="true">
             <DxPaging :page-size="10" />
-            <DxPager :visible="true" :allowed-page-sizes="pageSizes" display-mode="full" :show-page-size-selector="true"
-              :show-info="true" :show-navigation-buttons="true" />
+            <DxPager
+              :visible="true"
+              :allowed-page-sizes="pageSizes"
+              display-mode="full"
+              :show-page-size-selector="true"
+              :show-info="true"
+              :show-navigation-buttons="true"
+            />
             <DxColumn data-field="name" caption="Görev Adı" />
 
             <DxColumn data-field="workType" caption="Zaman Tipi">
@@ -37,7 +43,6 @@
 
             <DxColumn data-field="specialTypeWork" caption="Özel İşlem/Zaman Parametresi">
               <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
-
             </DxColumn>
 
             <DxColumn data-field="emailParams" caption="Email Ayarları" :visible="false">
@@ -53,7 +58,12 @@
             </DxColumn>
             <DxFilterRow :visible="true" />
             <DxHeaderFilter :visible="true" />
-            <DxEditing :allow-adding="true" :allow-updating="true" :allow-deleting="true" mode="form" />
+            <DxEditing
+              :allow-adding="true"
+              :allow-updating="true"
+              :allow-deleting="true"
+              mode="form"
+            />
           </DxDataGrid>
         </vx-card>
       </div>
@@ -71,7 +81,7 @@ import {
   DxEditing,
   DxFilterRow,
   DxHeaderFilter,
-  DxLookup,
+  DxLookup
 } from "devextreme-vue/data-grid";
 
 import "devextreme-vue/text-area";
@@ -89,9 +99,9 @@ const dataSource = createStore({
   deleteUrl: `${apiUrl}/DeleteScheduledTask`,
   onBeforeSend: (method, ajaxOptions) => {
     ajaxOptions.headers = {
-      Authorization: "Bearer " + localStorage.UserToken,
+      Authorization: "Bearer " + localStorage.UserToken
     };
-  },
+  }
 });
 
 export default {
@@ -106,7 +116,7 @@ export default {
     DxFilterRow,
     DxFormItem,
     DxHeaderFilter,
-    DxLookup,
+    DxLookup
   },
   data() {
     return {
@@ -117,7 +127,7 @@ export default {
         { id: 1, text: "Günlük" },
         { id: 2, text: "Haftalık" },
         { id: 3, text: "Aylık" },
-        { id: 4, text: "Özel" },
+        { id: 4, text: "Özel" }
       ],
       dutyTypes: [
         { id: 0, text: "Sorgu Çek Kaydet" },
@@ -128,21 +138,22 @@ export default {
         { id: 5, text: "SuppNet Tedarikçi Entegrasyonu" },
         { id: 6, text: "SuppNet Sipariş Entegrasyonu" },
         { id: 7, text: "Api Çalıştırma" },
+        { id: 11, text: "Sorgu Calistir Data Varsa Bildir" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
         { id: 1, text: "Çalış Dur" },
-        { id: 2, text: "Gecikmeli Çalış" },
+        { id: 2, text: "Gecikmeli Çalış" }
       ],
       customers: [],
       companies: [],
       users: [],
-      pageSizes: [5, 10, "all"],
+      pageSizes: [5, 10, "all"]
     };
   },
   metaInfo() {
     return {
-      title: "Zamanlanmış Görevler",
+      title: "Zamanlanmış Görevler"
     };
   },
   methods: {},
@@ -170,7 +181,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
