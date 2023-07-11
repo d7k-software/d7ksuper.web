@@ -4,7 +4,7 @@
       <div class="vx-col w-full">
         <vx-card class="mt-base">
           <DxDataGrid :show-borders="true" :data-source="dataSource" :remote-operations="true">
-            <DxPaging :page-size="10" />
+            <DxPaging :page-size="50" />
             <DxPager
               :visible="true"
               :allowed-page-sizes="pageSizes"
@@ -12,6 +12,13 @@
               :show-page-size-selector="true"
               :show-info="true"
               :show-navigation-buttons="true"
+            />
+            <DxColumn
+              data-field="id"
+              caption="ID"
+              width="60"
+              sort-order="desc"
+              :allow-editing="false"
             />
             <DxColumn data-field="name" caption="Görev Adı" />
 
@@ -138,7 +145,9 @@ export default {
         { id: 5, text: "SuppNet Tedarikçi Entegrasyonu" },
         { id: 6, text: "SuppNet Sipariş Entegrasyonu" },
         { id: 7, text: "Api Çalıştırma" },
-        { id: 11, text: "Sorgu Calistir Data Varsa Bildir" }
+        { id: 10, text: "Makro Çalıştırma" },
+        { id: 11, text: "Sorgu Calistir Data Varsa Bildir" },
+        { id: 12, text: "Sorgudan Sorgu Oluştur" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
@@ -148,7 +157,7 @@ export default {
       customers: [],
       companies: [],
       users: [],
-      pageSizes: [5, 10, "all"]
+      pageSizes: [50, 100, "all"]
     };
   },
   metaInfo() {
