@@ -9,7 +9,7 @@
           icon-pack="feather"
           class="w-full"
           style="height: 100%; float: right !important"
-          @click="getJobs()"
+          @click="listele()"
         >LİSTELE</vs-button>
       </div>
     </div>
@@ -236,6 +236,7 @@
                     icon="icon-send"
                     icon-pack="feather"
                     @click="()=>{
+                      selectedRow=data.data;
                   evrakNo=data.data.EVRAKNO;
                   trnum=data.data.TRNUM;
                   popupUpdate=true;
@@ -421,7 +422,8 @@ export default {
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
-          data: null
+          data: null,
+          key: "ID"
         })
       }),
       evrakNo: "",
@@ -459,7 +461,8 @@ export default {
       this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null
+          data: null,
+          key: "ID"
         })
       });
       this.detaySource = [];
@@ -539,14 +542,15 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
           if (response.status == 200) {
-            this.$vs.loading.close();
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
               text: "Güncelleme Başarılı Şekilde Tamamlandı"
             });
-            this.getJobs();
             this.popupUpdate = false;
+            this.dataSource.store().remove(this.selectedRow.ID);
+            this.dataSource.reload();
+            this.$vs.loading.close();
           }
         })
         .catch(error => {
