@@ -524,12 +524,16 @@
     />
     <dssraporu-parametreleri v-if="type == 0 && comp.key == 'DSSRaporuParametreleri'" :comp="comp" />
 
+    <renk-ebat-talepleri v-if="type == 0 && comp.key == 'RenkveEbatTalepleri'" :comp="comp" />
+
     <stok-hareketleriRaporu
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'StokHareketleriRaporu'"
       :comp="comp"
     />
     <bekleyen-grafikler v-if="type == 0 && comp.key == 'BekleyenGrafikler'" :comp="comp" />
+    <grafik-uretim-bivas v-if="type == 0 && comp.key == 'GrafikUretım'" :comp="comp" />
+
     <depodan-depoya-transfer
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
       :comp="comp"
@@ -661,9 +665,18 @@ export default {
       import(
         /*webpackChunkName:"DepodanDepoyaTransferRaporu"*/ "../cusomview/DepodanDepoyaTransferRaporu.vue"
       ),
+    "grafik-uretim-bivas": () =>
+      import(
+        /*webpackChunkName:"GrafikUretım"*/ "../cusomview/GrafikUretim.vue"
+      ),
+
     "bekleyen-grafikler": () =>
       import(
         /*webpackChunkName:"BekleyenGrafikler"*/ "../cusomview/BekleyenGrafikler.vue"
+      ),
+    "renk-ebat-talepleri": () =>
+      import(
+        /*webpackChunkName:"RenkveEbatTalepleri"*/ "../cusomview/RenkveEbatTalepleri.vue"
       ),
     "dinamic-master-table": () =>
       import(/*webpackChunkName:"dinamicMasterTable"*/ "./dinamicMasterTable"),

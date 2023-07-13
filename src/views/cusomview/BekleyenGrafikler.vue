@@ -9,7 +9,7 @@
           icon-pack="feather"
           class="w-full"
           style="height: 100%; float: right !important"
-          @click="getJobs()"
+          @click="listele()"
         >LİSTELE</vs-button>
       </div>
     </div>
@@ -46,14 +46,7 @@
             mode="cell"
           />
           <DxSelection mode="single" :allowSelectAll="false" :width="40" />
-          <DxColumn data-field="EVRAKNO" caption="Evrak No" :width="120" :allow-editing="false" />
-          <DxColumn data-field="OLUSTURAN" caption="Oluşturan" :width="140" :allow-editing="false" />
 
-          <DxColumn data-field="CH_KODU_AD" caption="Cari" :allow-editing="false" />
-          <DxColumn data-field="URUN_ACIKLAMA" caption="Açıklama" :allow-editing="false" />
-          <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
-          <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
-          <DxColumn data-field="NOTE" caption="Note" :allow-editing="false" />
           <DxColumn
             data-field="TARIH"
             caption="Tarih"
@@ -62,6 +55,255 @@
             :width="120"
             :allow-editing="false"
           />
+          <DxColumn data-field="EVRAKNO" caption="Evrak No" :width="120" :allow-editing="false" />
+          <DxColumn data-field="OLUSTURAN" caption="Oluşturan" :width="140" :allow-editing="false" />
+
+          <DxColumn data-field="CH_KODU_AD" caption="Cari" :width="200" :allow-editing="false" />
+          <DxColumn
+            data-field="URUN_ACIKLAMA"
+            caption="Açıklama"
+            :width="200"
+            :allow-editing="false"
+          />
+          <DxColumn data-field="HAMMADDE" caption="Hammadde" :allow-editing="false" />
+          <DxColumn data-field="IMLT00_KOD_AD" caption="Baskı Ünitesi" :allow-editing="false" />
+
+          <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
+          <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
+          <DxColumn
+            data-field="YAN_YANA_ADET"
+            caption="Yan Yana Adet"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="YAN_YANA_ARALIK"
+            caption="Yan Yana Aralık"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ALT_ALTA_ADET"
+            caption="Alt Alta Adet"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ALT_ALTA_ARALIK"
+            caption="Alt Alta Aralık"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="BICAK_TIPI"
+            caption="Bıçak Tİpi"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="TASIYICI_KALINLIGI"
+            caption="Taşıyıcı Kalınlığı"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ZED_BILGISI"
+            caption="Zed Bilgisi"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ROTARY_BILGISI"
+            caption="Rotary Bilgisi"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn cellTemplate="CTemplate" caption="C" :width="80" :allow-editing="false" />
+          <template #CTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vx-tooltip text="Aktif" v-if="data.data.RENK_C == '1'">
+                  <vs-button
+                    disabled
+                    color="success"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-check"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Pasif" v-else>
+                  <vs-button
+                    disabled
+                    color="dark"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-x"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
+          <DxColumn cellTemplate="MTemplate" caption="M" :width="80" :allow-editing="false" />
+          <template #MTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vx-tooltip text="Aktif" v-if="data.data.RENK_M == '1'">
+                  <vs-button
+                    disabled
+                    color="success"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-check"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Pasif" v-else>
+                  <vs-button
+                    disabled
+                    color="dark"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-x"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
+          <DxColumn cellTemplate="YTemplate" caption="Y" :width="80" :allow-editing="false" />
+          <template #YTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vx-tooltip text="Aktif" v-if="data.data.RENK_Y == '1'">
+                  <vs-button
+                    disabled
+                    color="success"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-check"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Pasif" v-else>
+                  <vs-button
+                    disabled
+                    color="dark"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-x"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
+          <DxColumn cellTemplate="KTemplate" caption="K" :width="80" :allow-editing="false" />
+          <template #KTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vx-tooltip text="Aktif" v-if="data.data.RENK_K == '1'">
+                  <vs-button
+                    disabled
+                    color="success"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-check"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Pasif" v-else>
+                  <vs-button
+                    disabled
+                    color="dark"
+                    style="width:30px;margin-left:20px "
+                    icon="icon-x"
+                    radius
+                    type="filled"
+                    icon-pack="feather"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
+          <DxColumn
+            data-field="RENK_DETAY"
+            caption="Renk Detay"
+            :width="120"
+            :allow-editing="false"
+          />
+
+          <DxColumn data-field="LAK_DURUM" caption="LAK" :width="80" :allow-editing="false" />
+          <DxColumn data-field="LAK_STATU" caption="LAK Durum" :width="80" :allow-editing="false" />
+
+          <DxColumn
+            data-field="SELEFON_DURUM"
+            caption="Selefon"
+            :width="80"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="SELEFON_STATU"
+            caption="Selefon Durum"
+            :width="80"
+            :allow-editing="false"
+          />
+
+          <DxColumn
+            data-field="FOLYO_YALDIZ_DURUM"
+            caption="Folyo Yaldız"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="FOLYO_YALDIZ_STATU"
+            caption="Folyo Yaldız Durum"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn data-field="EMBOSS_DURUM" caption="Emboss" :width="120" :allow-editing="false" />
+          <DxColumn
+            data-field="SERIGRAF_DURUM"
+            caption="Serigraf"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="PERGAMIN_BASKI_DURUM"
+            caption="Pergamin Baskı"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="IC_BASKI_DURUM"
+            caption="İç Baskı"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="BOYA_KAPLAMA_DURUM"
+            caption="Boya Kaplama"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="PERFORAJ_DURUM"
+            caption="Perforaj"
+            :width="120"
+            :allow-editing="false"
+          />
+          <DxColumn data-field="GRAFIK_NOT" caption="Grafik Not" :allow-editing="false" />
+          <DxColumn data-field="GRAFIK_IS_KIMDE_AD" caption="İş Kimde" :allow-editing="false" />
+          <DxColumn data-field="NOTE" caption="Note" :width="280" :allow-editing="false" />
+
           <DxColumn data-field="STATU" caption="Durum" :width="350" :allow-editing="false" />
           <DxColumn
             :width="280"
@@ -306,13 +548,15 @@ export default {
       }
     };
   },
-  mounted() {
-    this.getJobs();
-    this.tipleriGetir();
-  },
+  mounted() {},
 
   methods: {
+    async listele() {
+      this.getJobs();
+      this.tipleriGetir();
+    },
     async getJobs() {
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null
@@ -325,7 +569,6 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
-          this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
@@ -336,11 +579,16 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             //console.log(satirlar);
             satirlar.forEach(or => {
+              var hammadde = or.HMGK1_G + " " + or.HMGK2_G + " " + or.HMGK3_G;
+
+              or.HAMMADDE = hammadde;
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+
+            this.$vs.loading.close();
           }
         })
         .catch(error => {
@@ -361,14 +609,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
-          this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılıdır.",
-              color: "success",
-              position: "top-center"
-            });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
             this.bicaklar = satirlar;
