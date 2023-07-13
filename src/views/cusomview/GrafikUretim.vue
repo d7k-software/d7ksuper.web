@@ -491,12 +491,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılıdır.",
-              color: "success",
-              position: "top-center"
-            });
             var satirlar = JSON.parse(response.data.data.dataJson);
             //console.log(satirlar);
             satirlar.forEach(or => {
