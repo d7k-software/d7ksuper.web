@@ -141,6 +141,11 @@ const router = new Router({
           component: () => import(/*webpackChunkName:"system_profile"*/"./views/system/system_profile.vue"),
         },
         {
+          path: "/system/system_allnotifyview",
+          name: "system_allnotifyview",
+          component: () => import(/*webpackChunkName:"system_allnotifyview"*/"./views/system/system_allnotifyview.vue"),
+        },
+        {
           path: "/system/system_userCompany/:customerId/:Id",
           name: "system_userCompany",
           component: () => import(/*webpackChunkName:"system_userCompany"*/"./views/system/system_userCompany.vue"),

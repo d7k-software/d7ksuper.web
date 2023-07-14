@@ -208,7 +208,6 @@
               <div class="vx-col w-full sm:w-1/3">
                 <vx-tooltip text="Personel Seç">
                   <vs-button
-                    v-if="yetkiBilgisi == 'var'"
                     color="warning"
                     icon="icon-user"
                     icon-pack="feather"
@@ -427,7 +426,6 @@ export default {
         })
       }),
       evrakNo: "",
-      yetkiBilgisi: "yok",
       trnum: "",
       popupUpdate: false,
       popupGrafik: false,
@@ -448,9 +446,7 @@ export default {
       }
     };
   },
-  mounted() {
-    this.silmeYetkisi();
-  },
+  mounted() {},
 
   methods: {
     async listele() {
@@ -709,26 +705,6 @@ export default {
           });
           this.$vs.loading.close();
         });
-    },
-    async silmeYetkisi() {
-      var userData = JSON.parse(localStorage.getItem("UserData"));
-      var customerIdCode = userData.companies[0].customerId;
-
-      this.$http
-        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
-          var yetkiKontrol = cevapYetkisi.data.data;
-          var yetkili = yetkiKontrol.filter(
-            x => x.key == "PersonelSecmeYetkisi"
-          );
-          var yetkililer = yetkili[0].value.split("|");
-          var say = yetkililer.filter(s => s == userData.email);
-          if (say.length > 0) {
-            this.yetkiBilgisi = "var";
-          }
-        });
-
-      return;
     }
   }
 };

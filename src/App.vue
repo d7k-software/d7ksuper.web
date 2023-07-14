@@ -15,8 +15,8 @@
 
 <script>
 import { version } from "../package.json";
-//import * as firebase from "firebase/app";
-//import "firebase/messaging";
+import * as firebase from "firebase/app";
+import "firebase/messaging";
 import themeConfig from "@/../themeConfig.js";
 import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
@@ -26,14 +26,13 @@ import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
 export default {
   metaInfo: {
     changed(metaInfo) {
-      //firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
-    },
+      firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
+    }
   },
   data() {
     return {
       vueAppClasses: [],
-
-      // messaging: firebase.messaging(),
+      messaging: firebase.messaging()
     };
   },
   watch: {
@@ -42,24 +41,23 @@ export default {
     },
     "$vs.rtl"(val) {
       document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
-    },
+    }
   },
   methods: {
     receiveMessage() {
       // try {
-      //     this.messaging.onMessage((payload) => {
-      //         var notification = payload.notification;
-      //         this.$vs.notify({
-      //             time: 4000,
-      //             title: notification.title,
-      //             text: notification.body,
-      //             color: "success",
-      //             position: "top-right",
-      //             icon: 'mail'
-      //         });
+      //   this.messaging.onMessage(payload => {
+      //     var notification = payload.notification;
+      //     this.$vs.notify({
+      //       time: 4000,
+      //       title: notification.title,
+      //       text: notification.body,
+      //       color: "success",
+      //       position: "top-right",
+      //       icon: "mail"
       //     });
-      // } catch (e) {
-      // }
+      //   });
+      // } catch (e) {}
     },
     toggleClassInBody(className) {
       if (className === "dark") {
@@ -91,7 +89,7 @@ export default {
     },
     handleScroll() {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
-    },
+    }
   },
   mounted() {
     this.toggleClassInBody(themeConfig.theme);
@@ -102,17 +100,17 @@ export default {
     document.documentElement.style.setProperty("--vh", `${vh}px`);
 
     var user = JSON.parse(localStorage.getItem("UserData"));
-    //this.$analytics.setUserId(user.email);
-    //this.$analytics.setUserProperties(user);
+    this.$analytics.setUserId(user.email);
+    this.$analytics.setUserProperties(user);
 
-    // if (isMobile) {
-    //   if (isAndroid)
-    //     window.location.href = "market://details?id=com.d7ksuper.dinamoerp";
-    //   if (isIOS)
-    //     window.location.href =
-    //       "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
-    // } else {
-    // }
+    if (isMobile) {
+      if (isAndroid)
+        window.location.href = "market://details?id=com.d7ksuper.dinamoerp";
+      if (isIOS)
+        window.location.href =
+          "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
+    } else {
+    }
   },
   async created() {
     const dir = this.$vs.rtl ? "rtl" : "ltr";
@@ -123,56 +121,54 @@ export default {
     loadMessages(deMessages);
     locale("tr");
 
-    // firebase
-    //   .messaging()
-    //   .requestPermission()
-    //   .then(() => {
-    //     return firebase
-    //       .messaging()
-    //       .getToken()
-    //       .then((token) => {
-    //         localStorage.setItem("NotifiToken", token);
+    firebase
+      .messaging()
+      .requestPermission()
+      .then(() => {
+        return firebase
+          .messaging()
+          .getToken()
+          .then(token => {
+            localStorage.setItem("NotifiToken", token);
 
-    //         var userData = localStorage.getItem("UserData");
-    //         if (userData != null)
-    //           this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
+            var userData = localStorage.getItem("UserData");
+            if (userData != null)
+              this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
 
-    //         fetch(
-    //           "https://iid.googleapis.com/iid/v1/" +
-    //             token +
-    //             "/rel/topics/general",
-    //           {
-    //             method: "POST",
-    //             headers: new Headers({
-    //               Authorization:
-    //                 "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
-    //             }),
-    //           }
-    //         )
-    //           .then((response) => {
-    //             if (response.status < 200 || response.status >= 400) {
-    //               throw (
-    //                 "Error subscribing to topic: " +
-    //                 response.status +
-    //                 " - " +
-    //                 response.text()
-    //               );
-    //             }
-    //           })
-    //           .catch((error) => {
-    //             console.error(error);
-    //           });
-    //       })
-    //       .catch((err) => {
-    //         console.log("Error", err);
-    //       });
-    //   });
+            fetch(
+              "https://iid.googleapis.com/iid/v1/" +
+                token +
+                "/rel/topics/general",
+              {
+                method: "POST",
+                headers: new Headers({
+                  Authorization:
+                    "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo"
+                })
+              }
+            )
+              .then(response => {
+                if (response.status < 200 || response.status >= 400) {
+                  throw "Error subscribing to topic: " +
+                    response.status +
+                    " - " +
+                    response.text();
+                }
+              })
+              .catch(error => {
+                console.error(error);
+              });
+          })
+          .catch(err => {
+            console.log("Error", err);
+          });
+      });
 
     this.receiveMessage();
   },
   destroyed() {
     window.removeEventListener("resize", this.handleWindowResize);
     window.removeEventListener("scroll", this.handleScroll);
-  },
+  }
 };
 </script>

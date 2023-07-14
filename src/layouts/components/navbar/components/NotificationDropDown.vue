@@ -1,18 +1,26 @@
 <template>
   <!-- NOTIFICATIONS -->
   <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
-    <feather-icon
-      icon="BellIcon"
-      class="cursor-pointer mt-1 sm:mr-6 mr-2"
-      :badge="unreadNotifications.filter((x) => x.isVisited == false).length"
-    />
+    <feather-icon icon="BellIcon" class="cursor-pointer mt-1 sm:mr-6 mr-2" :badge="notifyCount" />
 
     <vs-dropdown-menu
       class="notification-dropdown dropdown-custom vx-navbar-dropdown"
+      style="width:450px !important"
     >
-      <div class="notification-top text-center p-5 bg-primary text-white">
+      <div
+        class="notification-top text-center p-5 bg-primary text-white"
+        style="background-color:#4AC76B !important"
+        v-if="notifyCount==0"
+      >
         <h3 class="text-white">
-          {{ unreadNotifications.filter((x) => x.isVisited == false).length }}
+          {{notifyCount}}
+          Yeni
+        </h3>
+        <p class="opacity-75">Sistem Bildirimi</p>
+      </div>
+      <div class="notification-top text-center p-5 bg-primary text-white" v-if="notifyCount>0">
+        <h3 class="text-white">
+          {{notifyCount}}
           Yeni
         </h3>
         <p class="opacity-75">Sistem Bildirimi</p>
@@ -24,54 +32,79 @@
         class="scroll-area--nofications-dropdown p-0 mb-10"
         :settings="settings"
         :key="$vs.rtl"
+        style="margin-top:15px"
       >
         <ul class="bordered-items">
-          <li
-            v-for="ntf in unreadNotifications"
-            :key="ntf.index"
-            class="flex justify-between px-4 py-4 notification cursor-pointer"
-          >
-            <div class="flex items-start">
-              <feather-icon
-                :icon="ntf.icon"
-                :svgClasses="[
-                  `text-${ntf.category}`,
-                  'stroke-current mr-1 h-6 w-6',
-                ]"
-              ></feather-icon>
-              <div class="mx-2">
-                <span
-                  class="font-medium block notification-title"
-                  :class="[`text-${ntf.category}`]"
-                  >{{ ntf.title }}</span
-                >
-                <small>{{ ntf.msg }}</small>
+          <li v-for="ntf in unreadNotifications" :key="ntf.index" style="margin-top:-13px">
+            <vs-card>
+              <div class="vx-row" @click="update(ntf.index,ntf.isVisited)">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full lg:w-1/12">
+                      <feather-icon
+                        :icon="ntf.icon"
+                        style="color:#efefef !important"
+                        v-if="ntf.isVisited==true"
+                      ></feather-icon>
+                      <feather-icon :icon="ntf.icon" v-if="ntf.isVisited==false"></feather-icon>
+                    </div>
+                    <div class="vx-col w-full lg:w-8/12">
+                      <span v-if="ntf.isVisited==true">
+                        {{
+                        ntf.title
+                        }}
+                      </span>
+                      <span style="font-weight: bold;" v-if="ntf.isVisited==false">
+                        {{
+                        ntf.title
+                        }}
+                      </span>
+                    </div>
+                    <div class="vx-col w-full lg:w-3/12">
+                      <span style="fontSize:9px">
+                        {{
+                        elapsedTime(ntf.time)
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <span v-if="ntf.isVisited==true">{{ ntf.msg }}</span>
+
+                      <span style="font-weight: bold;" v-if="ntf.isVisited==false">{{ ntf.msg }}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <small class="mt-1 whitespace-no-wrap">{{
-              elapsedTime(ntf.time)
-            }}</small>
+            </vs-card>
           </li>
         </ul>
       </component>
 
       <div
-        class="
-          checkout-footer
-          fixed
-          bottom-0
-          rounded-b-lg
-          text-primary
-          w-full
-          p-2
-          font-semibold
-          text-center
-          border border-b-0 border-l-0 border-r-0 border-solid
-          d-theme-border-grey-light
-          cursor-pointer
-        "
+        class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
-        <!-- <span>Tüm Bildirimleri Görüntüle</span> -->
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              class="w-full"
+              @click="readNotification()"
+            >Tümü Okundu</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-button
+              color="success"
+              icon="icon-print"
+              icon-pack="feather"
+              class="w-full"
+              @click="push()"
+            >Tüm Bildirimler</vs-button>
+          </div>
+        </div>
       </div>
     </vs-dropdown-menu>
   </vs-dropdown>
@@ -79,65 +112,35 @@
 
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
-//import * as firebase from "firebase/app";
-//import "firebase/messaging";
+import * as firebase from "firebase/app";
+import "firebase/messaging";
 export default {
   components: {
-    VuePerfectScrollbar,
+    VuePerfectScrollbar
   },
   data() {
     return {
-      // messaging: firebase.messaging(),
-      unreadNotifications: [
-        // {
-        //   index    : 0,
-        //   title    : 'Test Mesajı',
-        //   msg      : 'Test Bildirim Mesajı',
-        //   icon     : 'MessageSquareIcon',
-        //   time     : this.randomDate({sec: 10}),
-        //   category : 'primary'
-        // },
-        // { index    : 1,
-        //   title    : 'Test Siparişi',
-        //   msg      : 'Test Sipariş Bildirimi',
-        //   icon     : 'PackageIcon',
-        //   time     : this.randomDate({sec: 40}),
-        //   category : 'success'
-        // },
-        // { index    : 2,
-        //   title    : 'Test Ödeme Hatası!',
-        //   msg      : 'Test Hatalı Ödeme Bildirimi',
-        //   icon     : 'AlertOctagonIcon',
-        //   time     : this.randomDate({min: 1}),
-        //   category : 'danger'
-        // },
-        // {
-        //   index    : 3,
-        //   title    : 'Test Mesajı',
-        //   msg      : 'Test Bildirim Mesajı',
-        //   icon     : 'MessageSquareIcon',
-        //   time     : this.randomDate({hr: 2}),
-        //   category : 'primary'
-        // },
-        // { index    : 4,
-        //   title    : 'Test Kargo Hatırlatma',
-        //   msg      : 'Test Kargo Hatırlatma Bildirimi',
-        //   icon     : 'CalendarIcon',
-        //   time     : this.randomDate({hr: 10}),
-        //   category : 'warning'
-        // }
-      ],
+      messaging: firebase.messaging(),
+      unreadNotifications: [],
       settings: {
         maxScrollbarLength: 60,
-        wheelSpeed: 0.6,
+        wheelSpeed: 0.6
       },
+      notifyCount: 0
     };
   },
   computed: {
     scrollbarTag() {
       return this.$store.getters.scrollbarTag;
-    },
+    }
   },
+  mounted() {
+    setInterval(() => {
+      this.getNotification(); // Tetiklemek istediğiniz methodun adını buraya yazın
+      this.getNotificationCount();
+    }, 5 * 60 * 1000); // 5 dakika (5 * 60 * 1000 milisaniye)
+  },
+
   methods: {
     elapsedTime(startTime) {
       const x = new Date(startTime);
@@ -184,51 +187,99 @@ export default {
       return date;
     },
     getNotification() {
-      // this.unreadNotifications = [];
-      // this.$http.get("v1/Notify/GetNotifications").then((x) => {
-      //   var notifi = x.data.data;
-      //   var index = 0;
-      //   notifi.forEach((noti) => {
-      //     index++;
-      //     this.unreadNotifications.push({
-      //       index: index,
-      //       title: noti.title,
-      //       msg: noti.description,
-      //       icon: "CalendarIcon",
-      //       time: noti.created,
-      //       category: "info",
-      //       isVisited: true,
-      //     });
-      //   });
-      // });
+      this.unreadNotifications = [];
+      this.$http.get("v1/Notify/GetNotifications20").then(x => {
+        var notifi = x.data.data;
+        var index = 0;
+
+        notifi.forEach(noti => {
+          index++;
+          this.unreadNotifications.push({
+            index: noti.id,
+            title: noti.title,
+            msg: noti.description,
+            icon: "CalendarIcon",
+            time: noti.created,
+            category: "info",
+            isVisited: noti.isRead
+          });
+        });
+      });
     },
+    getNotificationCount() {
+      this.$http.get("v1/Notify/GetUserNotReadedNotificationsCount").then(x => {
+        this.notifyCount = x.data.data;
+      });
+    },
+    async readNotification() {
+      this.$http.post("v1/Notify/ReadAllUserNotification").then(x => {
+        this.notifyCount = 0;
+        this.$vs.notify({
+          title: "Başarılı",
+          text: x.data.message,
+          color: "success",
+          position: "top-center"
+        });
+        this.unreadNotifications.forEach(s => {
+          s.isVisited = true;
+        });
+      });
+    },
+    push() {
+      this.$router.push("/system/system_allnotifyview");
+    },
+    async update(id, visible) {
+      var notificationId = id;
+
+      this.$http
+        .post("v1/Notify/UpdateReadNotification/" + notificationId)
+        .then(x => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: x.data.message,
+            color: "success",
+            position: "bottom-right"
+          });
+          this.getNotificationCount();
+          this.unreadNotifications.forEach(s => {
+            if (s.index == id) {
+              if (s.isVisited == false) {
+                s.isVisited = true;
+              } else {
+                s.isVisited = false;
+              }
+            }
+          });
+        });
+    }
   },
   created() {
     this.getNotification();
-    // try {
-    //   this.messaging.onMessage((payload) => {
-    //     var notification = payload.notification;
-    //     this.$vs.notify({
-    //       time: 4000,
-    //       title: notification.title,
-    //       text: notification.body,
-    //       color: "success",
-    //       position: "top-right",
-    //       icon: "mail",
-    //     });
-    //     this.unreadNotifications.push({
-    //       index: 0,
-    //       title: notification.title,
-    //       msg: notification.body,
-    //       icon: "CalendarIcon",
-    //       time: new Date(),
-    //       category: "info",
-    //       isVisited: false,
-    //     });
-    //   });
-    // } catch (e) {
-    //   console.log(e);
-    // }
-  },
+    this.getNotificationCount();
+    try {
+      this.messaging.onMessage(payload => {
+        var notification = payload.notification;
+        this.$vs.notify({
+          time: 4000,
+          title: notification.title,
+          text: notification.body,
+          color: "success",
+          position: "top-right",
+          icon: "mail"
+        });
+        this.unreadNotifications.push({
+          index: 0,
+          title: notification.title,
+          msg: notification.body,
+          icon: "CalendarIcon",
+          time: new Date(),
+          category: "info",
+          isVisited: false
+        });
+      });
+    } catch (e) {
+      console.log(e);
+    }
+  }
 };
 </script>

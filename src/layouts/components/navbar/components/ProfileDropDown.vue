@@ -45,7 +45,7 @@
           <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white">
             <feather-icon icon="HeartIcon" svgClasses="w-4 h-4" />
             <span class="ml-2">Wish List</span>
-          </li> -->
+          </li>-->
 
           <vs-divider class="m-1" />
 
@@ -66,24 +66,26 @@
 export default {
   data() {
     return {
-      logoutResponse: {},
+      logoutResponse: {}
     };
   },
   computed: {
     activeUserInfo() {
       return JSON.parse(localStorage.getItem("UserData"));
-    },
+    }
   },
   methods: {
     async logout() {
-      var responseLogout = await this.$http.get("v1/User/TokenRemoveWeb");
+      var responseLogout = await this.$http.get(
+        "v1/User/TokenRemoveWeb?regToken=" + localStorage.getItem("NotifiToken")
+      );
       this.logoutResponse = responseLogout.data.succeeded;
       localStorage.removeItem("UserToken");
       this.$router.push("/pages/login").catch(() => {});
     },
     profileView() {
       this.$router.push("/system/system_profile").catch(() => {});
-    },
-  },
+    }
+  }
 };
 </script>

@@ -13,14 +13,14 @@ try {
   });
   const messaging = firebase.messaging();
 
-  messaging.setBackgroundMessageHandler(function(payload) {
+  messaging.setBackgroundMessageHandler(function (payload) {
     const title = payload.data.username;
     let iconPath = "";
     const options = {
       body: payload.data.message,
       icon: "logo.png",
       actions: [{ action: "open_url", title: "Panele Gir" }],
-      onclick: new (function() {
+      onclick: new (function () {
         window.location = "https://google.com";
       })()
     };
