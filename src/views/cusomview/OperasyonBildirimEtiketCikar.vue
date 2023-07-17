@@ -851,7 +851,6 @@ export default {
       this.koliyazdirPopup = true;
     },
     async yazdirKoliStandart(selectedEtiketRow) {
-      console.log(selectedEtiketRow);
       if (
         this.uretimBildir.lotFormat == null ||
         this.uretimBildir.lotFormat == ""
@@ -923,7 +922,6 @@ export default {
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
 
-      console.log(data.EXPCTGNO);
       this.Statutes.forEach(s => {
         if (data.EXPCTGNO == s.reftexT02) {
           etiket = etiket.replaceAll("@KGR", s.reftexT03);

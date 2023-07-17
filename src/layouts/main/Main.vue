@@ -588,9 +588,25 @@ export default {
         slug: "/system/system_tvuser",
         icon: "UserPlusIcon"
       };
+
       menu_newMenu.items.push(sub_menu_newMenu);
       menu_newMenu.items.push(sub_menu_newMenu2);
       returnedMenu.push(menu_newMenu);
+
+      var menu_b2bMenu = {
+        header: "B2B İŞLEMLERİ",
+        icon: "ShoppingBagIcon",
+        items: []
+      };
+      var menu_b2bMenu2 = {
+        url: "/system/b2b_users",
+        name: "B2B Kullanıcılar",
+        slug: "/system/b2b_users",
+        icon: "UserPlusIcon"
+      };
+
+      menu_b2bMenu.items.push(menu_b2bMenu2);
+      returnedMenu.push(menu_b2bMenu);
     }
 
     this.navMenuItems = returnedMenu;

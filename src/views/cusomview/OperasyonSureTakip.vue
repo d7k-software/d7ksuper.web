@@ -580,6 +580,7 @@ export default {
         { AD: "Durus", KOD: "D" },
         { AD: "Hazırlık", KOD: "A" }
       ],
+
       seciliGroup: "",
       showDragIcons: true,
       yeniSatirPopup: false,
@@ -1085,6 +1086,7 @@ export default {
         }
       });
     },
+
     async satirSil() {
       if (this.deletedRow.URETIM_MIKTARI > 0) {
         this.$vs.notify({
@@ -1338,7 +1340,7 @@ export default {
     },
     async duruslariGetir() {
       this.kriterler1 = {
-        queryKey: "LogoOperasyonBildirimDuruslar"
+        queryKey: "LogoOperasyonBildirimDuruslarLogodan"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",

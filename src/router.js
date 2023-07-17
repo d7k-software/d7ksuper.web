@@ -262,6 +262,11 @@ const router = new Router({
           name: "localadmin_istekLoglari",
           component: () => import(/*webpackChunkName:"istekLoglari"*/"./views/localadmin/istekLoglari.vue"),
         },
+        {
+          path: "/system/b2b_users",
+          name: "b2b_users",
+          component: () => import(/*webpackChunkName:"b2b_users"*/"./views/system/b2b_users.vue"),
+        },
 
       ],
     },

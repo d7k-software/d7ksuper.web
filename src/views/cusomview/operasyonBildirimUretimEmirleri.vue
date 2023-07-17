@@ -493,11 +493,7 @@
                           size="large"
                           v-if="seciliSatir.STATU != 'D'"
                           :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                          @click="
-                        () => {
-                          popupDurusSec = true;
-                        }
-                      "
+                          @click="durusbaslat()"
                         >Duruş Başlat</vs-button>
                         <vs-button
                           color="danger"
@@ -1283,16 +1279,44 @@
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
-        <table v-for="durus in duruslar">
-          <tr>
-            <th class="header">
-              <vs-button
-                style="width: 140px; padding: 5px"
-                @click="durusOlustur(durus)"
-              >{{ durus.DURSEBEPAD }}</vs-button>
-            </th>
-          </tr>
-        </table>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-select
+            label="Duruş Tipi"
+            autocomplete
+            class="selectExample w-full"
+            v-model="seciliDurusTip"
+            @change="durusTipSec()"
+          >
+            <vs-select-item
+              :value="durustip"
+              :text="durustip"
+              v-for="durustip in durusTipleri"
+              :key="durustip"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-select
+            :disabled="durusAdimlar.length==0"
+            label="Duruş Nedeni"
+            autocomplete
+            class="selectExample w-full"
+            v-model="secilidurus"
+          >
+            <vs-select-item
+              :value="adimlar"
+              :text="adimlar.DURSEBEPAD"
+              v-for="adimlar in durusAdimlar"
+              :key="adimlar"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full"></div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="danger" class="w-full" @click="durusOlustur()">Duruş Oluştur</vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDurusBitir">
@@ -1810,6 +1834,14 @@
           tag="img"
           :options="{ format: 'CODE128' }"
         />
+        <qr-code
+          style="display: none"
+          :text="barcode.altserinoQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="altserinoqrGenerator"
+        ></qr-code>
       </div>
     </div>
   </div>
@@ -1969,7 +2001,8 @@ export default {
         barcodeValue: "",
         serinoQr: "",
         eankod: "bos",
-        toplabarkod: "bos"
+        toplabarkod: "bos",
+        altserinoQr: ""
       },
       dataSourceEtiket: new DataSource({
         store: new ArrayStore({
@@ -2036,6 +2069,10 @@ export default {
         isEMriMik: 0,
         yukluHammadde: 0
       },
+      durusTipleri: [],
+      seciliDurusTip: "",
+      durusAdimlar: [],
+      secilidurus: "",
       yanUrun: {
         ihtiyacMik: 0,
         urunAd: "",
@@ -3246,7 +3283,6 @@ export default {
     },
     //Seçili satır datasını ekran güncellemede kullanıyorum
     async operasyonDetayDoldur() {
-      console.log(this.seciliSatir);
       this.detayGor.operator = this.seciliSatir.OPERATOR;
       this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
       this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
@@ -3972,7 +4008,25 @@ export default {
           this.$vs.loading.close();
         });
     },
-    async durusOlustur(durus) {
+    async durusTipSec() {
+      this.durusAdimlar = [];
+      this.secilidurus = "";
+      this.duruslar.forEach(s => {
+        if (s.SPECODE == this.seciliDurusTip) {
+          this.durusAdimlar.push(s);
+        }
+      });
+    },
+    async durusbaslat() {
+      this.popupDurusSec = true;
+      this.seciliDurusTip = null;
+    },
+    async durusOlustur() {
+      if (this.secilidurus == "") {
+        notify("Duruş Nedeni Seçili Değil", "error", 2000);
+        return;
+      }
+
       this.$vs.loading();
       var request = {
         queryKey: "LogoOperasyonDurusBaslat",
@@ -4035,11 +4089,11 @@ export default {
           },
           {
             key: "@DURSEBEPKOD",
-            value: durus.DURSEBEPKOD
+            value: this.secilidurus.DURSEBEPKOD
           },
           {
             key: "@DURSEBEPAD",
-            value: durus.DURSEBEPAD
+            value: this.secilidurus.DURSEBEPAD
           },
           {
             key: "@UE_NO",
@@ -4052,6 +4106,7 @@ export default {
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(async response => {
           if (response.status == 200) {
+            this.popupDurusSec = false;
             var cevap = JSON.parse(response.data.data.dataJson);
             await this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach(a => {
@@ -4070,7 +4125,6 @@ export default {
               }
             });
             this.$vs.loading.close();
-            this.popupDurusSec = false;
           }
         })
         .catch(error => {
@@ -4261,13 +4315,19 @@ export default {
     },
     async duruslariGetir() {
       this.kriterler1 = {
-        queryKey: "LogoOperasyonBildirimDuruslar"
+        queryKey: "LogoOperasyonBildirimDuruslarLogodan"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.duruslar = JSON.parse(response.data.data.dataJson);
+
+      for (let i = 0; i < this.duruslar.length; i++) {
+        if (!this.durusTipleri.includes(this.duruslar[i].SPECODE)) {
+          this.durusTipleri.push(this.duruslar[i].SPECODE);
+        }
+      }
     },
     async vardiyalariGetir() {
       this.kriterler1 = {
@@ -4299,6 +4359,7 @@ export default {
       this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
       this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
+      this.barcode.altserinoQr = selectedEtiketRow.ALTERNATIF_SERINO;
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -4339,6 +4400,10 @@ export default {
           this.$refs.barcodeGeneratorskt.$el.src
         );
       }
+      etiket = etiket.replaceAll(
+        "@ALTSERINO",
+        this.$refs.altserinoqrGenerator.$el.children[1].src
+      );
       var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
 
       etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));

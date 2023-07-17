@@ -185,6 +185,7 @@
           error-level="L"
           ref="serinoqrGenerator"
         ></qr-code>
+
         <barcode
           style="display: none"
           ref="barcodeGeneratorparti"
@@ -220,6 +221,14 @@
           tag="img"
           :options="{ format: 'CODE128' }"
         />
+        <qr-code
+          style="display: none"
+          :text="barcode.altserinoQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="altserinoqrGenerator"
+        ></qr-code>
       </div>
     </div>
   </div>
@@ -362,7 +371,8 @@ export default {
         barcodeValue: "",
         serinoQr: "",
         eankod: "bos",
-        toplabarkod: "bos"
+        toplabarkod: "bos",
+        altserinoQr: ""
       },
       pageSizes: [50, 100, 200, 500],
       dataSourceEtiket: new DataSource({
@@ -490,6 +500,7 @@ export default {
       );
       return etiket;
     },
+    //Müşteri ürün kodunu almak için ekstra listeleme sorgusu
 
     async paletYazdir(data) {
       var satir = data.data;
@@ -498,10 +509,13 @@ export default {
       this.selectedEtiketRow.UE_NO = this.seciliSatir.UE_NO;
       this.selectedEtiketRow.ULKEAD = this.seciliSatir.ULKEAD;
       this.selectedEtiketRow.CARI_UNVAN = this.seciliSatir.CARI_UNVAN;
+      this.PaletMusteriKod = this.seciliSatir.MUSTERIURUNKODU;
       this.selectedEtiketRow.MUSTERIURUNKODU = this.PaletMusteriKod;
       this.selectedEtiketRow.BRUT = this.seciliSatir.BRUT;
       this.selectedEtiketRow.NET = this.seciliSatir.NET;
+      this.koliPaletBarcode = this.seciliSatir.EANKODU;
       this.selectedEtiketRow.EANKODU = this.koliPaletBarcode;
+
       this.yazdirPopup = true;
     },
     async yazdirStandart(selectedEtiketRow) {
@@ -509,6 +523,7 @@ export default {
       this.barcode.eankod = selectedEtiketRow.EANKODU;
       this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
       this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
+      this.barcode.altserinoQr = selectedEtiketRow.ALTERNATIF_SERINO;
       this.yazdirPopup = false;
 
       var etiket = await this.etiketGetir(this.selectedEtiket);
@@ -530,6 +545,10 @@ export default {
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@ALTSERINO",
+        this.$refs.altserinoqrGenerator.$el.children[1].src
       );
 
       if (this.barcode.eankod != "") {
