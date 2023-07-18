@@ -9,8 +9,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="templatePopup"
-          >Yeni Template Ekle</vs-button
-        >
+        >Yeni Template Ekle</vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -20,8 +19,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="yeniMetinliSablon"
-          >Metinli Şablon Ekle</vs-button
-        >
+        >Metinli Şablon Ekle</vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -31,8 +29,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="yeniSablonPopup"
-          >Yeni Şablon Ekle</vs-button
-        >
+        >Yeni Şablon Ekle</vs-button>
       </div>
     </div>
     <div class="vx-row">
@@ -52,8 +49,7 @@
             :allow-adding="false"
             :allow-deleting="false"
             mode="popup"
-          >
-          </DxEditing>
+          ></DxEditing>
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
           <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -61,28 +57,13 @@
 
           <DxColumn data-field="baslik" caption="Başlık" />
           <DxColumn data-field="konu" caption="Konu" />
-          <DxColumn
-            data-field="createDate"
-            caption="Oluşturma Tarihi"
-            dataType="datetime"
-          />
+          <DxColumn data-field="createDate" caption="Oluşturma Tarihi" data-type="datetime" />
 
-          <DxColumn
-            data-field="htmltext"
-            caption="Şablon HTML"
-            align="center"
-          />
-          <DxColumn
-            :width="120"
-            cellTemplate="activite"
-            caption="Aktivite Durumu"
-          ></DxColumn>
+          <DxColumn data-field="htmltext" caption="Şablon HTML" align="center" />
+          <DxColumn :width="120" cellTemplate="activite" caption="Aktivite Durumu"></DxColumn>
           <template #activite="{ data }">
             <div class="flex flex-wrap">
-              <vx-tooltip
-                text="Aktivite Var"
-                v-if="data.data.activite === true"
-              >
+              <vx-tooltip text="Aktivite Var" v-if="data.data.activite === true">
                 <vs-button
                   style="margin-left: 5px"
                   radius
@@ -107,11 +88,7 @@
           <DxColumn data-field="reftexT01" caption="DAC" align="center" />
           <DxColumn data-field="reftexT02" caption="Türü" align="center" />
 
-          <DxColumn
-            data-field="desc"
-            caption=" Aktivite Açıklaması"
-            align="center"
-          />
+          <DxColumn data-field="desc" caption=" Aktivite Açıklaması" align="center" />
 
           <DxColumnFixing :enabled="true" />
           <DxColumn
@@ -159,10 +136,7 @@
           <DxGroupPanel :visible="true" />
           <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
           <DxGrouping :auto-expand-all="true" />
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
           <DxPaging :page-size="100" />
         </DxDataGrid>
       </div>
@@ -177,35 +151,19 @@
       :active.sync="aktifPopupAc"
       @veridegisimiemit="veridegisimi"
     />
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDelete"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDelete">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="removeRecord()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="removeRecord()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -249,8 +207,7 @@
             label="Aktivite Olacak"
             v-model="sablonRequest.activite"
             style="width: 100% !important; margin-top: 10px"
-            >Aktivite Olacak mı ?</vs-checkbox
-          >
+          >Aktivite Olacak mı ?</vs-checkbox>
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <label v-if="sablonRequest.activite == true">DAC</label>
@@ -319,11 +276,7 @@
           </vx-input-group>
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-textarea
-            v-model="sablonRequest.desc"
-            label="Aktivite Açıklaması"
-            height="100px"
-          />
+          <vs-textarea v-model="sablonRequest.desc" label="Aktivite Açıklaması" height="100px" />
         </div>
       </div>
       <vs-divider />
@@ -363,8 +316,7 @@
             color="success"
             type="border"
             @click="yeniSablonEkle()"
-            >Ekle</vs-button
-          >
+          >Ekle</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -408,8 +360,7 @@
             label="Aktivite Olacak"
             v-model="editRequest.activite"
             style="width: 100% !important; margin-top: 10px"
-            >Aktivite Olacak mı ?</vs-checkbox
-          >
+          >Aktivite Olacak mı ?</vs-checkbox>
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <label v-if="editRequest.activite == true">DAC</label>
@@ -478,11 +429,7 @@
           </vx-input-group>
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-textarea
-            v-model="editRequest.desc"
-            label="Aktivite Açıklaması"
-            height="100px"
-          />
+          <vs-textarea v-model="editRequest.desc" label="Aktivite Açıklaması" height="100px" />
         </div>
       </div>
       <vs-divider />
@@ -522,8 +469,7 @@
             color="success"
             type="border"
             @click="editSablonUpdate()"
-            >Güncelle</vs-button
-          >
+          >Güncelle</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -550,10 +496,7 @@
               />
             </div>
             <div class="vx-col lg:w-6/12">
-              <img
-                src="https://link.d7ksuper.com/logo/ornek.png"
-                alt="Trulli"
-              />
+              <img src="https://link.d7ksuper.com/logo/ornek.png" alt="Trulli" />
             </div>
           </div>
           <vs-divider />
@@ -582,10 +525,7 @@
                 margin-top: 1%;
               "
             >
-              <div
-                v-html="templateRequest.template"
-                style="margin-top: 1%"
-              ></div>
+              <div v-html="templateRequest.template" style="margin-top: 1%"></div>
             </div>
           </div>
           <div class="vx-row">
@@ -595,20 +535,14 @@
                 color="success"
                 type="border"
                 @click="templateKaydet()"
-                >KAYDET</vs-button
-              >
+              >KAYDET</vs-button>
             </div>
           </div>
         </vs-tab>
         <vs-tab label="Template Görüntüleme" style="height: 700px">
           <div class="vx-row w-full">
             <div class="vx-col w-full lg:w-6/12">
-              <vs-select
-                autocomplete
-                class="selectExample"
-                v-model="seciliTemplate"
-                width="100%"
-              >
+              <vs-select autocomplete class="selectExample" v-model="seciliTemplate" width="100%">
                 <vs-select-item
                   :key="index"
                   :value="item.reftexT03"
@@ -673,8 +607,7 @@
             label="Aktivite Olacak"
             v-model="metinsablonRequest.activite"
             style="width: 100% !important; margin-top: 10px"
-            >Aktivite Olacak mı ?</vs-checkbox
-          >
+          >Aktivite Olacak mı ?</vs-checkbox>
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <label v-if="metinsablonRequest.activite == true">DAC</label>
@@ -743,11 +676,7 @@
           </vx-input-group>
         </div>
         <div class="vx-col w-full lg:w-4/12">
-          <vs-textarea
-            v-model="metinsablonRequest.desc"
-            label="Aktivite Açıklaması"
-            height="50px"
-          />
+          <vs-textarea v-model="metinsablonRequest.desc" label="Aktivite Açıklaması" height="50px" />
         </div>
       </div>
       <vs-divider />
@@ -771,11 +700,7 @@
               </vs-select>
             </div>
           </div>
-          <div
-            class="vx-row"
-            style="margin-top: 10px"
-            v-if="templateDoldur.htmltext.length > 0"
-          >
+          <div class="vx-row" style="margin-top: 10px" v-if="templateDoldur.htmltext.length > 0">
             <div class="vx-col w-full lg:w-10/12">
               <vs-input
                 label="Mail Giriş Cümlesi"
@@ -788,11 +713,7 @@
               />
             </div>
           </div>
-          <div
-            class="vx-row"
-            style="margin-top: 10px"
-            v-if="templateDoldur.htmltext.length > 0"
-          >
+          <div class="vx-row" style="margin-top: 10px" v-if="templateDoldur.htmltext.length > 0">
             <div class="vx-col w-full lg:w-10/12">
               <label>Mail Metni</label>
               <vs-textarea
@@ -876,10 +797,7 @@
                 margin-top: 1%;
               "
             >
-              <div
-                v-html="templateDoldur.orjhtmltext"
-                style="margin-top: 1%"
-              ></div>
+              <div v-html="templateDoldur.orjhtmltext" style="margin-top: 1%"></div>
             </div>
           </div>
           <div class="vx-row">
@@ -889,8 +807,7 @@
                 color="success"
                 type="border"
                 @click="yeniMetinliSablonEkle()"
-                >Ekle</vs-button
-              >
+              >Ekle</vs-button>
             </div>
           </div>
         </div>
@@ -927,7 +844,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -985,7 +902,7 @@ export default {
     DataSource,
     ArrayStore,
     AceEditor,
-    notify,
+    notify
   },
   data() {
     return {
@@ -995,13 +912,13 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "keyId",
-        }),
+          key: "keyId"
+        })
       }),
 
       popupDelete: false,
@@ -1016,7 +933,7 @@ export default {
         activite: false,
         desc: "",
         reftexT01: "",
-        reftexT02: "",
+        reftexT02: ""
       },
       editRequest: {
         id: "",
@@ -1026,7 +943,7 @@ export default {
         activite: "",
         desc: "",
         reftexT01: "",
-        reftexT02: "",
+        reftexT02: ""
       },
       aktifPopupAc: false,
       dacs: null,
@@ -1045,7 +962,7 @@ export default {
         activite: false,
         desc: "",
         reftexT01: "",
-        reftexT02: "",
+        reftexT02: ""
       },
       templateDoldur: {
         starttext: "",
@@ -1056,7 +973,7 @@ export default {
         phone: "",
         email: "",
         htmltext: "",
-        orjhtmltext: "",
+        orjhtmltext: ""
       },
 
       // Buradan sonra template ekleme
@@ -1066,8 +983,8 @@ export default {
       seciliTemplate: "",
       templateRequest: {
         baslik: "",
-        template: "",
-      },
+        template: ""
+      }
     };
   },
 
@@ -1102,7 +1019,7 @@ export default {
     },
     "templateDoldur.htmltext"() {
       this.templateDoldur.orjhtmltext = this.templateDoldur.htmltext;
-    },
+    }
   },
 
   methods: {
@@ -1168,7 +1085,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -1178,7 +1095,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -1195,30 +1112,30 @@ export default {
         REFTEXT07: "",
         REFTEXT08: "",
         REFTEXT09: "",
-        REFTEXT10: "",
+        REFTEXT10: ""
       };
 
       this.$http
         .post("GenelAmacli/Create", templateRequest)
-        .then((response) => {
+        .then(response => {
           this.templateGetir();
           this.$vs.notify({
             title: "Başarılı",
             text: "Kayıt başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.templateRequest.baslik = "";
           this.templateRequest.template = "";
           this.yeniTemplatePopup = false;
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -1271,17 +1188,17 @@ export default {
         }
       }
 
-      console.log(this.metinsablonRequest);
+      // console.log(this.metinsablonRequest);
 
       this.$vs.loading();
       this.$http
         .post("EmailActivite/Create", this.metinsablonRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Şablon Kaydı başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.addMetinliSablonPopup = false;
 
@@ -1291,12 +1208,12 @@ export default {
           this.dataSource.reload();
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -1330,15 +1247,15 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
       try {
         var response = await this.$http.get("EmailActivite/GetAll");
         if (response.status == 200) {
           var degerT = response.data;
 
-          degerT.forEach((or) => {
+          degerT.forEach(or => {
             this.dataSource
               .store()
               .insert(or)
@@ -1351,7 +1268,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -1361,7 +1278,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -1369,27 +1286,27 @@ export default {
       this.$vs.loading();
       this.$http
         .delete("EmailActivite/Delete?id=" + this.selectedSablon.id)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Şablon Başarıyla silindi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.popupDelete = false;
-          this.dataSource.store()._array.forEach((keyId) => {
+          this.dataSource.store()._array.forEach(keyId => {
             this.dataSource.store().remove(this.selectedSablon.keyId);
           });
           this.InitData();
           this.dataSource.reload();
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
       this.$vs.loading.close();
@@ -1438,12 +1355,12 @@ export default {
       this.$vs.loading();
       this.$http
         .post("EmailActivite/Create", this.sablonRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Şablon Kaydı başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.addSablonPopup = false;
 
@@ -1453,12 +1370,12 @@ export default {
           this.dataSource.reload();
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -1519,24 +1436,24 @@ export default {
       this.$vs.loading();
       this.$http
         .put("EmailActivite/Update", this.editRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Şablon Güncelleme başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.InitData();
           this.editSablonPopup = false;
 
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -1556,29 +1473,29 @@ export default {
         REFTEXT07: "",
         REFTEXT08: "",
         REFTEXT09: "",
-        REFTEXT10: "",
+        REFTEXT10: ""
       };
 
       this.$http
         .put("GenelAmacli/Update", newRecordRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı güncellendi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.InitUsers();
         })
-        .catch((error) => {
-          window.setTimeout(function () {
+        .catch(error => {
+          window.setTimeout(function() {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.InitUsers();
         });
@@ -1586,7 +1503,7 @@ export default {
 
     async getDacs() {
       this.kriterler1 = {
-        queryKey: "GetDacs",
+        queryKey: "GetDacs"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1596,7 +1513,7 @@ export default {
     },
     async getTypes() {
       this.kriterler1 = {
-        queryKey: "GetActivityTypes",
+        queryKey: "GetActivityTypes"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1611,16 +1528,16 @@ export default {
     async getDatawithServerParams(code, params) {
       var request = {
         queryKey: code,
-        args: params,
+        args: params
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetAllWithParams",
         request
       );
       return response;
-    },
+    }
   },
-  mounted() {},
+  mounted() {}
 };
 </script>
 <style scoped>

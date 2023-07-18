@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
       <div
@@ -18,9 +18,7 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="OracleIstek"
-        >
-          Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
@@ -46,17 +44,9 @@
         :column-min-width="50"
       >
         >
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" allowed-page-sizes="0" :show-info="true" />
         <DxSummary>
-          <DxTotalItem
-            column="createDate"
-            summary-type="sum"
-            value-format="#00.00.00"
-          />
+          <DxTotalItem column="createDate" summary-type="sum" value-format="#00.00.00" />
         </DxSummary>
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
@@ -99,7 +89,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -140,13 +130,13 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -201,7 +191,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
@@ -221,13 +211,13 @@ export default {
         {
           dataField: "FATURA_TARIHI",
           caption: "Fatura Tarihi",
-          dataType: "datetime",
+          dataType: "datetime"
         },
 
-        { dataField: "KOLI", caption: "Koli" },
+        { dataField: "KOLI", caption: "Koli" }
       ],
 
-      dataSource: null,
+      dataSource: null
     };
   },
 
@@ -246,16 +236,16 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem30_Detay",
+        Value: "UcantaySisnetSistem30_Detay"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "@KRITER1",
-        Value: responseParam2.data,
+        Value: responseParam2.data
       });
 
       var sqlResult = await this.$http.post(
@@ -263,14 +253,14 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.dataSource = sqlResult.data;
-      console.log(sqlResult.data);
+      // console.log(sqlResult.data);
       this.$vs.loading.close();
       //direk sonuç dönüyor.
-    },
+    }
   },
   async created() {
     //this.OracleIstek();
-  },
+  }
 };
 </script>
 <style lang="scss">

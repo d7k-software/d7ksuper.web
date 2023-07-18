@@ -18,9 +18,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="listele"
-          >
-            LİSTELE
-          </vs-button>
+          >LİSTELE</vs-button>
         </div>
       </div>
       <div class="vx-row w-full" style="margin-left: 0px;margin-top: 10px;">
@@ -45,14 +43,11 @@
                 mode="grid"
                 :allow-deleting="false"
                 :use-icons="false"
-              /><DxColumnFixing :enabled="true" />
+              />
+              <DxColumnFixing :enabled="true" />
 
               <DxPaging :page-size="0" />
-              <DxPager
-                :show-page-size-selector="true"
-                allowed-page-sizes="20"
-                :show-info="false"
-              />
+              <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="false" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
@@ -79,7 +74,7 @@
                 data-field="ANLIK_STOK_MALIYET"
                 caption="Mevcut Stok Maliyeti"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
@@ -88,7 +83,7 @@
                 data-field="ONCEKI_STOK_MALIYET"
                 caption="30 Gün Önceki Maliyet"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
@@ -97,7 +92,7 @@
                 data-field="MEVCUT_STOK_GUN"
                 caption="Mevcut Stok Gün"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
@@ -106,7 +101,7 @@
                 data-field="HEDEF_STOK_GUN"
                 caption="Hedef Stok Gün"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
@@ -115,7 +110,7 @@
                 data-field="HEDEF_STOK_MALIYET"
                 caption="Hedef Stok Maliyet"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
@@ -124,11 +119,10 @@
                 data-field="FARK"
                 caption="Fark"
                 :allow-editing="true"
-                dataType="number"
+                data-type="number"
                 format="#,##0"
                 :visible="true"
               />
-
             </DxDataGrid>
           </div>
         </div>
@@ -167,7 +161,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import flatPickr from "vue-flatpickr-component";
 import { FormWizard, TabContent } from "vue-form-wizard";
@@ -197,7 +191,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -256,23 +250,23 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
-      },
+        offset: { y: 10 }
+      }
     };
   },
 
@@ -281,22 +275,22 @@ export default {
     async listele() {
       this.$vs.loading();
 
-      this.dataSource= new DataSource({
+      this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       var responseData = await this.$http.get(
         "GenelAmacli/GetByRef01?ref01=TurnOverHedefRaporuParametreleri"
       );
 
-      console.log(responseData);
+      //console.log(responseData);
 
-//-----------------------------------------------------------
+      //-----------------------------------------------------------
       this.kriterler1 = {
-        queryKey: "TurnOverUrunGruplari",
+        queryKey: "TurnOverUrunGruplari"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -304,10 +298,10 @@ export default {
       );
       var deger0 = JSON.parse(response.data.data.dataJson);
 
-//-----------------------------------------------------------
+      //-----------------------------------------------------------
 
       this.kriterler1 = {
-        queryKey: "TurnOverSuankiStoklarVeMaliyeti",
+        queryKey: "TurnOverSuankiStoklarVeMaliyeti"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -315,10 +309,10 @@ export default {
       );
       var deger1 = JSON.parse(response.data.data.dataJson);
 
-//-----------------------------------------------------------
+      //-----------------------------------------------------------
 
       this.kriterler1 = {
-        queryKey: "TurnOverEksi30GunStoklarVeMaliyeti",
+        queryKey: "TurnOverEksi30GunStoklarVeMaliyeti"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -326,17 +320,29 @@ export default {
       );
       var deger2 = JSON.parse(response.data.data.dataJson);
 
-//-----------------------------------------------------------
+      //-----------------------------------------------------------
 
-      deger0.forEach((or) => {
-        var dbdat0 = responseData.data.filter((s) => s.reftexT02 == or.ANAGRUP && s.reftexT03 == or.MALZEME_CINSI)[0];
-        var dbdat1 = deger1.filter((s) => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI )[0];
-        var dbdat2 = deger2.filter((s) => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI )[0];
+      deger0.forEach(or => {
+        var dbdat0 = responseData.data.filter(
+          s => s.reftexT02 == or.ANAGRUP && s.reftexT03 == or.MALZEME_CINSI
+        )[0];
+        var dbdat1 = deger1.filter(
+          s => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI
+        )[0];
+        var dbdat2 = deger2.filter(
+          s => s.ANAGRUP == or.ANAGRUP && s.MALZEME_CINSI == or.MALZEME_CINSI
+        )[0];
         or.ANLIK_STOK_MALIYET = dbdat1 != null ? dbdat1.TUTAR : 0;
         or.ONCEKI_STOK_MALIYET = dbdat2 != null ? dbdat2.TUTAR : 0;
-        or.MEVCUT_STOK_GUN = or.ONCEKI_STOK_MALIYET > 0 && or.ANLIK_STOK_MALIYET > 0 ? (30/(or.ONCEKI_STOK_MALIYET/or.ANLIK_STOK_MALIYET)):0;
+        or.MEVCUT_STOK_GUN =
+          or.ONCEKI_STOK_MALIYET > 0 && or.ANLIK_STOK_MALIYET > 0
+            ? 30 / (or.ONCEKI_STOK_MALIYET / or.ANLIK_STOK_MALIYET)
+            : 0;
         or.HEDEF_STOK_GUN = dbdat0 != null ? dbdat0.refnuM01 : 0;
-        or.HEDEF_STOK_MALIYET = or.ANLIK_STOK_MALIYET > 0 && or.MEVCUT_STOK_GUN > 0 ? (or.ANLIK_STOK_MALIYET / or.MEVCUT_STOK_GUN) * or.HEDEF_STOK_GUN : 0;
+        or.HEDEF_STOK_MALIYET =
+          or.ANLIK_STOK_MALIYET > 0 && or.MEVCUT_STOK_GUN > 0
+            ? (or.ANLIK_STOK_MALIYET / or.MEVCUT_STOK_GUN) * or.HEDEF_STOK_GUN
+            : 0;
         or.FARK = or.ANLIK_STOK_MALIYET - or.HEDEF_STOK_MALIYET;
         this.dataSource
           .store()
@@ -347,9 +353,9 @@ export default {
     },
     formatDate(newDate) {
       return moment(newDate).format("DD/MM/YYYY");
-    },
+    }
   },
-  mounted() {},
+  mounted() {}
 };
 </script>
 

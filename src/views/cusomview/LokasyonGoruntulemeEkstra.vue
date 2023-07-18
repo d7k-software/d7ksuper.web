@@ -20,7 +20,7 @@
             v-for="(item, index) in depolar"
           />
         </vs-select>
-      </div> -->
+      </div>-->
 
       <div class="vx-col w-full" style="height: 100%; float: right !important">
         <vs-button
@@ -30,9 +30,7 @@
           class="w-full lg:w-2/12"
           style="height: 100%; float: right !important"
           @click="listele"
-        >
-          Listele
-        </vs-button>
+        >Listele</vs-button>
       </div>
 
       <div class="vx-row" style="width: 100%; margin: 0px; margin-top: 1%">
@@ -54,11 +52,7 @@
 
             <DxGroupPanel :visible="true" />
             <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              allowed-page-sizes="30"
-              :show-info="true"
-            />
+            <DxPager :show-page-size-selector="true" allowed-page-sizes="30" :show-info="true" />
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxEditing
@@ -85,30 +79,15 @@
               :allow-sorting="false"
               :visible="true"
             />
-            <DxColumn
-              data-field="Id"
-              caption="id"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              data-field="Ad"
-              caption="AD"
-              :allow-editing="false"
-              :visible="true"
-            />
+            <DxColumn data-field="Id" caption="id" :allow-editing="false" :visible="true" />
+            <DxColumn data-field="Ad" caption="AD" :allow-editing="false" :visible="true" />
             <DxColumn
               data-field="LotNumarası"
               caption="Lot No"
               :allow-editing="false"
               :visible="true"
             />
-            <DxColumn
-              data-field="SeriNo"
-              caption="Seri No"
-              :allow-editing="false"
-              :visible="true"
-            />
+            <DxColumn data-field="SeriNo" caption="Seri No" :allow-editing="false" :visible="true" />
             <DxColumn
               data-field="Birim"
               format="#,##0.00"
@@ -117,12 +96,7 @@
               :allow-editing="false"
               :visible="true"
             />
-            <DxColumn
-              data-field="BirimTipi"
-              caption="Tipi"
-              :allow-editing="false"
-              :visible="true"
-            />
+            <DxColumn data-field="BirimTipi" caption="Tipi" :allow-editing="false" :visible="true" />
             <DxColumn
               data-field="Lokasyon1"
               caption="Lokasyon 1"
@@ -180,7 +154,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 export default {
@@ -210,7 +184,7 @@ export default {
     DxFormat,
     DxLookup,
     DxToolbar,
-    DxItem,
+    DxItem
   },
 
   data() {
@@ -218,7 +192,7 @@ export default {
       depolar: null,
       depoSecim: "",
       dataSource: [],
-      gorselLokasyonlar: [],
+      gorselLokasyonlar: []
     };
   },
   methods: {
@@ -226,7 +200,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "LokasyonRaporuPostgre",
+        queryKey: "LokasyonRaporuPostgre"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -247,7 +221,7 @@ export default {
       var aktifPosY = 1;
       var aktifPosZ = 1;
       var holIndex = 1;
-      holler.forEach((hol) => {
+      holler.forEach(hol => {
         var lokasyonGorsel = {
           id: "",
           posX: 1,
@@ -263,13 +237,13 @@ export default {
           katAdi: "",
           katIndex: "",
           kutuRengi: "#66BB6A",
-          durum: "", //DURUM
+          durum: "" //DURUM
         };
         lokasyonGorsel.posZ = aktifPosZ;
         aktifPosZ = aktifPosZ + 5;
         var siraIndex = 1;
         aktifPosX = 1;
-        siralar.forEach((sira) => {
+        siralar.forEach(sira => {
           lokasyonGorsel.siraKodu = sira.Code;
           lokasyonGorsel.siraAdi = sira.Name;
           lokasyonGorsel.siraIndex = siraIndex;
@@ -279,7 +253,7 @@ export default {
 
           var katIndex = 1;
           aktifPosY = 1;
-          katlar.forEach((kat) => {
+          katlar.forEach(kat => {
             lokasyonGorsel.katKodu = kat.Code;
             lokasyonGorsel.katAdi = kat.Name;
             lokasyonGorsel.katIndex = katIndex;
@@ -299,9 +273,9 @@ export default {
       this.gorselLokasyonlar = [];
 
       //Tüm bu hesapların sonunda tüm lokasyonları boş olarak elde etmiş oluyoruz gibi kısmen bu
-      lokasyonlarGorselListe.forEach((lokasyonGorsel) => {
+      lokasyonlarGorselListe.forEach(lokasyonGorsel => {
         var paletSayisi = this.lokasyonlar.filter(
-          (s) =>
+          s =>
             s.l1 == lokasyonGorsel.holKodu &&
             s.l2 == lokasyonGorsel.siraKodu &&
             s.l3 == lokasyonGorsel.katKodu
@@ -368,7 +342,7 @@ export default {
           palet2.unitType = paletSayisi[1].unitType;
           palet2.unit = paletSayisi[1].unit;
 
-          if (paletSayisi.filter((s) => s.paletTipi == "B").length == 2) {
+          if (paletSayisi.filter(s => s.paletTipi == "B").length == 2) {
             palet3.kutuRengi = "#D32F2F";
             palet3.durum = "DOLU";
 
@@ -415,7 +389,7 @@ export default {
       try {
         this.$vs.loading();
         var response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", {
-          queryKey: "GetLocs" + e,
+          queryKey: "GetLocs" + e
         });
         this.$vs.loading.close();
         return JSON.parse(response.data.data.dataJson);
@@ -425,7 +399,7 @@ export default {
           title: "Hata",
           text: "Lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-right",
+          position: "top-right"
         });
         return [];
       }
@@ -435,7 +409,7 @@ export default {
         this.$vs.loading();
 
         this.kriterler1 = {
-          queryKey: "LokasyonRaporuPostgre",
+          queryKey: "LokasyonRaporuPostgre"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -460,14 +434,14 @@ export default {
           title: "Hata",
           text: "Lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-right",
+          position: "top-right"
         });
       }
     },
     async getDepolar() {
       if (this.depolar == null) {
         this.kriterler1 = {
-          queryKey: "GetWarehouses",
+          queryKey: "GetWarehouses"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -482,31 +456,31 @@ export default {
     async removeTip(e) {
       this.showStatusPopup = false;
       //console.log(e);
-      console.log(e.data.Id);
+      //console.log(e.data.Id);
 
       this.$http
         .delete("ProductLocation/DeleteById?id=" + e.data.Id)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "İşlem Tipi silindi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
-    },
+    }
   },
   async created() {
     this.getDepolar();
-  },
+  }
 };
 </script>
 <style lang="scss" scoped>
