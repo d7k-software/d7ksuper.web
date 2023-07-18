@@ -320,7 +320,7 @@ export default {
             "secilenFirmaKeyi",
             this.companies.filter(s => s.id == firmId)[0].companyKey
           );
-          console.log(response.data.data);
+          // console.log(response.data.data);
           var userData = {
             email: response.data.data.email,
             roleId: response.data.data.roleId,
@@ -344,7 +344,7 @@ export default {
               "&companyId=" +
               firmId
           );
-          console.log(cevap);
+          //  console.log(cevap);
           if (cevap.data != null && cevap.data != "") {
             if (cevap.data.roleId != "" && cevap.data.roleId != null) {
               userData.roleId = cevap.data.roleId;

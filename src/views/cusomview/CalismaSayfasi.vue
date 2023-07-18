@@ -504,7 +504,7 @@ export default {
       const element = document.querySelector("#svg-turkiye-haritasi");
       const info = document.querySelector(".il-isimleri");
       var gelen = await this.selectedCityData();
-      console.log(gelen);
+      //console.log(gelen);
       element.addEventListener("mouseover", function(event) {
         if (
           event.target.tagName === "path" &&

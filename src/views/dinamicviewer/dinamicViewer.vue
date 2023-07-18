@@ -538,6 +538,8 @@
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
       :comp="comp"
     />
+    <!-- B2B Sayfaları  -->
+    <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
 </template>
 
@@ -661,6 +663,13 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 
 export default {
   components: {
+    // B2B Sayfaları
+    "b2b-kullanici-duzenle": () =>
+      import(
+        /*webpackChunkName:"B2BKullanicilar"*/ "../b2bpages/B2BKullanicilar.vue"
+      ),
+
+    // D7K Sayfaları
     "depodan-depoya-transfer": () =>
       import(
         /*webpackChunkName:"DepodanDepoyaTransferRaporu"*/ "../cusomview/DepodanDepoyaTransferRaporu.vue"

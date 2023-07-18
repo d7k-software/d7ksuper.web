@@ -30,14 +30,9 @@
               tab.validationError ? errorStyle : {},
             ]"
           >
-            <slot
-              name="active-step"
-              style="background-color: transparent !important"
-            >
+            <slot name="active-step" style="background-color: transparent !important">
               <slot name="title">
-                <span :style="aktifSitil">
-                  {{ tab.title }}
-                </span>
+                <span :style="aktifSitil">{{ tab.title }}</span>
                 <vs-dropdown vs-trigger-click style="height: 20px">
                   <vs-button
                     radius
@@ -46,17 +41,14 @@
                     type="flat"
                     icon-pack="feather"
                     icon="icon-more-vertical"
-                  >
-                  </vs-button>
+                  ></vs-button>
 
                   <vs-dropdown-menu style="width: 180px">
-                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">
-                      Evrak Yazdır
-                    </vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Evrak Yazdır</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
-                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">
-                      Grid Ayarlarını Temizle
-                    </vs-dropdown-item>
+                    <vs-dropdown-item
+                      @click="GridAyarlariniTemizle(tab.icon)"
+                    >Grid Ayarlarını Temizle</vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
@@ -81,9 +73,7 @@
                 font-weight: 500;
                 margin: auto;
               "
-            >
-              {{ tab.title }}
-            </span>
+            >{{ tab.title }}</span>
           </slot>
         </transition>
       </div>
@@ -99,27 +89,27 @@ import notify from "devextreme/ui/notify";
 export default {
   name: "wizard-step",
   components: {
-    EtiketSecmePopup,
+    EtiketSecmePopup
   },
   props: {
     tab: {
       type: Object,
-      default: () => {},
+      default: () => {}
     },
     transition: {
       type: String,
-      default: "",
+      default: ""
     },
     index: {
       type: Number,
-      default: 0,
-    },
+      default: 0
+    }
   },
   data: () => ({
     widthx: "",
     stylexText: "",
     etiketler: [],
-    aktifPopupAc: false,
+    aktifPopupAc: false
   }),
   methods: {
     async EvrakYazdir(componentKey) {
@@ -139,35 +129,32 @@ export default {
       );
       this.$vs.loading.close();
       notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
-    },
+    }
   },
-  mounted() {
-console.log();
-
-  },
+  mounted() {},
   computed: {
     stylex() {
       return {
         height: `2px`,
         transform: `scaleX(1)`,
         top: `31px`,
-        width: "-webkit-fill-available",
+        width: "-webkit-fill-available"
       };
     },
     iconActiveStyle() {
       return {
-        color: this.tab.color,
+        color: this.tab.color
       };
     },
     stepCheckedStyle() {
       return {
-        borderColor: this.tab.color,
+        borderColor: this.tab.color
       };
     },
     errorStyle() {
       return {
         borderColor: this.tab.errorColor,
-        color: this.tab.errorColor,
+        color: this.tab.errorColor
       };
     },
     aktifSitil() {
@@ -175,13 +162,13 @@ console.log();
         color: this.tab.color,
         fontSize: "1rem",
         fontWeight: "500",
-        margin: "auto",
+        margin: "auto"
       };
     },
     stepTitleStyle() {
       let isError = this.tab.validationError;
       return {
-        color: isError ? this.tab.errorColor : this.tab.color,
+        color: isError ? this.tab.errorColor : this.tab.color
       };
     },
     isStepSquare() {
@@ -189,8 +176,8 @@ console.log();
     },
     isTabShape() {
       return this.tab.shape === "tab";
-    },
-  },
+    }
+  }
 };
 </script>
 <style>

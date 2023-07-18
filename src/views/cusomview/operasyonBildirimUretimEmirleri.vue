@@ -291,6 +291,20 @@
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
+                    <span>KAZAN Sayısı</span>
+                  </div>
+                  <div class="vx-col sm:w-2/12">
+                    <vs-input class="w-full" disabled v-model="kazanSayisi" />
+                  </div>
+                  <div class="vx-col sm:w-2/12">
+                    <vs-button color="danger" class="w-full" @click="kazanGuncelle()">Güncelle</vs-button>
+                  </div>
+                  <div class="vx-col sm:w-1/12"></div>
+                  <div class="vx-col sm:w-4/12"></div>
+                  <div class="vx-col sm:w-1/12"></div>
+                </div>
+                <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col sm:w-2/12" style="margin-top: 7px">
                     <span>İş İstasyonu</span>
                   </div>
                   <div class="vx-col sm:w-4/12">
@@ -322,22 +336,7 @@
                   </div>
                   <div class="vx-col sm:w-5/12"></div>
                 </div>
-                <div class="vx-row" style="margin-top: 10px">
-                  <div class="vx-col sm:w-2/12" style="margin-top: 7px">
-                    <span>Operatör</span>
-                  </div>
-                  <div class="vx-col sm:w-4/12">
-                    <vs-input
-                      class="w-full"
-                      placeholder="Operatör"
-                      disabled
-                      v-model="detayGor.operator"
-                    />
-                  </div>
-                  <div class="vx-col sm:w-1/12"></div>
-                  <div class="vx-col sm:w-4/12"></div>
-                  <div class="vx-col sm:w-1/12"></div>
-                </div>
+
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
                     <span>Vardiya</span>
@@ -960,7 +959,15 @@
               "
             />
           </div>
-          <div class="vx-col sm:w-4/12 w-full"></div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Kazan Mik.</span>
+            <vs-input class="w-full" disabled v-model="kazanMiktar" />
+          </div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <span>Kazan Yeterli Mik.</span>
+            <vs-input class="w-full" disabled v-model="kazanHammadde" />
+          </div>
+          <div class="vx-col sm:w-2/12 w-full"></div>
           <div class="vx-col sm:w-1/12 w-full">
             <span>Yanürün Mik ({{ yanUrun.birim }})</span>
             <vs-input class="w-full" type="number" disabled v-model="yanUrun.miktar" />
@@ -1465,6 +1472,16 @@
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Kazan Miktarı</span>
+          <vs-input class="w-full" type="number" v-model="kazanMiktar" />
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <span>Kazan Üretim Yeterli Stok Miktarı</span>
+          <vs-input class="w-full" type="number" disabled v-model="kazanHammadde" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
           <label>Iskarta Ürün Seç</label>
           <v-select
@@ -1518,6 +1535,29 @@
       </div>
     </vs-popup>
 
+    <!-- Kazan Güncelleme -->
+    <vs-popup
+      class="holamundo"
+      title="Kazan Sayısı Güncelle"
+      height="auto"
+      :active.sync="kazanPopup"
+    >
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-4/12 w-full"></div>
+        <div class="vx-col sm:w-4/12 w-full">
+          <span>Kazan Sayısı</span>
+          <vs-input class="w-full" type="number" v-model="kazanSayisi" />
+        </div>
+        <div class="vx-col sm:w-4/12 w-full"></div>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-4/12 w-full"></div>
+        <div class="vx-col sm:w-4/12 w-full">
+          <vs-button class="w-full" color="danger" @click="kazanMikGonder()">Güncelle</vs-button>
+        </div>
+        <div class="vx-col sm:w-4/12 w-full"></div>
+      </div>
+    </vs-popup>
     <!-- Etiket Çıkarma  -->
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="yazdirPopup">
       <div class="vx-row" style="margin: 5% !important">
@@ -1951,6 +1991,11 @@ export default {
   },
   data() {
     return {
+      username: "",
+      kazanSayisi: 0,
+      kazanPopup: false,
+      kazanMiktar: 0,
+      kazanHammadde: 0,
       languages: lang,
       format: "dd/MM/yyyy",
       filterBuilderPopupPosition: {
@@ -2106,9 +2151,160 @@ export default {
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.bildirimVermeYetkisi();
+    var user = JSON.parse(localStorage.getItem("UserData"));
+
+    this.username = user.email;
   },
 
   methods: {
+    async kazanMikGonder() {
+      if (this.kazanSayisi == "" || this.kazanSayisi == 0) {
+        notify("Kazan Sayısı Boş veya '0' Olamaz !", "error", 2000);
+        return;
+      }
+
+      var request = {
+        queryKey: "OperasyonKazanSayisiEkle",
+        args: [
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO.trim()
+          },
+          {
+            key: "@KAZANSAYISI",
+            value: this.kazanSayisi.toString()
+          },
+          {
+            key: "@KULLANICI",
+            value: this.username
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          if (response.status == 200) {
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.kazanSayisi = cevap[0].KAZANSAYISI;
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+      this.kazanPopup = false;
+    },
+    async kazanGuncelle() {
+      this.kazanPopup = true;
+    },
+    async kazanSayGetir() {
+      var request = {
+        queryKey: "OperasyonKazanSayisiGetir",
+        args: [
+          {
+            key: "@KRITER1",
+            value: this.seciliSatir.JOBNO.trim()
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          if (response.status == 200) {
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.kazanSayisi = cevap[0].KAZANSAYISI;
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+
+    //Üretim emirleri listele
+    async listele(tip) {
+      this.tabActive = false;
+
+      if (
+        (this.barcodeCode == "" || this.barcodeCode == null) &&
+        tip == "BARKOD"
+      ) {
+        notify("Lütfen Barkod Okutunuz", "error", 2000);
+        return;
+      }
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
+
+      var request = {
+        queryKey: "LogoOperasyonBildirimBarkodCikis",
+        args: [
+          {
+            key: "@KRITER1",
+            value: this.barcodeCode.toString()
+          },
+          {
+            key: "@KRITER2",
+            value: tip
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            notify("Listeleme Başarılı", "success", 1500);
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            this.barcodeCode = "";
+            this.lotformatgetir();
+
+            satirlar.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    //ilk detay gitme refleksi
+    async detayGit(data) {
+      this.yazdirtab = false;
+      this.seciliSatir = [];
+      this.seciliSatir = data.data;
+
+      this.koliPaletBarcode = data.data.KOLI_BARKODU;
+      this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
+
+      this.operasyonDetayYenile();
+      this.operasyonDetayDoldur();
+      this.kazanSayGetir();
+    },
+
     // Tuketilen ürünleri değiştirme alanı
     async tuketimSatirGuncelle(data) {
       var satir = data.data;
@@ -2421,6 +2617,7 @@ export default {
     //
     //Eğerki İskarta Kodu boş gelirse ilertletmeyip Uyarı veriyorum Logo ile görüşün!!!!!
     async iskartaKodlarıGetir() {
+      this.kazanMiktar = 0;
       var uetarihkontrol = moment(this.seciliSatir.UE_TARIH).format("MM");
       var bildirimtarihkontrol = moment(new Date()).format("MM");
       if (bildirimtarihkontrol > uetarihkontrol) {
@@ -2616,6 +2813,7 @@ export default {
           yanUrunKod: this.yanUrun.urunKod,
           yanUrunBirim: this.yanUrun.birim,
           yanUrunAd: this.yanUrun.urunAd,
+          kazanMiktari: this.kazanMiktar == null ? 0 : this.kazanMiktar,
           sipNo:
             this.seciliSatir.SIPARIS_NO == null
               ? ""
@@ -2810,6 +3008,7 @@ export default {
     async operasyonYenile() {
       await this.operasyonDetayDoldur();
       await this.operasyonDetayYenile();
+      await this.kazanSayGetir();
     },
     // lot formatını seçince aktivitesi
     async lotFormatCikis() {
@@ -3006,30 +3205,57 @@ export default {
       });
 
       var satirdata = this.operasyondataSource.store()._array;
+      if (this.kazanMiktar == 0) {
+        satirdata.forEach(or => {
+          const reqItem = {
+            KOD: or.KOD,
+            AD: or.AD,
+            STOK_MIKTAR: or.STOK_MIKTAR,
+            STOKMIKTARBIRIM: or.BIRIM,
+            KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
+            TUKETMENGEREKENMIKTAR: (
+              (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
+              (Number(this.uretimBildir.uretilenMik) +
+                Number(this.uretimBildir.iskartaMik) +
+                Number(this.uretimBildir.fireMik))
+            ).toFixed(3),
+            ACIKLAMA: ""
+          };
 
-      satirdata.forEach(or => {
-        const reqItem = {
-          KOD: or.KOD,
-          AD: or.AD,
-          STOK_MIKTAR: or.STOK_MIKTAR,
-          STOKMIKTARBIRIM: or.BIRIM,
-          KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
-          TUKETMENGEREKENMIKTAR: (
-            (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik) *
-            (Number(this.uretimBildir.uretilenMik) +
-              Number(this.uretimBildir.iskartaMik) +
-              Number(this.uretimBildir.fireMik))
-          ).toFixed(3),
-          ACIKLAMA: ""
-        };
+          this.uretimdataSource
+            .store()
+            .insert(reqItem)
+            .then(() => this.uretimdataSource.reload());
+        });
+      }
+      // Kazan tüketim hesabı
+      else if (this.kazanMiktar > 0) {
+        satirdata.forEach(or => {
+          const reqItem = {
+            KOD: or.KOD,
+            AD: or.AD,
+            STOK_MIKTAR: or.STOK_MIKTAR,
+            STOKMIKTARBIRIM: or.BIRIM,
+            KARSILAMA_AMBARI: or.KARSILAMA_AMBARI,
+            TUKETMENGEREKENMIKTAR: (
+              (or.IHTIYAC_MIKTAR / this.kazanSayisi) *
+              Number(this.kazanMiktar)
+            ).toFixed(3),
+            ACIKLAMA: ""
+          };
 
-        this.uretimdataSource
-          .store()
-          .insert(reqItem)
-          .then(() => this.uretimdataSource.reload());
-      });
+          this.uretimdataSource
+            .store()
+            .insert(reqItem)
+            .then(() => this.uretimdataSource.reload());
+        });
+      }
     },
     async uretimBildirHesapla() {
+      if (this.kazanMiktar > this.kazanHammadde) {
+        notify("Yeterli Kazan Miktarından Büyük Olamaz !", "error", 1200);
+        return;
+      }
       if (Number(this.uretimBildir.iskartaMik) > 0) {
         if (
           this.uretimBildir.iskartaKod == "" ||
@@ -3128,6 +3354,8 @@ export default {
       this.uretimBildir.iskartaMik = 0;
       this.uretimBildir.fireMik = 0;
       this.uretimBildir.uretimYeterliStokMik = 0;
+      this.kazanMiktar = 0;
+      this.kazanHammadde = 0;
       this.yazdirtab = true;
       this.dataSourceEtiket = new DataSource({
         store: new ArrayStore({
@@ -3159,78 +3387,6 @@ export default {
           key: "ID"
         })
       });
-    },
-    //Üretim emirleri listele
-    async listele(tip) {
-      this.tabActive = false;
-
-      if (
-        (this.barcodeCode == "" || this.barcodeCode == null) &&
-        tip == "BARKOD"
-      ) {
-        notify("Lütfen Barkod Okutunuz", "error", 2000);
-        return;
-      }
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null
-        })
-      });
-
-      var request = {
-        queryKey: "LogoOperasyonBildirimBarkodCikis",
-        args: [
-          {
-            key: "@KRITER1",
-            value: this.barcodeCode.toString()
-          },
-          {
-            key: "@KRITER2",
-            value: tip
-          }
-        ]
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            notify("Listeleme Başarılı", "success", 1500);
-            var satirlar = JSON.parse(response.data.data.dataJson);
-
-            this.barcodeCode = "";
-            this.lotformatgetir();
-
-            satirlar.forEach(or => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
-    },
-    //ilk detay gitme refleksi
-    async detayGit(data) {
-      this.yazdirtab = false;
-      this.seciliSatir = [];
-      this.seciliSatir = data.data;
-
-      this.koliPaletBarcode = data.data.KOLI_BARKODU;
-      this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
-
-      this.operasyonDetayYenile();
-      this.operasyonDetayDoldur();
     },
 
     //Seçili satırı yenilemek için kullanıyorum
@@ -3350,17 +3506,23 @@ export default {
 
                     or.STOK_MIKTAR = satir[0].STOK;
                     or.URETEBILECEKBIRIM = this.seciliSatir.BIRIM;
-                    if (
-                      or.STOK_MIKTAR > 0 &&
-                      or.IHTIYAC_MIKTAR > 0 &&
-                      this.detayGor.pUretimMiktar
-                    ) {
+                    // && this.detayGor.pUretimMiktar
+                    if (or.STOK_MIKTAR > 0 && or.IHTIYAC_MIKTAR > 0) {
                       var hesap = Number(
                         or.STOK_MIKTAR /
                           (or.IHTIYAC_MIKTAR / this.detayGor.isEMriMik)
                       ).toFixed(3);
 
                       or.URETEBILECEKMIKTAR = Number(Math.floor(hesap));
+
+                      // Kazan hesabı
+
+                      var kazanhesap = Number(
+                        or.IHTIYAC_MIKTAR / this.kazanSayisi
+                      );
+
+                      var sonucKazan = Number(or.STOK_MIKTAR / kazanhesap);
+                      this.kazanHammadde = Math.floor(sonucKazan);
                     } else {
                       or.URETEBILECEKMIKTAR = 0;
                     }

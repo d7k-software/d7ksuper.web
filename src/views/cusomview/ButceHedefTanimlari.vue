@@ -9,9 +9,7 @@
           icon-pack="feather"
           style="float: right !important"
           @click="geriGetir()"
-        >
-          Geri
-        </vs-button>
+        >Geri</vs-button>
       </div>
       <div class="vx-col w-full lg:w-1/12" style="text-align: center">
         <h3 style="margin-top: 10px; color: orange">{{ year }}</h3>
@@ -23,8 +21,7 @@
           icon-pack="feather"
           class="lg:w-full"
           @click="ileriGit()"
-          >İleri</vs-button
-        >
+        >İleri</vs-button>
       </div>
       <div class="vx-col w-full lg:w-9/12"></div>
     </div>
@@ -51,88 +48,22 @@
             :allow-adding="false"
             :allow-deleting="false"
             mode="cell"
-          >
-          </DxEditing>
-          <DxColumn
-            data-field="id"
-            caption="id"
-            :visible="false"
-            sort-order="desc"
-          />
+          ></DxEditing>
+          <DxColumn data-field="id" caption="id" :visible="false" sort-order="desc" />
           <DxColumn data-field="yil" caption="Yıl" :allow-editing="false" />
           <DxColumn data-field="kanal" caption="Kanal" :allow-editing="false" />
-          <DxColumn
-            data-field="ocak"
-            caption="Ocak"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="subat"
-            caption="Şubat"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="mart"
-            caption="Mart"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="nisan"
-            caption="Nisan"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="mayis"
-            caption="Mayıs"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="haziran"
-            caption="Haziran"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="temmuz"
-            caption="Temmuz"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="agustos"
-            caption="Ağustos"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="eylul"
-            caption="Eylül"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="ekim"
-            caption="Ekim"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="kasim"
-            caption="Kasım"
-            format="#,##0.###"
-            dataType="number"
-          />
-          <DxColumn
-            data-field="aralik"
-            caption="Aralık"
-            format="#,##0.###"
-            dataType="number"
-          />
+          <DxColumn data-field="ocak" caption="Ocak" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="subat" caption="Şubat" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="mart" caption="Mart" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="nisan" caption="Nisan" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="mayis" caption="Mayıs" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="haziran" caption="Haziran" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="temmuz" caption="Temmuz" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="agustos" caption="Ağustos" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="eylul" caption="Eylül" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="ekim" caption="Ekim" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="kasim" caption="Kasım" format="#,##0.###" data-type="number" />
+          <DxColumn data-field="aralik" caption="Aralık" format="#,##0.###" data-type="number" />
 
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
@@ -151,10 +82,7 @@
           <DxGroupPanel :visible="true" />
           <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
           <DxGrouping :auto-expand-all="true" />
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
           <DxPaging :page-size="100" />
         </DxDataGrid>
       </div>
@@ -190,7 +118,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -244,7 +172,7 @@ export default {
     DxPaging,
     DataSource,
     ArrayStore,
-    moment,
+    moment
   },
   data() {
     return {
@@ -259,14 +187,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
-      }),
+          key: "ID"
+        })
+      })
     };
   },
 
@@ -278,8 +206,8 @@ export default {
         this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "ID",
-          }),
+            key: "ID"
+          })
         });
         var response = await this.$http.get(
           "ButceHedefler/GetByYil?yil=" + this.year
@@ -288,11 +216,11 @@ export default {
           this.dataSource = new DataSource({
             store: new ArrayStore({
               data: response.data,
-              key: "",
-            }),
+              key: ""
+            })
           });
         }
-        console.log(response);
+        // console.log(response);
         this.$vs.loading.close();
       } catch (e) {}
     },
@@ -312,28 +240,28 @@ export default {
         eylul: e.data.eylul,
         ekim: e.data.ekim,
         kasim: e.data.kasim,
-        aralik: e.data.aralik, //para ödeme güncellemesi
+        aralik: e.data.aralik //para ödeme güncellemesi
       };
 
       this.$http
         .put("ButceHedefler/Update", editRecordRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Güncellendi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
         })
-        .catch((error) => {
-          window.setTimeout(function () {
+        .catch(error => {
+          window.setTimeout(function() {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -343,12 +271,12 @@ export default {
         this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "ID",
-          }),
+            key: "ID"
+          })
         });
         await this.$http
           .get("ButceHedefler/GetByYil?yil=" + this.year)
-          .then(async (response) => {
+          .then(async response => {
             if (response.data.length == 0) {
               const req = [];
               var ozelKanal = {
@@ -365,7 +293,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var ihracat = {
                 yil: this.year,
@@ -381,7 +309,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var discount = {
                 yil: this.year,
@@ -397,7 +325,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var sistem = {
                 yil: this.year,
@@ -413,7 +341,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               req.push(sistem);
               req.push(discount);
@@ -421,22 +349,22 @@ export default {
               req.push(ozelKanal);
               this.$http
                 .post("ButceHedefler/CreateList", req)
-                .then((response1) => {
+                .then(response1 => {
                   this.dataSource = new DataSource({
                     store: new ArrayStore({
                       data: response1.data,
-                      key: "",
-                    }),
+                      key: ""
+                    })
                   });
 
                   this.$vs.loading.close();
                 })
-                .catch((error) => {
+                .catch(error => {
                   this.$vs.notify({
                     title: "Hata",
                     text: error.response.data,
                     color: "danger",
-                    position: "top-center",
+                    position: "top-center"
                   });
                   this.$vs.loading.close();
                 });
@@ -445,13 +373,13 @@ export default {
               this.dataSource = new DataSource({
                 store: new ArrayStore({
                   data: response.data,
-                  key: "",
-                }),
+                  key: ""
+                })
               });
               this.$vs.loading.close();
             }
           })
-          .catch((response) => {
+          .catch(response => {
             this.$vs.loading.close();
             notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 2000);
           });
@@ -466,12 +394,12 @@ export default {
         this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "ID",
-          }),
+            key: "ID"
+          })
         });
         await this.$http
           .get("ButceHedefler/GetByYil?yil=" + this.year)
-          .then(async (response) => {
+          .then(async response => {
             if (response.data.length == 0) {
               const req = [];
               var ozelKanal = {
@@ -488,7 +416,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var ihracat = {
                 yil: this.year,
@@ -504,7 +432,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var discount = {
                 yil: this.year,
@@ -520,7 +448,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               var sistem = {
                 yil: this.year,
@@ -536,7 +464,7 @@ export default {
                 eylul: 0,
                 ekim: 0,
                 kasim: 0,
-                aralik: 0,
+                aralik: 0
               };
               req.push(sistem);
               req.push(discount);
@@ -544,22 +472,22 @@ export default {
               req.push(ozelKanal);
               this.$http
                 .post("ButceHedefler/CreateList", req)
-                .then((response1) => {
+                .then(response1 => {
                   this.dataSource = new DataSource({
                     store: new ArrayStore({
                       data: response1.data,
-                      key: "",
-                    }),
+                      key: ""
+                    })
                   });
 
                   this.$vs.loading.close();
                 })
-                .catch((error) => {
+                .catch(error => {
                   this.$vs.notify({
                     title: "Hata",
                     text: error.response.data,
                     color: "danger",
-                    position: "top-center",
+                    position: "top-center"
                   });
                   this.$vs.loading.close();
                 });
@@ -568,13 +496,13 @@ export default {
               this.dataSource = new DataSource({
                 store: new ArrayStore({
                   data: response.data,
-                  key: "",
-                }),
+                  key: ""
+                })
               });
               this.$vs.loading.close();
             }
           })
-          .catch((response) => {
+          .catch(response => {
             this.$vs.loading.close();
             notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 2000);
           });
@@ -582,11 +510,11 @@ export default {
         this.$vs.loading.close();
         notify("İşlem Hatalı Lütfen Tekrar Deneyiniz !", "error", 2000);
       }
-    },
+    }
   },
   mounted() {
     this.Listele();
-  },
+  }
 };
 </script>
 
