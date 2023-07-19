@@ -1,62 +1,85 @@
 <template>
   <div>
     <div class="vx-row">
+      <div class="vx-col w-full sm:w-8/12"></div>
+      <div class="vx-col w-full sm:w-2/12">
+        <vs-button
+          style="margin-left: 5px"
+          color="success"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="getData()"
+        >Listele</vs-button>
+      </div>
+      <div class="vx-col w-full sm:w-2/12">
+        <vs-button
+          style="margin-left: 5px"
+          color="danger"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-user-plus"
+          @click="() => {popupAdd = true;}"
+        >Yeni Kullanıcı Ekle</vs-button>
+      </div>
+    </div>
+    <div class="vx-row" style="margin-top:10px">
       <div class="vx-col w-full">
-        <vx-card class="mt-base">
-          <DxDataGrid
-            :data-source="users"
-            width="100%"
-            :word-wrap-enabled="false"
-            :columns="columns"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="true"
-            :allow-column-reordering="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-          >
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
-            <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-            <DxHeaderFilter :visible="true" />
+        <DxDataGrid
+          :data-source="users"
+          width="100%"
+          :word-wrap-enabled="false"
+          :columns="columns"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :show-borders="true"
+          :show-row-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+        >
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
+          <DxHeaderFilter :visible="true" />
 
-            <DxPaging :page-size="20" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="true" />
+          <DxPaging :page-size="20" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+          <DxColumnFixing :enabled="true" />
 
-            <DxColumnChooser :enabled="true" />
-            <DxGroupPanel :visible="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxColumnChooser :enabled="true" />
+          <DxGroupPanel :visible="true" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
 
-            <template #smsVerificationType="{ data }">
-              <div>
-                <span v-if="data.data.smsVerification == true">Aktif</span>
-                <span v-if="data.data.smsVerification == false">Pasif</span>
-              </div>
-            </template>
+          <template #smsVerificationType="{ data }">
+            <div>
+              <span v-if="data.data.smsVerification == true">Aktif</span>
+              <span v-if="data.data.smsVerification == false">Pasif</span>
+            </div>
+          </template>
 
-            <template #isActiveType="{ data }">
-              <div>
-                <span v-if="data.data.isActive == true">Aktif</span>
-                <span v-if="data.data.isActive == false">Pasif</span>
-              </div>
-            </template>
+          <template #isActiveType="{ data }">
+            <div>
+              <span v-if="data.data.isActive == true">Aktif</span>
+              <span v-if="data.data.isActive == false">Pasif</span>
+            </div>
+          </template>
 
-            <template #settingTemplate="{ data }">
-              <div class="flex flex-wrap">
+          <template #settingTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-1/3">
                 <vx-tooltip text="Şifre Değiştir">
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="primary"
+                    color="success"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-edit"
@@ -69,15 +92,28 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-            </template>
+              <!-- <div class="vx-col w-full sm:w-1/3">
+                <vx-tooltip text="Kullanıcı Sil">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="danger"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                    @click="deletePop(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>-->
+            </div>
+          </template>
 
-            <DxGroupPanel :visible="true" />
-            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
-            <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
-            <DxPaging :page-size="100" />
-          </DxDataGrid>
-        </vx-card>
+          <DxGroupPanel :visible="true" />
+          <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+          <DxPaging :page-size="100" />
+        </DxDataGrid>
       </div>
     </div>
     <vs-popup
@@ -93,6 +129,85 @@
         type="border"
         @click="updatePassword()"
       >Kaydet</vs-button>
+    </vs-popup>
+
+    <vs-popup class="holamundo" title="Yeni Kullanıcı Ekle" height="auto" :active.sync="popupAdd">
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <span>Müşteri Seç</span>
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="cariler"
+            v-model="seciliCari"
+            :getOptionLabel="(cariler) => cariler.AD"
+            @search="musterionSearch"
+          >
+            <template slot="no-options">Müşteri ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-input style="width: 100%" label="Adı" v-model="addUser.firstName" />
+        </div>
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-input style="width: 100%" label="Soyadı" v-model="addUser.lastName" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-input style="width: 100%" label="E Posta Adresi" v-model="addUser.email" />
+        </div>
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-input style="width: 100%" label="Şifre" v-model="addUser.password" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:15px">
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-select class="selectExample w-full" label="Cinsiyet" v-model="addUser.gender">
+            <vs-select-item :value="0" text="ERKEK" />
+            <vs-select-item :value="1" text="KADIN" />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full sm:w-1/2">
+          <vs-input
+            style="width: 100%"
+            label="Role"
+            disabled
+            v-model="addUser.roleId"
+            type="number"
+          />
+        </div>
+      </div>
+
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-button style="width: 100%; margin-top: 30px" color="success" @click="addUsers()">Ekle</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="deletePopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Kullanıcıyı Silmek İstediğinize Emin misiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="deleteUser()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -127,7 +242,7 @@ import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import services from "../../adminServices";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
-
+import vSelect from "vue-select";
 export default {
   components: {
     DxCheckBox,
@@ -154,13 +269,14 @@ export default {
     DxPaging,
     DxSearchPanel,
     DxFilterBuilderPopup,
-    DxScrolling
+    DxScrolling,
+    vSelect
   },
   data() {
     return {
       columns: [
         {
-          caption: "id",
+          caption: "ID",
           dataField: "id",
           dataType: "string"
         },
@@ -181,45 +297,32 @@ export default {
           caption: "Şifre",
           dataField: "password"
         },
+
         {
-          caption: "Müşteri Adı",
-          dataField: "customer.caption"
-        },
-        {
-          caption: "Rol",
-          dataField: "role.caption"
-        },
-        {
-          caption: "Unvan",
-          dataField: "title"
+          caption: "Müşteri Kod",
+          dataField: "b2BCariCode"
         },
 
         {
-          caption: "Telefon",
-          dataField: "phoneNumber"
+          caption: "Müşteri Ad",
+          dataField: "b2BCariName"
         },
 
-        {
-          dataField: "smsVerification",
-          caption: "Sms Doğrulama"
-        },
         {
           dataField: "isActive",
           caption: "Aktiflik"
         },
         {
+          width: 160,
           caption: "İşlem",
           fixed: true,
           fixedPosition: "right",
           cellTemplate: "settingTemplate"
         }
       ],
-      selectedCustomer: [],
-      customers: [],
       users: [],
       isNavOpen: false,
       newsData: [],
-      wasSidebarOpen: null,
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -227,78 +330,119 @@ export default {
         my: "top",
         offset: { y: 10 }
       },
-      requestCustomer: {
-        caption: "",
-        customerCode: ""
+      deleteId: 0,
+      cariler: [],
+      seciliCari: [],
+      addUser: {
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        erpUserName: "",
+        erpStaffNo: "",
+        isVerification: true,
+        customerId: 0,
+        title: "",
+        gender: 3,
+        roleId: 2157,
+        isActive: true,
+        b2bLogin: true,
+        b2bCariCode: "",
+        b2bCariName: ""
       },
       popupActivo: false,
       popupAdd: false,
+      deletePopup: false,
       selectedUser: []
     };
   },
-  metaInfo() {
-    return {
-      title: "Kullanıcılar"
-    };
-  },
-  created() {},
   methods: {
     async getData() {
-      this.$vs.loading();
+      this.users = [];
       var response = await this.$http.get("v1/User/GetAllB2BUsers", this);
       this.users = response.data.data;
-      this.$vs.loading.close();
     },
-    async getCompany() {
-      this.$router.push({
-        name: "system_company",
-        params: {
-          customerId: this.selectedCustomer.id
-        }
+
+    async addUsers() {
+      if (this.seciliCari == "" || this.seciliCari == null) {
+        notify("Lütfen Cari Seçiniz !", "error", 2500);
+        return;
+      }
+      this.addUser.b2bCariCode = this.seciliCari.KOD;
+      this.addUser.b2bCariName = this.seciliCari.AD;
+
+      await services.post("User/AddUser", this.addUser, this).then(res => {
+        console.log(res);
       });
-    },
-    async getSettings() {
-      this.$router.push({
-        name: "system_componentSettings",
-        params: {
-          customerId: this.selectedCustomer.id
-        }
-      });
-    },
-    async updateCustomer() {
-      await services.post(
-        "Customer/UpdateCustomer",
-        this.selectedCustomer,
-        this
-      );
-      notify("Müşteri Güncellendi", "success", 1500);
-      this.popupActivo = false;
-    },
-    async addCustomer() {
-      await services.post("Customer/AddCustomer", this.requestCustomer, this);
-      notify("Müşteri Eklendi", "success", 1500);
+      notify("Kullanıcı Eklendi", "success", 1500);
+      this.addUser.firstName = "";
+      this.addUser.lastName = "";
+      this.addUser.email = "";
+      this.addUser.password = "";
+      this.addUser.gender = 3;
       this.popupAdd = false;
-      this.requestCustomer.customerCode = "";
-      this.requestCustomer.caption = "";
-      this.getData();
     },
-    async deleteCustomer() {
-      await services.get(
-        "Customer/DeleteCustomer/" + this.selectedCustomer.id,
-        this
-      );
-      notify("Müşteri Silindi", "success", 1500);
-      this.getData();
+    async deletePop(data) {
+      this.deletePopup = true;
+
+      this.deleteId = data.id;
     },
+    async closePopup() {
+      this.deletePopup = false;
+    },
+    async deleteUser() {
+      services
+        .get("User/DeleteUser?id=" + this.deleteId, this)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Kullanıcı silindi.",
+            color: "success",
+            position: "top-center"
+          });
+          this.getData();
+          this.closePopup();
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.getData();
+        });
+    },
+
     async updatePassword() {
       await services.post("User/UpdateUserPassword", this.selectedUser, this);
       notify("Şifre Güncellendi", "success", 1500);
       this.popupActivo = false;
+    },
+    musterionSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.musterisearch(loading, search, this);
+      }
+    },
+    musterisearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "CarikodAdSourceLogo"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.cariler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
     }
   },
 
   mounted() {
     this.getData();
+    var userData = JSON.parse(localStorage.getItem("UserData"));
+    this.addUser.customerId = userData.companies[0].customerId;
   }
 };
 </script>

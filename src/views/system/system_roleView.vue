@@ -12,15 +12,14 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Yeni Rol Ekle</vs-button
-        >
+        >Yeni Rol Ekle</vs-button>
 
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="tempRoles"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -29,25 +28,20 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
+            <DxColumn data-field="id" caption="ID" :width="50" />
             <DxColumn data-field="caption" caption="Rol Adı" :width="350" />
-            <DxColumn
-              data-field="customer"
-              cell-template="caption"
-              caption="Rol Tipi"
-            />
+            <DxColumn data-field="customer" cell-template="caption" caption="Rol Tipi" />
             <template #caption="{ data }">
               <div>
                 <span v-if="data.data.customer == null">Genel Rol</span>
-                <span v-if="data.data.customer != null">{{
+                <span v-if="data.data.customer != null">
+                  {{
                   data.data.customer.caption
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
-            <DxColumn
-              caption="İşlem"
-              cell-template="settingTemplate"
-              :width="160"
-            />
+            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="160" />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -105,26 +99,14 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Rol Düzenle"
-      height="auto"
-      :active.sync="popupActivo"
-    >
-      <vs-input
-        style="width: 100%"
-        label="Başlık"
-        v-model="selectedRole.caption"
-      />
+    <vs-popup class="holamundo" title="Rol Düzenle" height="auto" :active.sync="popupActivo">
+      <vs-input style="width: 100%" label="Başlık" v-model="selectedRole.caption" />
       <vs-select
         autocomplete
         class="selectExample w-full"
@@ -153,8 +135,7 @@
         color="success"
         type="border"
         @click="updateRole()"
-        >Güncelle</vs-button
-      >
+      >Güncelle</vs-button>
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni Rol Ekle" :active.sync="popupAdd">
       <vs-input
@@ -195,8 +176,7 @@
         color="success"
         type="border"
         @click="addRole()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
   </div>
 </template>
@@ -215,7 +195,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -235,20 +215,20 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       requestRoleAdd: {
         caption: "",
         roleAccessType: 0,
-        customerId: 0,
+        customerId: 0
       },
       popupActivo: false,
-      popupAdd: false,
+      popupAdd: false
     };
   },
   metaInfo() {
     return {
-      title: "Rol İşlemleri",
+      title: "Rol İşlemleri"
     };
   },
   methods: {
@@ -282,18 +262,18 @@ export default {
       this.$router.push({
         name: "system_permissionview",
         params: {
-          roleId: this.selectedRole.id,
-        },
+          roleId: this.selectedRole.id
+        }
       });
     },
     async gotoPermissionSettingsPage(selectedRole) {
       this.$router.push({
         name: "system_permissionSettingsView",
         params: {
-          roleId: this.selectedRole.id,
-        },
+          roleId: this.selectedRole.id
+        }
       });
-    },
+    }
   },
   components: {
     DxDataGrid,
@@ -308,7 +288,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect,
+    "v-select": vSelect
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -329,7 +309,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
