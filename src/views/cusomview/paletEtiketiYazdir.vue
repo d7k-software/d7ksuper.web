@@ -221,14 +221,14 @@
           tag="img"
           :options="{ format: 'CODE128' }"
         />
-        <qr-code
+
+        <barcode
           style="display: none"
-          :text="barcode.altserinoQr"
-          color="#ffffff"
-          bg-color="#000000"
-          error-level="L"
           ref="altserinoqrGenerator"
-        ></qr-code>
+          :value="barcode.altserinoQr"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
       </div>
     </div>
   </div>
@@ -548,7 +548,7 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@ALTSERINO",
-        this.$refs.altserinoqrGenerator.$el.children[1].src
+        this.$refs.altserinoqrGenerator.$el.src
       );
 
       if (this.barcode.eankod != "") {
