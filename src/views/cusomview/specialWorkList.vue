@@ -232,6 +232,27 @@
       <div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
+            <span>Firma</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample"
+              label
+              v-model="seciliCustomer"
+              width="100%"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.AD"
+                :text="item.AD"
+                v-for="(item, index) in customer"
+              />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
             <span>Açıklama</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
@@ -407,12 +428,22 @@ export default {
       editWork: false,
       selectedWork: [],
       verifyStatus: false,
-      selectedItemKeys: []
+      selectedItemKeys: [],
+      customer: [],
+      seciliCustomer: ""
     };
   },
 
   async created() {},
   methods: {
+    async getCustomers() {
+      var response = await this.getDatawithServer("GetSpecialCustomers");
+      this.customer = JSON.parse(response.data.data.dataJson);
+    },
+    async getDatawithServer(code) {
+      var response = await this.$http.get("v1/Dynamic/GetAll?queryKey=" + code);
+      return response;
+    },
     async deleteWork(data) {
       this.$vs.dialog({
         type: "confirm",
@@ -442,6 +473,7 @@ export default {
       //this.selectedWork.StatusId = this.selectedStatus.id;
       //this.selectedTodo.Status = null;
 
+      this.selectedWork.CustomerName = this.seciliCustomer;
       await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
       this.editWork = false;
       //this.initData();
@@ -449,6 +481,8 @@ export default {
     },
     async editWorkClick(data) {
       this.selectedWork = data.data;
+      this.seciliCustomer = data.data.CustomerName;
+
       // this.selectedStatus = this.todoStatutes.filter(
       //   (s) => s.id == this.selectedTodo.Status.Id
       // )[0];
@@ -562,7 +596,9 @@ export default {
       return moment(newDate).format("DD/MM/YYYY");
     }
   },
-  mounted() {}
+  mounted() {
+    this.getCustomers();
+  }
 };
 </script>
 
