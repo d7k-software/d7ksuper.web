@@ -533,6 +533,7 @@
     />
     <bekleyen-grafikler v-if="type == 0 && comp.key == 'BekleyenGrafikler'" :comp="comp" />
     <grafik-uretim-bivas v-if="type == 0 && comp.key == 'GrafikUretım'" :comp="comp" />
+    <bicak-talepleri v-if="type == 0 && comp.key == 'BicakTalepleri'" :comp="comp" />
 
     <depodan-depoya-transfer
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
@@ -679,6 +680,10 @@ export default {
         /*webpackChunkName:"GrafikUretım"*/ "../cusomview/GrafikUretim.vue"
       ),
 
+    "bicak-talepleri": () =>
+      import(
+        /*webpackChunkName:"BicakTalepleri"*/ "../cusomview/BicakTalepleri.vue"
+      ),
     "bekleyen-grafikler": () =>
       import(
         /*webpackChunkName:"BekleyenGrafikler"*/ "../cusomview/BekleyenGrafikler.vue"

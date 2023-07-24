@@ -306,7 +306,7 @@
 
           <DxColumn data-field="STATU" caption="Durum" :width="350" :allow-editing="false" />
           <DxColumn
-            :width="280"
+            :width="140"
             :fixed="true"
             caption="İşlemler"
             fixedPosition="right"
@@ -315,9 +315,8 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="vx-row">
-              <div class="vx-col sm:w-1/2 w-full">
+              <div class="vx-col w-full">
                 <vs-button
-                  :disabled="data.data.STATU!='06/10 - Grafik Çizimi Bek.'"
                   color="success"
                   style="padding: 0.2rem 1rem !important;width: 120px;"
                   @click="()=>{
@@ -327,14 +326,6 @@
                   popupUpdate=true;
                   }"
                 >Tamamlandı</vs-button>
-              </div>
-              <div class="vx-col sm:w-1/2 w-full">
-                <vs-button
-                  :disabled="data.data.BICAK_DURUM!=2"
-                  color="warning"
-                  style="padding: 0.2rem 1rem !important;width: 120px;"
-                  @click="bicakSec(data)"
-                >Bıçak Seç</vs-button>
               </div>
             </div>
           </template>
@@ -567,7 +558,7 @@ export default {
       });
       this.detaySource = [];
       this.kriterler1 = {
-        queryKey: "GrafikMatbaaFiyatTeklifModuluEvrakListele"
+        queryKey: "GrafikProgramiListele"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
