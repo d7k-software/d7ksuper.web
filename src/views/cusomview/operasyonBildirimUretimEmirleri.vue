@@ -2196,7 +2196,9 @@ export default {
             position: "top-center"
           });
         });
+
       this.kazanPopup = false;
+      await this.operasyonYenile();
     },
     async kazanGuncelle() {
       this.kazanPopup = true;
@@ -2215,9 +2217,15 @@ export default {
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(response => {
+          console.log("geldi");
           if (response.status == 200) {
             var cevap = JSON.parse(response.data.data.dataJson);
-            this.kazanSayisi = cevap[0].KAZANSAYISI;
+
+            if (cevap.length == 0) {
+              this.kazanSayisi = 0;
+            } else {
+              this.kazanSayisi = cevap[0].KAZANSAYISI;
+            }
           }
         })
         .catch(error => {
@@ -2260,7 +2268,7 @@ export default {
           }
         ]
       };
-
+      this.$vs.loading();
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(response => {
@@ -2278,6 +2286,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
         .catch(error => {
@@ -2299,9 +2308,9 @@ export default {
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
-      this.operasyonDetayYenile();
-      this.operasyonDetayDoldur();
-      this.kazanSayGetir();
+      await this.operasyonDetayYenile();
+      await this.operasyonDetayDoldur();
+      await this.kazanSayGetir();
     },
 
     // Tuketilen ürünleri değiştirme alanı
@@ -3255,6 +3264,7 @@ export default {
         notify("Yeterli Kazan Miktarından Büyük Olamaz !", "error", 1200);
         return;
       }
+
       if (Number(this.uretimBildir.iskartaMik) > 0) {
         if (
           this.uretimBildir.iskartaKod == "" ||
