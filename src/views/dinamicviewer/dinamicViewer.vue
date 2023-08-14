@@ -504,6 +504,7 @@
     <sayim-detay-listesi v-if="type == 0 && comp.key == 'SayimDetayListesi'" :comp="comp" />
     <sayim-ozet-listesi v-if="type == 0 && comp.key == 'SayimOzetListesi'" :comp="comp" />
     <sayim-genel-listesi v-if="type == 0 && comp.key == 'SayimGenelListesi'" :comp="comp" />
+    <sayim-mukayese-raporu v-if="type == 0 && comp.key == 'SayimMukayeseRaporu'" :comp="comp" />
     <boyutlu-lokasyon v-if="type == 0 && comp.key == '3BoyutluLokasyon'" :comp="comp" />
     <mal-kabul-duzeltme v-if="type == 0 && comp.key == 'MalKabulDuzeltme'" :comp="comp" />
 
@@ -760,6 +761,11 @@ export default {
       import(
         /*webpackChunkName:"NakitAkisPage"*/
         "../cusomview/NakitAkisPage.vue"
+      ),
+
+    "sayim-mukayese-raporu": () =>
+      import(
+        /*webpackChunkName:"SayimMukayeseRaporu"*/ "../cusomview/SayimMukayeseRaporu.vue"
       ),
     "kredi-takip": () =>
       import(/*webpackChunkName:"KrediTakip"*/ "../cusomview/KrediTakip.vue"),
