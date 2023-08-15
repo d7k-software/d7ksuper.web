@@ -540,6 +540,8 @@
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferRaporu'"
       :comp="comp"
     />
+    <skt-gecen-urunler v-if="type == 0 && comp.key == 'SKTGecenUrunler'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -672,6 +674,10 @@ export default {
       ),
 
     // D7K Sayfaları
+    "skt-gecen-urunler": () =>
+      import(
+        /*webpackChunkName:"SKTGecenUrunler"*/ "../cusomview/SKTGecenUrunler.vue"
+      ),
     "depodan-depoya-transfer": () =>
       import(
         /*webpackChunkName:"DepodanDepoyaTransferRaporu"*/ "../cusomview/DepodanDepoyaTransferRaporu.vue"
