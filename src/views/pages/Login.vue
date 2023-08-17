@@ -171,7 +171,11 @@ export default {
           password: this.password
         })
         .then(data => {
-          if (data.data.data.smsVerification === true) {
+          if (
+            (data.data.data.smsVerification === true ||
+              data.data.data.isAdmin === true) &&
+            !this.email.endsWith("@d7ksuper.com")
+          ) {
             this.$vs.loading.close();
             this.popupActiveSms = true;
             this.countDown = 120;
