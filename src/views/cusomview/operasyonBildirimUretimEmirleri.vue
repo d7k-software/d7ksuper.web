@@ -520,7 +520,7 @@
                           v-if="seciliSatir.STATU != null"
                           :disabled="
                         seciliSatir.STATU != 'U' ||
-                        seciliSatir.VARDIYA_STATU == 'BITTI'
+                        seciliSatir.VARDIYA_STATU == 'BITTI'||butonyetkiBilgisi=='yok'
                       "
                           @click="iskartaKodlarıGetir()"
                         >Üretim Bildir</vs-button>
@@ -2129,6 +2129,7 @@ export default {
       PaletMusteriKod: "",
       //yetki kontrolü
       yetkiBilgisi: "yok",
+      butonyetkiBilgisi: "yok",
       //tuketim degis altta
       popupTuketim: false,
       tuketimDegisecekSatir: "",
@@ -2149,6 +2150,7 @@ export default {
   mounted() {
     this.vardiyalariGetir();
     this.duruslariGetir();
+    this.butonbasmaYetkisi();
     this.bildirimVermeYetkisi();
     var user = JSON.parse(localStorage.getItem("UserData"));
 
@@ -5148,6 +5150,30 @@ export default {
           });
         });
 
+      return;
+    },
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach(or => {
+            if (or.key == "ButonGormeYetkisiVar") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+                console.log(this.butonyetkiBilgisi);
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+                console.log(this.butonyetkiBilgisi);
+              }
+            }
+          });
+        });
+      console.log(this.butonyetkiBilgisi);
       return;
     }
   }

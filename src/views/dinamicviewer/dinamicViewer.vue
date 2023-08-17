@@ -541,6 +541,7 @@
       :comp="comp"
     />
     <skt-gecen-urunler v-if="type == 0 && comp.key == 'SKTGecenUrunler'" :comp="comp" />
+    <uss-raporu-bayi v-if="type == 0 && comp.key == 'USSRaporuBayivePlesiyerBazli'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -674,6 +675,12 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "uss-raporu-bayi": () =>
+      import(
+        /*webpackChunkName:"USSRaporuBayivePlesiyerBazli"*/ "../cusomview/USSRaporuBayivePlesiyerBazli.vue"
+      ),
+
     "skt-gecen-urunler": () =>
       import(
         /*webpackChunkName:"SKTGecenUrunler"*/ "../cusomview/SKTGecenUrunler.vue"

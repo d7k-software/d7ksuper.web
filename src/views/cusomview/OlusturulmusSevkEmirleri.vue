@@ -10,7 +10,11 @@
           @click="birlestir()"
         >Sevk Emirlerini Birleştir</vs-button>
       </div>
-      <div class="vx-col w-full lg:w-9/12" style="float: right"></div>
+      <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right;margin-top:15px">
+        <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
+        <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
+      </div>
 
       <div class="vx-col w-full lg:w-1/12" style="float: right">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
@@ -174,9 +178,12 @@
     >
       <div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-2/12">
-          <vs-button color="warning" class="w-full" @click="yazdir()">Yazdır</vs-button>
+          <vs-button color="warning" class="w-full" style="margin-top:17px" @click="yazdir()">Yazdır</vs-button>
         </div>
-        <div class="vx-col w-full lg:w-8/12" style="float: right"></div>
+        <div class="vx-col w-full lg:w-8/12" style="float: right">
+          <label>Açıklama Alanı</label>
+          <vs-input class="w-full" size="big" disabled v-model="sevkaciklama" />
+        </div>
         <div class="vx-col w-full lg:w-2/12" style="float: right">
           <vs-button
             :style="`display: ${cevapVer}`"
@@ -611,7 +618,9 @@ export default {
       evraklar: [],
       printRow: "",
       printRows: "",
-      proformayazdirPopup: false
+      proformayazdirPopup: false,
+      acikkapali: "A",
+      sevkaciklama: ""
     };
   },
 
@@ -920,6 +929,7 @@ export default {
     },
     async detayGetir(data) {
       this.selectedRow = data.data;
+      this.sevkaciklama = this.selectedRow.ACIKLAMA;
 
       this.$vs.loading();
       this.detaySource = new DataSource({
@@ -1028,6 +1038,7 @@ export default {
       });
 
       this.kriterler1 = {
+        metin1: this.acikkapali,
         queryKey: "OlusturulmusSevkEmirleriniGetir"
       };
       await this.$http
@@ -1285,6 +1296,11 @@ export default {
       });
 
       etiket = etiket.replaceAll("@YeniSatir", formSatir);
+
+      etiket = etiket.replaceAll(
+        "@ACIKLAMA",
+        this.sevkaciklama == null ? "" : this.sevkaciklama
+      );
 
       return etiket;
     },

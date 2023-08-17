@@ -7,8 +7,7 @@
       icon-pack="feather"
       icon="icon-plus"
       @click="yeniSorguEkle"
-      >Yeni Sorgu Ekle</vs-button
-    >
+    >Yeni Sorgu Ekle</vs-button>
     <vx-card style="margin-top: -7px; float: right">
       <div class="vx-row w-full">
         <div class="vx-col lg:w-1/12">
@@ -100,9 +99,7 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%; padding: 11px"
             @click="kriterTemizle"
-          >
-            Kriter Temizle
-          </vs-button>
+          >Kriter Temizle</vs-button>
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-button
@@ -111,9 +108,7 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%"
             @click="listeleAra"
-          >
-            Ara Listele
-          </vs-button>
+          >Ara Listele</vs-button>
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-button
@@ -122,9 +117,7 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%; padding: 11px"
             @click="listeleFull"
-          >
-            Tümünü Listele
-          </vs-button>
+          >Tümünü Listele</vs-button>
         </div>
       </div>
       <div class="vx-row w-full" style="margin-top: 2%">
@@ -146,11 +139,7 @@
             <DxColumn data-field="id" caption="Id" align="center" :width="50" />
 
             <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
-            <DxColumn
-              data-field="queryKey"
-              caption="Sorgu Anahtarı"
-              :width="300"
-            />
+            <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" :width="300" />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
             <DxColumn
               data-field="neredeCalissin"
@@ -159,24 +148,18 @@
               :width="100"
             />
 
-            <DxColumn
-              data-field="customer.caption"
-              cell-template="caption"
-              caption="Müşteri"
-            />
+            <DxColumn data-field="customer.caption" cell-template="caption" caption="Müşteri" />
             <template #caption="{ data }">
               <div>
                 <span v-if="data.data.customer == null">Genel</span>
-                <span v-if="data.data.customer != null">{{
+                <span v-if="data.data.customer != null">
+                  {{
                   data.data.customer.caption
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
-            <DxColumn
-              data-field="company.companyKey"
-              caption="Firma"
-              :width="120"
-            />
+            <DxColumn data-field="company.companyKey" caption="Firma" :width="120" />
             <!-- <DxColumn
               data-field="user.firstName"
               cell-template="userName"
@@ -189,7 +172,7 @@
                   data.data.user.firstName + " " + data.data.user.lastName
                 }}</span>
               </div>
-            </template> -->
+            </template>-->
             <DxColumn
               :width="150"
               data-field="user.email"
@@ -198,18 +181,15 @@
             />
             <template #userEmail="{ data }">
               <div>
-                <span v-if="data.data.user == null"> </span>
-                <span v-if="data.data.user != null">{{
+                <span v-if="data.data.user == null"></span>
+                <span v-if="data.data.user != null">
+                  {{
                   data.data.user.email
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
-            <DxColumn
-              :width="120"
-              data-field="erpType"
-              caption="Erp Tipi"
-              cell-template="type"
-            />
+            <DxColumn :width="120" data-field="erpType" caption="Erp Tipi" cell-template="type" />
             <template #type="{ data }">
               <div>
                 <span v-if="data.data.erpType == 0">Dinamo ERP</span>
@@ -241,7 +221,7 @@
               :fixed="true"
               fixedPosition="right"
               cell-template="settingTemplate"
-              :width="160"
+              :width="200"
             />
             <DxColumnFixing :enabled="true" />
 
@@ -269,6 +249,17 @@
                     @click="kopyala(data.data)"
                   ></vs-button>
                 </vx-tooltip>
+                <vx-tooltip text="Sorguyu AL">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="black"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="copyQueryText(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
                 <vx-tooltip text="Sorgu Sil">
                   <vs-button
                     style="margin-left: 5px"
@@ -291,21 +282,13 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </div>
       </div>
 
-      <vs-popup
-        fullscreen
-        class="holamundo"
-        title="Yeni Sorgu Ekle"
-        :active.sync="addQueryPopup"
-      >
+      <vs-popup fullscreen class="holamundo" title="Yeni Sorgu Ekle" :active.sync="addQueryPopup">
         <div class="vx-row w-full">
           <div class="vx-col lg:w-6/12">
             <vs-input
@@ -370,8 +353,7 @@
               label="Lokalde Çalışsın"
               v-model="requestQueryAdd.neredeCalissin"
               style="width: 100% !important; margin-top: 10px"
-              >Lokalde Çalışsın</vs-checkbox
-            >
+            >Lokalde Çalışsın</vs-checkbox>
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -381,9 +363,7 @@
               style="margin-top: 22px"
               @click="addFComKey"
               size="small"
-            >
-              F_Company
-            </vs-button>
+            >F_Company</vs-button>
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <vs-button
@@ -393,9 +373,7 @@
               style="margin-top: 22px"
               @click="addComKey"
               size="small"
-            >
-              Şirket
-            </vs-button>
+            >Şirket</vs-button>
           </div>
 
           <div class="vx-col w-full lg:w-1/12" style="height: 100%">
@@ -406,9 +384,7 @@
               @click="addComYear"
               style="margin-top: 22px"
               size="small"
-            >
-              Şirket Yılı
-            </vs-button>
+            >Şirket Yılı</vs-button>
           </div>
           <div class="vx-col w-full lg:w-1/12" style="height: 100%">
             <vs-button
@@ -418,9 +394,7 @@
               @click="addCode"
               style="margin-top: 22px"
               size="small"
-            >
-              CCode
-            </vs-button>
+            >CCode</vs-button>
           </div>
           <div class="vx-col w-full lg:w-1/12" style="height: 100%">
             <vs-button
@@ -430,9 +404,7 @@
               @click="addFCode"
               style="margin-top: 22px"
               size="small"
-            >
-              F_CCode
-            </vs-button>
+            >F_CCode</vs-button>
           </div>
           <div class="vx-col w-full lg:w-1/12" style="height: 100%">
             <vs-button
@@ -442,9 +414,7 @@
               @click="addPeriod"
               style="margin-top: 22px"
               size="small"
-            >
-              Period
-            </vs-button>
+            >Period</vs-button>
           </div>
           <div class="vx-col w-full lg:w-1/12" style="height: 100%">
             <vs-button
@@ -454,9 +424,7 @@
               @click="addFPeriod"
               style="margin-top: 22px"
               size="small"
-            >
-              F_Period
-            </vs-button>
+            >F_Period</vs-button>
           </div>
         </div>
         <!-- Sorgu satırı -->
@@ -549,18 +517,10 @@
         </div>
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea
-              v-model="requestQueryAdd.reftexT01"
-              label="Açıklama Alanı"
-              height="100px"
-            />
+            <vs-textarea v-model="requestQueryAdd.reftexT01" label="Açıklama Alanı" height="100px" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea
-              v-model="requestQueryAdd.reftexT02"
-              label="Yedek Alanı"
-              height="100px"
-            />
+            <vs-textarea v-model="requestQueryAdd.reftexT02" label="Yedek Alanı" height="100px" />
           </div>
         </div>
 
@@ -571,17 +531,11 @@
               color="success"
               type="border"
               @click="addQuery()"
-              >Ekle</vs-button
-            >
+            >Ekle</vs-button>
           </div>
         </div>
       </vs-popup>
-      <vs-popup
-        fullscreen
-        class="holamundo"
-        title="Sorgu Düzenle"
-        :active.sync="detailsQueryPopup"
-      >
+      <vs-popup fullscreen class="holamundo" title="Sorgu Düzenle" :active.sync="detailsQueryPopup">
         <div class="vx-row w-full">
           <div class="vx-col lg:w-6/12">
             <vs-input
@@ -647,8 +601,7 @@
               label="Lokalde Çalışsın"
               v-model="selectedQuery.neredeCalissin"
               style="width: 100% !important; margin-top: 10px"
-              >Lokalde Çalışsın</vs-checkbox
-            >
+            >Lokalde Çalışsın</vs-checkbox>
           </div>
         </div>
         <!-- Sorgu satırı -->
@@ -741,18 +694,10 @@
         </div>
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea
-              v-model="selectedQuery.reftexT01"
-              label="Açıklama Alanı"
-              height="100px"
-            />
+            <vs-textarea v-model="selectedQuery.reftexT01" label="Açıklama Alanı" height="100px" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea
-              v-model="selectedQuery.reftexT02"
-              label="Yedek Alanı"
-              height="100px"
-            />
+            <vs-textarea v-model="selectedQuery.reftexT02" label="Yedek Alanı" height="100px" />
           </div>
         </div>
 
@@ -763,40 +708,83 @@
               color="success"
               type="border"
               @click="updateQuery()"
-              >Güncelle</vs-button
-            >
+            >Güncelle</vs-button>
           </div>
         </div>
       </vs-popup>
-      <vs-popup
-        class="holamundo"
-        title="Uyarı"
-        height="auto"
-        :active.sync="popupDeleteQueries"
-        ><div class="text" style="margin: 5% !important">
+      <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDeleteQueries">
+        <div class="text" style="margin: 5% !important">
           <p style="text-align: center !important">
-            <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+            <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
           </p>
         </div>
 
         <div class="vx-row" style="margin: 5% !important">
           <div class="vx-col sm:w-1/2 w-full">
-            <vs-button
-              color="success"
-              type="border"
-              class="w-full"
-              @click="deleteQuery()"
-              >Evet</vs-button
-            >
+            <vs-button color="success" type="border" class="w-full" @click="deleteQuery()">Evet</vs-button>
           </div>
           <div class="vx-col sm:w-1/2 w-full">
+            <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          </div>
+        </div>
+      </vs-popup>
+
+      <vs-popup
+        class="holamundo"
+        fullscreen
+        height="auto"
+        title="Sorgu Düzelt"
+        :active.sync="copyPopup"
+      >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Firma Seç"
+              v-model="copyComp"
+            >
+              <vs-select-item
+                :value="comp"
+                :text="comp.companyKey"
+                v-for="(comp, index) in companys"
+                :key="index"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button
+              class="w-full"
+              color="success"
+              style="margin-top:17px"
+              @click="queryTextEdit()"
+            >Düzelt</vs-button>
+          </div>
+
+          <div class="vx-col sm:w-1/3 w-full">
             <vs-button
               class="w-full"
               color="danger"
-              type="border"
-              @click="closePopup()"
-              >Hayır</vs-button
-            >
+              style="margin-top:17px"
+              @click="sorguKopyala()"
+            >Kopyala</vs-button>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <AceEditor
+              style="margin-left: 10px; margin-top: 20px; font-size: 15px"
+              v-model="copyQuery"
+              height="750px"
+              width="97%"
+              lang="sql"
+              :theme="themeSelect"
+              :options="{
+                tabSize: 4,
+                showPrintMargin: false,
+                useWorker: true,
+              }"
+            />
           </div>
         </div>
       </vs-popup>
@@ -820,7 +808,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
@@ -848,7 +836,7 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     "v-select": vSelect,
-    AceEditor,
+    AceEditor
   },
   data() {
     return {
@@ -858,6 +846,10 @@ export default {
       tempQuerys: [],
       isShowType: false,
       isNavOpen: false,
+      copyPopup: false,
+      copyComp: null,
+      copyQuery: "",
+      companys: [],
       newsData: [],
       wasSidebarOpen: null,
       selectedComponent: [],
@@ -867,7 +859,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       customers: [],
       requestQueryAdd: {
@@ -884,7 +876,7 @@ export default {
         reftexT01: "",
         reftexT02: "",
         reftexT03: "",
-        neredeCalissin: null,
+        neredeCalissin: null
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
@@ -900,16 +892,58 @@ export default {
         selectQueryComponent: 99999,
         selectQueryInSearch: "",
         selectQueryCompany: 99999,
-        neredeCalissin: "",
-      },
+        neredeCalissin: ""
+      }
     };
   },
   metaInfo() {
     return {
-      title: "Sorgu İşlemleri",
+      title: "Sorgu İşlemleri"
     };
   },
   methods: {
+    async queryTextEdit() {
+      this.copyQuery = this.copyQuery.replaceAll(
+        "{Company_Name}",
+        this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
+      );
+      if (this.copyQuery.includes("{Period}")) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{Period}",
+          this.copyComp.periodCode == null ? "" : this.copyComp.periodCode
+        );
+      }
+      if (this.copyQuery.includes("{CCode}")) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{CCode}",
+          this.copyComp.companyCode == null ? "" : this.copyComp.companyCode
+        );
+      }
+      if (this.copyQuery.includes("{F_Period}")) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{F_Period}",
+          this.copyComp.familyPeriodCode == null
+            ? ""
+            : this.copyComp.familyPeriodCode
+        );
+      }
+      if (this.copyQuery.includes("{Company_Year}")) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "  {Company_Year}",
+          this.copyComp.year == null ? "" : this.copyComp.year
+        );
+      }
+    },
+    async copyQueryText(data) {
+      this.copyComp = null;
+      var query = data;
+
+      this.copyQuery = query.queryText;
+      this.copyPopup = true;
+    },
+    async sorguKopyala() {
+      navigator.clipboard.writeText(this.copyQuery);
+    },
     async yeniSorguEkle() {
       this.addQueryPopup = true;
 
@@ -953,7 +987,7 @@ export default {
       }
       await services
         .post("Query/SearchQueriesEkstra", this.searchQueryModel, this)
-        .then(async (response) => {
+        .then(async response => {
           this.tempQuerys = response;
 
           if (response != 0) {
@@ -986,7 +1020,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
-      console.log(this.tempQuerys);
+      // console.log(this.tempQuerys);
 
       setTimeout(() => {
         this.$vs.loading.close();
@@ -1044,7 +1078,7 @@ export default {
 
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
-        .then(async (response) => {
+        .then(async response => {
           this.addQueryPopup = false;
           await this.getData();
           notify(response.data.message, "success", 1500);
@@ -1102,7 +1136,7 @@ export default {
 
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
-        .then(async (response) => {
+        .then(async response => {
           this.detailsQueryPopup = false;
           await this.getData();
           notify(response.data.message, "success", 1500);
@@ -1112,8 +1146,8 @@ export default {
       this.$router.push({
         name: "system_pageview",
         params: {
-          moduleId: this.selectedModul.id,
-        },
+          moduleId: this.selectedModul.id
+        }
       });
     },
     async getUsers() {
@@ -1131,7 +1165,8 @@ export default {
     },
     closePopup() {
       this.popupDeleteQueries = false;
-    },
+      this.copyPopup = false;
+    }
   },
 
   mounted() {
@@ -1155,7 +1190,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
  

@@ -1,0 +1,1108 @@
+<template>
+  <div class>
+    <!-- butonlar grup -->
+    <div class="vx-row" style="margin: 0">
+      <div
+        class="vx-col w-full"
+        style="
+          height: %100px;
+          padding-left: 3px;
+          padding-right: 3px;
+          float: right !important;
+        "
+      >
+        <vs-button
+          id="myButton"
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="lg:w-2/12 sm:w-2/12 md:w-2/12"
+          style="height: %100px; float: right !important"
+          @click="listele"
+        >Listele</vs-button>
+      </div>
+    </div>
+
+    <!-- <vs-divider /> -->
+    <div
+      class="vx-row w-full"
+      style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
+    >
+      <DxDataGrid
+        id="gridContainer"
+        :data-source="dataSource"
+        :show-borders="true"
+        :remote-operations="false"
+        :column-min-width="50"
+        :show-row-lines="true"
+        width="100%"
+        height="650px"
+        :word-wrap-enabled="true"
+        :row-alternation-enabled="true"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
+        :column-auto-width="true"
+        column-resizing-mode="widget"
+        @exporting="onExporting"
+      >
+        <DxFilterRow :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxFilterPanel :visible="true" />
+        <DxGrouping :auto-expand-all="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <DxPaging :enabled="false" />
+        <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+        <DxColumn
+          data-field="KOD"
+          caption="Uçantay Kodu"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          data-field="KANAL"
+          alignment="center"
+          caption="Kanal"
+          :width="150"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          caption="İç Piyasa Kodu"
+          :width="250"
+          alignment="center"
+          data-field="PIYASAOZEL"
+          :allow-editing="false"
+          cell-template="writerowcell"
+        />
+        <template #writerowcell="{ data }">
+          <div>
+            {{
+            data.data.KOD2 +
+            " " +
+            data.data.KOD3 +
+            " " +
+            data.data.KOD4 +
+            " " +
+            data.data.KOD5
+            }}
+          </div>
+        </template>
+        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
+
+        <DxColumn caption="Stoklar" alignment="center">
+          <DxColumn
+            :width="120"
+            format="#,##0"
+            alignment="center"
+            data-type="number"
+            data-field="MIKTAR"
+            caption="Uçantay"
+            :allow-editing="false"
+            :allow-filtering="false"
+          />
+          <DxColumn
+            :width="120"
+            format="#,##0"
+            alignment="center"
+            data-type="number"
+            data-field="SISTEMSTOK"
+            caption="Sistem Paz"
+            :allow-editing="false"
+            :allow-filtering="false"
+          />
+          <DxColumn
+            :width="120"
+            format="#,##0"
+            alignment="center"
+            data-type="number"
+            data-field="SISNETSTOK"
+            caption="Sisnet"
+            :allow-editing="false"
+            :allow-filtering="false"
+          />
+        </DxColumn>
+
+        <DxColumn
+          format="#,##0"
+          :width="120"
+          alignment="center"
+          data-type="number"
+          data-field="TOPLAMSTOK"
+          caption="Toplam Stok"
+          :allow-editing="false"
+          :visible="true"
+          :calculate-cell-value="toplamMiktar"
+          :allow-filtering="false"
+        />
+
+        <DxColumn caption="Aylık Ortalama Satış" alignment="center">
+          <DxColumn
+            :width="90"
+            alignment="center"
+            caption="Uçantay"
+            :allow-editing="false"
+            data-field="OZEL1"
+            cell-template="uctdevirtemplate"
+            :allow-filtering="false"
+          />
+
+          <DxColumn
+            :width="90"
+            format="#,##0"
+            alignment="center"
+            caption="Sistem Paz."
+            data-field="OZEL2"
+            :allow-editing="false"
+            cell-template="sistemdevirtemplate"
+            :allow-filtering="false"
+          />
+          <DxColumn
+            :width="90"
+            alignment="center"
+            caption="Sisnet"
+            :allow-editing="false"
+            data-field="OZEL3"
+            cell-template="sisnetdevirtemplate"
+            :allow-filtering="false"
+          />
+        </DxColumn>
+
+        <DxColumn
+          format="#,##0"
+          :width="80"
+          alignment="center"
+          data-type="number"
+          data-field="NOKTASAYISI"
+          caption="Satış Nokta Sayısı"
+          :allow-editing="false"
+          :visible="true"
+          :allow-filtering="false"
+        />
+        <DxColumn
+          :width="60"
+          :fixed="true"
+          fixedPosition="right"
+          cellTemplate="popupTemp"
+          :visible="false"
+        ></DxColumn>
+
+        <template #popupTemp="{ data }">
+          <div class="row">
+            <vs-button
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+              "
+              color="success"
+              @click="detaySec(data), (detaySecPopup = true)"
+            >
+              <vx-tooltip text="Satır Kopyala" style="text-align: center; margin: auto">
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
+              </vx-tooltip>
+            </vs-button>
+          </div>
+        </template>
+        <template #uctdevirtemplate="{ data }">
+          <div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 3 > 1"
+            >
+              {{
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
+            >
+              {{
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div style="color: #000; background-color: #fff" v-if="data.data.UCANTAYHIZ >= 45">
+              {{
+              Number(
+              Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+          </div>
+        </template>
+        <template #sistemdevirtemplate="{ data }">
+          <div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.SISTEMHIZ < 30 && data.data.SISTEMHIZ / 3 > 1"
+            >
+              {{
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.SISTEMHIZ >= 30 && data.data.SISTEMHIZ < 45"
+            >
+              {{
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div style="color: #000; background-color: #fff" v-if="data.data.SISTEMHIZ >= 45">
+              {{
+              Number(
+              Math.round(data.data.SISTEMHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+          </div>
+        </template>
+        <template #sisnetdevirtemplate="{ data }">
+          <div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.SISNETHIZ < 30 && data.data.SISNETHIZ / 3 > 1"
+            >
+              {{
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div
+              style="color: #000; background-color: #fff"
+              v-if="data.data.SISNETHIZ >= 30 && data.data.SISNETHIZ < 45"
+            >
+              {{
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+            <div style="color: #000; background-color: #fff" v-if="data.data.SISNETHIZ >= 45">
+              {{
+              Number(
+              Math.round(data.data.SISNETHIZ / 3).toFixed(0)
+              ).toLocaleString()
+              }}
+            </div>
+          </div>
+        </template>
+      </DxDataGrid>
+    </div>
+    <!--  -->
+    <vs-popup fullscreen title="Detay Görüntüle" :active.sync="detaySecPopup">
+      <div class="vx-row w-full" style="width: 100%; margin: 0px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="sisnetSatislardetay"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="100"
+          :show-row-lines="true"
+          :word-wrap-enabled="true"
+        >
+          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+          <DxPaging :enabled="false" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn data-field="DS_BAYI" caption="Bayi Adı" :allow-editing="false" :visible="true" />
+          <DxColumn
+            data-field="DS_GEOCODE"
+            caption="GeoCode"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="DS_MAMUL"
+            caption="Ürün Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MAMUL_NO"
+            caption="Ürün Kod"
+            :allow-editing="false"
+            :visible="true"
+          />
+
+          <DxColumn data-field="ID_BAYI" caption="Bayi No" :allow-editing="false" :visible="true" />
+          <DxColumn
+            data-field="ID_CARIKOD"
+            caption="Cari No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="ID_SIRKET"
+            caption="Bayi No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
+
+          <DxColumn
+            data-field="FATURA_TARIHI"
+            caption="Fatura Tarihi"
+            data-type="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+            :visible="true"
+          />
+        </DxDataGrid>
+      </div>
+    </vs-popup>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxSummary,
+  DxTotalItem,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxScrolling,
+  DxEditing,
+  DxFormat,
+  DxLookup,
+  DxToolbar,
+  DxItem
+} from "devextreme-vue/data-grid";
+import { FormWizard, TabContent } from "vue-form-wizard";
+import "vue-form-wizard/dist/vue-form-wizard.min.css";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+import { exportDataGrid } from "devextreme/excel_exporter";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
+import DxButton from "devextreme-vue/button";
+import DxCheckBox from "devextreme-vue/check-box";
+import { Workbook } from "exceljs";
+import * as lang from "vuejs-datepicker/src/locale";
+import "flatpickr/dist/flatpickr.css";
+import DxDateBox from "devextreme-vue/date-box";
+import DatePicker from "vue2-datepicker";
+import "vue2-datepicker/index.css";
+import DateBox from "devextreme/ui/date_box";
+import notify from "devextreme/ui/notify";
+import moment from "moment";
+import GrupPopup from "../grupPopup.vue";
+import DxList from "devextreme-vue/list";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import Field from "./customSelect/Field";
+import Item from "./customSelect/Item";
+import DxSelectBox from "devextreme-vue/select-box";
+import DxTextArea from "devextreme-vue/text-area";
+import DxTextBox from "devextreme-vue/text-box";
+import { DxDropDownOptions } from "devextreme-vue/lookup";
+import {
+  DxValidator,
+  DxRequiredRule,
+  DxCompareRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxStringLengthRule,
+  DxRangeRule,
+  DxAsyncRule
+} from "devextreme-vue/validator";
+import vSelect from "vue-select";
+import axios from "axios";
+import ozelLoading from "../../components/ozelLoading";
+
+var convert = require("xml-js");
+var emitter = require("tiny-emitter/instance");
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+export default {
+  props: ["url", "comp"],
+  components: {
+    DxList,
+    ozelLoading,
+    DxCheckBox,
+    DxPopup,
+    GrupPopup,
+    DxScrollView,
+    DxDropDownOptions,
+    vSelect,
+    Field,
+    Item,
+    DxSelectBox,
+    DxTextArea,
+    DxTextBox,
+    DxButton,
+    FormWizard,
+    TabContent,
+    DxDataGrid,
+    DxDateBox,
+    DateBox,
+    DxColumn,
+    DxSummary,
+    DxTotalItem,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxFormat,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DatePicker,
+    DxScrolling,
+    DxEditing,
+    DxLookup,
+    DxToolbar,
+    DxItem,
+    DxValidator,
+    DxRequiredRule,
+    DxCompareRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxStringLengthRule,
+    DxRangeRule,
+    DxAsyncRule
+  },
+  data() {
+    return {
+      sistemStoklar: null,
+      sistemSatislar: null,
+      sisnetBayiStoklari: null,
+      sisnetAracStoklari: null,
+      sisnetSatislar: null,
+      dataSource: null,
+      Ucantaykodlar: "",
+      detaySecPopup: false,
+      detayData: null,
+      sisnetSatislardetay: null,
+      sendType: "Update",
+      updateId: 0
+    };
+  },
+
+  methods: {
+    // OnExporting kullanımı özel template grid olduğu zaman çıktı düzeltmek için
+    onExporting(e) {
+      const workbook = new Workbook();
+      const worksheet = workbook.addWorksheet("Data");
+      worksheet.columns = [
+        { width: 15 },
+        { width: 15 },
+        { width: 30 },
+        { width: 55 },
+        { width: 20 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 }
+      ];
+      exportDataGrid({
+        component: e.component,
+        worksheet,
+        keepColumnWidths: false,
+        customizeCell: ({ gridCell, excelCell }) => {
+          if (gridCell.rowType == "data") {
+            excelCell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFFFFFFF" }
+            };
+            if (gridCell.column.dataField != undefined) {
+              if (gridCell.column.dataField == "PIYASAOZEL") {
+                excelCell.value =
+                  gridCell.data.KOD2 +
+                  " " +
+                  gridCell.data.KOD3 +
+                  " " +
+                  gridCell.data.KOD4 +
+                  " " +
+                  gridCell.data.KOD5;
+              }
+              if (gridCell.column.dataField == "OZEL1") {
+                excelCell.value = Math.round(gridCell.data.UCANTAYHIZ / 3)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                if (
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "00FA9A" }
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.UCANTAYHIZ / 3) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFF8DC" }
+                  };
+                }
+                if (Math.round(gridCell.data.UCANTAYHIZ / 3) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFC0CB" }
+                  };
+                }
+              }
+              if (gridCell.column.dataField == "OZEL2") {
+                excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 3)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                if (
+                  Math.round(gridCell.data.SISTEMHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 3) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" }
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.SISTEMHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.SISTEMHIZ / 3) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" }
+                  };
+                }
+                if (Math.round(gridCell.data.SISTEMHIZ / 3) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" }
+                  };
+                }
+              }
+              if (gridCell.column.dataField == "OZEL3") {
+                excelCell.value = Math.round(gridCell.data.SISNETHIZ / 3)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                if (
+                  Math.round(gridCell.data.SISNETHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 3) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" }
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.SISNETHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.SISNETHIZ / 3) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" }
+                  };
+                }
+                if (Math.round(gridCell.data.SISNETHIZ / 3) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" }
+                  };
+                }
+              }
+            }
+          }
+        }
+      }).then(() => {
+        workbook.xlsx.writeBuffer().then(buffer => {
+          saveAs(
+            new Blob([buffer], { type: "application/octet-stream" }),
+            "Data.xlsx"
+          );
+        });
+      });
+      e.cancel = true;
+    },
+    toplamMiktar(row) {
+      return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
+    },
+    async detaySec(data) {
+      var uzakKaynakCalistirmaIstegi2 = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30_Detay"
+      });
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER1",
+        Value:
+          "'" +
+          data.data.KOD +
+          "','" +
+          data.data.KOD2 +
+          "','" +
+          data.data.KOD3 +
+          "','" +
+          data.data.KOD4 +
+          "','" +
+          data.data.KOD5 +
+          "'"
+      });
+
+      var sqlResult2 = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi2
+      );
+
+      this.sisnetSatislardetay = sqlResult2.data;
+
+      // Sorgudan gelen datayı popup içinden seçip aldım.
+    },
+    async listele() {
+      var stepBar = ozelLoading.vsfunction({
+        stepList: [
+          "Uçantay Verileri Getiriliyor",
+          "Sistem Stoklar ve Satışlar Getiriliyor",
+          "Sisnet Bayi Stokları Getiriliyor",
+          "Sisnet Araç Stokları Getiriliyor",
+          "Sisnet Satış Verileri Getiriliyor",
+          "Veriler Hazırlanıyor"
+        ],
+        type: "corners"
+      });
+      stepBar.$data.activeStep = 0;
+
+      //Uçantay IN için kodlar çekilir kriter olarak verilir
+      var responseParam1 = await this.$http.get(
+        "GenelAmacli/GetByRef01In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      //Tüm Kodlar IN için kodlar çekilir kriter olarak verilir
+      var responseParam2 = await this.$http.get(
+        "GenelAmacli/GetByRef01_0205060708In?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      //Parametrelerin hepsi çekilir
+      var responseData = await this.$http.get(
+        "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
+      );
+
+      this.kriterler1 = {
+        metin1: responseParam1.data,
+        queryKey: "UcantaySisnetSistem10"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      var satirlar = JSON.parse(response.data.data.dataJson);
+      satirlar.forEach(or => {
+        var dbdat = responseData.data.filter(s => s.reftexT02 == or.KOD)[0];
+        or.KANAL = dbdat.reftexT04;
+        or.KOD2 =
+          dbdat.reftexT05 == null || dbdat.reftexT05 == ""
+            ? ""
+            : dbdat.reftexT05;
+        or.KOD3 =
+          dbdat.reftexT06 == null || dbdat.reftexT06 == ""
+            ? ""
+            : dbdat.reftexT06;
+        or.KOD4 =
+          dbdat.reftexT07 == null || dbdat.reftexT07 == ""
+            ? ""
+            : dbdat.reftexT07;
+        or.KOD5 =
+          dbdat.reftexT08 == null || dbdat.reftexT08 == ""
+            ? ""
+            : dbdat.reftexT08;
+      });
+
+      stepBar.$data.activeStep = 1;
+      await this.SoapServisiCalistirma(responseData.data);
+
+      stepBar.$data.activeStep = 2;
+      await this.SisnetBayiStoklariOracleIstek(responseParam2.data);
+
+      stepBar.$data.activeStep = 3;
+      await this.SisnetAracStoklariOracleIstek(responseParam2.data);
+
+      stepBar.$data.activeStep = 4;
+      await this.SisnetSatislarOracleIstek(responseParam2.data);
+      stepBar.$data.activeStep = 5;
+
+      satirlar.forEach(or => {
+        or.SISTEMSTOK = 0;
+        or.SISNETSTOK = 0;
+        or.SISTEMHIZ = 0;
+        or.SISNETHIZ = 0;
+
+        this.sistemStoklar
+          .filter(
+            s =>
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
+          )
+          .forEach(item => (or.SISTEMSTOK += item.MIKTAR));
+
+        this.sisnetBayiStoklari
+          .filter(
+            s =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
+          )
+          .forEach(item => (or.SISNETSTOK += item.KOLI));
+
+        this.sisnetAracStoklari
+          .filter(
+            s =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
+          )
+          .forEach(item => (or.SISNETSTOK += item.KOLI));
+
+        this.sistemSatislar
+          .filter(
+            s =>
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
+          )
+          .forEach(item => (or.SISTEMHIZ += item.MIKTAR));
+
+        this.sisnetSatislar
+          .filter(
+            s =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
+          )
+          .forEach(item => (or.SISNETHIZ += item.KOLI));
+
+        const rekrarReq = [];
+        this.sisnetSatislar
+          .filter(
+            s =>
+              s.MAMUL_NO == or.KOD ||
+              s.MAMUL_NO == or.KOD2 ||
+              s.MAMUL_NO == or.KOD3 ||
+              s.MAMUL_NO == or.KOD4 ||
+              s.MAMUL_NO == or.KOD5
+          )
+          .forEach(item => {
+            var datacc = rekrarReq.filter(
+              z =>
+                z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
+            );
+
+            if (datacc.length == 0) {
+              const reqItem = {
+                MAMUL_NO: item.MAMUL_NO,
+                ID_CARIKOD: item.ID_CARIKOD
+              };
+              rekrarReq.push(reqItem);
+            }
+          });
+
+        or.NOKTASAYISI = rekrarReq.length;
+      });
+      ozelLoading.close();
+
+      this.dataSource = satirlar;
+      console.log(satirlar);
+    },
+
+    async SoapServisiCalistirma(satirlar) {
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 0, //0 POST //1 GET
+        ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+
+      //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
+      var reqDataValue =
+        '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:sap-com:document:sap:rfc:functions">' +
+        "<soapenv:Header/>" +
+        " <soapenv:Body>" +
+        "<urn:ZKR_SAP_TO_UCT>" +
+        "<MATNR_LIST>" +
+        "@RowValues" +
+        "</MATNR_LIST>" +
+        " </urn:ZKR_SAP_TO_UCT>" +
+        "</soapenv:Body>" +
+        "</soapenv:Envelope>";
+      //iskeletin RowValues kısmına gelecek değerin iskeleti.
+      var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
+
+      satirlar.forEach(item => {
+        if (item.reftexT02 != null && item.reftexT02 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT02.trim()).substr(-18)
+          );
+
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT05 != null && item.reftexT05 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT05.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT06 != null && item.reftexT06 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT06.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT07 != null && item.reftexT07 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT07.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+
+        if (item.reftexT08 != null && item.reftexT08 != "") {
+          var row1 = reqDataRowValue.replace(
+            "@Parameter",
+            ("00000000000000000" + item.reftexT08.trim()).substr(-18)
+          );
+          reqDataValue = reqDataValue.replace(
+            "@RowValues",
+            row1 + " @RowValues"
+          );
+        }
+      });
+
+      //TEKLİ EKLEME
+      reqDataValue = reqDataValue.replace("@RowValues", "");
+
+      //ÇOKLU EKLEME Static dinamik bir ekleme gerekirse for gibi yada seçilenler için gibi olacaksa istek onuda yaparım.
+      //reqDataValue = reqDataRowValue.replace("@RowValues",row1+ " "+row2);
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "ReqData",
+        Value: reqDataValue
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "UrlPath",
+        Value:
+          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding"
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "SOAPAction",
+        Value: ""
+      });
+      try {
+        var soapResult = await this.$http.post(
+          "Resource/Rc",
+          uzakKaynakCalistirmaIstegi
+        );
+
+        var cleanJson = convert.xml2js(soapResult.data, {
+          compact: true,
+          trim: true,
+          nativeType: true
+        });
+        var ZKR_SAP_TO_UCT_TT01 =
+          cleanJson["soap-env:Envelope"]["soap-env:Body"][
+            "n0:ZKR_SAP_TO_UCTResponse"
+          ]["ZKR_SAP_TO_UCT_TT01"];
+
+        var ZKR_SAP_TO_UCT_TT02 =
+          cleanJson["soap-env:Envelope"]["soap-env:Body"][
+            "n0:ZKR_SAP_TO_UCTResponse"
+          ]["ZKR_SAP_TO_UCT_TT02"];
+
+        var ZKR_SAP_TO_UCT_TT01Satirlari = [];
+        ZKR_SAP_TO_UCT_TT01.item.forEach(or => {
+          const satir = {
+            TARIH: or.FKDAT._text,
+            MIKTAR: or.FKIMG._text,
+            EVRAKNO: or.KUNNR._text,
+            AD: or.MAKTX._text,
+            KOD: or.MATNR._text,
+            MUSTERI: or.NAME1._text,
+            BIRIM: or.VRKME._text
+          };
+          ZKR_SAP_TO_UCT_TT01Satirlari.push(satir);
+        });
+
+        var ZKR_SAP_TO_UCT_TT02Satirlari = [];
+        ZKR_SAP_TO_UCT_TT02.item.forEach(or => {
+          const satir = {
+            MIKTAR: or.LABST._text - or.OMENG._text,
+            AD: or.MAKTX._text,
+            KOD: or.MATNR._text,
+            BIRIM: or.MEINS._text
+          };
+          ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
+        });
+
+        this.sistemStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
+        this.sistemSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    async SisnetBayiStoklariOracleIstek(tumkodlar) {
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem35"
+      });
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar
+      });
+
+      var sqlResult = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi
+      );
+      this.sisnetBayiStoklari = sqlResult.data;
+    },
+    async SisnetAracStoklariOracleIstek(tumkodlar) {
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem36"
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar
+      });
+
+      var sqlResult = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi
+      );
+      this.sisnetAracStoklari = sqlResult.data;
+    },
+    async SisnetSatislarOracleIstek(tumkodlar) {
+      var uzakKaynakCalistirmaIstegi = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30"
+      });
+
+      uzakKaynakCalistirmaIstegi.DataList.push({
+        Key: "@KRITER1",
+        Value: tumkodlar
+      });
+
+      var sqlResult = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi
+      );
+      this.sisnetSatislar = sqlResult.data;
+    }
+  },
+  async created() {}
+};
+</script>
+<style lang="scss">
+@import "@/assets/scss/vuexy/pages/profile.scss";
+#divElement {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -50px;
+  margin-left: -50px;
+  width: 100px;
+  height: 100px;
+}
+</style>

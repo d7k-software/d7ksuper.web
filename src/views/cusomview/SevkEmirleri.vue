@@ -154,9 +154,23 @@
       :active.sync="detayPopup"
     >
       <div class="vx-row" style="margin: 1% !important">
-        <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
         <div class="vx-col w-full lg:w-1/12" style="float: right">
-          <vs-button class="w-full" @click="kaydet()">KAYDET</vs-button>
+          <label>M3 Hesabı</label>
+          <vs-input
+            id="inputM3"
+            class="w-full"
+            size="big"
+            type="number"
+            disabled
+            v-model="toplamM3"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-10/12" style="float: right">
+          <label>Açıklama Alanı</label>
+          <vs-input id="inputM3" class="w-full" size="big" v-model="sevkaciklama" />
+        </div>
+        <div class="vx-col w-full lg:w-1/12" style="float: right">
+          <vs-button class="w-full" @click="kaydet()" style="margin-top:18px">KAYDET</vs-button>
         </div>
       </div>
       <div class="vx-row" style="margin: 1% !important">
@@ -485,7 +499,9 @@ export default {
       sevkStatu: true,
       sevkizni: null,
       sevkelemani: "",
-      olusturanEmail: ""
+      olusturanEmail: "",
+      toplamM3: 0,
+      sevkaciklama: ""
     };
   },
 
@@ -499,13 +515,16 @@ export default {
       this.seciliPopup = false;
     },
     async detayGetir(data) {
-      this.$vs.loading();
+      this.toplamM3 = 0;
       this.sevkizni = data.data.STATUS;
       this.sevkelemani = data.data.SATISELEMANI_ADI;
+      this.sevkaciklama = "";
       if (this.sevkizni != 4) {
         this.uyariPopup = true;
+        this.$vs.loading.close();
         return;
       }
+      this.$vs.loading();
       var satir = data.data;
       this.detaySource = new DataSource({
         store: new ArrayStore({
@@ -530,6 +549,7 @@ export default {
               position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
             satirlar.forEach(or => {
               this.detaySource
                 .store()
@@ -659,20 +679,6 @@ export default {
           }
         });
       }
-      // var izinliStok = satir.STOK_MIKTAR - satir.OLUSTURULMUS_SEVKEMRI_MIKTAR;
-      // if (satir.EDIT_SEVK_MIKTAR > izinliStok) {
-      //   this.$vs.notify({
-      //     title: "Hata",
-      //     text: "Yeterli Stok Mevcut Değil",
-      //     color: "danger",
-      //     position: "top-center"
-      //   });
-      //   this.detaySource.store()._array.forEach(a => {
-      //     if (a.ARTNO == satir.ARTNO) {
-      //       a.EDIT_SEVK_MIKTAR = 0;
-      //     }
-      //   });
-      // }
 
       if (satir.EDIT_SEVK_MIKTAR > satir.SEVK_EMRI_BAKIYE_MIKTAR) {
         this.$vs.notify({
@@ -687,10 +693,25 @@ export default {
           }
         });
       }
+      this.m3Hesapla();
       if (satir.EDIT_SEVK_MIKTAR == 0) {
         satir.EDIT_SEVK_MIKTAR = 0;
         return;
       }
+
+      // Bu kısımda m3 hesabı yapıcam
+    },
+    async m3Hesapla() {
+      var toplam = 0;
+      var satirlar = this.detaySource.store()._array;
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var edit_sevk_miktar = satirlar[i]["EDIT_SEVK_MIKTAR"];
+        var m3_degeri = satirlar[i]["M3"];
+
+        toplam += edit_sevk_miktar * m3_degeri;
+      }
+      this.toplamM3 = toplam.toFixed(3);
     },
     async tumunukaydet() {
       this.seciliPopup = false;
@@ -801,6 +822,7 @@ export default {
             this.$vs.loading.close();
           });
       });
+      this.aciklamaEkle(syc);
     },
     async editTumunuKaydetStatuDegis(kontrol) {
       var satir = kontrol;
@@ -1035,8 +1057,38 @@ export default {
           this.$vs.loading.close();
         }
       });
-
+      this.aciklamaEkle(syc);
       this.$vs.loading.close();
+    },
+    async aciklamaEkle(syc) {
+      var request = {
+        queryKey: "SevkEmriSiparisAciklamaGir",
+        args: [
+          {
+            key: "@SAYAC",
+            value: syc.toString()
+          },
+          {
+            key: "@ACIKLAMA",
+            value: this.sevkaciklama
+          }
+        ]
+      };
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          if (response.status == 200) {
+            this.aciklama = "";
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
     },
     async sayac() {
       var response = await this.$http.get(
@@ -1277,5 +1329,9 @@ export default {
 }
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+#inputM3 {
+  color: red;
+  border-color: red;
 }
 </style>
