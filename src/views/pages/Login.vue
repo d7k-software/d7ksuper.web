@@ -76,36 +76,55 @@
       </div>
     </vs-popup>
     <vs-popup class="holamundo" title="Sms Doğrulama" :active.sync="popupActiveSms">
-      <div class="vx-col w-full">
-        <span class="flex justify-center">Sms ile gelen doğrulama kodunu giriniz.</span>
-      </div>
-      <br />
-      <br />
-      <vs-button
-        style="width: 50%; margin-top: 10px; margin-left: 140px"
-        color="primary"
-        type="border"
-      >{{ screenCount }}</vs-button>
-      <br />
-      <br />
-      <div>
-        <vs-input class="w-full" placeholder="Gelen sms kodu" v-model="smsCode" />
-      </div>
-      <br />
-      <div class="vx-row">
-        <div class="vx-col sm:w-2/3 w-full ml-auto">
-          <vs-button class="mr-3 mb-2" @click="cancelSms()">İptal</vs-button>
-          <vs-button class="mb-2" @click="okSms()">Tamam</vs-button>
-        </div>
+      <div class="vx-row" style="margin: 0">
         <div class="vx-col w-full">
-          <br />
-          <br />
-          <vs-button
-            type="line"
-            style="width: 100%; margin-top: 10px"
-            @click="TryCode()"
-            class="flex justify-center"
-          >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button>
+          <div class="vx-row" style="margin-top:10px">
+            <div class="vx-col w-full">
+              <span class="flex justify-center">Lütfen Sms ile gelen doğrulama kodunu giriniz.</span>
+            </div>
+          </div>
+          <div class="vx-row" style="margin-top:10px">
+            <div class="vx-col w-full sm:w-4/12"></div>
+            <div class="vx-col w-full sm:w-4/12">
+              <vs-button
+                class="w-full"
+                style="margin-top: 10px;"
+                color="primary"
+                type="border"
+                disabled
+              >{{ screenCount }}</vs-button>
+            </div>
+            <div class="vx-col w-full sm:w-4/12"></div>
+          </div>
+
+          <div class="vx-row" style="margin-top:10px">
+            <div class="vx-col w-full sm:w-4/12"></div>
+            <div class="vx-col w-full sm:w-4/12">
+              <vs-input class="w-full" placeholder="Gelen sms kodu" v-model="smsCode" />
+            </div>
+            <div class="vx-col w-full sm:w-4/12"></div>
+          </div>
+          <div class="vx-row" style="margin-top:30px">
+            <div class="vx-col w-full sm:w-3/12"></div>
+            <div class="vx-col w-full sm:w-3/12">
+              <vs-button class="w-full" color="danger" @click="cancelSms()">İptal</vs-button>
+            </div>
+
+            <div class="vx-col w-full sm:w-3/12">
+              <vs-button class="w-full" color="success" @click="okSms()">Tamam</vs-button>
+            </div>
+            <div class="vx-col w-full sm:w-3/12"></div>
+          </div>
+          <div class="vx-row" style="margin-top:40px">
+            <div class="vx-col w-full">
+              <vs-button
+                type="line"
+                style="width: 100%; margin-top: 10px"
+                @click="TryCode()"
+                class="flex justify-center"
+              >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button>
+            </div>
+          </div>
         </div>
       </div>
     </vs-popup>
