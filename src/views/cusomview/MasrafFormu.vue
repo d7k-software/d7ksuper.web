@@ -8,7 +8,16 @@
               <div class="vx-col w-full lg:w-1/12">
                 <vs-button class="w-full" color="success" @click="ListeleClick()">YENİLE</vs-button>
               </div>
-              <div class="vx-col w-full lg:w-11/12"></div>
+              <div class="vx-col w-full lg:w-2/12" style="float: right;margin-top:15px">
+                <vs-radio
+                  color="success"
+                  v-model="sorguKriter"
+                  vs-value="A"
+                  style="width: 70px"
+                >Açık</vs-radio>
+                <vs-radio color="dark" v-model="sorguKriter" vs-value="T" style="width: 70px">Tümü</vs-radio>
+              </div>
+              <div class="vx-col w-full lg:w-9/12"></div>
             </div>
 
             <div class="vx-row" style="margin: 0">
@@ -583,7 +592,8 @@ export default {
       acikKontrol: 0,
       olusturan: "",
       masrafSilPopup: false,
-      masrafSil: ""
+      masrafSil: "",
+      sorguKriter: "A"
     };
   },
   watch: {},
@@ -1088,10 +1098,16 @@ export default {
           key: "ID"
         })
       });
+      if (this.sorguKriter == "A") {
+        this.kriterler1 = {
+          queryKey: "MasrafFormuEvrakBilgileri"
+        };
+      } else if (this.sorguKriter == "T") {
+        this.kriterler1 = {
+          queryKey: "MasrafFormuEvrakBilgileriKapalilar"
+        };
+      }
 
-      this.kriterler1 = {
-        queryKey: "MasrafFormuEvrakBilgileri"
-      };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {

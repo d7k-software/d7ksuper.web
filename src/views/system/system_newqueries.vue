@@ -849,6 +849,7 @@ export default {
       copyPopup: false,
       copyComp: null,
       copyQuery: "",
+      neredeCaliscak: "",
       companys: [],
       newsData: [],
       wasSidebarOpen: null,
@@ -903,10 +904,34 @@ export default {
   },
   methods: {
     async queryTextEdit() {
-      this.copyQuery = this.copyQuery.replaceAll(
-        "{Company_Name}",
-        this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
-      );
+      if (this.neredeCaliscak == "LocalERP" && this.copyComp.erpType == 3) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{Company_Name}",
+          this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
+        );
+      } else if (
+        this.neredeCaliscak == "LocalERP" &&
+        this.copyComp.erpType != 3
+      ) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{Company_Name}",
+          this.copyComp.dbName == null ? "" : this.copyComp.dbName
+        );
+      } else if (
+        this.neredeCaliscak != "LocalERP" &&
+        this.copyComp.erpType == 3
+      ) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{Company_Name}",
+          this.copyComp.dbName == null ? "" : this.copyComp.dbName
+        );
+      } else {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{Company_Name}",
+          this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
+        );
+      }
+
       if (this.copyQuery.includes("{Period}")) {
         this.copyQuery = this.copyQuery.replaceAll(
           "{Period}",
@@ -937,6 +962,7 @@ export default {
     async copyQueryText(data) {
       this.copyComp = null;
       var query = data;
+      this.neredeCaliscak = query.neredeCalissin;
 
       this.copyQuery = query.queryText;
       this.copyPopup = true;
@@ -1020,7 +1046,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
-      // console.log(this.tempQuerys);
+      //console.log(this.tempQuerys);
 
       setTimeout(() => {
         this.$vs.loading.close();
