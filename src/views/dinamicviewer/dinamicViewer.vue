@@ -526,6 +526,11 @@
     <dssraporu-parametreleri v-if="type == 0 && comp.key == 'DSSRaporuParametreleri'" :comp="comp" />
 
     <renk-ebat-talepleri v-if="type == 0 && comp.key == 'RenkveEbatTalepleri'" :comp="comp" />
+    <satin-alma-siparisi v-if="type == 0 && comp.key == 'SatinalmaSiparisi'" :comp="comp" />
+    <satin-alma-siparisi-listesi
+      v-if="type == 0 && comp.key == 'SatinalmaSiparisListesi'"
+      :comp="comp"
+    />
 
     <stok-hareketleriRaporu
       :tasinacakveri="tasinacakveri"
@@ -676,9 +681,17 @@ export default {
 
     // D7K Sayfaları
 
-    "uss-raporu-bayi": () =>
+    "satin-alma-siparisi": () =>
       import(
-        /*webpackChunkName:"USSRaporuBayivePlesiyerBazli"*/ "../cusomview/USSRaporuBayivePlesiyerBazli.vue"
+        /*webpackChunkName:"SatinalmaSiparisi"*/ "../cusomview/SatinalmaSiparisi.vue"
+      ),
+    "satin-alma-siparisi-listesi": () =>
+      import(
+        /*webpackChunkName:"SatinalmaSiparisListesi"*/ "../cusomview/SatinalmaSiparisListesi.vue"
+      ),
+    "skt-gecen-urunler": () =>
+      import(
+        /*webpackChunkName:"SKTGecenUrunler"*/ "../cusomview/SKTGecenUrunler.vue"
       ),
 
     "skt-gecen-urunler": () =>
