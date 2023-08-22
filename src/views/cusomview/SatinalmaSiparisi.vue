@@ -230,6 +230,9 @@
         :remote-operations="false"
         column-resizing-mode="widget"
         :column-min-width="50"
+        :row-alternation-enabled="false"
+        :allow-column-reordering="true"
+        :allow-column-resizing="true"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
         height="550"
@@ -245,12 +248,13 @@
           cell-template="settingTemplate"
           :width="80"
           id="statu"
+          cssClass="ColumnsColor"
         />
         <template #settingTemplate="{ data }">
           <div class="vx-row w-full" style="padding:0px;margin:0px">
             <div class="w-full" style="padding:0px;margin:0px">
               <vs-select
-                style="padding:0px;margin:0px;font-size:9pt !important;text-color:red"
+                style="padding:0px;margin:0px"
                 autocomplete
                 class="w-full"
                 v-model="data.data.ACIKKAPALI"
@@ -274,6 +278,7 @@
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
         <DxColumn data-field="NOTE0" caption="Açıklama" :allow-editing="true" />
         <DxColumn
+          cssClass="ColumnsColor"
           :width="120"
           data-field="SF_MIKTAR"
           caption="Miktar"
@@ -281,8 +286,10 @@
           format="#,##0.###"
           data-type="number"
         ></DxColumn>
+
         <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
         <DxColumn
+          cssClass="ColumnsColor"
           :width="90"
           data-field="OR_FIYAT"
           format="#,##0.00"
@@ -323,28 +330,23 @@
           :allow-editing="false"
           :calculate-cell-value="tlTutarHesapla"
         />
-        <DxColumn
-          :width="80"
-          data-field="OR_TISKONTO_1"
-          format="#,##0.00"
-          alignment="right"
-          data-type="number"
-          caption="İskonto"
-          :visible="false"
-        />
-        <DxColumn
-          :width="90"
-          data-field="OR_ISKONTOLU_TUTAR"
-          format="#,##0.00"
-          alignment="right"
-          data-type="number"
-          caption="Net Tutar"
-          :allow-editing="false"
-          :visible="false"
-          :calculate-cell-value="iskontoluTutarHesapla"
-        />
-        <DxColumn :width="110" data-field="RTESTARIH" data-type="date" caption="Teslim Tarihi" />
 
+        <DxColumn
+          cssClass="ColumnsColor"
+          :width="110"
+          data-field="RTESTARIH"
+          data-type="date"
+          caption="Teslim Tarihi"
+        />
+        <DxColumn
+          :width="120"
+          data-field="KAPANAN"
+          caption="İrsaliye Girişi"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+          :allow-editing="false"
+        ></DxColumn>
         <DxSummary>
           <DxTotalItem
             column="OR_TUTAR"
@@ -442,16 +444,13 @@
             <DxGrouping :auto-expand-all="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxEditing
-              :allow-updating="true"
+              :allow-updating="false"
               :allow-adding="false"
               :allow-deleting="false"
               mode="cell"
             />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxColumn data-field="ARTNO" caption="ArtNo" :allow-editing="false" />
             <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
-            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn data-field="BOLUM" caption="Bölüm" :allow-editing="false" />
             <DxColumn
               data-field="TALEP_EDEN"
@@ -460,16 +459,39 @@
               :allow-editing="false"
             />
 
+            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn
               :width="90"
               data-field="MIKTAR"
               format="#,##0.00"
               alignment="right"
               data-type="number"
+              allow-editing="false"
               caption="Miktar"
             />
+            <DxColumn
+              :width="90"
+              data-field="KAPANAN"
+              format="#,##0.00"
+              alignment="right"
+              data-type="number"
+              allow-editing="false"
+              caption="Kapanan"
+            />
+            <DxColumn
+              :width="90"
+              data-field="BAKIYE"
+              format="#,##0.00"
+              alignment="right"
+              data-type="number"
+              allow-editing="false"
+              caption="Bakiye"
+            />
+
             <DxColumn data-field="BIRIM" caption="Birim" :width="120" :allow-editing="false" />
             <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
+            <DxColumn data-field="ARTNO" caption="ArtNo" :allow-editing="false" :visible="false" />
           </DxDataGrid>
         </div>
       </div>
@@ -682,13 +704,38 @@ export default {
     async musteriCikis() {
       console.log("Çıkış");
       console.log(this.secilenMusteri);
+      this.STOK46E.CH_KODU = this.secilenMusteri.KOD;
+      this.STOK46E.CH_KODU_AD = this.secilenMusteri.AD;
     },
     async sipAlanCikis() {
       console.log(this.secilenSipiAlan);
     },
 
     async talepler() {
-      this.talepPopup = true;
+      this.$vs.loading();
+      this.talepSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      var kriterler1 = {
+        queryKey: "Stok46TalepListesi"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(response => {
+          var degerT = JSON.parse(response.data.data.dataJson);
+
+          degerT.forEach(or => {
+            this.talepSource
+              .store()
+              .insert(or)
+              .then(() => this.talepSource.reload());
+          });
+          this.$vs.loading.close();
+          this.talepPopup = true;
+        });
     },
     // Talepleri eklediğimiz yer
     async secilenleriEkle() {
@@ -697,7 +744,7 @@ export default {
           ACIKKAPALI: "A",
           KOD: s.KOD,
           AD: s.AD,
-          SF_MIKTAR: s.MIKTAR,
+          SF_MIKTAR: s.BAKIYE,
           SF_SF_UNIT: s.BIRIM,
           OR_FIYAT: 0,
           KUR: this.STOK46E.KUR,
@@ -744,23 +791,7 @@ export default {
     bakiyeHesapla(row) {
       return row.SF_MIKTAR - row.SEVK_MIKTAR;
     },
-    async talepleriGetir() {
-      var kriterler1 = {
-        queryKey: "Stok46TalepListesi"
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        kriterler1
-      );
-      var degerT = JSON.parse(response.data.data.dataJson);
 
-      degerT.forEach(or => {
-        this.talepSource
-          .store()
-          .insert(or)
-          .then(() => this.talepSource.reload());
-      });
-    },
     async getParaBirimleri() {
       if (this.parabirimleri == null) {
         this.kriterler1 = {
@@ -838,30 +869,36 @@ export default {
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
       const req = [];
+      console.log(satirdata);
       satirdata.forEach(or => {
         const reqItem = {
+          EVRAKNO: or.EVRAKNO,
           ACIKKAPALI: or.ACIKKAPALI,
-          ID: or.ID,
           KOD: or.KOD,
-          KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
           OR_FIYAT: or.OR_FIYAT,
+          OR_TUTAR: or.OR_TUTAR,
+          TL_TUTAR: or.TL_TUTAR,
           KUR: or.KUR,
           PRICEUNIT: or.PRICEUNIT,
-          OR_TISKONTO_1: or.OR_TISKONTO_1,
-          RTESTARIH: or.RTESTARIH
+          TALEPARTNO: or.TALEPARTNO,
+          RTESTARIH: or.RTESTARIH,
+          TRNUM: or.TRNUM,
+          SRNUM: or.SRNUM,
+          NOTE0: or.NOTE0,
+          ID: or.ID
         };
         req.push(reqItem);
       });
-
+      console.log(req);
       var jsonmodel = {
         EVRAKNO: this.STOK46E.EVRAKNO,
-        MUSTERIKODU: this.secilenMusteri.KOD,
+        MUSTERIKODU: this.STOK46E.CH_KODU,
         SIPLEILGILINOTLAR_1: this.STOK46E.SIPLEILGILINOTLAR_1,
         SIPLEILGILINOTLAR_2: this.STOK46E.SIPLEILGILINOTLAR_2,
-        SIPIALAN: this.secilenSipiAlan.KOD,
+        SIPIALAN: this.STOK46E.SIPIALAN,
         SIPIVEREN: this.STOK46E.SIPIVEREN,
         TARIH: this.STOK46E.TARIH,
         CH_KODU: this.STOK46E.CH_KODU,
@@ -873,14 +910,15 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "YeniSiparisOlusturSTOK46",
-        MacroName: "D7KSUP010",
+        FunctionName: "SatinalmaSiparisiOlustur",
+        MacroName: "D7KSUP011",
         JsonParams: jsonconvert
       };
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
       var response = JSON.parse(response0.data.data);
+      console.log(response);
       this.$vs.loading.close();
       if (response == null) {
         this.$vs.dialog({
@@ -909,7 +947,7 @@ export default {
           acceptText: "Kapat",
           accept: null
         });
-        this.EvrakYukle(this.STOK46E.EVRAKNO, "");
+        this.EvrakYukle(response.data, "");
       }
     },
     async EvrakSil(deger) {
@@ -1093,7 +1131,10 @@ export default {
               this.STOK46E.KUR = evrak[0].KUR;
               this.STOK46E.SIPLEILGILINOTLAR_1 = evrak[0].SIPLEILGILINOTLAR_1;
               this.STOK46E.SIPLEILGILINOTLAR_2 = evrak[0].SIPLEILGILINOTLAR_2;
+              this.STOK46E.CH_KODU = evrak[0].CH_KODU;
+              this.STOK46E.CH_KODU_AD = evrak[0].CH_KODU_AD;
 
+              console.log(evrak);
               var kriterler1 = {
                 metin1: this.STOK46E.EVRAKNO,
                 queryKey: "Stok46tSiparisSatirlariGetir"
@@ -1135,8 +1176,8 @@ export default {
     async satirEkle() {
       this.popupAdd = true;
     },
+    // yeni satır ürün eklediği yer
     async popupUrunGoster() {
-      console.log(this.secilenUrun);
       this.dataSource
         .store()
         .insert({
@@ -1166,7 +1207,7 @@ export default {
   },
   created() {
     this.getParaBirimleri();
-    this.talepleriGetir();
+
     var self = this;
     emitter.on("EvragiYukleSTOK46", function(evrakno) {
       self.EvrakYukle(evrakno, "");
@@ -1181,6 +1222,9 @@ export default {
 [dir="ltr"] .dx-datagrid .dx-column-lines > td:first-child {
   padding: 0px;
   text-align: center;
+}
+.ColumnsColor {
+  background-color: #f8f8ff;
 }
 </style>
 <style scoped>
