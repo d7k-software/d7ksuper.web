@@ -694,7 +694,7 @@ export default {
     async secilenleriEkle() {
       this.seciliTalepler.forEach(s => {
         this.dataSource.store().insert({
-          NOTE0: "A",
+          ACIKKAPALI: "A",
           KOD: s.KOD,
           AD: s.AD,
           SF_MIKTAR: s.MIKTAR,
@@ -1140,7 +1140,7 @@ export default {
       this.dataSource
         .store()
         .insert({
-          NOTE0: "A",
+          ACIKKAPALI: "A",
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
