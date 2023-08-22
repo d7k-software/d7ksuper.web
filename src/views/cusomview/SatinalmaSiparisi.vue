@@ -276,7 +276,12 @@
         ></DxColumn>
 
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn data-field="NOTE0" caption="Açıklama" :allow-editing="true" />
+        <DxColumn
+          cssClass="ColumnsColor"
+          data-field="NOTE0"
+          caption="Açıklama"
+          :allow-editing="true"
+        />
         <DxColumn
           cssClass="ColumnsColor"
           :width="120"
