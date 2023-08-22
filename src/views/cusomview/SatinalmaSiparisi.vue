@@ -99,11 +99,12 @@
           </div>
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
+              :disabled="STOK46E.EVRAKNO==''"
               color="danger"
               class="w-full"
               size="small"
               style="height: 83px !important; padding: 0"
-              @click="EvrakSil"
+              @click="()=>{silPopup=true;}"
             >
               <feather-icon icon="Trash2Icon"></feather-icon>
               <br />Sil
@@ -117,10 +118,10 @@
             <vs-input disabled label="Sipariş No" class="w-full" v-model="STOK46E.EVRAKNO" />
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Tarih" class="w-full" v-model="STOK46E.TARIH" />
+            <vs-input disabled label="Tarih" class="w-full" v-model="STOK46E.TARIHG" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label>Müşteri Seçiniz</label>
+            <label>Tedarikçi Seçiniz</label>
             <v-select
               @input="musteriCikis()"
               :filterable="false"
@@ -194,7 +195,7 @@
       <div class="vx-col sm:w-2/12 w-full">
         <div class="w-full">
           <vs-input
-            v-model="STOK46E.SIPIVEREN"
+            v-model="STOK46E.SIPIALAN"
             label="Siparişi Alan"
             class="w-full"
             autocomplete="nope"
@@ -204,10 +205,10 @@
       <div class="vx-col sm:w-2/12 w-full">
         <label>Siparişi Veren</label>
         <v-select
-          @input="sipAlanCikis()"
+          @input="sipVerenCikis()"
           :filterable="false"
           :options="sipialanlar"
-          v-model="secilenSipiAlan"
+          v-model="secilenSipiVeren"
           :getOptionLabel="(sipialanlar) => sipialanlar.AD"
           @search="sipialanonSearch"
         >
@@ -237,7 +238,12 @@
         @selection-changed="selectionChanged"
         height="550"
       >
-        <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
+        <DxEditing
+          :allow-updating="true"
+          :allow-adding="false"
+          :allow-deleting="false"
+          mode="cell"
+        />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
@@ -352,6 +358,28 @@
           data-type="number"
           :allow-editing="false"
         ></DxColumn>
+        <DxColumn
+          :width="80"
+          :fixed="true"
+          caption="İşlemler"
+          fixedPosition="right"
+          cellTemplate="KartTemplate"
+        ></DxColumn>
+        <template #KartTemplate="{ data }">
+          <div class="flex flex-wrap" v-if="data.data.KAPANAN===0">
+            <vs-button
+              color="danger"
+              @click="removeTip(data)"
+              style="
+                  padding: 0.2rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+            >
+              <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+            </vs-button>
+          </div>
+        </template>
         <DxSummary>
           <DxTotalItem
             column="OR_TUTAR"
@@ -369,6 +397,17 @@
           />
         </DxSummary>
       </DxDataGrid>
+    </div>
+    <div class="vx-row w-full" style="margin-top: 10px;">
+      <div class="vx-col sm:w-10/12 w-full"></div>
+      <div class="vx-col sm:w-2/12 w-full">
+        <vs-button color="danger" class="w-full" @click="evrakYazdir()">
+          <vx-tooltip text="Yazdır" style="text-align: center; ">
+            YAZDIR
+            <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+          </vx-tooltip>
+        </vs-button>
+      </div>
     </div>
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-col w-full">
@@ -472,7 +511,7 @@
               format="#,##0.00"
               alignment="right"
               data-type="number"
-              allow-editing="false"
+              :allow-editing="false"
               caption="Miktar"
             />
             <DxColumn
@@ -481,7 +520,7 @@
               format="#,##0.00"
               alignment="right"
               data-type="number"
-              allow-editing="false"
+              :allow-editing="false"
               caption="Kapanan"
             />
             <DxColumn
@@ -490,7 +529,7 @@
               format="#,##0.00"
               alignment="right"
               data-type="number"
-              allow-editing="false"
+              :allow-editing="false"
               caption="Bakiye"
             />
 
@@ -498,6 +537,22 @@
             <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
             <DxColumn data-field="ARTNO" caption="ArtNo" :allow-editing="false" :visible="false" />
           </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="EvrakSil()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -556,7 +611,7 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
-
+import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
 import {
   DxValidator,
@@ -623,7 +678,8 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule
+    DxAsyncRule,
+    moment
   },
   data() {
     return {
@@ -643,14 +699,16 @@ export default {
       seciliTalepler: [],
       talepPopup: false,
       popupAdd: false,
+      silPopup: false,
       STOK46E: {
         EVRAKNO: "",
         TARIH: "",
+        TARIHG: "",
         CH_KODU: "",
         CH_KODU_AD: "",
         SIPLEILGILINOTLAR_1: "",
         SIPLEILGILINOTLAR_2: "",
-        SIPIALAN: {},
+        SIPIALAN: "",
         SIPIVEREN: "",
         PRICEUNIT: "",
         KUR: 0
@@ -690,30 +748,57 @@ export default {
       languages: lang,
       secilenMusteri: null,
       secilenUrun: null,
-      secilenSipiAlan: null,
+      secilenSipiVeren: null,
       selectedItemKeys: [],
       selectionChanged: data => {
         this.selectedItemKeys = data.selectedRowKeys;
-      },
-      deleteRecords: () => {
-        this.selectedItemKeys.forEach(key => {
-          this.dataSource.store().remove(key);
-        });
-        this.selectedItemKeys = [];
-        this.dataSource.reload();
       }
     };
   },
 
   methods: {
+    async closePopup() {
+      this.silPopup = false;
+    },
+    async removeTip(e) {
+      var silinecek = e.data;
+      if (silinecek.KAPANAN > 0) {
+        notify("Sipariş Satırında İrsaliye Girişi Yapılmış..!", "error", 2222);
+        return;
+      } else {
+        this.dataSource.store()._array.forEach(key => {
+          this.dataSource.store().remove(silinecek.ID);
+        });
+        this.dataSource.reload();
+      }
+    },
     async musteriCikis() {
-      console.log("Çıkış");
-      console.log(this.secilenMusteri);
       this.STOK46E.CH_KODU = this.secilenMusteri.KOD;
       this.STOK46E.CH_KODU_AD = this.secilenMusteri.AD;
+      this.STOK46E.PRICEUNIT = this.secilenMusteri.PRICEUNIT;
+      var tarih =
+        this.STOK46E.TARIH == ""
+          ? moment(new Date()).format("YYYY/MM/DD")
+          : this.STOK46E.TARIH;
+
+      this.kuruBul(tarih, this.STOK46E.PRICEUNIT);
     },
-    async sipAlanCikis() {
-      console.log(this.secilenSipiAlan);
+    async kuruBul(tarih, parabirimi) {
+      //console.log(tarih, parabirimi);
+      var kriterler1 = {
+        metin1: tarih,
+        metin2: parabirimi,
+        queryKey: "BuGununKurunuGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(response => {
+          var degerT = JSON.parse(response.data.data.dataJson);
+          this.STOK46E.KUR = degerT[0].KUR;
+        });
+    },
+    async sipVerenCikis() {
+      this.STOK46E.SIPIVEREN = this.secilenSipiVeren.AD;
     },
 
     async talepler() {
@@ -768,7 +853,7 @@ export default {
       this.talepPopup = false;
     },
     async satirstatuSec(data) {
-      console.log(data, "geldi");
+      //console.log(data, "geldi");
     },
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
       this.seciliTalepler = selectedRowsData;
@@ -872,9 +957,55 @@ export default {
       this.EkranTemizle();
     },
     async kaydet() {
+      if (
+        this.STOK46E.CH_KODU == "" ||
+        this.STOK46E.CH_KODU_AD == "" ||
+        this.STOK46E.CH_KODU == null ||
+        this.STOK46E.CH_KODU_AD == null
+      ) {
+        notify("Tedarikçi Seçimi Boş Olamaz!", "error", 2222);
+        return;
+      }
+      if (
+        this.STOK46E.KUR == "" ||
+        this.STOK46E.KUR == null ||
+        this.STOK46E.KUR == 0
+      ) {
+        notify("Kur bilgisi Giriniz !", "error", 2222);
+        return;
+      }
+      if (this.STOK46E.PRICEUNIT == "" || this.STOK46E.PRICEUNIT == null) {
+        notify("Lütfen Para Birimi Seçiniz!", "error", 2222);
+        return;
+      }
+      if (this.STOK46E.SIPIVEREN == "" || this.STOK46E.SIPIVEREN == null) {
+        notify(
+          "Lütfen Sipariş Veren Personel Bilgisini Giriniz..",
+          "error",
+          2222
+        );
+        return;
+      }
+
       var satirdata = this.dataSource.store()._array;
+      for (let i = 0; i < satirdata.length; i++) {
+        const satir = satirdata[i];
+        if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
+          notify("Sipariş Miktarı Sıfır Olamaz!", "error", 2000);
+          return;
+        }
+        if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
+          notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
+          return;
+        }
+        if (satir.TARIH == "" || satir.TARIH == null) {
+          notify("Tarih Boş Olamaz!", "error", 2000);
+          return;
+        }
+      }
+
       const req = [];
-      console.log(satirdata);
+      //console.log(satirdata);
       satirdata.forEach(or => {
         const reqItem = {
           EVRAKNO: or.EVRAKNO,
@@ -897,7 +1028,7 @@ export default {
         };
         req.push(reqItem);
       });
-      console.log(req);
+      // console.log(req);
       var jsonmodel = {
         EVRAKNO: this.STOK46E.EVRAKNO,
         MUSTERIKODU: this.STOK46E.CH_KODU,
@@ -923,7 +1054,7 @@ export default {
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
       var response = JSON.parse(response0.data.data);
-      console.log(response);
+      //console.log(response);
       this.$vs.loading.close();
       if (response == null) {
         this.$vs.dialog({
@@ -955,7 +1086,25 @@ export default {
         this.EvrakYukle(response.data, "");
       }
     },
-    async EvrakSil(deger) {
+    async EvrakSil() {
+      var satirdata = this.dataSource.store()._array;
+      for (let i = 0; i < satirdata.length; i++) {
+        const satir = satirdata[i];
+        if (satir.KAPANAN > 0) {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text:
+              "Evrak Silinemez. Sipariş Satırında İrsaliye Girişi Yapılmış..!",
+            acceptText: "Kapat",
+            accept: async () => {
+              this.closePopup();
+            }
+          });
+          return;
+        }
+      }
+
       this.oncekievrakno = this.STOK46E.EVRAKNO;
       var kriterler2 = {
         ModulName: "STOK46",
@@ -981,22 +1130,25 @@ export default {
         });
       } else {
         this.EkranTemizle();
+        this.closePopup();
       }
     },
     async EkranTemizle() {
       this.STOK46E.EVRAKNO = "";
       this.secilenMusteri = {
         AD: "",
-        KOD: ""
+        KOD: "",
+        PRICEUNIT: ""
       };
       this.STOK46E.SIPLEILGILINOTLAR_1 = "";
       this.STOK46E.SIPLEILGILINOTLAR_2 = "";
-      this.secilenSipiAlan = {
+      this.secilenSipiVeren = {
         AD: "",
         KOD: ""
       };
       this.STOK46E.SIPIVEREN = "";
       this.STOK46E.TARIH = "";
+      this.STOK46E.TARIHG = "";
       this.STOK46E.KUR = 0;
       this.STOK46E.PRICEUNIT = null;
       this.STOK46E.CH_KODU = "";
@@ -1126,12 +1278,15 @@ export default {
                 AD: evrak[0].MUSTERIKODU_AD,
                 KOD: evrak[0].MUSTERIKODU
               };
-              this.secilenSipiAlan = {
-                AD: evrak[0].SIPIALAN,
-                KOD: evrak[0].SIPIALAN
+              this.secilenSipiVeren = {
+                AD: evrak[0].SIPIVEREN,
+                KOD: evrak[0].SIPIVEREN
               };
+              this.STOK46E.SIPIALAN = evrak[0].SIPIALAN;
               this.STOK46E.SIPIVEREN = evrak[0].SIPIVEREN;
+              // console.log(evrak[0]);
               this.STOK46E.TARIH = evrak[0].TARIH;
+              this.STOK46E.TARIHG = moment(evrak[0].TARIH).format("DD/MM/YYYY");
               this.STOK46E.PRICEUNIT = evrak[0].PRICEUNIT;
               this.STOK46E.KUR = evrak[0].KUR;
               this.STOK46E.SIPLEILGILINOTLAR_1 = evrak[0].SIPLEILGILINOTLAR_1;
@@ -1139,7 +1294,7 @@ export default {
               this.STOK46E.CH_KODU = evrak[0].CH_KODU;
               this.STOK46E.CH_KODU_AD = evrak[0].CH_KODU_AD;
 
-              console.log(evrak);
+              //  console.log(evrak);
               var kriterler1 = {
                 metin1: this.STOK46E.EVRAKNO,
                 queryKey: "Stok46tSiparisSatirlariGetir"
@@ -1177,6 +1332,7 @@ export default {
             });
           });
       }
+      yaziciServisi.evrakSec(this.STOK46E.EVRAKNO, this.comp.key, this.$http);
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -1208,11 +1364,14 @@ export default {
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
+    },
+    async evrakYazdir() {
+      console.log(this.STOK46E);
+      console.log(this.dataSource.store()._array);
     }
   },
   created() {
     this.getParaBirimleri();
-
     var self = this;
     emitter.on("EvragiYukleSTOK46", function(evrakno) {
       self.EvrakYukle(evrakno, "");
