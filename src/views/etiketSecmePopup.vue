@@ -46,6 +46,7 @@
               <DxColumn
                 width="150"
                 data-field="labelData"
+                :visible="false"
                 caption="Önizle"
                 alignment="center"
                 cell-template="html-onizleme-temasi"
@@ -66,19 +67,18 @@
                 cell-template="html-yazdirma-temasi"
               />
               <template #html-yazdirma-temasi="{ data }">
-                <vs-button
-                  color="primary"
-                  type="filled"
-                  @click="
+  <vs-button
+    color="primary"
+    type="filled"
+    @click="
                     printHtml(
                       data.data.labelData,
                       data.data.rowLabelData,
                       data.data.key
                     )
                   "
-                  >Yazdır</vs-button
-                >
-              </template>
+  >Yazdır</vs-button>
+</template>
             </DxDataGrid>
             <DxToast
               :visible="isVisible"
@@ -102,7 +102,7 @@ import {
   DxEditing,
   DxSelection,
   DxSearchPanel,
-  DxLookup,
+  DxLookup
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -128,7 +128,7 @@ export default {
     DxSearchPanel,
     DxToast,
     DxToolbar,
-    DxItem,
+    DxItem
   },
   data() {
     return {
@@ -137,85 +137,85 @@ export default {
       rowHtml: "",
       isVisible: false,
       message: "",
-      type: "info",
+      type: "info"
     };
   },
   name: "EtiketSecmePopup",
   props: {
     color: {
       default: "primary",
-      type: String,
+      type: String
     },
     active: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     title: {
       default: "popup",
-      type: String,
+      type: String
     },
     buttonCloseHidden: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     fullscreen: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     backgroundColor: {
       default: null,
-      type: String,
+      type: String
     },
     backgroundColorPopup: {
       default: "rgb(255,255,255)",
-      type: String,
+      type: String
     },
     styleContent: {
       default: null,
-      type: String,
+      type: String
     },
     classContent: {
       default: null,
-      type: String,
+      type: String
     },
     iconPack: {
       default: "material-icons",
-      type: String,
+      type: String
     },
     iconClose: {
       default: "close",
-      type: String,
+      type: String
     },
     veriler: {
       type: Array,
-      default: [],
+      default: []
     },
     compKey: {
       type: String,
-      default: "",
-    },
+      default: ""
+    }
   },
   computed: {
     styleHeader() {
       return {
-        color: _color.getColor(this.color, 1),
+        color: _color.getColor(this.color, 1)
       };
     },
     styleAfter() {
       return {
-        background: _color.getColor(this.color, 1),
+        background: _color.getColor(this.color, 1)
       };
     },
     styleCon() {
       return {
-        background: _color.getColor(this.backgroundColor, 1),
+        background: _color.getColor(this.backgroundColor, 1)
       };
     },
     stylePopup() {
       return {
-        background: _color.getColor(this.backgroundColorPopup, 1),
+        background: _color.getColor(this.backgroundColorPopup, 1)
       };
-    },
+    }
   },
   mounted() {
     this.insertBody();
@@ -234,7 +234,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function () {
+        setTimeout(function() {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -269,7 +269,7 @@ export default {
       var self = this;
       this.orjinal = JSON.parse(JSON.stringify(self.veriler));
 
-      e.toolbarOptions.items[1].options.onClick = async function (x) {
+      e.toolbarOptions.items[1].options.onClick = async function(x) {
         try {
           self.$vs.loading();
           e.component.saveEditData();
@@ -277,14 +277,14 @@ export default {
           let guncellemeModeli = {
             tabloAdi: self.tabloAdi,
             evrakNo: self.kosul,
-            data: self.veriler,
+            data: self.veriler
           };
 
           var jsonconvert = JSON.stringify(guncellemeModeli);
           var request = {
             FunctionName: "GrupKodlariOlusturGuncelle",
             MacroName: "D7KSUP010",
-            JsonParams: jsonconvert,
+            JsonParams: jsonconvert
           };
 
           var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
@@ -303,14 +303,14 @@ export default {
               title: "Başarılı",
               text: "Kayıt başarı ile gerçekleşti.",
               color: "success",
-              position: "top-right",
+              position: "top-right"
             });
           } else {
             self.$vs.notify({
               title: "Hata",
               text: cevap.message,
               color: "danger",
-              position: "top-right",
+              position: "top-right"
             });
           }
           self.$vs.loading.close();
@@ -320,7 +320,7 @@ export default {
             title: "Hata",
             text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
             color: "danger",
-            position: "top-right",
+            position: "top-right"
           });
         }
         self.$vs.loading.close();
@@ -331,8 +331,8 @@ export default {
       e.toolbarOptions.items[1].showText = "always";
       e.toolbarOptions.items[1].options.text = "Kaydet";
       e.toolbarOptions.items[1].options.hint = "Kaydet";
-    },
-  },
+    }
+  }
 };
 </script>
 <style>

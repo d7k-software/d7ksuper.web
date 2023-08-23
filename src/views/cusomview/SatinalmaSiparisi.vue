@@ -121,7 +121,7 @@
             <vs-input disabled label="Tarih" class="w-full" v-model="STOK46E.TARIHG" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label>Tedarikçi Seçiniz</label>
+            <label style="color:red">Tedarikçi Seçiniz</label>
             <v-select
               @input="musteriCikis()"
               :filterable="false"
@@ -141,20 +141,15 @@
           </div>
 
           <div class="vx-col w-full lg:w-1/12">
-            <vs-input
-              label="Kur"
-              class="w-full"
-              @input="kurCikis()"
-              type="number"
-              v-model="STOK46E.KUR"
-            />
+            <label style="color:red">Kur</label>
+            <vs-input class="w-full" @input="kurCikis()" type="number" v-model="STOK46E.KUR" />
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <div class="vx-col w-full">
+              <label style="color:red">Para Birimi</label>
               <vs-select
                 autocomplete
                 class="w-full"
-                label="Para Birimi"
                 v-model="STOK46E.PRICEUNIT"
                 @change="parabirimDegis()"
               >
@@ -203,7 +198,7 @@
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full">
-        <label>Siparişi Veren</label>
+        <label style="color:red">Siparişi Veren</label>
         <v-select
           @input="sipVerenCikis()"
           :filterable="false"
@@ -303,7 +298,7 @@
           cssClass="ColumnsColor"
           :width="90"
           data-field="OR_FIYAT"
-          format="#,##0.00"
+          format="#,##0.0000"
           alignment="right"
           data-type="number"
           caption="Birim Fiyat"
@@ -398,17 +393,7 @@
         </DxSummary>
       </DxDataGrid>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px;">
-      <div class="vx-col sm:w-10/12 w-full"></div>
-      <div class="vx-col sm:w-2/12 w-full">
-        <vs-button color="danger" class="w-full" @click="evrakYazdir()">
-          <vx-tooltip text="Yazdır" style="text-align: center; ">
-            YAZDIR
-            <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
-          </vx-tooltip>
-        </vs-button>
-      </div>
-    </div>
+
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-col w-full">
         <div class="vx-col w-full">
@@ -846,7 +831,8 @@ export default {
           TL_TUTAR: 0,
           NOTE0: "",
           TRNUM: "",
-          SRNUM: ""
+          SRNUM: "",
+          KAPANAN: 0
         });
       });
       this.dataSource.reload();
@@ -998,7 +984,7 @@ export default {
           notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
           return;
         }
-        if (satir.TARIH == "" || satir.TARIH == null) {
+        if (satir.RTESTARIH == "" || satir.RTESTARIH == null) {
           notify("Tarih Boş Olamaz!", "error", 2000);
           return;
         }
@@ -1357,7 +1343,8 @@ export default {
           TL_TUTAR: 0,
           NOTE0: "",
           TRNUM: "",
-          SRNUM: ""
+          SRNUM: "",
+          KAPANAN: 0
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
