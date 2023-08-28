@@ -1127,7 +1127,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var i = 1;
             this.formlar = [];
-
+            console.log(satirlar);
             satirlar.forEach(or => {
               if (or.OLUSTURAN.trim() == this.olusturan.trim()) {
                 const reqItem = {
@@ -1137,13 +1137,13 @@ export default {
                   DURUM_AD: or.DURUM_AD,
                   OLUSTURAN: or.OLUSTURAN,
                   ONAYLAYAN: or.ONAYLAYAN,
-                  TARIH: or.TARIH
+                  TARIH: or.TARIH,
+                  DIPTOPLAM: or.AMOUNT_OC
                 };
                 i = i + 1;
                 this.formlar.push(reqItem);
               }
             });
-            // console.log(satirlar);
           }
         })
         .catch(error => {
@@ -1233,10 +1233,13 @@ export default {
     },
     icyazdir(etiket) {
       var satirlar = this.formDetaylari;
+
       //console.log(satirlar);
       //console.log(this.selectedMasraf);
+
       var yenisatir = "";
       var formSatir = [];
+      var parabirimi = "";
       satirlar.forEach(s => {
         yenisatir =
           "<tr><th style='text-align: left;'>@MASRAF</th><th style='text-align: left;'>@ACIKLAMA</th><th style='text-align: left;'>@ODEMETURU</th><th style='text-align: left;'>@FIRMA</th><th style='text-align: left;'>@TARIH</th><th style='text-align: right;'>@TUTAR</th><th style='text-align: left;'>@PBR</th></tr>";
@@ -1253,11 +1256,19 @@ export default {
         yenisatir = yenisatir.replaceAll("@TARIH", s.TARIH);
         yenisatir = yenisatir.replaceAll("@TUTAR", s.TUTAR);
         yenisatir = yenisatir.replaceAll("@PBR", s.PBR);
+        parabirimi = s.PBR;
 
         formSatir.push(yenisatir);
       });
 
       formSatir = formSatir.toString().replaceAll(",", "");
+      formSatir =
+        formSatir +
+        "<tr><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align:right;'>TOPLAM</th><th style='text-align: right;'>" +
+        this.selectedMasraf.DIPTOPLAM +
+        "</th><th style='text-align: left;'>" +
+        parabirimi +
+        "</th></tr>";
       etiket = etiket.replaceAll("@YeniSatir", formSatir);
       etiket = etiket.replaceAll("@FORMNO", this.selectedMasraf.EVRAKNO);
       etiket = etiket.replaceAll("@DEPARTMAN", "");
