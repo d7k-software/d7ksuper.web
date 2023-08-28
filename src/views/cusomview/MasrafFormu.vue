@@ -1127,7 +1127,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var i = 1;
             this.formlar = [];
-            console.log(satirlar);
+            //console.log(satirlar);
             satirlar.forEach(or => {
               if (or.OLUSTURAN.trim() == this.olusturan.trim()) {
                 const reqItem = {
