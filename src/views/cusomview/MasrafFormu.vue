@@ -70,6 +70,7 @@
                                     @click="masrafFormSil(form)"
                                     icon-pack="feather"
                                     style="width:50px"
+                                    :disabled="form.DURUM=='04'"
                                     icon="icon-trash"
                                   >Sil</vs-button>
                                 </div>
@@ -146,6 +147,7 @@
                                     icon-pack="feather"
                                     icon="icon-trash"
                                     style="width:50px"
+                                    :disabled="selectedMasraf.DURUM=='04'"
                                   >Sil</vs-button>
                                 </div>
                               </div>
@@ -165,12 +167,17 @@
                               class="w-full"
                               color="warning"
                               @click="onaySend()"
+                              :disabled="selectedMasraf.DURUM=='04'"
                             >Onaya Gönder</vs-button>
                           </div>
                         </div>
                         <div class="vx-row" style="margin-top:10px">
                           <div class="vx-col w-full lg:w-4/12">
-                            <vs-button class="w-full" @click="masrafFormKaydet()">Kaydet</vs-button>
+                            <vs-button
+                              class="w-full"
+                              @click="masrafFormKaydet()"
+                              :disabled="selectedMasraf.DURUM=='04'"
+                            >Kaydet</vs-button>
                           </div>
                           <div class="vx-col w-full lg:w-4/12">
                             <vs-button class="w-full" color="black" @click="evrakYazdir()">Yazdır</vs-button>
@@ -181,6 +188,7 @@
                               class="w-full"
                               color="success"
                               @click="satirEkle()"
+                              :disabled="selectedMasraf.DURUM=='04'"
                             >Masraf Ekle</vs-button>
                           </div>
                         </div>
@@ -417,7 +425,11 @@
                         <div class="vx-row" style="margin-top:20px">
                           <div class="vx-col w-full lg:w-8/12"></div>
                           <div class="vx-col w-full lg:w-4/12" v-if="acikKontrol==1">
-                            <vs-button class="w-full" @click="resimYukle()">Kaydet</vs-button>
+                            <vs-button
+                              class="w-full"
+                              @click="resimYukle()"
+                              :disabled="selectedMasraf.DURUM=='04'"
+                            >Kaydet</vs-button>
                           </div>
                         </div>
                       </div>
@@ -1115,6 +1127,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var i = 1;
             this.formlar = [];
+
             satirlar.forEach(or => {
               if (or.OLUSTURAN.trim() == this.olusturan.trim()) {
                 const reqItem = {
@@ -1130,6 +1143,7 @@ export default {
                 this.formlar.push(reqItem);
               }
             });
+            // console.log(satirlar);
           }
         })
         .catch(error => {
