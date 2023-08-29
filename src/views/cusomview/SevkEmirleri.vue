@@ -327,6 +327,16 @@
               data-type="number"
               :allow-editing="false"
             ></DxColumn>
+
+            <DxColumn
+              :width="120"
+              data-field="SIPARIS_STOK_MIKTAR"
+              caption="Sipariş Stok Mik"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
             <DxColumn data-field="ACIKKAPALI" caption="Açık Kapalı" :allow-editing="false"></DxColumn>
           </DxDataGrid>
         </div>
@@ -539,7 +549,7 @@ export default {
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then(async response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
@@ -548,9 +558,39 @@ export default {
               color: "success",
               position: "top-center"
             });
+            var fullSatirlar = [];
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
-            satirlar.forEach(or => {
+            // burada for içinde dönüp tekrar istek atıp ekleme yapıyorum
+            for (let i = 0; i < satirlar.length; i++) {
+              const secili = satirlar[i];
+              this.kriterler1 = {
+                metin1: secili.KOD,
+                metin2: secili.EVRAKNO,
+                queryKey: "SiparisinStokMiktari"
+              };
+              await this.$http
+                .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+                .then(responsex => {
+                  this.$vs.loading.close();
+                  if (responsex.status == 200) {
+                    secili.SIPARIS_STOK_MIKTAR = JSON.parse(
+                      responsex.data.data.dataJson
+                    )[0].STOK;
+                  }
+                  fullSatirlar.push(secili);
+                })
+                .catch(error => {
+                  this.$vs.loading.close();
+                  this.$vs.notify({
+                    title: "Hata",
+                    text: error.response.data.Message,
+                    color: "red",
+                    position: "top-center"
+                  });
+                });
+            }
+
+            fullSatirlar.forEach(or => {
               this.detaySource
                 .store()
                 .insert(or)
