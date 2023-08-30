@@ -567,7 +567,14 @@ export default {
         slug: "/system/system_newqueries",
         icon: "AlignLeftIcon"
       };
+      var sub_menu_newMenu2 = {
+        url: "/system/system_soapAction",
+        name: "SOAPACTION İŞLEMLERİ",
+        slug: "/system/system_soapAction",
+        icon: "AlignLeftIcon"
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
+      menu_newMenu.items.push(sub_menu_newMenu2);
       returnedMenu.push(menu_newMenu);
 
       var menu_newMenu = {

@@ -253,6 +253,104 @@
           </vx-card>
         </div>
       </vs-tab>
+
+      <vs-tab
+        icon-pack="feather"
+        icon="icon-mail"
+        :label="!isSmallerScreen ? 'Kullanıcı Ekstra Tanımlar' : ''"
+      >
+        <div class="tab-social-links md:ml-4 md:mt-0 mt-4 ml-0">
+          <vx-card no-shadow>
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <DxDataGrid
+                  :data-source="ekstraSource"
+                  width="100%"
+                  :word-wrap-enabled="false"
+                  key-expr="id"
+                  :remote-operations="false"
+                  column-resizing-mode="widget"
+                  :column-min-width="50"
+                  :show-borders="true"
+                  :show-row-lines="true"
+                  :row-alternation-enabled="true"
+                  :allow-column-reordering="true"
+                  @row-inserted="newRecordUser"
+                  @row-updated="editRecordUser"
+                  :allow-column-resizing="true"
+                  :column-auto-width="true"
+                >
+                  <DxEditing
+                    :allow-updating="true"
+                    :allow-adding="true"
+                    :allow-deleting="false"
+                    mode="popup"
+                  >
+                    <DxPopup :show-title="true" :width="800" :height="600" title="Ekstra Tanımlar" />
+                    <DxForm>
+                      <DxItem :col-count="2" :col-span="2" item-type="group">
+                        <DxItem data-field="ekstraId">
+                          <DxRequiredRule />
+                        </DxItem>
+                        <DxItem data-field="value">
+                          <DxRequiredRule />
+                        </DxItem>
+                      </DxItem>
+                    </DxForm>
+                  </DxEditing>
+                  <DxColumn
+                    cellTemplate="ekstraTemp"
+                    caption="Ekstra Tanımı"
+                    :allow-editing="false"
+                  />
+                  <template #ekstraTemp="{ data }">
+                    <div class="vx-row">
+                      <div class="vx-col w-full">
+                        <vs-select
+                          disabled
+                          class="selectExample"
+                          v-model="data.data.ekstraId"
+                          width="100%"
+                        >
+                          <vs-select-item
+                            :key="index"
+                            :value="item.id"
+                            :text="item.ekstraName"
+                            v-for="(item, index) in ekstras"
+                          />
+                        </vs-select>
+                      </div>
+                    </div>
+                  </template>
+
+                  <DxColumn data-field="value" caption="Değer" :visible="false" />
+
+                  <DxColumn data-field="ekstraId" caption="Ekstra Tanımlar" :visible="false">
+                    <DxLookup :data-source="ekstras" value-expr="id" display-expr="ekstraName" />
+                  </DxColumn>
+                  <DxFilterRow :visible="true" />
+                  <DxFilterPanel :visible="true" />
+
+                  <DxHeaderFilter :visible="true" />
+
+                  <DxPaging :page-size="20" />
+
+                  <DxColumnFixing :enabled="true" />
+
+                  <DxColumnChooser :enabled="true" />
+                  <DxGroupPanel :visible="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+
+                  <DxGroupPanel :visible="true" />
+                  <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
+                  <DxGrouping :auto-expand-all="true" />
+                </DxDataGrid>
+              </div>
+            </div>
+          </vx-card>
+        </div>
+      </vs-tab>
     </vs-tabs>
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="showWarning">
       <span>
@@ -350,6 +448,7 @@ export default {
   data() {
     return {
       profileInfo: {},
+      ekstras: {},
       showWarning: false,
       erpUserIdentify: {},
       showErpUser: false,
@@ -363,6 +462,7 @@ export default {
       },
       simpleProducts: [{ selection: "Hayır" }, { selection: "Evet" }],
       dataSource: [],
+      ekstraSource: [],
       emailTanimRequest: {
         email: "",
         password: "",
@@ -370,6 +470,11 @@ export default {
         port: "",
         bcc: "",
         displayName: ""
+      },
+      userEkstraRequest: {
+        userId: 0,
+        ekstraId: 0,
+        value: ""
       }
     };
   },
@@ -378,13 +483,95 @@ export default {
       return this.$store.state.windowWidth < 768;
     }
   },
+  mounted() {
+    var user = JSON.parse(localStorage.getItem("UserData"));
+    this.userEkstraRequest.userId = user.id;
+  },
   created() {
     this.getProfile();
     this.getErpUserIdentify();
     this.getNotificationAccess();
     this.getEmailTanim();
+    this.getEkstras();
+    this.getUserEkstras();
   },
   methods: {
+    async editRecordUser(e) {
+      let editRecordRequest = {
+        id: e.data.id,
+        userId: this.userEkstraRequest.userId,
+        value: e.data.value
+      };
+      this.$http
+        .post("v1/User/UpdateUserEkstra", editRecordRequest)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: " Tanımlama başarılı.",
+            color: "success",
+            position: "top-center"
+          });
+          this.getUserEkstras();
+          this.$vs.loading.close();
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.getUserEkstras();
+          this.$vs.loading.close();
+        });
+    },
+    async newRecordUser(e) {
+      this.userEkstraRequest.ekstraId = e.data.ekstraId;
+      this.userEkstraRequest.value = e.data.value;
+
+      this.$http
+        .post("v1/User/AddUserEkstra", this.userEkstraRequest)
+        .then(response => {
+          if (response.data.succeeded == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: " Tanımlama başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            this.getUserEkstras();
+            this.$vs.loading.close();
+          } else {
+            console.log(response);
+            this.$vs.notify({
+              title: "Hata",
+              text: response.data.message,
+              color: "danger",
+              position: "top-center"
+            });
+            this.getUserEkstras();
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.getUserEkstras();
+          this.$vs.loading.close();
+        });
+    },
+    async getUserEkstras() {
+      var response = await this.$http.get("v1/User/GetAllUserEkstras");
+      this.ekstraSource = response.data.data;
+      console.log(this.ekstraSource);
+    },
+    async getEkstras() {
+      var response = await this.$http.get("v1/User/GetAllEkstras");
+      this.ekstras = response.data.data;
+    },
     async getProfile() {
       var response = await this.$http.get("v1/User/GetProfileInfo");
       this.profileInfo = response.data.data;

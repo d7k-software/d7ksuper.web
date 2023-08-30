@@ -267,6 +267,11 @@ const router = new Router({
           name: "b2b_users",
           component: () => import(/*webpackChunkName:"b2b_users"*/"./views/system/b2b_users.vue"),
         },
+        {
+          path: "/system/system_soapAction",
+          name: "system_soapAction",
+          component: () => import(/*webpackChunkName:"system_soapAction"*/"./views/system/system_soapAction.vue"),
+        },
 
       ],
     },
