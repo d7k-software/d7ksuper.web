@@ -548,6 +548,8 @@
     <skt-gecen-urunler v-if="type == 0 && comp.key == 'SKTGecenUrunler'" :comp="comp" />
     <uss-raporu-bayi v-if="type == 0 && comp.key == 'USSRaporuBayivePlesiyerBazli'" :comp="comp" />
 
+    <izin-surecleri v-if="type == 0 && comp.key == 'izinSurecleri'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -681,6 +683,10 @@ export default {
 
     // D7K Sayfaları
 
+    "izin-surecleri": () =>
+      import(
+        /*webpackChunkName:"izinSurecleri"*/ "../cusomview/izinSurecleri.vue"
+      ),
     "satin-alma-siparisi": () =>
       import(
         /*webpackChunkName:"SatinalmaSiparisi"*/ "../cusomview/SatinalmaSiparisi.vue"
