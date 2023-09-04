@@ -482,56 +482,98 @@ export default {
       this.seciliResim = document;
     },
     async okSend() {
-      this.kriterler1 = {
-        metin1: this.selectedMasraf.EVRAKNO.trim(),
-        metin2: "04",
-        queryKey: "MasrafFormuStatuDegistir"
+      var jsonmodel = {
+        VOUCHERNO: this.selectedMasraf.EVRAKNO,
+        GROUP_CODE_01: "04"
       };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          if (response.status == 200) {
-            var cevap = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading();
+
+      try {
+        var request = {
+          FunctionName: "MasrafFormuStatuDegistir",
+          MacroName: "D7KSUP010",
+          JsonParams: JSON.stringify(jsonmodel)
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then(response => {
+            var cevap = JSON.parse(response.data.data);
+
+            if (cevap.result == "false") {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              this.$vs.loading.close();
+              return;
+            }
+            this.$vs.loading.close();
+            notify("İşlem Başarılı", "success", 2000);
             this.onayPopup = false;
             this.ListeleClick();
-            notify("İşlem Başarılı", "success", 2000);
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
           });
+
+        this.$vs.loading.close();
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null
         });
+      }
     },
     async editSend() {
-      this.kriterler1 = {
-        metin1: this.selectedMasraf.EVRAKNO.trim(),
-        metin2: "03",
-        queryKey: "MasrafFormuStatuDegistir"
+      var jsonmodel = {
+        VOUCHERNO: this.selectedMasraf.EVRAKNO,
+        GROUP_CODE_01: "03"
       };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          if (response.status == 200) {
-            var cevap = JSON.parse(response.data.data.dataJson);
+      this.$vs.loading();
+
+      try {
+        var request = {
+          FunctionName: "MasrafFormuStatuDegistir",
+          MacroName: "D7KSUP010",
+          JsonParams: JSON.stringify(jsonmodel)
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then(response => {
+            var cevap = JSON.parse(response.data.data);
+
+            if (cevap.result == "false") {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              this.$vs.loading.close();
+              return;
+            }
+            this.$vs.loading.close();
+            notify("İşlem Başarılı", "success", 2000);
             this.duzeltPopup = false;
             this.ListeleClick();
-            notify("İşlem Başarılı", "success", 2000);
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
           });
+
+        this.$vs.loading.close();
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null
         });
+      }
     },
     //3.secme alanı satırı direk doldurma
     async detaygor(detay) {

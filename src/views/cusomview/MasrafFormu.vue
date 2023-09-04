@@ -752,29 +752,75 @@ export default {
         return;
       }
 
-      this.kriterler1 = {
-        metin1: this.selectedMasraf.EVRAKNO.trim(),
-        metin2: "02",
-        queryKey: "MasrafFormuStatuDegistir"
+      var jsonmodel = {
+        VOUCHERNO: this.selectedMasraf.EVRAKNO,
+        GROUP_CODE_01: "02"
       };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          if (response.status == 200) {
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.ListeleClick();
+      this.$vs.loading();
+
+      try {
+        var request = {
+          FunctionName: "MasrafFormuStatuDegistir",
+          MacroName: "D7KSUP010",
+          JsonParams: JSON.stringify(jsonmodel)
+        };
+        await this.$http
+          .post("Com/MacroRunnerWithAuth", request)
+          .then(response => {
+            var cevap = JSON.parse(response.data.data);
+
+            if (cevap.result == "false") {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              this.$vs.loading.close();
+              return;
+            }
+            this.$vs.loading.close();
             notify("İşlem Başarılı", "success", 2000);
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
+            var cevap = JSON.parse(response.data.data);
+            this.ListeleClick();
           });
+
+        this.$vs.loading.close();
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null
         });
+      }
+
+      // this.kriterler1 = {
+      //   metin1: this.selectedMasraf.EVRAKNO.trim(),
+      //   metin2: "02",
+      //   queryKey: "MasrafFormuStatuDegistir"
+      // };
+      // await this.$http
+      //   .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+      //   .then(response => {
+      //     if (response.status == 200) {
+      //       var cevap = JSON.parse(response.data.data.dataJson);
+      //       this.ListeleClick();
+      //       notify("İşlem Başarılı", "success", 2000);
+      //     }
+      //   })
+      //   .catch(error => {
+      //     this.$vs.loading.close();
+      //     this.$vs.notify({
+      //       title: "Hata",
+      //       text: error.response.data.Message,
+      //       color: "red",
+      //       position: "top-center"
+      //     });
+      //   });
     },
     async dateChange() {
       var tarih = moment(new Date(this.masrafDetay.TARIH)).format("YYYY/MM/DD");
