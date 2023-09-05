@@ -27,12 +27,7 @@
               :allow-deleting="true"
               mode="popup"
             >
-              <DxPopup
-                :show-title="true"
-                :width="800"
-                :height="300"
-                title="Kullanıcı Bilgileri"
-              />
+              <DxPopup :show-title="true" :width="800" :height="300" title="Kullanıcı Bilgileri" />
               <DxForm>
                 <DxItem :col-count="2" :col-span="2" item-type="group">
                   <DxItem data-field="reftexT02">
@@ -42,24 +37,19 @@
                     <DxRequiredRule />
                     <DxEmailRule />
                   </DxItem>
-                  <DxItem data-field="reftexT01" :visible="false">
+                  <DxItem data-field="reftexT01">
                     <DxRequiredRule />
                   </DxItem>
                 </DxItem>
               </DxForm>
             </DxEditing>
-            <DxColumn
-              data-field="reftexT01"
-              caption="Rol Bİlgisi"
-              :allow-editing="false"
-            />
+
+            <DxColumn data-field="reftexT01" caption="Rol Bilgisi">
+              <DxLookup :data-source="Roletanimlar" display-expr="KOD" value-expr="KOD" />
+            </DxColumn>
 
             <DxColumn data-field="reftexT02" caption="Kanal">
-              <DxLookup
-                :data-source="roles"
-                display-expr="KOD"
-                value-expr="KOD"
-              />
+              <DxLookup :data-source="roles" display-expr="KOD" value-expr="KOD" />
             </DxColumn>
 
             <DxColumn data-field="reftexT03" caption="E-Posta" />
@@ -85,10 +75,7 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
@@ -125,7 +112,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -138,9 +125,6 @@ import DxCheckBox from "devextreme-vue/check-box";
 import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 export default {
   props: ["url", "comp"],
   components: {
@@ -176,7 +160,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging,
+    DxPaging
   },
   data() {
     return {
@@ -185,47 +169,46 @@ export default {
       users: [],
       dataSource: [],
       roles: [],
+      Roletanimlar: [],
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
-      },
+        offset: { y: 10 }
+      }
     };
   },
 
-  async created() {
-    await this.getSelectRole();
-    await this.getKanallariGetir();
-  },
+  async created() {},
   methods: {
     async newRecord(e) {
       this.$vs.loading();
 
       let newRecordRequest = {
-        REFTEXT01: this.role,
+        REFTEXT01: e.data.reftexT01,
         REFTEXT02: e.data.reftexT02,
-        REFTEXT03: e.data.reftexT03,
+        REFTEXT03: e.data.reftexT03
       };
 
       this.$http
         .post("GenelAmacli/Create", newRecordRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı kaydı başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
+          this.getSelectRole();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -236,7 +219,7 @@ export default {
 
       let newRecordRequest = {
         id: e.data.id,
-        REFTEXT01: this.role,
+        REFTEXT01: e.data.reftexT01,
         REFTEXT02: e.data.reftexT02,
         REFTEXT03: e.data.reftexT03,
         REFTEXT04: "",
@@ -245,31 +228,30 @@ export default {
         REFTEXT07: "",
         REFTEXT08: "",
         REFTEXT09: "",
-        REFTEXT10: "",
+        REFTEXT10: ""
       };
 
       this.$http
         .put("GenelAmacli/Update", newRecordRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı güncellendi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
-          this.InitUsers();
+          this.getSelectRole();
         })
-        .catch((error) => {
-          window.setTimeout(function () {
+        .catch(error => {
+          window.setTimeout(function() {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
-          this.InitUsers();
         });
     },
 
@@ -277,23 +259,23 @@ export default {
       this.$vs.loading();
       this.$http
         .delete("GenelAmacli/Delete?id=" + e.data.id)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı silindi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
-          this.InitUsers();
+          this.getSelectRole();
+          this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
-          this.InitUsers();
         });
     },
 
@@ -301,27 +283,31 @@ export default {
       this.$vs.loading();
 
       try {
-        var response = await this.$http.get(
-          "GenelAmacli/GetByRef01?ref01=" + this.role
-        );
-        if (response.status == 200) {
-          this.users = response.data;
-        } else {
-          this.$vs.notify({
-            title: "Hata",
-            text: response.data,
-            color: "danger",
-            position: "top-center",
-          });
+        var ListData = [];
+        var roller = this.Roletanimlar;
+
+        for (var i = 0; i < roller.length; i++) {
+          await this.$http
+            .get("GenelAmacli/GetByRef01?ref01=" + roller[i].KOD)
+            .then(response => {
+              if (response.status == 200) {
+                var satirlar = response.data;
+                for (var i = 0; i < satirlar.length; i++) {
+                  ListData.push(satirlar[i]);
+                }
+              }
+            });
+          this.$vs.loading.close();
+          console.log(ListData);
+          this.users = ListData;
         }
-        this.$vs.loading.close();
       } catch (e) {
         this.$vs.loading.close();
         this.$vs.notify({
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -331,7 +317,7 @@ export default {
       this.control = false;
       try {
         this.kriterler1 = {
-          queryKey: "KanallariGetir",
+          queryKey: "KanallariGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -344,7 +330,7 @@ export default {
             title: "Hata",
             text: JSON.parse(response.data.data.dataJson),
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -354,12 +340,48 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
+    async getRolleriGetir() {
+      this.$vs.loading();
+      this.control = false;
+      try {
+        this.kriterler1 = {
+          queryKey: "RolleriGetirMailTanimlari"
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        if (response.status == 200) {
+          this.Roletanimlar = JSON.parse(response.data.data.dataJson);
+          this.getSelectRole();
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: JSON.parse(response.data.data.dataJson),
+            color: "danger",
+            position: "top-center"
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
+    }
   },
-  mounted() {},
+  mounted() {
+    this.getKanallariGetir();
+    this.getRolleriGetir();
+  }
 };
 </script>
 
