@@ -39,6 +39,7 @@
             <vs-select-item :value="1" text="ORACLE" />
             <vs-select-item :value="2" text="IBMDB2" />
             <vs-select-item :value="41" text="POSTGRE" />
+            <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
@@ -512,6 +513,7 @@
               <vs-select-item :value="1" text="ORACLE" />
               <vs-select-item :value="2" text="IBMDB2" />
               <vs-select-item :value="41" text="POSTGRE" />
+              <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
             </vs-select>
           </div>
         </div>
@@ -689,6 +691,7 @@
               <vs-select-item :value="1" text="ORACLE" />
               <vs-select-item :value="2" text="IBMDB2" />
               <vs-select-item :value="41" text="POSTGRE" />
+              <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
             </vs-select>
           </div>
         </div>
