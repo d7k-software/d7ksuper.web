@@ -109,9 +109,6 @@ import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 var emitter = require("tiny-emitter/instance");
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
 export default {
   props: ["url", "comp"],
   components: {

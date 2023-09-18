@@ -550,6 +550,9 @@
 
     <izin-surecleri v-if="type == 0 && comp.key == 'izinSurecleri'" :comp="comp" />
 
+    <satis-siparisi v-if="type == 0 && comp.key == 'SatisSiparisi'" :comp="comp" />
+    <satis-siparisi-listesi v-if="type == 0 && comp.key == 'SatisSiparisListesi'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -682,6 +685,14 @@ export default {
       ),
 
     // D7K Sayfaları
+    "satis-siparisi": () =>
+      import(
+        /*webpackChunkName:"SatisSiparisi"*/ "../cusomview/SatisSiparisi.vue"
+      ),
+    "satis-siparisi-listesi": () =>
+      import(
+        /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/SatisSiparisListesi.vue"
+      ),
 
     "izin-surecleri": () =>
       import(
