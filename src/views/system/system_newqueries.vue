@@ -53,6 +53,7 @@
             <vs-select-item :value="1" text="FREEDOM ERP" />
             <vs-select-item :value="2" text="AKINSOFT" />
             <vs-select-item :value="3" text="LOGO ERP" />
+            <vs-select-item :value="4" text="D7KSUPER" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
@@ -197,6 +198,7 @@
                 <span v-if="data.data.erpType == 1">Freedom ERP</span>
                 <span v-if="data.data.erpType == 2">AKINSOFT</span>
                 <span v-if="data.data.erpType == 3">LOGO ERP</span>
+                <span v-if="data.data.erpType == 4">D7KSUPER</span>
               </div>
             </template>
 
@@ -500,6 +502,7 @@
               <vs-select-item :value="1" text="FREEDOM ERP" />
               <vs-select-item :value="2" text="AKINSOFT" />
               <vs-select-item :value="3" text="LOGO ERP" />
+              <vs-select-item :value="4" text="D7KSUPER" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
@@ -678,6 +681,7 @@
               <vs-select-item :value="1" text="FREEDOM ERP" />
               <vs-select-item :value="2" text="AKINSOFT" />
               <vs-select-item :value="3" text="LOGO ERP" />
+              <vs-select-item :value="4" text="D7KSUPER" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
