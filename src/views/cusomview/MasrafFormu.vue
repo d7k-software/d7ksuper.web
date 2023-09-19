@@ -1267,7 +1267,7 @@ export default {
     async evrakYazdir() {
       var etiket = await this.etiketGetir("MasrafFormuYazdir");
       //console.log(etiket);
-      var printContent = await this.icyazdir(etiket.labelData);
+      var printContent = await this.icyazdir(etiket);
 
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
@@ -1286,43 +1286,85 @@ export default {
       var yenisatir = "";
       var formSatir = [];
       var parabirimi = "";
-      satirlar.forEach(s => {
+
+      var etiketAna = etiket.labelData;
+      var etiketKapat = etiket.rowLabelData;
+
+      var satirlarArray = [];
+      var openEtiket = "";
+      var satirTexts = "";
+      var say = 0;
+      for (let i = 0; i < satirlar.length; i++) {
+        say = say + 1;
         yenisatir =
           "<tr><th style='text-align: left;'>@MASRAF</th><th style='text-align: left;'>@ACIKLAMA</th><th style='text-align: left;'>@ODEMETURU</th><th style='text-align: left;'>@FIRMA</th><th style='text-align: left;'>@TARIH</th><th style='text-align: right;'>@TUTAR</th><th style='text-align: left;'>@PBR</th></tr>";
         yenisatir = yenisatir.replaceAll(
           "@MASRAF",
-          s.MASRAFKODU + " - " + s.MASRAFADI
+          satirlar[i].MASRAFKODU + " - " + satirlar[i].MASRAFADI
         );
-        yenisatir = yenisatir.replaceAll("@ACIKLAMA", s.ACIKLAMA);
-        yenisatir = yenisatir.replaceAll("@ODEMETURU", s.ODEMETURU);
+        yenisatir = yenisatir.replaceAll("@ACIKLAMA", satirlar[i].ACIKLAMA);
+
+        yenisatir = yenisatir.replaceAll("@ODEMETURU", satirlar[i].ODEMETURU);
         yenisatir = yenisatir.replaceAll(
           "@FIRMA",
-          s.CARIAD == "" ? s.CARIACIKLAMA : s.CARIAD
+          satirlar[i].CARIAD == ""
+            ? satirlar[i].CARIACIKLAMA
+            : satirlar[i].CARIAD
         );
-        yenisatir = yenisatir.replaceAll("@TARIH", s.TARIH);
-        yenisatir = yenisatir.replaceAll("@TUTAR", s.TUTAR);
-        yenisatir = yenisatir.replaceAll("@PBR", s.PBR);
-        parabirimi = s.PBR;
+        yenisatir = yenisatir.replaceAll("@TARIH", satirlar[i].TARIH);
+        yenisatir = yenisatir.replaceAll("@TUTAR", satirlar[i].TUTAR);
+        yenisatir = yenisatir.replaceAll("@PBR", satirlar[i].PBR);
+        parabirimi = satirlar[i].PBR;
 
-        formSatir.push(yenisatir);
-      });
+        satirTexts = satirTexts + yenisatir;
 
-      formSatir = formSatir.toString().replaceAll(",", "");
-      formSatir =
-        formSatir +
+        if (say == 20 || i == satirlar.length - 1) {
+          satirlarArray.push(satirTexts);
+          satirTexts = "";
+          say = 0;
+        }
+      }
+
+      var diptoplam =
         "<tr><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align:right;'>TOPLAM</th><th style='text-align: right;'>" +
         this.selectedMasraf.DIPTOPLAM +
         "</th><th style='text-align: left;'>" +
         parabirimi +
         "</th></tr>";
-      etiket = etiket.replaceAll("@YeniSatir", formSatir);
-      etiket = etiket.replaceAll("@FORMNO", this.selectedMasraf.EVRAKNO);
-      etiket = etiket.replaceAll("@DEPARTMAN", "");
-      etiket = etiket.replaceAll("@OLUSTURAN", this.selectedMasraf.OLUSTURAN);
-      etiket = etiket.replaceAll("@ONAYLAYAN", this.selectedMasraf.ONAYLAYAN);
-      etiket = etiket.replaceAll("@TARIH", this.selectedMasraf.TARIH);
 
-      return etiket;
+      etiketKapat = etiketKapat.replaceAll(
+        "@FORMNO",
+        this.selectedMasraf.EVRAKNO
+      );
+      etiketKapat = etiketKapat.replaceAll("@DEPARTMAN", "");
+      etiketKapat = etiketKapat.replaceAll(
+        "@OLUSTURAN",
+        this.selectedMasraf.OLUSTURAN
+      );
+      etiketKapat = etiketKapat.replaceAll(
+        "@ONAYLAYAN",
+        this.selectedMasraf.ONAYLAYAN
+      );
+      etiketKapat = etiketKapat.replaceAll("@TARIH", this.selectedMasraf.TARIH);
+
+      for (let a = 0; a < satirlarArray.length; a++) {
+        var form = etiket.labelData;
+        form = form.replaceAll("@YeniSatir", satirlarArray[a]);
+
+        if (a == satirlarArray.length - 1) {
+          form = form.replaceAll("@AltKısım", etiketKapat);
+          form = form.replaceAll("@SonSatir", diptoplam);
+        } else {
+          form = form.replaceAll(
+            "@AltKısım",
+            "<h5 style='text-align:center !important'>Next Page</h5>"
+          );
+        }
+        form = form.replaceAll("@SonSatir", "");
+        openEtiket = openEtiket + form;
+      }
+
+      return openEtiket;
     },
     async etiketGetir(selectedEtiket) {
       var response = await this.$http.get(
