@@ -174,7 +174,7 @@
             <div class="vx-col w-full lg:w-10/12">
               <vs-button
                 size="large"
-                @click="mailSend(data)"
+                @click="sactasarimsec(data)"
                 icon-pack="feather"
                 icon="icon-mail"
                 color="primary"
@@ -252,6 +252,35 @@
         </DxDataGrid>
       </div>
     </vs-popup>
+    <vs-popup title="Saç Tipi Seç" :active.sync="sacTipiPopup">
+      <div class="vx-row w-full">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Saç Tipi Seçim"
+            v-model="seciliSacTipi"
+          >
+            <vs-select-item value="2'li Saç" text="2'li Saç Tasarımı Yoktur" />
+            <vs-select-item value="3'lü Saç" text="3'lü Saç Tasarımı Yoktur" />
+            <vs-select-item value="4'lü Saç" text="4'lü Saç Tasarımı Yoktur" />
+            <vs-select-item value="5'li Saç" text="5'li Saç Tasarımı Yoktur" />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row w-full" style="margin-top:30px">
+        <div class="vx-col w-full">
+          <vs-button
+            class="w-full"
+            size="large"
+            @click="mailSend()"
+            icon-pack="feather"
+            icon="icon-mail"
+            color="success"
+          >Mail Gönder</vs-button>
+        </div>
+      </div>
+    </vs-popup>
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <barcode style="display: none" ref="barcodeGenerator" :value="barcode" tag="img" />
@@ -325,6 +354,7 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import notify from "devextreme/ui/notify";
 
 export default {
   props: ["url", "comp"],
@@ -407,8 +437,11 @@ export default {
       barcode: "bos",
       languages: lang,
       siparisSecPopup: false,
+      sacTipiPopup: false,
+      seciliSatir: "",
       selectedRows: [],
-      etiketler: []
+      etiketler: [],
+      seciliSacTipi: null
     };
   },
 
@@ -431,30 +464,40 @@ export default {
       this.siparisSecPopup = false;
       this.$vs.loading();
 
-      (this.dataSource = new DataSource({
+      this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID"
         })
-      })),
-        (this.kriterler1 = {
-          metin1: seciliMetin,
-          queryKey: "UretimSiparisIsListesi"
-        });
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-
-      var degerT = JSON.parse(response.data.data.dataJson);
-
-      degerT.forEach(or => {
-        this.dataSource
-          .store()
-          .insert(or)
-          .then(() => this.dataSource.reload());
       });
-      this.$vs.loading.close();
+
+      this.kriterler1 = {
+        metin1: seciliMetin,
+        queryKey: "UretimSiparisIsListesi"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var degerT = JSON.parse(response.data.data.dataJson);
+            degerT.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async acikKapaliClick(data) {
       var satir = data.data;
@@ -736,11 +779,26 @@ export default {
           });
       }
     },
+    async sactasarimsec(data) {
+      this.sacTipiPopup = true;
+      this.seciliSacTipi = null;
+      this.seciliSatir = data.data;
+    },
 
-    async mailSend(data) {
-      var satir = data.data;
+    async mailSend() {
+      var satir = this.seciliSatir;
 
+      if (this.seciliSacTipi == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Saç Tasarımı Seçimi Yapınız !!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
       this.$vs.loading();
+      //
       const reqItem = {
         To: "uretim@alaskasogutma.com",
         IsBcc: false,
@@ -754,7 +812,9 @@ export default {
           satir.KOD +
           " Sac Tipi: " +
           satir.SAC_TIPI +
-          " BU PARÇANIN TASARIMI YOKTUR.",
+          " BU PARÇANIN " +
+          this.seciliSacTipi +
+          " TASARIMI YOKTUR.",
         From: "",
         Attrs: []
       };
@@ -762,6 +822,7 @@ export default {
         .post("TopluEmail/MailSend", reqItem)
         .then(response => {
           this.$vs.loading.close();
+          this.sacTipiPopup = false;
           this.$vs.dialog({
             color: "danger",
             title: "Bildirim",
