@@ -1015,12 +1015,27 @@ export default {
         req.push(reqItem);
       });
       // console.log(req);
+      if (this.STOK46E.SIPLEILGILINOTLAR_1 == undefined) {
+        this.STOK46E.SIPLEILGILINOTLAR_1 = " ";
+      }
+      if (this.STOK46E.SIPLEILGILINOTLAR_2 == undefined) {
+        this.STOK46E.SIPLEILGILINOTLAR_2 = " ";
+      }
+      if (this.STOK46E.SIPIALAN == undefined) {
+        this.STOK46E.SIPIALAN = " ";
+      }
       var jsonmodel = {
         EVRAKNO: this.STOK46E.EVRAKNO,
         MUSTERIKODU: this.STOK46E.CH_KODU,
-        SIPLEILGILINOTLAR_1: this.STOK46E.SIPLEILGILINOTLAR_1,
-        SIPLEILGILINOTLAR_2: this.STOK46E.SIPLEILGILINOTLAR_2,
-        SIPIALAN: this.STOK46E.SIPIALAN,
+        SIPLEILGILINOTLAR_1:
+          this.STOK46E.SIPLEILGILINOTLAR_1 == ""
+            ? " "
+            : this.STOK46E.SIPLEILGILINOTLAR_1,
+        SIPLEILGILINOTLAR_2:
+          this.STOK46E.SIPLEILGILINOTLAR_2 == ""
+            ? " "
+            : this.STOK46E.SIPLEILGILINOTLAR_2,
+        SIPIALAN: this.STOK46E.SIPIALAN == "" ? " " : this.STOK46E.SIPIALAN,
         SIPIVEREN: this.STOK46E.SIPIVEREN,
         TARIH: this.STOK46E.TARIH,
         CH_KODU: this.STOK46E.CH_KODU,
@@ -1030,7 +1045,6 @@ export default {
         data: req
       };
       var jsonconvert = JSON.stringify(jsonmodel);
-
       var request = {
         FunctionName: "SatinalmaSiparisiOlustur",
         MacroName: "D7KSUP011",
@@ -1039,10 +1053,12 @@ export default {
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
       //console.log(response);
       this.$vs.loading.close();
       if (response == null) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
@@ -1054,6 +1070,7 @@ export default {
       }
 
       if (response.result == false) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
@@ -1062,6 +1079,7 @@ export default {
           accept: null
         });
       } else {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "success",
           title: "Başarılı",

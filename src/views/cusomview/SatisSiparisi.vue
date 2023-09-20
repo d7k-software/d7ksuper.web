@@ -964,14 +964,14 @@ export default {
         notify("Lütfen Para Birimi Seçiniz!", "error", 2222);
         return;
       }
-      if (this.STOK40E.SIPIVEREN == "" || this.STOK40E.SIPIVEREN == null) {
-        notify(
-          "Lütfen Sipariş Veren Personel Bilgisini Giriniz..",
-          "error",
-          2222
-        );
-        return;
-      }
+      // if (this.STOK40E.ALAN == "" || this.STOK40E.ALAN == null) {
+      //   notify(
+      //     "Lütfen Sipariş Alan Personel Bilgisini Giriniz..",
+      //     "error",
+      //     2222
+      //   );
+      //   return;
+      // }
 
       var satirdata = this.dataSource.store()._array;
       for (let i = 0; i < satirdata.length; i++) {
@@ -1014,13 +1014,28 @@ export default {
         };
         req.push(reqItem);
       });
-      // console.log(req);
+      if (this.STOK40E.SIPLEILGILINOTLAR_1 == undefined) {
+        this.STOK40E.SIPLEILGILINOTLAR_1 = " ";
+      }
+      if (this.STOK40E.SIPLEILGILINOTLAR_2 == undefined) {
+        this.STOK40E.SIPLEILGILINOTLAR_2 = " ";
+      }
+      if (this.STOK40E.SIPIALAN == undefined) {
+        this.STOK40E.SIPIALAN = " ";
+      }
+      // console.log(req); this.seciliSatir.SIPARIS_NO == null ? "" : this.seciliSatir.SIPARIS_NO
       var jsonmodel = {
         EVRAKNO: this.STOK40E.EVRAKNO,
         MUSTERIKODU: this.STOK40E.CH_KODU,
-        SIPLEILGILINOTLAR_1: this.STOK40E.SIPLEILGILINOTLAR_1,
-        SIPLEILGILINOTLAR_2: this.STOK40E.SIPLEILGILINOTLAR_2,
-        SIPIALAN: this.STOK40E.SIPIALAN,
+        SIPLEILGILINOTLAR_1:
+          this.STOK40E.SIPLEILGILINOTLAR_1 == ""
+            ? " "
+            : this.STOK40E.SIPLEILGILINOTLAR_1,
+        SIPLEILGILINOTLAR_2:
+          this.STOK40E.SIPLEILGILINOTLAR_2 == ""
+            ? " "
+            : this.STOK40E.SIPLEILGILINOTLAR_2,
+        SIPIALAN: this.STOK40E.SIPIALAN == "" ? " " : this.STOK40E.SIPIALAN,
         SIPIVEREN: this.STOK40E.SIPIVEREN,
         TARIH: this.STOK40E.TARIH,
         CH_KODU: this.STOK40E.CH_KODU,
@@ -1039,10 +1054,12 @@ export default {
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
       //console.log(response);
       this.$vs.loading.close();
       if (response == null) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
@@ -1054,6 +1071,7 @@ export default {
       }
 
       if (response.result == false) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
@@ -1062,6 +1080,7 @@ export default {
           accept: null
         });
       } else {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "success",
           title: "Başarılı",
