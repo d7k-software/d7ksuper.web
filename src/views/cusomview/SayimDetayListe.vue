@@ -12,16 +12,13 @@
         >
           <vs-select-item
             :key="index"
-            :value="item.Id"
-            :text="item.Id.trim() + ' - ' + item.Ad.trim()"
+            :value="item.ID"
+            :text="item.ID.trim() + ' - ' + item.AD.trim()"
             v-for="(item, index) in sayimlar"
           />
         </vs-select>
       </div>
-      <div
-        class="vx-col w-full lg:w-1/12"
-        style="float: right; margin-top: 19px"
-      >
+      <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
@@ -56,73 +53,28 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            :allow-deleting="false"
-          />
+          <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
           <DxColumn data-field="SAYAN" caption="Sayan" :allow-editing="false" />
 
-          <DxColumn
-            :width="130"
-            data-field="EVRAKNO"
-            caption="Evrak No"
-            :allow-editing="false"
-          />
+          <DxColumn :width="130" data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
           <DxColumn data-field="DEPO" caption="Depo" :allow-editing="false" />
-          <DxColumn
-            data-field="KOD"
-            caption="Stok Kod"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="KOD" caption="Stok Kod" :allow-editing="false" />
           <DxColumn data-field="AD" caption="Stok Ad" :allow-editing="false" />
-          <DxColumn
-            data-field="LOTNUMBER"
-            caption="Lot No"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="ESKI_LOTNUMBER"
-            caption="Eski Lot"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" />
+          <DxColumn data-field="ESKI_LOTNUMBER" caption="Eski Lot" :allow-editing="false" />
 
-          <DxColumn
-            data-field="SERINO"
-            caption="Seri No"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="LOCATION1"
-            caption="L1"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="LOCATION2"
-            caption="L2"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="LOCATION3"
-            caption="L3"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="LOCATION4"
-            caption="L4"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
+          <DxColumn data-field="LOCATION1" caption="L1" :allow-editing="false" />
+          <DxColumn data-field="LOCATION2" caption="L2" :allow-editing="false" />
+          <DxColumn data-field="LOCATION3" caption="L3" :allow-editing="false" />
+          <DxColumn data-field="LOCATION4" caption="L4" :allow-editing="false" />
           <DxColumn
             data-field="STOK_MIKTAR"
             caption="Stok Miktar"
             format="#,##0.###"
-            dataType="number"
+            data-type="number"
           />
-          <DxColumn
-            data-field="SF_UNIT"
-            caption="Birim"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
 
           <DxColumn
             :width="90"
@@ -170,35 +122,19 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDelete"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDelete">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="sayimSil()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="sayimSil()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -234,7 +170,7 @@ import {
   DxAsyncRule,
   DxTotalItem,
   DxSummary,
-  DxGroupItem,
+  DxGroupItem
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -293,7 +229,7 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker,
+    DatePicker
   },
   data() {
     return {
@@ -301,14 +237,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
       languages: lang,
@@ -317,7 +253,7 @@ export default {
       selectedSayim: "",
       yetkiBilgisi: "yok",
       popupDelete: false,
-      selectedRow: [],
+      selectedRow: []
     };
   },
   mounted() {
@@ -338,28 +274,28 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
         metin1: this.selectedSayim,
-        queryKey: "Saym11DetaySonucRaporu",
+        queryKey: "Saym11DetaySonucRaporu"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -367,36 +303,37 @@ export default {
             });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
     async sayimlariGetir() {
       this.kriterler1 = {
-        queryKey: "Saym11SayimListesi",
+        queryKey: "Saym11SayimListesi"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.sayimlar = JSON.parse(response.data.data.dataJson);
+      console.log(response);
     },
     async sayimSil() {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.selectedRow.EVRAKNO,
         metin2: this.selectedRow.TRNUM,
-        queryKey: "Saym11DetaySonucRaporuSatirSil",
+        queryKey: "Saym11DetaySonucRaporuSatirSil"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async (response) => {
+        .then(async response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.dataSource.store().remove(this.selectedRow.ID);
@@ -407,17 +344,17 @@ export default {
               title: "Başarılı",
               text: "Silme İşlemi Tamamlandı.",
               acceptText: "Kapat",
-              accept: null,
+              accept: null
             });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -427,21 +364,19 @@ export default {
 
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then((cevapYetkisi) => {
+        .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          var yetkili = yetkiKontrol.filter(
-            (x) => x.key == "SayimSilmeYetkisi"
-          );
+          var yetkili = yetkiKontrol.filter(x => x.key == "SayimSilmeYetkisi");
           var yetkililer = yetkili[0].value.split("|");
-          var say = yetkililer.filter((s) => s == userData.email);
+          var say = yetkililer.filter(s => s == userData.email);
           if (say.length > 0) {
             this.yetkiBilgisi = "var";
           }
         });
 
       return;
-    },
-  },
+    }
+  }
 };
 </script> 
 <style type="text/css">

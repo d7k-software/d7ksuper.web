@@ -22,8 +22,8 @@
         >
           <vs-select-item
             :key="index"
-            :value="item.Id"
-            :text="item.Id.trim() + ' - ' + item.Ad.trim()"
+            :value="item.ID"
+            :text="item.ID.trim() + ' - ' + item.AD.trim()"
             v-for="(item, index) in sayimlar"
           />
         </vs-select>
