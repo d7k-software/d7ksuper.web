@@ -685,6 +685,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "uss-raporu-bayi": () =>
+      import(
+        /*webpackChunkName:"USSRaporuBayivePlesiyerBazli"*/ "../cusomview/USSRaporuBayivePlesiyerBazli.vue"
+      ),
     "satis-siparisi": () =>
       import(
         /*webpackChunkName:"SatisSiparisi"*/ "../cusomview/SatisSiparisi.vue"

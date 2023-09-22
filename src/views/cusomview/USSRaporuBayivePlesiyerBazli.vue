@@ -54,6 +54,48 @@
         <DxColumn data-field="ID" caption="ID" :visible="false" />
 
         <DxColumn
+          data-field="BOLGE_YONETICISI"
+          caption="Bölge Yöneticisi"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+
+        <DxColumn
+          data-field="SISNET_BAYI_ID"
+          caption="Bayi Id"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          data-field="BAYI_ADI"
+          caption="Bayi Ad"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+
+        <DxColumn
+          data-field="PLASIYER_ID"
+          caption="Plasiyer Id"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          data-field="PLASIYER_ADI"
+          caption="Plasiyer Ad"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
           data-field="KOD"
           caption="Uçantay Kodu"
           alignment="center"
@@ -123,6 +165,17 @@
             :allow-editing="false"
             :allow-filtering="false"
           />
+
+          <DxColumn
+            :width="120"
+            format="#,##0.##"
+            alignment="center"
+            data-type="number"
+            data-field="SISNETARACSTOK"
+            caption="Sisnet Araç"
+            :allow-editing="false"
+            :allow-filtering="false"
+          />
         </DxColumn>
 
         <DxColumn
@@ -181,31 +234,7 @@
           :visible="true"
           :allow-filtering="false"
         />
-        <DxColumn
-          :width="60"
-          :fixed="true"
-          fixedPosition="right"
-          cellTemplate="popupTemp"
-          :visible="false"
-        ></DxColumn>
 
-        <template #popupTemp="{ data }">
-          <div class="row">
-            <vs-button
-              style="
-                padding: 0.15rem 2rem !important;
-                padding-left: 0px !important;
-                width: 40px;
-              "
-              color="success"
-              @click="detaySec(data), (detaySecPopup = true)"
-            >
-              <vx-tooltip text="Satır Kopyala" style="text-align: center; margin: auto">
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
-              </vx-tooltip>
-            </vs-button>
-          </div>
-        </template>
         <template #uctdevirtemplate="{ data }">
           <div>
             <div
@@ -301,72 +330,6 @@
         </template>
       </DxDataGrid>
     </div>
-    <!--  -->
-    <vs-popup fullscreen title="Detay Görüntüle" :active.sync="detaySecPopup">
-      <div class="vx-row w-full" style="width: 100%; margin: 0px">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="sisnetSatislardetay"
-          :show-borders="true"
-          :remote-operations="false"
-          :column-min-width="100"
-          :show-row-lines="true"
-          :word-wrap-enabled="true"
-        >
-          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
-
-          <DxPaging :enabled="false" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-
-          <DxColumn data-field="DS_BAYI" caption="Bayi Adı" :allow-editing="false" :visible="true" />
-          <DxColumn
-            data-field="DS_GEOCODE"
-            caption="GeoCode"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="DS_MAMUL"
-            caption="Ürün Adı"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="MAMUL_NO"
-            caption="Ürün Kod"
-            :allow-editing="false"
-            :visible="true"
-          />
-
-          <DxColumn data-field="ID_BAYI" caption="Bayi No" :allow-editing="false" :visible="true" />
-          <DxColumn
-            data-field="ID_CARIKOD"
-            caption="Cari No"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="ID_SIRKET"
-            caption="Bayi No"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
-
-          <DxColumn
-            data-field="FATURA_TARIHI"
-            caption="Fatura Tarihi"
-            data-type="date"
-            format="dd/MM/yyyy"
-            :allow-editing="false"
-            :visible="true"
-          />
-        </DxDataGrid>
-      </div>
-    </vs-popup>
   </div>
 </template>
 
@@ -402,23 +365,17 @@ import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import { Workbook } from "exceljs";
-import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
 import DxDateBox from "devextreme-vue/date-box";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
-import notify from "devextreme/ui/notify";
-import moment from "moment";
 import GrupPopup from "../grupPopup.vue";
 import DxList from "devextreme-vue/list";
-import DataSource from "devextreme/data/data_source";
-import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
 import DxSelectBox from "devextreme-vue/select-box";
@@ -436,15 +393,9 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
 import ozelLoading from "../../components/ozelLoading";
 
 var convert = require("xml-js");
-var emitter = require("tiny-emitter/instance");
-
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
 
 export default {
   props: ["url", "comp"],
@@ -503,6 +454,7 @@ export default {
   },
   data() {
     return {
+      pageSizes: [50, 100, 200, 500],
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
@@ -764,7 +716,7 @@ export default {
             ? ""
             : dbdat.reftexT08;
       });
-
+      //console.log(satirlar);
       stepBar.$data.activeStep = 1;
       await this.SoapServisiCalistirma(responseData.data);
 
@@ -783,6 +735,7 @@ export default {
         or.SISNETSTOK = 0;
         or.SISTEMHIZ = 0;
         or.SISNETHIZ = 0;
+        or.SISNETARACSTOK = 0;
 
         this.sistemStoklar
           .filter(
@@ -866,10 +819,45 @@ export default {
 
         or.NOKTASAYISI = rekrarReq.length;
       });
-      ozelLoading.close();
 
-      this.dataSource = satirlar;
+      var tumData = this.sisnetAracStoklari;
+
+      for (var i = 0; i < tumData.length; i++) {
+        if (tumData[i] != undefined) {
+          if (tumData[i].MAMUL_NO != "" || tumData[i].MAMUL_NO != undefined) {
+            var satir = satirlar.filter(
+              s =>
+                s.KOD == tumData[i].MAMUL_NO ||
+                s.KOD2 == tumData[i].MAMUL_NO ||
+                s.KOD3 == tumData[i].MAMUL_NO ||
+                s.KOD4 == tumData[i].MAMUL_NO ||
+                s.KOD5 == tumData[i].MAMUL_NO
+            );
+            tumData[i].AD = satir[0].AD;
+            tumData[i].ADET_MIKTAR = satir[0].ADET_MIKTAR;
+            tumData[i].ICPIYASAKOD = satir[0].ICPIYASAKOD;
+            tumData[i].KANAL = satir[0].KANAL;
+            tumData[i].KOD = satir[0].KOD;
+            tumData[i].KOD2 = satir[0].KOD2;
+            tumData[i].KOD3 = satir[0].KOD3;
+            tumData[i].KOD4 = satir[0].KOD4;
+            tumData[i].KOD5 = satir[0].KOD5;
+            tumData[i].MIKTAR = satir[0].MIKTAR;
+            tumData[i].NOKTASAYISI = satir[0].NOKTASAYISI;
+            tumData[i].SISNETHIZ = satir[0].SISNETHIZ;
+            tumData[i].SISNETSTOK = satir[0].SISNETSTOK;
+            tumData[i].SISTEMHIZ = satir[0].SISTEMHIZ;
+            tumData[i].SISTEMSTOK = satir[0].SISTEMSTOK;
+            tumData[i].UCANTAYHIZ = satir[0].UCANTAYHIZ;
+            //Arac Stok
+            tumData[i].SISNETARACSTOK = tumData[i].KOLI;
+          }
+        }
+      }
       console.log(satirlar);
+      console.log(tumData);
+      this.dataSource = tumData;
+      ozelLoading.close();
     },
 
     async SoapServisiCalistirma(satirlar) {
@@ -1054,7 +1042,7 @@ export default {
       };
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "QueryKey",
-        Value: "UcantaySisnetSistem36"
+        Value: "UcantaySisnetSistem36_1"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
@@ -1067,6 +1055,7 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetAracStoklari = sqlResult.data;
+      //console.log(this.sisnetAracStoklari);
     },
     async SisnetSatislarOracleIstek(tumkodlar) {
       var uzakKaynakCalistirmaIstegi = {
