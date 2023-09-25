@@ -1099,13 +1099,20 @@ export default {
   },
   created() {
     this.page = this.$route.params.paramsId;
-
+    var uData = JSON.parse(localStorage.getItem("UserData"));
     //sadece menü bazında
-
     this.$http.post("Hareket", {
       menu: this.comp.name,
       platform: "Web"
     });
+
+    this.$http
+      .get(`v1/Account/UserActive?email=` + uData.email)
+      .then(response => {
+        if (response.data == false) {
+          localStorage.removeItem("UserToken");
+        }
+      });
   }
 };
 </script>
