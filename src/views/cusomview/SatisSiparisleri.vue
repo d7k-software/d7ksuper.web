@@ -948,12 +948,12 @@ export default {
       });
 
       this.selectedRow = data.data;
-      console.log(this.selectedRow);
+      //console.log(this.selectedRow);
 
       this.evrakaciklama = "";
 
       this.evrakaciklama = this.selectedRow.SIPLEILGILINOTLAR_4;
-      console.log(this.evrakaciklama);
+      // console.log(this.evrakaciklama);
       this.kriterler1 = {
         metin1: this.selectedRow.EVRAKNO.trim(),
         queryKey: "STOK40_EvraklariDetay"

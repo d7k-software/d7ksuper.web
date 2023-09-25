@@ -17,8 +17,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <div class="vx-row" v-if="comp.key == 'IadeUnsuitabilityCategory1'">
@@ -38,8 +37,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <div class="vx-row" v-if="comp.key == 'IadeUnsuitabilityCategory2'">
@@ -70,8 +68,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <div class="vx-row" v-if="comp.key == 'IadeUnsuitabilitySection'">
@@ -107,8 +104,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <div class="vx-row" v-if="comp.key == 'IadeUnsuitabilityError'">
@@ -128,8 +124,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <!-- iade Modülü bitti Uygunsuzluk Başladı -->
@@ -151,8 +146,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
 
@@ -173,8 +167,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
 
@@ -206,8 +199,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
 
@@ -230,11 +222,7 @@
       </div>
       <div class="vx-col sm:w-1/4 w-full mb-2">
         <br />
-        <vs-input
-          class="w-full"
-          label-placeholder="Bölüm"
-          v-model="addSectionRequest.sectionName"
-        />
+        <vs-input class="w-full" label-placeholder="Bölüm" v-model="addSectionRequest.sectionName" />
       </div>
       <div class="vx-col sm:w-1/4 w-full mb-2">
         <br />
@@ -244,18 +232,13 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
     <div class="vx-row" v-if="comp.key == 'UnsuitabilityError'">
       <div class="vx-col sm:w-1/4 w-full mb-2">
         <br />
-        <vs-input
-          class="w-full"
-          label-placeholder="Hata Kaynağı"
-          v-model="addSourceOfError.name"
-        />
+        <vs-input class="w-full" label-placeholder="Hata Kaynağı" v-model="addSourceOfError.name" />
       </div>
       <div class="vx-col sm:w-1/4 w-full mb-2">
         <br />
@@ -265,8 +248,7 @@
           style="margin-top: -1% !important; padding: 0.7rem 2rem !important"
           type="filled"
           @click="createApi()"
-          >Kaydet</vs-button
-        >
+        >Kaydet</vs-button>
       </div>
     </div>
 
@@ -290,11 +272,7 @@
         key-expr="id"
       >
         <DxPaging :page-size="10" />
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="10"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" allowed-page-sizes="10" :show-info="true" />
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
         <DxGroupPanel :visible="true" />
@@ -306,19 +284,11 @@
         <template #actionCellTemplate="{ data }">
           <div class="flex flex-wrap">
             <vs-chip color="primary">
-              <vs-avatar
-                icon-pack="feather"
-                icon="icon-edit"
-                @click="selectDetails(data.data)"
-              />
+              <vs-avatar icon-pack="feather" icon="icon-edit" @click="selectDetails(data.data)" />
               <span>Düzenle</span>
             </vs-chip>
             <vs-chip color="primary">
-              <vs-avatar
-                icon-pack="feather"
-                icon="icon-delete"
-                @click="selectPopup(data.data.id)"
-              />
+              <vs-avatar icon-pack="feather" icon="icon-delete" @click="selectPopup(data.data.id)" />
               <span>Sil</span>
             </vs-chip>
           </div>
@@ -326,12 +296,7 @@
       </DxDataGrid>
     </vx-card>
 
-    <vs-popup
-      class="holamundo"
-      title="Tezgah Düzenle"
-      height="auto"
-      :active.sync="popupActivo"
-    >
+    <vs-popup class="holamundo" title="Tezgah Düzenle" height="auto" :active.sync="popupActivo">
       <div v-if="comp.key == 'IadeUnsuitabilityCategory1'">
         <vs-input
           class="w-full"
@@ -339,9 +304,7 @@
           v-model="addIadeCategory1Request.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'IadeUnsuitabilityCategory2'">
         <v-select
@@ -359,9 +322,7 @@
           v-model="addIadeCategory2Request.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'IadeUnsuitabilitySection'">
         <vs-input
@@ -382,9 +343,7 @@
           v-model="addIadeSectionRequest.sectionName"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'IadeUnsuitabilityError'">
         <vs-input
@@ -393,9 +352,7 @@
           v-model="addIadeSourceOfError.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
 
       <!-- İade Bitti -->
@@ -406,9 +363,7 @@
           v-model="addQualificationRequest.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'UnsuitabilityCategory1'">
         <vs-input
@@ -417,9 +372,7 @@
           v-model="addCategory1Request.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'UnsuitabilityCategory2'">
         <v-select
@@ -437,9 +390,7 @@
           v-model="addCategory2Request.name"
         />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'UnsuitabilitySection'">
         <vs-input
@@ -454,50 +405,27 @@
           v-model="addSectionRequest.emailAddress"
         />
         <br />
-        <vs-input
-          class="w-full"
-          label-placeholder="Bölüm"
-          v-model="addSectionRequest.sectionName"
-        />
+        <vs-input class="w-full" label-placeholder="Bölüm" v-model="addSectionRequest.sectionName" />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
       <div v-if="comp.key == 'UnsuitabilityError'">
-        <vs-input
-          class="w-full"
-          label-placeholder="Hata Kaynağı"
-          v-model="addSourceOfError.name"
-        />
+        <vs-input class="w-full" label-placeholder="Hata Kaynağı" v-model="addSourceOfError.name" />
         <br />
-        <vs-button color="danger" type="filled" @click="createApi()"
-          >Güncelle</vs-button
-        >
+        <vs-button color="danger" type="filled" @click="createApi()">Güncelle</vs-button>
       </div>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDeleteBench"
-    >
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDeleteBench">
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="deteleApi()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="deteleApi()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button
@@ -509,8 +437,7 @@
                 popupDeleteBench = true;
               }
             "
-            >Hayır</vs-button
-          >
+          >Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -541,7 +468,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxSorting,
-  DxPaging,
+  DxPaging
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -579,7 +506,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging,
+    DxPaging
   },
   data() {
     return {
@@ -597,67 +524,67 @@ export default {
         {
           dataField: "categoryOneItems",
           caption: "Kategori",
-          cellTemplate: "categoryOneItems",
+          cellTemplate: "categoryOneItems"
         },
         {
           dataField: "categoryTwoItems",
           caption: "Kategori 2",
-          cellTemplate: "categoryTwoItems",
+          cellTemplate: "categoryTwoItems"
         },
         { dataField: "nitelik", caption: "Nitelik", cellTemplate: "nitelik" },
         { dataField: "section", caption: "Section", cellTemplate: "section" },
         {
           dataField: "sourceOfError",
           caption: "Hata Kaynağı",
-          cellTemplate: "sourceOfError",
-        },
+          cellTemplate: "sourceOfError"
+        }
       ],
       categoriesOne: [],
       iadeCategoriesOne: [],
       dataSource: null,
       isMaster: false,
       addIadeQualificationRequest: {
-        name: "",
+        name: ""
       },
       addIadeCategory1Request: {
-        name: "",
+        name: ""
       },
 
       addIadeCategory2Request: {
         name: "",
-        categoryOneItemsIadeId: "",
+        categoryOneItemsIadeId: ""
       },
       addIadeSectionRequest: {
         sectionName: "",
         fullName: "",
-        emailAddress: "",
+        emailAddress: ""
       },
       addIadeSourceOfError: {
-        name: "",
+        name: ""
       },
       // İade Modülü bitti
       // Uygunsuzluk Modülü basladi
 
       addQualificationRequest: {
-        name: "",
+        name: ""
       },
       addCategory1Request: {
-        name: "",
+        name: ""
       },
       addCategory2Request: {
         name: "",
-        categoryOneItemsId: "",
+        categoryOneItemsId: ""
       },
       addSectionRequest: {
         sectionName: "",
         fullName: "",
-        emailAddress: "",
+        emailAddress: ""
       },
       addSourceOfError: {
-        name: "",
+        name: ""
       },
       popupActivo: false,
-      removeItem: "",
+      removeItem: ""
     };
   },
   methods: {
@@ -667,12 +594,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -882,7 +809,7 @@ export default {
       this.popupDeleteBench = false;
       this.initData();
       this.$vs.loading.close();
-    },
+    }
   },
   async created() {
     if (this.comp.key == "IadeUnsuitabilityQualification") {
@@ -893,8 +820,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "IadeUnsuitabilityCategory1") {
@@ -905,8 +832,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "IadeUnsuitabilityCategory2") {
@@ -919,14 +846,14 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
       var response = await this.$http.get(
         "v2/IadeUygunsuzluk/GetFirstCategories"
       );
       this.iadeCategoriesOne = response.data.data;
-      console.log(this.iade);
+      // console.log(this.iade);
     }
     if (this.comp.key == "IadeUnsuitabilitySection") {
       this.columns = [
@@ -938,8 +865,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "IadeUnsuitabilityError") {
@@ -950,8 +877,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     // İade Modülü bitti
@@ -965,8 +892,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "UnsuitabilityCategory1") {
@@ -977,8 +904,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "UnsuitabilityCategory2") {
@@ -990,8 +917,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
       var response = await this.$http.get(
         "v2/Unsuitability/GetFirstCategories"
@@ -1008,8 +935,8 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     if (this.comp.key == "UnsuitabilityError") {
@@ -1020,11 +947,11 @@ export default {
           dataField: "action",
           caption: "İşlemler",
           cellTemplate: "actionCellTemplate",
-          width: 200,
-        },
+          width: 200
+        }
       ];
     }
     this.initData();
-  },
+  }
 };
 </script>

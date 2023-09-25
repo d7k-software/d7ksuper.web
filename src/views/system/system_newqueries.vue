@@ -938,7 +938,7 @@ export default {
           this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
         );
       }
-      console.log(this.copyComp);
+
       if (this.copyQuery.includes("{F_CCode}")) {
         this.copyQuery = this.copyQuery.replaceAll(
           "{F_CCode}",

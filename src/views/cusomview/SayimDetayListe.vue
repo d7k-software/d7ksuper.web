@@ -322,7 +322,7 @@ export default {
         this.kriterler1
       );
       this.sayimlar = JSON.parse(response.data.data.dataJson);
-      console.log(response);
+      // console.log(response);
     },
     async sayimSil() {
       this.$vs.loading();

@@ -1371,8 +1371,8 @@ export default {
       return moment(newDate).format("YYYY/MM/DD");
     },
     async evrakYazdir() {
-      console.log(this.STOK46E);
-      console.log(this.dataSource.store()._array);
+      // console.log(this.STOK46E);
+      // console.log(this.dataSource.store()._array);
     }
   },
   created() {

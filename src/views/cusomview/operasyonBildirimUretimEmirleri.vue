@@ -2219,7 +2219,7 @@ export default {
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
         .then(response => {
-          console.log("geldi");
+          //console.log("geldi");
           if (response.status == 200) {
             var cevap = JSON.parse(response.data.data.dataJson);
 
@@ -5159,21 +5159,21 @@ export default {
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          console.log(this.butonyetkiBilgisi);
+          //console.log(this.butonyetkiBilgisi);
           yetkiKontrol.forEach(or => {
             if (or.key == "ButonGormeYetkisiVar") {
               if (or.value.includes(userData.email)) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
+                // console.log(this.butonyetkiBilgisi);
               }
               if (or.value == userData.email) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
+                //  console.log(this.butonyetkiBilgisi);
               }
             }
           });
         });
-      console.log(this.butonyetkiBilgisi);
+      // console.log(this.butonyetkiBilgisi);
       return;
     }
   }

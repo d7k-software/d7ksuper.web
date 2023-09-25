@@ -542,7 +542,7 @@ export default {
             this.getUserEkstras();
             this.$vs.loading.close();
           } else {
-            console.log(response);
+            // console.log(response);
             this.$vs.notify({
               title: "Hata",
               text: response.data.message,
@@ -566,7 +566,7 @@ export default {
     async getUserEkstras() {
       var response = await this.$http.get("v1/User/GetAllUserEkstras");
       this.ekstraSource = response.data.data;
-      console.log(this.ekstraSource);
+      // console.log(this.ekstraSource);
     },
     async getEkstras() {
       var response = await this.$http.get("v1/User/GetAllEkstras");

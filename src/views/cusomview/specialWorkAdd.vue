@@ -502,9 +502,9 @@ export default {
       var sonuc = this.requestGraphic.workTime.includes(desen);
 
       if (sonuc) {
-        console.log("Desen metin içinde geçiyor.");
+        //  console.log("Desen metin içinde geçiyor.");
       } else {
-        console.log("Desen metin içinde geçmiyor.");
+        //   console.log("Desen metin içinde geçmiyor.");
       }
 
       this.$vs.loading();

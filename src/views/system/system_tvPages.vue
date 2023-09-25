@@ -11,8 +11,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Yeni Sayfa Ekle</vs-button
-        >
+        >Yeni Sayfa Ekle</vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="tempQuerys"
@@ -91,35 +90,19 @@
         </vx-card>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDeletePage"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDeletePage">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="deletePage()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="deletePage()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -148,14 +131,9 @@
         color="success"
         type="border"
         @click="addModule()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Sayfa Yetkilileri"
-      :active.sync="popupListUser"
-    >
+    <vs-popup class="holamundo" title="Sayfa Yetkilileri" :active.sync="popupListUser">
       <vs-table
         ref="table"
         width="100%"
@@ -201,35 +179,19 @@
         </template>
       </vs-table>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupUserDelete"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupUserDelete">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="deleteUser()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="deleteUser()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closeUser()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closeUser()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -251,7 +213,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
@@ -273,7 +235,7 @@ export default {
     DxScrolling,
     "v-select": vSelect,
 
-    notify,
+    notify
   },
   data() {
     return {
@@ -291,13 +253,13 @@ export default {
       response: [],
       requestPageModel: {
         Key: "",
-        Name: "",
-      },
+        Name: ""
+      }
     };
   },
   metaInfo() {
     return {
-      title: "Tv Sayfa Ekle",
+      title: "Tv Sayfa Ekle"
     };
   },
   methods: {
@@ -307,13 +269,13 @@ export default {
           title: "Hata",
           text: "Boş Alanları Lütfen Doldurun.",
           color: "danger",
-          position: "bottom-center",
+          position: "bottom-center"
         });
         return;
       }
       await services
         .post("Tv/AddPage", this.requestPageModel, this)
-        .then((response) => {
+        .then(response => {
           notify("Ekleme işleminiz başarılı.", "success", 1500);
         });
       this.requestPageModel.Key = "";
@@ -330,7 +292,7 @@ export default {
       this.listeleFull();
     },
     async deletePageControl(data) {
-      console.log(data.data.id);
+      // console.log(data.data.id);
       this.selectedDelPage = data.data.id;
 
       this.response = await services.get(
@@ -342,7 +304,7 @@ export default {
           title: "Uyarı",
           text: "Sayfa Şuan Kullanılıyor. Silme İşlemi Yapamazsınız.",
           color: "danger",
-          position: "bottom-center",
+          position: "bottom-center"
         });
         return;
       }
@@ -356,7 +318,7 @@ export default {
           title: "Uyarı",
           text: "Sayfa komponentleri mevcut. Silme İşlemi Yapamazsınız.",
           color: "danger",
-          position: "bottom-center",
+          position: "bottom-center"
         });
         return;
       }
@@ -364,7 +326,7 @@ export default {
     },
     async deleteUser() {
       this.popupListUser = false;
-      console.log(this.selectedUser);
+      // console.log(this.selectedUser);
       this.$vs.loading();
       await services.get("Tv/DeleteUserPermission/" + this.selectedUser, this);
       notify("Sayfa Başarıyla Silindi", "success", 1500);
@@ -382,8 +344,8 @@ export default {
       this.$router.push({
         name: "system_tvcomponent",
         params: {
-          tvpageId: this.selectedPage.id,
-        },
+          tvpageId: this.selectedPage.id
+        }
       });
     },
     async listeleFull() {
@@ -406,7 +368,7 @@ export default {
           title: "Uyarı",
           text: "Sayfa Şuan Kimseye Tanımlanmamıştır.",
           color: "warning",
-          position: "bottom-center",
+          position: "bottom-center"
         });
         return;
       }
@@ -417,7 +379,7 @@ export default {
       this.selectedUser = tr.id;
       this.popupListUser = false;
       this.popupUserDelete = true;
-    },
+    }
   },
 
   mounted() {
@@ -435,7 +397,7 @@ export default {
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.listeleFull();
-  },
+  }
 };
 </script>
  
