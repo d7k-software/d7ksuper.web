@@ -938,6 +938,15 @@ export default {
           this.copyComp.companyKey == null ? "" : this.copyComp.companyKey
         );
       }
+      console.log(this.copyComp);
+      if (this.copyQuery.includes("{F_CCode}")) {
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{F_CCode}",
+          this.copyComp.familyCompanyCode == null
+            ? ""
+            : this.copyComp.familyCompanyCode
+        );
+      }
 
       if (this.copyQuery.includes("{Period}")) {
         this.copyQuery = this.copyQuery.replaceAll(
@@ -945,6 +954,7 @@ export default {
           this.copyComp.periodCode == null ? "" : this.copyComp.periodCode
         );
       }
+
       if (this.copyQuery.includes("{CCode}")) {
         this.copyQuery = this.copyQuery.replaceAll(
           "{CCode}",
