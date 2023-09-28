@@ -358,76 +358,109 @@
               style="width: 100% !important; margin-top: 10px"
             >Lokalde Çalışsın</vs-checkbox>
           </div>
-          <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              color="warning"
-              icon="icon-print"
-              icon-pack="feather"
-              style="margin-top: 22px"
-              @click="addFComKey"
-              size="small"
-            >F_Company</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-1/12">
-            <vs-button
-              color="primary"
-              icon="icon-print"
-              icon-pack="feather"
-              style="margin-top: 22px"
-              @click="addComKey"
-              size="small"
-            >Şirket</vs-button>
-          </div>
+          <div class="vx-col w-full lg:w-7/12">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  color="warning"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  class="w-full"
+                  style="padding:10px"
+                  @click="addFComKey"
+                  size="small"
+                >F_Company</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  color="primary"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  class="w-full"
+                  style="padding:10px"
+                  @click="addComKey"
+                  size="small"
+                >Şirket</vs-button>
+              </div>
 
-          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              @click="addComYear"
-              style="margin-top: 22px"
-              size="small"
-            >Şirket Yılı</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              @click="addCode"
-              style="margin-top: 22px"
-              size="small"
-            >CCode</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              @click="addFCode"
-              style="margin-top: 22px"
-              size="small"
-            >F_CCode</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              @click="addPeriod"
-              style="margin-top: 22px"
-              size="small"
-            >Period</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-            <vs-button
-              color="success"
-              icon="icon-print"
-              icon-pack="feather"
-              @click="addFPeriod"
-              style="margin-top: 22px"
-              size="small"
-            >F_Period</vs-button>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  icon="icon-print"
+                  class="w-full"
+                  icon-pack="feather"
+                  @click="addComYear"
+                  style="padding:10px"
+                  size="small"
+                >Şirket Yılı</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  icon="icon-print"
+                  class="w-full"
+                  icon-pack="feather"
+                  @click="addCode"
+                  style="padding:10px"
+                  size="small"
+                >CCode</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  icon="icon-print"
+                  class="w-full"
+                  icon-pack="feather"
+                  @click="addFCode"
+                  style="padding:10px"
+                  size="small"
+                >F_CCode</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  icon="icon-print"
+                  class="w-full"
+                  icon-pack="feather"
+                  @click="addPeriod"
+                  style="padding:10px"
+                  size="small"
+                >Period</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addFPeriod"
+                  style="padding:10px"
+                  size="small"
+                >F_Period</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addOYear"
+                  style="padding:10px"
+                  size="small"
+                >O_Year</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12" style="height: 100%">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addCName"
+                  style="padding:10px"
+                  size="small"
+                >C_Name</vs-button>
+              </div>
+            </div>
           </div>
         </div>
         <!-- Sorgu satırı -->
@@ -975,6 +1008,17 @@ export default {
           this.copyComp.year == null ? "" : this.copyComp.year
         );
       }
+      if (this.copyQuery.includes("{Company_OYear}")) {
+        var oyear = Number(this.copyComp.year) - 1;
+        this.copyQuery = this.copyQuery.replaceAll("{Company_OYear}", oyear);
+      }
+      if (this.copyQuery.includes("{CompName}")) {
+        console.log(this.copyComp);
+        this.copyQuery = this.copyQuery.replaceAll(
+          "{CompName}",
+          this.copyComp.dbName
+        );
+      }
     },
     async copyQueryText(data) {
       this.copyComp = null;
@@ -1068,6 +1112,12 @@ export default {
       setTimeout(() => {
         this.$vs.loading.close();
       }, 3000);
+    },
+    addOYear() {
+      this.requestQueryAdd.queryText += "{Company_OYear}";
+    },
+    addCName() {
+      this.requestQueryAdd.queryText += "{CompName}";
     },
     addFPeriod() {
       this.requestQueryAdd.queryText += "{F_Period}";
