@@ -71,6 +71,14 @@
           :visible="true"
         />
         <DxColumn
+          data-field="SAP_BAYI_KODU"
+          caption="Bayi Kod"
+          alignment="center"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
           data-field="BAYI_ADI"
           caption="Bayi Ad"
           alignment="center"
@@ -854,8 +862,8 @@ export default {
           }
         }
       }
-      console.log(satirlar);
-      console.log(tumData);
+      //console.log(satirlar);
+      //console.log(tumData);
       this.dataSource = tumData;
       ozelLoading.close();
     },
