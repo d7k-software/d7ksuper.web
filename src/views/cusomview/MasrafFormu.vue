@@ -1173,7 +1173,7 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var i = 1;
             this.formlar = [];
-            //console.log(satirlar);
+            // console.log(satirlar);
             satirlar.forEach(or => {
               if (or.OLUSTURAN.trim() == this.olusturan.trim()) {
                 const reqItem = {
@@ -1184,12 +1184,14 @@ export default {
                   OLUSTURAN: or.OLUSTURAN,
                   ONAYLAYAN: or.ONAYLAYAN,
                   TARIH: or.TARIH,
-                  DIPTOPLAM: or.AMOUNT_OC
+                  DIPTOPLAM: or.AMOUNT_OC,
+                  DEPARTMAN: or.DEPARTMAN
                 };
                 i = i + 1;
                 this.formlar.push(reqItem);
               }
             });
+            // console.log(this.formlar);
           }
         })
         .catch(error => {
@@ -1336,7 +1338,10 @@ export default {
         "@FORMNO",
         this.selectedMasraf.EVRAKNO
       );
-      etiketKapat = etiketKapat.replaceAll("@DEPARTMAN", "");
+      etiketKapat = etiketKapat.replaceAll(
+        "@DEPARTMAN",
+        this.selectedMasraf.DEPARTMAN
+      );
       etiketKapat = etiketKapat.replaceAll(
         "@OLUSTURAN",
         this.selectedMasraf.OLUSTURAN
@@ -1345,6 +1350,11 @@ export default {
         "@ONAYLAYAN",
         this.selectedMasraf.ONAYLAYAN
       );
+      etiketKapat = etiketKapat.replaceAll(
+        "@DURUMU",
+        this.selectedMasraf.DURUM_AD
+      );
+
       etiketKapat = etiketKapat.replaceAll("@TARIH", this.selectedMasraf.TARIH);
 
       for (let a = 0; a < satirlarArray.length; a++) {
