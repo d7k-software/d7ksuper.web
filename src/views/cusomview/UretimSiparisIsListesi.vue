@@ -261,6 +261,7 @@
             label="Saç Tipi Seçim"
             v-model="seciliSacTipi"
           >
+            <vs-select-item value="Tekli Yok" text="Tekli Tasarımı Yoktur" />
             <vs-select-item value="2'li Saç" text="2'li Saç Tasarımı Yoktur" />
             <vs-select-item value="3'lü Saç" text="3'lü Saç Tasarımı Yoktur" />
             <vs-select-item value="4'lü Saç" text="4'lü Saç Tasarımı Yoktur" />
