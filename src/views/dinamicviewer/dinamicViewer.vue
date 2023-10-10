@@ -553,6 +553,9 @@
     <satis-siparisi v-if="type == 0 && comp.key == 'SatisSiparisi'" :comp="comp" />
     <satis-siparisi-listesi v-if="type == 0 && comp.key == 'SatisSiparisListesi'" :comp="comp" />
 
+    <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
+    <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -685,6 +688,16 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "uretim-revizyon-teklifi": () =>
+      import(
+        /*webpackChunkName:"UretimRevizyonTeklifi"*/ "../cusomview/UretimRevizyonTeklifi.vue"
+      ),
+
+    "uretim-revizyon-listesi": () =>
+      import(
+        /*webpackChunkName:"UretimRevizyonListesi"*/ "../cusomview/UretimRevizyonListesi.vue"
+      ),
 
     "uss-raporu-bayi": () =>
       import(
