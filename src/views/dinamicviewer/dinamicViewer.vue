@@ -739,11 +739,11 @@
       v-if="type == 0 && comp.key == 'SatisSiparisListesi'"
       :comp="comp"
     />
-    <satis-siparisi-listesi
+    <fiyat-listesi
       v-if="type == 0 && comp.key == 'FiyatListesi'"
       :comp="comp"
     />
-    <satis-siparisi-listesi
+    <fiyat-listesi-satirlari
       v-if="type == 0 && comp.key == 'FiyatListesiSatirlari'"
       :comp="comp"
     />
