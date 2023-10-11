@@ -1081,10 +1081,7 @@ export default {
         "@SKT_TARIH",
         moment(this.uretimBildir.sktDate).format("DD.MM.YYYY")
       );
-      etiket = etiket.replaceAll(
-        "@LOTNUMBER",
-        this.uretimBildir.lotNo.replaceAll(".", "")
-      );
+      etiket = etiket.replaceAll("@LOTNUMBER", this.uretimBildir.lotNo);
 
       etiket = etiket.replaceAll("@AD", data.ANA_URUN_ACIK);
       etiket = etiket.replaceAll("@KOD", data.ANA_URUN_KODU);
