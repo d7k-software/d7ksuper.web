@@ -290,6 +290,34 @@
             :allow-editing="false"
             :visible="false"
           ></DxColumn>
+          <DxColumn :width="80" caption="İşlem Durumu" cellTemplate="onayTemplate"></DxColumn>
+
+          <template #onayTemplate="{ data }">
+            <div class="flex flex-wrap">
+              <vx-tooltip text="BEKLİYOR" v-if="data.data.REFNUM03 == 0">
+                <vs-button
+                  style="margin-left: 10px"
+                  radius
+                  color="dark"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-check"
+                  @click="onayla(data.data)"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="TAMAMLANDI" v-if="data.data.REFNUM03 == 1">
+                <vs-button
+                  style="margin-left: 10px"
+                  radius
+                  color="success"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-check"
+                  @click="reddet(data.data)"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
 
           <DxColumn
             :width="120"
@@ -1487,6 +1515,64 @@ export default {
   },
 
   methods: {
+    async onayla(data) {
+      this.$vs.loading();
+      data.REFNUM03 = 1;
+      this.kriterler1 = {
+        metin1: data.REFNUM03.toString(),
+        metin2: data.EVRAKNO,
+        metin3: data.TRNUM,
+        queryKey: "Stok40tUretimSiparisFormuSatirDurumGuncelle"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            notify("Güncelleme Başarılı !", "success", 2000);
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async reddet(data) {
+      this.$vs.loading();
+      data.REFNUM03 = 0;
+      this.kriterler1 = {
+        metin1: data.REFNUM03.toString(),
+        metin2: data.EVRAKNO,
+        metin3: data.TRNUM,
+        queryKey: "Stok40tUretimSiparisFormuSatirDurumGuncelle"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            notify("Güncelleme Başarılı !", "success", 2000);
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async kaliteMail(emailData) {
       const reqItem = {
         To: "enes@alaskasogutma.com",
@@ -2728,6 +2814,7 @@ export default {
 
         var degerT = JSON.parse(response.data.data.dataJson);
         degerT.forEach(or => {
+          console.log(or);
           this.dataSource
             .store()
             .insert(or)
