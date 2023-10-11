@@ -300,13 +300,40 @@
         <DxColumn :width="60" data-field="ID" caption="ID" :visible="true" sort-order="desc" />
 
         <DxColumn
+          :width="150"
           data-field="SAYAC_KOD"
           caption="Revizyon Takip Kod"
           :allow-editing="false"
           :visible="true"
         />
-        <DxColumn data-field="KOD" caption="Ürün Kodu" :allow-editing="false" :visible="true" />
+        <DxColumn
+          :width="120"
+          data-field="KOD"
+          caption="Ürün Kodu"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          data-field="REVIZYONTALEPEDEN"
+          caption="Talep Eden"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn :width="60" caption="Durum" cellTemplate="onaytemplate"></DxColumn>
 
+        <template #onaytemplate="{ data }">
+          <div class="row">
+            <div
+              class="vx-col w-full"
+              v-if="data.data.REVIZYON=='O'&&data.data.TEKNIKRESIM=='O'&&data.data.METALIX=='O'"
+            >
+              <p>Tamamlandı</p>
+            </div>
+            <div class="vx-col w-full" v-else>
+              <p>Devam Ediyor</p>
+            </div>
+          </div>
+        </template>
         <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
 
         <template #template="{ data }">
