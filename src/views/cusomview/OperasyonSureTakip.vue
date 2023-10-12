@@ -649,6 +649,7 @@ export default {
 
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
+      console.log(data.data);
       this.selectedRow = data.data;
       this.selectedJobNo = this.selectedRow.JOBNO;
 
@@ -662,6 +663,7 @@ export default {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+
             var dakika = 60;
             var i = 0;
             var sure_farki = 0;
@@ -754,7 +756,9 @@ export default {
                 position: "top-center"
               });
             }
+
             await this.getVardiyaSure(this.selectedRow.VARDIYA);
+
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılıdır.",
@@ -775,6 +779,7 @@ export default {
         });
     },
     async getVardiyaSure(kriter) {
+      console.log(kriter);
       this.kriterler1 = {
         queryKey: "VardiyaSaatBilgisiGetir",
         metin1: kriter

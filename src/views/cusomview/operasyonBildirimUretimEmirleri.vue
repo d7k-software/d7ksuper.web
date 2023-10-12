@@ -500,11 +500,7 @@
                           class="w-full"
                           :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
                           v-if="seciliSatir.STATU === 'D'"
-                          @click="
-                        () => {
-                          popupDurusBitir = true;
-                        }
-                      "
+                          @click="durusBitir()"
                         >Duruş Bitir</vs-button>
                       </div>
                     </div>
@@ -1322,26 +1318,11 @@
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="danger" class="w-full" @click="durusOlustur()">Duruş Oluştur</vs-button>
+          <vs-button color="danger" class="w-full" @click="durusBitirSend()">Duruş Bitir</vs-button>
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDurusBitir">
-      <div class="text" style="margin: 5% !important">
-        <p style="text-align: center !important">
-          <b>Duruşu Bitirmek İstediğinize Emin Misiniz?</b>
-        </p>
-      </div>
 
-      <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="durusBitir()">Evet</vs-button>
-        </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
-        </div>
-      </div>
-    </vs-popup>
     <!-- Vardiya popup -->
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupVardiyaBitir">
       <div class="text" style="margin: 5% !important">
@@ -4190,16 +4171,9 @@ export default {
         }
       });
     },
-    async durusbaslat() {
-      this.popupDurusSec = true;
-      this.seciliDurusTip = null;
-    },
-    async durusOlustur() {
-      if (this.secilidurus == "") {
-        notify("Duruş Nedeni Seçili Değil", "error", 2000);
-        return;
-      }
 
+    async durusbaslat() {
+      this.seciliDurusTip = null;
       this.$vs.loading();
       var request = {
         queryKey: "LogoOperasyonDurusBaslat",
@@ -4262,11 +4236,11 @@ export default {
           },
           {
             key: "@DURSEBEPKOD",
-            value: this.secilidurus.DURSEBEPKOD
+            value: "D7K"
           },
           {
             key: "@DURSEBEPAD",
-            value: this.secilidurus.DURSEBEPAD
+            value: "DURUS"
           },
           {
             key: "@UE_NO",
@@ -4293,8 +4267,8 @@ export default {
                 );
                 this.seciliSatir.SATIRID = cevap[0].ID;
                 this.seciliSatir.STATU = "D";
-                this.seciliSatir.DURSEBEPKOD = durus.DURSEBEPKOD;
-                this.seciliSatir.DURSEBEPAD = durus.DURSEBEPAD;
+                this.seciliSatir.DURSEBEPKOD = "D7K";
+                this.seciliSatir.DURSEBEPAD = "DURUS";
               }
             });
             this.$vs.loading.close();
@@ -4311,6 +4285,14 @@ export default {
         });
     },
     async durusBitir() {
+      this.popupDurusSec = true;
+      this.seciliDurusTip = null;
+    },
+    async durusBitirSend() {
+      if (this.secilidurus == "") {
+        notify("Duruş Nedeni Seçili Değil", "error", 2000);
+        return;
+      }
       this.$vs.loading();
       var request = {
         queryKey: "LogoOperasyonDurusBitir",
@@ -4318,6 +4300,14 @@ export default {
           {
             key: "@ID",
             value: this.seciliSatir.SATIRID.toString()
+          },
+          {
+            key: "@DURKOD",
+            value: this.secilidurus.DURSEBEPKOD
+          },
+          {
+            key: "@DURAD",
+            value: this.secilidurus.DURSEBEPAD
           },
           {
             key: "@ISEMRINO",
@@ -4411,6 +4401,7 @@ export default {
                 this.seciliSatir.STATU = "U";
                 this.seciliSatir.DURSEBEPKOD = "";
                 this.seciliSatir.DURSEBEPAD = "";
+                this.popupDurusSec = false;
               }
             });
             this.$vs.loading.close();
