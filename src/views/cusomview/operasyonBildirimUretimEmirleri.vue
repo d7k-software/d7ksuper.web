@@ -1569,6 +1569,24 @@
                     >Yazdır</vs-button>
                   </vs-td>
                 </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>HEDEF PALET ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'HedefStandarPaletEtiketi';
+                          yazdirStandartHedef(selectedEtiketRow);
+                        }
+                      "
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
               </tbody>
             </template>
           </vs-table>
@@ -1814,6 +1832,14 @@
         ></qr-code>
         <qr-code
           style="display: none"
+          :text="barcode.hedefQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="qrHedef"
+        ></qr-code>
+        <qr-code
+          style="display: none"
           :text="barcode.serinoQr"
           color="#ffffff"
           bg-color="#000000"
@@ -2027,7 +2053,8 @@ export default {
         serinoQr: "",
         eankod: "bos",
         toplabarkod: "bos",
-        altserinoQr: ""
+        altserinoQr: "",
+        hedefQr: ""
       },
       dataSourceEtiket: new DataSource({
         store: new ArrayStore({
@@ -4544,6 +4571,112 @@ export default {
       etiket = etiket.replaceAll(
         "@SERINO",
         this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+
+      if (this.barcode.eankod != "") {
+        etiket = etiket.replaceAll(
+          "@EANKOD",
+          this.$refs.barcodeGeneratoreankod.$el.src
+        );
+      }
+      if (this.barcode.partiNo != "") {
+        etiket = etiket.replaceAll(
+          "@PartiNoBarcode",
+          this.$refs.barcodeGeneratorparti.$el.src
+        );
+      }
+      if (this.barcode.sktTarih != "") {
+        etiket = etiket.replaceAll(
+          "@SKTTarihBarcode",
+          this.$refs.barcodeGeneratorskt.$el.src
+        );
+      }
+      etiket = etiket.replaceAll(
+        "@ALTSERINO",
+        this.$refs.altserinoqrGenerator.$el.src
+      );
+
+      var brutToplam = this.seciliSatir.AGIRLIK * data.SF_MIKTAR;
+
+      etiket = etiket.replaceAll("@BRUT", brutToplam.toFixed(3));
+      var netToplam = data.NET * data.SF_MIKTAR;
+
+      etiket = etiket.replaceAll("@NET", netToplam.toFixed(3));
+      etiket = etiket.replaceAll(
+        "@MUSTERIURUNKODU",
+        data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
+      );
+      etiket = etiket.replaceAll("@SERITEXTNO", data.SERINO);
+      etiket = etiket.replaceAll("@EVRAKNO", data.EVRAKNO);
+      etiket = etiket.replaceAll("@SKT_TARIH", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@LOTNUMBER", data.LOTNUMBERFORMATLI);
+      etiket = etiket.replaceAll("@MUSTERIADI", data.CARI_UNVAN);
+      etiket = etiket.replaceAll("@ULKEAD", data.ULKEAD);
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll("@MPSMIKTAR", this.seciliSatir.UE_PLN_MIKTAR);
+      etiket = etiket.replaceAll(
+        "@SIPARISNO",
+        this.seciliSatir.SIPARIS_NO == null ? "" : this.seciliSatir.SIPARIS_NO
+      );
+      etiket = etiket.replaceAll(
+        "@SAAT",
+        moment(new Date()).format("HH:mm:ss")
+      );
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll("@SKTTarih", data.SKT_TARIH);
+      etiket = etiket.replaceAll("@PartiNo", data.LOTNUMBER);
+      etiket = etiket.replaceAll("@MIKTAR", data.SF_MIKTAR);
+      etiket = etiket.replaceAll("@BIRIM", data.SF_UNIT);
+      etiket = etiket.replaceAll("@MPSNO", data.UE_NO);
+      etiket = etiket.replaceAll("@SIRANO", data.SIRANO);
+      return etiket;
+    },
+    //Ucantay Hedef Palet Etiketi
+    async yazdirStandartHedef(selectedEtiketRow) {
+      this.barcode.serinoQr = selectedEtiketRow.SERINO;
+      this.barcode.eankod = selectedEtiketRow.EANKODU;
+      this.barcode.sktTarih = selectedEtiketRow.SKT_TARIH;
+      this.barcode.partiNo = selectedEtiketRow.LOTNUMBER;
+      this.barcode.altserinoQr = selectedEtiketRow.ALTERNATIF_SERINO;
+
+      this.barcode.hedefQr =
+        selectedEtiketRow.EANKODU +
+        "+" +
+        selectedEtiketRow.ALTERNATIF_SERINO +
+        "+" +
+        selectedEtiketRow.LOTNUMBER +
+        "+" +
+        selectedEtiketRow.SKT_TARIH +
+        "+" +
+        selectedEtiketRow.SF_MIKTAR;
+      this.yazdirPopup = false;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.hedefstandartetiketeGonder(
+        etiket,
+        selectedEtiketRow
+      );
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    hedefstandartetiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@SERINO",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+      etiket = etiket.replaceAll(
+        "@HEDEFQR",
+        this.$refs.qrHedef.$el.children[1].src
       );
 
       if (this.barcode.eankod != "") {
