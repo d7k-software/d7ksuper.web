@@ -95,7 +95,7 @@
           />
 
           <DxColumn
-            :width="110"
+            :width="160"
             :fixed="true"
             caption="İşlemler"
             fixedPosition="right"
@@ -128,6 +128,25 @@
               >
                 <vx-tooltip text="İhracat No Düzenle" style="text-align: center; margin: auto">
                   <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+                </vx-tooltip>
+              </vs-button>
+
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  background-color: #6c7b8b !important;
+                  width: 40px;margin-left:10px
+                "
+                @click="
+                  () => {
+                    yazdirPopup = true;
+                    selectedRow = data.data;
+                  }
+                "
+              >
+                <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
                 </vx-tooltip>
               </vs-button>
             </div>
@@ -191,6 +210,61 @@
         <div class="vx-col sm:w-3/12 w-full" style="margin-top: 18px"></div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Etiket Çıkar" height="auto" :active.sync="yazdirPopup">
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col w-full">
+          <vs-table width="100%" height="100%" :data="[1]">
+            <template slot="thead">
+              <vs-th sort-key="name">Etiket Adı</vs-th>
+              <vs-th sort-key="category">İşlem</vs-th>
+            </template>
+
+            <template>
+              <tbody>
+                <vs-tr>
+                  <vs-td>
+                    <h4>Kalite Etiketi</h4>
+                  </vs-td>
+
+                  <vs-td>
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayKaliteEtiketi';
+                          yazdir(selectedRow);
+                        }
+                      "
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
+    <div class="vx-row" style="display: none">
+      <div class="vx-col w-full">
+        <qr-code
+          style="display: none"
+          :text="serinoQr"
+          color="#ffffff"
+          bg-color="#000000"
+          error-level="L"
+          ref="serinoqrGenerator"
+        ></qr-code>
+
+        <barcode
+          style="display: none"
+          ref="barcodeGenerator"
+          :value="barcode"
+          tag="img"
+          :options="{ format: 'CODE128' }"
+        />
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -310,7 +384,10 @@ export default {
       sktTarih: new Date(),
       ihracatPopup: false,
       reftext02: "",
-      selected: ""
+      selected: "",
+      yazdirPopup: false,
+      serinoQr: "",
+      barcode: "bos"
     };
   },
   //* 30 * 24 * 60 * 60 * 1000
@@ -511,6 +588,89 @@ export default {
             position: "top-center"
           });
         });
+    },
+    async yazdir(selectedRow) {
+      this.serinoQr = selectedRow.SERINO;
+
+      this.yazdirPopup = false;
+
+      var etiket = await this.etiketGetir(this.selectedEtiket);
+      var printContent = await this.standartetiketeGonder(etiket, selectedRow);
+      this.yazdirPopup = false;
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(printContent);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    standartetiketeGonder(etiket, data) {
+      etiket = etiket.replaceAll(
+        "@STOKQR",
+        this.$refs.serinoqrGenerator.$el.children[1].src
+      );
+
+      etiket = etiket.replaceAll("@AD", data.AD);
+      etiket = etiket.replaceAll("@KOD", data.KOD);
+      etiket = etiket.replaceAll(
+        "@GELIS_TARIH",
+        moment(data.TARIH).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@SKT_TARIH",
+        moment(data.SKT_TARIH).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@ANALIZTARIH",
+        moment(data.URT_TARIH).format("DD/MM/YYYY")
+      );
+      etiket = etiket.replaceAll(
+        "@TEDARIKCILOTNO",
+        data.TED_LOTNUMBER == null ? "" : data.TED_LOTNUMBER
+      );
+      etiket = etiket.replaceAll(
+        "@MIKTAR",
+        data.MIKTAR == null ? "" : data.MIKTAR
+      );
+      etiket = etiket.replaceAll(
+        "@BIRIM",
+        data.SF_UNIT == null ? "" : data.SF_UNIT
+      );
+      etiket = etiket.replaceAll(
+        "@TEDARIKCIAD",
+        data.TEDARIKCI == null ? "" : data.TEDARIKCI
+      );
+      etiket = etiket.replaceAll(
+        "@KALITECI",
+        data.KALITECI == null ? "" : data.KALITECI
+      );
+      var irsseriTedarik = data.IRSSERI + data.XIRSALIYENO;
+      etiket = etiket.replaceAll("@IRSSERITEDARIK", irsseriTedarik);
+      etiket = etiket.replaceAll(
+        "@ANALIZNO",
+        data.LOTNUMBER == null ? "" : data.LOTNUMBER
+      );
+
+      etiket = etiket.replaceAll("@ACIKLAMA", "");
+
+      etiket = etiket.replaceAll(
+        "@IADEKARAR",
+        data.KARAR == null ? "" : data.KARAR
+      );
+
+      return etiket;
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data.labelData;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
     }
   }
 };
