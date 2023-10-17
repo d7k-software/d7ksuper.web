@@ -1,97 +1,142 @@
 <template>
-  <div id="profile-page">
-    <!-- COL AREA -->
-    <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
-
+  <div class>
+    <div class="vx-row" style="margin: 0">
+      <div
+        class="vx-col w-full lg:w-10/12"
+        style="float: right !important"
+      ></div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
         <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-          >LİSTELE</vs-button
+          style="margin-left: 5px; margin-top: 20px"
+          color="success"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="Listele()"
+          >Listele</vs-button
         >
       </div>
     </div>
-    <!-- COL 2 -->
-    <div class="vx-row" style="margin-top: 15px">
-      <!-- COL 2 -->
+
+    <div
+      class="vx-row w-full"
+      style="width: 100%; margin: 0px; margin-top: 15px !important"
+    >
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :columns="columns"
-          :show-borders="true"
           :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
+          :show-borders="true"
           :column-auto-width="true"
-          @exporting="onExporting"
-          height="650px"
         >
-          <DxPaging :page-size="50" />
-
           <DxPager
-            :visible="true"
-            :allowed-page-sizes="pageSizes"
-            display-mode="full"
             :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
             :show-info="true"
-            :show-navigation-buttons="true"
           />
-          <DxColumnFixing :enabled="true" />
-
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxPaging :enabled="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            mode="cell"
+            :allow-deleting="false"
+            :use-icons="true"
+          />
+          <DxGroupPanel :visible="true" />
+          <DxGrouping :auto-expand-all="false" />
 
-          <template #cariKartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                @click="siparisiAc(data)"
-                style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn
+            data-field="MUSTERIADI"
+            caption="Müşteri Adı"
+            :allow-editing="false"
+          />
+          <DxColumn
+            width="180px"
+            data-field="KOD"
+            caption="Stok Kodu"
+            alignment="left"
+          />
+
+          <DxColumn
+            width="340px"
+            data-field="AD"
+            caption=" Stok Adı"
+            :allow-editing="false"
+          />
+          <DxColumn
+            width="150px"
+            data-field="PREPRICE"
+            caption="Eski Fiyat"
+            alignment="left"
+            data-type="number"
+          />
+          <DxColumn
+            width="150px"
+            data-field="PRICE"
+            caption="Yeni Fiyat"
+            alignment="left"
+            data-type="number"
+          />
+          <DxColumn
+            width="180px"
+            data-field="PRICEUNIT"
+            caption="Para Birimi"
+            alignment="left"
+          />
+          <DxColumn
+            width="120px"
+            data-field="KRI_TARIH_1"
+            caption="Baş. Tarih"
+            alignment="left"
+            data-type="datetime"
+            format="yyyy/MM/dd"
+          />
+          <DxColumn
+            width="120px"
+            data-field="KRI_TARIH_2"
+            caption="Bit. Tarihi"
+            alignment="left"
+            data-type="datetime"
+            format="yyyy/MM/dd"
+          />
+          <DxColumn
+            width="150px"
+            data-field="DURUM"
+            caption="DURUM"
+            alignment="left"
+            cell-template="durumStatus"
+          />
+
+          <template #durumStatus="{ data }">
+            <div>
+              <span
+                v-if="data.data.DURUM == 0"
+                class="flex items-center px-2 py-1 rounded"
               >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                />
-              </vs-button>
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>
+                Onay Bekliyor
+              </span>
+              <span
+                v-if="data.data.DURUM == 1"
+                class="flex items-center px-2 py-1 rounded"
+              >
+                <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>
+                Onaylı
+              </span>
+
+              <span
+                v-if="data.data.DURUM == 5"
+                class="flex items-center px-2 py-1 rounded"
+              >
+                <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>
+                İptal
+              </span>
             </div>
           </template>
         </DxDataGrid>
@@ -99,10 +144,13 @@
     </div>
   </div>
 </template>
+
 <script>
 import {
   DxDataGrid,
   DxColumn,
+  DxSummary,
+  DxTotalItem,
   DxExport,
   DxSelection,
   DxGroupPanel,
@@ -117,37 +165,83 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxScrolling,
+  DxEditing,
+  DxFormat,
+  DxLookup,
+  DxToolbar,
+  DxItem,
 } from "devextreme-vue/data-grid";
-import notify from "devextreme/ui/notify";
+import { FormWizard, TabContent } from "vue-form-wizard";
+import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
-import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
-import saveAs from "file-saver";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
-import { VueContext } from "vue-context";
+import * as lang from "vuejs-datepicker/src/locale";
+import "flatpickr/dist/flatpickr.css";
+import DxDateBox from "devextreme-vue/date-box";
+import DatePicker from "vue2-datepicker";
+import "vue2-datepicker/index.css";
+import DateBox from "devextreme/ui/date_box";
+import notify from "devextreme/ui/notify";
+import moment from "moment";
+import GrupPopup from "../grupPopup.vue";
+import DxList from "devextreme-vue/list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
+import Field from "./customSelect/Field";
+import Item from "./customSelect/Item";
+
+import DxSelectBox from "devextreme-vue/select-box";
+import DxTextArea from "devextreme-vue/text-area";
+import DxTextBox from "devextreme-vue/text-box";
+import { DxDropDownOptions } from "devextreme-vue/lookup";
+import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
+import {
+  DxValidator,
+  DxRequiredRule,
+  DxCompareRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxStringLengthRule,
+  DxRangeRule,
+  DxAsyncRule,
+} from "devextreme-vue/validator";
+import vSelect from "vue-select";
 
 export default {
   props: ["url", "comp"],
   components: {
-    VueContext,
+    DxList,
     DxCheckBox,
-    GrupPopup,
     DxPopup,
+    GrupPopup,
     DxScrollView,
+    DxDropDownOptions,
+    vSelect,
+    Field,
+    Item,
+    DxSelectBox,
+    DxTextArea,
+    DxTextBox,
     DxButton,
+    FormWizard,
+    TabContent,
     DxDataGrid,
+    DxDateBox,
+    DateBox,
+    DxScrolling,
     DxColumn,
+    DxSummary,
+    DxTotalItem,
     DxExport,
     DxSelection,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
+    DxFormat,
     DxLoadPanel,
     DxMasterDetail,
     DxColumnFixing,
@@ -157,309 +251,128 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DatePicker,
+    DxScrolling,
+    DxEditing,
+    DxLookup,
+    DxToolbar,
+    DxItem,
+    DxValidator,
+    DxRequiredRule,
+    DxCompareRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxStringLengthRule,
+    DxRangeRule,
+    DxAsyncRule,
+    moment,
   },
   data() {
     return {
-      columns: [
-        {
-          visibleIndex: 0,
-          caption: "ID",
-          dataField: "ID",
-          dataType: "string",
-          visible: false,
-        },
-        {
-          visibleIndex: 1,
-          caption: "Sipariş No",
-          dataField: "EVRAKNO",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 2,
-          caption: "Tedarikçi Kodu",
-          dataField: "MUSTERIKODU",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 3,
-          caption: "Tedarikçi Adı",
-          dataField: "MUSTERIKODU_AD",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 4,
-          caption: "Not 1",
-          dataField: "SIPLEILGILINOTLAR_1",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 5,
-          caption: "Not 2",
-          dataField: "SIPLEILGILINOTLAR_2",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 6,
-          caption: "Siparişi Alan",
-          dataField: "SIPIALAN",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 7,
-          caption: "Siparişi Veren",
-          dataField: "SIPIVEREN",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 8,
-          caption: "Miktar",
-          dataField: "SF_MIKTAR",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-        },
-        {
-          visibleIndex: 9,
-          caption: "Sevk Miktar",
-          dataField: "SF_NETKAPANANMIK",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-        },
-        {
-          visibleIndex: 10,
-          caption: "Bakiye Miktar",
-          dataField: "BAKIYE",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
-        },
-        {
-          visibleIndex: 11,
-          caption: "Tutar",
-          dataField: "OR_TUTAR",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-        },
-        {
-          visibleIndex: 12,
-          caption: "Para Birimi",
-          dataField: "PRICEUNIT",
-          dataType: "string",
-          visible: true,
-        },
-        {
-          visibleIndex: 13,
-          caption: "TL Tutar",
-          dataField: "TL_TUTAR",
-          format: "#,##0.00",
-          dataType: "number",
-          visible: true,
-        },
-        {
-          visibleIndex: 14,
-          dataField: "ACTION_CARIKART",
-          caption: "İşlem",
-          dataType: "string",
-          width: 60,
-          visible: true,
-          fixed: true,
-          fixedPosition: "right",
-          cellTemplate: "cariKartTemplate",
-        },
-      ],
+      pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID",
         }),
       }),
-      acikkapali: "A",
-      dataSub: null,
-      isMaster: false,
-      selected: "",
-      ulkelerPopupActive: false,
-      sehirlerPopupActive: false,
-      taskEndPopup: false,
-      selectedEndTask: [],
-      openPopup: false,
-      isShowType: false,
-      isNavOpen: false,
-      newsData: [],
-      details: [],
-      wasSidebarOpen: null,
-      pageSizes: [50, 100, 200, 500],
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 },
-      },
-      firmaTipleri: null,
-      ulkeler: null,
-      sehirler: null,
-      ilceler: null,
-      nakliyeSekilleri: null,
-      odemeTurleri: null,
-      paraBirimleri: null,
-      firmaTipiDisable: true,
-      firmaKoduDisable: false,
-      users: null,
-      requestKartAdd: {
-        firmaKodu: "",
-        firmaAdi: "",
-        firmaTipi: {},
-        ulke: {},
-        sehir: {},
-        ilce: {},
-        adres: "",
-        telefon: "",
-        ceptelefon: "",
-        fax: "",
-        firmaYetkilisi: "",
-        nakliyeSekli: {},
-        muhasebeCode: "",
-        odemeTuru: {},
-        paraBirimi: {},
-        veritipi: "",
-      },
-      popupActivo: false,
-      popupAdd: false,
       kriterler1: {},
-      aktifPopupBaslik: "",
-      aktifPopupTablo: "",
-      aktifPopupEvrakNo: "",
-      aktifPopupVeriler: [],
-      aktifPopupAc: false,
+      musteriler: [],
+      kriterler: {
+        barkod: "",
+        kodAdSource: {},
+      },
+      options: [],
+      secilenMusteri: null,
     };
   },
 
   methods: {
-    onExporting(e) {
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet("Data");
-      exportDataGrid({
-        component: e.component,
-        worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
-          saveAs(
-            new Blob([buffer], {
-              type: "application/octet-stream",
-            }),
-            "DataGrid.xlsx"
-          );
-        });
-      });
-      e.cancel = true;
-    },
-    async siparisiAc(data) {
-      var evrakno = data.data.EVRAKNO;
-      emitter.emit("EvragiYukleSTOK46", evrakno);
-      emitter.emit("SayfaDegis", 0);
-    },
+    async Listele() {
+      // SECİLEN MUSTERİ MODELİ SECİLMESSE HATA MESAJI VE GRİD YAPISINI TEMİZLEME İÇİN
 
-    async ListeleClick() {
-      this.$vs.loading();
-      var seciliKEy = localStorage.getItem("secilenFirmaKeyi");
-      var orgu = "";
-      if (this.acikkapali == "A") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NOT NULL `;
-      }
-
-      if (this.acikkapali == "K") {
-        orgu =
-          orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NULL `;
-      }
-      this.kriterler1 = {
-        metin1: orgu,
-        queryKey: "Stok40eSiparisEvrakGetirListele",
-      };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: JSON.parse(response.data.data.dataJson),
+          data: null,
           key: "ID",
         }),
       });
 
-      this.$vs.loading.close();
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        queryKey: "MusterininFiyatListesiSatirlari",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı",
+              text: "İşlem Başarılı",
+            });
+            // SATİRLARA BASMA İÇİN dataSource
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((or) => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
-    async initTable() {
-      var settings = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
-      );
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
+    /* klavyeden select işlemi için metod */
+    async getStatus() {
+      this.statusler = [
+        { KOD: "0", AD: "Onay Bekliyor" },
+        { KOD: "1", AD: "Onaylı" },
+        { KOD: "5", AD: "İptal" },
+        { KOD: "9", AD: "Tümü" },
+      ];
+      this.krtstatus = this.krtstatus = this.statusler.filter(
+        (s) => s.KOD == "9"
+      )[0].KOD;
+    },
+    async getParaBirimleri() {
+      if (this.parabirimleri == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "*PUNIT",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.parabirimleri = JSON.parse(response.data.data.dataJson);
+        }
       }
     },
   },
   created() {
-    this.initTable();
+    this.getParaBirimleri();
+    this.getStatus();
   },
 };
 </script>
+
+
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-
-
-
-
