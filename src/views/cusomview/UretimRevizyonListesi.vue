@@ -281,7 +281,13 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Evrak Seç" height="auto" :active.sync="revizyonPopup">
+    <vs-popup
+      class="holamundo"
+      title="Evrak Seç"
+      height="auto"
+      :active.sync="revizyonPopup"
+      style="z-index: 10 !important"
+    >
       <DxDataGrid
         id="gridContainer"
         :data-source="evraklar"
@@ -319,21 +325,17 @@
           :allow-editing="false"
           :visible="true"
         />
-        <DxColumn :width="60" caption="Durum" cellTemplate="onaytemplate"></DxColumn>
+        <DxColumn :width="120" data-field="DURUM" caption="Durum"></DxColumn>
 
-        <template #onaytemplate="{ data }">
-          <div class="row">
-            <div
-              class="vx-col w-full"
-              v-if="data.data.REVIZYON=='O'&&data.data.TEKNIKRESIM=='O'&&data.data.METALIX=='O'"
-            >
-              <p>Tamamlandı</p>
-            </div>
-            <div class="vx-col w-full" v-else>
-              <p>Devam Ediyor</p>
-            </div>
-          </div>
-        </template>
+        <DxColumn
+          data-field="TARIH"
+          caption="Tarih"
+          data-type="date"
+          format="dd/MM/yyyy"
+          :width="120"
+          :allow-editing="false"
+          :visible="true"
+        />
         <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
 
         <template #template="{ data }">
@@ -766,7 +768,21 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-      this.evraklar = JSON.parse(response.data.data.dataJson);
+
+      var satirlar = JSON.parse(response.data.data.dataJson);
+      for (let i = 0; i < satirlar.length; i++) {
+        if (
+          satirlar[i].REVIZYON == "O" &&
+          satirlar[i].TEKNIKRESIM == "O" &&
+          satirlar[i].METALIX == "O"
+        ) {
+          satirlar[i].DURUM = "Tamamlandı";
+        } else {
+          satirlar[i].DURUM = "Devam Ediyor";
+        }
+      }
+
+      this.evraklar = satirlar;
     }
   }
 };
