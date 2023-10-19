@@ -131,14 +131,14 @@
             width="200px"
             data-field="PREPRICE"
             caption="Önceki Fiyat"
-            alignment="left"
+            format="#,##0"
             data-type="number"
           />
           <DxColumn
             width="200px"
             data-field="PRICE"
             caption="Yeni Fiyat"
-            alignment="left"
+            format="#,##0"
             data-type="number"
           />
           <DxColumn
@@ -638,7 +638,6 @@ export default {
     },
     async fiyatIptal(data) {
       // fiyat iptal alanı
-      console.log(data);
 
       var self = this;
       this.$vs.dialog({
@@ -660,7 +659,6 @@ export default {
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
             .then(async (response) => {
               if (response.status == 200) {
-                console.log(data.ID);
                 this.dataSource.store().remove(data.ID);
                 this.dataSource.reload();
 
@@ -727,10 +725,6 @@ export default {
         return;
       }
 
-      // ÖNCEKİ FİYAT BİLGİSİ İÇİN
-
-      console.log(this.fiyatGiris.PREPRICE);
-
       if (
         this.fiyatGiris.PREPRICE == "" ||
         this.fiyatGiris.PREPRICE == undefined
@@ -743,8 +737,6 @@ export default {
           this.fiyatGiris.PREPRICE = "";
         }
       }
-      console.log(this.fiyatGiris.PREPRICE);
-      //
 
       this.$vs.loading();
 
