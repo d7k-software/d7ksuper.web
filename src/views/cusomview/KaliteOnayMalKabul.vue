@@ -91,10 +91,20 @@
             data-type="date"
           ></DxColumn>
 
-          <DxColumn data-field="TEDARIKLOT" caption="T. Lot No" :allow-editing="false" />
+          <DxColumn
+            data-field="TEDARIKLOT"
+            caption="T. Lot No"
+            :allow-editing="false"
+            :visible="gridGoster"
+          />
           <DxColumn data-field="CARI_AD" caption="Tedarikçi Adı" :allow-editing="false" />
 
-          <DxColumn data-field="UCTLOTNUMARASI" caption="UCT Lot No" :allow-editing="false" />
+          <DxColumn
+            data-field="UCTLOTNUMARASI"
+            caption="UCT Lot No"
+            :allow-editing="false"
+            :visible="gridGoster"
+          />
 
           <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
           <DxColumn
@@ -103,6 +113,7 @@
             caption="Uretim Tarihi"
             :allow-editing="false"
             data-type="date"
+            :visible="gridGoster"
           />
           <DxColumn
             :width="90"
@@ -110,6 +121,7 @@
             caption="SKT Tarih"
             :allow-editing="false"
             data-type="date"
+            :visible="gridGoster"
           />
           <DxColumn data-field="EVRAK_NO" caption="Evrak No" :allow-editing="false" />
           <DxColumn data-field="KARAR" caption="Karar" :allow-editing="false" />
@@ -168,7 +180,7 @@
                       width="120px"
                       @click="
                         () => {
-                          selectedEtiket = 'UcantayKaliteEtiketi';
+                          selectedEtiket = 'KaliteEtiketi';
                           yazdir(selectedRow);
                         }
                       "
@@ -248,7 +260,7 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
 import _etiket from "../../components/etiket";
-
+import VueBarcode from "@chenfengyuan/vue-barcode";
 export default {
   components: {
     BTabs,
@@ -291,7 +303,8 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker
+    DatePicker,
+    barcode: VueBarcode
   },
   data() {
     return {
@@ -308,7 +321,7 @@ export default {
           key: "ID"
         })
       }),
-
+      gridGoster: true,
       languages: lang,
       selectedRow: [],
       selectedEtiketRow: [],
@@ -318,6 +331,12 @@ export default {
       serinoQr: "",
       barcode: "bos"
     };
+  },
+  created() {
+    var uData = JSON.parse(localStorage.getItem("UserData"));
+    if (uData.companies[0].customerId == 1029) {
+      this.gridGoster = false;
+    }
   },
 
   methods: {
