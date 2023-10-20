@@ -1,10 +1,7 @@
 <template>
   <div class>
     <div class="vx-row" style="margin: 0">
-      <div
-        class="vx-col w-full lg:w-10/12"
-        style="float: right !important"
-      ></div>
+      <div class="vx-col w-full lg:w-10/12" style="float: right !important"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
         <vs-button
           style="margin-left: 5px; margin-top: 20px"
@@ -13,15 +10,11 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="Listele()"
-          >Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
-    <div
-      class="vx-row w-full"
-      style="width: 100%; margin: 0px; margin-top: 15px !important"
-    >
+    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -51,24 +44,10 @@
 
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-          <DxColumn
-            data-field="MUSTERIADI"
-            caption="Müşteri Adı"
-            :allow-editing="false"
-          />
-          <DxColumn
-            width="180px"
-            data-field="KOD"
-            caption="Stok Kodu"
-            alignment="left"
-          />
+          <DxColumn data-field="MUSTERIADI" caption="Müşteri Adı" :allow-editing="false" />
+          <DxColumn width="180px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
-          <DxColumn
-            width="340px"
-            data-field="AD"
-            caption=" Stok Adı"
-            :allow-editing="false"
-          />
+          <DxColumn width="340px" data-field="AD" caption=" Stok Adı" :allow-editing="false" />
           <DxColumn
             width="150px"
             data-field="PREPRICE"
@@ -83,18 +62,13 @@
             alignment="left"
             data-type="number"
           />
-          <DxColumn
-            width="180px"
-            data-field="PRICEUNIT"
-            caption="Para Birimi"
-            alignment="left"
-          />
+          <DxColumn width="180px" data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
           <DxColumn
             width="120px"
             data-field="KRI_TARIH_1"
             caption="Baş. Tarih"
             alignment="left"
-            data-type="datetime"
+            data-type="date"
             format="yyyy/MM/dd"
           />
           <DxColumn
@@ -102,7 +76,7 @@
             data-field="KRI_TARIH_2"
             caption="Bit. Tarihi"
             alignment="left"
-            data-type="datetime"
+            data-type="date"
             format="yyyy/MM/dd"
           />
           <DxColumn
@@ -115,27 +89,15 @@
 
           <template #durumStatus="{ data }">
             <div>
-              <span
-                v-if="data.data.DURUM == 0"
-                class="flex items-center px-2 py-1 rounded"
-              >
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>
-                Onay Bekliyor
+              <span v-if="data.data.DURUM == 0" class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
               </span>
-              <span
-                v-if="data.data.DURUM == 1"
-                class="flex items-center px-2 py-1 rounded"
-              >
-                <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>
-                Onaylı
+              <span v-if="data.data.DURUM == 1" class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>Onaylı
               </span>
 
-              <span
-                v-if="data.data.DURUM == 5"
-                class="flex items-center px-2 py-1 rounded"
-              >
-                <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>
-                İptal
+              <span v-if="data.data.DURUM == 5" class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>İptal
               </span>
             </div>
           </template>
@@ -170,7 +132,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -207,7 +169,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -265,7 +227,7 @@ export default {
     DxStringLengthRule,
     DxRangeRule,
     DxAsyncRule,
-    moment,
+    moment
   },
   data() {
     return {
@@ -273,17 +235,17 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       kriterler1: {},
       musteriler: [],
       kriterler: {
         barkod: "",
-        kodAdSource: {},
+        kodAdSource: {}
       },
       options: [],
-      secilenMusteri: null,
+      secilenMusteri: null
     };
   },
 
@@ -294,28 +256,28 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "MusterininFiyatListesiSatirlari",
+        queryKey: "MusterininFiyatListesiSatirlari"
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "İşlem Başarılı",
+              text: "İşlem Başarılı"
             });
             // SATİRLARA BASMA İÇİN dataSource
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -325,13 +287,13 @@ export default {
             this.$vs.loading.close();
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -341,10 +303,10 @@ export default {
         { KOD: "0", AD: "Onay Bekliyor" },
         { KOD: "1", AD: "Onaylı" },
         { KOD: "5", AD: "İptal" },
-        { KOD: "9", AD: "Tümü" },
+        { KOD: "9", AD: "Tümü" }
       ];
       this.krtstatus = this.krtstatus = this.statusler.filter(
-        (s) => s.KOD == "9"
+        s => s.KOD == "9"
       )[0].KOD;
     },
     async getParaBirimleri() {
@@ -352,7 +314,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "*PUNIT",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -363,12 +325,12 @@ export default {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
         }
       }
-    },
+    }
   },
   created() {
     this.getParaBirimleri();
     this.getStatus();
-  },
+  }
 };
 </script>
 
