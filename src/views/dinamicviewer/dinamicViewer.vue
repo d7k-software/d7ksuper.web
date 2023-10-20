@@ -748,6 +748,13 @@
       :comp="comp"
     />
 
+    <urun-agaci v-if="type == 0 && comp.key == 'UrunAgaci'" :comp="comp" />
+
+    <urun-agaci-listesi
+      v-if="type == 0 && comp.key == 'UrunAgaciListesi'"
+      :comp="comp"
+    />
+
     <uretim-revizyon-teklifi
       v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'"
       :comp="comp"
@@ -925,7 +932,14 @@ export default {
       import(
         /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/FiyatListesiSatirlari.vue"
       ),
-
+    "urun-agaci": () =>
+      import(
+        /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/UrunAgaci.vue"
+      ),
+    "urun-agaci-listesi": () =>
+      import(
+        /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/UrunAgaciListesi.vue"
+      ),
     "izin-surecleri": () =>
       import(
         /*webpackChunkName:"izinSurecleri"*/ "../cusomview/izinSurecleri.vue"
