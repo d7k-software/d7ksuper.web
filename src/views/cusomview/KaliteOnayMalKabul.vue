@@ -91,20 +91,10 @@
             data-type="date"
           ></DxColumn>
 
-          <DxColumn
-            data-field="TEDARIKLOT"
-            caption="T. Lot No"
-            :allow-editing="false"
-            :visible="gridGoster"
-          />
+          <DxColumn data-field="TEDARIKLOT" caption="T. Lot No" :allow-editing="false" />
           <DxColumn data-field="CARI_AD" caption="Tedarikçi Adı" :allow-editing="false" />
 
-          <DxColumn
-            data-field="UCTLOTNUMARASI"
-            caption="UCT Lot No"
-            :allow-editing="false"
-            :visible="gridGoster"
-          />
+          <DxColumn data-field="UCTLOTNUMARASI" caption="Firma Lot No" :allow-editing="false" />
 
           <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
           <DxColumn
@@ -113,7 +103,6 @@
             caption="Uretim Tarihi"
             :allow-editing="false"
             data-type="date"
-            :visible="gridGoster"
           />
           <DxColumn
             :width="90"
@@ -121,7 +110,6 @@
             caption="SKT Tarih"
             :allow-editing="false"
             data-type="date"
-            :visible="gridGoster"
           />
           <DxColumn data-field="EVRAK_NO" caption="Evrak No" :allow-editing="false" />
           <DxColumn data-field="KARAR" caption="Karar" :allow-editing="false" />
