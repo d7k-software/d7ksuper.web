@@ -20,12 +20,33 @@
           </template>
         </v-select>
       </div>
-      <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12">
+        <vs-select
+          autocomplete
+          class="selectExample w-full"
+          label="Ay Seçiniz"
+          v-model="selectedMoon"
+        >
+          <vs-select-item :value="1" text="Ocak" />
+          <vs-select-item :value="2" text="Şubat" />
+          <vs-select-item :value="3" text="Mart" />
+          <vs-select-item :value="4" text="Nisan" />
+          <vs-select-item :value="5" text="Mayıs" />
+          <vs-select-item :value="6" text="Haziran" />
+          <vs-select-item :value="7" text="Temmuz" />
+          <vs-select-item :value="8" text="Ağustos" />
+          <vs-select-item :value="9" text="Eylül" />
+          <vs-select-item :value="10" text="Ekim" />
+          <vs-select-item :value="11" text="Kasım" />
+          <vs-select-item :value="12" text="Aralık" />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-2/12" style="margin-top:19px">
         <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
-    <div class="vx-row">
+    <div class="vx-row" style="margin-top:5px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -339,7 +360,8 @@ export default {
         KOD: "",
         AD: ""
       },
-      urunler: []
+      urunler: [],
+      selectedMoon: null
     };
   },
 
@@ -355,15 +377,22 @@ export default {
         notify("Lütfet Ürün Seçimi Yapınız !!", "error", 2000);
         return;
       }
+      if (this.selectedMoon == null || this.selectedMoon == "") {
+        notify("Lütfet Tarih Seçimi Yapınız !!", "error", 2000);
+        return;
+      }
 
       this.$vs.loading();
       try {
         var response = await this.$http.get(
-          "LogoStandartMaliyet/Kriter?kriter=" + this.secilenUrun.KOD
+          "LogoStandartMaliyet/Kriter?kriter=" +
+            this.secilenUrun.KOD +
+            "&kritersayi=" +
+            this.selectedMoon
         );
         if (response.status == 200) {
           var satirlar = response.data;
-          console.log(response);
+          console.log(satirlar);
           satirlar.forEach(or => {
             this.gelenData
               .store()
