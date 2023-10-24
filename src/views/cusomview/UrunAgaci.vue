@@ -87,7 +87,7 @@
               class="w-full"
               size="small"
               style="height: 83px; padding: 0"
-              @click="satirEkle(''), (popupAdd = true)"
+              @click="hammaddeEkle(''), (popupAdd = true)"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />Hammadde Ekle
@@ -103,7 +103,7 @@
               class="w-full"
               size="small"
               style="height: 83px; padding: 0"
-              @click="satirEkle(''), (popupAdd = true)"
+              @click="tezgahEkle(''), (popup2Add = true)"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />Tezgah Ekle
@@ -152,7 +152,7 @@
           <div class="vx-col w-full lg:w-2/12">
             <vs-input
               disabled
-              label="Ürün No"
+              label="Evrak No"
               class="w-full"
               v-model="BOMU01E.EVRAKNO"
             />
@@ -195,12 +195,17 @@
       class="vx-row w-full"
       style="width: 100%; margin: 0px; margin-top: 15px !important"
     >
-      <div class="vx-col w-full">
+      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
         <DxDataGrid
           :data-source="dataSource"
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          :word-wrap-enabled="false"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :remote-operations="false"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -209,19 +214,20 @@
           />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
+          <DxColumnFixing :enabled="true" />
+          <DxColumnChooser :enabled="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
           <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
+            :allow-updating="true"
+            :allow-adding="true"
             mode="cell"
             :allow-deleting="false"
             :use-icons="true"
           />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
-
           <DxColumn data-field="ID" caption="ID" :visible="false" />
           <DxColumn
             data-field="BOMREC_INPUTTYPE"
@@ -230,9 +236,10 @@
             :allow-editing="false"
           />
           <DxColumn
-            data-field="SBOMREC_KAYNAKCODE"
+            data-field="BOMREC_KAYNAKCODE"
             caption="Hammadde/Tezgah Kodu"
             alignment="left"
+            :allow-editing="false"
           />
 
           <DxColumn
@@ -257,8 +264,8 @@
           <DxColumn
             data-field="BOMREC_KAYNAK0"
             caption="Hammadde Miktarı/Zaman"
-            alignment="left"
-            :allow-editing="false"
+            alignment="right"
+            :allow-editing="true"
           />
           <DxColumn
             data-field="IUNIT"
@@ -267,9 +274,185 @@
             data-type="number"
             :allow-editing="false"
           />
+          <DxColumn
+            width="110px"
+            caption="İşlemler"
+            alignment="left"
+            :allow-editing="false"
+            cell-template="duzenleSatir"
+          />
+          <template #duzenleSatir="{ data }">
+            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+              <vx-tooltip
+                text="iptal"
+                style="margin-left: 5px; margin-right: 5px"
+              >
+                <vs-button
+                  radius
+                  size="small"
+                  alignment="cener"
+                  color="danger"
+                  @click="satirİptal(data.data)"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-trash"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
         </DxDataGrid>
       </div>
     </div>
+
+    <!-- hammadde popup -->
+    <vs-popup
+      class="holamundo"
+      title="Hammadde Seçme Ekranı"
+      :active.sync="popupAdd"
+    >
+      <div class="vx-col w-full">
+        <div class="vx-col w-full">
+          <div class="vx-row full">
+            <div class="vx-col lg:w-5/12">
+              <h5 style="font-size: 15px">Ürün Seçiniz</h5>
+            </div>
+            <div class="vx-col lg:w-7/12">
+              <vs-button
+                color="success"
+                style="margin-bottom: 10px"
+                icon-pack="feather"
+                class="lg:w-full"
+                @click="popupUrunGoster"
+                >Ekle</vs-button
+              >
+            </div>
+          </div>
+        </div>
+        <v-select
+          label="AD"
+          :filterable="false"
+          :options="urunler"
+          v-model="secilenUrun"
+          :getOptionLabel="(urunler) => urunler.AD"
+          @search="urunonSearch"
+        >
+          <template slot="no-options">Ürün ara..</template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">{{ option["AD"] }}</div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">{{ option["AD"] }}</div>
+          </template>
+        </v-select>
+      </div>
+      <div class="wx-row" style="height: 300px"></div>
+    </vs-popup>
+
+    <!-- tezgah ekle popup  -->
+    <vs-popup
+      class="holamundo"
+      title="Tezgah Seçme Ekranı"
+      :active.sync="popup2Add"
+    >
+      <div class="vx-col w-full">
+        <label
+          for="1"
+          style="margin-left: 3px; color: rgb(234, 84, 85); font-size: 15px"
+          >Tezgah Seçiniz
+        </label>
+        <v-select
+          label="AD"
+          id="1"
+          :filterable="false"
+          :options="tezgahlar"
+          v-model="secilenTezgah"
+          :getOptionLabel="(tezgahlar) => tezgahlar.AD"
+          @search="tezgahonSearch"
+        >
+          <template slot="no-options">Tezgah ara..</template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">{{ option["AD"] }}</div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">{{ option["AD"] }}</div>
+          </template>
+        </v-select>
+      </div>
+      <div class="vx-col w-full" style="margin-top: 15px">
+        <label
+          for="2"
+          style="margin-left: 3px; color: rgb(234, 84, 85); font-size: 15px"
+          >Operasyon Seçiniz
+        </label>
+        <v-select
+          label="AD"
+          id="2"
+          :filterable="false"
+          :options="operasyonlar"
+          v-model="secilenOperasyon"
+          :getOptionLabel="(operasyonlar) => operasyonlar.AD"
+          @search="operasyononSearch"
+        >
+          <template slot="no-options">Operasyon ara..</template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">{{ option["AD"] }}</div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">{{ option["AD"] }}</div>
+          </template>
+        </v-select>
+      </div>
+      <div class="vx-col w-full" style="margin-top: 18px">
+        <div class="vx-row full">
+          <div class="vx-col lg:w-5/12"></div>
+          <div class="vx-col lg:w-7/12">
+            <vs-button
+              color="success"
+              style="margin-bottom: 10px"
+              icon-pack="feather"
+              class="lg:w-full"
+              @click="popupTezgahGoster"
+              >Ekle</vs-button
+            >
+          </div>
+        </div>
+      </div>
+      <div class="wx-row" style="height: 230px"></div>
+    </vs-popup>
+    <!-- SİL POPUP -->
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="silPopup"
+    >
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="evrakSil()"
+            >Evet</vs-button
+          >
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -407,7 +590,22 @@ export default {
       }),
 
       urunler: [],
+      secilenUrun: null,
+      secilenTezgah: null,
       secilenUrun: {
+        KOD: "",
+        AD: "",
+        IUNIT: "",
+      },
+      tezgahlar: [],
+      secilenTezgah: {
+        KOD: "",
+        AD: "",
+        UNITS: "",
+      },
+      operasyonlar: [],
+      secilenOperasyon: null,
+      secilenOperasyon: {
         KOD: "",
         AD: "",
       },
@@ -425,7 +623,7 @@ export default {
       BOMU01T: {
         EVRAKNO: "",
         BOMREC_INPUTTYPE: "",
-        SBOMREC_KAYNAKCODE: "",
+        BOMREC_KAYNAKCODE: "",
         AD: "",
         BOMREC_KAYNAK0: "",
         IUNIT: "",
@@ -433,10 +631,86 @@ export default {
         IMLAD: "",
       },
       oncekievrakno: "",
+      popupAdd: false,
+      popup2Add: false,
+      silPopup: false,
     };
   },
 
   methods: {
+    closePopup() {
+      this.silPopup = false;
+    },
+    async popupUrunGoster() {
+      if (this.secilenUrun.AD == "") {
+        notify("Ürün Seçimi Yapınız!", "error", 2000);
+        return;
+      }
+
+      this.dataSource
+        .store()
+        .insert({
+          EVRAKNO: this.BOMU01E.EVRAKNO,
+          BOMREC_INPUTTYPE: "H",
+          BOMREC_KAYNAKCODE: this.secilenUrun.KOD,
+          KOD: this.secilenUrun.KOD,
+          AD: this.secilenUrun.AD,
+          IUNIT: this.secilenUrun.IUNIT,
+          BOMREC_KAYNAK0: "",
+          BOMREC_OPERASYON: "",
+          IMLAD: "",
+        })
+        .then(() => this.dataSource.reload());
+      this.popupAdd = false;
+    },
+    async popupTezgahGoster() {
+      if (this.secilenTezgah.AD == "") {
+        notify("Tezgah Seçimi Yapınız!", "error", 2000);
+        return;
+      }
+      if (this.secilenOperasyon.AD == "") {
+        notify("Operasyon Seçimi Yapınız!", "error", 2000);
+        return;
+      }
+      this.dataSource
+        .store()
+        .insert({
+          EVRAKNO: this.BOMU01E.EVRAKNO,
+          BOMREC_INPUTTYPE: "I",
+          BOMREC_KAYNAKCODE: this.secilenTezgah.KOD,
+          KOD: this.secilenTezgah.KOD,
+          AD: this.secilenTezgah.AD,
+          IUNIT: this.secilenTezgah.UNITS,
+          BOMREC_KAYNAK0: "",
+          BOMREC_OPERASYON: this.secilenOperasyon.KOD,
+          IMLAD: this.secilenOperasyon.AD,
+        })
+        .then(() => this.dataSource.reload());
+      this.popup2Add = false;
+    },
+    async hammaddeEkle() {
+      this.popupAdd = true;
+    },
+    async tezgahEkle() {
+      this.popup2Add = true;
+    },
+    async yeniSiparis() {
+      this.ekranTemizle();
+    },
+    async ekranTemizle() {
+      (this.BOMU01E.EVRAKNO = ""),
+        (this.BOMU01E.ACIKLAMA = ""),
+        (this.secilenUrun = {
+          KOD: "",
+          AD: "",
+        }),
+        (this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID",
+          }),
+        }));
+    },
     async ilkEvrakaGit() {
       this.evrakYukle("", "ilkevrak");
     },
@@ -458,6 +732,7 @@ export default {
       this.evrakYukle(evrakno, "birsonraki");
     },
     async evrakYukle(evrakno, islem) {
+      this.ekranTemizle();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -539,7 +814,7 @@ export default {
       if (this.BOMU01E.EVRAKNO != "") {
         this.kriterler1 = {
           metin1: this.BOMU01E.EVRAKNO,
-          queryKey: "Bomu01EEvrakGetir" /* 2 e  sorgu */,
+          queryKey: "Bomu01EEvrakGetir",
         };
 
         await this.$http
@@ -548,22 +823,21 @@ export default {
             this.$vs.loading.close();
             if (response.status == 200) {
               var evrak = JSON.parse(response.data.data.dataJson);
-              /*
+              // console.log(evrak);
               this.secilenUrun = {
-                AD: evrak[0].MUSTERIKODU_AD, 
-                KOD: evrak[0].MUSTERIKODU
+                AD: evrak[0].AD,
+                KOD: evrak[0].MAMULCODE,
               };
 
-*/
               // console.log(evrak[0]);
 
               this.BOMU01E.ACIKLAMA = evrak[0].ACIKLAMA;
 
-              //  console.log(evrak);
+              //console.log(evrak);
 
               var kriterler1 = {
                 metin1: this.BOMU01E.EVRAKNO,
-                queryKey: "Bomu01TSatirlariGetir" /* 1 t sorgu  */,
+                queryKey: "Bomu01TSatirlariGetir",
               };
               await this.$http
                 .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
@@ -600,7 +874,143 @@ export default {
       }
       yaziciServisi.evrakSec(this.BOMU01E.EVRAKNO, this.comp.key, this.$http);
     },
+    async evrakSil() {
+      this.oncekievrakno = this.BOMU01E.EVRAKNO;
+      var kriterler2 = {
+        ModulName: "BOMU01",
+        DocNo: this.BOMU01E.EVRAKNO,
+      };
 
+      var request = {
+        FunctionName: "EvrakSil",
+        MacroName: "D7KSUP012",
+        JsonParams: JSON.stringify(kriterler2),
+      };
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response = JSON.parse(response0.data.data);
+      this.$vs.loading.close();
+      if (response.result == false) {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.ekranTemizle();
+        this.closePopup();
+      }
+    },
+
+    async satirİptal(data) {
+      var self = this;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Fiyat İptal`,
+        text: "İptal Etmek istediğinizden eminmisiniz.",
+        acceptText: "İptal",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.dataSource.store().remove(data.ID);
+          this.dataSource.reload();
+        },
+      });
+    },
+    async kaydet() {
+      if (this.secilenUrun.AD == "") {
+        notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
+        return;
+      }
+      var satirdata = this.dataSource.store()._array;
+      for (let i = 0; i < satirdata.length; i++) {
+        const satir = satirdata[i];
+        if (satir.BOMREC_KAYNAK0 == 0 || satir.BOMREC_KAYNAK0 < 0) {
+          notify("Hammadde Miktarı/Zaman Sıfır Olamaz!", "error", 2000);
+          return;
+        }
+        if (satir.BOMREC_KAYNAK0 == "" || satir.BOMREC_KAYNAK0 == undefined) {
+          notify("Hammadde Miktarı/Zaman Boş Olamaz!", "error", 2000);
+          return;
+        }
+      }
+
+      const req = [];
+      //console.log(satirdata);
+      satirdata.forEach((or) => {
+        const reqItem = {
+          ID: or.ID,
+          EVRAKNO: or.EVRAKNO,
+          BOMREC_INPUTTYPE: or.BOMREC_INPUTTYPE,
+          BOMREC_KAYNAKCODE: or.BOMREC_KAYNAKCODE,
+          AD: or.AD,
+          BOMREC_KAYNAK0: or.BOMREC_KAYNAK0,
+          IUNIT: or.IUNIT,
+          BOMREC_OPERASYON: or.BOMREC_OPERASYON,
+          IMLAD: or.BOMREC_OPERASYON,
+        };
+        req.push(reqItem);
+      });
+
+      if (this.BOMU01E.ACIKLAMA == undefined) {
+        this.STOK40E.SIPLEILGILINOTLAR_1 = " ";
+      }
+
+      var jsonmodel = {
+        EVRAKNO: this.BOMU01E.EVRAKNO,
+        ACIKLAMA: this.BOMU01E.ACIKLAMA == "" ? " " : this.BOMU01E.ACIKLAMA,
+        MAMULCODE: this.secilenUrun.KOD,
+        AD: this.secilenUrun.AD,
+        data: req,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "SatisSiparisiOlustur" /* function */,
+        MacroName: "D7KSUP011" /* DEĞİŞECEK */,
+        JsonParams: jsonconvert,
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      this.$vs.loading.close();
+      var response = JSON.parse(response0.data.data);
+      this.$vs.loading.close();
+      if (response == null) {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Evrak İşlenirken Hata Oluştu.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        return;
+      }
+
+      if (response.result == false) {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null,
+        });
+      } else {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null,
+        });
+        this.evrakYukle(response.data, "");
+      }
+    },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -616,6 +1026,43 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           vm.urunler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+
+    tezgahonSearch(search, loading) {
+      if (search.length >= 2) {
+        loading(true);
+        this.tezgahsearch(loading, search, this);
+      }
+    },
+    tezgahsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "TezgahkodAdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.tezgahlar = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    operasyononSearch(search, loading) {
+      if (search.length >= 3) {
+        loading(true);
+        this.operasyonsearch(loading, search, this);
+      }
+    },
+    operasyonsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "OperasyonkodAdSource" /* değişecek */,
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.operasyonlar = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
     },
