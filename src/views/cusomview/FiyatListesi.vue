@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <div class="vx-col w-full lg:w-1/12 .custom-select">
+      <div class="vx-col w-full lg:w-2/12 .custom-select">
         <label style="color: red; font-size: 12px">Durum Bilgisi</label>
         <!-- klavyeden select -->
         <vs-select
@@ -45,7 +45,7 @@
           />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-4/12"></div>
+      <div class="vx-col w-full lg:w-3/12"></div>
 
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
@@ -68,7 +68,7 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
+    <div class="vx-row" style="margin-top: 15px !important">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -106,24 +106,23 @@
           />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
-          <DxColumn width="420px" data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
           <DxColumn
-            width="200px"
             data-field="PREPRICE"
             caption="Önceki Fiyat"
             format="#,##0.00"
             data-type="number"
           />
           <DxColumn
-            width="200px"
+            width="120px"
             data-field="PRICE"
             caption="Yeni Fiyat"
             format="#,##0.00"
             data-type="number"
           />
-          <DxColumn width="200px" data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
+          <DxColumn data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
           <DxColumn
-            width="200px"
+            width="150px"
             data-field="KRI_TARIH_1"
             caption="Baş. Tarih"
             alignment="left"
@@ -131,7 +130,7 @@
             format="yyyy/MM/dd"
           />
           <DxColumn
-            width="200px"
+            width="150px"
             data-field="KRI_TARIH_2"
             caption="Bit. Tarih"
             alignment="left"
@@ -143,20 +142,36 @@
           <template #duzenleFiyat="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <!-- onay bekliyor  -->
-
-              <!-- iptal -->
-
-              <vx-tooltip text="İptal" style="margin-left: 5px; margin-right: 5px">
-                <vs-button
-                  radius
-                  size="small"
-                  color="danger"
-                  @click="fiyatIptal(data.data)"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                ></vs-button>
-              </vx-tooltip>
+              <div class="vx-col w-full lg:w-6/12">
+                <vx-tooltip text="İptal" style="margin-left: 5px; margin-right: 5px">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="danger"
+                    @click="fiyatIptal(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vx-tooltip
+                  text="Fiyat Ver"
+                  style="margin-left: 5px; margin-right: 5px"
+                  v-if="data.data.DURUM==4"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    color="success"
+                    @click="fiyatver(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-dollar-sign"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
             </div>
           </template>
 
@@ -172,6 +187,9 @@
               <span v-if="data.data.DURUM == 5" class="flex items-center px-2 py-1 rounded">
                 <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>İptal
               </span>
+              <span v-if="data.data.DURUM == 4" class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Fiyat Bekliyor
+              </span>
             </div>
           </template>
         </DxDataGrid>
@@ -179,6 +197,7 @@
     </div>
 
     <!-- popup area -->
+
     <vs-popup
       class="holamundo"
       title="Fiyat Listesi Seçim Ekranı"
@@ -284,6 +303,97 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Fiyatı Düzenle"
+      :active.sync="popupRev"
+      height="auto"
+      style="w-full"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            class="w-full"
+            placeholder="Kod"
+            label="Kod"
+            disabled
+            v-model="seciliFiyat.KOD"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-9/12">
+          <vs-input class="w-full" placeholder="Ad" label="Ad" disabled v-model="seciliFiyat.AD" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-input
+            class="w-full"
+            disabled
+            type="number"
+            label="Önceki Fiyat"
+            v-model="seciliFiyat.PREPRICE"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-input class="w-full" type="number" label="Fiyat" v-model="seciliFiyat.PRICE" />
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-select
+            autocomplete
+            label="Para Birimi"
+            class="w-full"
+            v-model="seciliFiyat.PRICEUNIT"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in parabirimleri"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            class="w-full"
+            type="date"
+            format="yyyy/MM/dd"
+            label="Baş.Tarihi"
+            v-model="seciliFiyat.KRI_TARIH_1"
+          />
+        </div>
+
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            class="w-full"
+            type="date"
+            format="yyyy/MM/dd"
+            label="Bit. Tarihi"
+            v-model="seciliFiyat.KRI_TARIH_2"
+          />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 30px">
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="danger"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="close()"
+          >İptal</vs-button>
+        </div>
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="fiyatDuzelt()"
+          >Gönder</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -339,8 +449,7 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
-import yaziciServisi from "../../yaziciServisi";
-var emitter = require("tiny-emitter/instance");
+
 import {
   DxValidator,
   DxRequiredRule,
@@ -434,6 +543,7 @@ export default {
         AD: ""
       },
       statusler: null,
+      popupRev: false,
       krtstatus: {},
       fiyatGiris: {
         isVisible: false, // checkbox için
@@ -444,7 +554,9 @@ export default {
         KRI_TARIH_2: "",
         DURUM: ""
       },
-      urunler: []
+      urunler: [],
+      seciliFiyat: "",
+      oldseciliFiyat: ""
     };
   },
 
@@ -503,12 +615,111 @@ export default {
           });
         });
     },
+    // Fiyat ver Methodu
+    async fiyatver(data) {
+      this.seciliFiyat = "";
+      this.oldseciliFiyat = "";
+      this.oldseciliFiyat = data;
+      var satir = data;
+      this.seciliFiyat = satir;
+      this.popupRev = true;
+    },
+    async fiyatDuzelt() {
+      if (this.seciliFiyat.PRICE == 0 || this.seciliFiyat.PRICE == undefined) {
+        notify("Fiyat Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      if (this.seciliFiyat.PRICEUNIT == "") {
+        notify("Para Birimi Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+
+      if (
+        this.seciliFiyat.KRI_TARIH_1 == "" ||
+        this.seciliFiyat.KRI_TARIH_1 == undefined
+      ) {
+        notify("Baş.Tarih Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      if (
+        this.seciliFiyat.KRI_TARIH_2 == "" ||
+        this.seciliFiyat.KRI_TARIH_2 == undefined
+      ) {
+        notify("Bit. Tarih Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      this.$vs.loading();
+      var jsonmodel = {
+        MUSTERIADI: this.secilenMusteri.AD,
+        MUSTERIKODU: this.secilenMusteri.KOD,
+        KOD: this.seciliFiyat.KOD,
+        PREPRICE: this.seciliFiyat.PREPRICE,
+        PRICE: this.seciliFiyat.PRICE,
+        PRICEUNIT: this.seciliFiyat.PRICEUNIT,
+        KRI_TARIH_1: this.seciliFiyat.KRI_TARIH_1,
+        KRI_TARIH_2: this.seciliFiyat.KRI_TARIH_2,
+        TRNUM: this.seciliFiyat.TRNUM,
+        EVRAKNO: this.seciliFiyat.EVRAKNO,
+        DURUM: 0
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "FiyatListesiOlustur",
+        MacroName: "D7KSUP012",
+        JsonParams: jsonconvert
+      };
+
+      await this.$http
+        .post("Com/MacroRunnerWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+
+            this.dataSource.store().remove(this.seciliFiyat.ID);
+            this.dataSource.reload();
+            this.close();
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
+
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    close() {
+      this.popupRev = false;
+      this.dataSource.reload();
+    },
 
     /* klavyeden select işlemi için metod */
     async getStatus() {
       this.statusler = [
         { KOD: "0", AD: "Onay Bekliyor" },
         { KOD: "1", AD: "Onaylı" },
+        { KOD: "4", AD: "Fiyat Bekleyen" },
         { KOD: "5", AD: "İptal" },
         { KOD: "9", AD: "Tümü" }
       ];
@@ -577,7 +788,6 @@ export default {
     async fiyatIptal(data) {
       // fiyat iptal alanı
 
-      var self = this;
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -586,7 +796,7 @@ export default {
         acceptText: "İptal",
         cancelText: "Vazgeç",
         accept: async () => {
-          self.$vs.loading();
+          this.$vs.loading();
 
           this.kriterler1 = {
             queryKey: "MusterininFiyatListesiSil",
@@ -600,8 +810,8 @@ export default {
               if (response.status == 200) {
                 this.dataSource.store().remove(data.ID);
                 this.dataSource.reload();
-
-                self.$vs.dialog({
+                this.$vs.loading.close();
+                this.$vs.dialog({
                   color: "success",
                   title: "Başarılı",
                   text: "Silme başarılı",
@@ -609,7 +819,8 @@ export default {
                   accept: null
                 });
               } else {
-                self.$vs.dialog({
+                this.$vs.loading.close();
+                this.$vs.dialog({
                   color: "danger",
                   title: "Hata",
                   text: "Silme başarısız",
@@ -617,7 +828,6 @@ export default {
                   accept: null
                 });
               }
-              self.$vs.loading.close();
             });
         }
       });
