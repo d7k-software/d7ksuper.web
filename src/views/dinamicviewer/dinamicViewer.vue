@@ -561,30 +561,10 @@
 
     <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
     <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
-
-<<<<<<< Updated upstream
     <logo-standart-maliyet v-if="type == 0 && comp.key == 'LogoStandartMaliyet'" :comp="comp" />
     <operasyon-tanimlari v-if="type == 0 && comp.key == 'OperasyonTanimlari'" :comp="comp" />
     <tezgah-tanimlari v-if="type == 0 && comp.key == 'TezgahTanimlari'" :comp="comp" />
-=======
-    <logo-standart-maliyet
-      v-if="type == 0 && comp.key == 'LogoStandartMaliyet'"
-      :comp="comp"
-    />
-    <operasyon-tanimlari
-      v-if="type == 0 && comp.key == 'OperasyonTanimlari'"
-      :comp="comp"
-    />
-    <tezgah-tanimlari
-      v-if="type == 0 && comp.key == 'TezgahTanimlari'"
-      :comp="comp"
-    />
-    <sayim-envanter-listesi
-      v-if="type == 0 && comp.key == 'SayimEnvanterListesi'"
-      :comp="comp"
-    />
->>>>>>> Stashed changes
-
+    <sayim-envanter-listesi v-if="type == 0 && comp.key == 'SayimEnvanterListesi'" :comp="comp" />
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
