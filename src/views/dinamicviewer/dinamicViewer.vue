@@ -562,9 +562,28 @@
     <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
     <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
 
+<<<<<<< Updated upstream
     <logo-standart-maliyet v-if="type == 0 && comp.key == 'LogoStandartMaliyet'" :comp="comp" />
     <operasyon-tanimlari v-if="type == 0 && comp.key == 'OperasyonTanimlari'" :comp="comp" />
     <tezgah-tanimlari v-if="type == 0 && comp.key == 'TezgahTanimlari'" :comp="comp" />
+=======
+    <logo-standart-maliyet
+      v-if="type == 0 && comp.key == 'LogoStandartMaliyet'"
+      :comp="comp"
+    />
+    <operasyon-tanimlari
+      v-if="type == 0 && comp.key == 'OperasyonTanimlari'"
+      :comp="comp"
+    />
+    <tezgah-tanimlari
+      v-if="type == 0 && comp.key == 'TezgahTanimlari'"
+      :comp="comp"
+    />
+    <sayim-envanter-listesi
+      v-if="type == 0 && comp.key == 'SayimEnvanterListesi'"
+      :comp="comp"
+    />
+>>>>>>> Stashed changes
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -706,6 +725,10 @@ export default {
       import(
         /*webpackChunkName:"TezgahTanimlari"*/ "../cusomview/TezgahTanimlari.vue"
       ),
+    "sayim-envanter-listesi": () =>
+      import(
+        /*webpackChunkName:"SayimEnvanterListesi"*/ "../cusomview/SayimEnvanterListesi.vue"
+      ),
 
     "logo-standart-maliyet": () =>
       import(
@@ -745,12 +768,10 @@ export default {
         /*webpackChunkName:"FiyatListesiSatirlari"*/ "../cusomview/FiyatListesiSatirlari.vue"
       ),
     "urun-agaci": () =>
-      import(
-        /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/UrunAgaci.vue"
-      ),
+      import(/*webpackChunkName:"UrunAgaci"*/ "../cusomview/UrunAgaci.vue"),
     "urun-agaci-listesi": () =>
       import(
-        /*webpackChunkName:"SatisSiparisListesi"*/ "../cusomview/UrunAgaciListesi.vue"
+        /*webpackChunkName:"UrunAgaciListesi"*/ "../cusomview/UrunAgaciListesi.vue"
       ),
     "izin-surecleri": () =>
       import(

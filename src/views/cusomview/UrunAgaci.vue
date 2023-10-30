@@ -70,7 +70,7 @@
               @click="yeniSiparis"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Yeni Sipariş
+              <br />Yeni Evrak
             </vs-button>
           </div>
         </div>
@@ -149,7 +149,7 @@
 
       <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-1/12">
             <vs-input
               disabled
               label="Evrak No"
@@ -158,7 +158,7 @@
             />
           </div>
 
-          <div class="vx-col w-full lg:w-5/12">
+          <div class="vx-col w-full lg:w-4/12">
             <label style="color: red">Ürün Seçiniz</label>
             <v-select
               label="AD"
@@ -167,6 +167,7 @@
               v-model="secilenUrun"
               :getOptionLabel="(urunler) => urunler.AD"
               @search="urunonSearch"
+              @input="urunAgaci(secilenUrun)"
             >
               <template slot="no-options">Ürün ara..</template>
               <template slot="option" slot-scope="option">
@@ -177,7 +178,7 @@
               </template>
             </v-select>
           </div>
-          <div class="vx-col w-full lg:w-5/12">
+          <div class="vx-col w-full lg:w-4/12">
             <div class="w-full">
               <vs-input
                 v-model="BOMU01E.ACIKLAMA"
@@ -185,6 +186,44 @@
                 class="w-full"
                 autocomplete="nope"
               />
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-input
+                  v-model="BOMU01E.MAMULMIKTAR"
+                  label="Mamul Miktar"
+                  class="w-full"
+                  autocomplete="nope"
+                  type="number"
+                />
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-select
+                  :options="aktifpasif"
+                  width="100%"
+                  autocomplete
+                  label="A/P"
+                  class="w-full"
+                  v-model="BOMU01E.AKTIF_PASIF"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in aktifpasif"
+                  />
+                </vs-select>
+                <!-- 
+                <vs-input
+                  v-model="BOMU01E.AKTIF_PASIF"
+                  label="Aktif/Pasif"
+                  class="w-full"
+                  autocomplete="nope"
+                />
+-->
+              </div>
             </div>
           </div>
         </div>
@@ -460,123 +499,48 @@
 import {
   DxDataGrid,
   DxColumn,
-  DxSummary,
-  DxTotalItem,
   DxExport,
-  DxSelection,
   DxGroupPanel,
   DxGrouping,
   DxFilterRow,
-  DxLoadPanel,
-  DxMasterDetail,
   DxColumnFixing,
-  DxStateStoring,
   DxHeaderFilter,
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling,
   DxEditing,
-  DxFormat,
-  DxLookup,
-  DxToolbar,
-  DxItem,
 } from "devextreme-vue/data-grid";
-import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
-import { DxPopup } from "devextreme-vue/popup";
-import { DxScrollView } from "devextreme-vue/scroll-view";
-import DxButton from "devextreme-vue/button";
-import DxCheckBox from "devextreme-vue/check-box";
-import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
-import DxDateBox from "devextreme-vue/date-box";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
-import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
-import moment from "moment";
-import GrupPopup from "../grupPopup.vue";
-import DxList from "devextreme-vue/list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
-
-import DxSelectBox from "devextreme-vue/select-box";
-import DxTextArea from "devextreme-vue/text-area";
-import DxTextBox from "devextreme-vue/text-box";
-import { DxDropDownOptions } from "devextreme-vue/lookup";
 import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
-import {
-  DxValidator,
-  DxRequiredRule,
-  DxCompareRule,
-  DxEmailRule,
-  DxPatternRule,
-  DxStringLengthRule,
-  DxRangeRule,
-  DxAsyncRule,
-} from "devextreme-vue/validator";
 import vSelect from "vue-select";
-
 export default {
   props: ["url", "comp"],
   components: {
-    DxList,
-    DxCheckBox,
-    DxPopup,
-    GrupPopup,
-    DxScrollView,
-    DxDropDownOptions,
-    vSelect,
-    Field,
     Item,
-    DxSelectBox,
-    DxTextArea,
-    DxTextBox,
-    DxButton,
-    FormWizard,
-    TabContent,
     DxDataGrid,
-    DxDateBox,
-    DateBox,
-    DxScrolling,
     DxColumn,
-    DxSummary,
-    DxTotalItem,
     DxExport,
-    DxSelection,
+    vSelect,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
-    DxFormat,
-    DxLoadPanel,
-    DxMasterDetail,
     DxColumnFixing,
-    DxStateStoring,
     DxHeaderFilter,
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
     DxPaging,
     DatePicker,
-    DxScrolling,
     DxEditing,
-    DxLookup,
-    DxToolbar,
-    DxItem,
-    DxValidator,
-    DxRequiredRule,
-    DxCompareRule,
-    DxEmailRule,
-    DxPatternRule,
-    DxStringLengthRule,
-    DxRangeRule,
-    DxAsyncRule,
-    moment,
   },
   data() {
     return {
@@ -634,6 +598,10 @@ export default {
       popupAdd: false,
       popup2Add: false,
       silPopup: false,
+      aktifpasif: null,
+      /* */
+      selectedUrun: "",
+      urunAgaclari: [],
     };
   },
 
@@ -700,10 +668,12 @@ export default {
     async ekranTemizle() {
       (this.BOMU01E.EVRAKNO = ""),
         (this.BOMU01E.ACIKLAMA = ""),
-        (this.secilenUrun = {
-          KOD: "",
-          AD: "",
-        }),
+        (this.BOMU01E.MAMULMIKTAR = "");
+      this.BOMU01E.AKTIF_PASIF = "";
+      (this.secilenUrun = {
+        KOD: "",
+        AD: "",
+      }),
         (this.dataSource = new DataSource({
           store: new ArrayStore({
             data: null,
@@ -764,7 +734,7 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
-        console.log(response);
+
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
           this.BOMU01E.EVRAKNO = (
@@ -832,8 +802,13 @@ export default {
               // console.log(evrak[0]);
 
               this.BOMU01E.ACIKLAMA = evrak[0].ACIKLAMA;
+              this.BOMU01E.MAMULMIKTAR = evrak[0].MAMULMIKTAR;
 
-              //console.log(evrak);
+              this.BOMU01E.AKTIF_PASIF = this.aktifpasif.filter(
+                (s) => s.KOD == evrak[0].AKTIF_PASIF
+              )[0].KOD;
+
+              //  this.BOMU01E.AKTIF_PASIF == "" ? " " : evrak[0].AKTIF_PASIF;
 
               var kriterler1 = {
                 metin1: this.BOMU01E.EVRAKNO,
@@ -905,7 +880,6 @@ export default {
     },
 
     async satirİptal(data) {
-      var self = this;
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -924,6 +898,16 @@ export default {
         notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
         return;
       }
+      if (this.BOMU01E.MAMULMIKTAR == "" || this.BOMU01E.MAMULMIKTAR < "0") {
+        notify("Mamul Miktar 0 veya Boş Olamaz!", "error", 2222);
+        return;
+      }
+
+      if (this.BOMU01E.AKTIF_PASIF == "") {
+        notify("Aktif Pasif seçilmeli!", "error", 2222);
+        return;
+      }
+
       var satirdata = this.dataSource.store()._array;
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
@@ -955,12 +939,14 @@ export default {
       });
 
       if (this.BOMU01E.ACIKLAMA == undefined) {
-        this.STOK40E.SIPLEILGILINOTLAR_1 = " ";
+        this.BOMU01E.ACIKLAMA = " ";
       }
 
       var jsonmodel = {
         EVRAKNO: this.BOMU01E.EVRAKNO,
         ACIKLAMA: this.BOMU01E.ACIKLAMA == "" ? " " : this.BOMU01E.ACIKLAMA,
+        MAMULMIKTAR: this.BOMU01E.MAMULMIKTAR,
+        AKTIF_PASIF: this.BOMU01E.AKTIF_PASIF,
         MAMULCODE: this.secilenUrun.KOD,
         AD: this.secilenUrun.AD,
         data: req,
@@ -968,8 +954,8 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "SatisSiparisiOlustur" /* function */,
-        MacroName: "D7KSUP011" /* DEĞİŞECEK */,
+        FunctionName: "UrunAgaciOlustur" /* function */,
+        MacroName: "D7KSUP012" /* DEĞİŞECEK */,
         JsonParams: jsonconvert,
       };
 
@@ -1011,16 +997,22 @@ export default {
         this.evrakYukle(response.data, "");
       }
     },
+    async urunAgaci(secilenUrun) {
+      if (secilenUrun.EVRAKNO != "" && secilenUrun.EVRAKNO != null) {
+        this.evrakYukle(secilenUrun.EVRAKNO, "");
+      }
+    },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
+        search = search.toUpperCase();
         this.urunsearch(loading, search, this);
       }
     },
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource",
+        queryKey: "Bomu01UrunkodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -1033,6 +1025,7 @@ export default {
     tezgahonSearch(search, loading) {
       if (search.length >= 2) {
         loading(true);
+        search = search.toUpperCase();
         this.tezgahsearch(loading, search, this);
       }
     },
@@ -1051,6 +1044,7 @@ export default {
     operasyononSearch(search, loading) {
       if (search.length >= 3) {
         loading(true);
+        search = search.toUpperCase();
         this.operasyonsearch(loading, search, this);
       }
     },
@@ -1066,7 +1060,37 @@ export default {
           loading(false);
         });
     },
+
+    async getAktifPasif(deger) {
+      if (this.aktifpasif == null) {
+        this.kriterler1 = {
+          queryKey: "AktifPasifGrupKodu",
+        };
+
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.aktifpasif = JSON.parse(response.data.data.dataJson);
+        }
+
+        if (deger !== null) {
+          this.BOMU01E.AKTIF_PASIF = this.aktifpasif.filter(
+            (s) => s.KOD == deger
+          )[0].KOD;
+        }
+      }
+    },
   },
-  created() {},
+  created() {
+    this.getAktifPasif(null);
+
+    var self = this;
+    emitter.on("EvragiYukleBomu01", function (evrakno) {
+      self.evrakYukle(evrakno, "");
+    });
+  },
 };
 </script>
