@@ -3154,6 +3154,17 @@ export default {
           "/" +
           moment(this.uretimBildir.sktDate).format("YY");
       }
+      if (this.uretimBildir.lotFormat == "TLS16") {
+        this.uretimBildir.lotNoFormatli =
+          "Lot: " +
+          this.dayOfTheYear(this.uretimBildir.urtDate) +
+          "." +
+          moment(this.uretimBildir.urtDate).format("YY") +
+          " FP: " +
+          moment(this.uretimBildir.urtDate).format("DD/MM/YYYY") +
+          " FV: " +
+          moment(this.uretimBildir.sktDate).format("DD/MM/YYYY");
+      }
     },
     // Yılın Kaçıncı günü hesabı
     dayOfTheYear(date) {
@@ -3273,6 +3284,15 @@ export default {
       if (this.kazanMiktar > this.kazanHammadde) {
         notify("Yeterli Kazan Miktarından Büyük Olamaz !", "error", 1200);
         return;
+      }
+      if (
+        this.detayGor.yukluHammadde != this.uretimBildir.uretimYeterliStokMik
+      ) {
+        notify(
+          "Üretim Miktarı Yüklü Hammadde Miktardan Farklı..!",
+          "error",
+          2000
+        );
       }
 
       if (Number(this.uretimBildir.iskartaMik) > 0) {
