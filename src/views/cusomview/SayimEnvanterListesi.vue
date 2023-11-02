@@ -279,7 +279,7 @@
           <template #duzenleSatir="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <vx-tooltip
-                text="iptal"
+                text="Sil"
                 style="margin-left: 5px; margin-right: 5px"
               >
                 <vs-button
@@ -520,7 +520,6 @@ export default {
         notify("Depo Seçimi Yapınız!", "error", 2000);
         return;
       }
-      console.log(this.secilenUrun);
 
       this.kriterler1 = {
         queryKey: "Sayim01EnvanterListesiStokGetir",
@@ -534,6 +533,14 @@ export default {
 
       var degerler = JSON.parse(response.data.data.dataJson);
       //console.log(degerler);
+      if (
+        degerler.length == 0 ||
+        degerler.length == "" ||
+        degerler.length == undefined
+      ) {
+        notify("İlgili Üründen Stok Yoktur.", "error", 2000);
+        return;
+      }
 
       for (var i = 0; i < degerler.length; i++) {
         this.dataSource
@@ -608,6 +615,7 @@ export default {
       this.evrakYukle(evrakno, "birsonraki");
     },
     async evrakYukle(evrakno, islem) {
+      this.$vs.loading();
       this.ekranTemizle();
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -704,8 +712,6 @@ export default {
                 KOD: evrak[0].MAMULCODE,
               };
 
-              // console.log(evrak[0]);
-
               this.SAYM01E.NOTES = evrak[0].NOTES;
 
               var kriterler1 = {
@@ -746,7 +752,7 @@ export default {
             });
           });
       }
-      yaziciServisi.evrakSec(this.SAYM01E.EVRAKNO, this.comp.key, this.$http);
+      this.$vs.loading.close();
     },
     async evrakSil() {
       this.oncekievrakno = this.SAYM01E.EVRAKNO;
@@ -782,10 +788,10 @@ export default {
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
-        title: `Fiyat İptal`,
-        text: "İptal Etmek istediğinizden eminmisiniz.",
-        acceptText: "İptal",
+        title: `Satır Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
         cancelText: "Vazgeç",
+        acceptText: "Sil",
         accept: async () => {
           this.dataSource.store().remove(data.ID);
           this.dataSource.reload();
@@ -794,22 +800,6 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-
-      /* 
-      
-       for (let i = 0; i < satirdata.length; i++) {
-        const satir = satirdata[i];
-        if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
-          notify("İşlem Miktarı Sıfır Olamaz!", "error", 2000);
-          return;
-        }
-        if (satir.SF_MIKTAR == "" || satir.SF_MIKTAR == undefined) {
-          notify("İşlem Miktarı Boş Olamaz!", "error", 2000);
-          return;
-        }
-      }
-
-      */
 
       const req = [];
       satirdata.forEach((or) => {
@@ -822,18 +812,18 @@ export default {
           AMBCODE: or.AMBCODE,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
-          LOCATION1: or.LOCATION1,
-          LOCATION2: or.LOCATION2,
-          LOCATION3: or.LOCATION3,
-          LOCATION4: or.LOCATION4,
-          SF_VRI_NUM1: or.SF_VRI_NUM1,
-          SF_VRI_NUM2: or.SF_VRI_NUM2,
-          SF_VRI_VR_R1: or.SF_VRI_VR_R1,
-          SF_VRI_VR_R2: or.SF_VRI_VR_R2,
-          SF_VRI_VR_R3: or.SF_VRI_VR_R3,
-          SF_VRI_VR_C: or.SF_VRI_VR_C,
-          FOKOD: or.FOKOD,
-          SF_VRI_RECETE: or.SF_VRI_RECETE,
+          LOCATION1: or.LOCATION1 == undefined ? "" : or.LOCATION1,
+          LOCATION2: or.LOCATION2 == undefined ? "" : or.LOCATION2,
+          LOCATION3: or.LOCATION3 == undefined ? "" : or.LOCATION3,
+          LOCATION4: or.LOCATION4 == undefined ? "" : or.LOCATION4,
+          SF_VRI_NUM1: or.SF_VRI_NUM1 == undefined ? "" : or.SF_VRI_NUM1,
+          SF_VRI_NUM2: or.SF_VRI_NUM2 == undefined ? "" : or.SF_VRI_NUM2,
+          SF_VRI_VR_R1: or.SF_VRI_VR_R1 == undefined ? "" : or.SF_VRI_VR_R1,
+          SF_VRI_VR_R2: or.SF_VRI_VR_R2 == undefined ? "" : or.SF_VRI_VR_R2,
+          SF_VRI_VR_R3: or.SF_VRI_VR_R3 == undefined ? "" : or.SF_VRI_VR_R3,
+          SF_VRI_VR_C: or.SF_VRI_VR_C == undefined ? "" : or.SF_VRI_VR_C,
+          FOKOD: or.FOKOD == undefined ? "" : or.FOKOD,
+          SF_VRI_RECETE: or.SF_VRI_RECETE == undefined ? "" : or.SF_VRI_RECETE,
         };
         req.push(reqItem);
       });
@@ -890,7 +880,7 @@ export default {
           acceptText: "Kapat",
           accept: null,
         });
-        this.evrakYukle(response.data, "");
+        //this.evrakYukle(response.data, "");
       }
     },
 

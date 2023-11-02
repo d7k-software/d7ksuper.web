@@ -18,7 +18,8 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="listele"
-        >Listele</vs-button>
+          >Listele</vs-button
+        >
       </div>
     </div>
 
@@ -44,9 +45,17 @@
         :column-min-width="50"
         key-expr="id"
       >
-        <DxPager :show-page-size-selector="true" allowed-page-sizes="0" :show-info="true" />
+        <DxPager
+          :show-page-size-selector="true"
+          allowed-page-sizes="0"
+          :show-info="true"
+        />
         <DxSummary>
-          <DxTotalItem column="createDate" summary-type="sum" value-format="#00.00.00" />
+          <DxTotalItem
+            column="createDate"
+            summary-type="sum"
+            value-format="#00.00.00"
+          />
         </DxSummary>
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
@@ -68,14 +77,112 @@
               "
               @click="yazdirClick(data)"
             >
-              <vx-tooltip text="Yazdır" style="text-align: center; margin: auto">
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+              <vx-tooltip
+                text="Yazdır"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-printer"
+                />
+              </vx-tooltip>
+            </vs-button>
+            <!-- -->
+            <vs-button
+              color="warning"
+              style="
+                padding: 0.15rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+                margin-left: 3px;
+              "
+              @click="inceleClick(data)"
+            >
+              <vx-tooltip
+                text="İncele"
+                style="text-align: center; margin: auto"
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-settings"
+                />
               </vx-tooltip>
             </vs-button>
           </div>
         </template>
       </DxDataGrid>
     </div>
+    <!-- incel popup area -->
+    <vs-popup
+      class="holamundo"
+      title="İncele Ekranı"
+      :active.sync="incelePopupAdd"
+      height="auto"
+      style="w-full"
+    >
+      <!-- grid yapısı gelecek  -->
+
+      <div class="vx-row" style="margin-top: 15px !important">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="inceleSource"
+            :show-row-lines="true"
+            :show-borders="true"
+            :column-auto-width="true"
+          >
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxPaging :enabled="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              mode="cell"
+              :allow-deleting="false"
+              :use-icons="true"
+            />
+            <DxGroupPanel :visible="true" />
+            <DxGrouping :auto-expand-all="false" />
+
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn
+              width="220px"
+              data-field="KOD"
+              caption="KOD"
+              alignment="left"
+            />
+            <DxColumn
+              width="150px"
+              data-field="NAME"
+              caption="NAME"
+              alignment="left"
+            />
+
+            <DxColumn
+              data-field="MIKTAR"
+              caption="MIKTAR"
+              :allow-editing="false"
+              format="#,##0."
+              data-type="number"
+            />
+            <DxColumn
+              data-field="ST_MIKTAR"
+              caption="ST_MIKTAR"
+              format="#,##0."
+              data-type="number"
+            />
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -104,7 +211,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem
+  DxItem,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -144,13 +251,13 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export default {
@@ -205,27 +312,34 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule
+    DxAsyncRule,
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       dataSourceDetay1: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       dataSourceDetay2: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
+      }),
+      pageSizes: [50, 100, 200, 500],
+      inceleSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
       }),
       checkBoxesMode: "always",
       columns: [
@@ -239,7 +353,7 @@ export default {
           dataField: "TARIH",
           caption: "Tarih",
           dataType: "date",
-          format: "dd/MM/yyyy"
+          format: "dd/MM/yyyy",
         },
         { dataField: "ULKE", caption: "Ülke" },
         { dataField: "VADE", caption: "Vade" },
@@ -248,12 +362,12 @@ export default {
           dataField: "button",
           caption: "",
           dataType: "string",
-          width: 80,
+          width: 100,
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "writerowcell"
-        }
+          cellTemplate: "writerowcell",
+        },
       ],
       sevkcounterDanger: 50,
       notcounterDanger: 70,
@@ -261,7 +375,7 @@ export default {
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay()
+        day: new Date().getDay(),
       },
       TEKL40E: {
         EVRAKNO: "",
@@ -285,7 +399,7 @@ export default {
         NOT3: "",
         NOT4: "",
         RNOT1: "",
-        RNOT2: ""
+        RNOT2: "",
       },
       gk_1_leri: null,
       TEKL40T: [
@@ -303,9 +417,17 @@ export default {
           MIKTAR: 0,
           KAPANAN: 0,
           BAKIYE: 0,
-          BIRIM: ""
-        }
+          BIRIM: "",
+        },
       ],
+      incelePopupAdd: false,
+      secilenAlan: {
+        EVRAKNO: "",
+        KOD: "",
+        NAME: "",
+        MIKTAR: "",
+        ST_ÖIKTAR: "",
+      },
       popupAdd: false,
       popupAdd1: false,
       popupAdd2: false,
@@ -323,7 +445,7 @@ export default {
       selected: "",
       kriterler: {
         barkod: "",
-        kodAdSource: {}
+        kodAdSource: {},
       },
       options: [],
       languages: lang,
@@ -333,7 +455,7 @@ export default {
       selectedItemKeys: [],
       selectedRowKeys: [],
       deleteRecords: () => {
-        this.selectedItemKeys.forEach(key => {
+        this.selectedItemKeys.forEach((key) => {
           this.dataSource.store().remove(key);
         });
         this.selectedItemKeys = [];
@@ -344,7 +466,7 @@ export default {
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
       secilililer: [],
-      aktifPopupAc: false
+      aktifPopupAc: false,
     };
   },
 
@@ -352,14 +474,14 @@ export default {
     created() {
       var self = this;
 
-      emitter.on("EvragiYukleSTOK40", function(evrakno) {
+      emitter.on("EvragiYukleSTOK40", function (evrakno) {
         self.EvrakYukle(evrakno, "");
       });
     },
     async listele() {
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "ProformaInvoiceEvrakBilgileri"
+        queryKey: "ProformaInvoiceEvrakBilgileri",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -367,7 +489,7 @@ export default {
       );
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      degerT.forEach(or => {
+      degerT.forEach((or) => {
         this.dataSource
           .store()
           .insert(or)
@@ -389,7 +511,7 @@ export default {
       this.kriterler1 = {
         metin1: this.TEKL40E.EVRAKNO.trim() + data.data.ID,
         metin2: users.erpUserName,
-        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri"
+        queryKey: "UretimSiparisBilgilendirmeFormuSecimleri",
       };
 
       var response = await this.$http.post(
@@ -401,21 +523,21 @@ export default {
         this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
             data: JSON.parse(response.data.data.dataJson),
-            key: "ID"
-          })
+            key: "ID",
+          }),
         });
         this.secilililer = this.dataSourceDetay1
           .store()
-          ._array.filter(s => s.DEGER.trim() === "E");
-        this.secilililer.forEach(s => {
+          ._array.filter((s) => s.DEGER.trim() === "E");
+        this.secilililer.forEach((s) => {
           this.selectedRowKeys.push(s.ID);
         });
       } else {
         this.dataSourceDetay1 = new DataSource({
           store: new ArrayStore({
             data: null,
-            key: "ID"
-          })
+            key: "ID",
+          }),
         });
       }
 
@@ -449,8 +571,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
     },
     async yazdirClick(row) {
@@ -467,6 +589,52 @@ export default {
       window.open(response.data, "_blank");
       this.$vs.loading.close();
     },
+    async inceleClick(row) {
+      this.incelePopupAdd = true;
+      this.$vs.loading();
+      this.inceleSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.secilenAlan.EVRAKNO = row.data.EVRAKNO;
+      this.kriterler1 = {
+        queryKey: "ProformaSiparisinOyuncaklariniGetir",
+        metin1: this.secilenAlan.EVRAKNO,
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı",
+              text: "İşlem Başarılı",
+            });
+
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((or) => {
+              this.inceleSource
+                .store()
+                .insert(or)
+                .then(() => this.inceleSource.reload());
+            });
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
 
     async EvrakYukle(evrakno, islem) {
       this.$vs.loading();
@@ -474,14 +642,14 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "SonEvrakNoGetir"
+          queryKey: "SonEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -494,7 +662,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "IlkEvrakNoGetir"
+          queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -509,7 +677,7 @@ export default {
           metin1: "ORFICHE",
           metin2:
             String(evrakno) == "" ? String(999999999999999) : String(evrakno),
-          queryKey: "BirOncekiEvrakNoGetir"
+          queryKey: "BirOncekiEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -523,7 +691,7 @@ export default {
         this.kriterler1 = {
           metin1: "ORFICHE",
           metin2: String(evrakno) == "" ? String(0) : String(evrakno),
-          queryKey: "BirSonrakiEvrakNoGetir"
+          queryKey: "BirSonrakiEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -545,7 +713,7 @@ export default {
       if (String(this.TEKL40E.EVRAKNO2) != "") {
         this.kriterler1 = {
           metin1: String(this.TEKL40E.EVRAKNO2),
-          queryKey: "ProformaInvoiceEvrakBilgileri"
+          queryKey: "ProformaInvoiceEvrakBilgileri",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -582,7 +750,7 @@ export default {
 
         this.kriterler1 = {
           metin1: String(this.TEKL40E.EVRAKNO2),
-          queryKey: "ProformaInvoiceSatirBilgileri"
+          queryKey: "ProformaInvoiceSatirBilgileri",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -590,7 +758,7 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
-        degerT.forEach(or => {
+        degerT.forEach((or) => {
           this.dataSource
             .store()
             .insert(or)
@@ -603,8 +771,8 @@ export default {
 
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
-    }
-  }
+    },
+  },
 };
 </script>
 <style lang="scss">
