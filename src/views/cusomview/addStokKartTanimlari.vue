@@ -539,16 +539,19 @@ import "flatpickr/dist/flatpickr.css";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import notify from "devextreme/ui/notify";
+import { DxPopup } from "devextreme-vue/popup";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-
+import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 import {} from "devextreme-vue/validator";
 
 export default {
   components: {
     DxDataGrid,
     DxColumn,
+    DxPopup,
     DxExport,
+    GrupPopup,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
@@ -691,7 +694,6 @@ export default {
         } else if (kosulu == "STKGK5") {
           this.grup5ler = verileri;
         }
-      } else {
       }
     },
     /* grup1 kodları */
@@ -839,6 +841,7 @@ export default {
         notify("A/D Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
+
       if (this.stoklar.KOD == "") {
         notify("Stok Kodu Seçimi Yapmalısınız.!", "error", 2000);
         return;
@@ -877,7 +880,6 @@ export default {
         .post("Com/MacroRunnerWithAuth", request)
         .then((response0) => {
           var response = JSON.parse(response0.data.data);
-
           if (response.result == true) {
             this.$vs.notify({
               title: "Başarılı",
@@ -889,7 +891,7 @@ export default {
             this.popupOpen = false;
             this.$vs.loading.close();
 
-            if ((this.nerden = "EKLE")) {
+            if (this.nerden == "EKLE") {
               this.dataSource
                 .store()
                 .insert({
@@ -905,7 +907,7 @@ export default {
                 })
                 .then(() => this.dataSource.reload());
             }
-            if ((this.nerden = "DUZENLE")) {
+            if (this.nerden == "DUZENLE") {
               var satirlar = this.dataSource.store()._array;
 
               var satir = satirlar.filter((s) => s.ID == this.stoklar.ID);
@@ -932,8 +934,6 @@ export default {
               color: "danger",
               position: "top-center",
             });
-
-            return;
           }
         })
         .catch((response) => {

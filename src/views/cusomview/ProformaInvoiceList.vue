@@ -100,7 +100,7 @@
               @click="inceleClick(data)"
             >
               <vx-tooltip
-                text="İncele"
+                text="Oyuncak Stokları"
                 style="text-align: center; margin: auto"
               >
                 <vs-avatar
@@ -117,7 +117,7 @@
     <!-- incel popup area -->
     <vs-popup
       class="holamundo"
-      title="İncele Ekranı"
+      title="Oyuncak Stokları Ekranı"
       :active.sync="incelePopupAdd"
       height="auto"
       style="w-full"
@@ -649,7 +649,7 @@ export default {
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "SonEvrakNoGetir",
+          queryKey: "SonEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -662,7 +662,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "IlkEvrakNoGetir",
+          queryKey: "IlkEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -677,7 +677,7 @@ export default {
           metin1: "ORFICHE",
           metin2:
             String(evrakno) == "" ? String(999999999999999) : String(evrakno),
-          queryKey: "BirOncekiEvrakNoGetir",
+          queryKey: "BirOncekiEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -691,7 +691,7 @@ export default {
         this.kriterler1 = {
           metin1: "ORFICHE",
           metin2: String(evrakno) == "" ? String(0) : String(evrakno),
-          queryKey: "BirSonrakiEvrakNoGetir",
+          queryKey: "BirSonrakiEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",

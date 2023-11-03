@@ -779,6 +779,10 @@
       v-if="type == 0 && comp.key == 'SayimEnvanterListesi'"
       :comp="comp"
     />
+    <ic-satin-alma-talebi
+      v-if="type == 0 && comp.key == 'IcSatinAlmaTalebi'"
+      :comp="comp"
+    />
     <periyodik-sayim-mukayese
       v-if="type == 0 && comp.key == 'PeriyodikSayimMukayese'"
       :comp="comp"
@@ -929,6 +933,10 @@ export default {
     "sayim-envanter-listesi": () =>
       import(
         /*webpackChunkName:"SayimEnvanterListesi"*/ "../cusomview/SayimEnvanterListesi.vue"
+      ),
+    "ic-satin-alma-talebi": () =>
+      import(
+        /*webpackChunkName:"IcSatinAlmaTalebi"*/ "../cusomview/IcSatinAlmaTalebi.vue"
       ),
     "periyodik-sayim-mukayese": () =>
       import(

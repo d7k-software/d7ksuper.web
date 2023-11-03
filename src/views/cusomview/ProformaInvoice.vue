@@ -709,7 +709,7 @@ export default {
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "SonEvrakNoGetir",
+          queryKey: "SonEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -722,7 +722,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          queryKey: "IlkEvrakNoGetir",
+          queryKey: "IlkEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -735,8 +735,9 @@ export default {
       } else if (islem == "bironceki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno) == "" ? String(999999999999999):String(evrakno),
-          queryKey: "BirOncekiEvrakNoGetir",
+          metin2:
+            String(evrakno) == "" ? String(999999999999999) : String(evrakno),
+          queryKey: "BirOncekiEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -749,8 +750,8 @@ export default {
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
           metin1: "ORFICHE",
-          metin2: String(evrakno) == "" ? String(0):String(evrakno) ,
-          queryKey: "BirSonrakiEvrakNoGetir",
+          metin2: String(evrakno) == "" ? String(0) : String(evrakno),
+          queryKey: "BirSonrakiEvrakNoGetirLogo",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",

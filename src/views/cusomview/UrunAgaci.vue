@@ -164,9 +164,9 @@
               label="AD"
               :filterable="false"
               :options="urunler"
-              v-model="secilenUrun"
+              v-model="dissecilenUrun"
               :getOptionLabel="(urunler) => urunler.AD"
-              @search="urunonSearch"
+              @search="disurunonSearch"
               @input="urunAgaci(secilenUrun)"
             >
               <template slot="no-options">Ürün ara..</template>
@@ -554,13 +554,10 @@ export default {
       }),
 
       urunler: [],
-      secilenUrun: null,
+
+      dissecilenUrun: null,
       secilenTezgah: null,
-      secilenUrun: {
-        KOD: "",
-        AD: "",
-        IUNIT: "",
-      },
+      secilenUrun: null,
       tezgahlar: [],
       secilenTezgah: {
         KOD: "",
@@ -623,7 +620,7 @@ export default {
           BOMREC_KAYNAKCODE: this.secilenUrun.KOD,
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
-          IUNIT: this.secilenUrun.IUNIT,
+          IUNIT: "",
           BOMREC_KAYNAK0: "",
           BOMREC_OPERASYON: "",
           IMLAD: "",
@@ -666,20 +663,19 @@ export default {
       this.ekranTemizle();
     },
     async ekranTemizle() {
-      (this.BOMU01E.EVRAKNO = ""),
-        (this.BOMU01E.ACIKLAMA = ""),
-        (this.BOMU01E.MAMULMIKTAR = "");
+      this.BOMU01E.EVRAKNO = "";
+      this.BOMU01E.ACIKLAMA = "";
+      this.BOMU01E.MAMULMIKTAR = "";
       this.BOMU01E.AKTIF_PASIF = "";
-      (this.secilenUrun = {
-        KOD: "",
-        AD: "",
-      }),
-        (this.dataSource = new DataSource({
-          store: new ArrayStore({
-            data: null,
-            key: "ID",
-          }),
-        }));
+
+      this.secilenUrun = null;
+      this.dissecilenUrun = null;
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
     },
     async ilkEvrakaGit() {
       this.evrakYukle("", "ilkevrak");
@@ -794,12 +790,12 @@ export default {
             if (response.status == 200) {
               var evrak = JSON.parse(response.data.data.dataJson);
               // console.log(evrak);
-              this.secilenUrun = {
+
+              var gelenData = {
                 AD: evrak[0].AD,
                 KOD: evrak[0].MAMULCODE,
               };
-
-              // console.log(evrak[0]);
+              this.dissecilenUrun = gelenData;
 
               this.BOMU01E.ACIKLAMA = evrak[0].ACIKLAMA;
               this.BOMU01E.MAMULMIKTAR = evrak[0].MAMULMIKTAR;
@@ -894,7 +890,7 @@ export default {
       });
     },
     async kaydet() {
-      if (this.secilenUrun.AD == "") {
+      if (this.dissecilenUrun == "" || this.dissecilenUrun == null) {
         notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
         return;
       }
@@ -947,8 +943,8 @@ export default {
         ACIKLAMA: this.BOMU01E.ACIKLAMA == "" ? " " : this.BOMU01E.ACIKLAMA,
         MAMULMIKTAR: this.BOMU01E.MAMULMIKTAR,
         AKTIF_PASIF: this.BOMU01E.AKTIF_PASIF,
-        MAMULCODE: this.secilenUrun.KOD,
-        AD: this.secilenUrun.AD,
+        MAMULCODE: this.dissecilenUrun.KOD,
+        AD: this.dissecilenUrun.AD,
         data: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1010,6 +1006,26 @@ export default {
       }
     },
     urunsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Bomu01UrunkodAdSource",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.urunler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+
+    disurunonSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        search = search.toUpperCase();
+        this.disurunsearch(loading, search, this);
+      }
+    },
+    disurunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
         queryKey: "Bomu01UrunkodAdSource",
