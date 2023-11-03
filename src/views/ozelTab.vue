@@ -33,19 +33,21 @@
             <slot name="active-step" style="background-color: transparent !important">
               <slot name="title">
                 <span :style="aktifSitil">{{ tab.title }}</span>
-                <vs-dropdown vs-trigger-click style="height: 20px">
-                  <vs-button
-                    radius
-                    size="small"
-                    color="warning"
-                    type="flat"
+                <vs-dropdown vs-trigger-click>
+                  <vs-icon
                     icon-pack="feather"
-                    icon="icon-more-vertical"
-                  ></vs-button>
+                    icon="icon-align-justify"
+                    color="primary"
+                    size="25px"
+                    style="margin-right:10px"
+                  ></vs-icon>
 
-                  <vs-dropdown-menu style="width: 180px">
+                  <vs-dropdown-menu style="width: 220px">
+                    <vs-dropdown-item @click="EvrakGoruntule(tab.icon)">Önceki Evrakları Görüntüle</vs-dropdown-item>
+                    <vs-divider style="margin: 0; padding: 0" />
                     <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Evrak Yazdır</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
+
                     <vs-dropdown-item
                       @click="GridAyarlariniTemizle(tab.icon)"
                     >Grid Ayarlarını Temizle</vs-dropdown-item>
@@ -109,7 +111,8 @@ export default {
     widthx: "",
     stylexText: "",
     etiketler: [],
-    aktifPopupAc: false
+    aktifPopupAc: false,
+    oncekiEvrakPopup: false
   }),
   methods: {
     async EvrakYazdir(componentKey) {
@@ -118,6 +121,10 @@ export default {
       );
       this.etiketler = etiketResult.data.data;
       this.aktifPopupAc = true;
+    },
+    async EvrakGoruntule(data) {
+      console.log(data);
+      oncekiEvrakPopup = true;
     },
 
     async GridAyarlariniTemizle(componentKey) {

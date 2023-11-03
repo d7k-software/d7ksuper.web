@@ -3542,7 +3542,6 @@ export default {
                   this.$vs.loading.close();
                   if (response01.status == 200) {
                     var satir = JSON.parse(response01.data.data.dataJson);
-
                     or.STOK_MIKTAR = satir[0].STOK;
                     or.URETEBILECEKBIRIM = this.seciliSatir.BIRIM;
                     // && this.detayGor.pUretimMiktar

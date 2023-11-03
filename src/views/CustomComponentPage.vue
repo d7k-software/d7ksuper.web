@@ -1,18 +1,12 @@
 <template>
-  <vx-card
-    title-color="primary"
-    style="z-index: 6 !important; background-color: white !important"
-  >
-    <fullscreen
-      :fullscreen.sync="fullscreen"
-      style="background-color: white !important"
-    >
+  <vx-card title-color="primary" style="z-index: 6 !important; background-color: white !important">
+    <fullscreen :fullscreen.sync="fullscreen" style="background-color: white !important">
       <vs-button
-        style="margin-bottom: -30px !important"
+        type="flat"
+        style="margin-bottom: -30px !important;padding:0px !important"
         color="primary"
         icon="fullscreen"
         @click="toggle"
-        size="small"
       ></vs-button>
 
       <ozel-sihirbaz
@@ -34,8 +28,7 @@
           :step-size="props.stepSize"
           :transition="props.transition"
           :index="props.index"
-        >
-        </ozel-tab>
+        ></ozel-tab>
 
         <tab-content
           :title="component.name"
@@ -56,7 +49,7 @@
         <!-- <template slot="footer">
           <div class="wizard-footer-left"></div>
           <div class="wizard-footer-right"></div>
-        </template> -->
+        </template>-->
       </ozel-sihirbaz>
     </fullscreen>
   </vx-card>
@@ -79,23 +72,23 @@ export default {
     FormWizard,
     TabContent,
     OzelTab,
-    OzelSihirbaz,
+    OzelSihirbaz
   },
   data() {
     return {
       reRender: true,
       active_pages: {
         caption: "",
-        components: [],
+        components: []
       },
       components: [],
-      fullscreen: false,
+      fullscreen: false
     };
   },
   metaInfo() {
     return {
       title: this.active_pages.caption,
-      subTitle: this.active_pages.caption,
+      subTitle: this.active_pages.caption
     };
   },
   methods: {
@@ -108,16 +101,16 @@ export default {
     getData() {
       var menus = JSON.parse(localStorage.getItem("UserMenu"));
       var mapped = [];
-      menus.forEach((menu) => {
+      menus.forEach(menu => {
         mapped.push(...menu.pages);
       });
 
       var params_id = this.$route.params.paramsId;
-      this.active_pages = mapped.filter((x) => x.key == params_id)[0];
+      this.active_pages = mapped.filter(x => x.key == params_id)[0];
 
       if (this.active_pages == null) {
         this.$router.push({
-          name: "page-error-403",
+          name: "page-error-403"
         });
       }
       //this.metaInfo(this.active_pages.caption);
@@ -133,7 +126,7 @@ export default {
     navigateToTabHard(index) {
       var wizard = this.$refs.sihirbaz;
       wizard.changeTab(wizard.activeTabIndex, index);
-    },
+    }
   },
   mounted() {
     var wizard = this.$refs.sihirbaz;
@@ -143,7 +136,7 @@ export default {
     this.getData();
     var self = this;
     //emitter.emit("SayfaDegis",1)
-    emitter.on("SayfaDegis", function (index) {
+    emitter.on("SayfaDegis", function(index) {
       self.navigateToTabHard(index);
     });
   },
@@ -154,13 +147,13 @@ export default {
       this.$nextTick(() => {
         this.reRender = true;
       });
-    },
-  },
+    }
+  }
 };
 </script>
 <style>
 [dir] .vue-form-wizard .wizard-header {
-  padding: 0px !important;
+  padding: 5px !important;
   border-radius: 3px 3px 0 0;
   text-align: center;
 }
