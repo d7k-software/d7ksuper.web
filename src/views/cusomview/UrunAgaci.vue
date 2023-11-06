@@ -211,7 +211,7 @@
                   <vs-select-item
                     :key="index"
                     :value="item.KOD"
-                    :text="item.KOD"
+                    :text="item.KOD + ' ' + item.AD"
                     v-for="(item, index) in aktifpasif"
                   />
                 </vs-select>
@@ -620,7 +620,7 @@ export default {
           BOMREC_KAYNAKCODE: this.secilenUrun.KOD,
           KOD: this.secilenUrun.KOD,
           AD: this.secilenUrun.AD,
-          IUNIT: "",
+          IUNIT: this.secilenUrun.IUNIT,
           BOMREC_KAYNAK0: "",
           BOMREC_OPERASYON: "",
           IMLAD: "",
