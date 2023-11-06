@@ -1136,7 +1136,11 @@ export default {
 
               this.STOK47E.CODEDBOLUM = degerE[0].CODEDBOLUM;
               this.secilenPersonel =
-                degerE[0].CODEDKISI; /* TALEP EDEN PERSONEL */
+              {
+                AD: degerE[0].CODEDKISIAD,
+                KOD: degerE[0].CODEDKISI
+              };
+          
               this.grupKodlar.GK_1 = degerE[0].GK_1;
               this.grupKodlar.GK_2 = degerE[0].GK_2;
               this.grupKodlar.GK_3 = degerE[0].GK_3;
