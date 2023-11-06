@@ -167,7 +167,7 @@
               v-model="dissecilenUrun"
               :getOptionLabel="(urunler) => urunler.AD"
               @search="disurunonSearch"
-              @input="urunAgaci(secilenUrun)"
+              @input="urunAgaci(dissecilenUrun)"
             >
               <template slot="no-options">Ürün ara..</template>
               <template slot="option" slot-scope="option">
@@ -993,9 +993,9 @@ export default {
         this.evrakYukle(response.data, "");
       }
     },
-    async urunAgaci(secilenUrun) {
-      if (secilenUrun.EVRAKNO != "" && secilenUrun.EVRAKNO != null) {
-        this.evrakYukle(secilenUrun.EVRAKNO, "");
+    async urunAgaci(dissecilenUrun) {
+      if (dissecilenUrun.EVRAKNO != "" && dissecilenUrun.EVRAKNO != null) {
+        this.evrakYukle(dissecilenUrun.EVRAKNO, "");
       }
     },
     urunonSearch(search, loading) {
