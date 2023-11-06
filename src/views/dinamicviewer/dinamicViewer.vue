@@ -775,6 +775,10 @@
       v-if="type == 0 && comp.key == 'TezgahTanimlari'"
       :comp="comp"
     />
+    <uretim-fisi-kesme
+      v-if="type == 0 && comp.key == 'UretimFisiKesme'"
+      :comp="comp"
+    />
     <sayim-envanter-listesi
       v-if="type == 0 && comp.key == 'SayimEnvanterListesi'"
       :comp="comp"
@@ -929,6 +933,10 @@ export default {
     "tezgah-tanimlari": () =>
       import(
         /*webpackChunkName:"TezgahTanimlari"*/ "../cusomview/TezgahTanimlari.vue"
+      ),
+    "uretim-fisi-kesme": () =>
+      import(
+        /*webpackChunkName:"UretimFisiKesme"*/ "../cusomview/UretimFisiKesme.vue"
       ),
     "sayim-envanter-listesi": () =>
       import(
