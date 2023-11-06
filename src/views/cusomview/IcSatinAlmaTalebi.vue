@@ -1196,7 +1196,7 @@ export default {
         .store()
         .insert({
           EVRAKNO: "",
-          ACIKKAPALI: "",
+          ACIKKAPALI: "A",
           KOD: this.secilenUrun.KOD,
           KOD_STOK00_AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
