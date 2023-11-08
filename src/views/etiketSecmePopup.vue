@@ -75,8 +75,7 @@
                       data.data.labelData,
                       data.data.rowLabelData,
                       data.data.key
-                    )
-                  "
+                    )"
   >Yazdır</vs-button>
 </template>
             </DxDataGrid>

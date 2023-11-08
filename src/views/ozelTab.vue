@@ -43,7 +43,7 @@
                   ></vs-icon>
 
                   <vs-dropdown-menu style="width: 220px">
-                    <vs-dropdown-item @click="EvrakGoruntule(tab.icon)">Önceki Evrakları Görüntüle</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakGoruntule(tab)">Önceki Evrakları Görüntüle</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
                     <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Evrak Yazdır</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
@@ -60,6 +60,13 @@
                   :compKey="tab.icon"
                   :veriler="etiketler"
                   :active.sync="aktifPopupAc"
+                />
+                <onceki-evrak-popup
+                  class="holamundo"
+                  title="Önceki Evrakları Görüntüle"
+                  :compKey="tab.icon"
+                  :veriler="evraklar"
+                  :active.sync="oncekiEvrakPopup"
                 />
                 <!-- TODO -->
               </slot>
@@ -86,12 +93,15 @@
 import { defaults } from "chart.js";
 import etiket from "../components/etiket";
 import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
+import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
+import etiketServisi from "../etiketServisi";
 export default {
   name: "wizard-step",
   components: {
-    EtiketSecmePopup
+    EtiketSecmePopup,
+    OncekiEvrakPopup
   },
   props: {
     tab: {
@@ -111,6 +121,7 @@ export default {
     widthx: "",
     stylexText: "",
     etiketler: [],
+    evraklar: [],
     aktifPopupAc: false,
     oncekiEvrakPopup: false
   }),
@@ -123,8 +134,24 @@ export default {
       this.aktifPopupAc = true;
     },
     async EvrakGoruntule(data) {
-      console.log(data);
-      oncekiEvrakPopup = true;
+      var dataModel = etiketServisi.bilgiGetir();
+      if (dataModel.evrakSorgu == undefined) {
+        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        return;
+      }
+      var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      for (var i = 0; i < evrakBilgileri.length; i++) {
+        evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
+        evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
+        evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
+      }
+      this.evraklar = evrakBilgileri;
+      if (this.evraklar.length > 0) {
+        this.oncekiEvrakPopup = true;
+      } else {
+        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        return;
+      }
     },
 
     async GridAyarlariniTemizle(componentKey) {
@@ -136,6 +163,17 @@ export default {
       );
       this.$vs.loading.close();
       notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
+    },
+    async sorguGetir(sorguAnahtari) {
+      this.kriterler1 = {
+        queryKey: sorguAnahtari
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+      return sorguSonucu;
     }
   },
   mounted() {},

@@ -1,0 +1,509 @@
+<template lang="html">
+ 
+  <transition name="popup-t">
+    <div
+      v-show="active"
+      ref="con"
+      :class="[`vs-popup-${color}`, { fullscreen: fullscreen }]"
+      class="vs-component con-vs-popup"
+      @click="close($event, true)"
+    >
+      <div :style="styleCon" class="vs-popup--background" />
+      <div ref="popupx" :style="stylePopup" class="vs-popup">
+        <header :style="styleHeader" class="vs-popup--header">
+          <div class="vs-popup--title">
+            <h3>{{ title }}</h3>
+          </div>
+          <vs-icon
+            v-if="!buttonCloseHidden"
+            ref="btnclose"
+            :icon-pack="iconPack"
+            :icon="iconClose"
+            :style="stylePopup"
+            class="vs-popup--close vs-popup--close--icon"
+            @click="close"
+          />
+        </header>
+        <div
+          :style="styleContent"
+          :class="classContent"
+          class="vs-popup--content"
+        >
+          <div class="vs-row">
+           <div class="vs-col w-full">
+            <DxDataGrid
+              id="gridContainer"
+              :data-source="veriler"
+              :allow-column-reordering="true"
+              :show-borders="true"               
+              :show-row-lines="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxSelection mode="none" />
+              <DxSearchPanel :visible="false" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+             <DxColumn data-field="DocNo" caption="Döküman No" />
+             <DxColumn data-field="ModuleName" caption="Modül" />
+             <DxColumn data-field="DocText" caption="Not" />
+              <DxColumn data-field="DocDate" caption="Tarih"  data-type="date" sort-order="desc"/>
+              <DxColumn
+                width="230"
+                data-field="labelData"
+                caption="İşlem"
+                alignment="center"
+                cell-template="html-yazdirma-temasi"
+              />
+              <template #html-yazdirma-temasi="{ data }">
+                 <div class="vs-row">
+                   <div class="vs-col w-full lg:w-6/12">
+                
+                 <vs-button color="success"
+                @click="print(data.data)" size="small" :disabled="data.data.evrakEtiket==''">Yazdır</vs-button>
+                  
+                   </div> 
+                   <div class="vs-col w-full lg:w-6/12">              
+                 <vs-button  color="primary"
+                @click="goruntule(data.data)"  size="small"> Satırları Gör </vs-button>
+                 </div> 
+                </div> 
+              </template>
+            </DxDataGrid>
+            </div> 
+           </div>
+               <vs-popup class="holamundo" title="Evrak Satırları" :active.sync="detayPopup" style="z-index:999999 !important;background-color:grey;">
+                <div class="vx-row" style="background-color:#dfdfdf">
+
+                    <div class="vx-col w-full lg:w-4/12" style="margin-top:30px">
+                      <vs-card class="w-full">
+                        <div class="vx-row">
+                            <div class="vx-col w-full">
+                               <h5>Evrak No: {{seciliSatir.DocNo}} </h5>
+                            </div>
+                        </div>
+                       <div class="vx-row" style="margin-top:100px;">
+                            <div class="vx-col w-full">
+                               <vs-button class="w-full" color="primary"  @click="goruntule(data.data)">Tümünü Yazdır </vs-button>
+                            </div>
+                        </div>
+                         </vs-card>
+                  </div>
+                  <div class="vx-col w-full lg:w-8/12"  >  
+                    <div class="vx-row" style="margin-top: 30px;height:600px;overflow: scroll;" >
+                      <div class="vx-col w-full" v-for="satir in detaysatirlar" style="margin-top:3px" >
+                        <vs-card class="w-full">
+                          <div class="vx-row">
+                            <div class="vx-col w-full lg:w-9/12">
+                              <div class="vx-row">
+                                <div class="vx-col w-full">
+                                  <h5>{{satir.ProductName}}</h5>
+                                </div>
+                              </div>
+                              <div class="vx-row">
+                                <div class="vx-col w-full lg-w-6/12" style="margin-top: 8px">
+                                  <h5 style="color: red">{{satir.ProductCode}}</h5>
+                                </div>
+                                <div class="vx-col w-full lg-w-6/12" style="margin-top: 8px">
+                                  <h5 style="color: black">Lot No: {{satir.LotNumber}}</h5>
+                                </div>
+                              </div>
+                              <div class="vx-row" style="margin-top: 8px">
+                                <div class="vx-col w-full">
+                                  <h5 style="color: black">Seri: {{satir.SeriNo}}</h5>
+                                </div>
+                              </div>
+                              <div class="vx-row" style="margin-top: 8px">
+                                <div class="vx-col w-full lg-w-6/12">
+                                  <h5 style="color: black">Miktar: {{satir.Unit}} {{satir.UnitType}}</h5>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="vx-col w-full lg:w-3/12">
+                              <vs-button class="w-full" color="success" style="height: 100%" @click="satirYazdir(satir)"> Yazdır</vs-button>
+                            </div>
+                          </div>
+                        </vs-card>
+                      </div>
+                    </div>
+                  </div>                
+              
+                </div>
+               </vs-popup> 
+        </div>        
+      </div>      
+    </div>       
+  </transition>   
+
+     
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxPaging,
+  DxEditing,
+  DxSelection,
+  DxSearchPanel,
+  DxLookup,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxHeaderFilter,
+  DxFilterPanel
+} from "devextreme-vue/data-grid";
+import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
+import { DxButton } from "devextreme-vue/button";
+import "devextreme/dist/css/dx.light.css";
+var emitter = require("tiny-emitter/instance");
+import _color from "../components/color.js";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import { DxToast } from "devextreme-vue/toast";
+import notify from "devextreme/ui/notify";
+
+import etiketServisi from "../etiketServisi.js";
+function ZPLToImage(zplText) {
+  const canvas = document.createElement("canvas");
+  var width = 1000;
+  var height = 700;
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.font = "12px Arial";
+  ctx.fillStyle = "black";
+  ctx.fillText(zplText, 10, 30);
+  const image = new Image();
+  image.src = canvas.toDataURL("image/png");
+  return image;
+}
+export default {
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxPaging,
+    DxEditing,
+    DxSelection,
+    DxLookup,
+    DxButton,
+    DxSearchPanel,
+    DxToast,
+    DxToolbar,
+    DxItem,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxHeaderFilter,
+    DxFilterPanel
+  },
+  data() {
+    return {
+      orjinal: [],
+      sampleHtml: "",
+      rowHtml: "",
+      isVisible: false,
+      message: "",
+      type: "info",
+      detayPopup: false,
+      detaysatirlar: [],
+      seciliSatir: ""
+    };
+  },
+  name: "OncekiEvrakPopup",
+  props: {
+    color: {
+      default: "primary",
+      type: String
+    },
+    active: {
+      default: false,
+      type: Boolean
+    },
+    title: {
+      default: "popup",
+      type: String
+    },
+    buttonCloseHidden: {
+      default: false,
+      type: Boolean
+    },
+    fullscreen: {
+      default: false,
+      type: Boolean
+    },
+    backgroundColor: {
+      default: null,
+      type: String
+    },
+    backgroundColorPopup: {
+      default: "rgb(255,255,255)",
+      type: String
+    },
+    styleContent: {
+      default: null,
+      type: String
+    },
+    classContent: {
+      default: null,
+      type: String
+    },
+    iconPack: {
+      default: "material-icons",
+      type: String
+    },
+    iconClose: {
+      default: "close",
+      type: String
+    },
+    veriler: {
+      type: Array,
+      default: []
+    },
+    compKey: {
+      type: String,
+      default: ""
+    }
+  },
+  computed: {
+    styleHeader() {
+      return {
+        color: _color.getColor(this.color, 1)
+      };
+    },
+    styleAfter() {
+      return {
+        background: _color.getColor(this.color, 1)
+      };
+    },
+    styleCon() {
+      return {
+        background: _color.getColor(this.backgroundColor, 1)
+      };
+    },
+    stylePopup() {
+      return {
+        background: _color.getColor(this.backgroundColorPopup, 1)
+      };
+    }
+  },
+  mounted() {
+    this.insertBody();
+  },
+  methods: {
+    async satirYazdir(data) {
+      console.log(data);
+      var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
+      var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
+      console.log(etiketLabel);
+
+      var image = ZPLToImage(etiketLabel);
+      console.log(image);
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(image);
+      myWindow.document.close();
+      myWindow.focus();
+      setTimeout(function() {
+        myWindow.print();
+        myWindow.close();
+      }, 500);
+    },
+
+    async goruntule(data) {
+      this.seciliSatir = data;
+      var request = {
+        queryKey: data.satirSorgu,
+        args: [
+          {
+            key: "@DocNo",
+            value: data.DocNo
+          }
+        ]
+      };
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.detaysatirlar = satirlar;
+            this.detayPopup = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    async etiketDuzenle(etiket, satir) {
+      console.log(satir);
+      console.log(etiket);
+
+      etiket = etiket.replaceAll("@Ref01", satir.Ref01);
+      etiket = etiket.replaceAll("@Ref02", satir.Ref02);
+
+      etiket = etiket.replaceAll("@LotNumber", satir.LotNumber);
+      etiket = etiket.replaceAll("@ProductCode", satir.ProductCode);
+      etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
+      etiket = etiket.replaceAll("@SeriNo", satir.SeriNo);
+      etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
+      etiket = etiket.replaceAll(
+        "@RefLong02",
+        satir.RefLong02 == undefined ? "" : satir.RefLong02
+      );
+      var UnitFormatted = satir.Unit + " " + satir.UnitType;
+      etiket = etiket.replaceAll("@UnitFormatted", UnitFormatted);
+
+      return etiket;
+    },
+
+    async etiketGetir(etiket) {
+      var etiketResult = await this.$http.get("v1/User/GetLabel?key=" + etiket);
+      var ticket = etiketResult.data.data;
+      return ticket;
+    },
+
+    // Ge
+    giveColor(color) {
+      return _color.rColor(color);
+    },
+    showHtml(html) {
+      this.sampleHtml = html;
+    },
+    print(data) {
+      var kontrol = etiketServisi.evrakKontrol(this.compKey);
+      if (kontrol == false) {
+        this.type = "warning";
+        this.message = "Lütfen önce evrak seçiniz.";
+        this.isVisible = true;
+        const self = this;
+        setTimeout(function() {
+          self.isVisible = false;
+        }, 1500);
+      } else {
+        return;
+      }
+    },
+    close(event, con) {
+      if (con) {
+        if (
+          event.target.className &&
+          event.target.className.indexOf &&
+          event.target.className.indexOf("vs-popup--background") != -1
+        ) {
+          this.$emit("update:active", false);
+          this.$emit("close", false);
+        } else if (
+          !this.buttonCloseHidden &&
+          event.srcElement == this.$refs.btnclose.$el
+        ) {
+          this.$emit("update:active", false);
+          this.$emit("close", false);
+        }
+      }
+    },
+    insertBody() {
+      let elx = this.$refs.con;
+      document.body.insertBefore(elx, document.body.firstChild);
+    },
+    duzenleButonlari(e) {
+      var self = this;
+      this.orjinal = JSON.parse(JSON.stringify(self.veriler));
+
+      e.toolbarOptions.items[1].options.onClick = async function(x) {
+        try {
+          self.$vs.loading();
+          e.component.saveEditData();
+
+          let guncellemeModeli = {
+            tabloAdi: self.tabloAdi,
+            evrakNo: self.kosul,
+            data: self.veriler
+          };
+
+          var jsonconvert = JSON.stringify(guncellemeModeli);
+          var request = {
+            FunctionName: "GrupKodlariOlusturGuncelle",
+            MacroName: "D7KSUP010",
+            JsonParams: jsonconvert
+          };
+
+          var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
+
+          var cevap = JSON.parse(yanit.data.data);
+          if (cevap.result == true) {
+            self.$emit(
+              "veridegisimiemit",
+              self.tabloAdi,
+              self.kosul,
+              self.veriler,
+              true
+            );
+
+            self.$vs.notify({
+              title: "Başarılı",
+              text: "Kayıt başarı ile gerçekleşti.",
+              color: "success",
+              position: "top-right"
+            });
+          } else {
+            self.$vs.notify({
+              title: "Hata",
+              text: cevap.message,
+              color: "danger",
+              position: "top-right"
+            });
+          }
+          self.$vs.loading.close();
+        } catch (x) {
+          self.$vs.loading.close();
+          self.$vs.notify({
+            title: "Hata",
+            text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
+            color: "danger",
+            position: "top-right"
+          });
+        }
+        self.$vs.loading.close();
+      };
+      e.toolbarOptions.items[0].showText = "always";
+      e.toolbarOptions.items[0].options.text = "Yeni Satır Ekle";
+      e.toolbarOptions.items[0].options.hint = "Satır Ekle";
+      e.toolbarOptions.items[1].showText = "always";
+      e.toolbarOptions.items[1].options.text = "Kaydet";
+      e.toolbarOptions.items[1].options.hint = "Kaydet";
+    }
+  }
+};
+</script>
+
+<style>
+#data-grid-demo {
+}
+#gridDeleteSelected {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  margin: 1px;
+  top: 0;
+}
+
+#gridDeleteSelected .dx-button-text {
+  line-height: 0;
+}
+
+#dx-overlay-wrapper dx-toast-wrapper {
+  z-index: 99999 !important;
+}
+</style>

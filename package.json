@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@chenfengyuan/vue-barcode": "1",
+    "@replytechnologies/zpl-image-convert": "^0.0.2",
     "algoliasearch": "^4.14.3",
     "apexcharts": "^3.6.12",
     "axios": "^0.25.0",

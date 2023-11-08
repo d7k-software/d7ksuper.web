@@ -4,37 +4,20 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <vs-radio
-          color="success"
-          v-model="acikkapali"
-          vs-value="A"
-          style="width: 70px"
-          >Açık</vs-radio
-        >
-        <vs-radio
-          color="danger"
-          v-model="acikkapali"
-          vs-value="K"
-          style="width: 80px"
-          >Kapalı</vs-radio
-        >
-        <vs-radio
-          color="dark"
-          v-model="acikkapali"
-          vs-value="T"
-          style="width: 70px"
-          >Tümü</vs-radio
-        >
+        <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
+        <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 80px">Kapalı</vs-radio>
+        <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
 
         <vs-button
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
           @click="ListeleClick()"
-          >LİSTELE</vs-button
-        >
+        >LİSTELE</vs-button>
       </div>
       <!-- COL 2 -->
-      <div class="vx-row options w-full">
+    </div>
+    <div class="vx-row" style="margin-top:10px">
+      <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
           width="100%"
@@ -52,8 +35,6 @@
           @exporting="onExporting"
         >
           <DxPaging :page-size="10" />
-
-          <DxScrolling column-rendering-mode="virtual" />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -116,6 +97,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -132,7 +114,7 @@ import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 export default {
   props: ["url", "comp"],
@@ -159,6 +141,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
+    DxScrolling
   },
   data() {
     return {
@@ -169,56 +152,56 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false,
+          visible: false
         },
         {
           visibleIndex: 1,
           caption: "Sipariş No",
           dataField: "EVRAKNO",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 2,
           caption: "Tedarikçi Kodu",
           dataField: "MUSTERIKODU",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 3,
           caption: "Tedarikçi Adı",
           dataField: "MUSTERIKODU_AD",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 4,
           caption: "Not 1",
           dataField: "SIPLEILGILINOTLAR_1",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 5,
           caption: "Not 2",
           dataField: "SIPLEILGILINOTLAR_2",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 6,
           caption: "Siparişi Alan",
           dataField: "SIPIALAN",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 7,
           caption: "Siparişi Veren",
           dataField: "SIPIVEREN",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 8,
@@ -226,7 +209,7 @@ export default {
           dataField: "SF_MIKTAR",
           format: "#,##0.000",
           dataType: "number",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 9,
@@ -234,7 +217,7 @@ export default {
           dataField: "SF_NETKAPANANMIK",
           format: "#,##0.000",
           dataType: "number",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 10,
@@ -242,7 +225,7 @@ export default {
           dataField: "BAKIYE",
           format: "#,##0.000",
           dataType: "number",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 11,
@@ -250,14 +233,14 @@ export default {
           dataField: "OR_TUTAR",
           format: "#,##0.00",
           dataType: "number",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 12,
           caption: "Para Birimi",
           dataField: "PRICEUNIT",
           dataType: "string",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 13,
@@ -265,7 +248,7 @@ export default {
           dataField: "TL_TUTAR",
           format: "#,##0.00",
           dataType: "number",
-          visible: true,
+          visible: true
         },
         {
           visibleIndex: 14,
@@ -276,14 +259,14 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "cariKartTemplate",
-        },
+          cellTemplate: "cariKartTemplate"
+        }
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       acikkapali: "A",
       dataSub: null,
@@ -305,7 +288,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       firmaTipleri: null,
       ulkeler: null,
@@ -333,7 +316,7 @@ export default {
         muhasebeCode: "",
         odemeTuru: {},
         paraBirimi: {},
-        veritipi: "",
+        veritipi: ""
       },
       popupActivo: false,
       popupAdd: false,
@@ -342,7 +325,7 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
-      aktifPopupAc: false,
+      aktifPopupAc: false
     };
   },
 
@@ -353,12 +336,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -372,9 +355,9 @@ export default {
       emitter.emit("SayfaDegis", 0);
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -391,7 +374,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -415,7 +398,7 @@ export default {
       }
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "Stok46eSiparisBilgileriniGetirListele",
+        queryKey: "Stok46eSiparisBilgileriniGetirListele"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -424,8 +407,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.$vs.loading.close();
@@ -438,11 +421,11 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    },
+    }
   },
   created() {
     this.initTable();
-  },
+  }
 };
 </script>
 <style lang="scss">

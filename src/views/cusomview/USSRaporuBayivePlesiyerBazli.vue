@@ -626,7 +626,7 @@ export default {
       e.cancel = true;
     },
     toplamMiktar(row) {
-      return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
+      return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK + row.SISNETARACSTOK;
     },
     async detaySec(data) {
       var uzakKaynakCalistirmaIstegi2 = {
@@ -851,12 +851,27 @@ export default {
             tumData[i].KOD4 = satir[0].KOD4;
             tumData[i].KOD5 = satir[0].KOD5;
             tumData[i].MIKTAR = satir[0].MIKTAR;
-            tumData[i].NOKTASAYISI = satir[0].NOKTASAYISI;
-            tumData[i].SISNETHIZ = satir[0].SISNETHIZ;
-            tumData[i].SISNETSTOK = satir[0].SISNETSTOK;
-            tumData[i].SISTEMHIZ = satir[0].SISTEMHIZ;
+            // tumData[i].NOKTASAYISI = satir[0].NOKTASAYISI;
+            // tumData[i].SISNETHIZ = satir[0].SISNETHIZ;
+            var sisnetBayiStokcc = this.sisnetBayiStoklari.filter(
+              s =>
+                s.ID_BAYI == tumData[i].ID_BAYI &&
+                s.MAMUL_NO == tumData[i].MAMUL_NO
+            );
+            if (sisnetBayiStokcc != null) {
+              if (sisnetBayiStokcc.length > 0) {
+                tumData[i].SISNETSTOK =
+                  sisnetBayiStokcc == null ? 0 : sisnetBayiStokcc[0].KOLI;
+              } else {
+                tumData[i].SISNETSTOK = 0;
+              }
+            } else {
+              tumData[i].SISNETSTOK = 0;
+            }
+
+            // tumData[i].SISTEMHIZ = satir[0].SISTEMHIZ;
             tumData[i].SISTEMSTOK = satir[0].SISTEMSTOK;
-            tumData[i].UCANTAYHIZ = satir[0].UCANTAYHIZ;
+            // tumData[i].UCANTAYHIZ = satir[0].UCANTAYHIZ;
             //Arac Stok
             tumData[i].SISNETARACSTOK = tumData[i].KOLI;
           }

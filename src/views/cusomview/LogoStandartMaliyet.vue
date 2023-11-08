@@ -1,7 +1,7 @@
  <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-6/12">
+      <div class="vx-col w-full lg:w-3/12">
         <label style="color: red">Ürün Seçiniz</label>
         <v-select
           label="AD"
@@ -20,7 +20,7 @@
           </template>
         </v-select>
       </div>
-      <div class="vx-col w-full lg:w-2/12">
+      <div class="vx-col w-full lg:w-1/12">
         <vs-select
           autocomplete
           class="selectExample w-full"
@@ -41,12 +41,48 @@
           <vs-select-item :value="12" text="Aralık" />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-2/12"></div>
-      <div class="vx-col w-full lg:w-2/12" style="margin-top:19px">
+      <div class="vx-col w-full lg:w-7/12">
+        <div class="vx-row options">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="text-align:center;background-color:white;padding:5px"
+          >
+            <label>İhracat ({{degerler.v1}})</label>
+            <hr style="margin-left:25px;margin-right:25px" />
+            <h4 style="margin-top:5px">{{degerler.v1sonuc}} ₺</h4>
+          </div>
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="text-align:center;background-color:white;padding:5px"
+          >
+            <label>Özel Kanal ({{degerler.v2}})</label>
+            <hr style="margin-left:25px;margin-right:25px" />
+            <h4 style="margin-top:5px">{{degerler.v2sonuc}} ₺</h4>
+          </div>
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="text-align:center;background-color:white;padding:5px"
+          >
+            <label>Sistem Pazarlama ({{degerler.v3}})</label>
+            <hr style="margin-left:25px;margin-right:25px" />
+            <h4 style="margin-top:5px">{{degerler.v3sonuc}} ₺</h4>
+          </div>
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="text-align:center;background-color:white;padding:5px"
+          >
+            <label>Dİscount ({{degerler.v4}})</label>
+            <hr style="margin-left:25px;margin-right:25px" />
+            <h4 style="margin-top:5px">{{degerler.v4sonuc}} ₺</h4>
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-1/12" style="margin-top:19px">
         <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
-    <div class="vx-row" style="margin-top:5px">
+
+    <div class="vx-row" style="margin-top:0px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -80,21 +116,21 @@
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxColumnFixing :enabled="true" />
           <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
+          <DxGroupPanel :visible="false" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
+          <DxGrouping :auto-expand-all="false" />
           <DxColumn
             data-field="SIRANO"
             caption="Sıra No"
-            format="#,##0.###"
-            data-type="number"
             :allow-editing="false"
+            :allow-filtering="false"
             :visible="true"
-            :width="60"
+            :width="45"
+            alignment="center"
           />
-          <DxColumn data-field="TIP" caption="Tip" :allow-editing="false" />
+          <DxColumn data-field="TIP" caption="Tip" :allow-editing="false" :width="80" />
           <DxColumn
             data-field="SEVIYE"
             caption="Seviye"
@@ -119,19 +155,19 @@
 
           <DxColumn
             data-field="ALTKOD"
-            caption="Alt Kod"
+            caption="Stok Kodu"
             :allow-editing="false"
             :visible="true"
-            :width="150"
+            :width="110"
           />
           <DxColumn
             data-field="NAME"
-            caption="Ad"
+            caption="Stok Adı"
             :allow-editing="false"
             :visible="true"
-            :width="500"
+            :width="400"
           />
-          <DxColumn data-field="OPERASYON" caption="Operasyon" :allow-editing="false" />
+          <DxColumn data-field="OPERASYON" caption="Operasyon" :allow-editing="false" :width="110" />
 
           <DxColumn data-field="ANAKOD" caption="Ana Kod" :allow-editing="false" :visible="false" />
 
@@ -142,9 +178,9 @@
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="150"
+            :width="85"
           />
-          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />
+          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" :width="75" />
 
           <DxColumn
             data-field="TOPLAM"
@@ -170,26 +206,26 @@
           <DxColumn
             data-field="SONALIMCOST"
             caption="Son Alım Cost"
-            format="#,##0.###"
+            format="#,##0.00"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="180"
+            :width="100"
           />
           <DxColumn
             data-field="SONALIMCOST_TOPLAM"
             caption="Son Alım Cost Toplam"
-            format="#,##0.###"
+            format="#,##0.00"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="180"
+            :width="100"
           />
 
           <DxColumn
             data-field="STDCOSTDIBB"
             caption="Std Cost Dibb"
-            format="#,##0.###"
+            format="#,##0.00"
             data-type="number"
             :allow-editing="false"
             :visible="false"
@@ -197,7 +233,7 @@
           <DxColumn
             data-field="STDCOSTDIBB_TOPLAM"
             caption="Std Cost Dibb Toplam"
-            format="#,##0.###"
+            format="#,##0.00"
             data-type="number"
             :allow-editing="false"
             :visible="false"
@@ -217,6 +253,105 @@
             data-type="number"
             :allow-editing="false"
             :visible="false"
+          />
+          <DxColumn
+            data-field="G1"
+            caption="G1"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G2"
+            caption="G2"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G3"
+            caption="G3"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G4"
+            caption="G4"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G5"
+            caption="G5"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G6"
+            caption="G6"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G7"
+            caption="G7"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G8"
+            caption="G8"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G9"
+            caption="G9"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="30"
+          />
+          <DxColumn
+            data-field="G10"
+            caption="G10"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="60"
+          />
+          <DxColumn
+            data-field="GTOPLAM"
+            caption="GToplam"
+            format="#,##0.##"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="90"
           />
         </DxDataGrid>
       </div>
@@ -361,7 +496,17 @@ export default {
         AD: ""
       },
       urunler: [],
-      selectedMoon: null
+      selectedMoon: null,
+      degerler: {
+        v1: 0,
+        v1sonuc: 0,
+        v2: 0,
+        v2sonuc: 0,
+        v3: 0,
+        v3sonuc: 0,
+        v4: 0,
+        v4sonuc: 0
+      }
     };
   },
 
@@ -392,13 +537,23 @@ export default {
         );
         if (response.status == 200) {
           var satirlar = response.data;
-          console.log(satirlar);
+
           satirlar.forEach(or => {
             this.gelenData
               .store()
               .insert(or)
               .then(() => this.gelenData.reload());
           });
+          if (satirlar.length > 0) {
+            this.degerler.v1 = satirlar[0].V1;
+            this.degerler.v1sonuc = satirlar[0].V1SONUC.toFixed(2);
+            this.degerler.v2 = satirlar[0].V2;
+            this.degerler.v2sonuc = satirlar[0].V2SONUC.toFixed(2);
+            this.degerler.v3 = satirlar[0].V3;
+            this.degerler.v3sonuc = satirlar[0].V3SONUC.toFixed(2);
+            this.degerler.v4 = satirlar[0].V4;
+            this.degerler.v4sonuc = satirlar[0].V4SONUC.toFixed(2);
+          }
           this.$vs.loading.close();
         } else {
           this.$vs.notify({
@@ -445,4 +600,11 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+<style>
+#refinput {
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
 </style>
