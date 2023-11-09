@@ -43,7 +43,7 @@
                   ></vs-icon>
 
                   <vs-dropdown-menu style="width: 220px">
-                    <vs-dropdown-item @click="EvrakGoruntule(tab)">Önceki Evrakları Görüntüle</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakGoruntule('')">Önceki Evrakları Görüntüle</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
                     <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Evrak Yazdır</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
@@ -97,6 +97,7 @@ import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
 import etiketServisi from "../etiketServisi";
+var emitter = require("tiny-emitter/instance");
 export default {
   name: "wizard-step",
   components: {
@@ -125,6 +126,12 @@ export default {
     aktifPopupAc: false,
     oncekiEvrakPopup: false
   }),
+  created() {
+    var self = this;
+    emitter.on("EvrakGoruntuleAc", function(data) {
+      self.EvrakGoruntuleKontrollu(data);
+    });
+  },
   methods: {
     async EvrakYazdir(componentKey) {
       var etiketResult = await this.$http.get(
@@ -133,6 +140,7 @@ export default {
       this.etiketler = etiketResult.data.data;
       this.aktifPopupAc = true;
     },
+    // bu droppdown kısmı kullanımı icin
     async EvrakGoruntule(data) {
       var dataModel = etiketServisi.bilgiGetir();
       if (dataModel.evrakSorgu == undefined) {
@@ -146,11 +154,48 @@ export default {
         evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
       }
       this.evraklar = evrakBilgileri;
+
       if (this.evraklar.length > 0) {
         this.oncekiEvrakPopup = true;
       } else {
         notify("Önce Evrak Seçiniz !", "Error", 2000);
         return;
+      }
+    },
+    // Parametre ile emitter tetiklemesi icin
+    async EvrakGoruntuleKontrollu(data) {
+      var dataModel = etiketServisi.bilgiGetir();
+      if (dataModel.evrakSorgu == undefined) {
+        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        return;
+      }
+      var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      for (var i = 0; i < evrakBilgileri.length; i++) {
+        evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
+        evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
+        evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
+      }
+      this.evraklar = evrakBilgileri.filter(s => s.DocNo == data);
+
+      // Bu kısımda Otomatik yazdırma mı manuel mi kontrol ediyorum
+      // Pasif ise popup açıp bırakıyorum
+      // aktif ise devam edicem emitter ile model tetiklemeye
+      if (dataModel.kontrol == "aktif") {
+        if (this.evraklar.length > 0) {
+          this.oncekiEvrakPopup = true;
+
+          emitter.emit("AutoEvrakYazdir", this.evraklar[0]);
+        } else {
+          notify("Önce Evrak Seçiniz !", "Error", 2000);
+          return;
+        }
+      } else if (dataModel.kontrol == "pasif") {
+        if (this.evraklar.length > 0) {
+          this.oncekiEvrakPopup = true;
+        } else {
+          notify("Önce Evrak Seçiniz !", "Error", 2000);
+          return;
+        }
       }
     },
 

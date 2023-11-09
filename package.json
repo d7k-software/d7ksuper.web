@@ -77,7 +77,8 @@
     "vuesax": "jd-0001/vuesax",
     "vuex": "^3.1.1",
     "xlsx": "^0.18.5",
-    "xml-js": "^1.6.11"
+    "xml-js": "^1.6.11",
+    "zpl-image": "^0.2.0"
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^1.2.0",

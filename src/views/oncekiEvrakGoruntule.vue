@@ -87,7 +87,7 @@
                         </div>
                        <div class="vx-row" style="margin-top:100px;">
                             <div class="vx-col w-full">
-                               <vs-button class="w-full" color="primary"  @click="goruntule(data.data)">Tümünü Yazdır </vs-button>
+                               <vs-button class="w-full" color="primary"  @click="topluYazdir()">Tümünü Yazdır </vs-button>
                             </div>
                         </div>
                          </vs-card>
@@ -165,22 +165,9 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import { DxToast } from "devextreme-vue/toast";
 import notify from "devextreme/ui/notify";
-
+import axios from "axios";
 import etiketServisi from "../etiketServisi.js";
-function ZPLToImage(zplText) {
-  const canvas = document.createElement("canvas");
-  var width = 1000;
-  var height = 700;
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.font = "12px Arial";
-  ctx.fillStyle = "black";
-  ctx.fillText(zplText, 10, 30);
-  const image = new Image();
-  image.src = canvas.toDataURL("image/png");
-  return image;
-}
+
 export default {
   components: {
     DxDataGrid,
@@ -293,28 +280,101 @@ export default {
   mounted() {
     this.insertBody();
   },
+  created() {
+    var self = this;
+    emitter.on("AutoEvrakYazdir", function(data) {
+      self.autoYazdir(data);
+    });
+  },
   methods: {
+    async autoYazdir(data) {
+      this.seciliSatir = data;
+      var request = {
+        queryKey: data.satirSorgu,
+        args: [
+          {
+            key: "@DocNo",
+            value: data.DocNo
+          }
+        ]
+      };
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.detaysatirlar = satirlar;
+            this.detayPopup = true;
+            this.topluYazdir();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
     async satirYazdir(data) {
-      console.log(data);
       var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
-      console.log(etiketLabel);
+      var zplimageLink = await this.zplGetir(etiketLabel);
+      var htmlticket =
+        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:377px;height:265px' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:100mm;min-height:70mm;padding:3mm;margin:2mm auto;border-radius:5px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.1)}.subpage{height:71mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+      htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
 
-      var image = ZPLToImage(etiketLabel);
-      console.log(image);
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
       myWindow.document.open();
-      myWindow.document.write(image);
-      myWindow.document.close();
-      myWindow.focus();
-      setTimeout(function() {
-        myWindow.print();
-        myWindow.close();
-      }, 500);
-    },
 
+      myWindow.document.write(htmlticket);
+      myWindow.document.close();
+      // myWindow.focus();
+      // setTimeout(function() {
+      //   myWindow.print();
+      //   myWindow.close();
+      // }, 500);
+    },
+    async topluYazdir() {
+      var topluHtml = [];
+      var satirlar = this.detaysatirlar;
+      for (var i = 0; i < satirlar.length; i++) {
+        var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
+        var etiketLabel = await this.etiketDuzenle(
+          etiket.labelData,
+          satirlar[i]
+        );
+        var zplimageLink = await this.zplGetir(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:377px;height:265px' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:100mm;min-height:70mm;padding:3mm;margin:2mm auto;border-radius:5px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.1)}.subpage{height:71mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}.page {margin: 0;border: initial;border-radius: initial;width: initial;min-height: initial;box-shadow: initial;background: initial;page-break-after: always;}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+
+        topluHtml.push(htmlticket);
+      }
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+
+      myWindow.document.write(topluHtml.join(""));
+      myWindow.document.close();
+      // myWindow.focus();
+      // setTimeout(function() {
+      //   myWindow.print();
+      //   myWindow.close();
+      // }, 500);
+    },
+    async zplGetir(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
+        etiketLabel
+      );
+    },
     async goruntule(data) {
       this.seciliSatir = data;
       var request = {
@@ -347,9 +407,6 @@ export default {
         });
     },
     async etiketDuzenle(etiket, satir) {
-      console.log(satir);
-      console.log(etiket);
-
       etiket = etiket.replaceAll("@Ref01", satir.Ref01);
       etiket = etiket.replaceAll("@Ref02", satir.Ref02);
 
@@ -357,6 +414,7 @@ export default {
       etiket = etiket.replaceAll("@ProductCode", satir.ProductCode);
       etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
       etiket = etiket.replaceAll("@SeriNo", satir.SeriNo);
+      etiket = etiket.replaceAll("@RefQrValue", satir.RefQrValue);
       etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
       etiket = etiket.replaceAll(
         "@RefLong02",
@@ -365,9 +423,15 @@ export default {
       var UnitFormatted = satir.Unit + " " + satir.UnitType;
       etiket = etiket.replaceAll("@UnitFormatted", UnitFormatted);
 
+      etiket = etiket.replace(/İ/g, "I"); // İ harfi -> I harfi
+      etiket = etiket.replace(/ğ/g, "g"); // ğ harfi -> g harfi
+      etiket = etiket.replace(/ü/g, "u"); // ü harfi -> u harfi
+      etiket = etiket.replace(/ş/g, "s"); // ş harfi -> s harfi
+      etiket = etiket.replace(/ç/g, "c"); // ç harfi -> c harfi
+      etiket = etiket.replace(/ö/g, "o"); // ö harfi -> o harfi
+
       return etiket;
     },
-
     async etiketGetir(etiket) {
       var etiketResult = await this.$http.get("v1/User/GetLabel?key=" + etiket);
       var ticket = etiketResult.data.data;

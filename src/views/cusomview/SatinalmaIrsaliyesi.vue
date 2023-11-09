@@ -1,5 +1,5 @@
 <template>
-  <div class>
+  <div>
     <!-- butonlar grup -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
@@ -44,6 +44,7 @@
           </div>
         </div>
       </div>
+
       <div class="vx-col w-full lg:w-3/12">
         <div class="vx-row" style>
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
@@ -164,10 +165,7 @@
               <span class="span-text-validation">.</span>
             </div>
           </div>
-          <div
-            class="vx-col w-full lg:w-4/12"
-            style="float: right; padding: 0px; margin-left: 1% !important"
-          >
+          <div class="vx-col w-full lg:w-4/12" style="float: right; padding: 0px; ">
             <div class="vx-col w-full">
               <h4>Tedarikçi Seçiniz</h4>
               <br />
@@ -354,7 +352,7 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
-
+import ozelTab from "../ozelTab.vue";
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -460,6 +458,7 @@ export default {
         barkod: "",
         kodAdSource: {}
       },
+
       options: [],
       languages: lang,
       secilenUrun: null,
@@ -804,18 +803,54 @@ export default {
             .insert(or)
             .then(() => this.dataSource.reload());
         });
-        // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket
+        // evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol
+        // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket, 6. auto (aktif/pasif)
         etiketServisi.evrakSec(
-          this.STOK29E.EVRAKNO,
+          "",
           "GetStok29E",
           "GetStok29T",
           "",
-          "GetStok29T"
+          "GetStok29T",
+          "pasif"
         );
       }
 
       this.$vs.loading.close();
     },
+    // Auto Önceki Evrak Görüntüleme
+    async evrakManuel() {
+      if (this.STOK29E.EVRAKNO != "") {
+        etiketServisi.evrakSec(
+          this.STOK29E.EVRAKNO,
+          "GetStok29E",
+          "GetStok29T",
+          "",
+          "GetStok29T",
+          "pasif"
+        );
+        emitter.emit("EvrakGoruntuleAc", this.STOK29E.EVRAKNO.trim());
+      } else {
+        notify("Evrak Boş Olamaz..!", "error", 2500);
+        return;
+      }
+    },
+    async evrakAuto() {
+      if (this.STOK29E.EVRAKNO != "") {
+        etiketServisi.evrakSec(
+          this.STOK29E.EVRAKNO,
+          "GetStok29E",
+          "GetStok29T",
+          "",
+          "GetStok29T",
+          "aktif"
+        );
+        emitter.emit("EvrakGoruntuleAc", this.STOK29E.EVRAKNO.trim());
+      } else {
+        notify("Evrak Boş Olamaz..!", "error", 2500);
+        return;
+      }
+    },
+
     async satirEkle() {
       this.popupAdd = true;
     },
@@ -890,7 +925,7 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
-
+ 
 <style scoped>
 .options {
   padding: 20px;

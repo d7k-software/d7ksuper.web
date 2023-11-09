@@ -1,58 +1,65 @@
 <template>
-  <vx-card title-color="primary" style="z-index: 6 !important; background-color: white !important">
-    <fullscreen :fullscreen.sync="fullscreen" style="background-color: white !important">
-      <vs-button
-        type="flat"
-        style="margin-bottom: -30px !important;padding:0px !important"
-        color="primary"
-        icon="fullscreen"
-        @click="toggle"
-      ></vs-button>
-
-      <ozel-sihirbaz
-        ref="sihirbaz"
-        color="rgba(var(--vs-primary), 1)"
-        :title="null"
-        :subtitle="null"
-        stepSize="sm"
-        shape="tab"
-        :hideButtons="true"
-        v-if="reRender"
+  <div>
+    <div :class="classFull">
+      <vx-card
+        title-color="primary"
+        style="z-index: 6 !important; background-color: white !important"
       >
-        <ozel-tab
-          slot-scope="props"
-          slot="step"
-          :tab="props.tab"
-          @click.native="navigateToTab(props.index)"
-          @keyup.enter.native="navigateToTab(props.index)"
-          :step-size="props.stepSize"
-          :transition="props.transition"
-          :index="props.index"
-        ></ozel-tab>
+        <fullscreen :fullscreen.sync="fullscreen" style="background-color: white !important">
+          <vs-button
+            type="flat"
+            style="margin-bottom: -30px !important;padding:0px !important"
+            color="primary"
+            icon="fullscreen"
+            @click="toggleFullscreen"
+          ></vs-button>
 
-        <tab-content
-          :title="component.name"
-          v-for="component in active_pages.components.filter(
+          <ozel-sihirbaz
+            ref="sihirbaz"
+            color="rgba(var(--vs-primary), 1)"
+            :title="null"
+            :subtitle="null"
+            stepSize="sm"
+            shape="tab"
+            :hideButtons="true"
+            v-if="reRender"
+          >
+            <ozel-tab
+              slot-scope="props"
+              slot="step"
+              :tab="props.tab"
+              @click.native="navigateToTab(props.index)"
+              @keyup.enter.native="navigateToTab(props.index)"
+              :step-size="props.stepSize"
+              :transition="props.transition"
+              :index="props.index"
+            ></ozel-tab>
+
+            <tab-content
+              :title="component.name"
+              v-for="component in active_pages.components.filter(
             (x) => x.componentType != 8 && x.componentType != 9
           )"
-          :key="component.key"
-          :icon="component.key"
-          class="mb-5"
-        >
-          <dinamic-viwer
-            :type="component.componentType"
-            :url="component.endPoint"
-            :comp="component"
-            @wizard-soyle="soyle"
-          />
-        </tab-content>
-        <!-- <template slot="footer">
+              :key="component.key"
+              :icon="component.key"
+              class="mb-5"
+            >
+              <dinamic-viwer
+                :type="component.componentType"
+                :url="component.endPoint"
+                :comp="component"
+                @wizard-soyle="soyle"
+              />
+            </tab-content>
+            <!-- <template slot="footer">
           <div class="wizard-footer-left"></div>
           <div class="wizard-footer-right"></div>
-        </template>-->
-      </ozel-sihirbaz>
-    </fullscreen>
-  </vx-card>
+            </template>-->
+          </ozel-sihirbaz>
+        </fullscreen>
+      </vx-card>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -82,7 +89,9 @@ export default {
         components: []
       },
       components: [],
-      fullscreen: false
+      fullscreen: false,
+      isFullscreen: true,
+      classFull: ""
     };
   },
   metaInfo() {
@@ -92,6 +101,16 @@ export default {
     };
   },
   methods: {
+    toggleFullscreen() {
+      if (this.classFull == "") {
+        this.classFull = "fullscreen-div";
+        document.documentElement.requestFullscreen();
+      } else {
+        this.classFull = "";
+        document.exitFullscreen();
+      }
+    },
+
     toggle() {
       this.fullscreen = !this.fullscreen;
     },
@@ -168,4 +187,20 @@ export default {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
 } */
+</style>
+<style scoped>
+.fullscreen-div {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999; /* Diğer elementlerin üzerine çıkarma indeksi */
+  text-align: center; /* İçeriği merkezlemek için */
+}
+
+.fullscreen-div.show {
+  display: block;
+}
 </style>

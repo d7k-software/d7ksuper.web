@@ -11183,6 +11183,11 @@ zip-stream@^4.1.0:
     compress-commons "^4.1.0"
     readable-stream "^3.6.0"
 
+zpl-image@^0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/zpl-image/-/zpl-image-0.2.0.tgz#82114ec2f30a26e67f9858aba6981e20eb2263df"
+  integrity sha512-6EqJEvVmfHGAgNt2dIA1t3C8uow/ceinDAzAlAOd3FDGNRN1L+ElY5ddfbwN4eyZykSeqwc0AC8fKus40mkinw==
+
 zrender@4.3.2:
   version "4.3.2"
   resolved "https://registry.yarnpkg.com/zrender/-/zrender-4.3.2.tgz#ec7432f9415c82c73584b6b7b8c47e1b016209c6"
