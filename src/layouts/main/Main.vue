@@ -573,8 +573,15 @@ export default {
         slug: "/system/system_soapAction",
         icon: "AlignLeftIcon"
       };
+      var sub_menu_newMenu3 = {
+        url: "/system/system_newmacros",
+        name: "MAKRO İŞLEMLERİ",
+        slug: "/system/system_newmacros",
+        icon: "AlignLeftIcon"
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
       menu_newMenu.items.push(sub_menu_newMenu2);
+      menu_newMenu.items.push(sub_menu_newMenu3);
       returnedMenu.push(menu_newMenu);
 
       var menu_newMenu = {

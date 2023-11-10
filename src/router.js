@@ -218,6 +218,11 @@ const router = new Router({
           component: () => import(/*webpackChunkName:"system_newqueries"*/"./views/system/system_newqueries.vue"),
         },
         {
+          path: "/system/system_newmacros",
+          name: "system_newmacros",
+          component: () => import(/*webpackChunkName:"system_newmacros"*/"./views/system/system_newmacros.vue"),
+        },
+        {
           path: "/system/system_tvuser",
           name: "system_tvuser",
           component: () => import(/*webpackChunkName:"system_tvuser"*/"./views/system/system_tvuser.vue"),
