@@ -198,12 +198,15 @@ export default {
         REFTEXT01: satir.KULLANICIKODU
       };
       var jsonconvert = JSON.stringify(reqItem);
+
       var request = {
-        FunctionName: "AvansKaydetGuncelle",
-        MacroName: "D7KSUP009",
-        JsonParams: jsonconvert
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "AvansKaydetGuncelle"
       };
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       if (response0.succeeded == false) {
         this.$vs.loading.close();
         this.$vs.dialog({
@@ -239,12 +242,14 @@ export default {
 
       var jsonconvert = JSON.stringify(reqItem);
       this.$vs.loading();
+
       var request = {
-        FunctionName: "AvansKaydetGuncelle",
-        MacroName: "D7KSUP009",
-        JsonParams: jsonconvert
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "AvansKaydetGuncelle"
       };
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
 
       if (response0.succeeded == false) {
         this.$vs.loading.close();
