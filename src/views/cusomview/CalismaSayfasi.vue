@@ -1,5 +1,9 @@
 <template>
-  <div>test</div>
+  <div>
+    <vs-button @click="listele()">Listele</vs-button>
+
+    <vs-button @click="listele2()">Listele2</vs-button>
+  </div>
 </template>
 
 <script>
@@ -98,116 +102,33 @@ export default {
     };
   },
 
-  created() {
-    this.listele();
-  },
-
   methods: {
     async listele() {
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      });
-
-      this.kriterler1 = {
-        queryKey: "LogoTumUrunAgaclari"
+      var json = {
+        Name: "Ahmet Emin Kurt"
       };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center"
-            });
-            var satirlar = JSON.parse(response.data.data.dataJson);
-
-            // satirlar = satirlar.reverse();
-            console.log(satirlar);
-
-            let previousSeviye = satirlar[0].SEVIYE;
-            let groupIndex = 0;
-            let groupArray = [];
-
-            groupArray.push({
-              group: groupIndex,
-              ...satirlar[0]
-            });
-
-            for (let i = 1; i < satirlar.length; i++) {
-              const currentSeviye = satirlar[i].SEVIYE;
-              if (
-                currentSeviye < previousSeviye ||
-                (currentSeviye == 0 && previousSeviye == 0)
-              ) {
-                groupIndex++;
-              }
-
-              groupArray.push({
-                group: groupIndex,
-                ...satirlar[i]
-              });
-
-              previousSeviye = currentSeviye;
-            }
-
-            console.log(groupArray);
-
-            var enBuyukSeviye = Math.max(...satirlar.map(item => item.SEVIYE));
-            console.log(enBuyukSeviye);
-            var model = {
-              ALTKOD: "",
-              ANAKOD: "",
-              BIRIM: "",
-              SEVIYE: "",
-              MIKTAR: "",
-              BIRLESIM: ""
-            };
-
-            for (var i = 0; satirlar.length > i; i++) {
-              satirlar[i].SEVIYE;
-            }
-
-            // Verileri SEVIYE'ye göre gruplamak için bir nesne oluştur
-            // const groupedData = {};
-
-            // satirlar.forEach(item => {
-            //   const seviye = item.SEVIYE;
-            //   if (!groupedData[seviye]) {
-            //     groupedData[seviye] = [];
-            //   }
-            //   groupedData[seviye].push(item);
-            // });
-
-            // // SEVIYE 3 ve SEVIYE 2'yi birleştirmek için bir döngü
-            // if (groupedData[3] && groupedData[2]) {
-            //   groupedData[2] = groupedData[2].concat(groupedData[3]);
-            //   delete groupedData[3];
-            // }
-
-            // // Sonuçları görüntüle veya başka bir amaç için kullan
-            // for (const seviye in groupedData) {
-            //   console.log(`Seviye ${seviye} Grubu:`);
-            //   groupedData[seviye].forEach(item => {
-            //     console.log(`  - ${item.ALTKOD}: ${item.MIKTAR} ${item.BIRIM}`);
-            //   });
-            //}
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
-          });
-        });
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "TestMakro"
+      };
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+      console.log(response0);
+    },
+    async listele2() {
+      var json = {
+        Name: "Ahmet Emin Kurt"
+      };
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert
+      };
+      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      console.log(response0);
     }
   }
 };

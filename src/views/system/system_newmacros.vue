@@ -753,21 +753,46 @@ export default {
       await services
         .post("NewMacro/AddMacro", this.requestQueryAdd, this)
         .then(async response => {
-          this.addQueryPopup = false;
-          await this.getData();
-          notify(response.data.message, "success", 1500);
-        });
+          if (response == null) {
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "Bir Hata Oluştu. Key, Erp Tipi, Firma Bilgisini Kontrol Edin..",
+              color: "red",
+              position: "top-center"
+            });
+            return;
+          } else {
+            this.addQueryPopup = false;
+            await this.getData();
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
 
-      this.requestQueryAdd.macroAccessType = 0;
-      this.requestQueryAdd.customerId = null;
-      this.requestQueryAdd.componentId = null;
-      this.requestQueryAdd.reftexT01 = "";
-      this.requestQueryAdd.reftexT02 = "";
-      this.requestQueryAdd.reftexT03 = "";
-      this.requestQueryAdd.caption = "";
-      this.requestQueryAdd.macroKey = "";
-      this.requestQueryAdd.macroText = "";
-      this.requestQueryAdd.erpType = null;
+            this.requestQueryAdd.macroAccessType = 0;
+            this.requestQueryAdd.customerId = null;
+            this.requestQueryAdd.componentId = null;
+            this.requestQueryAdd.reftexT01 = "";
+            this.requestQueryAdd.reftexT02 = "";
+            this.requestQueryAdd.reftexT03 = "";
+            this.requestQueryAdd.caption = "";
+            this.requestQueryAdd.macroKey = "";
+            this.requestQueryAdd.macroText = "";
+            this.requestQueryAdd.erpType = null;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async getData() {
       this.modules = await services.get("Module/GetModules", this);
@@ -823,6 +848,7 @@ export default {
       await services.get("NewMacro/DeleteMacro/" + this.selectedQuery.id, this);
       notify("Makro Başarıyla Silindi", "success", 1500);
       this.popupDeleteQueries = false;
+      await this.getData();
       this.$vs.loading.close();
     },
     closePopup() {
