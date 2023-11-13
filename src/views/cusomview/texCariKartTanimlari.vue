@@ -873,7 +873,8 @@ export default {
         return;
       }
       var jsonmodel = {
-        EVRAKNO: deger.data.KOD,
+        ModulName : "CARI00",
+        DocNo: deger.data.KOD,
       };
       var request = {
         FunctionName: "d7kRun",
@@ -883,7 +884,8 @@ export default {
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
@@ -960,14 +962,21 @@ export default {
       this.$vs.loading.close();
     },
     async getOneriMusteriCartNo(x) {
+
+      var jsonmodel = {
+        tip: x,
+      };
+
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
-        JsonParams: x,
+        JsonParams: JSON.stringify(jsonmodel),
         MacroKey: "TexCariKartTanimlariOneriSonKart",
       };
 
-      var response = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response = await this.$http.post("Com/RunMacroWithAuth", request);
+
+      
       var gelendata = JSON.parse(response.data.data);
       return gelendata;
     },
@@ -1252,7 +1261,8 @@ export default {
         MacroKey: "TexCariKartOlustur",
       };
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
