@@ -871,9 +871,10 @@ export default {
 
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
-        FunctionName: "StokKartOlusturKlasik",
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "StokKartOlusturKlasik",
       };
 
       await this.$http
@@ -973,10 +974,12 @@ export default {
       };
 
       var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP010",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil",
       };
+
       this.$vs.loading();
       try {
         var response0 = await this.$http.post(

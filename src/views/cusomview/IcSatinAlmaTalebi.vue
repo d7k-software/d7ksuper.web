@@ -875,8 +875,6 @@ export default {
         notify("Lütfen Talep Edilen Bölümü Seçiniz!", "error", 2222);
         return;
       }
-      console.log(this.STOK47E.CODEDBOLUM);
-      console.log(this.secilenPersonel);
 
       if (this.secilenPersonel == "" || this.secilenPersonel == null) {
         notify("Lütfen Talep Edilen Personeli Seçiniz!", "error", 2222);
@@ -935,9 +933,10 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "SatinalmaTalebiOlustur" /* stok47 için makro olacak */,
-        MacroName: "D7KSUP011",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "SatinalmaTalebiOlustur" /* stok47 için makro olacak */,
       };
 
       this.$vs.loading();
@@ -980,11 +979,11 @@ export default {
         ModulName: "STOK47",
         DocNo: this.STOK47E.EVRAKNO,
       };
-
       var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP010",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil",
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
@@ -1135,12 +1134,11 @@ export default {
               var degerE = JSON.parse(response.data.data.dataJson);
 
               this.STOK47E.CODEDBOLUM = degerE[0].CODEDBOLUM;
-              this.secilenPersonel =
-              {
+              this.secilenPersonel = {
                 AD: degerE[0].CODEDKISIAD,
-                KOD: degerE[0].CODEDKISI
+                KOD: degerE[0].CODEDKISI,
               };
-          
+
               this.grupKodlar.GK_1 = degerE[0].GK_1;
               this.grupKodlar.GK_2 = degerE[0].GK_2;
               this.grupKodlar.GK_3 = degerE[0].GK_3;
