@@ -532,7 +532,7 @@ export default {
       );
 
       var degerler = JSON.parse(response.data.data.dataJson);
-      //console.log(degerler);
+
       if (
         degerler.length == 0 ||
         degerler.length == "" ||
@@ -762,10 +762,12 @@ export default {
       };
 
       var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil",
       };
+
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
       var response = JSON.parse(response0.data.data);
@@ -838,11 +840,11 @@ export default {
         data: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
-
       var request = {
-        FunctionName: "SayimEnvanterListesiOlustur",
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "SayimEnvanterListesiOlustur",
       };
 
       this.$vs.loading();

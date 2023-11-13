@@ -511,7 +511,7 @@ export default {
       satirdata.forEach((or) => {
         const reqItem = {
           ID: or.ID,
-          EVRAKNO: or.EVRAKNO,
+          //EVRAKNO: or.EVRAKNO,
           BOMREC_KAYNAKCODE: or.BOMREC_KAYNAKCODE,
           KAYNAK0: or.KAYNAK0,
           MAMULMIKTAR: or.MAMULMIKTAR,
@@ -531,17 +531,18 @@ export default {
         IUNIT: this.STOK20T.IUNIT,
         data: req,
       };
-      console.log(jsonmodel);
+
       var jsonconvert = JSON.stringify(jsonmodel);
-      return;
+
       var request = {
-        FunctionName: "UretimFisiKesmeOlustur" /* moakro alanı olacak */,
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "UretimFisiKesmeOlustur",
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();

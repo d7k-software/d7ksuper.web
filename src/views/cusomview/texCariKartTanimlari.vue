@@ -168,11 +168,7 @@
                 autocomplete="nope"
               />
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -190,11 +186,7 @@
               />
 
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
                 <span class="span-text-validation"> *Zorunlu alan </span>
               </div>
@@ -222,11 +214,7 @@
                   />
                 </vs-select>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
                   <span class="span-text-validation"> *Zorunlu alan </span>
                 </div>
@@ -279,11 +267,7 @@
                     </vs-select>
                   </vx-input-group>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> *Zorunlu alan </span>
                   </div>
@@ -347,11 +331,7 @@
                   </vx-input-group>
 
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> .</span>
                   </div>
@@ -379,11 +359,7 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> . </span>
                   </div>
@@ -466,11 +442,7 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> .</span>
                   </div>
@@ -518,11 +490,7 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> .</span>
                   </div>
@@ -550,11 +518,7 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
                     <span class="span-text-validation"> . </span>
                   </div>
@@ -908,14 +872,20 @@ export default {
         notify(geldat[0].HATA1 + "\n" + geldat[0].HATA2, "error", 3000);
         return;
       }
-
-      var request = {
-        FunctionName: "TexCariKartSil",
-        MacroName: "D7KSUP010",
-        JsonParams: deger.data.KOD,
+      var jsonmodel = {
+        ModulName : "CARI00",
+        DocNo: deger.data.KOD,
       };
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(jsonmodel),
+        MacroKey: "EvrakSil",
+      };
+
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
@@ -992,12 +962,21 @@ export default {
       this.$vs.loading.close();
     },
     async getOneriMusteriCartNo(x) {
-      var request = {
-        FunctionName: "TexCariKartTanimlariOneriSonKart",
-        MacroName: "D7KSUP010",
-        JsonParams: x,
+
+      var jsonmodel = {
+        tip: x,
       };
-      var response = await this.$http.post("Com/MacroRunnerWithAuth", request);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(jsonmodel),
+        MacroKey: "TexCariKartTanimlariOneriSonKart",
+      };
+
+      var response = await this.$http.post("Com/RunMacroWithAuth", request);
+
+      
       var gelendata = JSON.parse(response.data.data);
       return gelendata;
     },
@@ -1276,13 +1255,14 @@ export default {
 
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
-        FunctionName: "TexCariKartOlustur",
-        MacroName: "D7KSUP010",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "TexCariKartOlustur",
       };
-
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {

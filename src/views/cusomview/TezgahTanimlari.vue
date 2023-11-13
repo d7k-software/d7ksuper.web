@@ -468,10 +468,12 @@ export default {
       };
 
       var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil",
       };
+
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
       var response = JSON.parse(response0.data.data);
@@ -508,9 +510,10 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "IMLT00Olustur" /* MAKRO OLACAK */,
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "IMLT00Olustur",
       };
 
       this.$vs.loading();

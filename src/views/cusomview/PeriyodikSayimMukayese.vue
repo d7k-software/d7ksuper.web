@@ -313,9 +313,10 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "PeriyodikSayimMukayeseYap",
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "PeriyodikSayimMukayeseYap",
       };
 
       this.$vs.loading();
@@ -368,16 +369,12 @@ export default {
           data = data + ",";
         }
         data = data + or.ID.toString();
-        console.log(data);
       });
       /* data boş gelirse hat mesajı versin   */
       if (data == null || data == undefined || data == "") {
         notify("Lütfen Stok Seçimi Yapınız!", "error", 2000);
         return;
       }
-      /* seçilen degelrin ide numaralarınmı ekrana bas  */
-      console.log(data);
-
       this.$vs.loading();
 
       this.dataSource = new DataSource({
@@ -396,9 +393,10 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "PeriyodikSayimMukayeseYap" /* yeni makro yazılacak */,
-        MacroName: "D7KSUP012",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "PeriyodikSayimMukayeseYap" /* yeni makro olacak */,
       };
 
       this.$vs.loading();
