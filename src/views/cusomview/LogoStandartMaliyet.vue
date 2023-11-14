@@ -1,84 +1,133 @@
  <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-3/12">
-        <label style="color: red">Ürün Seçiniz</label>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="urunler"
-          v-model="secilenUrun"
-          :getOptionLabel="(urunler) => urunler.AD"
-          @search="urunonSearch"
-        >
-          <template slot="no-options">Ürün ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"]}} - {{ option["KOD"] }}</div>
-          </template>
-        </v-select>
-      </div>
-      <div class="vx-col w-full lg:w-1/12">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          label="Ay Seçiniz"
-          v-model="selectedMoon"
-        >
-          <vs-select-item :value="1" text="Ocak" />
-          <vs-select-item :value="2" text="Şubat" />
-          <vs-select-item :value="3" text="Mart" />
-          <vs-select-item :value="4" text="Nisan" />
-          <vs-select-item :value="5" text="Mayıs" />
-          <vs-select-item :value="6" text="Haziran" />
-          <vs-select-item :value="7" text="Temmuz" />
-          <vs-select-item :value="8" text="Ağustos" />
-          <vs-select-item :value="9" text="Eylül" />
-          <vs-select-item :value="10" text="Ekim" />
-          <vs-select-item :value="11" text="Kasım" />
-          <vs-select-item :value="12" text="Aralık" />
-        </vs-select>
-      </div>
-      <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row options">
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="text-align:center;background-color:white;padding:5px"
-          >
-            <label>İhracat ({{degerler.v1}})</label>
-            <hr style="margin-left:25px;margin-right:25px" />
-            <h4 style="margin-top:5px">{{degerler.v1sonuc}} ₺</h4>
+      <div class="vx-col w-full lg:w-4/12">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-9/12">
+            <label style="color: red">Ürün Seçiniz</label>
+            <v-select
+              label="AD"
+              :filterable="false"
+              :options="urunler"
+              v-model="secilenUrun"
+              :getOptionLabel="(urunler) => urunler.AD"
+              @search="urunonSearch"
+            >
+              <template slot="no-options">Ürün ara..</template>
+              <template slot="option" slot-scope="option">
+                <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
+              </template>
+              <template slot="selected-option" slot-scope="option">
+                <div class="selected d-center">{{ option["AD"]}} - {{ option["KOD"] }}</div>
+              </template>
+            </v-select>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="text-align:center;background-color:white;padding:5px"
-          >
-            <label>Özel Kanal ({{degerler.v2}})</label>
-            <hr style="margin-left:25px;margin-right:25px" />
-            <h4 style="margin-top:5px">{{degerler.v2sonuc}} ₺</h4>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Ay Seçiniz"
+              v-model="selectedMoon"
+            >
+              <vs-select-item :value="1" text="Ocak" />
+              <vs-select-item :value="2" text="Şubat" />
+              <vs-select-item :value="3" text="Mart" />
+              <vs-select-item :value="4" text="Nisan" />
+              <vs-select-item :value="5" text="Mayıs" />
+              <vs-select-item :value="6" text="Haziran" />
+              <vs-select-item :value="7" text="Temmuz" />
+              <vs-select-item :value="8" text="Ağustos" />
+              <vs-select-item :value="9" text="Eylül" />
+              <vs-select-item :value="10" text="Ekim" />
+              <vs-select-item :value="11" text="Kasım" />
+              <vs-select-item :value="12" text="Aralık" />
+            </vs-select>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="text-align:center;background-color:white;padding:5px"
-          >
-            <label>Sistem Pazarlama ({{degerler.v3}})</label>
-            <hr style="margin-left:25px;margin-right:25px" />
-            <h4 style="margin-top:5px">{{degerler.v3sonuc}} ₺</h4>
-          </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="text-align:center;background-color:white;padding:5px"
-          >
-            <label>Dİscount ({{degerler.v4}})</label>
-            <hr style="margin-left:25px;margin-right:25px" />
-            <h4 style="margin-top:5px">{{degerler.v4sonuc}} ₺</h4>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-9/12"></div>
+          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
+            <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-1/12" style="margin-top:19px">
-        <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
+
+      <div class="vx-col w-full lg:w-8/12">
+        <div class="vx-row options" style="padding:5px">
+          <div class="vx-col w-full lg:w-5/12" style="border-style: solid;border-color: #F5F5F5;">
+            <div class="vx-row">
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <label>Ham Maliyet</label>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h6 style="margin-top:5px">{{hesaplar.hammaliyetfx}} ₺</h6>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <span>G1-G9</span>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h6 style="margin-top:5px">{{hesaplar.g1g9fx}} ₺</h6>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <span>Pazarlama</span>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} ₺</h6>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <label>Maliyet</label>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h6 style="margin-top:5px">{{hesaplar.maliyetfx}} ₺</h6>
+              </div>
+            </div>
+          </div>
+
+          <div class="vx-col w-full lg:w-7/12" style="border-style: solid;border-color: #F5F5F5;">
+            <div class="vx-row">
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <label>İhracat ({{degerler.v1}})</label>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h5 style="margin-top:5px">{{degerler.v1sonuc}} ₺</h5>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <span>Özel Kanal ({{degerler.v2}})</span>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h5 style="margin-top:5px">{{degerler.v2sonuc}} ₺</h5>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <span>Sistem Pazarlama ({{degerler.v3}})</span>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h5 style="margin-top:5px">{{degerler.v3sonuc}} ₺</h5>
+              </div>
+              <div
+                class="vx-col w-full lg:w-3/12"
+                style="text-align:center;background-color:white;padding:5px"
+              >
+                <label>Discount ({{degerler.v4}})</label>
+                <hr style="margin-left:25px;margin-right:25px" />
+                <h5 style="margin-top:5px">{{degerler.v4sonuc}} ₺</h5>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -506,6 +555,16 @@ export default {
         v3sonuc: 0,
         v4: 0,
         v4sonuc: 0
+      },
+      hesaplar: {
+        g1g9: 0,
+        hammaliyet: 0,
+        pazarlama: 0,
+        maliyet: 0,
+        g1g9fx: 0,
+        hammaliyetfx: 0,
+        pazarlamafx: 0,
+        maliyetfx: 0
       }
     };
   },
@@ -538,6 +597,8 @@ export default {
         if (response.status == 200) {
           var satirlar = response.data;
 
+          var ilkSatir = "";
+
           satirlar.forEach(or => {
             this.gelenData
               .store()
@@ -545,15 +606,58 @@ export default {
               .then(() => this.gelenData.reload());
           });
           if (satirlar.length > 0) {
-            this.degerler.v1 = satirlar[0].V1;
-            this.degerler.v1sonuc = satirlar[0].V1SONUC.toFixed(2);
-            this.degerler.v2 = satirlar[0].V2;
-            this.degerler.v2sonuc = satirlar[0].V2SONUC.toFixed(2);
-            this.degerler.v3 = satirlar[0].V3;
-            this.degerler.v3sonuc = satirlar[0].V3SONUC.toFixed(2);
-            this.degerler.v4 = satirlar[0].V4;
-            this.degerler.v4sonuc = satirlar[0].V4SONUC.toFixed(2);
+            ilkSatir = satirlar[0];
           }
+          if (ilkSatir != "") {
+            this.hesaplar.hammaliyet =
+              Number(ilkSatir.GTOPLAM) + Number(ilkSatir.SONALIMCOST_TOPLAM);
+            this.hesaplar.g1g9 =
+              Number(this.hesaplar.hammaliyet) *
+              (Number(ilkSatir.G1) +
+                Number(ilkSatir.G2) +
+                Number(ilkSatir.G3) +
+                Number(ilkSatir.G4) +
+                Number(ilkSatir.G5) +
+                Number(ilkSatir.G6) +
+                Number(ilkSatir.G7) +
+                Number(ilkSatir.G8) +
+                Number(ilkSatir.G9));
+
+            this.hesaplar.pazarlama =
+              (Number(this.hesaplar.g1g9) + Number(this.hesaplar.hammaliyet)) *
+              Number(ilkSatir.G10);
+            this.hesaplar.maliyet =
+              Number(this.hesaplar.hammaliyet) +
+              Number(this.hesaplar.pazarlama) +
+              Number(this.hesaplar.g1g9);
+
+            this.degerler.v1 = ilkSatir.V1;
+            this.degerler.v1sonuc = (
+              Number(ilkSatir.V1) * Number(this.hesaplar.maliyet) +
+              Number(this.hesaplar.maliyet)
+            ).toFixed(2);
+            this.degerler.v2 = ilkSatir.V2;
+            this.degerler.v2sonuc = (
+              Number(ilkSatir.V2) * Number(this.hesaplar.maliyet) +
+              Number(this.hesaplar.maliyet)
+            ).toFixed(2);
+            this.degerler.v3 = ilkSatir.V3;
+            this.degerler.v3sonuc = (
+              Number(ilkSatir.V3) * Number(this.hesaplar.maliyet) +
+              Number(this.hesaplar.maliyet)
+            ).toFixed(2);
+            this.degerler.v4 = ilkSatir.V4;
+            this.degerler.v4sonuc = (
+              Number(ilkSatir.V4) * Number(this.hesaplar.maliyet) +
+              Number(this.hesaplar.maliyet)
+            ).toFixed(2);
+
+            this.hesaplar.g1g9fx = this.hesaplar.g1g9.toFixed(2);
+            this.hesaplar.pazarlamafx = this.hesaplar.pazarlama.toFixed(2);
+            this.hesaplar.hammaliyetfx = this.hesaplar.hammaliyet.toFixed(2);
+            this.hesaplar.maliyetfx = this.hesaplar.maliyet.toFixed(2);
+          }
+
           this.$vs.loading.close();
         } else {
           this.$vs.notify({
