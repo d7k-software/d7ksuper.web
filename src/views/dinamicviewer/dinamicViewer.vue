@@ -743,6 +743,7 @@
       v-if="type == 0 && comp.key == 'FiyatListesi'"
       :comp="comp"
     />
+    <mps-is-emri v-if="type == 0 && comp.key == 'MPSIsEmri'" :comp="comp" />
     <fiyat-listesi-satirlari
       v-if="type == 0 && comp.key == 'FiyatListesiSatirlari'"
       :comp="comp"
@@ -983,7 +984,8 @@ export default {
       import(
         /*webpackChunkName:"FiyatListesi"*/ "../cusomview/FiyatListesi.vue"
       ),
-
+    "mps-is-emri": () =>
+      import(/*webpackChunkName:"MPSIsEmri"*/ "../cusomview/MPSIsEmri.vue"),
     "fiyat-listesi-satirlari": () =>
       import(
         /*webpackChunkName:"FiyatListesiSatirlari"*/ "../cusomview/FiyatListesiSatirlari.vue"

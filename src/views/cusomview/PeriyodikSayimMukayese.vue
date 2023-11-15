@@ -320,7 +320,7 @@ export default {
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       this.$vs.loading.close();
 
       var veri_metni = response0.data.data;
@@ -400,7 +400,7 @@ export default {
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       this.$vs.loading.close();
 
       var veri_metni = response0.data.data;

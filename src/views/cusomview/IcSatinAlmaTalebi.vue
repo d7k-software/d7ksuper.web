@@ -940,7 +940,7 @@ export default {
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response == null) {
@@ -986,7 +986,7 @@ export default {
         MacroKey: "EvrakSil",
       };
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {

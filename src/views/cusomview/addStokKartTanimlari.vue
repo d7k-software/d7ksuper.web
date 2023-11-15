@@ -878,7 +878,7 @@ export default {
       };
 
       await this.$http
-        .post("Com/MacroRunnerWithAuth", request)
+        .post("Com/RunMacroWithAuth", request)
         .then((response0) => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
@@ -982,10 +982,7 @@ export default {
 
       this.$vs.loading();
       try {
-        var response0 = await this.$http.post(
-          "Com/MacroRunnerWithAuth",
-          request
-        );
+        var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
         var response = JSON.parse(response0.data.data);
         if (response.result == true) {
           this.$vs.notify({

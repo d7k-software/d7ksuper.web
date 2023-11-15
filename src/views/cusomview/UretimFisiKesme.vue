@@ -280,6 +280,9 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 import vSelect from "vue-select";
+import etiketServisi from "../../etiketServisi.js";
+
+var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
   components: {
@@ -393,6 +396,16 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            // evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol
+            // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket, 6. auto (aktif/pasif)
+            etiketServisi.evrakSec(
+              "",
+              "GetStok20E",
+              "GetStok20T",
+              "",
+              "GetStok20T",
+              "pasif"
+            );
 
             this.$vs.loading.close();
           }
@@ -493,10 +506,6 @@ export default {
         notify("Paket İçerik Miktarı 0 veya Boş Olamaz!", "error", 2222);
         return;
       }
-      if (this.STOK20T.MAMULMIKTAR > this.STOK20T.SF_MIKTAR) {
-        notify("İhtiyaç Miktarı Stok Miktarından Fazla Olamaz!", "error", 2222);
-        return;
-      }
       var satirdata = this.uretimSource.store()._array;
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
@@ -504,14 +513,29 @@ export default {
           notify("İhtiyaç Miktarı Sıfır Olamaz!", "error", 2000);
           return;
         }
+        if (satir.MAMULMIKTAR > satir.SF_MIKTAR) {
+          notify(
+            "İhtiyaç Miktarı Stok Miktarından Fazla Olamaz!",
+            "error",
+            2222
+          );
+          return;
+        }
       }
+
+      this.uretimSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
 
       const req = [];
 
       satirdata.forEach((or) => {
         const reqItem = {
           ID: or.ID,
-          //EVRAKNO: or.EVRAKNO,
+          EVRAKNO: or.EVRAKNO,
           BOMREC_KAYNAKCODE: or.BOMREC_KAYNAKCODE,
           KAYNAK0: or.KAYNAK0,
           MAMULMIKTAR: or.MAMULMIKTAR,
@@ -533,6 +557,8 @@ export default {
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
+
+      console.log(jsonconvert);
 
       var request = {
         FunctionName: "d7kRun",
@@ -576,7 +602,26 @@ export default {
           acceptText: "Kapat",
           accept: null,
         });
-        this.evrakYukle(response.data, "");
+        this.popupAdd = false;
+        console.log(response);
+        this.evrakAuto(response.data);
+      }
+    },
+
+    async evrakAuto(evrakno) {
+      if (evrakno != "") {
+        etiketServisi.evrakSec(
+          evrakno,
+          "GetStok20E",
+          "GetStok20T",
+          "",
+          "GetStok20T",
+          "aktif"
+        );
+        emitter.emit("EvrakGoruntuleAc", evrakno.trim());
+      } else {
+        notify("Evrak Boş Olamaz..!", "error", 2500);
+        return;
       }
     },
 
