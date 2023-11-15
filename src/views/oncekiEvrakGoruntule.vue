@@ -154,7 +154,7 @@ import {
   DxGrouping,
   DxFilterRow,
   DxHeaderFilter,
-  DxFilterPanel
+  DxFilterPanel,
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -185,7 +185,7 @@ export default {
     DxGrouping,
     DxFilterRow,
     DxHeaderFilter,
-    DxFilterPanel
+    DxFilterPanel,
   },
   data() {
     return {
@@ -197,92 +197,92 @@ export default {
       type: "info",
       detayPopup: false,
       detaysatirlar: [],
-      seciliSatir: ""
+      seciliSatir: "",
     };
   },
   name: "OncekiEvrakPopup",
   props: {
     color: {
       default: "primary",
-      type: String
+      type: String,
     },
     active: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     title: {
       default: "popup",
-      type: String
+      type: String,
     },
     buttonCloseHidden: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     fullscreen: {
       default: false,
-      type: Boolean
+      type: Boolean,
     },
     backgroundColor: {
       default: null,
-      type: String
+      type: String,
     },
     backgroundColorPopup: {
       default: "rgb(255,255,255)",
-      type: String
+      type: String,
     },
     styleContent: {
       default: null,
-      type: String
+      type: String,
     },
     classContent: {
       default: null,
-      type: String
+      type: String,
     },
     iconPack: {
       default: "material-icons",
-      type: String
+      type: String,
     },
     iconClose: {
       default: "close",
-      type: String
+      type: String,
     },
     veriler: {
       type: Array,
-      default: []
+      default: [],
     },
     compKey: {
       type: String,
-      default: ""
-    }
+      default: "",
+    },
   },
   computed: {
     styleHeader() {
       return {
-        color: _color.getColor(this.color, 1)
+        color: _color.getColor(this.color, 1),
       };
     },
     styleAfter() {
       return {
-        background: _color.getColor(this.color, 1)
+        background: _color.getColor(this.color, 1),
       };
     },
     styleCon() {
       return {
-        background: _color.getColor(this.backgroundColor, 1)
+        background: _color.getColor(this.backgroundColor, 1),
       };
     },
     stylePopup() {
       return {
-        background: _color.getColor(this.backgroundColorPopup, 1)
+        background: _color.getColor(this.backgroundColorPopup, 1),
       };
-    }
+    },
   },
   mounted() {
     this.insertBody();
   },
   created() {
     var self = this;
-    emitter.on("AutoEvrakYazdir", function(data) {
+    emitter.on("AutoEvrakYazdir", function (data) {
       self.autoYazdir(data);
     });
   },
@@ -294,13 +294,13 @@ export default {
         args: [
           {
             key: "@DocNo",
-            value: data.DocNo
-          }
-        ]
+            value: data.DocNo,
+          },
+        ],
       };
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -309,13 +309,13 @@ export default {
             this.topluYazdir();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -382,13 +382,13 @@ export default {
         args: [
           {
             key: "@DocNo",
-            value: data.DocNo
-          }
-        ]
+            value: data.DocNo,
+          },
+        ],
       };
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -396,32 +396,173 @@ export default {
             this.detayPopup = true;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async etiketDuzenle(etiket, satir) {
-      etiket = etiket.replaceAll("@Ref01", satir.Ref01);
-      etiket = etiket.replaceAll("@Ref02", satir.Ref02);
+      etiket = etiket.replaceAll(
+        "@Ref01",
+        satir.Ref01 == undefined ? "" : satir.Ref01
+      );
+      etiket = etiket.replaceAll(
+        "@Ref02",
+        satir.Ref02 == undefined ? "" : satir.Ref02
+      );
+      etiket = etiket.replaceAll(
+        "@Ref03",
+        satir.Ref03 == undefined ? "" : satir.Ref03
+      );
+      etiket = etiket.replaceAll(
+        "@Ref04",
+        satir.Ref04 == undefined ? "" : satir.Ref04
+      );
+      etiket = etiket.replaceAll(
+        "@Ref05",
+        satir.Ref05 == undefined ? "" : satir.Ref05
+      );
+      etiket = etiket.replaceAll(
+        "@Ref06",
+        satir.Ref06 == undefined ? "" : satir.Ref06
+      );
+      etiket = etiket.replaceAll(
+        "@Ref07",
+        satir.Ref07 == undefined ? "" : satir.Ref07
+      );
+      etiket = etiket.replaceAll(
+        "@Ref08",
+        satir.Ref08 == undefined ? "" : satir.Ref08
+      );
+      etiket = etiket.replaceAll(
+        "@Ref09",
+        satir.Ref09 == undefined ? "" : satir.Ref09
+      );
+      etiket = etiket.replaceAll(
+        "@Ref10",
+        satir.Ref10 == undefined ? "" : satir.Ref10
+      );
+      etiket = etiket.replaceAll(
+        "@Ref11",
+        satir.Ref11 == undefined ? "" : satir.Ref11
+      );
+      etiket = etiket.replaceAll(
+        "@Ref12",
+        satir.Ref12 == undefined ? "" : satir.Ref12
+      );
+      etiket = etiket.replaceAll(
+        "@Ref13",
+        satir.Ref13 == undefined ? "" : satir.Ref13
+      );
+      etiket = etiket.replaceAll(
+        "@Ref14",
+        satir.Ref14 == undefined ? "" : satir.Ref14
+      );
+      etiket = etiket.replaceAll(
+        "@Ref15",
+        satir.Ref15 == undefined ? "" : satir.Ref15
+      );
+      etiket = etiket.replaceAll(
+        "@Ref16",
+        satir.Ref16 == undefined ? "" : satir.Ref16
+      );
+      etiket = etiket.replaceAll(
+        "@Ref17",
+        satir.Ref17 == undefined ? "" : satir.Ref17
+      );
+      etiket = etiket.replaceAll(
+        "@Ref18",
+        satir.Ref18 == undefined ? "" : satir.Ref18
+      );
+      etiket = etiket.replaceAll(
+        "@Ref19",
+        satir.Ref19 == undefined ? "" : satir.Ref19
+      );
+      etiket = etiket.replaceAll(
+        "@Ref20",
+        satir.Ref20 == undefined ? "" : satir.Ref20
+      );
 
-      etiket = etiket.replaceAll("@LotNumber", satir.LotNumber);
-      etiket = etiket.replaceAll("@ProductCode", satir.ProductCode);
-      etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
-      etiket = etiket.replaceAll("@SeriNo", satir.SeriNo);
-      etiket = etiket.replaceAll("@RefQrValue", satir.RefQrValue);
-      etiket = etiket.replaceAll("@RefLong01", satir.RefLong01);
+      etiket = etiket.replaceAll(
+        "@LotNumber",
+        satir.LotNumber == undefined ? "" : satir.LotNumber
+      );
+      etiket = etiket.replaceAll(
+        "@ProductCode",
+        satir.ProductCode == undefined ? "" : satir.ProductCode
+      );
+
+      etiket = etiket.replaceAll(
+        "@SeriNo",
+        satir.SeriNo == undefined ? "" : satir.SeriNo
+      );
+      etiket = etiket.replaceAll(
+        "@RefQrValue",
+        satir.RefQrValue == undefined ? "" : satir.RefQrValue
+      );
+
+      etiket = etiket.replaceAll(
+        "@RefBarcodeValue",
+        satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong01",
+        satir.RefLong01 == undefined ? "" : satir.RefLong01
+      );
       etiket = etiket.replaceAll(
         "@RefLong02",
         satir.RefLong02 == undefined ? "" : satir.RefLong02
       );
+      etiket = etiket.replaceAll(
+        "@RefLong03",
+        satir.RefLong03 == undefined ? "" : satir.RefLong03
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong04",
+        satir.RefLong04 == undefined ? "" : satir.RefLong04
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong05",
+        satir.RefLong05 == undefined ? "" : satir.RefLong05
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong06",
+        satir.RefLong06 == undefined ? "" : satir.RefLong06
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong07",
+        satir.RefLong07 == undefined ? "" : satir.RefLong07
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong08",
+        satir.RefLong08 == undefined ? "" : satir.RefLong08
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong09",
+        satir.RefLong09 == undefined ? "" : satir.RefLong09
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong10",
+        satir.RefLong10 == undefined ? "" : satir.RefLong10
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong11",
+        satir.RefLong11 == undefined ? "" : satir.RefLong11
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong12",
+        satir.RefLong12 == undefined ? "" : satir.RefLong12
+      );
       var UnitFormatted = satir.Unit + " " + satir.UnitType;
-      etiket = etiket.replaceAll("@UnitFormatted", UnitFormatted);
+      etiket = etiket.replaceAll(
+        "@UnitFormatted",
+        satir.UnitFormatted == undefined ? "" : satir.UnitFormatted
+      );
 
       etiket = etiket.replace(/İ/g, "I"); // İ harfi -> I harfi
       etiket = etiket.replace(/ğ/g, "g"); // ğ harfi -> g harfi
@@ -452,7 +593,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function() {
+        setTimeout(function () {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -485,7 +626,7 @@ export default {
       var self = this;
       this.orjinal = JSON.parse(JSON.stringify(self.veriler));
 
-      e.toolbarOptions.items[1].options.onClick = async function(x) {
+      e.toolbarOptions.items[1].options.onClick = async function (x) {
         try {
           self.$vs.loading();
           e.component.saveEditData();
@@ -493,14 +634,14 @@ export default {
           let guncellemeModeli = {
             tabloAdi: self.tabloAdi,
             evrakNo: self.kosul,
-            data: self.veriler
+            data: self.veriler,
           };
 
           var jsonconvert = JSON.stringify(guncellemeModeli);
           var request = {
             FunctionName: "GrupKodlariOlusturGuncelle",
             MacroName: "D7KSUP010",
-            JsonParams: jsonconvert
+            JsonParams: jsonconvert,
           };
 
           var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
@@ -519,14 +660,14 @@ export default {
               title: "Başarılı",
               text: "Kayıt başarı ile gerçekleşti.",
               color: "success",
-              position: "top-right"
+              position: "top-right",
             });
           } else {
             self.$vs.notify({
               title: "Hata",
               text: cevap.message,
               color: "danger",
-              position: "top-right"
+              position: "top-right",
             });
           }
           self.$vs.loading.close();
@@ -536,7 +677,7 @@ export default {
             title: "Hata",
             text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
             color: "danger",
-            position: "top-right"
+            position: "top-right",
           });
         }
         self.$vs.loading.close();
@@ -547,8 +688,8 @@ export default {
       e.toolbarOptions.items[1].showText = "always";
       e.toolbarOptions.items[1].options.text = "Kaydet";
       e.toolbarOptions.items[1].options.hint = "Kaydet";
-    }
-  }
+    },
+  },
 };
 </script>
 
