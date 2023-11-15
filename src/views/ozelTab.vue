@@ -186,7 +186,12 @@ export default {
 
           emitter.emit("AutoEvrakYazdir", this.evraklar[0]);
         } else {
-          notify("Önce Evrak Seçiniz !", "Error", 2000);
+          //Not: Son 50 evraka bakılıyor
+          notify(
+            "Önce Evrak Seçiniz ! Evrak Sorguda BUlunamadı..",
+            "Error",
+            2000
+          );
           return;
         }
       } else if (dataModel.kontrol == "pasif") {

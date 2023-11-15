@@ -792,6 +792,12 @@
       v-if="type == 0 && comp.key == 'PeriyodikSayimMukayese'"
       :comp="comp"
     />
+
+     <siparis-sure-takip
+      v-if="type == 0 && comp.key == 'SiparisSureTakip'"
+      :comp="comp"
+    />
+    
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -927,6 +933,11 @@ export default {
       ),
 
     // D7K Sayfaları
+ 
+    "siparis-sure-takip": () =>
+      import(
+        /*webpackChunkName:"SiparisSureTakip"*/ "../cusomview/SiparisSureTakip.vue"
+      ),
     "operasyon-tanimlari": () =>
       import(
         /*webpackChunkName:"OperasyonTanimlari"*/ "../cusomview/OperasyonTanimlari.vue"
