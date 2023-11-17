@@ -520,13 +520,6 @@ export default {
         }
       }
 
-      this.uretimSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      });
-
       const req = [];
 
       satirdata.forEach(or => {
