@@ -107,7 +107,30 @@
             :allow-editing="false"
           />
 
-          <DxColumn caption="ACTIONS" alignment="left" />
+          <DxColumn
+            caption="ACTIONS"
+            alignment="left"
+            cell-template="duzenleSatir"
+          />
+          <template #duzenleSatir="{ data }">
+            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+              <vx-tooltip
+                text="yazdır"
+                style="margin-left: 5px; margin-right: 5px"
+              >
+                <vs-button
+                  radius
+                  size="small"
+                  alignment="center"
+                  color="success"
+                  @click="evrakAuto(data.data.EVRAKNO)"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-check"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
         </DxDataGrid>
       </div>
     </div>
@@ -558,8 +581,6 @@ export default {
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
-      console.log(jsonconvert);
-
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -603,7 +624,7 @@ export default {
           accept: null,
         });
         this.popupAdd = false;
-        console.log(response);
+
         this.evrakAuto(response.data);
       }
     },
