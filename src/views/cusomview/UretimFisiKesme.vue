@@ -113,27 +113,37 @@
 
     <!-- popup area -->
     <vs-popup class="holamundo" title="Üretim Bildirim Ekranı" :active.sync="popupAdd">
-      <div class="vx-col w-full">
-        <div class="vx-col w-full"></div>
-        <label style="color: red; margin-left: 3px">Ürün Seçiniz</label>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="urunler"
-          v-model="secilenUrun"
-          :getOptionLabel="(urunler) => urunler.AD"
-          @search="urunonSearch"
-          @input="urunDeger(secilenUrun)"
-        >
-          <!-- @input search den gelen veriler olacak yukarı alan -->
-          <template slot="no-options">Ürün ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
-          </template>
-        </v-select>
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-9/12">
+          <label style="color: red; margin-left: 3px">Ürün Seçiniz</label>
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="urunler"
+            v-model="secilenUrun"
+            :getOptionLabel="(urunler) => urunler.AD"
+            @search="urunonSearch"
+          >
+            <!-- @input search den gelen veriler olacak yukarı alan -->
+            <template slot="no-options">Ürün ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button
+            color="success"
+            style="margin-top:18px"
+            icon-pack="feather"
+            icon="icon-plus"
+            class="lg:w-full"
+            @click="urunDeger(secilenUrun)"
+          >Listele</vs-button>
+        </div>
       </div>
 
       <div class="vx-row" style="margin-top: 10px">
@@ -159,7 +169,7 @@
             :show-row-lines="true"
             :show-borders="true"
             :column-auto-width="true"
-            height="600px"
+            height="400px"
           >
             <DxPager
               :show-page-size-selector="true"
@@ -400,6 +410,8 @@ export default {
           key: "ID"
         })
       });
+      this.STOK20T.PAKETICERIKMIKTAR = 0;
+      this.STOK20T.PAKETMIKTAR = 0;
     },
     async urunDeger(secilenUrun) {
       if (secilenUrun.KOD != "" && secilenUrun.KOD != null) {
@@ -485,6 +497,13 @@ export default {
         return;
       }
       var satirdata = this.uretimSource.store()._array;
+      if (satirdata != null) {
+        if (satirdata.length == 0) {
+          notify("Ürün Ağacı Çağrılmamış !", "error", 2222);
+          return;
+        }
+      }
+
       for (let i = 0; i < satirdata.length; i++) {
         const satir = satirdata[i];
         if (satir.MAMULMIKTAR == 0 || satir.MAMULMIKTAR < 0) {
