@@ -1045,14 +1045,17 @@ export default {
         data: req
       };
       var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
-        FunctionName: "SatinalmaSiparisiOlustur",
-        MacroName: "D7KSUP011",
-        JsonParams: jsonconvert
-      };
 
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SatinalmaSiparisiOlustur",
+      };
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
+
       this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
       //console.log(response);
