@@ -698,6 +698,8 @@ export default {
       this.evrakYukle(evrakno, "birsonraki");
     },
     async evrakYukle(evrakno, islem) {
+      console.log("Evrakno : " + evrakno);
+
       this.ekranTemizle();
       this.dataSource = new DataSource({
         store: new ArrayStore({

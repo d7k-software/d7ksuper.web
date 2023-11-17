@@ -380,16 +380,23 @@ export default {
   methods: {
     async yeniKart() {
       this.EkranTemizle();
-      this.$vs.loading();
-      var request15 = {
-        FunctionName: "YeniKartOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: this.modul,
+
+      var jsonmodel = {
+        MODUL: this.modul
       };
-      var response0 = await this.$http.post(
-        "Com/MacroRunnerWithAuth",
-        request15
-      );
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "YeniKartOlustur",
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
+
       var responseM = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (responseM.result == true) {
@@ -413,13 +420,15 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "GenelKartOlustur",
-        MacroName: "D7KSUP010",
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
+        MacroKey: "GenelKartOlustur",
       };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response == null) {
