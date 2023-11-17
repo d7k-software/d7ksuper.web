@@ -885,7 +885,10 @@ export default {
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
@@ -975,8 +978,11 @@ export default {
       };
 
       var response = await this.$http.post("Com/RunMacroWithAuth", request);
+<<<<<<< Updated upstream
 
       
+=======
+>>>>>>> Stashed changes
       var gelendata = JSON.parse(response.data.data);
       return gelendata;
     },
@@ -1262,7 +1268,10 @@ export default {
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response.result == false) {
