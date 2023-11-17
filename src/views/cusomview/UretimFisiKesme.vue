@@ -176,11 +176,11 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxExport :enabled="false" :allow-export-selected-data="true" />
             <DxPaging :enabled="true" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="false" />
+            <DxFilterPanel :visible="false" />
             <DxEditing
               :allow-updating="false"
               :allow-adding="false"
@@ -188,7 +188,7 @@
               :allow-deleting="false"
               :use-icons="true"
             />
-            <DxGroupPanel :visible="true" />
+            <DxGroupPanel :visible="false" />
             <DxGrouping :auto-expand-all="false" />
 
             <DxColumn data-field="ID" caption="ID" :visible="false" />
