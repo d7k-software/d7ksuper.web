@@ -26,6 +26,7 @@
                     label-placeholder="Email Adresin"
                     v-model="email"
                     class="w-full"
+                    @keydown="handleKeyDown"
                   />
                   <vs-input
                     type="password"
@@ -35,7 +36,8 @@
                     icon-pack="feather"
                     label-placeholder="Şifren"
                     v-model="password"
-                    class="w-full mt-6"
+                    class="w-full"
+                    @keydown="handleKeyDown"
                   />
                   <div class="flex flex-wrap justify-between my-5">
                     <router-link to="/pages/forgotpassword">Şifremi Unuttum</router-link>
@@ -163,6 +165,11 @@ export default {
     };
   },
   methods: {
+    handleKeyDown(event) {
+      if (event.keyCode === 13) {
+        this.LoginUser();
+      }
+    },
     LoginUser() {
       this.$vs.loading();
       this.$http
