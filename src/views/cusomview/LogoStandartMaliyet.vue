@@ -45,7 +45,15 @@
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-9/12"></div>
+          <div class="vx-col w-full lg:w-9/12" style="margin-top:19px">
+            <vs-radio
+              color="success"
+              v-model="kriter3"
+              vs-value="1"
+              style="width: 120px"
+            >DİİB'li Fiyat</vs-radio>
+            <vs-radio color="dark" v-model="kriter3" vs-value="0" style="width: 120px">Ek Vergili</vs-radio>
+          </div>
           <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
             <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
           </div>
@@ -251,10 +259,39 @@
             :allow-editing="false"
             :visible="false"
           />
-
+          <DxColumn
+            data-field="ORJ_SONALIMCOST"
+            caption="Son Alım Cost"
+            format="#,##0.00"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="100"
+            cssClass="ColumnsAutomatic"
+          />
+          <DxColumn
+            data-field="STDCOSTDIBB"
+            caption="DİİB Fiyat"
+            format="#,##0.00"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="100"
+            cssClass="ColumnsAutomatic"
+          />
+          <DxColumn
+            data-field="STDUNITCOST"
+            caption="Ek Vergili Fiyat"
+            format="#,##0.00"
+            data-type="number"
+            :allow-editing="false"
+            :visible="true"
+            :width="100"
+            cssClass="ColumnsAutomatic"
+          />
           <DxColumn
             data-field="SONALIMCOST"
-            caption="Son Alım Cost"
+            caption="Birim Fiyat"
             format="#,##0.00"
             data-type="number"
             :allow-editing="false"
@@ -263,7 +300,7 @@
           />
           <DxColumn
             data-field="SONALIMCOST_TOPLAM"
-            caption="Son Alım Cost Toplam"
+            caption="Toplam Fiyat"
             format="#,##0.00"
             data-type="number"
             :allow-editing="false"
@@ -402,9 +439,102 @@
             :visible="true"
             :width="90"
           />
+          <DxColumn
+            caption="İşlem"
+            :width="90"
+            alignment="right"
+            :fixed="true"
+            fixedPosition="right"
+            cell-template="settingTemplate"
+          />
+          <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
+            <div class="vx-row" style="margin-top: 10px">
+              <div class="vx-col">
+                <vs-button color="#007AAE" size="small" @click="DetayGetir(data.data)">Detay</vs-button>
+              </div>
+            </div>
+          </template>
         </DxDataGrid>
       </div>
     </div>
+    <vs-popup class="holamundo" title="Satır Detayı" :active.sync="popupDetay">
+      <div class="vx-row" style="margin-top: 0px;">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="detayData"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="50"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
+            height="350px"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              mode="cell"
+              :allow-deleting="false"
+              :use-icons="true"
+            />
+
+            <DxPaging :enabled="false" />
+            <DxPager
+              :show-page-size-selector="true"
+              allowed-page-sizes="20"
+              :show-info="true"
+              :enabled="false"
+            />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="false" />
+
+            <DxColumn
+              data-field="MALZEME_KODU"
+              caption="Stok Kodu"
+              :allow-editing="false"
+              :visible="true"
+              :width="110"
+            />
+            <DxColumn
+              data-field="MALZEME_ADI"
+              caption="Stok Adı"
+              :allow-editing="false"
+              :visible="true"
+              :width="400"
+            />
+
+            <DxColumn
+              data-field="COST"
+              caption="Cost"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+              :visible="true"
+              :width="85"
+            />
+
+            <DxColumn
+              data-field="Yıl-Ay-Gün"
+              caption="Yıl-Ay-Gün"
+              data-type="date"
+              format="dd/MM/yyyy"
+              :width="120"
+              :allow-editing="false"
+            />
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -529,6 +659,11 @@ export default {
           data: null
         })
       }),
+      detayData: new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      }),
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -546,6 +681,7 @@ export default {
       },
       urunler: [],
       selectedMoon: null,
+      popupDetay: false,
       degerler: {
         v1: 0,
         v1sonuc: 0,
@@ -556,6 +692,7 @@ export default {
         v4: 0,
         v4sonuc: 0
       },
+      kriter3: "0",
       hesaplar: {
         g1g9: 0,
         hammaliyet: 0,
@@ -570,6 +707,47 @@ export default {
   },
 
   methods: {
+    async DetayGetir(detay) {
+      console.log(detay);
+      console.log(this.selectedMoon);
+      this.detayData = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: detay.ALTKOD,
+        metin2: this.selectedMoon.toString(),
+        queryKey: "LogoStandartMaliyetDetay"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
+            satirlar.forEach(or => {
+              this.detayData
+                .store()
+                .insert(or)
+                .then(() => this.detayData.reload());
+            });
+            this.popupDetay = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
     async listele() {
       this.gelenData = new DataSource({
@@ -592,7 +770,9 @@ export default {
           "LogoStandartMaliyet/Kriter?kriter=" +
             this.secilenUrun.KOD +
             "&kritersayi=" +
-            this.selectedMoon
+            this.selectedMoon +
+            "&kriter3=" +
+            this.kriter3
         );
         if (response.status == 200) {
           var satirlar = response.data;
@@ -710,5 +890,10 @@ export default {
   margin-right: auto;
   margin-left: auto;
   text-align: center;
+}
+</style>
+<style type="text/css">
+.ColumnsAutomatic {
+  background-color: #f5f5f5;
 }
 </style>
