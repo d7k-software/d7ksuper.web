@@ -216,8 +216,8 @@
       </div>
 
       <vs-popup fullscreen class="holamundo" title="Yeni Makro Ekle" :active.sync="addQueryPopup">
-        <div class="vx-row w-full">
-          <div class="vx-col lg:w-6/12">
+        <div class="vx-row w-full" style="margin-top:-10px">
+          <div class="vx-col lg:w-4/12">
             <vs-input
               label="Başlık"
               placeholder="Başlık"
@@ -229,7 +229,7 @@
               icon-pack="feather"
             />
           </div>
-          <div class="vx-col lg:w-6/12">
+          <div class="vx-col lg:w-4/12">
             <vs-input
               label="Key"
               placeholder="Key"
@@ -241,13 +241,20 @@
               icon-pack="feather"
             />
           </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              style="width: 100%; margin-top: 20px"
+              color="success"
+              @click="addQuery()"
+            >Ekle</vs-button>
+          </div>
         </div>
         <div class="vx-row" margin-top="2%">
           <div class="vx-col w-full">
             <AceEditor
-              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+              style="margin-left: 17px; margin-top: 20px; font-size: 15px"
               v-model="requestQueryAdd.macroText"
-              height="350px"
+              height="650px"
               width="97%"
               lang="sql"
               :theme="themeSelect"
@@ -259,7 +266,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-6/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -272,6 +279,20 @@
                 v-for="compo in components"
                 :key="compo.id"
               />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="ERP Tipi"
+              v-model="requestQueryAdd.erpType"
+            >
+              <vs-select-item :value="0" text="DİNAMO ERP" />
+              <vs-select-item :value="1" text="FREEDOM ERP" />
+              <vs-select-item :value="2" text="AKINSOFT" />
+              <vs-select-item :value="3" text="LOGO ERP" />
+              <vs-select-item :value="4" text="D7KSUPER" />
             </vs-select>
           </div>
         </div>
@@ -305,45 +326,19 @@
             </vs-select>
           </div>
         </div>
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="ERP Tipi"
-              v-model="requestQueryAdd.erpType"
-            >
-              <vs-select-item :value="0" text="DİNAMO ERP" />
-              <vs-select-item :value="1" text="FREEDOM ERP" />
-              <vs-select-item :value="2" text="AKINSOFT" />
-              <vs-select-item :value="3" text="LOGO ERP" />
-              <vs-select-item :value="4" text="D7KSUPER" />
-            </vs-select>
-          </div>
-        </div>
+
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="requestQueryAdd.reftexT01" label="Açıklama Alanı" height="100px" />
+            <vs-textarea v-model="requestQueryAdd.reftexT01" label="Açıklama Alanı" height="60px" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="requestQueryAdd.reftexT02" label="Yedek Alanı" height="100px" />
-          </div>
-        </div>
-
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <vs-button
-              style="width: 100%; margin-top: 10px"
-              color="success"
-              type="border"
-              @click="addQuery()"
-            >Ekle</vs-button>
+            <vs-textarea v-model="requestQueryAdd.reftexT02" label="Yedek Alanı" height="60px" />
           </div>
         </div>
       </vs-popup>
       <vs-popup fullscreen class="holamundo" title="Makro Düzenle" :active.sync="detailsQueryPopup">
-        <div class="vx-row w-full">
-          <div class="vx-col lg:w-6/12">
+        <div class="vx-row w-full" style="margin-top:-10px">
+          <div class="vx-col lg:w-4/12">
             <vs-input
               label="Başlık"
               placeholder="Başlık"
@@ -355,7 +350,7 @@
               icon-pack="feather"
             />
           </div>
-          <div class="vx-col lg:w-6/12">
+          <div class="vx-col lg:w-4/12">
             <vs-input
               label="Key"
               placeholder="Key"
@@ -367,15 +362,22 @@
               icon-pack="feather"
             />
           </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              style="width: 100%; margin-top: 20px"
+              color="success"
+              @click="updateQuery()"
+            >Güncelle</vs-button>
+          </div>
         </div>
         <div class="vx-row" margin-top="2%">
           <div class="vx-col w-full">
             <AceEditor
-              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+              style="margin-left: 17px; margin-top: 20px; font-size: 15px"
               v-model="selectedQuery.macroText"
-              height="350px"
+              height="650px"
               width="97%"
-              lang="sql"
+              lang="vbscript"
               :theme="themeSelect"
               :options="{
                 tabSize: 4,
@@ -386,7 +388,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-6/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -399,6 +401,20 @@
                 v-for="compo in components"
                 :key="compo.id"
               />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-6/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="ERP Tipi"
+              v-model="selectedQuery.erpType"
+            >
+              <vs-select-item :value="0" text="DİNAMO ERP" />
+              <vs-select-item :value="1" text="FREEDOM ERP" />
+              <vs-select-item :value="2" text="AKINSOFT" />
+              <vs-select-item :value="3" text="LOGO ERP" />
+              <vs-select-item :value="4" text="D7KSUPER" />
             </vs-select>
           </div>
         </div>
@@ -432,39 +448,13 @@
             </vs-select>
           </div>
         </div>
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="ERP Tipi"
-              v-model="selectedQuery.erpType"
-            >
-              <vs-select-item :value="0" text="DİNAMO ERP" />
-              <vs-select-item :value="1" text="FREEDOM ERP" />
-              <vs-select-item :value="2" text="AKINSOFT" />
-              <vs-select-item :value="3" text="LOGO ERP" />
-              <vs-select-item :value="4" text="D7KSUPER" />
-            </vs-select>
-          </div>
-        </div>
+
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="selectedQuery.reftexT01" label="Açıklama Alanı" height="100px" />
+            <vs-textarea v-model="selectedQuery.reftexT01" label="Açıklama Alanı" height="60px" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="selectedQuery.reftexT02" label="Yedek Alanı" height="100px" />
-          </div>
-        </div>
-
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <vs-button
-              style="width: 100%; margin-top: 10px"
-              color="success"
-              type="border"
-              @click="updateQuery()"
-            >Güncelle</vs-button>
+            <vs-textarea v-model="selectedQuery.reftexT02" label="Yedek Alanı" height="60px" />
           </div>
         </div>
       </vs-popup>
@@ -570,8 +560,12 @@ import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
 import "brace/snippets/sql";
 import "brace/mode/sql";
+import "brace/mode/vbscript";
+
 import "brace/theme/kuroir";
+import "brace/theme/github";
 import "brace/theme/xcode";
+import "brace/theme/dracula";
 import "brace/theme/dreamweaver";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
@@ -635,7 +629,7 @@ export default {
       addQueryPopup: false,
       popupDeleteQueries: false,
 
-      themeSelect: "xcode",
+      themeSelect: "dracula",
 
       searchQueryModel: {
         selectQueryName: "",

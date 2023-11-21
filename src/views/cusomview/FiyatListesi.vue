@@ -178,7 +178,7 @@
           <template #durumStatus="{ data }">
             <div>
               <span v-if="data.data.DURUM == 0" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>1.Onayı Bekliyor
               </span>
               <span v-if="data.data.DURUM == 1" class="flex items-center px-2 py-1 rounded">
                 <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>Onaylı
@@ -189,6 +189,9 @@
               </span>
               <span v-if="data.data.DURUM == 4" class="flex items-center px-2 py-1 rounded">
                 <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Fiyat Bekliyor
+              </span>
+              <span v-if="data.data.DURUM == 3" class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>2.Onayı Bekliyor
               </span>
             </div>
           </template>
@@ -687,8 +690,8 @@ export default {
 
             this.dataSource.store().remove(this.seciliFiyat.ID);
             this.dataSource.reload();
-            this.close();
             this.$vs.loading.close();
+            this.close();
           } else {
             this.$vs.loading.close();
             this.$vs.notify({
@@ -720,7 +723,8 @@ export default {
     /* klavyeden select işlemi için metod */
     async getStatus() {
       this.statusler = [
-        { KOD: "0", AD: "Onay Bekliyor" },
+        { KOD: "0", AD: "1.Onay Bekliyor" },
+        { KOD: "3", AD: "2.Onay Bekliyor" },
         { KOD: "1", AD: "Onaylı" },
         { KOD: "4", AD: "Fiyat Bekleyen" },
         { KOD: "5", AD: "İptal" },
@@ -796,7 +800,7 @@ export default {
         color: "danger",
         title: `Fiyat İptal`,
         text: "İptal Etmek istediğinizden eminmisiniz.",
-        acceptText: "İptal",
+        acceptText: "Evet",
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
