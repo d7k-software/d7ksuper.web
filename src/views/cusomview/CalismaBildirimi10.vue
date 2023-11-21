@@ -231,6 +231,7 @@
                 <div
                   class="vx-row"
                   style="margin: auto; width: 120px; float: left"
+                  v-if="yetkiBilgisi == 'var'"
                 >
                   <vs-button
                     size="small"
@@ -1215,11 +1216,11 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxExport :enabled="true" :allow-export-selected-data="true" />
-            <DxPaging :enabled="true" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
+            <DxExport :enabled="false" :allow-export-selected-data="true" />
+            <DxPaging :enabled="false" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="false" />
+            <DxFilterPanel :visible="false" />
             <DxEditing
               :allow-updating="false"
               :allow-adding="false"
@@ -1243,20 +1244,21 @@
               caption="Hammadde Miktarı"
               alignment="right"
               :allow-editing="false"
-              format="#,##0.00"
+              format="#,##0.000"
             />
             <DxColumn
               data-field="MAMULMIKTAR"
               caption="İhtiyaç Miktarı"
               alignment="right"
               :allow-editing="false"
+              format="#,##0.000"
             />
             <DxColumn
               data-field="SF_MIKTAR"
               caption="Stok Miktarı"
               alignment="right"
               :allow-editing="false"
-              format="#,##0.00"
+              format="#,##0.0000"
             />
             <DxColumn
               data-field="IUNIT"
@@ -1400,7 +1402,10 @@ export default {
         PAKETICERIKMIKTAR: "",
         TOPLAMMIKTAR: "",
         MAMULMIKTAR: "",
+        JOBNO: "",
+        UE_NO:"",
       },
+      yetkiBilgisi: "yok",
 
       barcodeCode: "",
       popupAyar: false,
@@ -1475,6 +1480,7 @@ export default {
     this.operatorGetir();
     this.fireSebepleriGetir();
     this.bildirimVermeYetkisi();
+    this.bildirimYetkisi();
   },
   computed: {
     toplamMik() {
@@ -1504,10 +1510,10 @@ export default {
       this.popupAdd = true;
       this.ekranTemizle();
       if (data.ANA_URUN_KODU != "" && data.ANA_URUN_KODU != null) {
-        this.evrakYukle(data.ANA_URUN_KODU, "", data.BIRIM, data.ANA_URUN_ACIK);
+        this.evrakYukle(data.ANA_URUN_KODU, "", data.BIRIM, data.ANA_URUN_ACIK,data.JOBNO,data.UE_NO
+);
       }
-      console.log("satir ekledeyim");
-      console.log(data);
+
     },
     async ekranTemizle() {
       /* POPUP EKRAN TEMİZLEMEK İÇİN */
@@ -1515,8 +1521,7 @@ export default {
       this.STOK20T.PAKETICERIKMIKTAR = "";
     },
     async kaydet() {
-      console.log("kaydete girdim.");
-
+     
       if (this.STOK20T.PAKETMIKTAR == "" || this.STOK20T.PAKETMIKTAR < "0") {
         notify("Paket Miktarı 0 veya Boş Olamaz!", "error", 2222);
         return;
@@ -1560,6 +1565,7 @@ export default {
           ID: or.ID,
           EVRAKNO: or.EVRAKNO,
           BOMREC_KAYNAKCODE: or.BOMREC_KAYNAKCODE,
+          AD:or.AD,
           KAYNAK0: or.KAYNAK0,
           MAMULMIKTAR: or.MAMULMIKTAR,
           SF_MIKTAR: or.SF_MIKTAR,
@@ -1572,6 +1578,7 @@ export default {
         EVRAKNO: this.STOK20T.EVRAKNO,
         AD: this.STOK20T.AD,
         KOD: this.STOK20T.KOD,
+        MPSNO: this.STOK20T.UE_NO,
         PAKETMIKTAR: this.STOK20T.PAKETMIKTAR,
         PAKETICERIKMIKTAR: this.STOK20T.PAKETICERIKMIKTAR,
         TOPLAMMIKTAR: this.toplamMik,
@@ -1580,14 +1587,12 @@ export default {
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
-      console.log("jsonconvert alanındayım");
-      console.log(jsonconvert);
-
+    
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "UretimFisiKesmeOlustur",
+        MacroKey: "MMPS10UretimFisiKesmeOlustur", 
       };
 
       this.$vs.loading();
@@ -1646,9 +1651,32 @@ export default {
         return;
       }
     },
+    async bildirimYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
 
-    async evrakYukle(KOD, islem, IUNIT, AD) {
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          var yetkili = yetkiKontrol.filter(x => x.key == "UretimFisiKesmeButonuAktif");
+          if(yetkili.length>0){
+            this.yetkiBilgisi = "var";
+          } else {
+            this.yetkiBilgisi = "yok";
+          }
+
+            
+        });
+
+      return;
+    },
+    async evrakYukle(KOD, islem, IUNIT, AD,JOBNO,UE_NO
+) {
       this.STOK20T.KOD = KOD;
+      this.STOK20T.JOBNO = JOBNO;
+      this.STOK20T.UE_NO = UE_NO;
+     
       this.uretimSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1661,11 +1689,12 @@ export default {
       if (this.STOK20T.KOD != "") {
         this.STOK20T.IUNIT = IUNIT;
         this.STOK20T.AD = AD;
-
+        this.STOK20T.JOBNO = JOBNO;
         this.$vs.loading();
         this.kriterler1 = {
-          metin1: this.STOK20T.KOD,
-          queryKey: "UretimFisiKesmeGetir",
+          metin1: this.STOK20T.UE_NO, 
+          metin2: this.STOK20T.JOBNO, 
+          queryKey: "MMPS10TGetir", /* CalismaBildirimiUretimBildirimiGetir  */
         };
 
         await this.$http
