@@ -115,12 +115,12 @@
       </DxDataGrid>
     </div>
     <!-- incel popup area -->
-    <vs-popup
+    <vs-popup fullscreen
       class="holamundo"
       title="Oyuncak Stokları Ekranı"
       :active.sync="incelePopupAdd"
       height="auto"
-      style="w-full"
+      style="w-full; z-index: 9 !important"
     >
       <!-- grid yapısı gelecek  -->
 
@@ -154,28 +154,40 @@
 
             <DxColumn data-field="ID" caption="ID" :visible="false" />
             <DxColumn
-              width="220px"
-              data-field="KOD"
-              caption="KOD"
+             
+              data-field="SIPKOD"
+              caption="Sipariş Stok Kodu"
               alignment="left"
             />
             <DxColumn
-              width="150px"
+            
+              data-field="SIPAD"
+              caption="Sipariş Stok Adı"
+              alignment="left"
+            />
+            <DxColumn
+             
+              data-field="KOD"
+              caption="Oyuncak Kodu"
+              alignment="left"
+            />
+            <DxColumn
+              
               data-field="NAME"
-              caption="NAME"
+              caption="Oyuncak Adı"
               alignment="left"
             />
 
             <DxColumn
               data-field="MIKTAR"
-              caption="MIKTAR"
+              caption="Oyuncak Miktarı"
               :allow-editing="false"
               format="#,##0."
               data-type="number"
             />
             <DxColumn
               data-field="ST_MIKTAR"
-              caption="ST_MIKTAR"
+              caption="Stok Miktarı"
               format="#,##0."
               data-type="number"
             />
@@ -851,10 +863,12 @@ export default {
   line-height: 0;
 }
 
+
 .options {
   padding: 20px;
   background-color: rgba(191, 191, 191, 0.15);
 }
+
 
 .caption {
   font-size: 18px;
