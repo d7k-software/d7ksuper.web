@@ -69,7 +69,7 @@
             caption="Baş. Tarih"
             alignment="left"
             data-type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
           />
           <DxColumn
             width="120px"
@@ -77,7 +77,7 @@
             caption="Bit. Tarihi"
             alignment="left"
             data-type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
           />
           <DxColumn
             width="150px"

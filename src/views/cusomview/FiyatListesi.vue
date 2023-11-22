@@ -1,31 +1,6 @@
 <template>
   <div class>
     <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-row" style="margin-left: -5px !important">
-          <div class="vx-col w-full lg:w-12/12">
-            <label style="color: red">Müşteri Seçiniz</label>
-
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="musteriler"
-              v-model="secilenMusteri"
-              :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch"
-            >
-              <template slot="no-options">Tedarikçi ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
-              </template>
-            </v-select>
-          </div>
-        </div>
-      </div>
-
       <div class="vx-col w-full lg:w-2/12 .custom-select">
         <label style="color: red; font-size: 12px">Durum Bilgisi</label>
         <!-- klavyeden select -->
@@ -45,6 +20,8 @@
           />
         </vs-select>
       </div>
+      <div class="vx-col w-full lg:w-3/12"></div>
+
       <div class="vx-col w-full lg:w-3/12"></div>
 
       <div class="vx-col w-full lg:w-2/12">
@@ -104,6 +81,7 @@
             alignment="left"
             cell-template="durumStatus"
           />
+          <DxColumn data-field="MUSTERIADI" caption="Müşteri Kodu" :allow-editing="false" />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
@@ -127,7 +105,7 @@
             caption="Baş. Tarih"
             alignment="left"
             data-type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
           />
           <DxColumn
             width="150px"
@@ -135,7 +113,7 @@
             caption="Bit. Tarih"
             alignment="left"
             data-type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
           />
           <DxColumn width="180px" caption="ACTIONS" alignment="left" cell-template="duzenleFiyat" />
 
@@ -208,25 +186,48 @@
       height="auto"
       style="w-full"
     >
-      <div class="vx-col w-full">
-        <div class="vx-col w-full"></div>
-        <label style="color: red">Ürün Seçiniz</label>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="urunler"
-          v-model="secilenUrun"
-          :getOptionLabel="(urunler) => urunler.AD"
-          @search="urunonSearch"
-        >
-          <template slot="no-options">Ürün ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
-          </template>
-        </v-select>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <label style="color: red">Müşteri Seçiniz</label>
+
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="musteriler"
+            v-model="secilenMusteri"
+            :getOptionLabel="(musteriler) => musteriler.AD"
+            @search="musterionSearch"
+          >
+            <template slot="no-options">Tedarikçi ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full">
+          <label style="color: red">Ürün Seçiniz</label>
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="urunler"
+            v-model="secilenUrun"
+            :getOptionLabel="(urunler) => urunler.AD"
+            @search="urunonSearch"
+          >
+            <template slot="no-options">Ürün ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
       </div>
 
       <div class="vx-row" style="margin-top: 10px">
@@ -275,7 +276,7 @@
           <vs-input
             class="w-full"
             type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
             label="Baş.Tarihi"
             v-model="fiyatGiris.KRI_TARIH_1"
           />
@@ -285,7 +286,7 @@
           <vs-input
             class="w-full"
             type="date"
-            format="yyyy/MM/dd"
+            format="dd/MM/yyyy"
             label="Bit. Tarihi"
             v-model="fiyatGiris.KRI_TARIH_2"
           />
@@ -447,12 +448,10 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
-
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
-
 import {
   DxValidator,
   DxRequiredRule,
@@ -464,7 +463,6 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-
 export default {
   props: ["url", "comp"],
   components: {
@@ -566,8 +564,6 @@ export default {
 
   methods: {
     async Listele() {
-      // SECİLEN MUSTERİ MODELİ SECİLMESSE HATA MESAJI VE GRİD YAPISINI TEMİZLEME İÇİN
-
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -575,17 +571,16 @@ export default {
         })
       });
 
-      if (this.secilenMusteri == null) {
-        notify("Müşteri Seçimi Yapınız !!", "error", 2000);
-        return;
-      }
+      // if (this.secilenMusteri == null) {
+      //   notify("Müşteri Seçimi Yapınız !!", "error", 2000);
+      //   return;
+      // }
 
       this.$vs.loading();
 
       this.kriterler1 = {
         queryKey: "MusterininFiyatListesi",
-        metin1: this.secilenMusteri.KOD,
-        metin2: this.krtstatus
+        metin1: this.krtstatus
       };
 
       await this.$http
@@ -655,8 +650,8 @@ export default {
 
       this.$vs.loading();
       var jsonmodel = {
-        MUSTERIADI: this.secilenMusteri.AD,
-        MUSTERIKODU: this.secilenMusteri.KOD,
+        MUSTERIADI: this.seciliFiyat.MUSTERIKODU,
+        MUSTERIKODU: this.seciliFiyat.MUSTERIADI,
         KOD: this.seciliFiyat.KOD,
         PREPRICE: this.seciliFiyat.PREPRICE,
         PRICE: this.seciliFiyat.PRICE,
@@ -755,23 +750,11 @@ export default {
         });
     },
     async satirEkle() {
-      // müşteri seçimi yapılmadan popup açılmasın
-      if (this.secilenMusteri == null) {
-        notify("Müşteri Seçimi Yapınız !!", "error", 2000);
-        this.dataSource = new DataSource({
-          store: new ArrayStore({
-            data: null,
-            key: "ID"
-          })
-        });
-        return;
-      } else {
-        this.popupAdd = true;
-        this.fiyatGiris = {};
-        this.fiyatGiris.PRICEUNIT = "";
-        this.fiyatGiris.isVisible = false;
-        this.secilenUrun = {};
-      }
+      this.popupAdd = true;
+      this.fiyatGiris = {};
+      this.fiyatGiris.PRICEUNIT = "";
+      this.fiyatGiris.isVisible = false;
+      this.secilenUrun = {};
     },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
@@ -852,6 +835,10 @@ export default {
     },
     async ekle() {
       // satı ekleme işlemi için
+      if (this.secilenMusteri == null || this.secilenMusteri == undefined) {
+        notify("Müşteri Seçimi Yapınız !!", "error", 2000);
+        return;
+      }
 
       if (this.secilenUrun.KOD == "" || this.secilenUrun.KOD == undefined) {
         notify("Ürün Seçimi Yapmalısınız.!", "error", 2000);
