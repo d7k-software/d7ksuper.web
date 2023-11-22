@@ -323,15 +323,7 @@
                     </h3>
                   </label>
                 </div>
-                <div class="vx-col sm:w-6/12 w-full"></div>
-                <div class="vx-col sm:w-2/12 w-full" v-if="seciliSatir.STATU == 'U'">
-                  <vs-button
-                    @click="fireDetayGir()"
-                    size="large"
-                    class="w-full"
-                    :disabled="seciliSatir.VARDIYA_STATU == 'BITTI'"
-                  >Fire Bildirimi</vs-button>
-                </div>
+                <div class="vx-col sm:w-8/12 w-full"></div>
               </div>
               <div class="vx-row" style="margin-top: 15px">
                 <div class="vx-col w-full">
@@ -370,6 +362,27 @@
                     <DxFilterPanel :visible="true" />
                     <DxGrouping :auto-expand-all="false" />
                     <DxExport :enabled="false" :allow-export-selected-data="true" />
+                    <DxColumn
+                      caption="İşlem"
+                      :width="120"
+                      alignment="left"
+                      :fixed="true"
+                      fixedPosition="left"
+                      cell-template="settingTemplate"
+                    />
+                    <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
+                      <div class="vx-row" style="margin-top: 10px">
+                        <div class="vx-col w-full">
+                          <vs-button
+                            class="w-full"
+                            v-if="seciliSatir.STATU == 'U'&&seciliSatir.VARDIYA_STATU ==''"
+                            color="danger"
+                            size="small"
+                            @click="fireBildir(data.data)"
+                          >Fire Bildir</vs-button>
+                        </div>
+                      </div>
+                    </template>
 
                     <DxColumn data-field="KOD" caption="MALZEME KODU"></DxColumn>
                     <DxColumn data-field="AD" caption="MALZEME ADI"></DxColumn>
@@ -638,6 +651,36 @@
         <div class="vx-col sm:w-1/3 w-full"></div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Fire Bildir" height="auto" :active.sync="popupFire">
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <h5>
+            Malzeme Ad:
+            <b>{{seciliFire.AD}}</b>
+          </h5>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-1/2 w-full">
+          <h5>
+            Malzeme Kodu:
+            <b>{{seciliFire.KOD}}</b>
+          </h5>
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <label>Fire Bilgisi</label>
+          <vs-textarea v-model="fireNot" maxlength="148" label="Fire Bilgisi" height="75px" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <vs-button class="w-full" @click="fireBildirimiYap()">Fire Bildir</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -720,7 +763,10 @@ export default {
       popupPersonel: false,
       popupOperatorSec: false,
       popupPersonelSebepler: false,
+      popupFire: false,
+      seciliFire: "",
       username: "",
+      fireNot: "",
       vardiyalar: [],
       duruslar: [],
       gruplar: [],
@@ -753,6 +799,60 @@ export default {
     };
   },
   methods: {
+    async fireBildirimiYap() {
+      if (this.fireNot == "") {
+        notify("Fire Açıklaması boş olamaz !!!");
+        return;
+      }
+      this.$vs.loading();
+      var request = {
+        queryKey: "SiparisSureFireBildir",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.EVRAKNO
+          },
+          {
+            key: "@MALZEMEKODU",
+            value: this.seciliFire.KOD
+          },
+          {
+            key: "@MALZEMENOTU",
+            value: this.fireNot
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Fire Bildirimi Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.popupFire = false;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async fireBildir(satir) {
+      this.fireNot = "";
+      this.seciliFire = satir;
+      this.popupFire = true;
+    },
     async personelGeldi(data) {
       this.$vs.loading();
       var request = {
@@ -1409,7 +1509,7 @@ export default {
               );
               return;
             } else {
-              popupVardiyaBitir = true;
+              this.popupVardiyaBitir = true;
             }
           }
         })
