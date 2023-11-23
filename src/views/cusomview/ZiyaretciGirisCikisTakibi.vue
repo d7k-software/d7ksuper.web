@@ -125,7 +125,7 @@
           />
           <DxColumn
             width="200px"
-            data-field="PLAKANO_ARACNO"
+            data-field="KARTNO"
             caption=" Araç Plaka No"
             alignment="left"
             :allow-editing="false"
@@ -370,7 +370,7 @@
           <vs-input
             label="ARAC PLAKA NO"
             class="w-full"
-            v-model="FZYRTGE.PLAKANO_ARACNO"
+            v-model="FZYRTGE.KARTNO"
           />
         </div>
         <div class="vx-col w-full lg:w-3/12">
@@ -511,7 +511,8 @@ export default {
         SOYAD: "",
         FIRMA_UNVANI: "",
         ACIKLAMA: "",
-        PLAKANO_ARACNO: "",
+        KARTNO: "",
+        KARTNO: "",
         ZYRET_AD_SOYAD: "",
         C_ISLEM_SAATI: "",
       },
@@ -541,7 +542,7 @@ export default {
       this.FZYRTGE.SOYAD = deger.data.SOYAD;
       this.FZYRTGE.FIRMA_UNVANI = deger.data.FIRMA_UNVANI;
       this.FZYRTGE.ACIKLAMA = deger.data.ACIKLAMA;
-      this.FZYRTGE.PLAKANO_ARACNO = deger.data.PLAKANO_ARACNO;
+      this.FZYRTGE.KARTNO = deger.data.KARTNO;
       this.FZYRTGE.ZYRET_AD_SOYAD = deger.data.ZYRET_AD_SOYAD;
       this.FZYRTGE.C_ISLEM_SAATI = deger.data.C_ISLEM_SAATI.trim();
       this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
@@ -666,7 +667,7 @@ export default {
       this.FZYRTGE.SOYAD = "";
       this.FZYRTGE.FIRMA_UNVANI = "";
       this.FZYRTGE.ACIKLAMA = "";
-      this.FZYRTGE.PLAKANO_ARACNO = "";
+      this.FZYRTGE.KARTNO = "";
       this.FZYRTGE.ZYRET_AD_SOYAD = "";
       this.FZYRTGE.C_ISLEM_SAATI = "";
     },
@@ -721,7 +722,7 @@ export default {
         }
       }
       if (this.FZYRTGE.GK_1 == "ARAÇ") {
-        if (this.FZYRTGE.PLAKANO_ARACNO == "") {
+        if (this.FZYRTGE.KARTNO == "") {
           notify("Araç Plaka No Boş Olamaz!", "error", 2222);
           return;
         }
@@ -784,7 +785,7 @@ export default {
         SOYAD: this.FZYRTGE.SOYAD,
         FIRMA_UNVANI: this.FZYRTGE.FIRMA_UNVANI,
         ACIKLAMA: this.FZYRTGE.ACIKLAMA,
-        PLAKANO_ARACNO: this.FZYRTGE.PLAKANO_ARACNO,
+        KARTNO: this.FZYRTGE.KARTNO,
         ZYRET_AD_SOYAD: this.FZYRTGE.ZYRET_AD_SOYAD,
         C_ISLEM_SAATI: this.FZYRTGE.C_ISLEM_SAATI,
       };
@@ -848,7 +849,7 @@ export default {
               SOYAD: this.FZYRTGE.SOYAD,
               FIRMA_UNVANI: this.FZYRTGE.FIRMA_UNVANI,
               ACIKLAMA: this.FZYRTGE.ACIKLAMA,
-              PLAKANO_ARACNO: this.FZYRTGE.PLAKANO_ARACNO,
+              KARTNO: this.FZYRTGE.KARTNO,
               ZYRET_AD_SOYAD: this.FZYRTGE.ZYRET_AD_SOYAD,
               C_ISLEM_SAATI: this.FZYRTGE.C_ISLEM_SAATI,
             })
@@ -870,7 +871,7 @@ export default {
             satir[0].SOYAD = this.FZYRTGE.SOYAD;
             satir[0].FIRMA_UNVANI = this.FZYRTGE.FIRMA_UNVANI;
             satir[0].ACIKLAMA = this.FZYRTGE.ACIKLAMA;
-            satir[0].PLAKANO_ARACNO = this.FZYRTGE.PLAKANO_ARACNO;
+            satir[0].KARTNO = this.FZYRTGE.KARTNO;
             satir[0].ZYRET_AD_SOYAD = this.FZYRTGE.ZYRET_AD_SOYAD;
             satir[0].C_ISLEM_SAATI = this.FZYRTGE.C_ISLEM_SAATI;
             //this.dataSource.store().remove(this.FZYRTGE.ID);
