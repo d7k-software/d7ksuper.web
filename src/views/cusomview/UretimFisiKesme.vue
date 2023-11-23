@@ -3,6 +3,7 @@
     <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full lg:w-8/12"></div>
 
+ 
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           style="margin-top: 20px"
@@ -103,6 +104,18 @@
                   type="filled"
                   icon-pack="feather"
                   icon="icon-check"
+                ></vs-button>
+              </vx-tooltip>
+              <vx-tooltip text="Tekrar Üret" style="margin-left: 5px; margin-right: 5px">
+                <vs-button
+                  radius
+                  size="small"
+                  alignment="center"
+                  color="#007AAE"
+                  @click="tekrarUret(data.data.KOD,data.data.AD,data.data.SF_SF_UNIT)"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-plus"
                 ></vs-button>
               </vx-tooltip>
             </div>
@@ -304,6 +317,11 @@ export default {
 
       popupAdd: false,
       secilenUrun: null,
+      secilenUrun: {
+        KOD: "",
+        AD: "",
+        //SF_SF_UNIT:"",
+      },
       urunler: [],
 
       /* İÇERİSİ DOLDURULACAK MODEL */
@@ -404,6 +422,22 @@ export default {
     },
     async satirEkle() {
       this.popupAdd = true;
+      this.uretimSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.STOK20T.PAKETICERIKMIKTAR = 0;
+      this.STOK20T.PAKETMIKTAR = 0;
+    },
+    async tekrarUret(data,data2,data3) {
+      // data degeri stok kodunu tutuyor data2 ad degerini tutuyor
+      this.popupAdd = true;
+      this.secilenUrun.KOD = data;
+      this.secilenUrun.AD = data2;
+      this.STOK20T.IUNIT = data3;
+    
       this.uretimSource = new DataSource({
         store: new ArrayStore({
           data: null,

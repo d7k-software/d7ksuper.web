@@ -235,7 +235,7 @@
                 >
                   <vs-button
                     size="small"
-                    alignment="cener"
+                    alignment="center"
                     color="warning"
                     @click="satirEkle(data.data)"
                     type="filled"
@@ -243,6 +243,7 @@
                     Üretim Bildir
                   </vs-button>
                 </div>
+       
               </template>
               <DxColumnFixing :enabled="true" />
 
@@ -1173,6 +1174,30 @@
       title="Üretim Bildirim Ekranı"
       :active.sync="popupAdd"
     >
+    <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full lg:w-4/12">
+          <div class="w-full">
+          <vs-input
+            disabled
+            class="w-full"
+            v-model="STOK20T.KOD"
+            label="Stok Kodu"
+          />
+        </div>
+        </div>
+        <div class="vx-col w-full lg:w-8/12">
+          <div class="w-full">
+          <vs-input
+            disabled
+            class="w-full"
+            v-model="STOK20T.AD"
+            label="Stok Adı"
+          />
+           </div>
+        </div>
+   
+      </div>
+
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full lg:w-3/12">
           <vs-input
@@ -1286,6 +1311,7 @@
         </div>
       </div>
     </vs-popup>
+   
   </div>
 </template>
 
@@ -1470,6 +1496,7 @@ export default {
       oncekiOperasyonVar: "yok",
       yetkiModel: true,
       popupAdd: false,
+     
     };
   },
 
@@ -1515,6 +1542,7 @@ export default {
       }
 
     },
+ 
     async ekranTemizle() {
       /* POPUP EKRAN TEMİZLEMEK İÇİN */
       this.STOK20T.PAKETMIKTAR = "";
@@ -1587,7 +1615,6 @@ export default {
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
-    
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",

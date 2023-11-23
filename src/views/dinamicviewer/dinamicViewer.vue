@@ -560,6 +560,8 @@
 
     <urun-agaci-listesi v-if="type == 0 && comp.key == 'UrunAgaciListesi'" :comp="comp" />
 
+    <ziyaretci-giris-cikis-takibi v-if="type == 0 && comp.key == 'ZiyaretciGirisCikisTakibi'" :comp="comp" />
+
     <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
     <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
     <logo-standart-maliyet v-if="type == 0 && comp.key == 'LogoStandartMaliyet'" :comp="comp" />
@@ -784,6 +786,8 @@ export default {
       import(
         /*webpackChunkName:"UrunAgaciListesi"*/ "../cusomview/UrunAgaciListesi.vue"
       ),
+      "ziyaretci-giris-cikis-takibi": () =>
+      import(/*webpackChunkName:"ZiyaretciGirisCikisTakibi"*/ "../cusomview/ZiyaretciGirisCikisTakibi.vue"),
     "izin-surecleri": () =>
       import(
         /*webpackChunkName:"izinSurecleri"*/ "../cusomview/izinSurecleri.vue"
