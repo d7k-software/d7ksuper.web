@@ -54,12 +54,14 @@
                 :allow-editing="false"
                 data-type="date"
               ></DxColumn>
+              <DxColumn data-field="TEZGAH" caption="Tezgah Kodu" />
               <DxColumn
                 data-field="STATU"
                 caption="Durum"
                 :width="160"
                 cell-template="statuTemplate"
               />
+
               <template #statuTemplate="{ data }">
                 <div class="flex flex-wrap">
                   <div v-if="data.data.STATU!=null">
