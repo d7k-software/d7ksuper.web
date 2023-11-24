@@ -84,7 +84,7 @@
                 class="vx-col w-full lg:w-3/12"
                 style="text-align:center;background-color:white;padding:5px"
               >
-                <span>Pazarlama</span>
+                <span>Genel Yönetim Gideri</span>
                 <hr style="margin-left:25px;margin-right:25px" />
                 <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} ₺</h6>
               </div>
