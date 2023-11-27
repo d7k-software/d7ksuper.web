@@ -560,7 +560,10 @@
 
     <urun-agaci-listesi v-if="type == 0 && comp.key == 'UrunAgaciListesi'" :comp="comp" />
 
-    <ziyaretci-giris-cikis-takibi v-if="type == 0 && comp.key == 'ZiyaretciGirisCikisTakibi'" :comp="comp" />
+    <ziyaretci-giris-cikis-takibi
+      v-if="type == 0 && comp.key == 'ZiyaretciGirisCikisTakibi'"
+      :comp="comp"
+    />
 
     <uretim-revizyon-teklifi v-if="type == 0 && comp.key == 'UretimRevizyonTeklifi'" :comp="comp" />
     <uretim-revizyon-listesi v-if="type == 0 && comp.key == 'UretimRevizyonListesi'" :comp="comp" />
@@ -577,6 +580,10 @@
 
     <siparis-sure-takip v-if="type == 0 && comp.key == 'SiparisSureTakip'" :comp="comp" />
     <fiyat-onay v-if="type == 0 && comp.key == 'FiyatOnayla'" :comp="comp" />
+    <siparis-sure-takip-raporu
+      v-if="type == 0 && comp.key == 'SiparisSureTakipRaporu'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -710,7 +717,10 @@ export default {
       ),
 
     // D7K Sayfaları
-
+    "siparis-sure-takip-raporu": () =>
+      import(
+        /*webpackChunkName:"SiparisSureTakipRaporu"*/ "../cusomview/SiparisSureTakipRaporu.vue"
+      ),
     "fiyat-onay": () =>
       import(/*webpackChunkName:"FiyatOnayla"*/ "../cusomview/FiyatOnayla.vue"),
     "siparis-sure-takip": () =>
@@ -786,8 +796,10 @@ export default {
       import(
         /*webpackChunkName:"UrunAgaciListesi"*/ "../cusomview/UrunAgaciListesi.vue"
       ),
-      "ziyaretci-giris-cikis-takibi": () =>
-      import(/*webpackChunkName:"ZiyaretciGirisCikisTakibi"*/ "../cusomview/ZiyaretciGirisCikisTakibi.vue"),
+    "ziyaretci-giris-cikis-takibi": () =>
+      import(
+        /*webpackChunkName:"ZiyaretciGirisCikisTakibi"*/ "../cusomview/ZiyaretciGirisCikisTakibi.vue"
+      ),
     "izin-surecleri": () =>
       import(
         /*webpackChunkName:"izinSurecleri"*/ "../cusomview/izinSurecleri.vue"

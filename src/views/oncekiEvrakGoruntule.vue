@@ -154,7 +154,7 @@ import {
   DxGrouping,
   DxFilterRow,
   DxHeaderFilter,
-  DxFilterPanel,
+  DxFilterPanel
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -185,7 +185,7 @@ export default {
     DxGrouping,
     DxFilterRow,
     DxHeaderFilter,
-    DxFilterPanel,
+    DxFilterPanel
   },
   data() {
     return {
@@ -197,92 +197,92 @@ export default {
       type: "info",
       detayPopup: false,
       detaysatirlar: [],
-      seciliSatir: "",
+      seciliSatir: ""
     };
   },
   name: "OncekiEvrakPopup",
   props: {
     color: {
       default: "primary",
-      type: String,
+      type: String
     },
     active: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     title: {
       default: "popup",
-      type: String,
+      type: String
     },
     buttonCloseHidden: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     fullscreen: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     backgroundColor: {
       default: null,
-      type: String,
+      type: String
     },
     backgroundColorPopup: {
       default: "rgb(255,255,255)",
-      type: String,
+      type: String
     },
     styleContent: {
       default: null,
-      type: String,
+      type: String
     },
     classContent: {
       default: null,
-      type: String,
+      type: String
     },
     iconPack: {
       default: "material-icons",
-      type: String,
+      type: String
     },
     iconClose: {
       default: "close",
-      type: String,
+      type: String
     },
     veriler: {
       type: Array,
-      default: [],
+      default: []
     },
     compKey: {
       type: String,
-      default: "",
-    },
+      default: ""
+    }
   },
   computed: {
     styleHeader() {
       return {
-        color: _color.getColor(this.color, 1),
+        color: _color.getColor(this.color, 1)
       };
     },
     styleAfter() {
       return {
-        background: _color.getColor(this.color, 1),
+        background: _color.getColor(this.color, 1)
       };
     },
     styleCon() {
       return {
-        background: _color.getColor(this.backgroundColor, 1),
+        background: _color.getColor(this.backgroundColor, 1)
       };
     },
     stylePopup() {
       return {
-        background: _color.getColor(this.backgroundColorPopup, 1),
+        background: _color.getColor(this.backgroundColorPopup, 1)
       };
-    },
+    }
   },
   mounted() {
     this.insertBody();
   },
   created() {
     var self = this;
-    emitter.on("AutoEvrakYazdir", function (data) {
+    emitter.on("AutoEvrakYazdir", function(data) {
       self.autoYazdir(data);
     });
   },
@@ -294,13 +294,13 @@ export default {
         args: [
           {
             key: "@DocNo",
-            value: data.DocNo,
-          },
-        ],
+            value: data.DocNo
+          }
+        ]
       };
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async (response) => {
+        .then(async response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -309,13 +309,13 @@ export default {
             this.topluYazdir();
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -324,7 +324,7 @@ export default {
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
       var zplimageLink = await this.zplGetir(etiketLabel);
       var htmlticket =
-        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:377px;height:265px' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:100mm;min-height:70mm;padding:3mm;margin:2mm auto;border-radius:5px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.1)}.subpage{height:71mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
       htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
 
       var disp_setting =
@@ -351,7 +351,7 @@ export default {
         );
         var zplimageLink = await this.zplGetir(etiketLabel);
         var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:377px;height:265px' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:100mm;min-height:70mm;padding:3mm;margin:2mm auto;border-radius:5px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.1)}.subpage{height:71mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}.page {margin: 0;border: initial;border-radius: initial;width: initial;min-height: initial;box-shadow: initial;background: initial;page-break-after: always;}}</style></html>";
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page'style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0;margin:0 auto;border-radius:5px;background:#fff;box-shadow:0 0 0 transparent}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}.page{margin:0;border:initial;border-radius:initial;width:initial;min-height:initial;box-shadow:initial;background:initial;page-break-after:always}}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
 
         topluHtml.push(htmlticket);
@@ -382,13 +382,13 @@ export default {
         args: [
           {
             key: "@DocNo",
-            value: data.DocNo,
-          },
-        ],
+            value: data.DocNo
+          }
+        ]
       };
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -396,13 +396,13 @@ export default {
             this.detayPopup = true;
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -502,12 +502,12 @@ export default {
         satir.SeriNo == undefined ? "" : satir.SeriNo
       );
       etiket = etiket.replaceAll(
-        "@RefQrValue",
+        "RefQrValue",
         satir.RefQrValue == undefined ? "" : satir.RefQrValue
       );
 
       etiket = etiket.replaceAll(
-        "@RefBarcodeValue",
+        "RefBarcodeValue",
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
       etiket = etiket.replaceAll(
@@ -555,8 +555,16 @@ export default {
         satir.RefLong11 == undefined ? "" : satir.RefLong11
       );
       etiket = etiket.replaceAll(
-        "@RefLong12",
-        satir.RefLong12 == undefined ? "" : satir.RefLong12
+        "@RefLong11",
+        satir.RefLong11 == undefined ? "" : satir.RefLong11
+      );
+      etiket = etiket.replaceAll(
+        "@UnitFormatsiz",
+        satir.UnitFormatsiz == undefined ? "" : satir.UnitFormatsiz
+      );
+      etiket = etiket.replaceAll(
+        "@UnitType",
+        satir.UnitType == undefined ? "" : satir.UnitType
       );
       var UnitFormatted = satir.Unit + " " + satir.UnitType;
       etiket = etiket.replaceAll(
@@ -593,7 +601,7 @@ export default {
         this.message = "Lütfen önce evrak seçiniz.";
         this.isVisible = true;
         const self = this;
-        setTimeout(function () {
+        setTimeout(function() {
           self.isVisible = false;
         }, 1500);
       } else {
@@ -626,7 +634,7 @@ export default {
       var self = this;
       this.orjinal = JSON.parse(JSON.stringify(self.veriler));
 
-      e.toolbarOptions.items[1].options.onClick = async function (x) {
+      e.toolbarOptions.items[1].options.onClick = async function(x) {
         try {
           self.$vs.loading();
           e.component.saveEditData();
@@ -634,14 +642,14 @@ export default {
           let guncellemeModeli = {
             tabloAdi: self.tabloAdi,
             evrakNo: self.kosul,
-            data: self.veriler,
+            data: self.veriler
           };
 
           var jsonconvert = JSON.stringify(guncellemeModeli);
           var request = {
             FunctionName: "GrupKodlariOlusturGuncelle",
             MacroName: "D7KSUP010",
-            JsonParams: jsonconvert,
+            JsonParams: jsonconvert
           };
 
           var yanit = await self.$http.post("Com/MacroRunnerWithAuth", request);
@@ -660,14 +668,14 @@ export default {
               title: "Başarılı",
               text: "Kayıt başarı ile gerçekleşti.",
               color: "success",
-              position: "top-right",
+              position: "top-right"
             });
           } else {
             self.$vs.notify({
               title: "Hata",
               text: cevap.message,
               color: "danger",
-              position: "top-right",
+              position: "top-right"
             });
           }
           self.$vs.loading.close();
@@ -677,7 +685,7 @@ export default {
             title: "Hata",
             text: "Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.",
             color: "danger",
-            position: "top-right",
+            position: "top-right"
           });
         }
         self.$vs.loading.close();
@@ -688,8 +696,8 @@ export default {
       e.toolbarOptions.items[1].showText = "always";
       e.toolbarOptions.items[1].options.text = "Kaydet";
       e.toolbarOptions.items[1].options.hint = "Kaydet";
-    },
-  },
+    }
+  }
 };
 </script>
 
