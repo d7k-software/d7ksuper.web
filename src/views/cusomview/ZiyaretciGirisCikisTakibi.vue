@@ -11,8 +11,7 @@
           icon-pack="feather"
           class="w-full"
           @click="satirEkle()"
-          >Yeni Ziyaretçi
-        </vs-button>
+        >Yeni Ziyaretçi</vs-button>
       </div>
 
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
@@ -23,8 +22,7 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="listele()"
-          >Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
@@ -57,12 +55,7 @@
           <DxGrouping :auto-expand-all="false" />
 
           <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn
-            width="160px"
-            data-field="EVRAKNO"
-            caption="EVRAKNO"
-            alignment="left"
-          />
+          <DxColumn width="160px" data-field="EVRAKNO" caption="EVRAKNO" alignment="left" />
           <DxColumn
             width="170px"
             data-field="G_ISLEM_TARIHI"
@@ -80,18 +73,8 @@
             alignment="left"
           />
 
-          <DxColumn
-            width="180px"
-            data-field="GK_1"
-            caption="Kategori"
-            alignment="left"
-          />
-          <DxColumn
-            width="200px"
-            data-field="GK_2"
-            caption="Kargo Türü"
-            alignment="left"
-          />
+          <DxColumn width="180px" data-field="GK_1" caption="Kategori" alignment="left" />
+          <DxColumn width="200px" data-field="GK_2" caption="Kargo Türü" alignment="left" />
           <DxColumn
             width="200px"
             data-field="AD"
@@ -148,6 +131,20 @@
             alignment="left"
             maxlength="50"
           />
+          <DxColumn
+            width="180px"
+            data-field="G_KILOMETRE_SAYACI"
+            caption="Araç Giriş KM"
+            alignment="left"
+            data-type="number"
+          />
+          <DxColumn
+            width="180px"
+            data-field="C_KILOMETRE_SAYACI"
+            caption="Araç Çıkış KM"
+            alignment="left"
+            data-type="number"
+          />
 
           <DxColumn
             :fixed="true"
@@ -158,10 +155,7 @@
           />
           <template #duzenleSatir="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip
-                text="Düzenle"
-                style="margin-left: 5px; margin-right: 5px"
-              >
+              <vx-tooltip text="Düzenle" style="margin-left: 5px; margin-right: 5px">
                 <vs-button
                   radius
                   size="small"
@@ -179,10 +173,7 @@
                 ></vs-button>
               </vx-tooltip>
               <!-- SATİR İPTAL -->
-              <vx-tooltip
-                text="Sil"
-                style="margin-left: 5px; margin-right: 5px"
-              >
+              <vx-tooltip text="Sil" style="margin-left: 5px; margin-right: 5px">
                 <vs-button
                   radius
                   size="small"
@@ -219,9 +210,7 @@
       <div class="vx-row">
         <div class="vx-col w-full lg:w-3/12">
           <div class="w-full">
-            <label style="color: red; margin-left: 5px; font-size: 13px"
-              >ZIYARET TARIHI</label
-            >
+            <label style="color: red; margin-left: 5px; font-size: 13px">ZIYARET TARIHI</label>
             <DxDateBox
               style="z-index: 50"
               :value="bugun"
@@ -248,9 +237,7 @@
         <div class="vx-col w-full lg:w-3/12">
           <!-- -->
           <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger"
-              >KAYIT TIPI</span
-            >
+            <span style="font-size: 12px; margin-left: 3px" class="text-danger">KAYIT TIPI</span>
           </div>
           <div class="w-full">
             <vx-input-group
@@ -279,7 +266,7 @@
                 :options="grup1ler"
                 autocomplete
                 class="selectExample"
-                label=""
+                label
                 v-model="FZYRTGE.GK_1"
                 width="100%"
               >
@@ -298,9 +285,7 @@
         <div class="vx-col w-full lg:w-3/12">
           <!-- -->
           <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger"
-              >KARGO TIPI</span
-            >
+            <span style="font-size: 12px; margin-left: 3px" class="text-danger">KARGO TIPI</span>
           </div>
           <div class="w-full">
             <vx-input-group
@@ -329,7 +314,7 @@
                 :options="grup2ler"
                 autocomplete
                 class="selectExample"
-                label=""
+                label
                 v-model="FZYRTGE.GK_2"
                 width="100%"
               >
@@ -356,36 +341,20 @@
         </div>
 
         <div class="vx-col w-full lg:w-6/12">
-          <vs-input
-            label="ACIKLAMA"
-            class="w-full"
-            v-model="FZYRTGE.ACIKLAMA"
-          />
+          <vs-input label="ACIKLAMA" class="w-full" v-model="FZYRTGE.ACIKLAMA" />
         </div>
       </div>
 
       <!-- 3 satır alanı  -->
       <div class="vx-row" style="margin-top: 20px">
         <div class="vx-col w-full lg:w-3/12">
-          <vs-input
-            label="ARAC PLAKA NO"
-            class="w-full"
-            v-model="FZYRTGE.KARTNO"
-          />
+          <vs-input label="ARAC PLAKA NO" class="w-full" v-model="FZYRTGE.KARTNO" />
         </div>
         <div class="vx-col w-full lg:w-3/12">
-          <vs-input
-            label="ZIYARET EDILEN KISI"
-            class="w-full"
-            v-model="FZYRTGE.ZYRET_AD_SOYAD"
-          />
+          <vs-input label="ZIYARET EDILEN KISI" class="w-full" v-model="FZYRTGE.ZYRET_AD_SOYAD" />
         </div>
         <div class="vx-col w-full lg:w-3/12">
-          <vs-input
-            label="FIRMA UNVANI"
-            class="w-full"
-            v-model="FZYRTGE.FIRMA_UNVANI"
-          />
+          <vs-input label="FIRMA UNVANI" class="w-full" v-model="FZYRTGE.FIRMA_UNVANI" />
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <div class="w-full" id="myClass">
@@ -406,18 +375,36 @@
 
       <!-- ekleme alanı  -->
       <div class="vx-row" style="margin-top: 25px">
-        <div class="vx-col lg:w-4/12"></div>
-        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            label="Araç Giriş Km"
+            class="w-full"
+            v-model="FZYRTGE.G_KILOMETRE_SAYACI"
+            type="number"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            label="Araç Çıkış Km"
+            class="w-full"
+            v-model="FZYRTGE.C_KILOMETRE_SAYACI"
+            type="number"
+          />
+        </div>
+        <div class="vx-col lg:w-6/12"></div>
+      </div>
+      <div class="vx-row" style="margin-top: 25px">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12">
           <vs-button
             color="success"
-            style="margin-bottom: 10px;float right !important"
+            style="margin-top: 20px;float right !important"
             icon-pack="feather"
             icon="icon-plus"
             class="lg:w-full"
             @click="kaydet()"
-            >Kaydet</vs-button
-          >
+          >Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -438,7 +425,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxEditing,
+  DxEditing
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
@@ -470,7 +457,7 @@ export default {
     GrupPopup,
     DxPager,
     DxPaging,
-    DxEditing,
+    DxEditing
   },
   data() {
     return {
@@ -479,8 +466,8 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
       popupAdd: false,
@@ -489,15 +476,15 @@ export default {
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay(),
+        day: new Date().getDay()
       },
       kriterDateFormat2: {
         hour: "2-digit",
-        minute: "2-digit",
+        minute: "2-digit"
       },
       bugun2: {
         hour: new Date().getHours(), // 0 - 23
-        minute: new Date().getMinutes(),
+        minute: new Date().getMinutes()
       },
 
       FZYRTGE: {
@@ -515,6 +502,8 @@ export default {
         KARTNO: "",
         ZYRET_AD_SOYAD: "",
         C_ISLEM_SAATI: "",
+        G_KILOMETRE_SAYACI: 0,
+        C_KILOMETRE_SAYACI: 0
       },
       aktifPopupBaslik: "",
       aktifPopupTablo: "",
@@ -523,7 +512,7 @@ export default {
       aktifPopupAc: false,
       grup1ler: null,
       grup2ler: null,
-      nerden: "",
+      nerden: ""
     };
   },
   /* değer girilince içerik değişen alan */
@@ -532,6 +521,7 @@ export default {
   methods: {
     async satirDuzenle(deger) {
       // evrak numarasına göre düzenleme alanı
+
       this.nerden = "DUZENLE";
       this.FZYRTGE.ID = deger.data.ID;
       this.FZYRTGE.EVRAKNO = deger.data.EVRAKNO;
@@ -545,8 +535,17 @@ export default {
       this.FZYRTGE.KARTNO = deger.data.KARTNO;
       this.FZYRTGE.ZYRET_AD_SOYAD = deger.data.ZYRET_AD_SOYAD;
       this.FZYRTGE.C_ISLEM_SAATI = deger.data.C_ISLEM_SAATI.trim();
-      this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
-      this.getGrupkod2(deger.data.GK_2 !== "" ? deger.data.GK_2 : null);
+      this.FZYRTGE.G_KILOMETRE_SAYACI = deger.data.G_KILOMETRE_SAYACI;
+      this.FZYRTGE.C_KILOMETRE_SAYACI = deger.data.C_KILOMETRE_SAYACI;
+      if (deger.data.GK_1 != "") {
+        this.FZYRTGE.GK_1 = deger.data.GK_1.trim();
+      }
+      if (deger.data.GK_2 != "") {
+        this.FZYRTGE.GK_2 = deger.data.GK_2.trim();
+      }
+
+      //this.getGrupkod1(deger.data.GK_1 != "" ? deger.data.GK_1 : null);
+      //this.getGrupkod2(deger.data.GK_2 != "" ? deger.data.GK_2 : null);
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
@@ -575,7 +574,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "ZYRTGRGK1",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
 
         var response = await this.$http.post(
@@ -584,8 +583,8 @@ export default {
         );
         this.grup1ler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
-        this.FZYRTGE.GK_1 = this.grup1ler.filter((s) => s.KOD == x)[0].KOD;
+      if (x != null) {
+        this.FZYRTGE.GK_1 = this.grup1ler.filter(s => s.KOD == x)[0].KOD;
       }
     },
     async getGrupkod2(x) {
@@ -593,7 +592,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "ZYRTGRGK2",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
 
         var response = await this.$http.post(
@@ -603,35 +602,35 @@ export default {
         this.grup2ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.FZYRTGE.GK_2 = this.grup2ler.filter((s) => s.KOD == x)[0].KOD;
+        this.FZYRTGE.GK_2 = this.grup2ler.filter(s => s.KOD == x)[0].KOD;
       }
     },
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "ZiyaretciListesiGetir",
+        queryKey: "ZiyaretciListesiGetir"
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "İşlem Başarılı",
+              text: "İşlem Başarılı"
             });
 
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -641,13 +640,13 @@ export default {
             this.$vs.loading.close();
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -670,6 +669,8 @@ export default {
       this.FZYRTGE.KARTNO = "";
       this.FZYRTGE.ZYRET_AD_SOYAD = "";
       this.FZYRTGE.C_ISLEM_SAATI = "";
+      this.FZYRTGE.G_KILOMETRE_SAYACI = 0;
+      this.FZYRTGE.C_KILOMETRE_SAYACI = 0;
     },
 
     async satirİptal(data) {
@@ -685,14 +686,14 @@ export default {
           this.FZYRTGE.EVRAKNO = data.EVRAKNO;
           var kriterler2 = {
             ModulName: "FZYRTG",
-            DocNo: this.FZYRTGE.EVRAKNO,
+            DocNo: this.FZYRTGE.EVRAKNO
           };
 
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler2),
-            MacroKey: "EvrakSil",
+            MacroKey: "EvrakSil"
           };
           this.$vs.loading();
           var response0 = await this.$http.post(
@@ -707,11 +708,11 @@ export default {
               title: "Hata",
               text: response.message,
               acceptText: "Kapat",
-              accept: null,
+              accept: null
             });
           }
           this.dataSource.reload();
-        },
+        }
       });
     },
     async kaydet() {
@@ -788,6 +789,8 @@ export default {
         KARTNO: this.FZYRTGE.KARTNO,
         ZYRET_AD_SOYAD: this.FZYRTGE.ZYRET_AD_SOYAD,
         C_ISLEM_SAATI: this.FZYRTGE.C_ISLEM_SAATI,
+        G_KILOMETRE_SAYACI: this.FZYRTGE.G_KILOMETRE_SAYACI,
+        C_KILOMETRE_SAYACI: this.FZYRTGE.C_KILOMETRE_SAYACI
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -796,7 +799,7 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "ZiyaretciGirisCikisTakip" /*değişecek alan */,
+        MacroKey: "ZiyaretciGirisCikisTakip" /*değişecek alan */
       };
 
       this.$vs.loading();
@@ -811,7 +814,7 @@ export default {
           title: "Hata",
           text: "Evrak İşlenirken Hata Oluştu.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         return;
       }
@@ -823,7 +826,7 @@ export default {
           title: "Hata",
           text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       } else {
         this.$vs.loading.close();
@@ -832,7 +835,7 @@ export default {
           title: "Başarılı",
           text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
 
         this.popupAdd = false;
@@ -852,13 +855,15 @@ export default {
               KARTNO: this.FZYRTGE.KARTNO,
               ZYRET_AD_SOYAD: this.FZYRTGE.ZYRET_AD_SOYAD,
               C_ISLEM_SAATI: this.FZYRTGE.C_ISLEM_SAATI,
+              G_KILOMETRE_SAYACI: this.FZYRTGE.G_KILOMETRE_SAYACI,
+              C_KILOMETRE_SAYACI: this.FZYRTGE.C_KILOMETRE_SAYACI
             })
             .then(() => this.dataSource.reload());
         }
         if (this.nerden == "DUZENLE") {
           var satirlar = this.dataSource.store()._array;
 
-          var satir = satirlar.filter((s) => s.ID == this.FZYRTGE.ID);
+          var satir = satirlar.filter(s => s.ID == this.FZYRTGE.ID);
           if (satir != null) {
             satir[0].EVRAKNO = this.FZYRTGE.EVRAKNO;
             satir[0].G_ISLEM_TARIHI = this.formatDate(
@@ -874,17 +879,19 @@ export default {
             satir[0].KARTNO = this.FZYRTGE.KARTNO;
             satir[0].ZYRET_AD_SOYAD = this.FZYRTGE.ZYRET_AD_SOYAD;
             satir[0].C_ISLEM_SAATI = this.FZYRTGE.C_ISLEM_SAATI;
+            satir[0].G_KILOMETRE_SAYACI = this.FZYRTGE.G_KILOMETRE_SAYACI;
+            satir[0].C_KILOMETRE_SAYACI = this.FZYRTGE.C_KILOMETRE_SAYACI;
             //this.dataSource.store().remove(this.FZYRTGE.ID);
             this.dataSource.reload();
           }
         }
       }
-    },
+    }
   },
   created() {
     this.getGrupkod1(null);
     this.getGrupkod2(null);
-  },
+  }
 };
 </script>
 <style>
