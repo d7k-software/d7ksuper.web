@@ -980,10 +980,10 @@ export default {
           notify("Sipariş Miktarı Sıfır Olamaz!", "error", 2000);
           return;
         }
-        if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
-          notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
-          return;
-        }
+        // if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
+        //   notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
+        //   return;
+        // }
         if (satir.RTESTARIH == "" || satir.RTESTARIH == null) {
           notify("Tarih Boş Olamaz!", "error", 2000);
           return;
@@ -1050,11 +1050,10 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "SatinalmaSiparisiOlustur",
+        MacroKey: "SatinalmaSiparisiOlustur"
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-
 
       this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
