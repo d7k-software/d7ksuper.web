@@ -85,15 +85,29 @@
           <DxColumn
             data-field="BASLANGICTARIH"
             caption="Başlangıç Zamanı"
-            data-type="datetime"
-            format="dd/MM/yyyy HH:mm"
+            data-type="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="BASLANGICSAAT"
+            caption="Başlangıç Saati"
+            data-type="time"
+            format="HH:mm"
             :allow-editing="false"
           />
           <DxColumn
             data-field="BITISTARIH"
             caption="Bitiş Zamanı"
-            data-type="datetime"
-            format="dd/MM/yyyy HH:mm"
+            data-type="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="BITISSAAT"
+            caption="Bitiş Saati"
+            data-type="time"
+            format="HH:mm"
             :allow-editing="false"
           />
           <DxColumn data-field="SURE" caption="Süre(dakika)" :allow-editing="false" />

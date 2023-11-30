@@ -9,7 +9,7 @@
       @click="yeniSorguEkle"
     >Yeni Sorgu Ekle</vs-button>
     <vx-card style="margin-top: -7px; float: right">
-      <div class="vx-row w-full">
+      <div class="vx-row">
         <div class="vx-col lg:w-1/12">
           <vs-input
             label="Adı ile Arama"
@@ -121,6 +121,33 @@
             @click="listeleFull"
           >Tümünü Listele</vs-button>
         </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col lg:w-2/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Kullanıcı"
+            v-model="selectedUser"
+          >
+            <vs-select-item
+              :value="user.id"
+              :text="user.firstName + ' ' + user.lastName"
+              v-for="(user, index) in users"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-button
+            color="warning"
+            icon="icon-print"
+            icon-pack="feather"
+            style="margin-top: 20px; width: 100%; padding: 11px"
+            @click="roleSearch()"
+          >Rolün Sorguları</vs-button>
+        </div>
+        <div class="vx-col lg:w-9/12"></div>
       </div>
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
@@ -934,7 +961,8 @@ export default {
         selectQueryInSearch: "",
         selectQueryCompany: 99999,
         neredeCalissin: ""
-      }
+      },
+      selectedUser: 0
     };
   },
   metaInfo() {
@@ -943,6 +971,17 @@ export default {
     };
   },
   methods: {
+    async roleSearch() {
+      if (this.selectedUser == "" || this.selectedUser == null) {
+        notify("Kullanıcı Seçili Olmalı ..!", "error", 3000);
+        return;
+      }
+      this.querys = await services.get(
+        "Query/SearchRoleQueries?userId=" + this.selectedUser,
+        this
+      );
+      this.tempQuerys = this.querys;
+    },
     async queryTextEdit() {
       if (this.neredeCaliscak == "LocalERP" && this.copyComp.erpType == 3) {
         this.copyQuery = this.copyQuery.replaceAll(

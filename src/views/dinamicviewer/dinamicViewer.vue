@@ -584,6 +584,7 @@
       v-if="type == 0 && comp.key == 'SiparisSureTakipRaporu'"
       :comp="comp"
     />
+    <vukuat-tutanak-kayit v-if="type == 0 && comp.key == 'VukuatTutanakKayit'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -717,6 +718,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "vukuat-tutanak-kayit": () =>
+      import(
+        /*webpackChunkName:"VukuatTutanakKayit"*/ "../cusomview/VukuatTutanakKayit.vue"
+      ),
     "siparis-sure-takip-raporu": () =>
       import(
         /*webpackChunkName:"SiparisSureTakipRaporu"*/ "../cusomview/SiparisSureTakipRaporu.vue"
