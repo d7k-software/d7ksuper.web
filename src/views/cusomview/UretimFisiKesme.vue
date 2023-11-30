@@ -3,7 +3,6 @@
     <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full lg:w-8/12"></div>
 
- 
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           style="margin-top: 20px"
@@ -140,10 +139,10 @@
             <!-- @input search den gelen veriler olacak yukarı alan -->
             <template slot="no-options">Ürün ara..</template>
             <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["AD"] }}</div>
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
             <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">{{ option["AD"] }}</div>
+              <div class="selected d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
           </v-select>
         </div>
@@ -319,11 +318,12 @@ export default {
       secilenUrun: null,
       secilenUrun: {
         KOD: "",
-        AD: "",
+        AD: ""
         //SF_SF_UNIT:"",
       },
       urunler: [],
-
+      yetersizStokUretimizni: false,
+      imageRows: [],
       /* İÇERİSİ DOLDURULACAK MODEL */
       STOK20T: {
         EVRAKNO: "",
@@ -353,7 +353,9 @@ export default {
       return this.STOK20T.TOPLAMMIKTAR;
     }
   },
-
+  mounted() {
+    this.izinKontrol();
+  },
   methods: {
     hesapMethod() {
       for (var i = 0; i < this.uretimSource.store()._array.length; i++) {
@@ -431,13 +433,13 @@ export default {
       this.STOK20T.PAKETICERIKMIKTAR = 0;
       this.STOK20T.PAKETMIKTAR = 0;
     },
-    async tekrarUret(data,data2,data3) {
+    async tekrarUret(data, data2, data3) {
       // data degeri stok kodunu tutuyor data2 ad degerini tutuyor
       this.popupAdd = true;
       this.secilenUrun.KOD = data;
       this.secilenUrun.AD = data2;
       this.STOK20T.IUNIT = data3;
-    
+
       this.uretimSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -544,13 +546,15 @@ export default {
           notify("İhtiyaç Miktarı Sıfır Olamaz!", "error", 2000);
           return;
         }
-        if (satir.MAMULMIKTAR > satir.SF_MIKTAR) {
-          notify(
-            "İhtiyaç Miktarı Stok Miktarından Fazla Olamaz!",
-            "error",
-            2222
-          );
-          return;
+        if (this.yetersizStokUretimizni == false) {
+          if (satir.MAMULMIKTAR > satir.SF_MIKTAR) {
+            notify(
+              "İhtiyaç Miktarı Stok Miktarından Fazla Olamaz!",
+              "error",
+              2222
+            );
+            return;
+          }
         }
       }
 
@@ -665,6 +669,23 @@ export default {
           vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
+    },
+    async izinKontrol() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "YetersizStokUretimYapabilirmi") {
+              if (or.value == "Evet") {
+                this.yetersizStokUretimizni = true;
+              }
+            }
+          });
+        });
+      return;
     }
   }
 };

@@ -157,6 +157,19 @@
           </div>
         </div>
       </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-upload
+            ref="upload"
+            :action="urlRequest"
+            :show-upload-button="false"
+            @change="handleFileChange()"
+            text="Resim Ekle"
+            fileName="img"
+            style="height:15px !important"
+          />
+        </div>
+      </div>
       <div class="vx-row" style="margin-top:10px !important">
         <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-1/2 w-full">
@@ -208,6 +221,7 @@
           </div>
         </div>
       </div>
+
       <div class="vx-row" style="margin-top:10px !important">
         <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-1/2 w-full">
@@ -297,10 +311,87 @@ export default {
         saat: "",
         aciklama: ""
       },
-      seciliSatir: ""
+      seciliSatir: "",
+      imageRows: [],
+      urlRequest: ""
     };
   },
   methods: {
+    async resimYukle() {
+      var files = [];
+      this.imageRows.forEach(s => {
+        if (!s.remove) {
+          files.push(s);
+        }
+      });
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.srcs = [];
+      this.imageRows = [];
+      if (files.length == 0) {
+        await this.masrafKaydet();
+        return;
+      }
+      this.$vs.loading();
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var compKey = localStorage.getItem("secilenFirmaKeyi");
+      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=0&uygulamaAdi=MasrafFormu&firmaAdi=${compKey}&UserId=${user.id}&&documentName=aekurt`;
+
+      var request = new FormData();
+      var index = 0;
+      files.forEach(element => {
+        request.append("file[" + index + "]", element);
+        index++;
+      });
+      await axios
+        .post(this.urlRequest, request)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.loading.close();
+            var satirlar = response.data.Data;
+            satirlar.forEach(or => {
+              this.masrafDetay.Documents.push(or.DocumentName);
+            });
+
+            await this.masrafKaydet();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async handleFileChange() {
+      this.imageRows = this.$refs.upload.filesx;
+      var sil = 0;
+      this.imageRows.forEach(s => {
+        if (
+          s.name.includes(".png") ||
+          s.name.includes(".jpg") ||
+          s.name.includes(".jpeg")
+        ) {
+          sil = 1;
+        }
+        if (sil == 0) {
+          this.$refs.upload.filesx.forEach(x => {
+            if (x.name == s.name) {
+              this.$refs.upload.filesx.splice(x);
+              this.$refs.upload.srcs.splice(x);
+            }
+          });
+          notify(
+            "Eklediğiniz Dosya Resim Formatında Değildir ! Örn(.jpg, .png, .jpeg)",
+            "error",
+            2500
+          );
+        }
+        sil = 0;
+      });
+    },
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -370,7 +461,8 @@ export default {
         EVRAKNO: "",
         TARIH: moment(this.sendModel.tarih).format("yyyy/MM/DD"),
         SAAT: this.sendModel.saat,
-        ACIKLAMA: this.sendModel.aciklama
+        ACIKLAMA: this.sendModel.aciklama,
+        IMAGES: ""
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -459,7 +551,8 @@ export default {
         EVRAKNO: this.seciliSatir.EVRAKNO,
         TARIH: moment(this.updateModel.tarih).format("YYYY/MM/DD"),
         SAAT: this.updateModel.saat,
-        ACIKLAMA: this.updateModel.aciklama
+        ACIKLAMA: this.updateModel.aciklama,
+        IMAGES: ""
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);

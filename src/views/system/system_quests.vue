@@ -511,7 +511,8 @@ export default {
         { id: 7, text: "Api Çalıştırma" },
         { id: 10, text: "Makro Çalıştırma" },
         { id: 11, text: "Sorgu Calistir Data Varsa Bildir" },
-        { id: 12, text: "Sorgudan Sorgu Oluştur" }
+        { id: 12, text: "Sorgudan Sorgu Oluştur" },
+        { id: 13, text: "Sorgu Json Özel Tabloya Kaydet" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
