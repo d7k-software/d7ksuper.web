@@ -117,6 +117,18 @@
                   icon="icon-plus"
                 ></vs-button>
               </vx-tooltip>
+              <vx-tooltip text="Satır Sil" style="margin-left: 5px; margin-right: 5px">
+                <vs-button
+                  radius
+                  size="small"
+                  alignment="cener"
+                  color="danger"
+                  @click="satirSil(data.data)"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-trash"
+                ></vs-button>
+              </vx-tooltip>
             </div>
           </template>
         </DxDataGrid>
@@ -686,6 +698,49 @@ export default {
           });
         });
       return;
+    },
+    async satirSil(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.seciliSatir = data;
+          var kriterler2 = {
+            ModulName: "STOK20",
+            DocNo: this.seciliSatir.EVRAKNO
+          };
+
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(kriterler2),
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+          var response = JSON.parse(response0.data.data);
+          this.dataSource.store().remove(data.ID);
+          this.$vs.loading.close();
+
+          if (response.result == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null
+            });
+          }
+          this.dataSource.reload();
+        }
+      });
     }
   }
 };

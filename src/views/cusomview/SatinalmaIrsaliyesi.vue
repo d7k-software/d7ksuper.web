@@ -96,10 +96,8 @@
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row" style="margin: 0px !important">
           <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Evrak No</h4>
-              <br />
-            </div>
+            <label>Evrak No</label>
+
             <vs-input
               disabled
               class="w-full"
@@ -110,6 +108,7 @@
 
           <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
             <div class="vx-col w-full" style="padding-bottom: 7px">
+              <label>Tarih</label>
               <DxDateBox
                 placeholder="Tarih"
                 :value="bugun"
@@ -120,8 +119,8 @@
             </div>
 
             <div class="vx-col w-full" style="width: 100% !important">
+              <label>Depolar</label>
               <vs-select
-                placeholder="Depo"
                 :options="AMBCODEler"
                 autocomplete
                 class="selectExample"
@@ -145,6 +144,7 @@
           </div>
           <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
             <div class="vx-col w-full" style="padding-bottom: 7px">
+              <label>İrsaliye Sıra No</label>
               <vs-input
                 placeholder="İrsaliye Sıra No"
                 class="w-full"
@@ -152,6 +152,7 @@
                 v-model="STOK29E.OREVRAKSN"
               />
             </div>
+            <label>İrsaliye Seri No</label>
             <vs-input
               placeholder="İrsaliye Seri No"
               class="w-full"
@@ -165,11 +166,8 @@
               <span class="span-text-validation">.</span>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-4/12" style="float: right; padding: 0px; ">
-            <div class="vx-col w-full">
-              <h4>Tedarikçi Seçiniz</h4>
-              <br />
-            </div>
+          <div class="vx-col w-full lg:w-5/12" style="float: right; padding: 0px; ">
+            <label>Tedarikçi Seçiniz</label>
             <v-select
               label="AD"
               :filterable="false"
@@ -217,10 +215,11 @@
           data-field="KOD"
           caption="Stok Kodu"
           :allow-editing="false"
-          :visible="false"
+          :visible="true"
         ></DxColumn>
-        <DxColumn :width="400" data-field="KOD2" caption="Stok Kodu" :allow-editing="false"></DxColumn>
+
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+        <DxColumn data-field="SERINO" :width="130" caption="Seri No" :allow-editing="false" />
         <DxColumn
           :width="120"
           data-field="SF_MIKTAR"
@@ -506,7 +505,7 @@ export default {
         );
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
-      if (x !== null) {
+      if (x != null) {
         this.STOK29E.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
       }
     },
@@ -531,30 +530,6 @@ export default {
     },
     async yeniEvrak() {
       this.EkranTemizle();
-      this.$vs.loading();
-      var request15 = {
-        FunctionName: "YeniEvrakOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: "STOK29"
-      };
-      var response0 = await this.$http.post(
-        "Com/MacroRunnerWithAuth",
-        request15
-      );
-      var responseM = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (responseM.result == true) {
-        this.STOK29E.EVRAKNO = responseM.data;
-        this.EvrakYukle(this.STOK29E.EVRAKNO, "");
-      } else {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: responseM.message,
-          acceptText: "Kapat",
-          accept: null
-        });
-      }
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
@@ -563,15 +538,15 @@ export default {
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
-          KOD2: or.KOD2,
           AD: or.AD,
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
-          SIPARTNO: or.SIPARTNO
+          SIPARTNO: or.SIPARTNO,
+          SERINO: or.SERINO
         };
         req.push(reqItem);
       });
-
+      this.$vs.loading();
       var jsonmodel = {
         EVRAKNO: this.STOK29E.EVRAKNO,
         AMBCODE: this.STOK29E.AMBCODE,
@@ -584,72 +559,89 @@ export default {
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
-        FunctionName: "YeniSatinalmaFisiOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "YeniSatinalmaFisiOlustur"
       };
 
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
-          acceptText: "Kapat",
-          accept: null
-        });
-        return;
-      }
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            this.EkranTemizle();
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
 
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
         });
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null
-        });
-        this.EvrakYukle(this.STOK29E.EVRAKNO, "");
-      }
     },
-    async EvrakSil(deger) {
-      this.oncekievrakno = this.STOK29E.EVRAKNO;
-      var kriterler2 = {
-        ModulName: "STOK29",
-        DocNo: this.STOK29E.EVRAKNO
-      };
+    async EvrakSil() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var kriterler2 = {
+            ModulName: "STOK29",
+            DocNo: this.STOK29E.EVRAKNO
+          };
 
-      var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler2)
-      };
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
-        });
-      } else {
-        this.EkranTemizle();
-      }
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(kriterler2),
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+          var response = JSON.parse(response0.data.data);
+          this.EkranTemizle();
+          this.$vs.loading.close();
+
+          if (response.result == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null
+            });
+          }
+          this.dataSource.reload();
+        }
+      });
     },
     async EkranTemizle() {
       this.STOK29E.EVRAKNO = "";
@@ -778,7 +770,9 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
+
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
+
         this.STOK29E.TARIH = degerE[0].TARIH;
         this.STOK29E.XIRSALIYENO = degerE[0].XIRSALIYENO;
         this.STOK29E.OREVRAKSN = degerE[0].OREVRAKSN;
@@ -859,12 +853,12 @@ export default {
         .store()
         .insert({
           KOD: this.secilenUrun.KOD,
-          KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
           SF_SF_UNIT: this.secilenUrun.IUNIT,
           CH_KODU_AD: "",
-          SIPARTNO: ""
+          SIPARTNO: "",
+          SERINO: ""
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
@@ -875,50 +869,6 @@ export default {
   },
   created() {
     this.getAMBCODE();
-    var self = this;
-
-    emitter.on("EvragiYukleSTOK29", function(evrakno) {
-      self.EvrakYukle(evrakno, "");
-    });
-
-    emitter.on("EvragaEkleSTOK29", function(satirdata) {
-      const data = satirdata;
-      var secmus = self.secilenMusteri == null ? "" : self.secilenMusteri.KOD;
-      var hatasay = 0;
-      data.forEach(or => {
-        if (or.MUSTERIKODU !== secmus) {
-          self.$vs.dialog({
-            color: "danger",
-            title: "Hata",
-            text: "Seçiminiz İle Tedarikçi Uyuşmuyor.!",
-            acceptText: "Kapat",
-            accept: null
-          });
-          hatasay = hatasay + 1;
-        }
-        self.getAMBCODE(or.AMBCODE !== "" ? or.AMBCODE : null);
-      });
-
-      if (hatasay == 0) {
-        data.forEach(or => {
-          self.dataSource
-            .store()
-            .insert({
-              KOD: or.KOD,
-              KOD2: or.KOD2,
-              AD: or.AD,
-              SF_MIKTAR: or.SF_MIKTAR,
-              SF_SF_UNIT: or.SF_SF_UNIT,
-              CH_KODU_AD: or.CH_KODU_AD,
-              SIPARTNO: or.ARTNO,
-              SIPARISNO: or.EVRAKNO
-            })
-            .then(() => self.dataSource.reload());
-        });
-      }
-
-      //self.EvrakYukle(evrakno, "");
-    });
   }
 };
 </script>

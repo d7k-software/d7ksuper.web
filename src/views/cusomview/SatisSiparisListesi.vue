@@ -352,13 +352,13 @@ export default {
       if (this.acikkapali == "A") {
         orgu =
           orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NOT NULL `;
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NOT NULL `;
       }
 
       if (this.acikkapali == "K") {
         orgu =
           orgu +
-          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK46T WHERE STOK46E.EVRAKNO = STOK46T.EVRAKNO AND STOK46T.ACIKKAPALI <> 'K') IS NULL `;
+          ` and (SELECT TOP 1 ACIKKAPALI FROM ${seciliKEy}.dbo.STOK40T WHERE STOK40E.EVRAKNO = STOK40T.EVRAKNO AND STOK40T.ACIKKAPALI <> 'K') IS NULL `;
       }
       this.kriterler1 = {
         metin1: orgu,

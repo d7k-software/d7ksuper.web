@@ -120,44 +120,7 @@
       height="auto"
       :active.sync="eklePopup"
     >
-      <div class="vx-row" style="margin-top:10px !important">
-        <div class="vx-col w-full lg:w-3/12">
-          <div class="w-full">
-            <label style="color: red; margin-left: 5px; font-size: 13px">VUKAAT TARIHI</label>
-            <DxDateBox
-              style="z-index: 50"
-              type="date"
-              v-model="sendModel.tarih"
-              :format="kriterDateFormat"
-              cssClass="dateBoxClasses"
-            />
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-3/12">
-          <div class="w-full" id="myClass">
-            <vs-input
-              style="z-index: 50"
-              label="VUKAAT SAATI"
-              type="time"
-              v-model="sendModel.saat"
-              :format="kriterDateFormat2"
-              class="w-full"
-            />
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="w-full">
-            <label>Açıklama</label>
-            <vs-textarea
-              v-model="sendModel.aciklama"
-              maxlength="198"
-              label="Açıklaması"
-              height="140px"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="vx-row">
+      <div class="vx-row" style="height:120px">
         <div class="vx-col w-full">
           <vs-upload
             ref="upload"
@@ -171,9 +134,46 @@
         </div>
       </div>
       <div class="vx-row" style="margin-top:10px !important">
-        <div class="vx-col sm:w-1/2 w-full"></div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="success" @click="satirSend()">Kaydet</vs-button>
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="w-full">
+            <label style="color: red; margin-left: 5px; font-size: 13px">VUKAAT TARIHI</label>
+            <DxDateBox
+              style="z-index: 50"
+              type="date"
+              v-model="sendModel.tarih"
+              :format="kriterDateFormat"
+              cssClass="dateBoxClasses"
+            />
+          </div>
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="w-full" id="myClass">
+            <vs-input
+              style="z-index: 50"
+              label="VUKAAT SAATI"
+              type="time"
+              v-model="sendModel.saat"
+              :format="kriterDateFormat2"
+              class="w-full"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px !important">
+        <div class="vx-col w-full">
+          <label>Açıklama</label>
+          <vs-textarea
+            v-model="sendModel.aciklama"
+            maxlength="198"
+            label="Açıklaması"
+            height="140px"
+          />
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top:10px !important">
+        <div class="vx-col w-full">
+          <vs-button class="w-full" color="success" @click="resimYukle()">Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -184,6 +184,20 @@
       height="auto"
       :active.sync="updatePopup"
     >
+      <div class="vx-row" style="height:120px">
+        <div class="vx-col w-full lg:w-1/12" v-for="document in uploadRows">
+          <div class="image-area">
+            <img :src="document" width="100" height="100px" @click="resimAc(document)" />
+            <vs-button
+              id="img-button"
+              class="remove-image"
+              style="display: inline;"
+              @click="resimSil(document)"
+            >&#215;</vs-button>
+          </div>
+        </div>
+      </div>
+
       <div class="vx-row" style="margin-top:10px !important">
         <div class="vx-col w-full lg:w-3/12">
           <div class="w-full">
@@ -229,6 +243,13 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Resim" :active.sync="resimPopup">
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full">
+          <img :src="seciliResim" width="960" height="640" />
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -258,6 +279,7 @@ import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
 import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
+import axios from "axios";
 export default {
   props: ["url", "comp"],
   components: {
@@ -304,19 +326,111 @@ export default {
       sendModel: {
         tarih: "",
         saat: "",
-        aciklama: ""
+        aciklama: "",
+        images: ""
       },
       updateModel: {
         tarih: "",
         saat: "",
-        aciklama: ""
+        aciklama: "",
+        images: ""
       },
       seciliSatir: "",
       imageRows: [],
-      urlRequest: ""
+      uploadRows: [],
+      urlRequest: "",
+      resimPopup: false,
+      seciliResim: ""
     };
   },
   methods: {
+    async resimGuncelle() {
+      var files = [];
+      this.uploadRows.forEach(s => {
+        if (!s.remove) {
+          files.push(s);
+        }
+      });
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.srcs = [];
+      this.imageRows = [];
+      this.uploadRows = [];
+      if (files.length == 0) {
+        await this.updateSend();
+        return;
+      }
+      this.$vs.loading();
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var compKey = localStorage.getItem("secilenFirmaKeyi");
+      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=0&uygulamaAdi=VukaatKayit&firmaAdi=${compKey}&UserId=${user.id}&&documentName=aekurt`;
+
+      var request = new FormData();
+      var index = 0;
+      files.forEach(element => {
+        request.append("file[" + index + "]", element);
+        index++;
+      });
+      this.updateModel.images = "";
+      await axios
+        .post(this.urlRequest, request)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.loading.close();
+            var satirlar = response.data.Data;
+            for (var i = 0; i < satirlar.length; i++) {
+              if (i === satirlar.length - 1) {
+                //sonuncu satir
+                this.updateModel.images =
+                  this.updateModel.images + satirlar[i].DocumentName;
+              } else {
+                this.updateModel.images =
+                  this.updateModel.images + satirlar[i].DocumentName + "|";
+              }
+            }
+
+            await this.satirSend();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async resimSil(document) {
+      console.log(this.uploadRows);
+      console.log(document);
+
+      for (var i = 0; i < this.uploadRows.length; i++) {
+        var cleanedUrl = this.uploadRows[i];
+
+        if (cleanedUrl == document) {
+          this.uploadRows.splice(i, 1);
+          console.log("girdim");
+          break;
+        }
+      }
+      console.log(this.uploadRows);
+      return;
+      var satirlar = [];
+      this.masrafDetay.Documents.forEach(s => {
+        if (s != document) {
+          satirlar.push(s);
+          //console.log(s);
+        }
+      });
+      this.masrafDetay.Documents = [];
+      this.masrafDetay.Documents = satirlar;
+    },
+    resimAc(document) {
+      this.seciliResim = "";
+      this.resimPopup = true;
+      this.seciliResim = document;
+    },
     async resimYukle() {
       var files = [];
       this.imageRows.forEach(s => {
@@ -328,13 +442,13 @@ export default {
       this.$refs.upload.srcs = [];
       this.imageRows = [];
       if (files.length == 0) {
-        await this.masrafKaydet();
+        await this.satirSend();
         return;
       }
       this.$vs.loading();
       var user = JSON.parse(localStorage.getItem("UserData"));
       var compKey = localStorage.getItem("secilenFirmaKeyi");
-      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=0&uygulamaAdi=MasrafFormu&firmaAdi=${compKey}&UserId=${user.id}&&documentName=aekurt`;
+      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=0&uygulamaAdi=VukaatKayit&firmaAdi=${compKey}&UserId=${user.id}&&documentName=aekurt`;
 
       var request = new FormData();
       var index = 0;
@@ -342,17 +456,25 @@ export default {
         request.append("file[" + index + "]", element);
         index++;
       });
+      this.sendModel.images = "";
       await axios
         .post(this.urlRequest, request)
         .then(async response => {
           if (response.status == 200) {
             this.$vs.loading.close();
             var satirlar = response.data.Data;
-            satirlar.forEach(or => {
-              this.masrafDetay.Documents.push(or.DocumentName);
-            });
+            for (var i = 0; i < satirlar.length; i++) {
+              if (i === satirlar.length - 1) {
+                //sonuncu satir
+                this.sendModel.images =
+                  this.sendModel.images + satirlar[i].DocumentName;
+              } else {
+                this.sendModel.images =
+                  this.sendModel.images + satirlar[i].DocumentName + "|";
+              }
+            }
 
-            await this.masrafKaydet();
+            await this.satirSend();
           }
         })
         .catch(error => {
@@ -441,6 +563,10 @@ export default {
       this.sendModel.tarih = moment(new Date()).format("YYYY/MM/DD");
       this.sendModel.saat = moment(this.defaultSaat).format("HH:mm");
       this.sendModel.aciklama = "";
+      this.sendModel.images = "";
+      this.imageRows = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.srcs = [];
       this.eklePopup = true;
     },
     async satirSend() {
@@ -462,7 +588,7 @@ export default {
         TARIH: moment(this.sendModel.tarih).format("yyyy/MM/DD"),
         SAAT: this.sendModel.saat,
         ACIKLAMA: this.sendModel.aciklama,
-        IMAGES: ""
+        IMAGES: this.sendModel.images
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -524,6 +650,7 @@ export default {
       this.updateModel.tarih = moment(data.TARIH).format("YYYY/MM/DD");
       this.updateModel.aciklama = data.ACIKLAMA;
       this.updatePopup = true;
+      this.uploadRows = data.IMAGES.split("|");
     },
     async updateSend() {
       if (this.updateModel.tarih == "" || this.updateModel.tarih == null) {
@@ -552,7 +679,7 @@ export default {
         TARIH: moment(this.updateModel.tarih).format("YYYY/MM/DD"),
         SAAT: this.updateModel.saat,
         ACIKLAMA: this.updateModel.aciklama,
-        IMAGES: ""
+        IMAGES: this.updateModel.images
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -660,5 +787,60 @@ export default {
 }
 #myClass .vs-con-input {
   max-height: 38px;
+}
+.vuesax-app-is-ltr .con-input-upload {
+  height: 80px;
+  width: 80px;
+}
+.vx-card .vx-card__collapsible-content img {
+  height: 80px;
+  width: 80px;
+}
+.vuesax-app-is-ltr .con-img-upload .img-upload {
+  height: 80px;
+  width: 80px;
+}
+
+.image-area {
+  position: relative;
+  width: 100%;
+  background-color: #333;
+  padding: 0;
+  margin: 0;
+}
+.image-area img {
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+}
+.remove-image {
+  display: none;
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  border-radius: 5em;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  font: 900 21px/20px sans-serif;
+  background: #555;
+  color: #fff;
+}
+#img-button {
+  padding: 5px;
+}
+.remove-image:hover {
+  background: #e54e4e;
+  padding: 3px 7px 5px;
+  top: -11px;
+  right: -11px;
+}
+.remove-image:active {
+  background: #e54e4e;
+  top: -10px;
+  right: -11px;
+  padding: 0;
+  margin: 0;
 }
 </style>

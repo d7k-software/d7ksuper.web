@@ -170,6 +170,7 @@ export default {
         return;
       }
       var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+
       for (var i = 0; i < evrakBilgileri.length; i++) {
         evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
         evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;

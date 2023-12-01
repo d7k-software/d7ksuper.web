@@ -349,6 +349,7 @@ export default {
           etiket.labelData,
           satirlar[i]
         );
+
         var zplimageLink = await this.zplGetir(etiketLabel);
         var htmlticket =
           "<html><head><title>Etiket</title></head><body class='document'><div class='page'style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0;margin:0 auto;border-radius:5px;background:#fff;box-shadow:0 0 0 transparent}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}.page{margin:0;border:initial;border-radius:initial;width:initial;min-height:initial;box-shadow:initial;background:initial;page-break-after:always}}</style></html>";
@@ -359,8 +360,8 @@ export default {
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
 
+      myWindow.document.open();
       myWindow.document.write(topluHtml.join(""));
       myWindow.document.close();
       // myWindow.focus();
@@ -443,10 +444,12 @@ export default {
         "@Ref09",
         satir.Ref09 == undefined ? "" : satir.Ref09
       );
+
       etiket = etiket.replaceAll(
         "@Ref10",
         satir.Ref10 == undefined ? "" : satir.Ref10
       );
+
       etiket = etiket.replaceAll(
         "@Ref11",
         satir.Ref11 == undefined ? "" : satir.Ref11
@@ -510,14 +513,29 @@ export default {
         "RefBarcodeValue",
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
-      etiket = etiket.replaceAll(
-        "@RefLong01",
-        satir.RefLong01 == undefined ? "" : satir.RefLong01
-      );
-      etiket = etiket.replaceAll(
-        "@RefLong02",
-        satir.RefLong02 == undefined ? "" : satir.RefLong02
-      );
+
+      if (satir.RefLong01.length > 25) {
+        var ilkParca = satir.RefLong01.substring(0, 30);
+        var ikinciParca = satir.RefLong01.substring(30);
+        etiket = etiket.replaceAll(
+          "@RefLong01",
+          ilkParca == undefined ? "" : ilkParca
+        );
+        etiket = etiket.replaceAll(
+          "@RefLong02",
+          ikinciParca == undefined ? "" : ikinciParca
+        );
+      } else {
+        etiket = etiket.replaceAll(
+          "@RefLong01",
+          satir.RefLong01 == undefined ? "" : satir.RefLong01
+        );
+        etiket = etiket.replaceAll(
+          "@RefLong02",
+          satir.RefLong02 == undefined ? "" : satir.RefLong02
+        );
+      }
+
       etiket = etiket.replaceAll(
         "@RefLong03",
         satir.RefLong03 == undefined ? "" : satir.RefLong03
@@ -572,12 +590,12 @@ export default {
         satir.UnitFormatted == undefined ? "" : satir.UnitFormatted
       );
 
-      etiket = etiket.replace(/İ/g, "I"); // İ harfi -> I harfi
-      etiket = etiket.replace(/ğ/g, "g"); // ğ harfi -> g harfi
-      etiket = etiket.replace(/ü/g, "u"); // ü harfi -> u harfi
-      etiket = etiket.replace(/ş/g, "s"); // ş harfi -> s harfi
-      etiket = etiket.replace(/ç/g, "c"); // ç harfi -> c harfi
-      etiket = etiket.replace(/ö/g, "o"); // ö harfi -> o harfi
+      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
+      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
+      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
+      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
+      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
+      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
 
       return etiket;
     },

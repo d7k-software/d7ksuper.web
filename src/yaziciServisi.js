@@ -33,6 +33,7 @@ export default {
     for (const [key, value] of Object.entries(evrakBilgisi[0])) {
       html = html.replace(new RegExp("@" + key, "g"), value);
     }
+    // Buraya ALTKISIM diye Sayfa atlama kontrolü yapıcam include ile 
 
     satirBilgileri.forEach((satir) => {
       var yeniSatirHtml = rowHtml;
