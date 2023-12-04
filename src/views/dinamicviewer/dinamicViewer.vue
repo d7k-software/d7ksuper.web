@@ -586,6 +586,8 @@
     />
     <vukuat-tutanak-kayit v-if="type == 0 && comp.key == 'VukuatTutanakKayit'" :comp="comp" />
 
+    <gerceklesen-sevk-raporu v-if="type == 0 && comp.key == 'GerceklesenSevkRaporu'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -719,6 +721,10 @@ export default {
 
     // D7K Sayfaları
 
+    "gerceklesen-sevk-raporu": () =>
+      import(
+        /*webpackChunkName:"GerceklesenSevkRaporu"*/ "../cusomview/GerceklesenSevkRaporu.vue"
+      ),
     "vukuat-tutanak-kayit": () =>
       import(
         /*webpackChunkName:"VukuatTutanakKayit"*/ "../cusomview/VukuatTutanakKayit.vue"
