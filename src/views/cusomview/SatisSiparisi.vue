@@ -1117,7 +1117,7 @@ export default {
 
       this.oncekievrakno = this.STOK40E.EVRAKNO;
       var kriterler2 = {
-        ModulName: "STOK46",
+        ModulName: "STOK40",
         DocNo: this.STOK40E.EVRAKNO
       };
       var request = {
