@@ -31,6 +31,7 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          height="540px"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -53,7 +54,13 @@
           <DxGrouping :auto-expand-all="false" />
 
           <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn width="160px" data-field="EVRAKNO" caption="Evrak No" alignment="left" />
+          <DxColumn
+            width="160px"
+            data-field="EVRAKNO"
+            caption="Evrak No"
+            alignment="left"
+            sort-order="desc"
+          />
           <DxColumn
             width="170px"
             data-field="TARIH"
@@ -115,11 +122,28 @@
     </div>
     <vs-popup
       class="holamundo"
-      title="Yeni Kayıt Ekle"
+      title="Düzenle / Ekle"
       style="z-index: 10"
       height="auto"
       :active.sync="eklePopup"
     >
+      <div class="vx-row" style="height:100px" v-if="uploadRows.length>0">
+        <div
+          class="vx-col lg:w-1/12"
+          v-for="document in uploadRows"
+          style="width:100px !important;height:100px !important;"
+        >
+          <div class="image-area">
+            <img :src="document" @click="resimAc(document)" />
+            <vs-button
+              id="img-button"
+              class="remove-image"
+              style="display: inline;"
+              @click="resimSil(document)"
+            >&#215;</vs-button>
+          </div>
+        </div>
+      </div>
       <div class="vx-row" style="height:120px">
         <div class="vx-col w-full">
           <vs-upload
@@ -174,72 +198,6 @@
       <div class="vx-row" style="margin-top:10px !important">
         <div class="vx-col w-full">
           <vs-button class="w-full" color="success" @click="resimYukle()">Kaydet</vs-button>
-        </div>
-      </div>
-    </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Kayıt Güncelle"
-      style="z-index: 10"
-      height="auto"
-      :active.sync="updatePopup"
-    >
-      <div class="vx-row" style="height:120px">
-        <div class="vx-col w-full lg:w-1/12" v-for="document in uploadRows">
-          <div class="image-area">
-            <img :src="document" width="100" height="100px" @click="resimAc(document)" />
-            <vs-button
-              id="img-button"
-              class="remove-image"
-              style="display: inline;"
-              @click="resimSil(document)"
-            >&#215;</vs-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-row" style="margin-top:10px !important">
-        <div class="vx-col w-full lg:w-3/12">
-          <div class="w-full">
-            <label style="color: red; margin-left: 5px; font-size: 13px">VUKAAT TARIHI</label>
-            <DxDateBox
-              style="z-index: 50"
-              type="date"
-              v-model="updateModel.tarih"
-              :format="kriterDateFormat"
-              cssClass="dateBoxClasses"
-            />
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-3/12">
-          <div class="w-full" id="myClass">
-            <vs-input
-              style="z-index: 50"
-              label="VUKAAT SAATI"
-              type="time"
-              v-model="updateModel.saat"
-              :format="kriterDateFormat2"
-              class="w-full"
-            />
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="w-full">
-            <label>Açıklama</label>
-            <vs-textarea
-              v-model="updateModel.aciklama"
-              maxlength="198"
-              label="Açıklaması"
-              height="140px"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-row" style="margin-top:10px !important">
-        <div class="vx-col sm:w-1/2 w-full"></div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="success" @click="updateSend()">Güncelle</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -329,12 +287,7 @@ export default {
         aciklama: "",
         images: ""
       },
-      updateModel: {
-        tarih: "",
-        saat: "",
-        aciklama: "",
-        images: ""
-      },
+
       seciliSatir: "",
       imageRows: [],
       uploadRows: [],
@@ -344,87 +297,36 @@ export default {
     };
   },
   methods: {
-    async resimGuncelle() {
-      var files = [];
-      this.uploadRows.forEach(s => {
-        if (!s.remove) {
-          files.push(s);
-        }
-      });
-      this.$refs.upload.filesx = [];
-      this.$refs.upload.srcs = [];
-      this.imageRows = [];
-      this.uploadRows = [];
-      if (files.length == 0) {
-        await this.updateSend();
-        return;
-      }
-      this.$vs.loading();
-      var user = JSON.parse(localStorage.getItem("UserData"));
-      var compKey = localStorage.getItem("secilenFirmaKeyi");
-      this.urlRequest = `https://document.d7ksuper.com/api/ApiDocument/ekle?id=0&uygulamaAdi=VukaatKayit&firmaAdi=${compKey}&UserId=${user.id}&&documentName=aekurt`;
-
-      var request = new FormData();
-      var index = 0;
-      files.forEach(element => {
-        request.append("file[" + index + "]", element);
-        index++;
-      });
-      this.updateModel.images = "";
-      await axios
-        .post(this.urlRequest, request)
-        .then(async response => {
-          if (response.status == 200) {
-            this.$vs.loading.close();
-            var satirlar = response.data.Data;
-            for (var i = 0; i < satirlar.length; i++) {
-              if (i === satirlar.length - 1) {
-                //sonuncu satir
-                this.updateModel.images =
-                  this.updateModel.images + satirlar[i].DocumentName;
-              } else {
-                this.updateModel.images =
-                  this.updateModel.images + satirlar[i].DocumentName + "|";
-              }
-            }
-
-            await this.satirSend();
-          }
-        })
-        .catch(error => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data.Message,
-            color: "red",
-            position: "top-center"
-          });
-        });
-    },
     async resimSil(document) {
-      console.log(this.uploadRows);
-      console.log(document);
-
       for (var i = 0; i < this.uploadRows.length; i++) {
         var cleanedUrl = this.uploadRows[i];
 
         if (cleanedUrl == document) {
           this.uploadRows.splice(i, 1);
-          console.log("girdim");
           break;
         }
       }
-      console.log(this.uploadRows);
-      return;
-      var satirlar = [];
-      this.masrafDetay.Documents.forEach(s => {
-        if (s != document) {
-          satirlar.push(s);
-          //console.log(s);
+    },
+    async satirDuzenle(data) {
+      this.seciliSatir = data;
+      this.sendModel.saat = data.SAAT;
+      this.sendModel.tarih = moment(data.TARIH).format("YYYY/MM/DD");
+      this.sendModel.aciklama = data.ACIKLAMA;
+      this.eklePopup = true;
+      this.imageRows = [];
+      this.$refs.upload.filesx = [];
+      this.$refs.upload.srcs = [];
+      this.uploadRows = data.IMAGES.split("|");
+
+      for (var i = 0; i < this.uploadRows.length; i++) {
+        var cleanedUrl = this.uploadRows[i];
+
+        if (cleanedUrl.includes("https://document.d7ksuper.com")) {
+        } else {
+          this.uploadRows.splice(i, 1);
+          break;
         }
-      });
-      this.masrafDetay.Documents = [];
-      this.masrafDetay.Documents = satirlar;
+      }
     },
     resimAc(document) {
       this.seciliResim = "";
@@ -464,16 +366,8 @@ export default {
             this.$vs.loading.close();
             var satirlar = response.data.Data;
             for (var i = 0; i < satirlar.length; i++) {
-              if (i === satirlar.length - 1) {
-                //sonuncu satir
-                this.sendModel.images =
-                  this.sendModel.images + satirlar[i].DocumentName;
-              } else {
-                this.sendModel.images =
-                  this.sendModel.images + satirlar[i].DocumentName + "|";
-              }
+              this.imageRows.push(satirlar[i].DocumentName);
             }
-
             await this.satirSend();
           }
         })
@@ -487,6 +381,7 @@ export default {
           });
         });
     },
+    //Resim referans alanı çokladığı için image tek modelde upload yapılmalı çoğaltılırsa çoklama işi bozuyo
     async handleFileChange() {
       this.imageRows = this.$refs.upload.filesx;
       var sil = 0;
@@ -560,11 +455,13 @@ export default {
         });
     },
     async satirEkle() {
+      this.seciliSatir = "";
       this.sendModel.tarih = moment(new Date()).format("YYYY/MM/DD");
       this.sendModel.saat = moment(this.defaultSaat).format("HH:mm");
       this.sendModel.aciklama = "";
       this.sendModel.images = "";
       this.imageRows = [];
+      this.uploadRows = [];
       this.$refs.upload.filesx = [];
       this.$refs.upload.srcs = [];
       this.eklePopup = true;
@@ -582,9 +479,29 @@ export default {
         notify("Açıklama Boş Olamaz..!", "error", 3000);
         return;
       }
+
+      if (this.uploadRows.length > 0) {
+        for (var a = 0; a < this.uploadRows.length; a++) {
+          this.imageRows.push(this.uploadRows[a]);
+        }
+      }
+      var ressatirlar = this.imageRows;
+      this.sendModel.images = "";
+
+      for (var i = 0; i < ressatirlar.length; i++) {
+        if (ressatirlar[i] != "") {
+          this.sendModel.images = this.sendModel.images + ressatirlar[i] + "|";
+        }
+      }
+      var evrakNo = "";
       this.$vs.loading();
+      if (this.seciliSatir == "") {
+        evrakNo = "";
+      } else {
+        evrakNo = this.seciliSatir.EVRAKNO;
+      }
       var jsonmodel = {
-        EVRAKNO: "",
+        EVRAKNO: evrakNo,
         TARIH: moment(this.sendModel.tarih).format("yyyy/MM/DD"),
         SAAT: this.sendModel.saat,
         ACIKLAMA: this.sendModel.aciklama,
@@ -610,106 +527,9 @@ export default {
               color: "success",
               position: "top-center"
             });
-            this.dataSource
-              .store()
-              .insert({
-                EVRAKNO: response.data,
-                TARIH: this.sendModel.tarih,
-                SAAT: this.sendModel.saat,
-                ACIKLAMA: this.sendModel.aciklama
-              })
-              .then(() => this.dataSource.reload());
+            this.listele();
+
             this.eklePopup = false;
-            this.$vs.loading.close();
-          } else {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text:
-                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
-              color: "danger",
-              position: "top-center"
-            });
-
-            return;
-          }
-        })
-        .catch(response => {
-          this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
-            color: "danger",
-            position: "top-center"
-          });
-        });
-    },
-    async satirDuzenle(data) {
-      this.seciliSatir = data;
-      this.updateModel.saat = data.SAAT;
-      this.updateModel.tarih = moment(data.TARIH).format("YYYY/MM/DD");
-      this.updateModel.aciklama = data.ACIKLAMA;
-      this.updatePopup = true;
-      this.uploadRows = data.IMAGES.split("|");
-    },
-    async updateSend() {
-      if (this.updateModel.tarih == "" || this.updateModel.tarih == null) {
-        notify("Tarih Boş Olamaz..!", "error", 3000);
-        return;
-      }
-      if (
-        this.updateModel.saat == "" ||
-        this.updateModel.saat == null ||
-        this.updateModel.saat == "Invalid date"
-      ) {
-        notify("Saat Boş Olamaz..!", "error", 3000);
-        return;
-      }
-      if (
-        this.updateModel.aciklama == "" ||
-        this.updateModel.aciklama == null
-      ) {
-        notify("Açıklama Boş Olamaz..!", "error", 3000);
-        return;
-      }
-
-      this.$vs.loading();
-      var jsonmodel = {
-        EVRAKNO: this.seciliSatir.EVRAKNO,
-        TARIH: moment(this.updateModel.tarih).format("YYYY/MM/DD"),
-        SAAT: this.updateModel.saat,
-        ACIKLAMA: this.updateModel.aciklama,
-        IMAGES: this.updateModel.images
-      };
-
-      var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "VukaatKayitOlustur"
-      };
-
-      await this.$http
-        .post("Com/RunMacroWithAuth", request)
-        .then(response0 => {
-          var response = JSON.parse(response0.data.data);
-          if (response.result == true) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center"
-            });
-            this.dataSource.store()._array.forEach(a => {
-              if (a.EVRAKNO == this.seciliSatir.EVRAKNO) {
-                a.TARIH = moment(this.updateModel.tarih).format("YYYY/MM/DD");
-                a.SAAT = this.updateModel.saat;
-                a.ACIKLAMA = this.updateModel.aciklama;
-              }
-            });
-
-            this.updatePopup = false;
             this.$vs.loading.close();
           } else {
             this.$vs.loading.close();
