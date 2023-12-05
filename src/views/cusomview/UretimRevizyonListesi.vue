@@ -304,7 +304,7 @@
         <DxFilterRow :visible="true" />
         <DxFilterPanel :visible="true" />
         <DxColumn :width="60" data-field="ID" caption="ID" :visible="true" sort-order="desc" />
-
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
         <DxColumn
           :width="150"
           data-field="SAYAC_KOD"
@@ -316,6 +316,13 @@
           :width="120"
           data-field="KOD"
           caption="Ürün Kodu"
+          :allow-editing="false"
+          :visible="true"
+        />
+        <DxColumn
+          :width="240"
+          data-field="AD"
+          caption="Ürün Adı"
           :allow-editing="false"
           :visible="true"
         />
