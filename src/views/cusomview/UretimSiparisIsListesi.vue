@@ -158,6 +158,13 @@
           format="#,##0.###"
           data-type="number"
         ></DxColumn>
+         <DxColumn
+          data-field="STOK"
+          caption="DEPO STOĞU"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+        ></DxColumn>
         <DxColumn data-field="SF_UNIT" caption="BİRİM" :allow-editing="false"></DxColumn>
 
         <DxColumn
