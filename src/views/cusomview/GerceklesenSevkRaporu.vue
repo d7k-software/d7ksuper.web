@@ -31,8 +31,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
         >
-          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
-          <DxPaging :page-size="50" />
+          <DxPaging :enabled="false" />
           <DxColumnFixing :enabled="true" />
           <DxColumnChooser :enabled="true" />
           <DxGroupPanel :visible="true" />
