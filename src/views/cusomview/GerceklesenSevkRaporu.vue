@@ -276,10 +276,8 @@ export default {
     },
     async evrakYazdir(data) {
       var etiket = await this.etiketGetir("GerceklesenSevkRaporuFormu");
-
       var satirlar = data.data.items;
       var printContent = await this.icyazdir(etiket.labelData, satirlar);
-
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
@@ -294,20 +292,51 @@ export default {
       var satirlarArray = [];
       var satirTexts = "";
 
+      var groupedData = [];
+      satirlar.forEach(function(current) {
+        var existingItem = groupedData.find(item => item.KOD === current.KOD);
+
+        if (existingItem) {
+          existingItem.MIKTAR += current.MIKTAR;
+          existingItem.KASA += 1;
+        } else {
+          groupedData.push({
+            KOD: current.KOD,
+            AD: current.AD,
+            MIKTAR: current.MIKTAR,
+            BIRIM: current.BIRIM,
+            KASA: 1
+          });
+        }
+      });
+      var veriConvert = groupedData.map(function(item, index) {
+        return {
+          KOD: item.KOD,
+          AD: item.AD,
+          MIKTAR: item.MIKTAR,
+          BIRIM: item.BIRIM,
+          KASA: item.KASA
+        };
+      });
+
+      // Artık serino ve açıklama yok satırların toplanmış hali var
+      //satirlar yerine yeni data veriConvert
+
       var say = 0;
-      for (let i = 0; i < satirlar.length; i++) {
+      for (let i = 0; i < veriConvert.length; i++) {
         say = say + 1;
         yenisatir =
-          "<tr><th style='text-align: left;'>@SERINO</th><th style='text-align: left;'>@KOD</th><th style='text-align: left;'>@AD</th><th style='text-align: right;'>@MIKTAR</th><th style='text-align: center;'>@BIRIM</th><th style='text-align: left;'>@ACIKLAMA</th></tr>";
-        yenisatir = yenisatir.replaceAll("@SERINO", satirlar[i].SERINO);
-        yenisatir = yenisatir.replaceAll("@KOD", satirlar[i].KOD);
-        yenisatir = yenisatir.replaceAll("@AD", satirlar[i].AD);
+          "<tr><th style='text-align: left;'>@KOD</th><th style='text-align: left;'>@AD</th><th style='text-align: right;'>@MIKTAR</th><th style='text-align: center;'>@BIRIM</th><th style='text-align: right;'>@KASA</th></tr>";
+        //yenisatir = yenisatir.replaceAll("@SERINO", satirlar[i].SERINO);
+        yenisatir = yenisatir.replaceAll("@KOD", veriConvert[i].KOD);
+        yenisatir = yenisatir.replaceAll("@AD", veriConvert[i].AD);
 
-        yenisatir = yenisatir.replaceAll("@MIKTAR", satirlar[i].MIKTAR);
-        yenisatir = yenisatir.replaceAll("@BIRIM", satirlar[i].BIRIM);
-        yenisatir = yenisatir.replaceAll("@ACIKLAMA", satirlar[i].ACIKLAMA);
+        yenisatir = yenisatir.replaceAll("@MIKTAR", veriConvert[i].MIKTAR);
+        yenisatir = yenisatir.replaceAll("@KASA", veriConvert[i].KASA);
+        yenisatir = yenisatir.replaceAll("@BIRIM", veriConvert[i].BIRIM);
+        yenisatir = yenisatir.replaceAll("@ACIKLAMA", veriConvert[i].ACIKLAMA);
         satirTexts = satirTexts + yenisatir;
-        if (say == 35 || i == satirlar.length - 1) {
+        if (say == 20 || i == veriConvert.length - 1) {
           satirlarArray.push(satirTexts);
           satirTexts = "";
           say = 0;
