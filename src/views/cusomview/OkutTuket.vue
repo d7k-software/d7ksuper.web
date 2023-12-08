@@ -2473,13 +2473,14 @@ export default {
       this.$vs.loading();
       try {
         var request = {
-          FunctionName: "OperasyonBildirimStokYukleIndir",
-          MacroName: "D7KSUP012",
-          JsonParams: JSON.stringify(jsonmodel)
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "OperasyonBildirimStokYukleIndir"
         };
 
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
+          .post("Com/RunMacroWithAuth", request)
           .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
@@ -2606,13 +2607,14 @@ export default {
       this.$vs.loading();
       try {
         var request = {
-          FunctionName: "OperasyonBildirimStokYukleIndir",
-          MacroName: "D7KSUP012",
-          JsonParams: JSON.stringify(jsonmodel)
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "OperasyonBildirimStokYukleIndir"
         };
 
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
+          .post("Com/RunMacroWithAuth", request)
           .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
@@ -2745,13 +2747,14 @@ export default {
       this.$vs.loading();
       try {
         var request = {
-          FunctionName: "OperasyonBildirimStokYukleIndir",
-          MacroName: "D7KSUP012",
-          JsonParams: JSON.stringify(jsonmodel)
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "OperasyonBildirimStokYukleIndir"
         };
 
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
+          .post("Com/RunMacroWithAuth", request)
           .then(response => {
             if (response.data.succeeded == false) {
               this.$vs.dialog({
@@ -2802,13 +2805,14 @@ export default {
       this.$vs.loading();
       try {
         var request = {
-          FunctionName: "OperasyonBildirimBarkodCikis",
-          MacroName: "D7KSUP012",
-          JsonParams: JSON.stringify(jsonmodel)
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "OperasyonBildirimBarkodCikis"
         };
 
         await this.$http
-          .post("Com/MacroRunnerWithAuth", request)
+          .post("Com/RunMacroWithAuth", request)
           .then(response => {
             if (response.data.succeeded == false) {
               this.stokKontrol = "";

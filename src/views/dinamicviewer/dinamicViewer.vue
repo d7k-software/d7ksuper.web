@@ -589,6 +589,10 @@
     <gerceklesen-sevk-raporu v-if="type == 0 && comp.key == 'GerceklesenSevkRaporu'" :comp="comp" />
 
     <okut-tuket v-if="type == 0 && comp.key == 'OkutTuket'" :comp="comp" />
+    <okut-tuket-indirilen-stoklar
+      v-if="type == 0 && comp.key == 'OkutTuketIndirilenStoklar'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -725,9 +729,11 @@ export default {
 
     "okut-tuket": () =>
       import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
-    "gerceklesen-sevk-raporu": () =>
+    "okut-tuket": () =>
+      import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
+    "okut-tuket-indirilen-stoklar": () =>
       import(
-        /*webpackChunkName:"GerceklesenSevkRaporu"*/ "../cusomview/GerceklesenSevkRaporu.vue"
+        /*webpackChunkName:"OkutTuketIndirilenStoklar"*/ "../cusomview/OkutTuketIndirilenStoklar.vue"
       ),
     "vukuat-tutanak-kayit": () =>
       import(

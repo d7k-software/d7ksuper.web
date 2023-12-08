@@ -884,6 +884,7 @@ export default {
       this.$vs.loading();
 
       var jsonmodel = {
+        EVRAKNO: "",
         MUSTERIADI: this.secilenMusteri.AD,
         MUSTERIKODU: this.secilenMusteri.KOD,
         KOD: this.secilenUrun.KOD,
