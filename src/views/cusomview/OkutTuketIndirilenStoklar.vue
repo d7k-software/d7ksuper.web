@@ -51,23 +51,20 @@
             caption="TARIH"
             alignment="left"
             data-type="date"
-            format="yyyy/MM/dd HH:mm"
+            format="dd/MM/yyyy"
+          />
+          <DxColumn
+            width="250px"
+            data-field="SAAT"
+            caption="SAAT"
+            data-type="date"
+            format="HH:mm"
+            alignment="left"
           />
 
-          <DxColumn width="290px" data-field="KOD" caption="Stok Kodu" alignment="left" />
-          <DxColumn data-field="AD" caption="AD" alignment="left" :allow-editing="false" />
           <DxColumn
-            width="200px"
-            data-field="SF_MIKTAR"
-            caption="MIKTAR"
-            alignment="right"
-            format="#,##0.00"
-            :allow-editing="false"
-          />
-          <DxColumn
-            width="200px"
-            data-field="SF_SF_UNIT"
-            caption="BİRİM"
+            data-field="GERALINANDEPO"
+            caption="Geri Alınan Depo"
             alignment="left"
             :allow-editing="false"
           />
@@ -117,7 +114,6 @@ import "vue2-datepicker/index.css";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 import vSelect from "vue-select";
 import etiketServisi from "../../etiketServisi.js";
 
@@ -128,7 +124,6 @@ export default {
     DxDataGrid,
     DxColumn,
     DxExport,
-    vSelect,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
@@ -137,7 +132,6 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxSelection,
-    GrupPopup,
     DxPager,
     DxPaging,
     DxEditing
@@ -158,7 +152,7 @@ export default {
   computed: {},
   mounted() {},
   methods: {
-    async listelex() {
+    async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -168,7 +162,7 @@ export default {
 
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "UretimFisiGetir" /* BU ALAN DEĞİŞECEK */
+        queryKey: "OkutTuketindirilenStoklarListele" /* BU ALAN DEĞİŞECEK */
       };
 
       await this.$http
@@ -193,10 +187,10 @@ export default {
             // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket, 6. auto (aktif/pasif)
             etiketServisi.evrakSec(
               "",
-              "GetStok20E",
-              "GetStok20T",
+              "OkutTuketindirilenStoklarListeleGetStok26E",
+              "GetStok26T",
               "",
-              "GetStok20T",
+              "GetStok26T",
               "pasif"
             );
 
@@ -218,10 +212,10 @@ export default {
       if (evrakno != "") {
         etiketServisi.evrakSec(
           evrakno,
-          "GetStok20E",
-          "GetStok20T",
+          "OkutTuketindirilenStoklarListeleGetStok26E",
+          "GetStok26T",
           "",
-          "GetStok20T",
+          "GetStok26T",
           "aktif"
         );
         emitter.emit("EvrakGoruntuleAc", evrakno.trim());
