@@ -1,7 +1,7 @@
 <template>
   <div class>
-    <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full sm:w-1/12">
+    <div class="vx-row" style="margin: 0 !important" >
+      <div class="vx-col w-full sm:w-1/12" style="padding-right: 0px;padding-left: 0px !important">
         <div class="vx-row">
           <div class="vx-col w-full sm:w-6/12">
             <div class="vx-row">
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-2/12">
+      <div class="vx-col w-full sm:w-2/12" style="padding-right: 0px;padding-left: 0px !important">
         <div class="vx-row" style>
           <div
             class="vx-col w-full lg:w-3/12"
@@ -147,9 +147,9 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-9/12">
+      <div class="vx-col w-full sm:w-9/12" style="padding-right: 0px;padding-left: 0px !important">
         <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-1/12">
+          <div class="vx-col w-full lg:w-1/12" style="padding-right: 0px;padding-left: 0px !important">
             <vs-input
               disabled
               label="Evrak No"
@@ -158,7 +158,7 @@
             />
           </div>
 
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-5/12" style="padding-right: 0px;padding-left: 5px !important">
             <label style="color: red">Ürün Seçiniz</label>
             <v-select
               label="AD"
@@ -178,7 +178,7 @@
               </template>
             </v-select>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-4/12" style="padding-right: 0px;padding-left: 5px !important">
             <div class="w-full">
               <vs-input
                 v-model="BOMU01E.ACIKLAMA"
@@ -188,18 +188,19 @@
               />
             </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <div class="vx-row">
-              <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-2/12" style="padding-right: 0px;padding-left: 5px !important">
+            <div class="vx-row" >
+              <div class="vx-col w-full lg:w-6/12" style="padding-right: 0px;padding-left: 15px !important">
                 <vs-input
                   v-model="BOMU01E.MAMULMIKTAR"
                   label="Mamul Miktar"
+                  label-position="up"
                   class="w-full"
                   autocomplete="nope"
                   type="number"
                 />
               </div>
-              <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full lg:w-6/12" style="padding-right: 0px;padding-left: 0px !important">
                 <vs-select
                   :options="aktifpasif"
                   width="100%"
@@ -1118,3 +1119,5 @@ export default {
   },
 };
 </script>
+
+
