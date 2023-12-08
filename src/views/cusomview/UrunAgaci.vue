@@ -171,10 +171,10 @@
             >
               <template slot="no-options">Ürün ara..</template>
               <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
+                <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
               </template>
               <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
+                <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
               </template>
             </v-select>
           </div>
@@ -998,8 +998,12 @@ export default {
       }
     },
     async urunAgaci(dissecilenUrun) {
+      console.log(dissecilenUrun);
       if (dissecilenUrun.EVRAKNO != "" && dissecilenUrun.EVRAKNO != null) {
-        this.evrakYukle(dissecilenUrun.EVRAKNO, "");
+        if (dissecilenUrun.EVRAKNO.trim() != "" ) {
+          this.evrakYukle(dissecilenUrun.EVRAKNO, "");
+          
+        }
       }
     },
     urunonSearch(search, loading) {
