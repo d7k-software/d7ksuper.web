@@ -2797,7 +2797,7 @@ export default {
         }
       }
       var jsonmodel = {
-        SERINO: this.stokKontrol,
+        SERINO: this.stokKontrol.trim(),
         KARSILAMA_AMBARI: karsilamaAmbari,
         KODLAR: satir,
         IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU
@@ -2946,7 +2946,7 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.barcodeCode.toString()
+            value: this.barcodeCode.trim()
           },
           {
             key: "@KRITER2",
@@ -3519,14 +3519,15 @@ export default {
       };
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
-        FunctionName: "UretimFisiOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "OkutTuketUretimFisiOlustur"
       };
 
       this.$vs.loading();
       await this.$http
-        .post("Com/MacroRunnerWithAuth", request)
+        .post("Com/RunMacroWithAuth", request)
         .then(async response0 => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {

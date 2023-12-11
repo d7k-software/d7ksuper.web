@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
       <div
@@ -18,9 +18,7 @@
           class="lg:w-2/12 sm:w-2/12 md:w-2/12"
           style="height: %100px; float: right !important"
           @click="listele"
-        >
-          Listele</vs-button
-        >
+        >Listele</vs-button>
       </div>
     </div>
 
@@ -46,17 +44,9 @@
         :column-min-width="50"
       >
         >
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" allowed-page-sizes="0" :show-info="true" />
         <DxSummary>
-          <DxTotalItem
-            column="createDate"
-            summary-type="sum"
-            value-format="#00.00.00"
-          />
+          <DxTotalItem column="createDate" summary-type="sum" value-format="#00.00.00" />
         </DxSummary>
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
@@ -67,9 +57,7 @@
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <template #writerowcell="{ data }">
-          <div>
-            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
-          </div>
+          <div>{{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}</div>
         </template>
       </DxDataGrid>
     </div>
@@ -94,17 +82,9 @@
         :column-min-width="50"
       >
         >
-        <DxPager
-          :show-page-size-selector="true"
-          allowed-page-sizes="0"
-          :show-info="true"
-        />
+        <DxPager :show-page-size-selector="true" allowed-page-sizes="0" :show-info="true" />
         <DxSummary>
-          <DxTotalItem
-            column="createDate"
-            summary-type="sum"
-            value-format="#00.00.00"
-          />
+          <DxTotalItem column="createDate" summary-type="sum" value-format="#00.00.00" />
         </DxSummary>
         <DxColumnFixing :enabled="true" />
         <DxColumnChooser :enabled="true" />
@@ -115,9 +95,7 @@
         <DxGrouping :auto-expand-all="true" />
         <DxExport :enabled="true" :allow-export-selected-data="true" />
         <template #writerowcell="{ data }">
-          <div>
-            {{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}
-          </div>
+          <div>{{ data.data.KOD + " " + data.data.KOD2 + " " + data.data.KOD3 }}</div>
         </template>
       </DxDataGrid>
     </div>
@@ -149,7 +127,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -190,13 +168,13 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import axios from "axios";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -251,7 +229,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
@@ -261,7 +239,7 @@ export default {
         { dataField: "MAKTX[_text]", caption: "Ürün Adı" },
         { dataField: "LABST[_text]", caption: "LABST" },
         { dataField: "MEINS[_text]", caption: "MEINS" },
-        { dataField: "OMENG[_text]", caption: "OMENG" },
+        { dataField: "OMENG[_text]", caption: "OMENG" }
       ],
       columns2: [
         { dataField: "MATNR[_text]", caption: "Ürün Kodu" },
@@ -270,10 +248,10 @@ export default {
         { dataField: "KUNNR[_text]", caption: "KUNNR" },
         { dataField: "FKIMG[_text]", caption: "FKIMG" },
         { dataField: "VRKME[_text]", caption: "VRKME" },
-        { dataField: "FKDAT[_text]", caption: "FKDAT" },
+        { dataField: "FKDAT[_text]", caption: "FKDAT" }
       ],
 
-      dataSource: null,
+      dataSource: null
     };
   },
 
@@ -290,7 +268,7 @@ export default {
 
       this.kriterler1 = {
         metin1: responseParam1.data,
-        queryKey: "UcantaySisnetSistem10",
+        queryKey: "UcantaySisnetSistem10"
       };
 
       var response = await this.$http.post(
@@ -303,8 +281,8 @@ export default {
         "GenelAmacli/GetByRef01?ref01=UcantaySisnetSistemStokDevirRaporu"
       );
 
-      satirlar.forEach((or) => {
-        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
+      satirlar.forEach(or => {
+        var dbdat = responseData.data.filter(s => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
         or.KOD2 =
           dbdat.reftexT05 == null || dbdat.reftexT05 == ""
@@ -331,7 +309,7 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 0, //0 POST //1 GET
         ResourceKey: "SistemPazarlamaSOAP", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
       };
 
       //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
@@ -349,7 +327,7 @@ export default {
       //iskeletin RowValues kısmına gelecek değerin iskeleti.
       var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
 
-      satirlar.forEach((item) => {
+      satirlar.forEach(item => {
         if (item.KOD != null && item.KOD != "") {
           var row1 = reqDataRowValue.replace(
             "@Parameter",
@@ -415,18 +393,18 @@ export default {
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "ReqData",
-        Value: reqDataValue,
+        Value: reqDataValue
       }); //Burada SOAP için gidecek isteğin datası
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "UrlPath",
         Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding",
+          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding"
       }); //Burada hedef controller vermek gibi çünkü sistemdeki url ana url buda devamı olamlı
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "SOAPAction",
-        Value: "",
+        Value: ""
       });
       var soapResult = await this.$http.post(
         "Resource/Rc",
@@ -436,7 +414,7 @@ export default {
       var cleanJson = convert.xml2js(soapResult.data, {
         compact: true,
         trim: true,
-        nativeType: true,
+        nativeType: true
       });
       var ZKR_SAP_TO_UCT_TT01 =
         cleanJson["soap-env:Envelope"]["soap-env:Body"][
@@ -451,8 +429,8 @@ export default {
 
       this.dataSource = ZKR_SAP_TO_UCT_TT02.item;
       this.dataSource2 = ZKR_SAP_TO_UCT_TT01.item;
-    },
-  },
+    }
+  }
 };
 </script>
 <style lang="scss">

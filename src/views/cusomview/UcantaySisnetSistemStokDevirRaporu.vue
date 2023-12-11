@@ -1021,6 +1021,7 @@ export default {
         });
 
         this.sistemStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
+        console.log(this.sistemStoklar);
         this.sistemSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
       } catch (e) {
         console.log(e);

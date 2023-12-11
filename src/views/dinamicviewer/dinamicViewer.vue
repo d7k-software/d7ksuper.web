@@ -728,6 +728,10 @@ export default {
 
     // D7K Sayfaları
 
+    "gerceklesen-sevk-raporu": () =>
+      import(
+        /*webpackChunkName:"GerceklesenSevkRaporu"*/ "../cusomview/GerceklesenSevkRaporu.vue"
+      ),
     "operasyon-fire-bildirim": () =>
       import(
         /*webpackChunkName:"OperasyonFireBildirim"*/ "../cusomview/OperasyonFireBildirim.vue"
