@@ -593,6 +593,7 @@
       v-if="type == 0 && comp.key == 'OkutTuketIndirilenStoklar'"
       :comp="comp"
     />
+    <operasyon-fire-bildirim v-if="type == 0 && comp.key == 'OperasyonFireBildirim'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -727,6 +728,10 @@ export default {
 
     // D7K Sayfaları
 
+    "operasyon-fire-bildirim": () =>
+      import(
+        /*webpackChunkName:"OperasyonFireBildirim"*/ "../cusomview/OperasyonFireBildirim.vue"
+      ),
     "okut-tuket": () =>
       import(/*webpackChunkName:"OkutTuket"*/ "../cusomview/OkutTuket.vue"),
     "okut-tuket": () =>
