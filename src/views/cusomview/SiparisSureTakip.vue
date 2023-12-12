@@ -122,7 +122,7 @@
                       v-if="data.data.SATIRID == null"
                       size="small"
                       color="success"
-                      @click="()=>{seciliSatir=data.data;popupVardiyaSec=true;}"
+                      @click="uretimBaslatKontrol(data.data)"
                     >Üretim Başlat</vs-button>
                     <vs-button
                       class="w-full"
@@ -1002,491 +1002,551 @@ export default {
       this.popupPersonelSebepler = true;
     },
     async vardiyaBasla(vardiya) {
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipVardiyaBaslat",
-        args: [
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@STATU",
-            value: this.seciliSatir.STATU
-          },
-          {
-            key: "@VARDIYA",
-            value: vardiya.KOD
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.seciliSatir.OPERATORKOD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: this.seciliSatir.DURSEBEPAD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: this.seciliSatir.DURSEBEPKOD
-          },
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipVardiyaBaslat",
+          args: [
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@STATU",
+              value: this.seciliSatir.STATU
+            },
+            {
+              key: "@VARDIYA",
+              value: vardiya.KOD
+            },
+            {
+              key: "@OPERATORKOD",
+              value: this.seciliSatir.OPERATORKOD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: this.seciliSatir.DURSEBEPAD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: this.seciliSatir.DURSEBEPKOD
+            },
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.popupVardiyaSecbasla = false;
-          if (response.status == 200) {
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.popupVardiyaSecbasla = false;
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.VARDIYA = vardiya.KOD;
+                  a.VARDIYA_STATU = "";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                }
+              });
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.VARDIYA = vardiya.KOD;
-                a.VARDIYA_STATU = "";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-              }
-            });
             this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async vardiyaBitir() {
-      this.$vs.loading();
-      this.popupVardiyaBitir = false;
-      var request = {
-        queryKey: "SiparisSureTakipVardiyaBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: "BITTI"
-          }
-        ]
-      };
-      this.$vs.loading();
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.VARDIYA_STATU = "BITTI";
-                a.BITISTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-              }
-            });
-          }
-          this.$vs.loading.close();
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
         });
+      } else {
+        this.$vs.loading();
+        this.popupVardiyaBitir = false;
+        var request = {
+          queryKey: "SiparisSureTakipVardiyaBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: "BITTI"
+            }
+          ]
+        };
+        this.$vs.loading();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.VARDIYA_STATU = "BITTI";
+                  a.BITISTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                }
+              });
+            }
+            this.$vs.loading.close();
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+          });
+      }
     },
     async durusBitir() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipDurusBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@STATU",
-            value: "U"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.seciliSatir.OPERATORKOD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipDurusBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@STATU",
+              value: "U"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATORKOD",
+              value: this.seciliSatir.OPERATORKOD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "U";
+                  a.DURSEBEPKOD = "";
+                  a.DURSEBEPAD = "";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "U";
+                  this.seciliSatir.DURSEBEPKOD = "";
+                  this.seciliSatir.DURSEBEPAD = "";
+                }
+              });
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "U";
-                a.DURSEBEPKOD = "";
-                a.DURSEBEPAD = "";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "U";
-                this.seciliSatir.DURSEBEPKOD = "";
-                this.seciliSatir.DURSEBEPAD = "";
-              }
-            });
             this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async durusBaslat(durus) {
-      this.seciliSatir.DURSEBEPAD = durus.DURSEBEPAD;
-      this.seciliSatir.DURSEBEPKOD = durus.DURSEBEPKOD;
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipDurusBaslat",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@STATU",
-            value: "D"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.seciliSatir.OPERATORKOD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: this.seciliSatir.DURSEBEPKOD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: this.seciliSatir.DURSEBEPAD
-          },
-          {
-            key: "@D7KUSER",
-            value: this.seciliSatir.JOBNO
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.seciliSatir.DURSEBEPAD = durus.DURSEBEPAD;
+        this.seciliSatir.DURSEBEPKOD = durus.DURSEBEPKOD;
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipDurusBaslat",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@STATU",
+              value: "D"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATORKOD",
+              value: this.seciliSatir.OPERATORKOD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: this.seciliSatir.DURSEBEPKOD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: this.seciliSatir.DURSEBEPAD
+            },
+            {
+              key: "@D7KUSER",
+              value: this.seciliSatir.JOBNO
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
-            this.popupDurusSec = false;
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "D";
-                a.DURSEBEPKOD = durus.DURSEBEPKOD;
-                a.DURSEBEPAD = durus.DURSEBEPAD;
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "D";
-              }
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.popupDurusSec = false;
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "D";
+                  a.DURSEBEPKOD = durus.DURSEBEPKOD;
+                  a.DURSEBEPAD = durus.DURSEBEPAD;
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "D";
+                }
+              });
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
             });
             this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async hazirlikBitir() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipAyarBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@STATU",
-            value: "U"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.seciliSatir.OPERATORKOD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipAyarBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@STATU",
+              value: "U"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATORKOD",
+              value: this.seciliSatir.OPERATORKOD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.$vs.loading.close();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.$vs.loading.close();
 
-          if (response.status == 200) {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "U";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "U";
+                }
+              });
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "U";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "U";
-              }
-            });
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
+            this.$vs.loading.close();
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async hazirlıkBaslat() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipAyarBaslat",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@STATU",
-            value: "A"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.seciliSatir.OPERATORKOD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipAyarBaslat",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@STATU",
+              value: "A"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATORKOD",
+              value: this.seciliSatir.OPERATORKOD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.$vs.loading.close();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.$vs.loading.close();
 
-          if (response.status == 200) {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "A";
+
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "A";
+                }
+              });
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "A";
-
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "A";
-              }
-            });
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
+            this.$vs.loading.close();
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     // Üretim Bitirebilir mi Kontrolü Var ?
     async uretimBitirebilirmi2() {
@@ -1562,51 +1622,75 @@ export default {
         });
     },
     async uretimBitir() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "SiparisSureTakipBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@D7KUSER",
-            value: this.username
-          }
-        ]
-      };
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "SiparisSureTakipBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@D7KUSER",
+              value: this.username
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              this.uretimBitirPopup = false;
+              var satirlar = this.dataSource.store()._array;
+              var satir = satirlar.filter(
+                s => s.SATIRID == this.seciliSatir.SATIRID
+              );
+              satir[0].STATU = "B";
+              satir[0].VARDIYA_STATU = "";
+              this.selectedTab = 0;
+              this.divDisplay = "none";
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            this.uretimBitirPopup = false;
-            var satirlar = this.dataSource.store()._array;
-            var satir = satirlar.filter(
-              s => s.SATIRID == this.seciliSatir.SATIRID
-            );
-            satir[0].STATU = "B";
-            satir[0].VARDIYA_STATU = "";
-            this.selectedTab = 0;
-            this.divDisplay = "none";
             this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
+      }
+    },
+    async uretimBaslatKontrol(data) {
+      this.seciliSatir = data;
+      var cevap = await this.baslatGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
         });
+      } else {
+        this.popupVardiyaSec = true;
+      }
     },
     async uretimBaslat(operator, detay) {
       detay.BASLANGICTARIH = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
@@ -1686,20 +1770,30 @@ export default {
         });
     },
     async detayGit(detay) {
-      this.seciliSatir = "";
-      this.seciliSatir = detay;
-      this.divDisplay = "block";
-      this.selectedTab = 1;
+      var cevap = await this.aralikGuncelmi(detay);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.seciliSatir = "";
+        this.seciliSatir = detay;
+        this.divDisplay = "block";
+        this.selectedTab = 1;
 
-      await this.hammaddeleriGetir(detay.EVRAKNO);
-      await this.sebepleriGetir();
-      await this.duruslariGetir();
-      this.$vs.notify({
-        title: "Başarılı",
-        text: "İşlem Başarılıdır.",
-        color: "success",
-        position: "top-center"
-      });
+        await this.hammaddeleriGetir(detay.EVRAKNO);
+        await this.sebepleriGetir();
+        await this.duruslariGetir();
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "İşlem Başarılıdır.",
+          color: "success",
+          position: "top-center"
+        });
+      }
     },
     async hammaddeleriGetir(evrakNo) {
       this.$vs.loading();
@@ -1874,6 +1968,53 @@ export default {
       } else if (VARDIYA_STATU == "") {
         return "#ffffff";
       }
+    },
+    // hem update hem insert kontrolu
+    async aralikGuncelmi(data) {
+      var request = {
+        queryKey: "SiparisSureTakipCiftlemeAra",
+        args: [
+          {
+            key: "@ID",
+            value: data.SATIRID.toString() //"2468"
+          },
+          {
+            key: "@EVRAKNO",
+            value: data.EVRAKNO
+          },
+          {
+            key: "@D7KUSER",
+            value: this.username
+          }
+        ]
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      return cevap;
+    },
+    async baslatGuncelmi(data) {
+      var request = {
+        queryKey: "SiparisSureTakipCiftlemeBaslangic",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: data.EVRAKNO
+          },
+          {
+            key: "@D7KUSER",
+            value: this.username
+          }
+        ]
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      return cevap;
     }
   },
   created() {
