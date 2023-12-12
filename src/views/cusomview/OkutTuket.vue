@@ -307,6 +307,14 @@
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
                     <span>İş İstasyonu</span>
                   </div>
+                  <div class="vx-col sm:w-2/12">
+                    <vs-input
+                      class="w-full"
+                      placeholder="Bant / Tezgah"
+                      disabled
+                      v-model="detayGor.istasyonKod"
+                    />
+                  </div>
                   <div class="vx-col sm:w-4/12">
                     <vs-input
                       class="w-full"
@@ -315,14 +323,14 @@
                       v-model="detayGor.istasyonAd"
                     />
                   </div>
-                  <div class="vx-col sm:w-1/12"></div>
-                  <div class="vx-col sm:w-5/12"></div>
+
+                  <div class="vx-col sm:w-4/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col w-full sm:w-2/12" style="margin-top: 7px">
                     <span>Üretim/İş Emri</span>
                   </div>
-                  <div class="vx-col sm:w-4/12">
+                  <div class="vx-col sm:w-6/12">
                     <vs-input
                       class="w-full"
                       placeholder="Operasyon"
@@ -331,17 +339,15 @@
                       v-model="detayGor.evrakNo"
                     />
                   </div>
-                  <div class="vx-col sm:w-1/12">
-                    <span></span>
-                  </div>
-                  <div class="vx-col sm:w-5/12"></div>
+
+                  <div class="vx-col sm:w-4/12"></div>
                 </div>
 
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
                     <span>Vardiya</span>
                   </div>
-                  <div class="vx-col sm:w-4/12">
+                  <div class="vx-col sm:w-6/12">
                     <vs-input
                       class="w-full"
                       placeholder="Vardiya"
@@ -350,16 +356,16 @@
                     />
                   </div>
 
-                  <div class="vx-col sm:w-6/12"></div>
+                  <div class="vx-col sm:w-4/12"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 12px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
                     <span>KOD</span>
                   </div>
-                  <div class="vx-col sm:w-4/12">
+                  <div class="vx-col sm:w-6/12">
                     <vs-input class="w-full" placeholder="KOD" disabled v-model="detayGor.urunKod" />
                   </div>
-                  <div class="vx-col sm:w-6/12" style="margin-top: 7px"></div>
+                  <div class="vx-col sm:w-4/12" style="margin-top: 7px"></div>
                 </div>
                 <div class="vx-row" style="margin-top: 10px">
                   <div class="vx-col sm:w-2/12" style="margin-top: 7px">
@@ -3180,12 +3186,14 @@ export default {
           };
           var jsonconvert = JSON.stringify(jsonmodel);
           var request = {
-            FunctionName: "FireFisiOlustur",
-            MacroName: "D7KSUP010",
-            JsonParams: jsonconvert
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "OperasyonIcFireFisiOlustur"
           };
+
           await this.$http
-            .post("Com/MacroRunnerWithAuth", request)
+            .post("Com/RunMacroWithAuth", request)
             .then(response0 => {
               var response = JSON.parse(response0.data.data);
 
