@@ -1,7 +1,14 @@
 <template>
   <div class="hello">
     <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
+      <div class="vx-col w-full lg:w-5/12">
+        <h4 style="margin-top:30px">
+          <b style="color:red !important">ÖNEMLİ:</b> Bu alanda Farklı Operasyonlara Aynı Anda Bildirim Yapamazsınız..!
+        </h4>
+      </div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+        <!-- <vs-button class="w-full" @click="depolariGetir()">Depoları Yenile</vs-button> -->
+      </div>
       <div class="vx-col w-full lg:w-3/12">
         <vs-select
           autocomplete
@@ -13,8 +20,8 @@
         >
           <vs-select-item
             :key="index"
-            :value="item.KOD"
-            :text="item.KOD + ' - ' + item.AD"
+            :value="item"
+            :text="item.DEPO + ' - ' + item.AD"
             v-for="(item, index) in depolar"
           />
         </vs-select>
@@ -70,6 +77,13 @@
           <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
 
           <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" />
+
+          <DxColumn
+            data-field="VRI_VR_R3"
+            :group-index="0"
+            caption="Tezgah Operasyon"
+            :allow-editing="false"
+          />
 
           <DxColumn
             data-field="SF_MIKTAR"
@@ -426,7 +440,8 @@ export default {
       });
 
       this.kriterler1 = {
-        metin1: this.selectedDepo,
+        metin1: this.selectedDepo.DEPO,
+        metin2: this.selectedDepo.AD,
         queryKey: "OperasyonFireBildirimStokGetir"
       };
       await this.$http
@@ -472,12 +487,12 @@ export default {
     },
     async isemriGetir() {
       var satirlar = this.depolar;
-      var satir = "";
-      for (var i = 0; i < satirlar.length; i++) {
-        if (satirlar[i].KOD == this.selectedDepo) {
-          satir = satirlar[i].AD;
-        }
-      }
+      var satir = this.selectedDepo.AD;
+      // for (var i = 0; i < satirlar.length; i++) {
+      //   if (satirlar[i].KOD == this.selectedDepo) {
+      //     satir = satirlar[i].AD;
+      //   }
+      // }
 
       this.kriterler1 = {
         metin1: satir,

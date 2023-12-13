@@ -1820,6 +1820,116 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Aktif Tezgahlar"
+      height="auto"
+      :active.sync="popupaktifTezgah"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="aktifTezgahlardataSource"
+            :remote-operations="false"
+            :column-min-width="50"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :show-row-lines="true"
+            :show-column-lines="true"
+            :show-borders="true"
+          >
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="false" />
+            <DxSelection mode="single" :width="40" />
+            <DxColumn data-field="JOBNO" caption="Üretim Emri" :width="180" :allow-editing="false" />
+            <DxColumn data-field="TEZGAH" caption="Tezgah" :allow-editing="false" />
+            <DxColumn
+              data-field="STATU"
+              caption="Durum"
+              :width="160"
+              cell-template="statuTemplate"
+            />
+            <template #statuTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <div>
+                  <vs-chip
+                    transparent
+                    color="success"
+                    v-if="
+                        data.data.STATU == 'U' && data.data.VARDIYA_STATU == ''
+                      "
+                  >Üretim Başladı</vs-chip>
+                  <vs-chip
+                    transparent
+                    color="danger"
+                    v-if="
+                        data.data.STATU == 'D' && data.data.VARDIYA_STATU == ''
+                      "
+                  >Duraklamada</vs-chip>
+                  <vs-chip
+                    transparent
+                    color="warning"
+                    v-if="
+                        data.data.STATU == 'A' && data.data.VARDIYA_STATU == ''
+                      "
+                  >Hazırlık Yapılıyor</vs-chip>
+                  <vs-chip
+                    transparent
+                    color="danger"
+                    v-if="data.data.VARDIYA_STATU == 'BITTI'"
+                  >Vardiya Başlatılmayı Bekliyor</vs-chip>
+                </div>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full lg:w-9/12"></div>
+        <div class="vx-col w-full lg:w-3/12" v-if="satirSayisi<baslatmaSayisi">
+          <vs-button
+            color="danger"
+            class="w-full"
+            @click="yeniUretimBaslaOperasyonSec()"
+          >Yeni Üretim Başlat</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Kullanabileceğiniz Operasyonlar"
+      height="auto"
+      :active.sync="popupOperasyonSec"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <table v-for="operasyon in operasyonlar">
+            <tr>
+              <th class="header" style="border: none !important">
+                <vs-button
+                  class="w-full"
+                  @click="yinedeUretimBaslat(operasyon.KOD)"
+                >{{ operasyon.KOD + " - " + operasyon.AD }}</vs-button>
+              </th>
+            </tr>
+          </table>
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+    </vs-popup>
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <qr-code
@@ -2132,6 +2242,17 @@ export default {
         birim: "",
         miktar: 0
       },
+      //
+      popupaktifTezgah: false,
+      popupOperasyonSec: false,
+      operasyonlar: [],
+      satirSayisi: 0,
+      baslatmaSayisi: 0,
+      aktifTezgahlardataSource: new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      }),
       //Uretim Palet Etiketi Koli Barkodu
       koliPaletBarcode: "",
       PaletMusteriKod: "",
@@ -2166,6 +2287,247 @@ export default {
   },
 
   methods: {
+    // hem update hem insert kontrolu
+    async aralikGuncelmi(data) {
+      var request = {
+        queryKey: "LogoOperasyonBildirimCiftlemeAra",
+        args: [
+          {
+            key: "@ID",
+            value: data.SATIRID.toString() //"2468"
+          },
+          {
+            key: "@TEZGAH",
+            value: data.IS_ISTASYONU.trim()
+          },
+          {
+            key: "@OPERASYON",
+            value: data.OPERASYON
+          }
+        ]
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      return cevap;
+    },
+    async baslatGuncelmi(data) {
+      var request = {
+        queryKey: "LogoOperasyonBildirimCiftlemeBaslangic",
+        args: [
+          {
+            key: "@TEZGAH",
+            value: data.IS_ISTASYONU.trim()
+          }
+        ]
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      return cevap;
+    },
+    //
+    //Eğer Bir tezgah da aktif iş varsa maks 3 işe kadar başlatma yapabilir
+    async yeniUretimBaslaOperasyonSec() {
+      var request = {
+        queryKey: "LogoOperasyonBildirimOperasyonlariGetir",
+        args: [
+          {
+            key: "@TEZGAH",
+            value: this.seciliSatir.IS_ISTASYONU.trim()
+          }
+        ]
+      };
+      await this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          if (response.status == 200) {
+            var cevap = JSON.parse(response.data.data.dataJson);
+            console.log(cevap);
+            this.operasyonlar = cevap;
+            this.popupaktifTezgah = false;
+            this.popupOperasyonSec = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    async yeniUretimBaslat(operasyonKOD) {
+      this.seciliSatir.VARDIYA = this.seciliSatir.LOGO_VARDIYA;
+      this.seciliVardiya = this.seciliSatir.LOGO_VARDIYA;
+
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+
+      this.$vs.loading();
+
+      var request = {
+        queryKey: "LogoOperasyonBildirimUretimBasla",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.EVRAKNO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: ""
+          },
+          {
+            key: "@URETIM_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@FIRE_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+          },
+          {
+            key: "@BITISTARIH",
+            value: ""
+          },
+          {
+            key: "@STATU",
+            value: "U"
+          },
+          {
+            key: "@VARDIYA",
+            value: this.seciliSatir.VARDIYA
+          },
+          {
+            key: "@OPERATOR",
+            value: this.seciliSatir.CALISAN_AD
+          },
+          {
+            key: "@DURSEBEPAD",
+            value: ""
+          },
+          {
+            key: "@DURSEBEPKOD",
+            value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@TEZGAH",
+            value: this.seciliSatir.IS_ISTASYONU
+          },
+          {
+            key: "@OPERASYON",
+            value: operasyonKOD
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
+            this.dataSource.store()._array.forEach(a => {
+              if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
+                a.SATIRID = cevap[0].ID;
+                a.STATU = "U";
+                this.seciliSatir.STATU = "U";
+                this.seciliSatir.VARDIYA_STATU = "";
+                this.seciliSatir.SATIRID = cevap[0].ID;
+                a.BASLANGICTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+              }
+            });
+            if (this.tabIndex == 0) {
+              this.tabIndex = 1;
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async yinedeUretimBaslat(operasyonKOD) {
+      this.popupOperasyonSec = false;
+      this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
+      this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
+      this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
+
+      this.detayGor.operator = this.seciliSatir.OPERATOR;
+      this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
+      this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
+      this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
+      this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
+      this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
+      this.detayGor.isEMriMik = this.seciliSatir.UE_PLN_MIKTAR;
+      this.detayGor.pUretimMiktar =
+        this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
+      this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
+      this.detayGor.evrakNo = this.seciliSatir.JOBNO;
+      this.detayGor.vardiya = this.seciliSatir.VARDIYA;
+      this.detayGor.bakiyeMiktar =
+        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+      this.detayGor.uretilenMiktar =
+        this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
+
+      this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
+      this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
+      this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
+      this.detayGor.toplamuretimSure = this.seciliSatir.TOPLAM_URETIM_SURE;
+      this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
+      this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
+      this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+      this.yeniUretimBaslat(operasyonKOD);
+    },
+
+    // Yeni tip Üretim Başlat Şekli eklendi ilk başlatma her zaman 01 gidiyor
+    //
     async kazanMikGonder() {
       if (this.kazanSayisi == "" || this.kazanSayisi == 0) {
         notify("Kazan Sayısı Boş veya '0' Olamaz !", "error", 2000);
@@ -2270,7 +2632,7 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.barcodeCode.toString()
+            value: this.barcodeCode.trim()
           },
           {
             key: "@KRITER2",
@@ -2315,12 +2677,22 @@ export default {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
 
-      this.koliPaletBarcode = data.data.KOLI_BARKODU;
-      this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.koliPaletBarcode = data.data.KOLI_BARKODU;
+        this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
-      await this.operasyonDetayYenile();
-      await this.operasyonDetayDoldur();
-      await this.kazanSayGetir();
+        await this.operasyonDetayYenile();
+        await this.operasyonDetayDoldur();
+        await this.kazanSayGetir();
+      }
     },
 
     // Tuketilen ürünleri değiştirme alanı
@@ -3595,334 +3967,390 @@ export default {
     },
 
     async vardiyaBitirEdit() {
-      var request = {
-        queryKey: "LogoOperasyonBildirimVardiyaBitti",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: "BITTI"
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          }
-        ]
-      };
-      this.$vs.loading();
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.popupVardiyaBitir = false;
-          if (response.status == 200) {
-            await this.operasyonDetayYenile();
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.VARDIYA_STATU = "BITTI";
-                a.BITISTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-              }
-            });
-          }
-          this.$vs.loading.close();
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
         });
+      } else {
+        var request = {
+          queryKey: "LogoOperasyonBildirimVardiyaBitti",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: "BITTI"
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            }
+          ]
+        };
+        this.$vs.loading();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.popupVardiyaBitir = false;
+            if (response.status == 200) {
+              await this.operasyonDetayYenile();
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.VARDIYA_STATU = "BITTI";
+                  a.BITISTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                }
+              });
+            }
+            this.$vs.loading.close();
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+          });
+      }
     },
 
     async ayarOlustur() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "OperasyonBildirimAyarOlustur",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@URETIM_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@ISKARTA_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@FIRE_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@BITISTARIH",
-            value: ""
-          },
-          {
-            key: "@STATU",
-            value: "A"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATOR",
-            value: this.seciliSatir.CALISAN_AD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "OperasyonBildirimAyarOlustur",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@URETIM_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@ISKARTA_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@FIRE_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@BITISTARIH",
+              value: ""
+            },
+            {
+              key: "@STATU",
+              value: "A"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATOR",
+              value: this.seciliSatir.CALISAN_AD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@TEZGAH",
+              value: this.seciliSatir.IS_ISTASYONU
+            },
+            {
+              key: "@OPERASYON",
+              value: ""
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.$vs.loading.close();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.$vs.loading.close();
 
-          if (response.status == 200) {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "A";
+
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "A";
+                }
+              });
+
+              this.popupAyar = false;
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "A";
-
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "A";
-              }
-            });
-
-            this.popupAyar = false;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
+            this.$vs.loading.close();
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async ayarBitir() {
-      this.$vs.loading();
-      var request = {
-        queryKey: "OperasyonBildirimAyarBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@URETIM_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@ISKARTA_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@FIRE_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@BITISTARIH",
-            value: ""
-          },
-          {
-            key: "@STATU",
-            value: "U"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATOR",
-            value: this.seciliSatir.CALISAN_AD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.loading();
+        var request = {
+          queryKey: "OperasyonBildirimAyarBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@URETIM_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@ISKARTA_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@FIRE_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@BITISTARIH",
+              value: ""
+            },
+            {
+              key: "@STATU",
+              value: "U"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATOR",
+              value: this.seciliSatir.CALISAN_AD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@TEZGAH",
+              value: this.seciliSatir.IS_ISTASYONU
+            },
+            {
+              key: "@OPERASYON",
+              value: ""
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.$vs.loading.close();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.$vs.loading.close();
 
-          if (response.status == 200) {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "U";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "U";
+                }
+              });
+
+              this.popupAyarBitir = false;
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "U";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "U";
-              }
-            });
-
-            this.popupAyarBitir = false;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
+            this.$vs.loading.close();
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async uretimBitir() {
-      this.uretimBitirPopup = false;
-      this.$vs.loading();
-      var request = {
-        queryKey: "OperasyonBildirimUretimBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.$vs.loading.close();
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.uretimBitirPopup = false;
+        this.$vs.loading();
+        var request = {
+          queryKey: "OperasyonBildirimUretimBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            }
+          ]
+        };
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.$vs.loading.close();
 
-          if (response.status == 200) {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              this.tabIndex = 0;
+              this.tabback();
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            this.tabIndex = 0;
-            this.tabback();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
+            this.$vs.loading.close();
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     //Ayar Bitir kısmına kadar tamam
 
@@ -3930,159 +4358,203 @@ export default {
     async vardiyaSec(data) {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-      this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
-      this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
-      this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
 
-      this.detayGor.operator = this.seciliSatir.OPERATOR;
-      this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
-      this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
-      this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
-      this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
-      this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
-      this.detayGor.isEMriMik = this.seciliSatir.UE_PLN_MIKTAR;
-      this.detayGor.pUretimMiktar =
-        this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
-      this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
-      this.detayGor.evrakNo = this.seciliSatir.JOBNO;
-      this.detayGor.vardiya = this.seciliSatir.VARDIYA;
-      this.detayGor.bakiyeMiktar =
-        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
-      this.detayGor.uretilenMiktar =
-        this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
+      var cevap = await this.baslatGuncelmi(this.seciliSatir);
 
-      this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
-      this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
-      this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
-      this.detayGor.toplamuretimSure = this.seciliSatir.TOPLAM_URETIM_SURE;
-      this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
-      this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
-      this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
-      this.uretimBasla();
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+        this.aktifTezgahlardataSource = new DataSource({
+          store: new ArrayStore({
+            data: null
+          })
+        });
+        cevap.forEach(or => {
+          this.aktifTezgahlardataSource
+            .store()
+            .insert(or)
+            .then(() => this.aktifTezgahlardataSource.reload());
+        });
+        this.satirSayisi = cevap.length;
+        this.baslatmaSayisi = cevap[0].BASLATMASAYISI;
+        this.popupaktifTezgah = true;
+      } else {
+        this.seciliSatir.OPERATOR = this.seciliSatir.CALISAN_AD;
+        this.seciliSatir.EVRAKNO = this.seciliSatir.UE_NO;
+        this.seciliSatir.JOBNO = this.seciliSatir.ISEMRI_NO;
+
+        this.detayGor.operator = this.seciliSatir.OPERATOR;
+        this.detayGor.urunKod = this.seciliSatir.ANA_URUN_KODU;
+        this.detayGor.urunAd = this.seciliSatir.ANA_URUN_ACIK;
+        this.detayGor.istasyonAd = this.seciliSatir.IS_ISTASYONU_ADI;
+        this.detayGor.istasyonKod = this.seciliSatir.IS_ISTASYONU;
+        this.detayGor.pUretimSure = this.seciliSatir.PLAN_SURE;
+        this.detayGor.isEMriMik = this.seciliSatir.UE_PLN_MIKTAR;
+        this.detayGor.pUretimMiktar =
+          this.seciliSatir.UE_PLN_MIKTAR + " " + this.seciliSatir.BIRIM;
+        this.detayGor.urunTur = this.seciliSatir.ANA_URUN_TURU;
+        this.detayGor.evrakNo = this.seciliSatir.JOBNO;
+        this.detayGor.vardiya = this.seciliSatir.VARDIYA;
+        this.detayGor.bakiyeMiktar =
+          this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+        this.detayGor.uretilenMiktar =
+          this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
+
+        this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
+        this.detayGor.toplamDurusSure = this.seciliSatir.TOPLAM_DURUS_SURE;
+        this.detayGor.toplamHazirlikSure = this.seciliSatir.TOPLAM_HAZIRLIK_SURE;
+        this.detayGor.toplamuretimSure = this.seciliSatir.TOPLAM_URETIM_SURE;
+        this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
+        this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
+        this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+        this.uretimBasla();
+      }
     },
     async vardiyaBaslaEdit() {
       this.seciliSatir.VARDIYA = this.seciliSatir.LOGO_VARDIYA;
       this.seciliVardiya = this.seciliSatir.LOGO_VARDIYA;
 
-      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
         this.$vs.notify({
           title: "Hata",
-          text: "Önce Vardiya Seçiniz",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
           color: "danger",
           position: "top-center"
         });
-        this.popupVardiyaBasla = false;
-        return;
-      }
-      this.$vs.loading();
-      var request = {
-        queryKey: "LogoOperasyonBildirimVardiyaBasla",
-        args: [
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@URETIM_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@ISKARTA_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@FIRE_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@BITISTARIH",
-            value: ""
-          },
-          {
-            key: "@STATU",
-            value: this.seciliSatir.STATU
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliVardiya
-          },
-          {
-            key: "@OPERATOR",
-            value: this.seciliSatir.CALISAN_AD
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: this.seciliSatir.DURSEBEPAD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: this.seciliSatir.DURSEBEPKOD
-          },
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          this.popupVardiyaBasla = false;
-          if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center"
-            });
-
-            var cevap = JSON.parse(response.data.data.dataJson);
-            await this.operasyonDetayYenile();
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.VARDIYA = this.seciliVardiya;
-                a.VARDIYA_STATU = "";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-              }
-            });
-            this.$vs.loading.close();
-            this.popupAyar = false;
-          }
-        })
-        .catch(error => {
+      } else {
+        if (this.seciliVardiya == "" || this.seciliVardiya == null) {
           this.$vs.notify({
             title: "Hata",
-            text: error.response.data,
+            text: "Önce Vardiya Seçiniz",
             color: "danger",
             position: "top-center"
           });
-          this.$vs.loading.close();
           this.popupVardiyaBasla = false;
-        });
+          return;
+        }
+        this.$vs.loading();
+        var request = {
+          queryKey: "LogoOperasyonBildirimVardiyaBasla",
+          args: [
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@URETIM_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@ISKARTA_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@FIRE_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@BITISTARIH",
+              value: ""
+            },
+            {
+              key: "@STATU",
+              value: this.seciliSatir.STATU
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliVardiya
+            },
+            {
+              key: "@OPERATOR",
+              value: this.seciliSatir.CALISAN_AD
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: this.seciliSatir.DURSEBEPAD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: this.seciliSatir.DURSEBEPKOD
+            },
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@TEZGAH",
+              value: this.seciliSatir.IS_ISTASYONU
+            },
+            {
+              key: "@OPERASYON",
+              value: ""
+            }
+          ]
+        };
+
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.popupVardiyaBasla = false;
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+
+              var cevap = JSON.parse(response.data.data.dataJson);
+              await this.operasyonDetayYenile();
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.VARDIYA = this.seciliVardiya;
+                  a.VARDIYA_STATU = "";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                }
+              });
+              this.$vs.loading.close();
+              this.popupAyar = false;
+            }
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+            this.popupVardiyaBasla = false;
+          });
+      }
     },
     // Üretim Başlat
     async uretimBasla() {
@@ -4163,6 +4635,14 @@ export default {
           {
             key: "@UE_NO",
             value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@TEZGAH",
+            value: this.seciliSatir.IS_ISTASYONU
+          },
+          {
+            key: "@OPERASYON",
+            value: "01"
           }
         ]
       };
@@ -4219,250 +4699,286 @@ export default {
     },
 
     async durusbaslat() {
-      this.seciliDurusTip = null;
-      this.$vs.loading();
-      var request = {
-        queryKey: "LogoOperasyonDurusBaslat",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@URETIM_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@ISKARTA_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@FIRE_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@BITISTARIH",
-            value: ""
-          },
-          {
-            key: "@STATU",
-            value: "D"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATOR",
-            value: this.seciliSatir.CALISAN_AD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: "D7K"
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: "DURUS"
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        this.seciliDurusTip = null;
+        this.$vs.loading();
+        var request = {
+          queryKey: "LogoOperasyonDurusBaslat",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@URETIM_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@ISKARTA_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@FIRE_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@BITISTARIH",
+              value: ""
+            },
+            {
+              key: "@STATU",
+              value: "D"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATOR",
+              value: this.seciliSatir.CALISAN_AD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: "D7K"
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: "DURUS"
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@TEZGAH",
+              value: this.seciliSatir.IS_ISTASYONU
+            },
+            {
+              key: "@OPERASYON",
+              value: ""
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
-            this.popupDurusSec = false;
-            var cevap = JSON.parse(response.data.data.dataJson);
-            await this.operasyonDetayYenile();
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "D";
-                a.DURSEBEPKOD = durus.DURSEBEPKOD;
-                a.DURSEBEPAD = durus.DURSEBEPAD;
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "D";
-                this.seciliSatir.DURSEBEPKOD = "D7K";
-                this.seciliSatir.DURSEBEPAD = "DURUS";
-              }
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.popupDurusSec = false;
+              var cevap = JSON.parse(response.data.data.dataJson);
+              await this.operasyonDetayYenile();
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "D";
+                  a.DURSEBEPKOD = durus.DURSEBEPKOD;
+                  a.DURSEBEPAD = durus.DURSEBEPAD;
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "D";
+                  this.seciliSatir.DURSEBEPKOD = "D7K";
+                  this.seciliSatir.DURSEBEPAD = "DURUS";
+                }
+              });
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
             });
             this.$vs.loading.close();
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     async durusBitir() {
       this.popupDurusSec = true;
       this.seciliDurusTip = null;
     },
     async durusBitirSend() {
-      if (this.secilidurus == "") {
-        notify("Duruş Nedeni Seçili Değil", "error", 2000);
-        return;
-      }
-      this.$vs.loading();
-      var request = {
-        queryKey: "LogoOperasyonDurusBitir",
-        args: [
-          {
-            key: "@ID",
-            value: this.seciliSatir.SATIRID.toString()
-          },
-          {
-            key: "@DURKOD",
-            value: this.secilidurus.DURSEBEPKOD
-          },
-          {
-            key: "@DURAD",
-            value: this.secilidurus.DURSEBEPAD
-          },
-          {
-            key: "@ISEMRINO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@BITISTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.EVRAKNO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@URETIM_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@ISKARTA_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@FIRE_MIKTARI",
-            value: "0"
-          },
-          {
-            key: "@VARDIYA_STATU",
-            value: ""
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-          },
-          {
-            key: "@BITISTARIH",
-            value: ""
-          },
-          {
-            key: "@STATU",
-            value: "U"
-          },
-          {
-            key: "@VARDIYA",
-            value: this.seciliSatir.VARDIYA
-          },
-          {
-            key: "@OPERATOR",
-            value: this.seciliSatir.CALISAN_AD
-          },
-          {
-            key: "@DURSEBEPKOD",
-            value: ""
-          },
-          {
-            key: "@DURSEBEPAD",
-            value: ""
-          },
-          {
-            key: "@UE_NO",
-            value: this.seciliSatir.UE_NO
-          }
-        ]
-      };
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        if (this.secilidurus == "") {
+          notify("Duruş Nedeni Seçili Değil", "error", 2000);
+          return;
+        }
+        this.$vs.loading();
+        var request = {
+          queryKey: "LogoOperasyonDurusBitir",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@DURKOD",
+              value: this.secilidurus.DURSEBEPKOD
+            },
+            {
+              key: "@DURAD",
+              value: this.secilidurus.DURSEBEPAD
+            },
+            {
+              key: "@ISEMRINO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.EVRAKNO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@URETIM_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@ISKARTA_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@FIRE_MIKTARI",
+              value: "0"
+            },
+            {
+              key: "@VARDIYA_STATU",
+              value: ""
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@BITISTARIH",
+              value: ""
+            },
+            {
+              key: "@STATU",
+              value: "U"
+            },
+            {
+              key: "@VARDIYA",
+              value: this.seciliSatir.VARDIYA
+            },
+            {
+              key: "@OPERATOR",
+              value: this.seciliSatir.CALISAN_AD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: ""
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: ""
+            },
+            {
+              key: "@UE_NO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@TEZGAH",
+              value: this.seciliSatir.IS_ISTASYONU
+            },
+            {
+              key: "@OPERASYON",
+              value: ""
+            }
+          ]
+        };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async response => {
-          if (response.status == 200) {
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            if (response.status == 200) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+              var cevap = JSON.parse(response.data.data.dataJson);
+              await this.operasyonDetayYenile();
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.SATIRID = cevap[0].ID;
+                  a.STATU = "U";
+                  a.DURSEBEPKOD = "";
+                  a.DURSEBEPAD = "";
+                  a.BASLANGICTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                  this.seciliSatir.SATIRID = cevap[0].ID;
+                  this.seciliSatir.STATU = "U";
+                  this.seciliSatir.DURSEBEPKOD = "";
+                  this.seciliSatir.DURSEBEPAD = "";
+                  this.popupDurusSec = false;
+                }
+              });
+              this.$vs.loading.close();
+              this.popupDurusBitir = false;
+            }
+          })
+          .catch(error => {
             this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
-            var cevap = JSON.parse(response.data.data.dataJson);
-            await this.operasyonDetayYenile();
-            this.dataSource.store()._array.forEach(a => {
-              if (a.SATIRID == this.seciliSatir.SATIRID) {
-                a.SATIRID = cevap[0].ID;
-                a.STATU = "U";
-                a.DURSEBEPKOD = "";
-                a.DURSEBEPAD = "";
-                a.BASLANGICTARIH = moment(new Date()).format(
-                  "DD/MM/YYYY - HH:mm:ss"
-                );
-                this.seciliSatir.SATIRID = cevap[0].ID;
-                this.seciliSatir.STATU = "U";
-                this.seciliSatir.DURSEBEPKOD = "";
-                this.seciliSatir.DURSEBEPAD = "";
-                this.popupDurusSec = false;
-              }
-            });
             this.$vs.loading.close();
-            this.popupDurusBitir = false;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
           });
-          this.$vs.loading.close();
-        });
+      }
     },
     getAktifDurum(STATU) {
       if (

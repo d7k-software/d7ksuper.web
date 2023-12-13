@@ -187,10 +187,10 @@ export default {
             // ilk Sıra Evrak No, İkinci EvrakSorgusu, 3. Satırlar Sorgusu, 4.Evrak Etiket,5.Satır Etiket, 6. auto (aktif/pasif)
             etiketServisi.evrakSec(
               "",
-              "OkutTuketindirilenStoklarListeleGetStok26E",
-              "GetStok26T",
+              "OkutTuketindirilenStoklarListeleGetStok25E",
+              "GetStok25T",
               "",
-              "GetStok26T",
+              "GetStok25T",
               "pasif"
             );
 
@@ -212,11 +212,11 @@ export default {
       if (evrakno != "") {
         etiketServisi.evrakSec(
           evrakno,
-          "OkutTuketindirilenStoklarListeleGetStok26E",
-          "GetStok26T",
+          "OkutTuketindirilenStoklarListeleGetStok25E",
+          "GetStok25T",
           "",
-          "GetStok26T",
-          "aktif"
+          "GetStok25T",
+          "pasif"
         );
         emitter.emit("EvrakGoruntuleAc", evrakno.trim());
       } else {
