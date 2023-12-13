@@ -595,6 +595,8 @@
     />
     <operasyon-fire-bildirim v-if="type == 0 && comp.key == 'OperasyonFireBildirim'" :comp="comp" />
 
+    <bolme-etiketleme-web v-if="type == 0 && comp.key == 'BolmeEtiketlemeWeb'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -727,7 +729,10 @@ export default {
       ),
 
     // D7K Sayfaları
-
+    "bolme-etiketleme-web": () =>
+      import(
+        /*webpackChunkName:"BolmeEtiketlemeWeb"*/ "../cusomview/BolmeEtiketlemeWeb.vue"
+      ),
     "gerceklesen-sevk-raporu": () =>
       import(
         /*webpackChunkName:"GerceklesenSevkRaporu"*/ "../cusomview/GerceklesenSevkRaporu.vue"
