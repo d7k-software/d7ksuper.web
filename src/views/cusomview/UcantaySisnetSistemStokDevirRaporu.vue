@@ -967,7 +967,7 @@ export default {
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "UrlPath",
         Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/100/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding"
+          "sap/bc/srt/rfc/sap/zkr_sap_to_uct_ws/500/zkr_sap_to_uct_ws/zkr_sap_to_uct_ws_binding"
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
@@ -975,16 +975,23 @@ export default {
         Value: ""
       });
       try {
+        console.clear();
+        console.log("burada başldo");
+        console.log(uzakKaynakCalistirmaIstegi);
+
         var soapResult = await this.$http.post(
           "Resource/Rc",
           uzakKaynakCalistirmaIstegi
         );
+        
+        console.log(soapResult);
 
         var cleanJson = convert.xml2js(soapResult.data, {
           compact: true,
           trim: true,
           nativeType: true
         });
+
         var ZKR_SAP_TO_UCT_TT01 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
             "n0:ZKR_SAP_TO_UCTResponse"
