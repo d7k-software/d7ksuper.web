@@ -306,6 +306,23 @@
       :active.sync="popupAdd"
     >
       <div class="vx-col w-full">
+                <!-- depo seçimi için select  -->
+                <label style="margin-left: 2px"> </label>
+        <vs-select
+          autocomplete
+          class="selectExample"
+          label="Depo Seçimi"
+          v-model="depolar.KOD"
+          :options="Depo"
+          width="100%"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.KODAD"
+            v-for="(item, index) in Depo"
+          />
+        </vs-select>
         <label style="color: #ea5455; margin-left: 2px; font-size: 12px">
           Ürün Seçiniz
         </label>
@@ -319,30 +336,14 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
         <div class="wx-row" style="height: 10px"></div>
-        <!-- depo seçimi için select  -->
-        <label style="margin-left: 2px"> </label>
-        <vs-select
-          autocomplete
-          class="selectExample"
-          label="Depo Seçimi"
-          v-model="depolar.KOD"
-          :options="Depo"
-          width="100%"
-        >
-          <vs-select-item
-            :key="index"
-            :value="item.KOD"
-            :text="item.AD"
-            v-for="(item, index) in Depo"
-          />
-        </vs-select>
+
         <div class="vx-col w-full" style="margin-top: 13px">
           <div class="vx-row full">
             <div class="vx-col lg:w-5/12"></div>
