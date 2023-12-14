@@ -149,6 +149,9 @@
                   <div v-if="data.data.LINESTATUS == 4">
                     <vs-chip transparent color="#303030">Kapandı</vs-chip>
                   </div>
+                  <div v-if="data.data.STATU == 'B'">
+                    <vs-chip transparent color="#303030">Üretime Ara Verildi</vs-chip>
+                  </div>
                 </div>
               </template>
 
@@ -453,7 +456,7 @@
                 </div>
 
                 <vs-divider />
-                <div class="vx-row" v-if="seciliSatir.LINESTATUS != 3">
+                <div class="vx-row" v-if="seciliSatir.LINESTATUS != 3&&seciliSatir.STATU!='B'">
                   <div class="vx-col w-full" v-if="seciliSatir.LINESTATUS != 4">
                     <div class="vx-row" style="margin-top: 10px">
                       <div class="vx-col w-full sm:w-6/12">
@@ -561,7 +564,33 @@
               >
                 <vs-button @click="fireDetayGir()">Fire Bildirimi</vs-button>
               </div>
-              <div class="vx-col sm:w-4/12 w-full"></div>
+              <div class="vx-col sm:w-2/12 w-full"></div>
+              <!-- Alan 1 -->
+              <div
+                class="vx-col sm:w-2/12 w-full"
+                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+              >
+                <vs-button
+                  v-if="seciliSatir.STATU!='B'&&seciliSatir.STATU=='U'&&seciliSatir.VARDIYA_STATU == ''"
+                  @click="
+                    () => {
+                      uretimeAraverPopup = true;
+                    }
+                  "
+                  color="#F3686D"
+                  size="large"
+                  class="w-full"
+                  style="float: right"
+                >Üretime Ara Ver</vs-button>
+                <vs-button
+                  v-if="seciliSatir.STATU=='B'"
+                  @click="uretimiYenidenBaslat()"
+                  color="success"
+                  size="large"
+                  class="w-full"
+                  style="float: right"
+                >Üretimi Yeniden Başlat</vs-button>
+              </div>
               <div
                 class="vx-col sm:w-2/12 w-full"
                 v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
@@ -1409,6 +1438,23 @@
           </table>
         </div>
         <div class="vx-col sm:w-1/3 w-full"></div>
+      </div>
+    </vs-popup>
+    <!-- Üretime Ara ver popup Alan 6 -->
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="uretimeAraverPopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Üretime Ara vermek İstediğinize Emin Misiniz?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="uretimeAraVer()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        </div>
       </div>
     </vs-popup>
     <!-- //Üretim Bİtir popup -->
@@ -2272,7 +2318,8 @@ export default {
       kriterler: {
         barkod: "",
         kodAdSource: {}
-      }
+      },
+      uretimeAraverPopup: false //Alan 2
     };
   },
 
@@ -2331,6 +2378,193 @@ export default {
       return cevap;
     },
     //
+    // Üretime Ara Verme Alan 7
+    async uretimeAraVer() {
+      var cevap = await this.aralikGuncelmi(this.seciliSatir);
+      if (cevap.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
+          color: "danger",
+          position: "top-center"
+        });
+      } else {
+        var request = {
+          queryKey: "LogoOperasyonBildirimUretimeAraVer",
+          args: [
+            {
+              key: "@ID",
+              value: this.seciliSatir.SATIRID.toString()
+            },
+            {
+              key: "@STATU",
+              value: "B"
+            },
+            {
+              key: "@BITISTARIH",
+              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            }
+          ]
+        };
+        this.$vs.loading();
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(async response => {
+            this.popupVardiyaBitir = false;
+            if (response.status == 200) {
+              await this.operasyonDetayYenile();
+              this.uretimeAraverPopup = false;
+              this.dataSource.store()._array.forEach(a => {
+                if (a.SATIRID == this.seciliSatir.SATIRID) {
+                  a.STATU = "B";
+                  a.BITISTARIH = moment(new Date()).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  );
+                }
+              });
+            }
+            this.$vs.loading.close();
+          })
+          .catch(error => {
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+          });
+      }
+    },
+    async uretimiYenidenBaslat() {
+      this.seciliSatir.VARDIYA = this.seciliSatir.LOGO_VARDIYA;
+      this.seciliVardiya = this.seciliSatir.LOGO_VARDIYA;
+
+      if (this.seciliVardiya == "" || this.seciliVardiya == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce Vardiya Seçiniz",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+
+      this.$vs.loading();
+
+      var request = {
+        queryKey: "LogoOperasyonBildirimUretimBasla",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.EVRAKNO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@ISEMRINO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@VARDIYA_STATU",
+            value: ""
+          },
+          {
+            key: "@URETIM_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@ISKARTA_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@FIRE_MIKTARI",
+            value: "0"
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+          },
+          {
+            key: "@BITISTARIH",
+            value: ""
+          },
+          {
+            key: "@STATU",
+            value: "U"
+          },
+          {
+            key: "@VARDIYA",
+            value: this.seciliSatir.VARDIYA
+          },
+          {
+            key: "@OPERATOR",
+            value: this.seciliSatir.CALISAN_AD
+          },
+          {
+            key: "@DURSEBEPAD",
+            value: ""
+          },
+          {
+            key: "@DURSEBEPKOD",
+            value: ""
+          },
+          {
+            key: "@UE_NO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@TEZGAH",
+            value: this.seciliSatir.IS_ISTASYONU
+          },
+          {
+            key: "@OPERASYON",
+            value: this.seciliSatir.OPERASYON
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+
+            var cevap = JSON.parse(response.data.data.dataJson);
+            this.operasyonDetayYenile();
+            this.dataSource.store()._array.forEach(a => {
+              if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
+                a.SATIRID = cevap[0].ID;
+                a.STATU = "U";
+
+                this.seciliSatir.STATU = "U";
+                this.seciliSatir.VARDIYA_STATU = "";
+                this.seciliSatir.SATIRID = cevap[0].ID;
+                a.BASLANGICTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+              }
+            });
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     //Eğer Bir tezgah da aktif iş varsa maks 3 işe kadar başlatma yapabilir
     async yeniUretimBaslaOperasyonSec() {
       var request = {
@@ -2677,22 +2911,12 @@ export default {
       this.seciliSatir = [];
       this.seciliSatir = data.data;
 
-      var cevap = await this.aralikGuncelmi(this.seciliSatir);
-      if (cevap.length > 0) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
-          color: "danger",
-          position: "top-center"
-        });
-      } else {
-        this.koliPaletBarcode = data.data.KOLI_BARKODU;
-        this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
+      this.koliPaletBarcode = data.data.KOLI_BARKODU;
+      this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
-        await this.operasyonDetayYenile();
-        await this.operasyonDetayDoldur();
-        await this.kazanSayGetir();
-      }
+      await this.operasyonDetayYenile();
+      await this.operasyonDetayDoldur();
+      await this.kazanSayGetir();
     },
 
     // Tuketilen ürünleri değiştirme alanı
@@ -4993,6 +5217,8 @@ export default {
             return "Hazırlık Yapılıyor";
           case "D":
             return "Duruş Başlatıldı";
+          case "B":
+            return "Yeniden Başlatmayı Bekliyor"; //Alan 4
         }
       } else {
         return "Üretim Tamamlandı";
@@ -5013,6 +5239,8 @@ export default {
             return "#FFF759";
           case "U":
             return "#29E761";
+          case "B":
+            return "#54C1F0"; //Alan 3
           case null:
             return "#dfdfdf";
           case "":
@@ -5038,6 +5266,7 @@ export default {
       this.popupVardiyaBitir = false;
       this.popupVardiyaBasla = false;
       this.uretimBitirPopup = false;
+      this.uretimeAraverPopup = false; //Alan 5
     },
     async duruslariGetir() {
       this.kriterler1 = {
