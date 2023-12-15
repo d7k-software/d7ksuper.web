@@ -138,6 +138,30 @@
     <!-- popup area -->
     <vs-popup class="holamundo" title="Üretim Bildirim Ekranı" :active.sync="popupAdd">
       <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Ürün Deposu</label>
+          <vs-select autocomplete class="selectExample" v-model="urunDepo" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in urundepolar"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <label>İmalat Depolar</label>
+          <vs-select autocomplete class="selectExample" v-model="imalatDepo" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in imalatdepolar"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px">
         <div class="vx-col w-full lg:w-9/12">
           <label style="color: red; margin-left: 3px">Ürün Seçiniz</label>
           <v-select
@@ -349,7 +373,11 @@ export default {
         PAKETICERIKMIKTAR: "",
         TOPLAMMIKTAR: "",
         MAMULMIKTAR: ""
-      }
+      },
+      urunDepo: "",
+      urundepolar: [],
+      imalatDepo: "",
+      imalatdepolar: []
     };
   },
   /* değer girilince içerik değişen alan */
@@ -367,6 +395,8 @@ export default {
   },
   mounted() {
     this.izinKontrol();
+    this.imalatdepolariGetir();
+    this.urundepolariGetir();
   },
   methods: {
     hesapMethod() {
@@ -436,6 +466,24 @@ export default {
     },
     async satirEkle() {
       this.popupAdd = true;
+      var imalatVarsayilan = this.imalatdepolar.filter(s => {
+        return s.VARSAYILAN === 1;
+      });
+      if (imalatVarsayilan.length > 0) {
+        this.imalatDepo = imalatVarsayilan[0];
+        console.log(imalatVarsayilan);
+      } else {
+        this.imalatDepo = "";
+      }
+      var urunVarsayilan = this.urundepolar.filter(s => {
+        return s.VARSAYILAN === 1;
+      });
+      if (urunVarsayilan.length > 0) {
+        this.urunDepo = urunVarsayilan[0];
+      } else {
+        this.urunDepo = "";
+      }
+
       this.uretimSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -474,8 +522,6 @@ export default {
       this.STOK20T.BOMREC_KAYNAK0 = "";
       this.STOK20T.SF_MIKTAR = "";
     },
-
-    async ekle() {},
     async evrakYukle(KOD, islem) {
       this.uretimSource = new DataSource({
         store: new ArrayStore({
@@ -527,8 +573,15 @@ export default {
           });
       }
     },
-
     async kaydet() {
+      if (this.urunDepo == "" || this.urunDepo == null) {
+        notify("Ürün Depo Seçimi Boş Olamaz!", "error", 2222);
+        return;
+      }
+      if (this.imalatDepo == "" || this.imalatDepo == null) {
+        notify("İmalat Depo Seçimi Boş Olamaz!", "error", 2222);
+        return;
+      }
       if (this.secilenUrun == "" || this.secilenUrun == null) {
         notify("Ürün Seçimi Boş Olamaz!", "error", 2222);
         return;
@@ -593,7 +646,9 @@ export default {
         PAKETICERIKMIKTAR: this.STOK20T.PAKETICERIKMIKTAR,
         TOPLAMMIKTAR: this.toplamMik,
         IUNIT: this.STOK20T.IUNIT,
-        data: req
+        data: req,
+        AMBCODE: this.urunDepo.KOD,
+        IMALATAMBCODE: this.imalatDepo.KOD
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -645,7 +700,6 @@ export default {
         this.evrakAuto(response.data);
       }
     },
-
     async evrakAuto(evrakno) {
       if (evrakno != "") {
         etiketServisi.evrakSec(
@@ -662,7 +716,6 @@ export default {
         return;
       }
     },
-
     urunonSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -741,6 +794,27 @@ export default {
           this.dataSource.reload();
         }
       });
+    },
+    async imalatdepolariGetir() {
+      this.kriterler1 = {
+        queryKey: "UretimFisiKesmeImalatDepoGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.imalatdepolar = JSON.parse(response.data.data.dataJson);
+    },
+    async urundepolariGetir() {
+      this.kriterler1 = {
+        queryKey: "UretimFisiKesmeUrunDepoGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.urundepolar = JSON.parse(response.data.data.dataJson);
     }
   }
 };
