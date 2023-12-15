@@ -597,6 +597,11 @@
 
     <bolme-etiketleme-web v-if="type == 0 && comp.key == 'BolmeEtiketlemeWeb'" :comp="comp" />
 
+    <depodan-depoya-transfer-web
+      v-if="type == 0 && comp.key == 'DepodanDepoyaTransferWeb'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -729,6 +734,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "depodan-depoya-transfer-web": () =>
+      import(
+        /*webpackChunkName:"DepodanDepoyaTransferWeb"*/ "../cusomview/DepodanDepoyaTransferWeb.vue"
+      ),
     "bolme-etiketleme-web": () =>
       import(
         /*webpackChunkName:"BolmeEtiketlemeWeb"*/ "../cusomview/BolmeEtiketlemeWeb.vue"
