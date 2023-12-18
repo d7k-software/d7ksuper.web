@@ -345,7 +345,10 @@ export default {
           var tumu = this.dataSource.store()._array;
           for (var i = 0; i < satirlar.length; i++) {
             for (var a = 0; a < tumu.length; a++) {
-              if (tumu[a].SERINO == satirlar[i].SERINO) {
+              if (
+                tumu[a].SIRANO == satirlar[i].SIRANO &&
+                tumu[a].ID == satirlar[i].ID
+              ) {
                 satirlar[i].NW_MIKTAR = tumu[a].NW_MIKTAR;
               }
             }

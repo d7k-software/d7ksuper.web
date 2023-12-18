@@ -512,7 +512,8 @@ export default {
         { id: 10, text: "Makro Çalıştırma" },
         { id: 11, text: "Sorgu Calistir Data Varsa Bildir" },
         { id: 12, text: "Sorgudan Sorgu Oluştur" },
-        { id: 13, text: "Sorgu Json Özel Tabloya Kaydet" }
+        { id: 13, text: "Sorgu Json Özel Tabloya Kaydet" },
+        { id: 14, text: "Yeni Yöntem Makro Çalıştır" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },

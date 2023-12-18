@@ -11,6 +11,7 @@
           icon-pack="feather"
           class="w-full"
           @click="satirEkle()"
+          :disabled="butonyetkiBilgisi=='yok'"
         >Yeni Ziyaretçi</vs-button>
       </div>
 
@@ -154,7 +155,11 @@
             cell-template="duzenleSatir"
           />
           <template #duzenleSatir="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+            <div
+              class="vx-row"
+              style="margin: auto; width: 120px; float: left"
+              v-if="butonyetkiBilgisi=='var'"
+            >
               <vx-tooltip text="Düzenle" style="margin-left: 5px; margin-right: 5px">
                 <vs-button
                   radius
@@ -512,7 +517,8 @@ export default {
       aktifPopupAc: false,
       grup1ler: null,
       grup2ler: null,
-      nerden: ""
+      nerden: "",
+      butonyetkiBilgisi: "yok"
     };
   },
   /* değer girilince içerik değişen alan */
@@ -886,9 +892,34 @@ export default {
           }
         }
       }
+    },
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          //console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach(or => {
+            if (or.key == "ZiyaretciEklemeDuzeltmeYapabilir") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+                // console.log(this.butonyetkiBilgisi);
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+                //  console.log(this.butonyetkiBilgisi);
+              }
+            }
+          });
+        });
+      // console.log(this.butonyetkiBilgisi);
+      return;
     }
   },
   created() {
+    this.butonbasmaYetkisi();
     this.getGrupkod1(null);
     this.getGrupkod2(null);
   }

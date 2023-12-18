@@ -3,7 +3,7 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-4/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-9/12">
+          <div class="vx-col w-full lg:w-8/12">
             <label style="color: red">Ürün Seçiniz</label>
             <v-select
               label="AD"
@@ -22,7 +22,18 @@
               </template>
             </v-select>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Yıl Seçiniz"
+              v-model="selectedYear"
+            >
+              <vs-select-item :value="123" text="2023" />
+              <vs-select-item :value="124" text="2024" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -45,7 +56,7 @@
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-9/12" style="margin-top:19px">
+          <div class="vx-col w-full lg:w-6/12" style="margin-top:19px">
             <vs-radio
               color="success"
               v-model="kriter3"
@@ -55,13 +66,21 @@
             <vs-radio color="dark" v-model="kriter3" vs-value="0" style="width: 120px">Ek Vergili</vs-radio>
           </div>
           <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
-            <vs-button color="success" class="w-full" @click="listele()">LİSTELE</vs-button>
+            <vs-button
+              color="danger"
+              class="w-full"
+              style="padding:5px"
+              @click="kurGuncelle()"
+            >Kur Güncelle</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
+            <vs-button color="success" style="padding:5px" class="w-full" @click="listele()">LİSTELE</vs-button>
           </div>
         </div>
       </div>
 
       <div class="vx-col w-full lg:w-8/12">
-        <div class="vx-row options" style="padding:5px">
+        <div class="vx-row" style="padding:3px">
           <div class="vx-col w-full lg:w-5/12" style="border-style: solid;border-color: #F5F5F5;">
             <div class="vx-row">
               <div
@@ -84,7 +103,7 @@
                 class="vx-col w-full lg:w-3/12"
                 style="text-align:center;background-color:white;padding:5px"
               >
-                <span>Genel Yönetim Gideri</span>
+                <span>Gnl Yön. Gideri</span>
                 <hr style="margin-left:25px;margin-right:25px" />
                 <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} ₺</h6>
               </div>
@@ -98,7 +117,6 @@
               </div>
             </div>
           </div>
-
           <div class="vx-col w-full lg:w-7/12" style="border-style: solid;border-color: #F5F5F5;">
             <div class="vx-row">
               <div
@@ -136,10 +154,30 @@
             </div>
           </div>
         </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-card style="background-color:f5f5f5">
+              <h6>SatınAlma USD {{AySatinAlmaUSD}} TL</h6>
+              <h6>Satış USD {{AySatisUSD}} TL</h6>
+            </vs-card>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-card style="background-color:f5f5f5">
+              <h6>SatınAlma EUR {{AySatinAlmaEUR}} TL</h6>
+              <h6>Satış EUR {{AySatisEUR}} TL</h6>
+            </vs-card>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-card style="background-color:f5f5f5">
+              <h6>SatınAlma GBP {{AySatinAlmaGBP}} TL</h6>
+              <h6>Satış GBP {{AySatisGBP}} TL</h6>
+            </vs-card>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:0px">
+    <div class="vx-row" style="margin-top:-25px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -535,6 +573,189 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Kur Bilgisi Ekle" :active.sync="kurPopup">
+      <div id="data-list-list-view" class="data-list-container">
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/6 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Yıl Seçiniz"
+              v-model="requestTip.refnuM02"
+            >
+              <vs-select-item :value="2023" text="2023" />
+              <vs-select-item :value="2024" text="2024" />
+              <vs-select-item :value="2025" text="2025" />
+            </vs-select>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Ay Seçiniz"
+              v-model="requestTip.reftexT02"
+            >
+              <vs-select-item value="Ocak" text="Ocak" />
+              <vs-select-item value="Şubat" text="Şubat" />
+              <vs-select-item value="Mart" text="Mart" />
+              <vs-select-item value="Nisan" text="Nisan" />
+              <vs-select-item value="Mayıs" text="Mayıs" />
+              <vs-select-item value="Haziran" text="Haziran" />
+              <vs-select-item value="Temmuz" text="Temmuz" />
+              <vs-select-item value="Ağustos" text="Ağustos" />
+              <vs-select-item value="Eylül" text="Eylül" />
+              <vs-select-item value="Ekim" text="Ekim" />
+              <vs-select-item value="Kasım" text="Kasım" />
+              <vs-select-item value="Aralık" text="Aralık" />
+            </vs-select>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Para Birimi"
+              v-model="requestTip.reftexT03"
+            >
+              <vs-select-item value="USD" text="USD" />
+              <vs-select-item value="EUR" text="EUR" />
+              <vs-select-item value="GBP" text="GBP" />
+            </vs-select>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full">
+            <label>SatınAlma Kur</label>
+            <vs-input
+              class="w-full"
+              type="number"
+              placeholder="Fiyat"
+              v-model="requestTip.refnuM03"
+            />
+          </div>
+          <div class="vx-col sm:w-1/6 w-full">
+            <label>Satış Kur</label>
+            <vs-input
+              class="w-full"
+              type="number"
+              placeholder="Fiyat"
+              v-model="requestTip.refnuM04"
+            />
+          </div>
+          <div class="vx-col sm:w-1/6 w-full">
+            <vs-button
+              class="mr-3 mb-2"
+              width="100%"
+              style="float: right;margin-top:20px"
+              @click="saveKur()"
+            >Kaydet</vs-button>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="kurData"
+              :show-borders="true"
+              :remote-operations="false"
+              :column-min-width="50"
+              :show-row-lines="true"
+              :word-wrap-enabled="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              column-resizing-mode="widget"
+              height="550px"
+            >
+              <DxEditing
+                :allow-updating="false"
+                :allow-adding="false"
+                mode="cell"
+                :allow-deleting="false"
+                :use-icons="true"
+              />
+
+              <DxPaging :enabled="false" />
+              <DxPager
+                :show-page-size-selector="true"
+                allowed-page-sizes="20"
+                :show-info="true"
+                :enabled="false"
+              />
+              <DxExport :enabled="false" :allow-export-selected-data="false" />
+              <DxColumnFixing :enabled="false" />
+              <DxColumnChooser :enabled="false" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxColumn
+                data-field="refnuM02"
+                caption="Yıl"
+                data-type="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT02"
+                caption="Ay"
+                :allow-editing="false"
+                :visible="true"
+                sort-order="desc"
+              />
+              <DxColumn
+                data-field="refnuM03"
+                caption="Satın Alma Kur"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="refnuM04"
+                caption="Satış Kur"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+                :visible="true"
+              />
+              <DxColumn
+                data-field="reftexT03"
+                caption="Para Birimi"
+                :allow-editing="false"
+                :visible="true"
+                :width="110"
+              />
+              <DxColumn
+                :width="140"
+                :fixed="true"
+                caption="İşlemler"
+                fixedPosition="right"
+                cellTemplate="KartTemplate"
+              ></DxColumn>
+
+              <template #KartTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vx-tooltip text="Sil">
+                    <vs-button
+                      style="margin-left: 5px"
+                      radius
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-delete"
+                      @click="
+                      () => {
+                       removeTip(data.data.id)
+                      }
+                    "
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+              </template>
+            </DxDataGrid>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -597,6 +818,30 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+function bulunduguAyYazili() {
+  // Ay isimlerini tutan bir dizi
+  var aylar = [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık"
+  ];
+  // Şu anki tarihi al
+  var simdikiTarih = new Date();
+  // Ayı al (0 Ocak, 1 Şubat, ... 11 Aralık)
+  var ay = simdikiTarih.getMonth();
+  // Ay ismini dizi kullanarak al
+  var ayYazili = aylar[ay];
+  return ayYazili;
+}
 
 export default {
   props: ["url", "comp"],
@@ -664,6 +909,11 @@ export default {
           data: null
         })
       }),
+      kurData: new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      }),
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
@@ -681,6 +931,7 @@ export default {
       },
       urunler: [],
       selectedMoon: null,
+      selectedYear: 123,
       popupDetay: false,
       degerler: {
         v1: 0,
@@ -702,14 +953,236 @@ export default {
         hammaliyetfx: 0,
         pazarlamafx: 0,
         maliyetfx: 0
-      }
+      },
+      kurPopup: false,
+      kurlar: [],
+      getKur: "LogoStandartMaliyet",
+      requestTip: {
+        reftexT01: "LogoStandartMaliyet",
+        reftexT02: "",
+        reftexT03: "",
+        refnuM02: 0,
+        refnuM03: 0, // Satın alma Kur bilgisi
+        refnuM04: 0 // satış kur bilgisi
+      },
+      selectedKur: "",
+      AySatinAlmaUSD: 0, // Satın alma Kur bilgisi
+      AySatisUSD: 0, // satış kur bilgisi
+      AySatinAlmaEUR: 0, // Satın alma Kur bilgisi
+      AySatisEUR: 0, // satış kur bilgisi
+      AySatinAlmaGBP: 0, // Satın alma Kur bilgisi
+      AySatisGBP: 0 // satış kur bilgisi
     };
   },
 
   methods: {
+    async removeTip(e) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Fiyat Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$http
+            .delete("GenelAmacli/Delete?id=" + e)
+            .then(response => {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Tipi silindi.",
+                color: "success",
+                position: "top-center"
+              });
+              this.KurBilgisiGetir();
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
+              });
+              this.KurBilgisiGetir();
+            });
+        }
+      });
+    },
+    async kurGuncelle() {
+      await this.KurBilgisiGetir();
+      this.requestTip.reftexT02 = "";
+      this.requestTip.reftexT03 = "";
+
+      this.kurPopup = true;
+    },
+    // Kur Bilgisi Ekle
+    async saveKur() {
+      if (
+        this.requestTip.refnuM03 == 0 ||
+        this.requestTip.refnuM03 == null ||
+        this.requestTip.refnuM03 == ""
+      ) {
+        notify("Fiyat Bilgisi Boş Olamaz", "error", 2000);
+        return;
+      }
+      if (
+        this.requestTip.refnuM04 == 0 ||
+        this.requestTip.refnuM04 == null ||
+        this.requestTip.refnuM04 == ""
+      ) {
+        notify("Fiyat Bilgisi Boş Olamaz", "error", 2000);
+        return;
+      }
+      if (
+        this.requestTip.refnuM02 == 0 ||
+        this.requestTip.refnuM02 == null ||
+        this.requestTip.refnuM02 == ""
+      ) {
+        notify("Yıl Bilgisi Boş Olamaz", "error", 2000);
+        return;
+      }
+      if (
+        this.requestTip.reftexT02 == 0 ||
+        this.requestTip.reftexT02 == null ||
+        this.requestTip.reftexT02 == ""
+      ) {
+        notify("Ay Bilgisi Boş Olamaz", "error", 2000);
+        return;
+      }
+      if (
+        this.requestTip.reftexT03 == 0 ||
+        this.requestTip.reftexT03 == null ||
+        this.requestTip.reftexT03 == ""
+      ) {
+        notify("Ay Bilgisi Boş Olamaz", "error", 2000);
+        return;
+      }
+
+      this.kriterler1 = {
+        metin1: this.requestTip.reftexT02, //ay
+        metin2: this.requestTip.reftexT03, //Parabirimi
+        metin3: this.requestTip.refnuM02.toString(), // yıl
+        queryKey: "StandartMaliyetFiyatBilgisiKontrol"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          var cevap = JSON.parse(response.data.data.dataJson);
+          if (cevap.length > 0) {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Aynı Kayıt Zaten Mevcut..",
+              color: "danger",
+              position: "top-center"
+            });
+          } else {
+            this.$vs.loading();
+            this.showStatusPopup = false;
+            this.$http
+              .post("GenelAmacli/Create", this.requestTip)
+              .then(res => {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Tipi kaydı başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.KurBilgisiGetir();
+                this.$vs.loading.close();
+              })
+              .catch(error => {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.res.data,
+                  color: "danger",
+                  position: "top-center"
+                });
+                this.$vs.loading.close();
+              });
+            this.requestTip.reftexT02 = "";
+            this.requestTip.reftexT03 = "";
+            this.requestTip.refnuM02 = 0;
+            this.requestTip.refnuM03 = 0;
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    // KurBilgisi getir
+    async KurBilgisiGetir() {
+      this.kurData = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef01?ref01=" + this.getKur
+        );
+        if (response.status == 200) {
+          var satirlar = response.data;
+          satirlar.forEach(or => {
+            this.kurData
+              .store()
+              .insert(or)
+              .then(() => this.kurData.reload());
+          });
+
+          // Ayı al (0 Ocak, 1 Şubat, ... 11 Aralık)
+          var ay = bulunduguAyYazili();
+          var yil = new Date().getFullYear();
+          for (var i = 0; i < satirlar.length; i++) {
+            if (
+              satirlar[i].refnuM02 == yil &&
+              satirlar[i].reftexT02 == ay &&
+              satirlar[i].reftexT03 == "USD"
+            ) {
+              this.AySatinAlmaUSD = satirlar[i].refnuM03;
+              this.AySatisUSD = satirlar[i].refnuM04;
+            }
+            if (
+              satirlar[i].refnuM02 == yil &&
+              satirlar[i].reftexT02 == ay &&
+              satirlar[i].reftexT03 == "EUR"
+            ) {
+              this.AySatinAlmaEUR = satirlar[i].refnuM03;
+              this.AySatisEUR = satirlar[i].refnuM04;
+            }
+            if (
+              satirlar[i].refnuM02 == yil &&
+              satirlar[i].reftexT02 == ay &&
+              satirlar[i].reftexT03 == "GBP"
+            ) {
+              this.AySatinAlmaGBP = satirlar[i].refnuM03;
+              this.AySatisGBP = satirlar[i].refnuM04;
+            }
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+      } catch (e) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
+      }
+    },
     async DetayGetir(detay) {
-      console.log(detay);
-      console.log(this.selectedMoon);
       this.detayData = new DataSource({
         store: new ArrayStore({
           data: null
@@ -755,6 +1228,33 @@ export default {
           data: null
         })
       });
+      if (
+        this.AySatinAlmaUSD == null ||
+        this.AySatinAlmaUSD == 0 ||
+        this.AySatisUSD == "" ||
+        this.AySatisUSD == 0
+      ) {
+        notify("Bu Aya Ait Dolar Bilgisi Yok Lütfen Ekleyin !!", "error", 2000);
+        return;
+      }
+      if (
+        this.AySatinAlmaEUR == null ||
+        this.AySatinAlmaEUR == 0 ||
+        this.AySatisEUR == "" ||
+        this.AySatisEUR == 0
+      ) {
+        notify("Bu Aya Ait Euro Bilgisi Yok Lütfen Ekleyin !!", "error", 2000);
+        return;
+      }
+      if (
+        this.AySatinAlmaGBP == null ||
+        this.AySatinAlmaGBP == 0 ||
+        this.AySatisGBP == "" ||
+        this.AySatisGBP == 0
+      ) {
+        notify("Bu Aya Ait GBP Bilgisi Yok Lütfen Ekleyin !!", "error", 2000);
+        return;
+      }
       if (this.secilenUrun.KOD == null || this.secilenUrun.KOD == "") {
         notify("Lütfet Ürün Seçimi Yapınız !!", "error", 2000);
         return;
@@ -773,6 +1273,7 @@ export default {
             this.selectedMoon +
             "&kriter3=" +
             this.kriter3
+          //this.selectedYear
         );
         if (response.status == 200) {
           var satirlar = response.data;
@@ -878,7 +1379,9 @@ export default {
         });
     }
   },
-  mounted() {}
+  created() {
+    this.KurBilgisiGetir();
+  }
 };
 </script>
 
