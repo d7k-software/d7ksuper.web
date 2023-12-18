@@ -44,7 +44,11 @@
       </div>
 
       <div class="vx-col w-full lg:w-1/12" style="float: right; margin-top: 19px">
-        <vs-button class="w-full" @click="listele('TUMU')">LİSTELE</vs-button>
+        <vs-button
+          class="w-full"
+          @click="listele('TUMU')"
+          :disabled="butonyetkiBilgisi=='yok'"
+        >LİSTELE</vs-button>
       </div>
     </div>
     <div class="vx-row" style="margin-top: 10px">
@@ -318,12 +322,14 @@ export default {
       alanDepo: "",
       verenDepo: "",
       selectedRows: [],
-      rowCount: 0
+      rowCount: 0,
+      butonyetkiBilgisi: "yok"
     };
   },
   created() {
     this.alandepolariGetir();
     this.verendepolariGetir();
+    this.butonbasmaYetkisi();
     etiketServisi.evrakSec(
       "",
       "GetStok26E",
@@ -545,6 +551,30 @@ export default {
       );
 
       this.verendepolar = JSON.parse(response.data.data.dataJson);
+    },
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach(or => {
+            if (or.key == "DepodanDepoyaListelemeYapabilirmi") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+                console.log(this.butonyetkiBilgisi);
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+                console.log(this.butonyetkiBilgisi);
+              }
+            }
+          });
+        });
+      // console.log(this.butonyetkiBilgisi);
+      return;
     }
   }
 };
