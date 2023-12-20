@@ -179,6 +179,24 @@
                     >Yazdır</vs-button>
                   </vs-td>
                 </vs-tr>
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>LOGOSUZ STANDART PALET ETİKETİ</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'LogosuzUcantayStandartPaletEtiketi';
+                          yazdirStandart(selectedEtiketRow);
+                        }
+                      "
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
               </tbody>
             </template>
           </vs-table>
