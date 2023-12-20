@@ -12,14 +12,19 @@
               v-model="secilenUrun"
               :getOptionLabel="(urunler) => urunler.AD"
               @search="urunonSearch"
+              style="margin-left:-10px !important;;margin-right:-10px !important;"
             >
-              <template slot="no-options">Ürün ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"]}} - {{ option["KOD"] }}</div>
-              </template>
+              <div class="vx-row">
+                <div lass="vx-col w-full lg:w-8/12">
+                  <template slot="no-options">Ürün ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center">{{ option["AD"]}} - {{ option["KOD"] }}</div>
+                  </template>
+                </div>
+              </div>
             </v-select>
           </div>
           <div class="vx-col w-full lg:w-2/12">
@@ -56,7 +61,7 @@
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12" style="margin-top:19px">
+          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
             <vs-radio
               color="success"
               v-model="kriter3"
@@ -65,16 +70,35 @@
             >DİİB'li Fiyat</vs-radio>
             <vs-radio color="dark" v-model="kriter3" vs-value="0" style="width: 120px">Ek Vergili</vs-radio>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Para Birimi"
+              v-model="selectedPrice"
+              @input="paraBirimiDuzelt()"
+            >
+              <vs-select-item value="USD" text="USD" />
+              <vs-select-item value="EUR" text="EUR" />
+              <vs-select-item value="GBP" text="GBP" />
+              <vs-select-item value="TL" text="TL" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12" style="margin-top:19px">
             <vs-button
-              color="danger"
+              color="success"
+              style="padding:3px;height:40px"
               class="w-full"
-              style="padding:5px"
-              @click="kurGuncelle()"
-            >Kur Güncelle</vs-button>
+              @click="urunAgaciGetir()"
+            >Ürün Ağacınu Getir</vs-button>
           </div>
           <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
-            <vs-button color="success" style="padding:5px" class="w-full" @click="listele()">LİSTELE</vs-button>
+            <vs-button
+              color="success"
+              class="w-full"
+              style="padding:3px;height:40px"
+              @click="hesapla()"
+            >Hesapla</vs-button>
           </div>
         </div>
       </div>
@@ -89,7 +113,7 @@
               >
                 <label>Ham Maliyet</label>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h6 style="margin-top:5px">{{hesaplar.hammaliyetfx}} ₺</h6>
+                <h6 style="margin-top:5px">{{hesaplar.hammaliyetfx}} {{seciliparabirimi}}</h6>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -97,7 +121,7 @@
               >
                 <span>G1-G9</span>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h6 style="margin-top:5px">{{hesaplar.g1g9fx}} ₺</h6>
+                <h6 style="margin-top:5px">{{hesaplar.g1g9fx}} {{seciliparabirimi}}</h6>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -105,7 +129,7 @@
               >
                 <span>Gnl Yön. Gideri</span>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} ₺</h6>
+                <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} {{seciliparabirimi}}</h6>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -113,7 +137,7 @@
               >
                 <label>Maliyet</label>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h6 style="margin-top:5px">{{hesaplar.maliyetfx}} ₺</h6>
+                <h6 style="margin-top:5px">{{hesaplar.maliyetfx}} {{seciliparabirimi}}</h6>
               </div>
             </div>
           </div>
@@ -125,7 +149,14 @@
               >
                 <label>İhracat ({{degerler.v1}})</label>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h5 style="margin-top:5px">{{degerler.v1sonuc}} ₺</h5>
+                <h5
+                  v-if="secilenUrun.ADET==0||secilenUrun==undefined"
+                  style="margin-top:5px"
+                >{{degerler.v1sonuc}} {{seciliparabirimi}}</h5>
+                <h5 v-if="secilenUrun.ADET>0" style="margin-top:5px">
+                  {{degerler.v1sonuc}} {{seciliparabirimi}} |
+                  <b>{{degerler.v1Adet }} {{seciliparabirimi}}</b>
+                </h5>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -133,7 +164,14 @@
               >
                 <span>Özel Kanal ({{degerler.v2}})</span>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h5 style="margin-top:5px">{{degerler.v2sonuc}} ₺</h5>
+                <h5
+                  v-if="secilenUrun.ADET==0||secilenUrun==undefined"
+                  style="margin-top:5px"
+                >{{degerler.v2sonuc}} {{seciliparabirimi}}</h5>
+                <h5 v-if="secilenUrun.ADET>0" style="margin-top:5px">
+                  {{degerler.v2sonuc}} {{seciliparabirimi}} |
+                  <b>{{degerler.v2Adet }} {{seciliparabirimi}}</b>
+                </h5>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -141,7 +179,14 @@
               >
                 <span>Sistem Pazarlama ({{degerler.v3}})</span>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h5 style="margin-top:5px">{{degerler.v3sonuc}} ₺</h5>
+                <h5
+                  v-if="secilenUrun.ADET==0||secilenUrun==undefined"
+                  style="margin-top:5px"
+                >{{degerler.v3sonuc}} {{seciliparabirimi}}</h5>
+                <h5 v-if="secilenUrun.ADET>0" style="margin-top:5px">
+                  {{degerler.v3sonuc}} {{seciliparabirimi}} |
+                  <b>{{degerler.v3Adet }} {{seciliparabirimi}}</b>
+                </h5>
               </div>
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -149,35 +194,51 @@
               >
                 <label>Discount ({{degerler.v4}})</label>
                 <hr style="margin-left:25px;margin-right:25px" />
-                <h5 style="margin-top:5px">{{degerler.v4sonuc}} ₺</h5>
+                <h5
+                  v-if="secilenUrun.ADET==0||secilenUrun==undefined"
+                  style="margin-top:5px"
+                >{{degerler.v4sonuc}} {{seciliparabirimi}}</h5>
+                <h5 v-if="secilenUrun.ADET>0" style="margin-top:5px">
+                  {{degerler.v4sonuc}} {{seciliparabirimi}} |
+                  <b>{{degerler.v4Adet }} {{seciliparabirimi}}</b>
+                </h5>
               </div>
             </div>
           </div>
         </div>
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-card style="background-color:f5f5f5">
               <h6>SatınAlma USD {{AySatinAlmaUSD}} TL</h6>
               <h6>Satış USD {{AySatisUSD}} TL</h6>
             </vs-card>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-card style="background-color:f5f5f5">
               <h6>SatınAlma EUR {{AySatinAlmaEUR}} TL</h6>
               <h6>Satış EUR {{AySatisEUR}} TL</h6>
             </vs-card>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-card style="background-color:f5f5f5">
               <h6>SatınAlma GBP {{AySatinAlmaGBP}} TL</h6>
               <h6>Satış GBP {{AySatisGBP}} TL</h6>
             </vs-card>
           </div>
+          <div class="vx-col w-full lg:w-1/12"></div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="danger"
+              style="padding:5px"
+              class="w-full"
+              @click="kurGuncelle()"
+            >Kur Güncelle</vs-button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:-25px">
+    <div class="vx-row" style="margin-top:-20px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -192,9 +253,11 @@
           :column-auto-width="true"
           column-resizing-mode="widget"
           height="650px"
+          @row-updated="degerGuncelle"
         >
           <DxEditing
-            :allow-updating="false"
+            :allow-updating="true"
+            :allow-editing="true"
             :allow-adding="false"
             mode="cell"
             :allow-deleting="false"
@@ -271,10 +334,11 @@
             caption="Miktar"
             format="#,##0.###"
             data-type="number"
-            :allow-editing="false"
+            :allow-editing="true"
             :visible="true"
             :width="85"
           />
+
           <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" :width="75" />
 
           <DxColumn
@@ -302,7 +366,7 @@
             caption="Son Alım Cost"
             format="#,##0.00"
             data-type="number"
-            :allow-editing="false"
+            :allow-editing="true"
             :visible="true"
             :width="100"
             cssClass="ColumnsAutomatic"
@@ -312,7 +376,7 @@
             caption="DİİB Fiyat"
             format="#,##0.00"
             data-type="number"
-            :allow-editing="false"
+            :allow-editing="true"
             :visible="true"
             :width="100"
             cssClass="ColumnsAutomatic"
@@ -322,19 +386,35 @@
             caption="Ek Vergili Fiyat"
             format="#,##0.00"
             data-type="number"
-            :allow-editing="false"
+            :allow-editing="true"
             :visible="true"
             :width="100"
             cssClass="ColumnsAutomatic"
           />
           <DxColumn
+            data-field="TRUNITCOST"
+            caption="Orj Fiyat"
+            format="#,##0.00"
+            data-type="number"
+            :allow-editing="true"
+            :visible="true"
+            :width="100"
+          />
+          <DxColumn data-field="TRCURR" caption="Orj Birim" :allow-editing="false" :visible="true" />
+          <DxColumn
             data-field="SONALIMCOST"
-            caption="Birim Fiyat"
+            caption="Hesap Birim Fiyat"
             format="#,##0.00"
             data-type="number"
             :allow-editing="false"
             :visible="true"
             :width="100"
+          />
+          <DxColumn
+            data-field="NEWBIRIM"
+            caption="Secili Birim"
+            :allow-editing="false"
+            :visible="true"
           />
           <DxColumn
             data-field="SONALIMCOST_TOPLAM"
@@ -479,7 +559,7 @@
           />
           <DxColumn
             caption="İşlem"
-            :width="90"
+            :width="140"
             alignment="right"
             :fixed="true"
             fixedPosition="right"
@@ -487,8 +567,16 @@
           />
           <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
             <div class="vx-row" style="margin-top: 10px">
-              <div class="vx-col">
+              <div class="vx-col lg:w-6/12">
                 <vs-button color="#007AAE" size="small" @click="DetayGetir(data.data)">Detay</vs-button>
+              </div>
+              <div class="vx-col lg:w-6/12">
+                <vs-button
+                  :disabled="data.data.BIRLESIM==''"
+                  color="red"
+                  size="small"
+                  @click="satirSil(data.data)"
+                >Sil</vs-button>
               </div>
             </div>
           </template>
@@ -756,6 +844,11 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Kur Bilgisi Ekle" :active.sync="waitPopup">
+      <div style="text-align:center">
+        <h4>Hesaplama Yapılıyor Lütfen Bekleyiniz..</h4>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -842,7 +935,11 @@ function bulunduguAyYazili() {
   var ayYazili = aylar[ay];
   return ayYazili;
 }
+function formatSayi(deger1, deger2) {
+  var satir = deger1 / deger2;
 
+  return satir.toFixed(4);
+}
 export default {
   props: ["url", "comp"],
   components: {
@@ -927,7 +1024,8 @@ export default {
       },
       secilenUrun: {
         KOD: "",
-        AD: ""
+        AD: "",
+        ADET: 0
       },
       urunler: [],
       selectedMoon: null,
@@ -936,12 +1034,16 @@ export default {
       degerler: {
         v1: 0,
         v1sonuc: 0,
+        v1Adet: 0,
         v2: 0,
         v2sonuc: 0,
+        v2Adet: 0,
         v3: 0,
         v3sonuc: 0,
+        v3Adet: 0,
         v4: 0,
-        v4sonuc: 0
+        v4sonuc: 0,
+        v4Adet: 0
       },
       kriter3: "0",
       hesaplar: {
@@ -965,17 +1067,92 @@ export default {
         refnuM03: 0, // Satın alma Kur bilgisi
         refnuM04: 0 // satış kur bilgisi
       },
+      selectedPrice: "USD",
       selectedKur: "",
       AySatinAlmaUSD: 0, // Satın alma Kur bilgisi
       AySatisUSD: 0, // satış kur bilgisi
       AySatinAlmaEUR: 0, // Satın alma Kur bilgisi
       AySatisEUR: 0, // satış kur bilgisi
       AySatinAlmaGBP: 0, // Satın alma Kur bilgisi
-      AySatisGBP: 0 // satış kur bilgisi
+      AySatisGBP: 0, // satış kur bilgisi
+      seciliparabirimi: "$",
+      waitPopup: false,
+      rowsData: []
     };
   },
-
   methods: {
+    async degerGuncelle(e) {
+      var satir = e.data;
+
+      this.rowsData.forEach(x => {
+        if (x.SIRANO == e.data.SIRANO) {
+          x.ORJ_SONALIMCOST = e.data.ORJ_SONALIMCOST;
+          x.STDCOSTDIBB = e.data.STDCOSTDIBB;
+          x.TRUNITCOST = e.data.TRUNITCOST;
+          x.STDUNITCOST = e.data.STDUNITCOST;
+          x.MIKTAR = e.data.MIKTAR;
+        }
+      });
+    },
+    async satirSil(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Ürün Ağacı`,
+        text: "Seçili Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          if (data.BIRLESIM == "") {
+            this.$vs.loading.close();
+            notify("Hesap Yapılmadan Silemezsiniz..", "error", 2000);
+            return;
+          }
+          var kontrol = data.BIRLESIM + " | " + data.ALTKOD;
+          var satirlar = this.rowsData;
+          for (var i = 0; i < satirlar.length; i++) {
+            if (satirlar[i].BIRLESIM.includes(kontrol)) {
+              this.$vs.loading.close();
+              notify("Alt Seviye Var Silinemez.!", "error", 3000);
+              return;
+            }
+          }
+          this.gelenData = new DataSource({
+            store: new ArrayStore({
+              data: null
+            })
+          });
+          this.rowsData = [];
+          for (let i = 0; i < satirlar.length; i++) {
+            const or = satirlar[i];
+            if (or.SIRANO !== data.SIRANO) {
+              this.rowsData.push(or);
+            }
+          }
+          var say = 1;
+          for (let i = 0; i < this.rowsData.length; i++) {
+            const x = this.rowsData[i];
+            x.SIRANO = say;
+            this.gelenData
+              .store()
+              .insert(x)
+              .then(() => this.gelenData.reload());
+            say = say + 1;
+          }
+        }
+      });
+    },
+    async paraBirimiDuzelt() {
+      if (this.selectedPrice == "USD") {
+        this.seciliparabirimi = "$";
+      } else if (this.selectedPrice == "EUR") {
+        this.seciliparabirimi = "€";
+      } else if (this.selectedPrice == "GBP") {
+        this.seciliparabirimi = "£";
+      } else if (this.selectedPrice == "TL") {
+        this.seciliparabirimi = "₺";
+      }
+    },
     async removeTip(e) {
       this.$vs.dialog({
         type: "confirm",
@@ -1222,12 +1399,78 @@ export default {
         });
     },
     //Alttaki Tablo doldurma kısmı başlangıçla tetikleniyor
-    async listele() {
+    async urunAgaciGetir() {
+      if (this.secilenUrun.KOD == null || this.secilenUrun.KOD == "") {
+        notify("Lütfet Ürün Seçimi Yapınız !!", "error", 2000);
+        return;
+      }
+      if (this.selectedMoon == null || this.selectedMoon == "") {
+        notify("Lütfet Tarih Seçimi Yapınız !!", "error", 2000);
+        return;
+      }
       this.gelenData = new DataSource({
         store: new ArrayStore({
           data: null
         })
       });
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.secilenUrun.KOD,
+        metin2: this.selectedMoon.toString(),
+        metin3: this.kriter3,
+        queryKey: "LogoTumUrunAgaclari"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async res => {
+          if (res.status == 200) {
+            var satirlar = JSON.parse(res.data.data.dataJson);
+            satirlar.forEach(or => {
+              this.gelenData
+                .store()
+                .insert(or)
+                .then(() => this.gelenData.reload());
+            });
+            this.rowsData = satirlar;
+            this.$vs.loading.close();
+            this.degerler.v1 = 0;
+            this.degerler.v1sonuc = 0;
+            this.degerler.v1Adet = 0;
+            this.degerler.v2 = 0;
+            this.degerler.v2sonuc = 0;
+            this.degerler.v2Adet = 0;
+            this.degerler.v3 = 0;
+            this.degerler.v3sonuc = 0;
+            this.degerler.v3Adet = 0;
+            this.degerler.v4 = 0;
+            this.degerler.v4sonuc = 0;
+            this.degerler.v4Adet = 0;
+            this.hesaplar.g1g9 = 0;
+            this.hesaplar.hammaliyet = 0;
+            this.hesaplar.pazarlama = 0;
+            this.hesaplar.maliyet = 0;
+            this.hesaplar.g1g9fx = 0;
+            this.hesaplar.hammaliyetfx = 0;
+            this.hesaplar.pazarlamafx = 0;
+            this.hesaplar.maliyetfx = 0;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async hesapla() {
+      var rows = this.rowsData;
+      if (rows.length == 0) {
+        notify("Lütfen Önce Ürün Ağacını Çağırınız..", "error", 2000);
+        return;
+      }
       if (
         this.AySatinAlmaUSD == null ||
         this.AySatinAlmaUSD == 0 ||
@@ -1246,6 +1489,7 @@ export default {
         notify("Bu Aya Ait Euro Bilgisi Yok Lütfen Ekleyin !!", "error", 2000);
         return;
       }
+
       if (
         this.AySatinAlmaGBP == null ||
         this.AySatinAlmaGBP == 0 ||
@@ -1255,108 +1499,217 @@ export default {
         notify("Bu Aya Ait GBP Bilgisi Yok Lütfen Ekleyin !!", "error", 2000);
         return;
       }
-      if (this.secilenUrun.KOD == null || this.secilenUrun.KOD == "") {
-        notify("Lütfet Ürün Seçimi Yapınız !!", "error", 2000);
-        return;
-      }
-      if (this.selectedMoon == null || this.selectedMoon == "") {
-        notify("Lütfet Tarih Seçimi Yapınız !!", "error", 2000);
-        return;
-      }
-
+      this.waitPopup = true;
       this.$vs.loading();
-      try {
-        var response = await this.$http.get(
-          "LogoStandartMaliyet/Kriter?kriter=" +
-            this.secilenUrun.KOD +
-            "&kritersayi=" +
-            this.selectedMoon +
-            "&kriter3=" +
-            this.kriter3
-          //this.selectedYear
-        );
-        if (response.status == 200) {
-          var satirlar = response.data;
+      this.gelenData = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
 
-          var ilkSatir = "";
+      // Hesap öncesi satırları secili para birimine çeviriyor
+      for (var x = 0; x < rows.length; x++) {
+        rows[x].BIRLESIM = "";
+        rows[x].V1SONUC = 0;
+        rows[x].V2SONUC = 0;
+        rows[x].V3SONUC = 0;
+        rows[x].V4SONUC = 0;
+        rows[x].GTOPLAM = 0;
+        rows[x].GTUTAR = 0;
+        rows[x].TOPLAM = 0;
+        rows[x].STDCOSTDIBB_TOPLAM = 0;
+        rows[x].SONALIMCOST_TOPLAM = 0;
+        rows[x].STDUNITCOST_TOPLAM = 0;
+        rows[x].DD = 1;
 
-          satirlar.forEach(or => {
-            this.gelenData
-              .store()
-              .insert(or)
-              .then(() => this.gelenData.reload());
-          });
-          if (satirlar.length > 0) {
-            ilkSatir = satirlar[0];
+        if (rows[x].ALTKOD.substr(0, 5) == "SA OY") {
+          if (this.kriter3 == "1") {
+            //DIPPLI
+            rows[x].SONALIMCOST = rows[x].STDCOSTDIBB;
+          } else {
+            //EKVERGILI
+            rows[x].SONALIMCOST = rows[x].STDUNITCOST;
           }
-          if (ilkSatir != "") {
-            this.hesaplar.hammaliyet =
-              Number(ilkSatir.GTOPLAM) + Number(ilkSatir.SONALIMCOST_TOPLAM);
-            this.hesaplar.g1g9 =
-              Number(this.hesaplar.hammaliyet) *
-              (Number(ilkSatir.G1) +
-                Number(ilkSatir.G2) +
-                Number(ilkSatir.G3) +
-                Number(ilkSatir.G4) +
-                Number(ilkSatir.G5) +
-                Number(ilkSatir.G6) +
-                Number(ilkSatir.G7) +
-                Number(ilkSatir.G8) +
-                Number(ilkSatir.G9));
-
-            this.hesaplar.pazarlama =
-              (Number(this.hesaplar.g1g9) + Number(this.hesaplar.hammaliyet)) *
-              Number(ilkSatir.G10);
-            this.hesaplar.maliyet =
-              Number(this.hesaplar.hammaliyet) +
-              Number(this.hesaplar.pazarlama) +
-              Number(this.hesaplar.g1g9);
-
-            this.degerler.v1 = ilkSatir.V1;
-            this.degerler.v1sonuc = (
-              Number(ilkSatir.V1) * Number(this.hesaplar.maliyet) +
-              Number(this.hesaplar.maliyet)
-            ).toFixed(2);
-            this.degerler.v2 = ilkSatir.V2;
-            this.degerler.v2sonuc = (
-              Number(ilkSatir.V2) * Number(this.hesaplar.maliyet) +
-              Number(this.hesaplar.maliyet)
-            ).toFixed(2);
-            this.degerler.v3 = ilkSatir.V3;
-            this.degerler.v3sonuc = (
-              Number(ilkSatir.V3) * Number(this.hesaplar.maliyet) +
-              Number(this.hesaplar.maliyet)
-            ).toFixed(2);
-            this.degerler.v4 = ilkSatir.V4;
-            this.degerler.v4sonuc = (
-              Number(ilkSatir.V4) * Number(this.hesaplar.maliyet) +
-              Number(this.hesaplar.maliyet)
-            ).toFixed(2);
-
-            this.hesaplar.g1g9fx = this.hesaplar.g1g9.toFixed(2);
-            this.hesaplar.pazarlamafx = this.hesaplar.pazarlama.toFixed(2);
-            this.hesaplar.hammaliyetfx = this.hesaplar.hammaliyet.toFixed(2);
-            this.hesaplar.maliyetfx = this.hesaplar.maliyet.toFixed(2);
-          }
-
-          this.$vs.loading.close();
         } else {
-          this.$vs.notify({
-            title: "Hata",
-            text: response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
+          rows[x].SONALIMCOST = rows[x].ORJ_SONALIMCOST;
         }
-      } catch (e) {
+
+        if (rows[x].TRUNITCOST > 0) {
+          if (rows[x].TRCURR == this.selectedPrice) {
+            rows[x].SONALIMCOST = rows[x].TRUNITCOST;
+          } else {
+            if (rows[x].TRCURR == "USD") {
+              if (this.selectedPrice == "TL") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * this.AySatinAlmaUSD;
+              } else if (this.selectedPrice == "EUR") {
+                var parite = this.AySatinAlmaUSD / this.AySatinAlmaEUR;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              } else if (this.selectedPrice == "GBP") {
+                var parite = this.AySatinAlmaUSD / this.AySatinAlmaGBP;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              }
+            } else if (rows[x].TRCURR == "EUR") {
+              if (this.selectedPrice == "TL") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * this.AySatinAlmaEUR;
+              } else if (this.selectedPrice == "USD") {
+                var parite = this.AySatinAlmaEUR / this.AySatinAlmaUSD;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              } else if (this.selectedPrice == "GBP") {
+                var parite = this.AySatinAlmaEUR / this.AySatinAlmaGBP;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              }
+            } else if (rows[x].TRCURR == "GBP") {
+              if (this.selectedPrice == "TL") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * this.AySatinAlmaGBP;
+              } else if (this.selectedPrice == "EUR") {
+                var parite = this.AySatinAlmaGBP / this.AySatinAlmaEUR;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              } else if (this.selectedPrice == "USD") {
+                var parite = this.AySatinAlmaGBP / this.AySatinAlmaUSD;
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST * parite;
+              }
+            } else if (rows[x].TRCURR == "TL") {
+              if (this.selectedPrice == "USD") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST / this.AySatinAlmaUSD;
+              } else if (this.selectedPrice == "EUR") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST / this.AySatinAlmaEUR;
+              } else if (this.selectedPrice == "GBP") {
+                rows[x].SONALIMCOST = rows[x].TRUNITCOST / this.AySatinAlmaGBP;
+              }
+            }
+          }
+        } else {
+          if (this.selectedPrice == "TL") {
+            rows[x].SONALIMCOST = rows[x].SONALIMCOST;
+          } else {
+            if (this.selectedPrice == "USD") {
+              rows[x].SONALIMCOST = rows[x].SONALIMCOST / this.AySatinAlmaUSD;
+            } else if (this.selectedPrice == "EUR") {
+              rows[x].SONALIMCOST = rows[x].SONALIMCOST / this.AySatinAlmaEUR;
+            } else if (this.selectedPrice == "GBP") {
+              rows[x].SONALIMCOST = rows[x].SONALIMCOST / this.AySatinAlmaGBP;
+            }
+          }
+        }
+      }
+      this.degerler.v1 = 0;
+      this.degerler.v1sonuc = 0;
+      this.degerler.v1Adet = 0;
+      this.degerler.v2 = 0;
+      this.degerler.v2sonuc = 0;
+      this.degerler.v2Adet = 0;
+      this.degerler.v3 = 0;
+      this.degerler.v3sonuc = 0;
+      this.degerler.v3Adet = 0;
+      this.degerler.v4 = 0;
+      this.degerler.v4sonuc = 0;
+      this.degerler.v4Adet = 0;
+      this.hesaplar.g1g9 = 0;
+      this.hesaplar.hammaliyet = 0;
+      this.hesaplar.pazarlama = 0;
+      this.hesaplar.maliyet = 0;
+      this.hesaplar.g1g9fx = 0;
+      this.hesaplar.hammaliyetfx = 0;
+      this.hesaplar.pazarlamafx = 0;
+      this.hesaplar.maliyetfx = 0;
+
+      var sendModel = {
+        JSONDATA: JSON.stringify(rows)
+      };
+      console.log(sendModel);
+      var response = await this.$http.post(
+        "LogoStandartMaliyet/Kriter",
+        sendModel
+      );
+      if (response.status == 200) {
+        var satirlar = response.data;
+
+        var ilkSatir = "";
+        satirlar.forEach(or => {
+          or.NEWBIRIM = this.selectedPrice;
+          this.gelenData
+            .store()
+            .insert(or)
+            .then(() => this.gelenData.reload());
+        });
+        if (satirlar.length > 0) {
+          ilkSatir = satirlar[0];
+        }
+        if (ilkSatir != "") {
+          this.hesaplar.hammaliyet =
+            Number(ilkSatir.GTOPLAM) + Number(ilkSatir.SONALIMCOST_TOPLAM);
+          this.hesaplar.g1g9 =
+            Number(this.hesaplar.hammaliyet) *
+            (Number(ilkSatir.G1) +
+              Number(ilkSatir.G2) +
+              Number(ilkSatir.G3) +
+              Number(ilkSatir.G4) +
+              Number(ilkSatir.G5) +
+              Number(ilkSatir.G6) +
+              Number(ilkSatir.G7) +
+              Number(ilkSatir.G8) +
+              Number(ilkSatir.G9));
+
+          this.hesaplar.pazarlama =
+            (Number(this.hesaplar.g1g9) + Number(this.hesaplar.hammaliyet)) *
+            Number(ilkSatir.G10);
+          this.hesaplar.maliyet =
+            Number(this.hesaplar.hammaliyet) +
+            Number(this.hesaplar.pazarlama) +
+            Number(this.hesaplar.g1g9);
+
+          this.degerler.v1 = ilkSatir.V1;
+          this.degerler.v1sonuc = (
+            Number(ilkSatir.V1) * Number(this.hesaplar.maliyet) +
+            Number(this.hesaplar.maliyet)
+          ).toFixed(2);
+          this.degerler.v2 = ilkSatir.V2;
+          this.degerler.v2sonuc = (
+            Number(ilkSatir.V2) * Number(this.hesaplar.maliyet) +
+            Number(this.hesaplar.maliyet)
+          ).toFixed(2);
+          this.degerler.v3 = ilkSatir.V3;
+          this.degerler.v3sonuc = (
+            Number(ilkSatir.V3) * Number(this.hesaplar.maliyet) +
+            Number(this.hesaplar.maliyet)
+          ).toFixed(2);
+          this.degerler.v4 = ilkSatir.V4;
+          this.degerler.v4sonuc = (
+            Number(ilkSatir.V4) * Number(this.hesaplar.maliyet) +
+            Number(this.hesaplar.maliyet)
+          ).toFixed(2);
+
+          if (this.secilenUrun.ADET > 0) {
+            this.degerler.v1Adet = (
+              this.degerler.v1sonuc / this.secilenUrun.ADET
+            ).toFixed(4);
+            this.degerler.v2Adet = (
+              this.degerler.v2sonuc / this.secilenUrun.ADET
+            ).toFixed(4);
+            this.degerler.v3Adet = (
+              this.degerler.v3sonuc / this.secilenUrun.ADET
+            ).toFixed(4);
+            this.degerler.v4Adet = (
+              this.degerler.v4sonuc / this.secilenUrun.ADET
+            ).toFixed(4);
+          }
+
+          this.hesaplar.g1g9fx = this.hesaplar.g1g9.toFixed(2);
+          this.hesaplar.pazarlamafx = this.hesaplar.pazarlama.toFixed(2);
+          this.hesaplar.hammaliyetfx = this.hesaplar.hammaliyet.toFixed(2);
+          this.hesaplar.maliyetfx = this.hesaplar.maliyet.toFixed(2);
+          this.waitPopup = false;
+        }
+        this.rowsData = satirlar;
         this.$vs.loading.close();
+      } else {
         this.$vs.notify({
           title: "Hata",
-          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          text: response.data,
           color: "danger",
           position: "top-center"
         });
+        this.$vs.loading.close();
       }
     },
     urunonSearch(search, loading) {
