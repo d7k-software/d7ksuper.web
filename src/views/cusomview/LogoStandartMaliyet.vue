@@ -3,29 +3,47 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-4/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-8/12">
+          <div class="vx-col w-full lg:w-10/12">
             <label style="color: red">Ürün Seçiniz</label>
             <v-select
               label="AD"
               :filterable="false"
+              size="sm"
               :options="urunler"
               v-model="secilenUrun"
               :getOptionLabel="(urunler) => urunler.AD"
               @search="urunonSearch"
               style="margin-left:-10px !important;;margin-right:-10px !important;"
             >
-              <div class="vx-row">
-                <div lass="vx-col w-full lg:w-8/12">
-                  <template slot="no-options">Ürün ara..</template>
-                  <template slot="option" slot-scope="option">
-                    <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
-                  </template>
-                  <template slot="selected-option" slot-scope="option">
-                    <div class="selected d-center">{{ option["AD"]}} - {{ option["KOD"] }}</div>
-                  </template>
-                </div>
-              </div>
+              <template slot="no-options">Ürün ara..</template>
+              <template slot="option" slot-scope="option">
+                <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+              </template>
+              <template slot="selected-option" slot-scope="option">
+                <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"]}}</div>
+              </template>
             </v-select>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Para Birimi"
+              v-model="selectedPrice"
+              @input="paraBirimiDuzelt()"
+            >
+              <vs-select-item value="USD" text="USD" />
+              <vs-select-item value="EUR" text="EUR" />
+              <vs-select-item value="GBP" text="GBP" />
+              <vs-select-item value="TL" text="TL" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-2/12" style="margin-top:10px">
+            <vs-radio color="success" v-model="kriter3" vs-value="1">DİİB'li Fiyat</vs-radio>
+            <hr />
+            <vs-radio color="dark" v-model="kriter3" vs-value="0">Ek Vergili</vs-radio>
           </div>
           <div class="vx-col w-full lg:w-2/12">
             <vs-select
@@ -61,31 +79,6 @@
               <vs-select-item :value="12" text="Aralık" />
             </vs-select>
           </div>
-        </div>
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
-            <vs-radio
-              color="success"
-              v-model="kriter3"
-              vs-value="1"
-              style="width: 120px"
-            >DİİB'li Fiyat</vs-radio>
-            <vs-radio color="dark" v-model="kriter3" vs-value="0" style="width: 120px">Ek Vergili</vs-radio>
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Para Birimi"
-              v-model="selectedPrice"
-              @input="paraBirimiDuzelt()"
-            >
-              <vs-select-item value="USD" text="USD" />
-              <vs-select-item value="EUR" text="EUR" />
-              <vs-select-item value="GBP" text="GBP" />
-              <vs-select-item value="TL" text="TL" />
-            </vs-select>
-          </div>
           <div class="vx-col w-full lg:w-4/12" style="margin-top:19px">
             <vs-button
               color="success"
@@ -94,7 +87,7 @@
               @click="urunAgaciGetir()"
             >Ürün Ağacınu Getir</vs-button>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="margin-top:19px">
+          <div class="vx-col w-full lg:w-2/12" style="margin-top:19px">
             <vs-button
               color="warning"
               class="w-full"
@@ -108,6 +101,71 @@
       <div class="vx-col w-full lg:w-8/12">
         <div class="vx-row" style="padding:3px">
           <div class="vx-col w-full lg:w-5/12" style="border-style: solid;border-color: #F5F5F5;">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-1/12">
+                <vx-tooltip text="Kuru Güncelle">
+                  <vs-icon
+                    icon-pack="feather"
+                    icon="icon-refresh-ccw"
+                    size="small"
+                    round
+                    @click="kurGuncelle()"
+                  ></vs-icon>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full lg:w-4/12">
+                <span>{{KurAyYıl}}</span>
+                <hr />
+                <span>SatınAlma</span>
+                <br />
+                <span>Satış</span>
+              </div>
+              <div class="vx-col w-full lg:w-7/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-4/12" style="text-align:right">
+                    <h6>USD</h6>
+                    <hr />
+                    <span>{{AySatinAlmaUSD}} TL</span>
+                    <br />
+                    <span>{{AySatisUSD}} TL</span>
+                  </div>
+                  <div class="vx-col w-full lg:w-4/12" style="text-align:right">
+                    <h6>EUR</h6>
+                    <hr />
+                    <span>{{AySatinAlmaEUR}} TL</span>
+                    <br />
+                    <span>{{AySatisEUR}} TL</span>
+                  </div>
+                  <div class="vx-col w-full lg:w-4/12" style="text-align:right">
+                    <h6>GBP</h6>
+                    <hr />
+                    <span>{{AySatinAlmaGBP}} TL</span>
+                    <br />
+                    <span>{{AySatisGBP}} TL</span>
+                  </div>
+                </div>
+                <div class="vx-row" style="margin-top:15px">
+                  <div class="vx-col w-full lg:w-6/12">
+                    <vs-button
+                      color="danger"
+                      class="w-full"
+                      style="padding:4px"
+                      @click="tasklaklar()"
+                    >Taslaklar</vs-button>
+                  </div>
+                  <div class="vx-col w-full lg:w-6/12">
+                    <vs-button
+                      color="success"
+                      style="padding:4px"
+                      class="w-full"
+                      @click="taslakAciklamaMethod()"
+                    >Taslak Kaydet</vs-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-7/12" style="border-style: solid;border-color: #F5F5F5;">
             <div class="vx-row">
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -143,8 +201,7 @@
                 <h6 style="margin-top:5px">{{hesaplar.pazarlamafx}} {{seciliparabirimi}}</h6>
               </div>
             </div>
-          </div>
-          <div class="vx-col w-full lg:w-7/12" style="border-style: solid;border-color: #F5F5F5;">
+
             <div class="vx-row">
               <div
                 class="vx-col w-full lg:w-3/12"
@@ -209,66 +266,10 @@
             </div>
           </div>
         </div>
-
-        <div class="vx-row" style="margin-top:8px">
-          <div class="vx-col w-full lg:w-3/12"></div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-button color="danger" class="w-full" @click="tasklaklar()">Taslaklar</vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-button color="success" class="w-full" @click="taslakAciklamaMethod()">Taslak Kaydet</vs-button>
-          </div>
-
-          <div class="vx-col w-full lg:w-5/12">
-            <vs-card style="background-color:f5f5f5;border-radius:0px">
-              <div class="vx-row">
-                <div class="vx-col w-full lg:w-1/12">
-                  <vx-tooltip text="Kuru Güncelle">
-                    <vs-icon
-                      icon-pack="feather"
-                      icon="icon-refresh-ccw"
-                      size="small"
-                      round
-                      @click="kurGuncelle()"
-                    ></vs-icon>
-                  </vx-tooltip>
-                </div>
-                <div class="vx-col w-full lg:w-4/12">
-                  <span>{{KurAyYıl}}</span>
-                  <hr />
-                  <span>SatınAlma USD</span>
-                  <br />
-                  <span>Satış USD</span>
-                </div>
-                <div class="vx-col w-full lg:w-2/12" style="text-align:right">
-                  <h6>USD</h6>
-                  <hr />
-                  <span>{{AySatinAlmaUSD}} TL</span>
-                  <br />
-                  <span>{{AySatisUSD}} TL</span>
-                </div>
-                <div class="vx-col w-full lg:w-2/12" style="text-align:right">
-                  <h6>EUR</h6>
-                  <hr />
-                  <span>{{AySatinAlmaEUR}} TL</span>
-                  <br />
-                  <span>{{AySatisEUR}} TL</span>
-                </div>
-                <div class="vx-col w-full lg:w-2/12" style="text-align:right">
-                  <h6>GBP</h6>
-                  <hr />
-                  <span>{{AySatinAlmaGBP}} TL</span>
-                  <br />
-                  <span>{{AySatisGBP}} TL</span>
-                </div>
-              </div>
-            </vs-card>
-          </div>
-        </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:-20px">
+    <div class="vx-row" style="margin-top:0px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -974,6 +975,14 @@
             <DxFilterPanel :visible="true" />
             <DxGrouping :auto-expand-all="false" />
             <DxColumn
+              data-field="ID"
+              caption="No"
+              :allow-editing="false"
+              :visible="true"
+              :width="50"
+              sort-order="desc"
+            />
+            <DxColumn
               data-field="KOD"
               caption="Stok Kodu"
               :allow-editing="false"
@@ -1026,9 +1035,9 @@
             <DxColumn
               data-field="TARIH"
               caption="Kayıt Tarihi"
-              data-type="date"
-              format="dd/MM/yyyy"
-              :width="110"
+              data-type="datetime"
+              format="dd/MM/yyyy HH:mm"
+              :width="150"
               :allow-editing="false"
             />
             <DxColumn
@@ -1039,23 +1048,38 @@
             />
             <DxColumn
               caption="İşlem"
-              :width="110"
+              :width="140"
               alignment="right"
               :fixed="true"
               fixedPosition="right"
               cell-template="settingTemplate"
             />
             <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
-              <div class="vx-row" style="margin-left:3px">
-                <vx-tooltip text="Taslağı Getir">
-                  <vs-button
-                    color="warning"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-search"
-                    @click="taslakAc(data.data)"
-                  >Aç</vs-button>
-                </vx-tooltip>
+              <div class="vx-row">
+                <div class="vx-col w-full lg:w-6/12">
+                  <vx-tooltip text="Taslağı Getir">
+                    <vs-button
+                      color="warning"
+                      style="padding:7px"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-search"
+                      @click="taslakAc(data.data)"
+                    >Aç</vs-button>
+                  </vx-tooltip>
+                </div>
+                <div class="vx-col w-full lg:w-6/12">
+                  <vx-tooltip text="Taslak Sil Getir">
+                    <vs-button
+                      color="danger"
+                      style="padding:7px"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="taslakSil(data.data)"
+                    >Sil</vs-button>
+                  </vx-tooltip>
+                </div>
               </div>
             </template>
           </DxDataGrid>
@@ -1241,6 +1265,7 @@ export default {
   },
   data() {
     return {
+      userEmail: "",
       gelenData: new DataSource({
         store: new ArrayStore({
           data: null
@@ -1348,16 +1373,134 @@ export default {
     };
   },
   methods: {
+    async taslakSil(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Taslak`,
+        text: "Seçili Taslağı Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var request = {
+            queryKey: "LogoStandartMaliyetTaslakSil",
+            args: [
+              {
+                key: "@ID",
+                value: data.ID.toString()
+              }
+            ]
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then(async response2 => {
+              this.$vs.loading.close();
+              if (response2.status == 200) {
+                notify("Silme İşlemi Başarıyla Tamamlandı", "success", 2000);
+                this.taslakPopup = false;
+                this.$vs.loading.close();
+              }
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.message,
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+            });
+        }
+      });
+    },
     async taslakAc(data) {
-      console.log(data);
+      this.secilenUrun.KOD = data.KOD;
+      this.secilenUrun.AD = data.AD;
+      this.secilenUrun.ADET = data.ADET;
+      this.selectedMoon = data.AY;
+      this.selectedYear = data.YIL;
+      this.selectedPrice = data.PARABIRIMI;
+      this.kriter3 = data.KRITER3;
+      this.degerler.v1 = 0;
+      this.degerler.v1sonuc = 0;
+      this.degerler.v1Adet = 0;
+      this.degerler.v2 = 0;
+      this.degerler.v2sonuc = 0;
+      this.degerler.v2Adet = 0;
+      this.degerler.v3 = 0;
+      this.degerler.v3sonuc = 0;
+      this.degerler.v3Adet = 0;
+      this.degerler.v4 = 0;
+      this.degerler.v4sonuc = 0;
+      this.degerler.v4Adet = 0;
+      this.hesaplar.g1g9 = 0;
+      this.hesaplar.hammaliyet = 0;
+      this.hesaplar.pazarlama = 0;
+      this.hesaplar.maliyet = 0;
+      this.hesaplar.g1g9fx = 0;
+      this.hesaplar.hammaliyetfx = 0;
+      this.hesaplar.pazarlamafx = 0;
+      this.hesaplar.maliyetfx = 0;
+
+      var satirlar = JSON.parse(data.JSONDATA);
+      this.gelenData = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
+      this.rowsData = satirlar;
+      satirlar.forEach(or => {
+        this.gelenData
+          .store()
+          .insert(or)
+          .then(() => this.gelenData.reload());
+      });
+      this.taslakPopup = false;
+    },
+    async temizle() {
+      this.secilenUrun.KOD = "";
+      this.secilenUrun.AD = "";
+      this.secilenUrun.ADET = 0;
+      this.selectedMoon = null;
+      this.selectedYear = "123";
+      this.selectedPrice = "USD";
+      this.kriter3 = "0";
+      this.degerler.v1 = 0;
+      this.degerler.v1sonuc = 0;
+      this.degerler.v1Adet = 0;
+      this.degerler.v2 = 0;
+      this.degerler.v2sonuc = 0;
+      this.degerler.v2Adet = 0;
+      this.degerler.v3 = 0;
+      this.degerler.v3sonuc = 0;
+      this.degerler.v3Adet = 0;
+      this.degerler.v4 = 0;
+      this.degerler.v4sonuc = 0;
+      this.degerler.v4Adet = 0;
+      this.hesaplar.g1g9 = 0;
+      this.hesaplar.hammaliyet = 0;
+      this.hesaplar.pazarlama = 0;
+      this.hesaplar.maliyet = 0;
+      this.hesaplar.g1g9fx = 0;
+      this.hesaplar.hammaliyetfx = 0;
+      this.hesaplar.pazarlamafx = 0;
+      this.hesaplar.maliyetfx = 0;
+
+      this.gelenData = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
     },
     async tasklaklar() {
+      await this.temizle();
       this.taslaklarSource = new DataSource({
         store: new ArrayStore({
           data: null
         })
       });
       this.kriterler1 = {
+        metin1: this.userEmail,
         queryKey: "LogoStandartMaliyetTaslaklariGetir"
       };
       await this.$http
@@ -1425,6 +1568,10 @@ export default {
             value: this.secilenUrun.AD
           },
           {
+            key: "@MIKTAR",
+            value: this.secilenUrun.ADET.toString()
+          },
+          {
             key: "@KRITER3",
             value: this.kriter3
           },
@@ -1447,6 +1594,10 @@ export default {
           {
             key: "@JSONDATA",
             value: jsonRows
+          },
+          {
+            key: "@D7KUSER",
+            value: this.userEmail
           }
         ]
       };
@@ -1825,6 +1976,7 @@ export default {
             this.requestTip.reftexT03 = "";
             this.requestTip.refnuM02 = 0;
             this.requestTip.refnuM03 = 0;
+            this.requestTip.refnuM04 = 0;
           }
         })
         .catch(error => {
@@ -1889,7 +2041,7 @@ export default {
       var usdkurBilgisiVarmi = satirlar.filter(
         s => s.reftexT02 === ay && s.reftexT03 === "USD" && s.refnuM02 === yil
       );
-      console.log(usdkurBilgisiVarmi);
+
       if (usdkurBilgisiVarmi.length == 1) {
         this.AySatinAlmaUSD = usdkurBilgisiVarmi[0].refnuM03;
         this.AySatisUSD = usdkurBilgisiVarmi[0].refnuM04;
@@ -2227,25 +2379,79 @@ export default {
             Number(this.hesaplar.hammaliyet) + Number(this.hesaplar.g1g9); //  Number(this.hesaplar.pazarlama)
 
           this.degerler.v1 = ilkSatir.V1;
+          var dolarParite = this.AySatinAlmaUSD / this.AySatisUSD;
+          var euroParite = this.AySatinAlmaEUR / this.AySatisEUR;
+          var gbpParite = this.AySatinAlmaGBP / this.AySatisGBP;
+          // ihracat Hesabı  degerler.v1sonuc
           this.degerler.v1sonuc = (
             Number(ilkSatir.V1) * Number(this.hesaplar.maliyet) +
             Number(this.hesaplar.maliyet)
           ).toFixed(2);
+
           this.degerler.v2 = ilkSatir.V2;
+
+          // Özel Kanal degerler.v2sonuc
           this.degerler.v2sonuc = (
             Number(ilkSatir.V2) * Number(this.hesaplar.maliyet) +
             Number(this.hesaplar.maliyet)
           ).toFixed(2);
+
           this.degerler.v3 = ilkSatir.V3;
+
+          // Sistem Pazarlama degerler.v3sonuc
           this.degerler.v3sonuc = (
             Number(ilkSatir.V3) * Number(this.hesaplar.maliyet) +
             Number(this.hesaplar.maliyet)
           ).toFixed(2);
           this.degerler.v4 = ilkSatir.V4;
+
+          //Discoun degerler.v4sonuc
           this.degerler.v4sonuc = (
             Number(ilkSatir.V4) * Number(this.hesaplar.maliyet) +
             Number(this.hesaplar.maliyet)
           ).toFixed(2);
+
+          //PARİTE Hesabı seçili para birimine göre
+          if (this.selectedPrice == "USD") {
+            this.degerler.v1sonuc = (
+              Number(this.degerler.v1sonuc) * Number(dolarParite)
+            ).toFixed(2);
+            this.degerler.v2sonuc = (
+              Number(this.degerler.v2sonuc) * Number(dolarParite)
+            ).toFixed(2);
+            this.degerler.v3sonuc = (
+              Number(this.degerler.v3sonuc) * Number(dolarParite)
+            ).toFixed(2);
+            this.degerler.v4sonuc = (
+              Number(this.degerler.v4sonuc) * Number(dolarParite)
+            ).toFixed(2);
+          } else if (this.selectedPrice == "EUR") {
+            this.degerler.v1sonuc = (
+              Number(this.degerler.v1sonuc) * Number(euroParite)
+            ).toFixed(2);
+            this.degerler.v2sonuc = (
+              Number(this.degerler.v2sonuc) * Number(euroParite)
+            ).toFixed(2);
+            this.degerler.v3sonuc = (
+              Number(this.degerler.v3sonuc) * Number(euroParite)
+            ).toFixed(2);
+            this.degerler.v4sonuc = (
+              Number(this.degerler.v4sonuc) * Number(euroParite)
+            ).toFixed(2);
+          } else if (this.selectedPrice == "GBP") {
+            this.degerler.v1sonuc = (
+              Number(this.degerler.v1sonuc) * Number(gbpParite)
+            ).toFixed(2);
+            this.degerler.v2sonuc = (
+              Number(this.degerler.v2sonuc) * Number(gbpParite)
+            ).toFixed(2);
+            this.degerler.v3sonuc = (
+              Number(this.degerler.v3sonuc) * Number(gbpParite)
+            ).toFixed(2);
+            this.degerler.v4sonuc = (
+              Number(this.degerler.v4sonuc) * Number(gbpParite)
+            ).toFixed(2);
+          }
 
           if (this.secilenUrun.ADET > 0) {
             this.degerler.v1Adet = (
@@ -2322,6 +2528,8 @@ export default {
   },
   created() {
     this.KurBilgisiGetir();
+    var user = JSON.parse(localStorage.getItem("UserData"));
+    this.userEmail = user.email;
   }
 };
 </script>
