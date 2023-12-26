@@ -174,8 +174,8 @@ export default {
       this.$vs.loading();
       this.$http
         .post("v1/Account/Authenticate", {
-          email: this.email,
-          password: this.password
+          email: this.email.trim(),
+          password: this.password.trim()
         })
         .then(data => {
           if (

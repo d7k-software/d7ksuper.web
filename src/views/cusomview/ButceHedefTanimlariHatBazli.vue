@@ -315,7 +315,7 @@ export default {
         if (
           satirlar[i].yil == this.selectedYear &&
           satirlar[i].uretimhat == this.selectedHat &&
-          satirlar[i].uretimhat == this.selectedHat
+          satirlar[i].kanal == this.selectedChannel
         ) {
           this.$vs.notify({
             title: "Hata",
