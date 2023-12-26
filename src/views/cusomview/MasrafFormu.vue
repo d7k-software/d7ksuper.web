@@ -516,6 +516,17 @@ import vSelect from "vue-select";
 import MasrafFormuComponent from "./MasrafFormuComponent.vue";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
+
+function formatAsCurrency(amount) {
+  var hesap = new Intl.NumberFormat("tr-TR", {
+    style: "currency",
+    currency: "TRY",
+    currencyDisplay: "narrowSymbol"
+  }).format(amount);
+
+  hesap = hesap.replaceAll("₺", "");
+  return hesap;
+}
 export default {
   props: ["url", "comp"],
   components: {
@@ -1314,7 +1325,10 @@ export default {
             : satirlar[i].CARIAD
         );
         yenisatir = yenisatir.replaceAll("@TARIH", satirlar[i].TARIH);
-        yenisatir = yenisatir.replaceAll("@TUTAR", satirlar[i].TUTAR);
+        yenisatir = yenisatir.replaceAll(
+          "@TUTAR",
+          formatAsCurrency(satirlar[i].TUTAR)
+        );
         yenisatir = yenisatir.replaceAll("@PBR", satirlar[i].PBR);
         parabirimi = satirlar[i].PBR;
 

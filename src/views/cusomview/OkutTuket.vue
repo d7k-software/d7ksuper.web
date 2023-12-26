@@ -610,7 +610,7 @@
               </div>
               <div
                 class="vx-col sm:w-2/12 w-full"
-                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2"
+                v-if="seciliSatir.LINESTATUS == 0||seciliSatir.LINESTATUS == 1||seciliSatir.LINESTATUS == 2||seciliSatir.LINESTATUS == 3"
               >
                 <vs-button
                   @click="
