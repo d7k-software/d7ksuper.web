@@ -251,7 +251,8 @@ export default {
         { text: "BİM" },
         { text: "ŞOK" },
         { text: "FİLE" },
-        { text: "METRO" }
+        { text: "METRO" },
+        { text: "TEDİ" }
       ],
 
       options: [],

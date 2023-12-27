@@ -81,7 +81,7 @@
             alignment="left"
             cell-template="durumStatus"
           />
-          <DxColumn data-field="MUSTERIADI" caption="Müşteri Kodu" :allow-editing="false" />
+          <DxColumn data-field="MUSTERIADI" caption="Müşteri" :allow-editing="false" />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
@@ -197,6 +197,7 @@
             v-model="secilenMusteri"
             :getOptionLabel="(musteriler) => musteriler.AD"
             @search="musterionSearch"
+            @input="urunsearchClear"
           >
             <template slot="no-options">Tedarikçi ara..</template>
             <template slot="option" slot-scope="option">
@@ -218,13 +219,14 @@
             v-model="secilenUrun"
             :getOptionLabel="(urunler) => urunler.AD"
             @search="urunonSearch"
+            :disabled="secilenMusteri==null"
           >
             <template slot="no-options">Ürün ara..</template>
             <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["AD"] }}</div>
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
             <template slot="selected-option" slot-scope="option">
-              <div class="selected d-center">{{ option["AD"] }}</div>
+              <div class="selected d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
           </v-select>
         </div>
@@ -252,6 +254,7 @@
             type="number"
             label="Önceki Fiyat"
             v-model="fiyatGiris.PREPRICE"
+            :disabled="fiyatGiris.isVisible==true"
           />
         </div>
         <div class="vx-col w-full lg:w-2/12">
@@ -542,15 +545,16 @@ export default {
       secilenMusteri: null,
       secilenUrun: {
         KOD: "",
-        AD: ""
+        AD: "",
+        SF_UNIT: ""
       },
       statusler: null,
       popupRev: false,
       krtstatus: {},
       fiyatGiris: {
-        isVisible: false, // checkbox için
-        PREPRICE: "", // ONCEKİ FİYAT OLACAK MODEL
-        PRICE: "",
+        isVisible: true, // checkbox için
+        PREPRICE: 0, // ONCEKİ FİYAT OLACAK MODEL
+        PRICE: 0,
         PRICEUNIT: "",
         KRI_TARIH_1: "",
         KRI_TARIH_2: "",
@@ -749,12 +753,22 @@ export default {
           loading(false);
         });
     },
+    async urunsearchClear() {
+      this.urunler = [];
+      this.secilenUrun = { KOD: "", AD: "", SF_UNIT: "" };
+    },
     async satirEkle() {
       this.popupAdd = true;
-      this.fiyatGiris = {};
+
+      this.fiyatGiris.KRI_TARIH_2 = "";
+      this.fiyatGiris.KRI_TARIH_1 = "";
+      this.fiyatGiris.DURUM = "";
+      this.fiyatGiris.PREPRICE = 0;
+      this.fiyatGiris.PRICE = 0;
       this.fiyatGiris.PRICEUNIT = "";
-      this.fiyatGiris.isVisible = false;
-      this.secilenUrun = {};
+      this.fiyatGiris.isVisible = true;
+      this.secilenUrun = { KOD: "", AD: "", SF_UNIT: "" };
+      this.secilenMusteri = null;
     },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
@@ -766,7 +780,8 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource"
+        metin2: this.secilenMusteri.KOD,
+        queryKey: "UrunkodAdSourceFiyatTeklifi"
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -877,7 +892,7 @@ export default {
           return;
         }
         if (this.fiyatGiris.isVisible == true) {
-          this.fiyatGiris.PREPRICE = "";
+          this.fiyatGiris.PREPRICE = 0;
         }
       }
 
@@ -887,10 +902,12 @@ export default {
         EVRAKNO: "",
         MUSTERIADI: this.secilenMusteri.AD,
         MUSTERIKODU: this.secilenMusteri.KOD,
+        AD: this.secilenUrun.AD,
         KOD: this.secilenUrun.KOD,
+        SF_UNIT: this.secilenUrun.SF_UNIT,
         PREPRICE: this.fiyatGiris.PREPRICE,
         PRICE: this.fiyatGiris.PRICE,
-        PRICEUNIT: this.fiyatGiris.PRICEUNIT,
+        PRICEUNIT: this.fiyatGiris.PRICEUNIT.trim(),
         KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
         KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2
       };
@@ -922,8 +939,10 @@ export default {
             this.dataSource
               .store()
               .insert({
+                MUSTERIADI: this.secilenMusteri.AD,
                 KOD: this.secilenUrun.KOD,
                 AD: this.secilenUrun.AD,
+                SF_UNIT: this.secilenUrun.SF_UNIT,
                 PREPRICE:
                   this.fiyatGiris.PREPRICE == "" ? 0 : this.fiyatGiris.PREPRICE,
                 PRICE: this.fiyatGiris.PRICE,

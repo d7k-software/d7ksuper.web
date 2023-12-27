@@ -48,6 +48,7 @@
           <DxColumn width="180px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn width="340px" data-field="AD" caption=" Stok Adı" :allow-editing="false" />
+          <DxColumn width="180px" data-field="KATEGORI" caption="Kategori" alignment="left" />
           <DxColumn
             width="150px"
             data-field="PREPRICE"
@@ -62,7 +63,7 @@
             alignment="left"
             data-type="number"
           />
-          <DxColumn width="180px" data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
+          <DxColumn width="80px" data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
           <DxColumn
             width="120px"
             data-field="KRI_TARIH_1"
@@ -105,26 +106,32 @@
             </div>
           </template>
           <DxColumn
-            width="120px"
+            width="180px"
             caption="İşlemler"
             alignment="left"
             :allow-editing="false"
             cell-template="duzenleSatir"
           />
           <template #duzenleSatir="{ data }">
-            <div
-              class="vx-row"
-              style="margin: auto; width: 120px; float: left"
-              v-if="data.data.DURUM==0"
-            >
-              <vs-button
-                size="small"
-                alignment="cener"
-                color="success"
-                @click="detay(data.data)"
-                icon-pack="feather"
-                icon="icon-check"
-              >Onayla</vs-button>
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-6/12" v-if="data.data.DURUM==0">
+                <vs-button
+                  size="small"
+                  color="success"
+                  class="w-full"
+                  style="padding:5px"
+                  @click="detay(data.data)"
+                >Onayla</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-button
+                  size="small"
+                  color="danger"
+                  class="w-full"
+                  style="padding:5px"
+                  @click="kategoriSec(data.data)"
+                >Kategori Seç</vs-button>
+              </div>
             </div>
           </template>
         </DxDataGrid>
@@ -206,6 +213,131 @@
         <div class="vx-col w-full lg:w-4/12">
           <vs-button class="w-full" color="success" @click="fiyatOnayla()">Onayla</vs-button>
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Detay" height="auto" :active.sync="popupKategori">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-select autocomplete label="Kategori Seç" class="w-full" v-model="selectedKategori">
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.AD"
+              v-for="(item, index) in kategoriler"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-9/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button class="w-full" color="success" @click="kategoriOnayla()">Kategori Seç</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Eksik Listesi" height="auto" :active.sync="eksiklerPopup">
+      <div class="vx-row">
+        <div class="vx-col w-full" style="text-align:center">
+          <h4
+            style="color:red"
+          >Logo Üzerinden Malzeme Kartındaki Eksiklerin Giderilmesi Gereklidir..</h4>
+          <h4>Eksikler Alttaki Gibidir..</h4>
+        </div>
+      </div>
+      <div class="vx-row" style="margin:20px">
+        <div class="vx-col w-full">
+          <hr />
+        </div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.MIKTAR==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>MIKTAR : YOK ({{kontrolModel.MIKTAR}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.BRUT==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>BRUT : YOK ({{kontrolModel.BRUT}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.NET==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>NET : YOK ({{kontrolModel.NET}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.M3==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>M3 : YOK ({{kontrolModel.M3}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.EN==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>EN : YOK ({{kontrolModel.EN}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.BOY==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>BOY : YOK ({{kontrolModel.BOY}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.YUKSEKLIK==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>YUKSEKLIK : YOK ({{kontrolModel.YUKSEKLIK}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.PALET20==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>PALET20 : YOK ({{kontrolModel.PALET20}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.PALET40==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>PALET40 : YOK ({{kontrolModel.PALET40}})</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.RESIM==0" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>RESİM : YOK</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row" v-if="kontrolModel.AD==''" style="margin:20px">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <h4>İNGİLİZCE AD : YOK</h4>
+          <hr />
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
       </div>
     </vs-popup>
   </div>
@@ -368,11 +500,89 @@ export default {
       options: [],
       secilenMusteri: null,
       popupDetay: false,
-      seciliSatir: ""
+      seciliSatir: "",
+      popupKategori: false,
+      kategoriler: [],
+      selectedKategori: null,
+      kontrolModel: {
+        AD: "",
+        CODE: "",
+        MIKTAR: 0,
+        BRUT: 0,
+        NET: 0,
+        M3: 0,
+        EN: 0,
+        BOY: 0,
+        YUKSEKLIK: 0,
+        PALET20: 0,
+        PALET40: 0,
+        RESIM: 1
+      },
+      eksiklerPopup: false
     };
   },
 
   methods: {
+    async kategoriOnayla() {
+      if (
+        this.selectedKategori.KOD == undefined ||
+        this.selectedKategori.KOD == null ||
+        this.selectedKategori.KOD == ""
+      ) {
+        notify("Lütfen Kategori Seçiniz..!", "error", 2000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.seciliSatir.KOD.trim(),
+        metin2: this.selectedKategori.KOD,
+        queryKey: "FiyatOnayUrunKategoriUpdate"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.popupKategori = false;
+            this.seciliSatir.KATEGORI = this.selectedKategori.AD;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async kategoriSec(element) {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "STKGK4",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.kategoriler = JSON.parse(response.data.data.dataJson);
+            this.selectedKategori = element.KATEGORI;
+            this.seciliSatir = element;
+            this.popupKategori = true;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async fiyatOnayla() {
       if (
         this.seciliSatir.KRI_TARIH_1 == "" ||
@@ -451,23 +661,97 @@ export default {
           });
         });
     },
-    async detay(element) {
+    async eksikKontrol(data) {
+      this.kontrolModel.AD = data.AD;
+      this.kontrolModel.CODE = data.CODE;
+      this.kontrolModel.MIKTAR = data.MIKTAR;
+      this.kontrolModel.BRUT = data.BRUT;
+      this.kontrolModel.NET = data.NET;
+      this.kontrolModel.M3 = data.M3;
+      this.kontrolModel.EN = data.EN;
+      this.kontrolModel.BOY = data.BOY;
+      this.kontrolModel.YUKSEKLIK = data.YUKSEKLIK;
+      this.kontrolModel.PALET20 = data.PALET20;
+      this.kontrolModel.PALET40 = data.PALET40;
+      this.kontrolModel.RESIM = 1;
+
       try {
-        await checkImage(element);
+        await checkImage(this.seciliSatir);
       } catch (error) {
-        // Resim yoksa Hata alıp durur.
-        notify(
-          "Ürünün Resmi Yok. Onaylama İşlemi Yapamazsınız.",
-          "error",
-          3000
-        );
-        return false;
+        // Resim yoksa Hata alır.
+        this.kontrolModel.RESIM = 0;
       }
 
-      this.seciliSatir = element;
-      this.popupDetay = true;
+      if (
+        this.kontrolModel.MIKTAR == 0 ||
+        this.kontrolModel.BRUT == 0 ||
+        this.kontrolModel.NET == 0 ||
+        this.kontrolModel.M3 == 0 ||
+        this.kontrolModel.EN == 0 ||
+        this.kontrolModel.BOY == 0 ||
+        this.kontrolModel.YUKSEKLIK == 0 ||
+        this.kontrolModel.PALET20 == 0 ||
+        this.kontrolModel.PALET40 == 0 ||
+        this.kontrolModel.RESIM == 0 ||
+        this.kontrolModel.AD == ""
+      ) {
+        this.eksiklerPopup = true;
+      } else {
+        this.popupDetay = true;
+      }
     },
+    async detay(element) {
+      if (element.KATEGORI == "" || element.KATEGORI == null) {
+        this.$vs.dialog({
+          type: "confirm",
+          color: "danger",
+          title: `Uyarı`,
+          text: "Ürünün Kategorisi Yok Önce Kategori Seçmeniz Gerekiyor..!",
+          acceptText: "Kategori Seç",
+          cancelText: "Vazgeç",
+          accept: async () => {
+            this.kategoriSec(element);
+          }
+        });
+        return;
+      }
+      // Resim Kontrolünü sonraki aşamayla Birleştirdim
+      // try {
+      //   await checkImage(element);
+      // } catch (error) {
+      //   // Resim yoksa Hata alıp durur.
+      //   notify(
+      //     "Ürünün Resmi Yok. Onaylama İşlemi Yapamazsınız.",
+      //     "error",
+      //     3000
+      //   );
+      //   return false;
+      // }
 
+      this.kriterler1 = {
+        metin1: element.KOD.trim(),
+        queryKey: "FiyatOnayMalzemeKartiKontrolu"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.seciliSatir = element;
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            var satir = satirlar[0];
+            this.eksikKontrol(satir);
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async Listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -475,13 +759,10 @@ export default {
           key: "ID"
         })
       });
-
       this.$vs.loading();
-
       this.kriterler1 = {
         queryKey: "MusterininFiyatListesiSatirlari"
       };
-
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(async response => {
@@ -491,7 +772,6 @@ export default {
               title: "Başarılı",
               text: "İşlem Başarılı"
             });
-
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach(or => {
               or.LINK =
@@ -503,7 +783,6 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
-
             this.$vs.loading.close();
           }
         })
