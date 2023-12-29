@@ -2,7 +2,7 @@
   <div id="profile-page">
     <vx-card class="mt-base">
       <div class="vx-row">
-        <div class="vx-col lg:w-7/12"></div>
+        <div class="vx-col lg:w-5/12"></div>
         <div class="vx-col lg:w-3/12">
           <vs-select label="Firma" autocomplete class="w-full" v-model="selectedCustomer">
             <vs-select-item
@@ -13,13 +13,11 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-2/12" style="margin-top: 19px">
-          <vs-button
-            style="margin-left: 5px; float: right; width: 200px"
-            color="success"
-            type="filled"
-            @click="listele"
-          >Listele</vs-button>
+        <div class="vx-col lg:w-3/12">
+          <vs-input label="Arama" class="w-full" v-model="searchInput"></vs-input>
+        </div>
+        <div class="vx-col lg:w-1/12" style="margin-top: 19px">
+          <vs-button color="success" class="w-full" @click="listele">Listele</vs-button>
         </div>
       </div>
       <!-- COL AREA -->
@@ -125,7 +123,8 @@ export default {
         my: "top",
         offset: { y: 10 }
       },
-      kopyaText: ""
+      kopyaText: "",
+      searchInput: ""
     };
   },
   metaInfo() {
@@ -195,30 +194,54 @@ export default {
       navigator.clipboard.writeText(this.kopyaText);
     },
     async listele() {
-      if (this.selectedCustomer == null || this.selectedCustomer == "") {
-        notify("Lütfen istek Apisi Seçiniz", "error", 1000);
-        return;
-      }
-      this.$vs.loading();
-      var token = localStorage.getItem("UserToken");
-      axios
-        .get(
-          "https://admin.api.d7ksuper.com/api/Log/GetFirmRequestLogs?compurl=" +
-            this.selectedCustomer,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
+      if (this.searchInput == "") {
+        if (this.selectedCustomer == null || this.selectedCustomer == "") {
+          notify("Lütfen istek Apisi Seçiniz", "error", 1000);
+          return;
+        }
+        this.$vs.loading();
+        var token = localStorage.getItem("UserToken");
+        axios
+          .get(
+            "https://admin.api.d7ksuper.com/api/Log/GetFirmRequestLogs?compurl=" +
+              this.selectedCustomer,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
+              }
             }
-          }
-        )
-        .then(response => {
-          this.logs = response.data;
-          this.$vs.loading.close();
-        })
-        .catch(error => {
-          console.log(error);
-        });
+          )
+          .then(response => {
+            this.logs = response.data;
+            this.$vs.loading.close();
+          })
+          .catch(error => {
+            console.log(error);
+          });
+      } else {
+        this.$vs.loading();
+        var token = localStorage.getItem("UserToken");
+        axios
+          .get(
+            "https://admin.api.d7ksuper.com/api/Log/GetSearchRequestLogs?search=" +
+              this.searchInput,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
+              }
+            }
+          )
+          .then(response => {
+            this.logs = response.data;
+            this.searchInput = "";
+            this.$vs.loading.close();
+          })
+          .catch(error => {
+            console.log(error);
+          });
+      }
     },
     async getCustomers() {
       this.customers = await services.get("Company/GetCompany", this);

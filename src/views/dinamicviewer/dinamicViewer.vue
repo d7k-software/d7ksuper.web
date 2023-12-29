@@ -601,6 +601,10 @@
     <operasyon-fire-bildirim v-if="type == 0 && comp.key == 'OperasyonFireBildirim'" :comp="comp" />
 
     <bolme-etiketleme-web v-if="type == 0 && comp.key == 'BolmeEtiketlemeWeb'" :comp="comp" />
+    <siparis-uretim-bildirimi
+      v-if="type == 0 && comp.key == 'SiparisUretimBildirimi'"
+      :comp="comp"
+    />
 
     <depodan-depoya-transfer-web
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferWeb'"
@@ -739,6 +743,10 @@ export default {
       ),
 
     // D7K Sayfaları
+    "siparis-uretim-bildirimi": () =>
+      import(
+        /*webpackChunkName:"SiparisUretimBildirimi"*/ "../cusomview/SiparisUretimBildirimi.vue"
+      ),
 
     "depodan-depoya-transfer-web": () =>
       import(

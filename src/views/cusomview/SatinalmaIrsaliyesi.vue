@@ -805,7 +805,8 @@ export default {
           "GetStok29T",
           "",
           "GetStok29T",
-          "pasif"
+          "pasif",
+          ""
         );
       }
 
@@ -820,7 +821,8 @@ export default {
           "GetStok29T",
           "",
           "GetStok29T",
-          "pasif"
+          "pasif",
+          ""
         );
         emitter.emit("EvrakGoruntuleAc", this.STOK29E.EVRAKNO.trim());
       } else {
@@ -836,7 +838,8 @@ export default {
           "GetStok29T",
           "",
           "GetStok29T",
-          "aktif"
+          "aktif",
+          ""
         );
         emitter.emit("EvrakGoruntuleAc", this.STOK29E.EVRAKNO.trim());
       } else {

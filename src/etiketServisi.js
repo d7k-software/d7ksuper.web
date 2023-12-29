@@ -4,16 +4,17 @@ const satirSorgu = "";
 const evrakEtiket = "";
 const satirEtiket = "";
 const kontrol = "";
-
+const kriter1 = "";
 export default {
   //Evrak için gerekli bilgilieri sisteme yüklüyoruz
-  evrakSec(evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol) {
+  evrakSec(evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol, kriter1) {
     this.aktifEvrakNo = evrakNo;
     this.evrakSorgu = evrakSorgu;
     this.satirSorgu = satirSorgu;
     this.evrakEtiket = evrakEtiket;
     this.satirEtiket = satirEtiket;
     this.kontrol = kontrol;
+    this.kriter1 = kriter1;
 
   },
   bilgiGetir() {
@@ -24,6 +25,7 @@ export default {
       evrakEtiket: this.evrakEtiket,
       satirEtiket: this.satirEtiket,
       kontrol: this.kontrol,
+      kriter1: this.kriter1,
     }
     return dataModel;
   },

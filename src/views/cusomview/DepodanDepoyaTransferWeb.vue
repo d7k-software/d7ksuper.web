@@ -336,7 +336,8 @@ export default {
       "GetStok26WebT",
       "",
       "GetStok26T",
-      "pasif"
+      "pasif",
+      ""
     );
   },
 
@@ -471,7 +472,8 @@ export default {
         "GetStok26WebT",
         "",
         "GetStok26T",
-        "pasif"
+        "pasif",
+        ""
       );
       emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
     },

@@ -191,7 +191,8 @@ export default {
               "GetStok25T",
               "",
               "GetStok25T",
-              "pasif"
+              "pasif",
+              ""
             );
 
             this.$vs.loading.close();
@@ -216,7 +217,8 @@ export default {
           "GetStok25T",
           "",
           "GetStok25T",
-          "pasif"
+          "pasif",
+          ""
         );
         emitter.emit("EvrakGoruntuleAc", evrakno.trim());
       } else {

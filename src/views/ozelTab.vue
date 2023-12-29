@@ -147,7 +147,15 @@ export default {
         notify("Önce Evrak Seçiniz !", "Error", 2000);
         return;
       }
-      var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      if (dataModel.kriter1 == "") {
+        var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      } else {
+        var evrakBilgileri = await this.kriterlisorguGetir(
+          dataModel.evrakSorgu,
+          dataModel.kriter1
+        );
+      }
+
       for (var i = 0; i < evrakBilgileri.length; i++) {
         evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
         evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
@@ -169,7 +177,14 @@ export default {
         notify("Önce Evrak Seçiniz !", "Error", 2000);
         return;
       }
-      var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      if (dataModel.kriter1 == "") {
+        var evrakBilgileri = await this.sorguGetir(dataModel.evrakSorgu);
+      } else {
+        var evrakBilgileri = await this.kriterlisorguGetir(
+          dataModel.evrakSorgu,
+          dataModel.kriter1
+        );
+      }
 
       for (var i = 0; i < evrakBilgileri.length; i++) {
         evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
@@ -204,7 +219,6 @@ export default {
         }
       }
     },
-
     async GridAyarlariniTemizle(componentKey) {
       this.$vs.loading();
       const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -214,6 +228,18 @@ export default {
       );
       this.$vs.loading.close();
       notify("Kullanıcı Grid Ayarları Temizlendi.", "success", 1500);
+    },
+    async kriterlisorguGetir(sorguAnahtari, kriter1) {
+      this.kriterler1 = {
+        metin1: kriter1,
+        queryKey: sorguAnahtari
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+      return sorguSonucu;
     },
     async sorguGetir(sorguAnahtari) {
       this.kriterler1 = {

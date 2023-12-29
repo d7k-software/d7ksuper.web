@@ -18,12 +18,9 @@
             class="lg:w-2/12 sm:w-2/12 md:w-2/12"
             style="height: %100px; float: right !important"
             @click="listele"
-          >
-            İstekleri Listele</vs-button
-          >
+          >İstekleri Listele</vs-button>
         </div>
       </div>
-
       <div class="vx-row">
         <div class="vx-col w-full" style="margin-top: 1%">
           <DxDataGrid
@@ -51,7 +48,7 @@
             <DxColumn data-field="requestData" caption="İstek Verisi" />
             <!-- <DxColumn data-field="requestUrl" caption="İstek Url" /> -->
             <!-- <DxColumn data-field="totalTime.days" caption="Gün" :width="70" />
-            <DxColumn data-field="totalTime.hours" caption="Saat" :width="70" /> -->
+            <DxColumn data-field="totalTime.hours" caption="Saat" :width="70" />-->
             <!-- <DxColumn
               data-field="totalTime.minutes"
               caption="Dakika"
@@ -66,15 +63,12 @@
               data-field="totalTime.milliseconds"
               caption="MiliSaniye"
               :width="100"
-            /> -->
+            />-->
 
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="50" />
           </DxDataGrid>
         </div>
@@ -113,7 +107,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -129,7 +123,7 @@ import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 export default {
   props: ["url", "comp"],
@@ -171,16 +165,16 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging,
+    DxPaging
   },
   data() {
     return {
-      dataSource: [],
+      dataSource: []
     };
   },
   metaInfo() {
     return {
-      title: "Sistem İstek Logları",
+      title: "Sistem İstek Logları"
     };
   },
   async created() {},
@@ -192,7 +186,7 @@ export default {
       this.dataSource = response.data;
 
       this.$vs.loading.close();
-    },
+    }
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -201,7 +195,7 @@ export default {
       $this.$vs.loading.close();
       return;
     }
-  },
+  }
 };
 </script>
  
