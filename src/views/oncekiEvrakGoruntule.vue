@@ -322,11 +322,21 @@ export default {
     async satirYazdir(data) {
       var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
-      var zplimageLink = await this.zplGetir(etiketLabel);
-      var htmlticket =
-        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
-      htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-
+      console.log(etiket, "Burada Kontrollu Olması Lazım");
+      if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
+        var zplimageLink = await this.zplGetir(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (
+        etiket.etiketBoyut != null ||
+        etiket.etiketBoyut == "100X100"
+      ) {
+        var zplimageLink = await this.zplGetir100X100(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      }
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
@@ -350,10 +360,21 @@ export default {
           satirlar[i]
         );
 
-        var zplimageLink = await this.zplGetir(etiketLabel);
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page'style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0;margin:0 auto;border-radius:5px;background:#fff;box-shadow:0 0 0 transparent}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}.page{margin:0;border:initial;border-radius:initial;width:initial;min-height:initial;box-shadow:initial;background:initial;page-break-after:always}}</style></html>";
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
+          var zplimageLink = await this.zplGetir(etiketLabel);
+          console.log("Girdi");
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        } else if (
+          etiket.etiketBoyut != null ||
+          etiket.etiketBoyut == "100X100"
+        ) {
+          var zplimageLink = await this.zplGetir100X100(etiketLabel);
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        }
 
         topluHtml.push(htmlticket);
       }
@@ -373,6 +394,12 @@ export default {
     async zplGetir(etiketLabel) {
       return (
         "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
+        etiketLabel
+      );
+    },
+    async zplGetir100X100(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x5.3/0/" +
         etiketLabel
       );
     },
