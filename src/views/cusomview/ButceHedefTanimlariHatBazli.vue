@@ -378,6 +378,7 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
+      console.log(JSON.parse(response.data.data.dataJson));
       this.hatlar = JSON.parse(response.data.data.dataJson);
     },
     async Listele() {

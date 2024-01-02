@@ -600,8 +600,9 @@ export default {
     this.imalatdepolariGetir();
     this.urundepolariGetir();
     var self = this;
-    emitter.on("EvragiYukleSTOK46", function(evrakno) {
-      self.EvrakYukle(evrakno, "");
+    var evrakNo = "";
+    emitter.on("EvragiYukleSTOK46", function(evrakNo) {
+      self.EvrakYukle(evrakNo, "");
     });
     etiketServisi.evrakSec(
       "",
@@ -774,6 +775,19 @@ export default {
     },
     async yazdir(data) {
       console.log(data);
+      var artNo = data.EVRAKNO + data.TRNUM;
+      var evrakNo = data.EVRAKNO;
+
+      etiketServisi.evrakSec(
+        "",
+        "SiparisUretimBildirimiGetStok20E",
+        "GetStok20T",
+        "",
+        "GetStok20T",
+        "pasif",
+        artNo
+      );
+      emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
     },
     async musteriCikis() {
       this.STOK40E.CH_KODU = this.secilenMusteri.KOD;

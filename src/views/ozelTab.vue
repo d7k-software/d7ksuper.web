@@ -144,7 +144,7 @@ export default {
     async EvrakGoruntule(data) {
       var dataModel = etiketServisi.bilgiGetir();
       if (dataModel.evrakSorgu == undefined) {
-        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        notify("Önce Evrak Seçiniz !4", "Error", 2000);
         return;
       }
       if (dataModel.kriter1 == "") {
@@ -166,7 +166,7 @@ export default {
       if (this.evraklar.length > 0) {
         this.oncekiEvrakPopup = true;
       } else {
-        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        notify("Önce Evrak Seçiniz !3", "Error", 2000);
         return;
       }
     },
@@ -174,7 +174,7 @@ export default {
     async EvrakGoruntuleKontrollu(data) {
       var dataModel = etiketServisi.bilgiGetir();
       if (dataModel.evrakSorgu == undefined) {
-        notify("Önce Evrak Seçiniz !", "Error", 2000);
+        notify("Önce Evrak Seçiniz !2", "Error", 2000);
         return;
       }
       if (dataModel.kriter1 == "") {
@@ -184,6 +184,14 @@ export default {
           dataModel.evrakSorgu,
           dataModel.kriter1
         );
+        for (var i = 0; i < evrakBilgileri.length; i++) {
+          evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
+          evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
+          evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
+        }
+        this.evraklar = evrakBilgileri;
+        this.oncekiEvrakPopup = true;
+        return;
       }
 
       for (var i = 0; i < evrakBilgileri.length; i++) {
@@ -214,7 +222,7 @@ export default {
         if (this.evraklar.length > 0) {
           this.oncekiEvrakPopup = true;
         } else {
-          notify("Önce Evrak Seçiniz !", "Error", 2000);
+          notify("Önce Evrak Seçiniz !1", "Error", 2000);
           return;
         }
       }
