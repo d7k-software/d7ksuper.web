@@ -318,8 +318,8 @@ export default {
     },
     async addLabel() {
       if (
-        this.requestLabel.etikeyBoyut == null ||
-        this.requestLabel.etikeyBoyut == ""
+        this.requestLabel.etiketBoyut == null ||
+        this.requestLabel.etiketBoyut == ""
       ) {
         notify("Etiket Boyutu Zorunlu", "error", 1500);
         return;
@@ -333,7 +333,7 @@ export default {
       this.requestLabel.rowLabelData = "";
       this.requestLabel.customerId = "";
       this.requestLabel.companyId == null;
-      this.requestLabel.etikeyBoyut == null;
+      this.requestLabel.etiketBoyut == null;
 
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);
@@ -374,8 +374,8 @@ export default {
     },
     async updateLabel() {
       if (
-        this.selectedLabel.etikeyBoyut == null ||
-        this.selectedLabel.etikeyBoyut == ""
+        this.selectedLabel.etiketBoyut == null ||
+        this.selectedLabel.etiketBoyut == ""
       ) {
         notify("Etiket Boyutu Zorunlu", "error", 1500);
         return;
