@@ -54,9 +54,19 @@
 
       <div class="vx-col w-full sm:w-3/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <label>Sipariş No</label>
             <vs-input disabled class="w-full" v-model="STOK40E.EVRAKNO" />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="success"
+              icon="icon-list"
+              icon-pack="feather"
+              class="w-full"
+              style="margin-top:19px"
+              @click="sipGetir()"
+            ></vs-button>
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label>Tarih</label>
@@ -363,6 +373,75 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup fullscreen title="Sipariş Seç" :active.sync="siparisSecPopup">
+      <div class="vx-row w-full" style="width: 100%; margin: 0px">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="ListSource"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="100"
+          :selected-row-keys="selectedItemKeys"
+          :show-row-lines="true"
+          :word-wrap-enabled="true"
+        >
+          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+          <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+          <DxColumn
+            data-field="EVRAKNO"
+            caption="Evrak Numarası"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU"
+            caption="Müşteri Kodu"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="MUSTERIKODU_AD"
+            caption="Müşteri Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            data-field="TARIH"
+            caption="Tarih"
+            data-type="date"
+            format="dd/MM/yyyy"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
+
+          <template #template="{ data }">
+            <div class="row">
+              <vs-button
+                style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                color="success"
+                @click="siparisAc(data.data)"
+              >
+                <vx-tooltip text="Sipariş Aç" style="text-align: center; margin: auto">
+                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
+                </vx-tooltip>
+              </vs-button>
+            </div>
+          </template>
+        </DxDataGrid>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -499,7 +578,7 @@ export default {
           key: "ID"
         })
       }),
-      talepSource: new DataSource({
+      ListSource: new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID"
@@ -581,7 +660,8 @@ export default {
         toplamMiktar: ""
       },
       selectedRow: "",
-      popupAdd: false
+      popupAdd: false,
+      siparisSecPopup: false
     };
   },
   computed: {
@@ -615,6 +695,50 @@ export default {
     );
   },
   methods: {
+    async siparisAc(data) {
+      this.siparisSecPopup = false;
+      var evrakno = data.EVRAKNO;
+      if (data.EVRAKNO == "") {
+        evrakno = data.EVRAKNO;
+      }
+
+      this.EvrakYukle(evrakno, "");
+      // Sorgudan gelen datayı popup içinden seçip aldım.
+    },
+
+    async sipGetir() {
+      this.ListSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.kriterler1 = {
+        queryKey: "UretimSiparisGetirDoldur"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(resX => {
+          var degerT = JSON.parse(resX.data.data.dataJson);
+
+          degerT.forEach(or => {
+            this.ListSource.store()
+              .insert(or)
+              .then(() => this.ListSource.reload());
+          });
+          this.siparisSecPopup = true;
+        })
+        .catch(er => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: er.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     hesapMethod() {
       for (var i = 0; i < this.uretimSource.store()._array.length; i++) {
         var hesap =
@@ -817,7 +941,6 @@ export default {
     async sipVerenCikis() {
       this.STOK40E.SIPIALAN = this.secilenSipiAlan.AD;
     },
-
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
       this.seciliTalepler = selectedRowsData;
     },
@@ -831,7 +954,6 @@ export default {
         s.KUR = this.STOK40E.KUR;
       });
     },
-
     orTutarHesapla(row) {
       return row.SF_MIKTAR * row.OR_FIYAT;
     },
@@ -844,7 +966,6 @@ export default {
     bakiyeHesapla(row) {
       return row.SF_MIKTAR - row.SEVK_MIKTAR;
     },
-
     musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -928,7 +1049,6 @@ export default {
         })
       });
     },
-
     async IlkEvrakaGit() {
       this.EvrakYukle("", "ilkevrak");
     },
