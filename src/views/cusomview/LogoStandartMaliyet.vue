@@ -494,84 +494,75 @@
           />
           <DxColumn
             data-field="G1"
-            caption="G1"
+            caption="G1(Direkt İşçilik)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G2"
-            caption="G2"
+            caption="G2(Endirekt İşçilik)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G3"
-            caption="G3"
+            caption="G3(Enerji Giderleri)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G4"
-            caption="G4"
+            caption="G4(Amortisman)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G5"
-            caption="G5"
+            caption="G5 (Bakım Onarım)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G6"
-            caption="G6"
+            caption="G6 (Kira Giderleri)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G7"
-            caption="G7"
+            caption="G7 (Nakliye + Hammaliye)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G8"
-            caption="G8"
+            caption="G8 (Sigorta Giderleri)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G9"
-            caption="G9"
+            caption="G9 (Diğer)"
             format="#,##0.##"
             data-type="number"
             :allow-editing="false"
             :visible="true"
-            :width="30"
           />
           <DxColumn
             data-field="G10"
