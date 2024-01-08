@@ -612,9 +612,23 @@ export default {
         satir.UnitType == undefined ? "" : satir.UnitType
       );
       var UnitFormatted = satir.Unit + " " + satir.UnitType;
+
       etiket = etiket.replaceAll(
         "@UnitFormatted",
-        satir.UnitFormatted == undefined ? "" : satir.UnitFormatted
+        UnitFormatted == undefined ? "" : UnitFormatted
+      );
+
+      etiket = etiket.replaceAll(
+        "@MusteriAd",
+        satir.MusteriAd == undefined ? "" : satir.MusteriAd
+      );
+      etiket = etiket.replaceAll(
+        "@MusteriSipNo",
+        satir.MusteriSipNo == undefined ? "" : satir.MusteriSipNo
+      );
+      etiket = etiket.replaceAll(
+        "@Sipno",
+        satir.Sipno == undefined ? "" : satir.Sipno
       );
 
       etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi

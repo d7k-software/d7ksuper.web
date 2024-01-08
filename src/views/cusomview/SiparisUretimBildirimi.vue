@@ -413,6 +413,12 @@
             :visible="true"
           />
           <DxColumn
+            data-field="CHSIPNO"
+            caption="Müşterini Sip. No"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
             data-field="TARIH"
             caption="Tarih"
             data-type="date"
