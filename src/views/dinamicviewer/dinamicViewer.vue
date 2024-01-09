@@ -500,6 +500,10 @@
       v-if="type == 0 && comp.key == 'ButceHedefTanimlariHatBazli'"
       :comp="comp"
     />
+    <butce-hedef-tanimlari-musteri-bazli
+      v-if="type == 0 && comp.key == 'ButceHedefTanimlariMusteriBazli'"
+      :comp="comp"
+    />
 
     <kalite-onay-mal-kabul v-if="type == 0 && comp.key == 'KaliteOnayMalKabul'" :comp="comp" />
     <calisma-bildirim-etiket v-if="type == 0 && comp.key == 'CalismaBildirimEtiket'" :comp="comp" />
@@ -1060,6 +1064,11 @@ export default {
       import(
         /*webpackChunkName:"ButceHedefTanimlariHatBazli"*/
         "../cusomview/ButceHedefTanimlariHatBazli.vue"
+      ),
+    "butce-hedef-tanimlari-musteri-bazli": () =>
+      import(
+        /*webpackChunkName:"ButceHedefTanimlariMusteriBazli"*/
+        "../cusomview/ButceHedefTanimlariMusteriBazli.vue"
       ),
     "senkron-fis-kontrolu": () =>
       import(

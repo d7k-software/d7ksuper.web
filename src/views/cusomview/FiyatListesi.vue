@@ -187,7 +187,7 @@
       style="w-full"
     >
       <div class="vx-row">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full lg:w-8/12">
           <label style="color: red">Müşteri Seçiniz</label>
 
           <v-select
@@ -207,6 +207,20 @@
               <div class="selected d-center">{{ option["AD"] }}</div>
             </template>
           </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Eklenecek Kanal"
+            v-model="selectedChannel"
+          >
+            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+            <vs-select-item value="İhracat" text="İhracat" />
+            <vs-select-item value="Discount" text="Discount" />
+            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item value="Uçantay" text="Uçantay" />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row" style="margin-top:10px">
@@ -551,6 +565,7 @@ export default {
       statusler: null,
       popupRev: false,
       krtstatus: {},
+      selectedChannel: "",
       fiyatGiris: {
         isVisible: true, // checkbox için
         PREPRICE: 0, // ONCEKİ FİYAT OLACAK MODEL
@@ -759,7 +774,7 @@ export default {
     },
     async satirEkle() {
       this.popupAdd = true;
-
+      this.selectedChannel = "";
       this.fiyatGiris.KRI_TARIH_2 = "";
       this.fiyatGiris.KRI_TARIH_1 = "";
       this.fiyatGiris.DURUM = "";
@@ -850,8 +865,17 @@ export default {
     },
     async ekle() {
       // satı ekleme işlemi için
+      console.log(this.selectedChannel);
       if (this.secilenMusteri == null || this.secilenMusteri == undefined) {
         notify("Müşteri Seçimi Yapınız !!", "error", 2000);
+        return;
+      }
+      if (
+        this.selectedChannel == null ||
+        this.selectedChannel == undefined ||
+        this.selectedChannel == ""
+      ) {
+        notify("Kanal Boş Olamaz !!", "error", 2000);
         return;
       }
 
@@ -909,7 +933,8 @@ export default {
         PRICE: this.fiyatGiris.PRICE,
         PRICEUNIT: this.fiyatGiris.PRICEUNIT.trim(),
         KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
-        KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2
+        KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
+        KANAL: this.selectedChannel
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);

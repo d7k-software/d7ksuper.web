@@ -801,6 +801,34 @@ export default {
     };
   },
   methods: {
+    async fazlaSatirSil(silinecekId) {
+      var request = {
+        queryKey: "SiparisSureTakipCiftlemeSil",
+        args: [
+          {
+            key: "@ID",
+            value: silinecekId.toString() //"2468"
+          }
+        ]
+      };
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(async response => {
+          this.popupVardiyaSecbasla = false;
+          if (response.status == 200) {
+            location.reload();
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     async fireBildirimiYap() {
       if (this.fireNot == "") {
         notify("Fire Açıklaması boş olamaz !!!");
@@ -1004,6 +1032,7 @@ export default {
     async vardiyaBasla(vardiya) {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1097,6 +1126,7 @@ export default {
     async vardiyaBitir() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1153,6 +1183,7 @@ export default {
     async durusBitir() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1258,6 +1289,7 @@ export default {
     async durusBaslat(durus) {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1354,6 +1386,7 @@ export default {
     async hazirlikBitir() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1452,6 +1485,7 @@ export default {
     async hazirlıkBaslat() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1624,6 +1658,7 @@ export default {
     async uretimBitir() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -1772,6 +1807,7 @@ export default {
     async detayGit(detay) {
       var cevap = await this.aralikGuncelmi(detay);
       if (cevap.length > 0) {
+        var clear = await this.fazlaSatirSil(cevap[0].ID);
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
