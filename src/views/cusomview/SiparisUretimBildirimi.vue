@@ -374,78 +374,181 @@
       </div>
     </vs-popup>
 
-    <vs-popup fullscreen title="Sipariş Seç" :active.sync="siparisSecPopup">
-      <div class="vx-row w-full" style="width: 100%; margin: 0px">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="ListSource"
-          :show-borders="true"
-          :remote-operations="false"
-          :column-min-width="100"
-          :selected-row-keys="selectedItemKeys"
-          :show-row-lines="true"
-          :word-wrap-enabled="true"
-        >
-          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+    <vs-popup
+      fullscreen
+      title="Sipariş Seç"
+      :active.sync="siparisSecPopup"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row" style="z-index: 9 !important">
+        <div class="vx-col w-full" style="z-index: 9 !important">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="ListSource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="100"
+            :selected-row-keys="selectedItemKeys"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+          >
+            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
-          <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+            <DxHeaderFilter :visible="false" style="z-index: 11 !important" />
+            <DxFilterRow :visible="true" style="z-index: 11 !important" />
+            <DxFilterPanel :visible="false" style="z-index: 11 !important" />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-          <DxColumn
-            data-field="EVRAKNO"
-            caption="Evrak Numarası"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="MUSTERIKODU"
-            caption="Müşteri Kodu"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="MUSTERIKODU_AD"
-            caption="Müşteri Adı"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="CHSIPNO"
-            caption="Müşterini Sip. No"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="TARIH"
-            caption="Tarih"
-            data-type="date"
-            format="dd/MM/yyyy"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn :width="60" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
+            <DxColumn
+              data-field="EVRAKNO"
+              caption="Evrak Numarası"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="MUSTERIKODU"
+              caption="Müşteri Kodu"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="MUSTERIKODU_AD"
+              caption="Müşteri Adı"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="CHSIPNO"
+              caption="Müşterini Sip. No"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="TARIH"
+              caption="Tarih"
+              data-type="date"
+              format="dd/MM/yyyy"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn :width="120" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
 
-          <template #template="{ data }">
-            <div class="row">
-              <vs-button
-                style="
+            <template #template="{ data }">
+              <div class="vx-row">
+                <div class="vx-col lg:w-6/12">
+                  <vs-button
+                    style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
                 "
-                color="success"
-                @click="siparisAc(data.data)"
-              >
-                <vx-tooltip text="Sipariş Aç" style="text-align: center; margin: auto">
-                  <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
-                </vx-tooltip>
-              </vs-button>
-            </div>
-          </template>
-        </DxDataGrid>
+                    color="success"
+                    @click="siparisAc(data.data)"
+                  >
+                    <vx-tooltip text="Sipariş Aç" style="text-align: center; margin: auto">
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
+                    </vx-tooltip>
+                  </vs-button>
+                </div>
+                <div class="vx-col lg:w-6/12">
+                  <vs-button
+                    style="
+                  padding: 0.1rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                    color="warning"
+                    @click="siparisDetay(data.data)"
+                  >
+                    <vx-tooltip text="Sipariş Detay" style="text-align: center; margin: auto">
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
+                    </vx-tooltip>
+                  </vs-button>
+                </div>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      title="Sipariş Detay"
+      :active.sync="detayPopup"
+      style="z-index: 90 !important;background-color:grey;"
+    >
+      <div class="vx-row" style="z-index: 90 !important">
+        <div class="vx-col w-full" style="z-index: 90 !important">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="DetaySource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="100"
+            :selected-row-keys="selectedItemKeys"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+          >
+            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+            <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxColumn
+              :width="150"
+              data-field="KOD"
+              caption="Stok Kodu"
+              :allow-editing="false"
+              :visible="true"
+            ></DxColumn>
+
+            <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+            <DxColumn
+              cssClass="ColumnsColor"
+              data-field="NOTE0"
+              caption="Açıklama"
+              :allow-editing="false"
+            />
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="KAPANAN"
+              caption="Sevk Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="URTMIKTAR"
+              caption="Üretim Miktarı"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="BAKIYE"
+              caption="Bakiye"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+          </DxDataGrid>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -590,7 +693,14 @@ export default {
           key: "ID"
         })
       }),
+      DetaySource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
       seciliTalepler: [],
+      detayPopup: false,
       talepPopup: false,
       popupAdd: false,
       silPopup: false,
@@ -701,6 +811,39 @@ export default {
     );
   },
   methods: {
+    async siparisDetay(data) {
+      this.DetaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      var kriterler1 = {
+        metin1: data.EVRAKNO,
+        queryKey: "SiparisUretimBildirimiSatirlar"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(resX => {
+          var degerT = JSON.parse(resX.data.data.dataJson);
+
+          degerT.forEach(or => {
+            this.DetaySource.store()
+              .insert(or)
+              .then(() => this.DetaySource.reload());
+          });
+          this.detayPopup = true;
+        })
+        .catch(er => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: er.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async siparisAc(data) {
       this.siparisSecPopup = false;
       var evrakno = data.EVRAKNO;
@@ -1262,10 +1405,6 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
-[dir="ltr"] .dx-datagrid .dx-column-lines > td:first-child {
-  padding: 0px;
-  text-align: center;
-}
 .ColumnsColor {
   background-color: #f8f8ff;
 }

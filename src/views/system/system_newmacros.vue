@@ -629,7 +629,7 @@ export default {
       addQueryPopup: false,
       popupDeleteQueries: false,
 
-      themeSelect: "dracula",
+      themeSelect: "github",
 
       searchQueryModel: {
         selectQueryName: "",
