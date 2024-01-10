@@ -42,7 +42,7 @@
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
 
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn data-field="FWID" caption="FWID" :visible="true" />
 
           <DxColumn data-field="MUSTERIADI" caption="Müşteri Adı" :allow-editing="false" />
           <DxColumn width="180px" data-field="KOD" caption="Stok Kodu" alignment="left" />
@@ -82,7 +82,7 @@
           />
           <DxColumn
             width="150px"
-            data-field="DURUM"
+            data-field="ONAYSAYISI"
             caption="DURUM"
             alignment="left"
             cell-template="durumStatus"
@@ -90,18 +90,9 @@
 
           <template #durumStatus="{ data }">
             <div>
-              <span v-if="data.data.DURUM == 0" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
-              </span>
-              <span v-if="data.data.DURUM == 1" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>Onaylı
-              </span>
-
-              <span v-if="data.data.DURUM == 5" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>İptal
-              </span>
-              <span v-if="data.data.DURUM == 4" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Fiyat Bekliyor
+              <span class="flex items-center px-2 py-1 rounded">
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>
+                {{data.data.ONAYSAYISI}}. Onay Bekliyor
               </span>
             </div>
           </template>
@@ -600,7 +591,7 @@ export default {
       }
 
       this.$vs.loading();
-      var jsonmodel = {
+      var satirmodel = {
         MUSTERIADI: this.seciliSatir.MUSTERIADI,
         MUSTERIKODU: this.seciliSatir.MUSTERIKOD,
         KOD: this.seciliSatir.KOD,
@@ -611,7 +602,14 @@ export default {
         KRI_TARIH_2: this.seciliSatir.KRI_TARIH_2,
         TRNUM: this.seciliSatir.TRNUM,
         EVRAKNO: this.seciliSatir.EVRAKNO,
-        DURUM: 3
+        BILGIMAIL: this.seciliSatir.BILGIMAIL,
+        ONAYBITTIMI: this.seciliSatir.ONAYBITTIMI,
+        FWID: this.seciliSatir.FWID
+      };
+      var list = [];
+      list.push(satirmodel);
+      var jsonmodel = {
+        DATA: list
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -619,7 +617,7 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "FiyatListesiOlustur"
+        MacroKey: "WorkFlowFiyatOnay"
       };
 
       await this.$http
@@ -681,6 +679,8 @@ export default {
         // Resim yoksa Hata alır.
         this.kontrolModel.RESIM = 0;
       }
+      this.popupDetay = true;
+      return;
 
       if (
         this.kontrolModel.MIKTAR == 0 ||

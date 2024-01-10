@@ -341,8 +341,22 @@
             v-model="seciliFiyat.KOD"
           />
         </div>
-        <div class="vx-col w-full lg:w-9/12">
+        <div class="vx-col w-full lg:w-6/12">
           <vs-input class="w-full" placeholder="Ad" label="Ad" disabled v-model="seciliFiyat.AD" />
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Eklenecek Kanal"
+            v-model="selectedChannel"
+          >
+            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+            <vs-select-item value="İhracat" text="İhracat" />
+            <vs-select-item value="Discount" text="Discount" />
+            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item value="Uçantay" text="Uçantay" />
+          </vs-select>
         </div>
       </div>
       <div class="vx-row" style="margin-top: 10px">
@@ -635,6 +649,7 @@ export default {
     },
     // Fiyat ver Methodu
     async fiyatver(data) {
+      this.selectedChannel = "";
       this.seciliFiyat = "";
       this.oldseciliFiyat = "";
       this.oldseciliFiyat = data;
@@ -643,6 +658,14 @@ export default {
       this.popupRev = true;
     },
     async fiyatDuzelt() {
+      if (
+        this.selectedChannel == null ||
+        this.selectedChannel == undefined ||
+        this.selectedChannel == ""
+      ) {
+        notify("Kanal Boş Olamaz !!", "error", 2000);
+        return;
+      }
       if (this.seciliFiyat.PRICE == 0 || this.seciliFiyat.PRICE == undefined) {
         notify("Fiyat Seçimi Yapmalısınız.!", "error", 2000);
         return;
@@ -671,7 +694,9 @@ export default {
       var jsonmodel = {
         MUSTERIADI: this.seciliFiyat.MUSTERIKODU,
         MUSTERIKODU: this.seciliFiyat.MUSTERIADI,
+        AD: this.seciliFiyat.AD,
         KOD: this.seciliFiyat.KOD,
+        SF_UNIT: this.seciliFiyat.SF_UNIT,
         PREPRICE: this.seciliFiyat.PREPRICE,
         PRICE: this.seciliFiyat.PRICE,
         PRICEUNIT: this.seciliFiyat.PRICEUNIT,
@@ -679,7 +704,8 @@ export default {
         KRI_TARIH_2: this.seciliFiyat.KRI_TARIH_2,
         TRNUM: this.seciliFiyat.TRNUM,
         EVRAKNO: this.seciliFiyat.EVRAKNO,
-        DURUM: 0
+        DURUM: 0,
+        KANAL: this.selectedChannel
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -865,7 +891,7 @@ export default {
     },
     async ekle() {
       // satı ekleme işlemi için
-      console.log(this.selectedChannel);
+
       if (this.secilenMusteri == null || this.secilenMusteri == undefined) {
         notify("Müşteri Seçimi Yapınız !!", "error", 2000);
         return;
