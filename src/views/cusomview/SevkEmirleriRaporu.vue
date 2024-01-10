@@ -49,15 +49,8 @@
             caption="Sevk Emri Tarih"
             :allow-editing="false"
             data-type="date"
-          >
-          </DxColumn>
-          <DxColumn
-            :width="100"
-            data-field="SIPARISNO"
-            caption="Sipariş No"
-            :allow-editing="false"
-          >
-          </DxColumn>
+          ></DxColumn>
+          <DxColumn :width="100" data-field="SIPARISNO" caption="Sipariş No" :allow-editing="false"></DxColumn>
           <DxColumn
             :width="120"
             data-field="SEVKEMRINO"
@@ -71,9 +64,10 @@
             caption="Müşteri Sip No"
             :allow-editing="false"
           />
+          <DxColumn data-field="MUSTERI" caption="Müşteri Adı" :allow-editing="false" />
           <DxColumn
-            data-field="MUSTERI"
-            caption="Müşteri Adı"
+            data-field="MALI_TESLIM_ALAN"
+            caption="Malı Teslim Alan"
             :allow-editing="false"
           />
           <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
@@ -81,25 +75,19 @@
           <DxColumn
             data-field="MIKTAR"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Miktar"
             :allow-editing="false"
           />
-          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false">
-          </DxColumn>
-          <DxColumn
-            data-field="MALI_TESLIM_ALAN"
-            caption="Malı Teslim Alan"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false"></DxColumn>
+
           <DxColumn
             :width="90"
             data-field="TESLIM_TARIHI"
             caption="Teslim Tarihi"
             :allow-editing="false"
             data-type="date"
-          >
-          </DxColumn>
+          ></DxColumn>
         </DxDataGrid>
       </div>
     </div>
@@ -134,7 +122,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
   DxTotalItem,
-  DxSummary,
+  DxSummary
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -192,7 +180,7 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker,
+    DatePicker
   },
   data() {
     return {
@@ -200,20 +188,20 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       detaySource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       selectedRow: [],
       seciliPopup: false,
@@ -238,7 +226,7 @@ export default {
       acikkapali2: "A",
       popupActivo: false,
       popupAdd: false,
-      languages: lang,
+      languages: lang
     };
   },
 
@@ -249,27 +237,27 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
-        queryKey: "SevkEmirleriRaporu",
+        queryKey: "SevkEmirleriRaporu"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -277,17 +265,17 @@ export default {
             });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
-    },
-  },
+    }
+  }
 };
 </script> 
 <style type="text/css">
