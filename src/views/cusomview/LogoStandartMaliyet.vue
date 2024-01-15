@@ -573,7 +573,7 @@
             :visible="true"
             :width="60"
           />
-          <DxColumn
+          <!-- <DxColumn
             data-field="GTOPLAM"
             caption="GToplam"
             format="#,##0.##"
@@ -581,7 +581,7 @@
             :allow-editing="false"
             :visible="true"
             :width="90"
-          />
+          />-->
           <DxColumn
             caption="İşlem"
             :width="140"
@@ -2180,6 +2180,14 @@ export default {
     },
     async hesapla() {
       var rows = this.rowsData;
+      if (rows[0].ANAKOD != this.secilenUrun.KOD.trim()) {
+        notify(
+          "Ürün Kodu Değiştirilmiş, Lütfen Önce Ürün Ağacını Çağırınız..",
+          "error",
+          4000
+        );
+        return;
+      }
       if (rows.length == 0) {
         notify("Lütfen Önce Ürün Ağacını Çağırınız..", "error", 2000);
         return;
@@ -2326,16 +2334,29 @@ export default {
       this.hesaplar.pazarlamafx = 0;
       this.hesaplar.maliyetfx = 0;
 
-      var sendModel = {
-        JSONDATA: JSON.stringify(rows)
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(rows),
+        MacroKey: "LogoStandarMaliyetHesapla"
       };
 
-      var response = await this.$http.post(
-        "LogoStandartMaliyet/Kriter",
-        sendModel
-      );
+      var response = await this.$http.post("Com/RunMacroWithAuth", request);
+
       if (response.status == 200) {
-        var satirlar = response.data;
+        var veri_metni = response.data.data;
+        var veri = JSON.parse(veri_metni); // "data" alanını alalım ve özel karakterleri düzelte
+        var dataMetni = veri.data.replace(/\#\#\#/g, '"').replace(/###/g, '""');
+        var responseRow = JSON.parse(dataMetni);
+        for (var x = 0; x < rows.length; x++) {
+          for (var y = 0; y < responseRow.length; y++) {
+            if (rows[x].SIRANO == responseRow[y].sirano) {
+              rows[x].SONALIMCOST_TOPLAM = responseRow[y].sonalimcost_toplam;
+            }
+          }
+        }
+
+        var satirlar = rows;
 
         var ilkSatir = "";
         satirlar.forEach(or => {
@@ -2349,8 +2370,7 @@ export default {
           ilkSatir = satirlar[0];
         }
         if (ilkSatir != "") {
-          this.hesaplar.hammaliyet =
-            Number(ilkSatir.GTOPLAM) + Number(ilkSatir.SONALIMCOST_TOPLAM);
+          this.hesaplar.hammaliyet = Number(ilkSatir.SONALIMCOST_TOPLAM);
           this.hesaplar.g1g9 =
             Number(this.hesaplar.hammaliyet) *
             (Number(ilkSatir.G1) +
