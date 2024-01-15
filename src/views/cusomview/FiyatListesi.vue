@@ -779,7 +779,7 @@ export default {
       if (search.length >= 4) {
         loading(true);
         search = search.toUpperCase();
-        this.musterisearch(loading, search, this);
+        this.musterisearch(loading, search);
       }
     },
     musterisearch(loading, search, vm) {
@@ -790,7 +790,7 @@ export default {
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(res => {
-          vm.musteriler = JSON.parse(res.data.data.dataJson);
+          this.musteriler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
     },
@@ -960,7 +960,8 @@ export default {
         PRICEUNIT: this.fiyatGiris.PRICEUNIT.trim(),
         KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
         KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
-        KANAL: this.selectedChannel
+        KANAL: this.selectedChannel,
+        DURUM: 0
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);

@@ -21,6 +21,7 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          height="650px"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -42,22 +43,23 @@
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
 
-          <DxColumn data-field="FWID" caption="FWID" :visible="true" />
+          <DxColumn data-field="EVRAKNO" caption="Evrak No" :visible="true" />
+          <DxColumn data-field="NOTES" caption="Bölüm" :allow-editing="false" />
 
           <DxColumn data-field="MUSTERIADI" caption="Müşteri Adı" :allow-editing="false" />
-          <DxColumn width="180px" data-field="KOD" caption="Stok Kodu" alignment="left" />
+          <DxColumn width="120px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
-          <DxColumn width="340px" data-field="AD" caption=" Stok Adı" :allow-editing="false" />
-          <DxColumn width="180px" data-field="KATEGORI" caption="Kategori" alignment="left" />
+          <DxColumn width="250px" data-field="AD" caption=" Stok Adı" :allow-editing="false" />
+          <DxColumn width="150px" data-field="KATEGORI" caption="Kategori" alignment="left" />
           <DxColumn
-            width="150px"
+            width="120px"
             data-field="PREPRICE"
             caption="Eski Fiyat"
             alignment="left"
             data-type="number"
           />
           <DxColumn
-            width="150px"
+            width="120px"
             data-field="PRICE"
             caption="Yeni Fiyat"
             alignment="left"
@@ -81,7 +83,7 @@
             format="dd/MM/yyyy"
           />
           <DxColumn
-            width="150px"
+            width="210px"
             data-field="ONAYSAYISI"
             caption="DURUM"
             alignment="left"
@@ -90,7 +92,14 @@
 
           <template #durumStatus="{ data }">
             <div>
-              <span class="flex items-center px-2 py-1 rounded">
+              <span
+                class="flex items-center px-2 py-1 rounded"
+                v-if="data.data.AKTARMABEKLIYORMU==1&&data.data.AKTARILMISMI==0"
+              >
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>
+                {{data.data.ONAYSAYISI}}. Onay Aktarım Bekliyor
+              </span>
+              <span class="flex items-center px-2 py-1 rounded" v-else>
                 <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>
                 {{data.data.ONAYSAYISI}}. Onay Bekliyor
               </span>
@@ -99,7 +108,6 @@
           <DxColumn
             width="180px"
             caption="İşlemler"
-            alignment="left"
             :allow-editing="false"
             cell-template="duzenleSatir"
           />
@@ -107,10 +115,19 @@
             <div class="vx-row">
               <div class="vx-col w-full lg:w-6/12" v-if="data.data.DURUM==0">
                 <vs-button
+                  v-if="data.data.AKTARMABEKLIYORMU==1&&data.data.AKTARILMISMI==0"
+                  size="small"
+                  color="warning"
+                  class="w-full"
+                  style="padding:4px"
+                  @click="aktarBaslat(data.data)"
+                >Aktar</vs-button>
+                <vs-button
+                  v-else
                   size="small"
                   color="success"
                   class="w-full"
-                  style="padding:5px"
+                  style="padding:4px"
                   @click="detay(data.data)"
                 >Onayla</vs-button>
               </div>
@@ -119,7 +136,7 @@
                   size="small"
                   color="danger"
                   class="w-full"
-                  style="padding:5px"
+                  style="padding:4px"
                   @click="kategoriSec(data.data)"
                 >Kategori Seç</vs-button>
               </div>
@@ -331,6 +348,22 @@
         <div class="vx-col w-full lg:w-3/12"></div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Aktarılabilecek Kişilerin Listesi"
+      height="auto"
+      :active.sync="aktarimPopup"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <div class="vx-row" v-for="kisi in aktarilabilirKisiler" style="margin-top:15px">
+            <vs-button class="w-full" @click="kisiyeAktar(kisi)">{{ kisi.AD }}</vs-button>
+          </div>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -509,11 +542,109 @@ export default {
         PALET40: 0,
         RESIM: 1
       },
-      eksiklerPopup: false
+      eksiklerPopup: false,
+      aktarimPopup: false,
+      aktarilabilirKisiler: []
     };
   },
 
   methods: {
+    async kisiyeAktar(data) {
+      this.$vs.loading();
+      var satirmodel = {
+        MUSTERIADI: this.seciliSatir.MUSTERIADI,
+        MUSTERIKODU: this.seciliSatir.MUSTERIKOD,
+        KOD: this.seciliSatir.KOD,
+        PREPRICE: this.seciliSatir.PREPRICE,
+        PRICE: this.seciliSatir.PRICE,
+        PRICEUNIT: this.seciliSatir.PRICEUNIT,
+        KRI_TARIH_1: this.seciliSatir.KRI_TARIH_1,
+        KRI_TARIH_2: this.seciliSatir.KRI_TARIH_2,
+        TRNUM: this.seciliSatir.TRNUM,
+        EVRAKNO: this.seciliSatir.EVRAKNO,
+        BILGIMAIL: this.seciliSatir.BILGIMAIL,
+        FWID: this.seciliSatir.FWID,
+        KIME: data.KOD
+      };
+      var list = [];
+      list.push(satirmodel);
+      var jsonmodel = {
+        DATA: list
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "WorkFlowOnayYonlendirme"
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+
+            this.dataSource.store().remove(this.seciliSatir.ID);
+            this.dataSource.reload();
+            this.$vs.loading.close();
+            this.aktarimPopup = false;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
+
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    async aktarBaslat(data) {
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: data.NOTES,
+        queryKey: "AktarimKullaniciListesi"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.seciliSatir = data;
+            this.aktarilabilirKisiler = satirlar;
+            this.aktarimPopup = true;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async kategoriOnayla() {
       if (
         this.selectedKategori.KOD == undefined ||
@@ -659,6 +790,8 @@ export default {
           });
         });
     },
+
+    // BUrada kontrol pasiff...
     async eksikKontrol(data) {
       this.kontrolModel.AD = data.AD;
       this.kontrolModel.CODE = data.CODE;

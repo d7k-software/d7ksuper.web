@@ -1343,7 +1343,7 @@ export default {
 
       var diptoplam =
         "<tr><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align: left;'></th><th style='text-align:right;'>TOPLAM</th><th style='text-align: right;'>" +
-        this.selectedMasraf.DIPTOPLAM +
+        formatAsCurrency(this.selectedMasraf.DIPTOPLAM) +
         "</th><th style='text-align: left;'>" +
         parabirimi +
         "</th></tr>";

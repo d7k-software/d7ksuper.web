@@ -3447,6 +3447,11 @@ export default {
     },
     //Barkod çıkışı
     async stokKontrolEt() {
+      if (this.stokKontrol.length >= 13) {
+        // devam edecek
+      } else {
+        return;
+      }
       var satirlar = this.operasyondataSource.store()._array;
       var satir = [];
 
