@@ -341,10 +341,28 @@
             v-model="seciliFiyat.KOD"
           />
         </div>
-        <div class="vx-col w-full lg:w-6/12">
+        <div class="vx-col w-full lg:w-9/12">
           <vs-input class="w-full" placeholder="Ad" label="Ad" disabled v-model="seciliFiyat.AD" />
         </div>
-        <div class="vx-col w-full lg:w-3/12">
+      </div>
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full lg:w-8/12">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            label="Firma Ürün Kodu"
+            v-model="firmaUrunKodu"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - '+ item.AD"
+              v-for="(item, index) in firmaKodlari"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
           <vs-select
             autocomplete
             class="selectExample w-full"
@@ -359,7 +377,7 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row" style="margin-top:20px">
         <div class="vx-col w-full lg:w-2/12">
           <vs-input
             class="w-full"
@@ -591,7 +609,9 @@ export default {
       },
       urunler: [],
       seciliFiyat: "",
-      oldseciliFiyat: ""
+      oldseciliFiyat: "",
+      firmaKodlari: [],
+      firmaUrunKodu: null
     };
   },
 
@@ -649,13 +669,39 @@ export default {
     },
     // Fiyat ver Methodu
     async fiyatver(data) {
-      this.selectedChannel = "";
-      this.seciliFiyat = "";
-      this.oldseciliFiyat = "";
-      this.oldseciliFiyat = data;
-      var satir = data;
-      this.seciliFiyat = satir;
-      this.popupRev = true;
+      this.kriterler1 = {
+        metin1: data.KOD.substring(0, 8),
+        queryKey: "UrunkodAdSource"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.firmaKodlari = satirlar;
+
+            if (satirlar.length == 0) {
+              notify("Firmaya ait Kod Bilgisi Bulunamadı..!", "error", 3000);
+            }
+            this.selectedChannel = "";
+            this.seciliFiyat = "";
+            this.oldseciliFiyat = "";
+            this.oldseciliFiyat = data;
+            var satir = data;
+            this.seciliFiyat = satir;
+            this.firmaUrunKodu = null;
+            this.popupRev = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async fiyatDuzelt() {
       if (
@@ -690,12 +736,16 @@ export default {
         return;
       }
 
-      this.$vs.loading();
+      if (this.firmaUrunKodu == "" || this.firmaUrunKodu == null) {
+        notify("Firma İçin Ürün Kodu Seçimi Boş Olamaz..!", "error", 2000);
+        return;
+      }
+
       var jsonmodel = {
         MUSTERIADI: this.seciliFiyat.MUSTERIKODU,
         MUSTERIKODU: this.seciliFiyat.MUSTERIADI,
-        AD: this.seciliFiyat.AD,
-        KOD: this.seciliFiyat.KOD,
+        AD: this.firmaUrunKodu.AD,
+        KOD: this.firmaUrunKodu.KOD,
         SF_UNIT: this.seciliFiyat.SF_UNIT,
         PREPRICE: this.seciliFiyat.PREPRICE,
         PRICE: this.seciliFiyat.PRICE,
@@ -708,6 +758,7 @@ export default {
         KANAL: this.selectedChannel
       };
 
+      this.$vs.loading();
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "d7kRun",
