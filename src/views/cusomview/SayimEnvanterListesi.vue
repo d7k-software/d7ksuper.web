@@ -180,41 +180,37 @@
             data-field="SF_MIKTAR"
             caption="İşlem Miktarı"
             alignment="right"
+            data-type="number"
             :allow-editing="false"
           />
           <DxColumn
             data-field="SF_SF_UNIT"
             caption="Birim"
             alignment="right"
-            data-type="number"
             :allow-editing="false"
           />
           <DxColumn
             data-field="LOCATION1"
             caption="Lokasyon 1"
             alignment="right"
-            data-type="number"
             :allow-editing="false"
           />
           <DxColumn
             data-field="LOCATION2"
             caption="Lokasyon 2"
             alignment="right"
-            data-type="number"
             :allow-editing="false"
           />
           <DxColumn
             data-field="LOCATION3"
             caption="Lokasyon 3"
             alignment="right"
-            data-type="number"
             :allow-editing="false"
           />
           <DxColumn
             data-field="LOCATION4"
             caption="Lokasyon 4"
             alignment="right"
-            data-type="number"
             :allow-editing="false"
           />
 
@@ -481,14 +477,14 @@ export default {
             LOCATION2: degerler[i].LOCATION2,
             LOCATION3: degerler[i].LOCATION3,
             LOCATION4: degerler[i].LOCATION4,
-            SF_VRI_NUM1: degerler[i].SF_VRI_NUM1,
-            SF_VRI_NUM2: degerler[i].SF_VRI_NUM2,
-            SF_VRI_VR_R1: degerler[i].SF_VRI_VR_R1,
-            SF_VRI_VR_R2: degerler[i].SF_VRI_VR_R2,
-            SF_VRI_VR_R3: degerler[i].SF_VRI_VR_R3,
-            SF_VRI_VR_C: degerler[i].SF_VRI_VR_C,
+            SF_VRI_NUM1: degerler[i].VRI_NUM1,
+            SF_VRI_NUM2: degerler[i].VRI_NUM2,
+            SF_VRI_VR_R1: degerler[i].VRI_VR_R1,
+            SF_VRI_VR_R2: degerler[i].VRI_VR_R2,
+            SF_VRI_VR_R3: degerler[i].VRI_VR_R3,
+            SF_VRI_VR_C: degerler[i].VRI_VR_C,
             FOKOD: degerler[i].FOKOD,
-            SF_VRI_RECETE: degerler[i].SF_VRI_RECETE
+            SF_VRI_RECETE: degerler[i].VRI_RECETE
           })
           .then(() => this.dataSource.reload());
       }
