@@ -806,47 +806,52 @@ export default {
       this.kontrolModel.PALET40 = data.PALET40;
       this.kontrolModel.RESIM = 1;
 
-      try {
-        await checkImage(this.seciliSatir);
-      } catch (error) {
-        // Resim yoksa Hata alır.
-        this.kontrolModel.RESIM = 0;
-      }
-      this.popupDetay = true;
-      return;
-
-      if (
-        this.kontrolModel.MIKTAR == 0 ||
-        this.kontrolModel.BRUT == 0 ||
-        this.kontrolModel.NET == 0 ||
-        this.kontrolModel.M3 == 0 ||
-        this.kontrolModel.EN == 0 ||
-        this.kontrolModel.BOY == 0 ||
-        this.kontrolModel.YUKSEKLIK == 0 ||
-        this.kontrolModel.PALET20 == 0 ||
-        this.kontrolModel.PALET40 == 0 ||
-        this.kontrolModel.RESIM == 0 ||
-        this.kontrolModel.AD == ""
-      ) {
-        this.eksiklerPopup = true;
+      // Aşamaya göre kontrol dinamik olarak yapılıyor
+      if ((data.EKSIKKONTROL = 1)) {
+        try {
+          await checkImage(this.seciliSatir);
+        } catch (error) {
+          // Resim yoksa Hata alır.
+          this.kontrolModel.RESIM = 0;
+        }
+        if (
+          this.kontrolModel.MIKTAR == 0 ||
+          this.kontrolModel.BRUT == 0 ||
+          this.kontrolModel.NET == 0 ||
+          this.kontrolModel.M3 == 0 ||
+          this.kontrolModel.EN == 0 ||
+          this.kontrolModel.BOY == 0 ||
+          this.kontrolModel.YUKSEKLIK == 0 ||
+          this.kontrolModel.PALET20 == 0 ||
+          this.kontrolModel.PALET40 == 0 ||
+          this.kontrolModel.RESIM == 0 ||
+          this.kontrolModel.AD == ""
+        ) {
+          this.eksiklerPopup = true;
+        } else {
+          this.popupDetay = true;
+        }
       } else {
         this.popupDetay = true;
+        return;
       }
     },
     async detay(element) {
-      if (element.KATEGORI == "" || element.KATEGORI == null) {
-        this.$vs.dialog({
-          type: "confirm",
-          color: "danger",
-          title: `Uyarı`,
-          text: "Ürünün Kategorisi Yok Önce Kategori Seçmeniz Gerekiyor..!",
-          acceptText: "Kategori Seç",
-          cancelText: "Vazgeç",
-          accept: async () => {
-            this.kategoriSec(element);
-          }
-        });
-        return;
+      if (element.EKSIKKONTROL == 1) {
+        if (element.KATEGORI == "" || element.KATEGORI == null) {
+          this.$vs.dialog({
+            type: "confirm",
+            color: "danger",
+            title: `Uyarı`,
+            text: "Ürünün Kategorisi Yok Önce Kategori Seçmeniz Gerekiyor..!",
+            acceptText: "Kategori Seç",
+            cancelText: "Vazgeç",
+            accept: async () => {
+              this.kategoriSec(element);
+            }
+          });
+          return;
+        }
       }
       // Resim Kontrolünü sonraki aşamayla Birleştirdim
       // try {

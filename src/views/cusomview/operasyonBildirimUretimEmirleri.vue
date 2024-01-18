@@ -2521,7 +2521,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: ""
           },
           {
             key: "@BITISTARIH",
@@ -2681,7 +2681,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: ""
           },
           {
             key: "@BITISTARIH",
@@ -4866,7 +4866,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: ""
           },
           {
             key: "@BITISTARIH",
