@@ -1,35 +1,28 @@
 <template>
-  <div class>
+  <div>
     <!-- butonlar grup -->
-    <div class="vx-row" style="margin: 0">
-      <div
-        class="vx-col w-full"
-        style="
-          height: %100px;
-          padding-left: 3px;
-          padding-right: 3px;
-          float: right !important;
-        "
-      >
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button id="myExcelButton" class="w-full" color="warning" @click="excelAl()">Excel Al</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-8/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
         <vs-button
+          class="w-full"
           id="myButton"
           color="success"
           icon="icon-print"
           icon-pack="feather"
-          class="lg:w-2/12 sm:w-2/12 md:w-2/12"
-          style="height: %100px; float: right !important"
           @click="listele"
         >Listele</vs-button>
       </div>
     </div>
 
     <!-- <vs-divider /> -->
-    <div
-      class="vx-row w-full"
-      style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px"
-    >
+    <div class="vx-row" style="width: 100%; margin: 0px; padding-bottom: 10px; padding-top: 10px">
       <DxDataGrid
         id="gridContainer"
+        ref="myGrid"
         :data-source="dataSource"
         :show-borders="true"
         :remote-operations="false"
@@ -44,6 +37,7 @@
         :column-auto-width="true"
         column-resizing-mode="widget"
         @exporting="onExporting"
+        @content-ready="contentReady"
       >
         <DxFilterRow :visible="true" />
         <DxHeaderFilter :visible="true" />
@@ -436,7 +430,6 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
 import ozelLoading from "../../components/ozelLoading";
 
 var convert = require("xml-js");
@@ -514,11 +507,24 @@ export default {
       detayData: null,
       sisnetSatislardetay: null,
       sendType: "Update",
-      updateId: 0
+      updateId: 0,
+      events: ""
     };
   },
 
   methods: {
+    async excelAl() {
+      if (this.dataSource != null) {
+        if (this.dataSource.length > 0) {
+          this.onExporting(this.events);
+        }
+      } else {
+        notify("Lütfen Listeleme Yapınız..", "error", 2000);
+      }
+    },
+    contentReady(e) {
+      this.events = e;
+    },
     // OnExporting kullanımı özel template grid olduğu zaman çıktı düzeltmek için
     onExporting(e) {
       const workbook = new Workbook();
@@ -541,6 +547,7 @@ export default {
         component: e.component,
         worksheet,
         keepColumnWidths: false,
+
         customizeCell: ({ gridCell, excelCell }) => {
           if (gridCell.rowType == "data") {
             excelCell.fill = {
@@ -659,7 +666,7 @@ export default {
         workbook.xlsx.writeBuffer().then(buffer => {
           saveAs(
             new Blob([buffer], { type: "application/octet-stream" }),
-            "Data.xlsx"
+            "USSRapor.xlsx"
           );
         });
       });
@@ -975,16 +982,16 @@ export default {
         Value: ""
       });
       try {
-        console.clear();
-        console.log("burada başldo");
-        console.log(uzakKaynakCalistirmaIstegi);
+        //console.clear();
+        //console.log("burada başldo");
+        //console.log(uzakKaynakCalistirmaIstegi);
 
         var soapResult = await this.$http.post(
           "Resource/Rc",
           uzakKaynakCalistirmaIstegi
         );
-        
-        console.log(soapResult);
+
+        //console.log(soapResult);
 
         var cleanJson = convert.xml2js(soapResult.data, {
           compact: true,
@@ -1028,7 +1035,7 @@ export default {
         });
 
         this.sistemStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
-        console.log(this.sistemStoklar);
+        // console.log(this.sistemStoklar);
         this.sistemSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
       } catch (e) {
         console.log(e);
