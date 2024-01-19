@@ -156,7 +156,7 @@
           <template #durumStatus="{ data }">
             <div>
               <span v-if="data.data.DURUM == 0" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>1.Onayı Bekliyor
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
               </span>
               <span v-if="data.data.DURUM == 1" class="flex items-center px-2 py-1 rounded">
                 <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>Onaylı
@@ -169,7 +169,7 @@
                 <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Fiyat Bekliyor
               </span>
               <span v-if="data.data.DURUM == 3" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>2.Onayı Bekliyor
+                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
               </span>
             </div>
           </template>
@@ -689,6 +689,7 @@ export default {
             this.oldseciliFiyat = data;
             var satir = data;
             this.seciliFiyat = satir;
+            this.seciliFiyat.PRICEUNIT = null;
             this.firmaUrunKodu = null;
             this.popupRev = true;
           }
@@ -716,7 +717,10 @@ export default {
         notify("Fiyat Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
-      if (this.seciliFiyat.PRICEUNIT == "") {
+      if (
+        this.seciliFiyat.PRICEUNIT == "" ||
+        this.seciliFiyat.PRICEUNIT == null
+      ) {
         notify("Para Birimi Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
@@ -814,8 +818,7 @@ export default {
     /* klavyeden select işlemi için metod */
     async getStatus() {
       this.statusler = [
-        { KOD: "0", AD: "1.Onay Bekliyor" },
-        { KOD: "3", AD: "2.Onay Bekliyor" },
+        { KOD: "0", AD: "Onay Bekliyor" },
         { KOD: "1", AD: "Onaylı" },
         { KOD: "4", AD: "Fiyat Bekleyen" },
         { KOD: "5", AD: "İptal" },

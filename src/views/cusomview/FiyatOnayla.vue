@@ -807,7 +807,7 @@ export default {
       this.kontrolModel.RESIM = 1;
 
       // Aşamaya göre kontrol dinamik olarak yapılıyor
-      if ((data.EKSIKKONTROL = 1)) {
+      if (this.seciliSatir.EKSIKKONTROL == 1) {
         try {
           await checkImage(this.seciliSatir);
         } catch (error) {
@@ -837,6 +837,7 @@ export default {
       }
     },
     async detay(element) {
+      console.log(element);
       if (element.EKSIKKONTROL == 1) {
         if (element.KATEGORI == "" || element.KATEGORI == null) {
           this.$vs.dialog({
@@ -877,6 +878,7 @@ export default {
             this.seciliSatir = element;
             var satirlar = JSON.parse(response.data.data.dataJson);
             var satir = satirlar[0];
+
             this.eksikKontrol(satir);
           }
         })
