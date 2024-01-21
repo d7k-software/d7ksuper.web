@@ -663,10 +663,12 @@ export default {
           }
         }
       }).then(() => {
+        var time = moment(new Date()).format("DD/MM/YYYY-HH:mm");
+        var raporName = "USSRapor" + time + ".xlsx";
         workbook.xlsx.writeBuffer().then(buffer => {
           saveAs(
             new Blob([buffer], { type: "application/octet-stream" }),
-            "USSRapor.xlsx"
+            raporName
           );
         });
       });
