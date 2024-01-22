@@ -167,6 +167,7 @@
         v-model="selectedLabel.etiketBoyut"
       >
         <vs-select-item value="100X70" text="100X70" />
+        <vs-select-item value="100X80" text="100X80" />
         <vs-select-item value="100X100" text="100X100" />
       </vs-select>
       <vs-button
@@ -229,6 +230,7 @@
         v-model="requestLabel.etiketBoyut"
       >
         <vs-select-item value="100X70" text="100X70" />
+        <vs-select-item value="100X80" text="100X80" />
         <vs-select-item value="100X100" text="100X100" />
       </vs-select>
       <vs-button

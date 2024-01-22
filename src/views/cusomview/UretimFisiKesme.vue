@@ -709,9 +709,10 @@ export default {
           "GetStok20T",
           "",
           "GetStok20T",
-          "aktif",
+          "pasif",
           ""
         );
+        console.log(evrakno);
         emitter.emit("EvrakGoruntuleAc", evrakno.trim());
       } else {
         notify("Evrak Boş Olamaz..!", "error", 2500);

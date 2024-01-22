@@ -2384,8 +2384,9 @@ export default {
               Number(ilkSatir.G9));
 
           this.hesaplar.pazarlama =
-            (Number(this.hesaplar.g1g9) + Number(this.hesaplar.hammaliyet)) *
-            Number(ilkSatir.G10);
+            Number(this.hesaplar.g1g9) +
+            Number(this.hesaplar.hammaliyet) * Number(ilkSatir.G10);
+
           this.hesaplar.maliyet =
             Number(this.hesaplar.hammaliyet) + Number(this.hesaplar.g1g9); //  Number(this.hesaplar.pazarlama)
 

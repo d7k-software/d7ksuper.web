@@ -322,7 +322,7 @@ export default {
     async satirYazdir(data) {
       var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
-      console.log(etiket, "Burada Kontrollu Olması Lazım");
+      // console.log(etiket, "Burada Kontrollu Olması Lazım");
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         var zplimageLink = await this.zplGetir(etiketLabel);
         var htmlticket =
@@ -335,6 +335,11 @@ export default {
         var zplimageLink = await this.zplGetir100X100(etiketLabel);
         var htmlticket =
           "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (etiket.etiketBoyut != null || etiket.etiketBoyut == "100X80") {
+        var zplimageLink = await this.zplGetir100X80(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       }
       var disp_setting =
@@ -362,7 +367,7 @@ export default {
 
         if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
           var zplimageLink = await this.zplGetir(etiketLabel);
-          console.log("Girdi");
+          //console.log("Girdi");
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
@@ -400,6 +405,12 @@ export default {
     async zplGetir100X100(etiketLabel) {
       return (
         "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x5.3/0/" +
+        etiketLabel
+      );
+    },
+    async zplGetir100X80(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x4.24/0/" +
         etiketLabel
       );
     },
@@ -541,9 +552,9 @@ export default {
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
 
-      if (satir.RefLong01.length > 25) {
-        var ilkParca = satir.RefLong01.substring(0, 30);
-        var ikinciParca = satir.RefLong01.substring(30);
+      if (satir.RefLong01.length > 27) {
+        var ilkParca = satir.RefLong01.substring(0, 27);
+        var ikinciParca = satir.RefLong01.substring(27);
         etiket = etiket.replaceAll(
           "@RefLong01",
           ilkParca == undefined ? "" : ilkParca
@@ -618,10 +629,22 @@ export default {
         UnitFormatted == undefined ? "" : UnitFormatted
       );
 
-      etiket = etiket.replaceAll(
-        "@MusteriAd",
-        satir.MusteriAd == undefined ? "" : satir.MusteriAd
-      );
+      if (satir.MusteriAd.length > 30) {
+        var ilk = satir.MusteriAd.substring(0, 30);
+        var ikinci = satir.MusteriAd.substring(30);
+        etiket = etiket.replaceAll("@MusteriAd01", ilk == undefined ? "" : ilk);
+        etiket = etiket.replaceAll(
+          "@MusteriAd02",
+          ikinci == undefined ? "" : ikinci
+        );
+      } else {
+        etiket = etiket.replaceAll(
+          "@MusteriAd01",
+          satir.MusteriAd == undefined ? "" : satir.MusteriAd
+        );
+        etiket = etiket.replaceAll("@MusteriAd02", "");
+      }
+
       etiket = etiket.replaceAll(
         "@MusteriSipNo",
         satir.MusteriSipNo == undefined ? "" : satir.MusteriSipNo
