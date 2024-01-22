@@ -555,6 +555,7 @@ export default {
               pattern: "solid",
               fgColor: { argb: "FFFFFFFF" }
             };
+
             if (gridCell.column.dataField != undefined) {
               if (gridCell.column.dataField == "PIYASAOZEL") {
                 excelCell.value =
@@ -658,6 +659,19 @@ export default {
                     fgColor: { argb: "FFFFC0CB" }
                   };
                 }
+              }
+
+              if (gridCell.column.dataField == "TOPLAMSTOK") {
+                excelCell.value = excelCell.value.toFixed(0);
+              }
+              if (gridCell.column.dataField == "SISNETSTOK") {
+                excelCell.value = excelCell.value.toFixed(0);
+              }
+              if (gridCell.column.dataField == "SISTEMSTOK") {
+                excelCell.value = excelCell.value.toFixed(0);
+              }
+              if (gridCell.column.dataField == "MIKTAR") {
+                excelCell.value = excelCell.value.toFixed(0);
               }
             }
           }
