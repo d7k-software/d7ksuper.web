@@ -323,20 +323,21 @@ export default {
       var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
       // console.log(etiket, "Burada Kontrollu Olması Lazım");
+
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         var zplimageLink = await this.zplGetir(etiketLabel);
         var htmlticket =
           "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       } else if (
-        etiket.etiketBoyut != null ||
+        etiket.etiketBoyut != null &&
         etiket.etiketBoyut == "100X100"
       ) {
         var zplimageLink = await this.zplGetir100X100(etiketLabel);
         var htmlticket =
           "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-      } else if (etiket.etiketBoyut != null || etiket.etiketBoyut == "100X80") {
+      } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
         var zplimageLink = await this.zplGetir100X80(etiketLabel);
         var htmlticket =
           "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
@@ -378,6 +379,14 @@ export default {
           var zplimageLink = await this.zplGetir100X100(etiketLabel);
           var htmlticket =
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        } else if (
+          etiket.etiketBoyut != null ||
+          etiket.etiketBoyut == "100X80"
+        ) {
+          var zplimageLink = await this.zplGetir100X80(etiketLabel);
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
         }
 

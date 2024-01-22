@@ -1386,6 +1386,14 @@ export default {
         this.kriterler1
       );
       this.imalatdepolar = JSON.parse(response.data.data.dataJson);
+      var imalatVarsayilan = this.imalatdepolar.filter(s => {
+        return s.VARSAYILAN === 1;
+      });
+      if (imalatVarsayilan.length > 0) {
+        this.imalatDepo = imalatVarsayilan[0];
+      } else {
+        this.imalatDepo = "";
+      }
     },
     async urundepolariGetir() {
       this.kriterler1 = {
@@ -1397,6 +1405,15 @@ export default {
       );
 
       this.urundepolar = JSON.parse(response.data.data.dataJson);
+
+      var urunVarsayilan = this.urundepolar.filter(s => {
+        return s.VARSAYILAN === 1;
+      });
+      if (urunVarsayilan.length > 0) {
+        this.urunDepo = urunVarsayilan[0];
+      } else {
+        this.urunDepo = "";
+      }
     }
   }
 };
