@@ -2,8 +2,18 @@
   <div class>
     <!-- butonlar grup -->
     <div class="vx-row" style="margin: 0">
-      <div class="vx-col lg:w-8/12"></div>
-
+      <div class="vx-col lg:w-6/12"></div>
+      <div class="vx-col lg:w-2/12">
+        <vs-button
+          :disabled="selectedRows.length==0"
+          color="danger"
+          icon="icon-shopping-bag"
+          icon-pack="feather"
+          class="w-full"
+          style="height: %100px; float: right !important"
+          @click="talepOlustur()"
+        >Malzeme Talebi Oluştur ({{selectedRows.length}})</vs-button>
+      </div>
       <div class="vx-col lg:w-2/12">
         <vs-button
           :disabled="selectedRows.length==0"
@@ -158,7 +168,7 @@
           format="#,##0.###"
           data-type="number"
         ></DxColumn>
-         <DxColumn
+        <DxColumn
           data-field="STOK"
           caption="DEPO STOĞU"
           alignment="right"
@@ -454,6 +464,84 @@ export default {
   },
 
   methods: {
+    async talepOlustur() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Malzeme Talebi Oluştur`,
+        text:
+          "Siparişteki seçili ürünler için malzeme talebi oluşturmak istediğinize emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Hayır",
+        accept: async () => {
+          console.log(this.selectedRows);
+          console.log(this.seciliSatir);
+          const req = [];
+          this.selectedRows.forEach(or => {
+            const reqItem = {
+              AD: or.AD.trim(),
+              KOD: or.KOD.trim(),
+              SF_MIKTAR: or.MIKTAR,
+              SF_UNIT: or.SF_UNIT
+            };
+            req.push(reqItem);
+          });
+
+          var jsonmodel = {
+            SIPARISNO: this.seciliSatir.EVRAKNO,
+            ITEMS: req
+          };
+
+          this.$vs.loading();
+          try {
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(jsonmodel),
+              MacroKey: "MalzemeTalebiOlusturAlaska"
+            };
+
+            await this.$http
+              .post("Com/RunMacroWithAuth", request)
+              .then(response => {
+                if (response.data.succeeded == false) {
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata",
+                    text: response.data.message,
+                    acceptText: "Kapat",
+                    accept: null
+                  });
+                  this.$vs.loading.close();
+                  return;
+                }
+                var cevap = JSON.parse(response.data.data);
+
+                this.$vs.dialog({
+                  color: "success",
+                  title: "Başarılı",
+                  text:
+                    "Talep Başarılı Şekilde Oluşturuldu. Evrak No: " +
+                    cevap.data,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+
+                this.$vs.loading.close();
+              });
+          } catch {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "bir sorun oluştu lütfen tekrar deneyin.!",
+              acceptText: "Kapat",
+              accept: null
+            });
+          }
+        }
+      });
+    },
     async evrakYukle() {
       this.siparisSecPopup = true;
       this.$vs.loading();
@@ -468,9 +556,10 @@ export default {
       this.$vs.loading.close();
     },
     async siparisGetir(data) {
+      this.$vs.loading();
+      this.seciliSatir = data.data;
       var seciliMetin = data.data.EVRAKNO;
       this.siparisSecPopup = false;
-      this.$vs.loading();
 
       this.dataSource = new DataSource({
         store: new ArrayStore({

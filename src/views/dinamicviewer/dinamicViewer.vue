@@ -614,6 +614,10 @@
       v-if="type == 0 && comp.key == 'DepodanDepoyaTransferWeb'"
       :comp="comp"
     />
+    <malzeme-talepleri-alaska
+      v-if="type == 0 && comp.key == 'MalzemeTalepleriAlaska'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -747,6 +751,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "malzeme-talepleri-alaska": () =>
+      import(
+        /*webpackChunkName:"MalzemeTalepleriAlaska"*/ "../cusomview/MalzemeTalepleriAlaska.vue"
+      ),
     "siparis-uretim-bildirimi": () =>
       import(
         /*webpackChunkName:"SiparisUretimBildirimi"*/ "../cusomview/SiparisUretimBildirimi.vue"

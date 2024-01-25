@@ -223,6 +223,19 @@
           </vs-select>
         </div>
       </div>
+      <div class="vx-row" style="margin-top:10px" v-if="selectedChannel=='İhracat'">
+        <div class="vx-col w-full lg:w-6/12">
+          <label style="color: red">Sevk Adresi Zorunlu</label>
+          <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in cariSevkHesaplari"
+            />
+          </vs-select>
+        </div>
+      </div>
       <div class="vx-row" style="margin-top:10px">
         <div class="vx-col w-full">
           <label style="color: red">Ürün Seçiniz</label>
@@ -374,6 +387,19 @@
             <vs-select-item value="Discount" text="Discount" />
             <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
             <vs-select-item value="Uçantay" text="Uçantay" />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px" v-if="selectedChannel=='İhracat'">
+        <div class="vx-col w-full lg:w-6/12">
+          <label style="color: red">Sevk Adresi Zorunlu</label>
+          <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in cariSevkHesaplari"
+            />
           </vs-select>
         </div>
       </div>
@@ -611,7 +637,9 @@ export default {
       seciliFiyat: "",
       oldseciliFiyat: "",
       firmaKodlari: [],
-      firmaUrunKodu: null
+      firmaUrunKodu: null,
+      cariSevkHesaplari: null,
+      seciliSevkAdresi: ""
     };
   },
 
@@ -692,6 +720,7 @@ export default {
             this.seciliFiyat.PRICEUNIT = null;
             this.firmaUrunKodu = null;
             this.popupRev = true;
+            this.seciliSevkAdresi = "";
           }
         })
         .catch(error => {
@@ -744,6 +773,21 @@ export default {
         notify("Firma İçin Ürün Kodu Seçimi Boş Olamaz..!", "error", 2000);
         return;
       }
+      if (this.selectedChannel == "İhracat") {
+        if (
+          this.seciliSevkAdresi == null ||
+          this.seciliSevkAdresi == "" ||
+          this.seciliSevkAdresi == undefined
+        ) {
+          notify("Sevk Adresi Seçimi Boş Olamaz..!", "error", 2000);
+          return;
+        }
+      }
+
+      var sevkAdresi = "";
+      if (this.selectedChannel == "İhracat") {
+        sevkAdresi = this.seciliSevkAdresi.trim();
+      }
 
       var jsonmodel = {
         MUSTERIADI: this.seciliFiyat.MUSTERIKODU,
@@ -759,7 +803,8 @@ export default {
         TRNUM: this.seciliFiyat.TRNUM,
         EVRAKNO: this.seciliFiyat.EVRAKNO,
         DURUM: 0,
-        KANAL: this.selectedChannel
+        KANAL: this.selectedChannel,
+        SEVKIYATHESABI: sevkAdresi
       };
 
       this.$vs.loading();
@@ -864,6 +909,7 @@ export default {
       this.fiyatGiris.isVisible = true;
       this.secilenUrun = { KOD: "", AD: "", SF_UNIT: "" };
       this.secilenMusteri = null;
+      this.seciliSevkAdresi = "";
     },
     urunonSearch(search, loading) {
       if (search.length >= 4) {
@@ -1000,6 +1046,22 @@ export default {
         }
       }
 
+      if (this.selectedChannel == "İhracat") {
+        if (
+          this.seciliSevkAdresi == null ||
+          this.seciliSevkAdresi == "" ||
+          this.seciliSevkAdresi == undefined
+        ) {
+          notify("Sevk Adresi Seçimi Boş Olamaz..!", "error", 2000);
+          return;
+        }
+      }
+
+      var sevkAdresi = "";
+      if (this.selectedChannel == "İhracat") {
+        sevkAdresi = this.seciliSevkAdresi.trim();
+      }
+
       this.$vs.loading();
 
       var jsonmodel = {
@@ -1015,7 +1077,8 @@ export default {
         KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
         KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
         KANAL: this.selectedChannel,
-        DURUM: 0
+        DURUM: 0,
+        SEVKIYATHESABI: sevkAdresi
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1097,10 +1160,26 @@ export default {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
         }
       }
+    },
+    async getCariler() {
+      if (this.cariSevkHesaplari == null) {
+        this.kriterler1 = {
+          queryKey: "CariSevkHesaplari"
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response != null) {
+          this.cariSevkHesaplari = JSON.parse(response.data.data.dataJson);
+        }
+      }
     }
   },
   created() {
     this.getParaBirimleri();
+    this.getCariler();
     this.getStatus();
   }
 };

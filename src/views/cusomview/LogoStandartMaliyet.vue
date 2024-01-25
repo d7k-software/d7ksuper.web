@@ -495,7 +495,7 @@
           <DxColumn
             data-field="G1"
             caption="G1(Direkt İşçilik)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -503,7 +503,7 @@
           <DxColumn
             data-field="G2"
             caption="G2(Endirekt İşçilik)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -511,7 +511,7 @@
           <DxColumn
             data-field="G3"
             caption="G3(Enerji Giderleri)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -519,7 +519,7 @@
           <DxColumn
             data-field="G4"
             caption="G4(Amortisman)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -527,7 +527,7 @@
           <DxColumn
             data-field="G5"
             caption="G5 (Bakım Onarım)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -535,7 +535,7 @@
           <DxColumn
             data-field="G6"
             caption="G6 (Kira Giderleri)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -543,7 +543,7 @@
           <DxColumn
             data-field="G7"
             caption="G7 (Nakliye + Hammaliye)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -551,7 +551,7 @@
           <DxColumn
             data-field="G8"
             caption="G8 (Sigorta Giderleri)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -559,7 +559,7 @@
           <DxColumn
             data-field="G9"
             caption="G9 (Diğer)"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -567,7 +567,7 @@
           <DxColumn
             data-field="G10"
             caption="G10"
-            format="#,##0.##"
+            format="#,##0.####"
             data-type="number"
             :allow-editing="false"
             :visible="true"
@@ -800,12 +800,7 @@
               />
 
               <DxPaging :enabled="false" />
-              <DxPager
-                :show-page-size-selector="true"
-                allowed-page-sizes="20"
-                :show-info="true"
-                :enabled="false"
-              />
+
               <DxExport :enabled="false" :allow-export-selected-data="false" />
               <DxColumnFixing :enabled="false" />
               <DxColumnChooser :enabled="false" />
@@ -820,14 +815,9 @@
                 data-type="number"
                 :allow-editing="false"
                 :visible="true"
-              />
-              <DxColumn
-                data-field="reftexT02"
-                caption="Ay"
-                :allow-editing="false"
-                :visible="true"
                 sort-order="desc"
               />
+              <DxColumn data-field="reftexT02" caption="Ay" :allow-editing="false" :visible="true" />
               <DxColumn
                 data-field="refnuM03"
                 caption="Satın Alma Kur"
@@ -2384,8 +2374,8 @@ export default {
               Number(ilkSatir.G9));
 
           this.hesaplar.pazarlama =
-            Number(this.hesaplar.g1g9) +
-            Number(this.hesaplar.hammaliyet) * Number(ilkSatir.G10);
+            (Number(this.hesaplar.g1g9) + Number(this.hesaplar.hammaliyet)) *
+            Number(ilkSatir.G10);
 
           this.hesaplar.maliyet =
             Number(this.hesaplar.hammaliyet) + Number(this.hesaplar.g1g9); //  Number(this.hesaplar.pazarlama)
