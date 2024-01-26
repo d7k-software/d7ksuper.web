@@ -63,13 +63,29 @@
             caption="Evrak No"
             :allow-editing="false"
             :group-index="0"
+            sort-order="desc"
           />
           <DxColumn width="180px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn data-field="AD" caption=" Stok Adı" :allow-editing="false" />
           <!-- <DxColumn width="150px" data-field="AMBCODE" caption="Veren Depo" />
           <DxColumn width="150px" data-field="AMBCODE2" caption="Alan Depo" />-->
-          <DxColumn width="150px" data-field="SF_MIKTAR" caption="Miktar" />
+          <DxColumn width="150px" data-field="SF_MIKTAR" caption="Miktar" format="#,##0.###" />
+          <DxColumn
+            width="150px"
+            format="#,##0.###"
+            data-field="KAPANAN"
+            caption="Kapanan Miktar"
+            cssClass="ColumnsAutomatic"
+          />
+          <DxColumn
+            width="150px"
+            data-field="BAKIYE"
+            caption="Bakiye Miktar"
+            format="#,##0.###"
+            cssClass="ColumnsAutomatic"
+          />
+
           <DxColumn width="180px" data-field="SF_SF_UNIT" caption="Birim" />
           <DxColumn
             width="120px"
@@ -242,21 +258,26 @@ export default {
         acceptText: "Evet",
         cancelText: "Hayır",
         accept: async () => {
+          for (var i = 0; i < this.selectedRows.length; i++) {
+            if (this.selectedRows[i].BAKIYE == 0) {
+              notify("Bakiye 0 Olamaz...!", "error", 3000);
+              return;
+            }
+          }
           const req = [];
-          console.log(this.selectedRows);
           this.selectedRows.forEach(or => {
             const reqItem = {
               AD: or.AD.trim(),
               KOD: or.KOD.trim(),
               AMBCODE: or.AMBCODE.trim(),
               AMBCODE2: or.AMBCODE2.trim(),
-              SF_MIKTAR: or.SF_MIKTAR,
+              SF_MIKTAR: or.BAKIYE,
               SF_UNIT: or.SF_SF_UNIT,
               ARTNO: or.SIPARTNO
             };
             req.push(reqItem);
           });
-          console.log(req);
+
           var jsonmodel = {
             ITEMS: req
           };
@@ -290,6 +311,11 @@ export default {
                   text: "İşlem Başarılı.",
                   color: "success",
                   position: "top-center"
+                });
+
+                this.selectedRows.forEach(or => {
+                  or.BAKIYE = Number(or.BAKIYE) - Number(or.SF_MIKTAR);
+                  or.KAPANAN = Number(or.SF_MIKTAR) + Number(or.KAPANAN);
                 });
 
                 this.$vs.loading.close();
@@ -361,7 +387,6 @@ export default {
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-
           for (var i = 0; i < yetkiKontrol.length; i++) {
             if (yetkiKontrol[i].key == "MalzemeTalebiGonderecekKisiler") {
               if (yetkiKontrol[i].value.includes(userData.email)) {
@@ -386,4 +411,12 @@ export default {
 
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
+</style>
+<style type="text/css">
+.ColumnsAutomatic {
+  background-color: #f5f5f5;
+}
+.ColumnsAutomatic2 {
+  color: #303030;
+}
 </style>

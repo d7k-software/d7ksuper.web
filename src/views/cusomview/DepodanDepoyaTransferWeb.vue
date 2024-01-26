@@ -33,8 +33,9 @@
 
       <div class="vx-col w-full lg:w-3/12" style="float: right; margin-top: 19px"></div>
       <div class="vx-col w-full lg:w-2/12">
-        <label>Barkod Okutma ( Depo Seçimi Zorunlu )</label>
+        <label v-if="barkodOkumaAcik=='Evet'">Barkod Okutma ( Depo Seçimi Zorunlu )</label>
         <vs-input
+          v-if="barkodOkumaAcik=='Evet'"
           placeholder="Barkod"
           v-model="barcodeCode"
           icon="menu"
@@ -323,13 +324,17 @@ export default {
       verenDepo: "",
       selectedRows: [],
       rowCount: 0,
-      butonyetkiBilgisi: "yok"
+      butonyetkiBilgisi: "yok",
+      barkodOkumaAcik: "Evet",
+      yazdirYetkisiAcik: "Evet"
     };
   },
   created() {
     this.alandepolariGetir();
     this.verendepolariGetir();
     this.butonbasmaYetkisi();
+    this.barkodOkumaYetkisi();
+    this.YazdirYetkisi();
     etiketServisi.evrakSec(
       "",
       "GetStok26E",
@@ -441,18 +446,27 @@ export default {
             this.popupDetail = false;
             await this.listele("TUMU");
             this.$vs.loading.close();
-            this.$vs.dialog({
-              color: "success",
-              title: "Başarılı..",
-              text:
-                "Oluşturulan Evrak No:" +
-                cevap.data +
-                " Oluşturulan Evrakı Yazdırmak İstermisiniz ?",
-              acceptText: "Yazdır",
-              accept: async () => {
-                this.evrakManuel(cevap.data);
-              }
-            });
+            if (this.yazdirYetkisiAcik == "Evet") {
+              this.$vs.dialog({
+                color: "success",
+                title: "Başarılı..",
+                text:
+                  "Oluşturulan Evrak No:" +
+                  cevap.data +
+                  " Oluşturulan Evrakı Yazdırmak İstermisiniz ?",
+                acceptText: "Yazdır",
+                accept: async () => {
+                  this.evrakManuel(cevap.data);
+                }
+              });
+            } else if (this.yazdirYetkisiAcik == "Hayır") {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "Oluşturulan Evrak No: " + cevap.data,
+                color: "success",
+                position: "top-center"
+              });
+            }
           });
       } catch {
         this.$vs.loading.close();
@@ -561,21 +575,62 @@ export default {
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          console.log(this.butonyetkiBilgisi);
+
           yetkiKontrol.forEach(or => {
             if (or.key == "DepodanDepoyaListelemeYapabilirmi") {
               if (or.value.includes(userData.email)) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
               }
               if (or.value == userData.email) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
               }
+            } else {
+              //Müşteri Ayarlarında Yoksa Buton hep Aktif Olsun Eğer varsa sadece Mailleri girilen Kişilere Gözüksün
+              this.butonyetkiBilgisi = "var";
             }
           });
         });
-      // console.log(this.butonyetkiBilgisi);
+
+      return;
+    },
+    async barkodOkumaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          for (var i = 0; i < yetkiKontrol.length; i++) {
+            if (yetkiKontrol[i].key == "BarkodOkumaEkrandaGorunmesin") {
+              if (yetkiKontrol[i].value == "Evet") {
+                this.barkodOkumaAcik = "Hayir";
+              }
+            }
+          }
+        });
+
+      return;
+    },
+    async YazdirYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          for (var i = 0; i < yetkiKontrol.length; i++) {
+            if (yetkiKontrol[i].key == "YazdırmaSorusuAcilsinMi") {
+              if (yetkiKontrol[i].value == "Hayır") {
+                this.yazdirYetkisiAcik = "Hayır";
+              }
+            } else {
+              this.yazdirYetkisiAcik = "Evet";
+            }
+          }
+        });
+
       return;
     }
   }
