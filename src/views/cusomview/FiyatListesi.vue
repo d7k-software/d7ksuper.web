@@ -81,6 +81,7 @@
             alignment="left"
             cell-template="durumStatus"
           />
+          <DxColumn data-field="KANAL" caption="Kanal" :allow-editing="false" />
           <DxColumn data-field="MUSTERIADI" caption="Müşteri" :allow-editing="false" />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
@@ -115,7 +116,15 @@
             data-type="date"
             format="dd/MM/yyyy"
           />
-          <DxColumn width="180px" caption="ACTIONS" alignment="left" cell-template="duzenleFiyat" />
+          <DxColumn
+            width="150px"
+            data-field="OLUSTURMA_TARIH"
+            caption="Oluşturma Tarihi"
+            alignment="left"
+            data-type="date"
+            format="dd/MM/yyyy HH:mm"
+          />
+          <DxColumn width="150px" caption="ACTIONS" alignment="left" cell-template="duzenleFiyat" />
 
           <template #duzenleFiyat="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
@@ -219,13 +228,12 @@
             <vs-select-item value="İhracat" text="İhracat" />
             <vs-select-item value="Discount" text="Discount" />
             <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
-            <vs-select-item value="Uçantay" text="Uçantay" />
           </vs-select>
         </div>
       </div>
       <div class="vx-row" style="margin-top:10px" v-if="selectedChannel=='İhracat'">
         <div class="vx-col w-full lg:w-6/12">
-          <label style="color: red">Sevk Adresi Zorunlu</label>
+          <label style="color: red">Sevkiyat Hesabı *Zorunlu</label>
           <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
             <vs-select-item
               :key="index"
@@ -258,7 +266,6 @@
           </v-select>
         </div>
       </div>
-
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full lg:w-6/12">
           <vs-input
@@ -273,7 +280,6 @@
           <vs-input class="w-full" placeholder="AD" label="Ad" disabled v-model="secilenUrun.AD" />
         </div>
       </div>
-
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full lg:w-2/12">
           <vs-input
@@ -322,7 +328,6 @@
           />
         </div>
       </div>
-
       <div class="vx-row" style="margin-top: 13px">
         <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12"></div>
@@ -386,13 +391,12 @@
             <vs-select-item value="İhracat" text="İhracat" />
             <vs-select-item value="Discount" text="Discount" />
             <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
-            <vs-select-item value="Uçantay" text="Uçantay" />
           </vs-select>
         </div>
       </div>
       <div class="vx-row" style="margin-top:10px" v-if="selectedChannel=='İhracat'">
         <div class="vx-col w-full lg:w-6/12">
-          <label style="color: red">Sevk Adresi Zorunlu</label>
+          <label style="color: red">Sevkiyat Hesabı *Zorunlu</label>
           <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
             <vs-select-item
               :key="index"

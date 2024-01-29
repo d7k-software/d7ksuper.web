@@ -180,8 +180,17 @@
         <DxColumn
           cssClass="ColumnsColor"
           :width="120"
-          data-field="BAKIYE"
-          caption="Bakiye"
+          data-field="URETIMBAKIYE"
+          caption="Üretim Bakiye"
+          alignment="right"
+          format="#,##0.###"
+          data-type="number"
+        ></DxColumn>
+        <DxColumn
+          cssClass="ColumnsColor"
+          :width="120"
+          data-field="SEVKBAKIYE"
+          caption="Sevk Bakiye"
           alignment="right"
           format="#,##0.###"
           data-type="number"
@@ -541,8 +550,17 @@
             <DxColumn
               cssClass="ColumnsColor"
               :width="120"
-              data-field="BAKIYE"
-              caption="Bakiye"
+              data-field="URETIMBAKIYE"
+              caption="Üretim Bakiye"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="SEVKBAKIYE"
+              caption="Sevk Bakiye"
               alignment="right"
               format="#,##0.###"
               data-type="number"

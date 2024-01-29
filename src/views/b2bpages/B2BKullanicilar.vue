@@ -332,11 +332,6 @@ export default {
           dataField: "email"
         },
         {
-          caption: "Şifre",
-          dataField: "password"
-        },
-
-        {
           caption: "Müşteri Kod",
           dataField: "b2BCariCode"
         },

@@ -339,10 +339,6 @@ export default {
           caption: "Eposta",
           dataField: "email"
         },
-        {
-          caption: "Şifre",
-          dataField: "password"
-        },
 
         {
           caption: "Müşteri Kod",
