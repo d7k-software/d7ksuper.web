@@ -106,8 +106,22 @@
       </div>
       <vs-popup title="Kullanıcı Şifresini Değiştir" height="auto" :active.sync="popupActivo">
         <div class="vx-row" style="margin-top:20px">
-          <div class="vx-col w-full">
+          <div class="vx-col w-full lg:w-1/2">
             <vs-input style="width: 100%" label="Şifre" v-model="selectedUser.password" />
+          </div>
+          <div class="vx-col w-full lg:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Eklenecek Kanal"
+              v-model="selectedUser.kanal"
+            >
+              <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+              <vs-select-item value="İhracat" text="İhracat" />
+              <vs-select-item value="Discount" text="Discount" />
+              <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+              <vs-select-item value="Uçantay" text="Uçantay" />
+            </vs-select>
           </div>
         </div>
         <div class="vx-row" style="margin-top:20px">
@@ -199,7 +213,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top:15px">
-          <div class="vx-col w-full">
+          <div class="vx-col w-full lg:w-1/2">
             <vs-select
               class="selectExample w-full"
               label="Login Tipi"
@@ -208,6 +222,20 @@
             >
               <vs-select-item :value="true" text="B2B Kullanıcı" />
               <vs-select-item :value="false" text="D7K Kullanıcı" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-1/2">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Eklenecek Kanal"
+              v-model="addUser.kanal"
+            >
+              <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+              <vs-select-item value="İhracat" text="İhracat" />
+              <vs-select-item value="Discount" text="Discount" />
+              <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+              <vs-select-item value="Uçantay" text="Uçantay" />
             </vs-select>
           </div>
         </div>
@@ -360,8 +388,9 @@ export default {
         lastName: "",
         email: "",
         password: "",
-        erpUserName: "",
+        erpUserName: "USERS00",
         erpStaffNo: "",
+        erpPassword: "D7K00",
         isVerification: true,
         customerId: 0,
         title: "",
@@ -370,7 +399,8 @@ export default {
         isActive: true,
         b2bLogin: true,
         b2bCariCode: "",
-        b2bCariName: ""
+        b2bCariName: "",
+        kanal: ""
       },
       popupActivo: false,
       popupAdd: false,
@@ -396,12 +426,17 @@ export default {
       this.addUser.password = "";
       this.addUser.gender = 0;
       this.addUser.customerId = 0;
+      this.addUser.kanal = "";
     },
 
     async addUsers() {
       if (this.seciliCari != "" || this.seciliCari != null) {
         this.addUser.b2bCariCode = this.seciliCari.KOD;
         this.addUser.b2bCariName = this.seciliCari.AD;
+      }
+      if (this.addUser.kanal == "" || this.addUser.kanal == null) {
+        notify("Lütfen Kanal Seçiniz !", "error", 2500);
+        return;
       }
 
       await services.post("User/AddUser", this.addUser, this).then(res => {

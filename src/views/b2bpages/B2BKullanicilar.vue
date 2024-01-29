@@ -19,7 +19,7 @@
           class="w-full"
           icon-pack="feather"
           icon="icon-user-plus"
-          @click="() => {popupAdd = true;}"
+          @click="() => {popupAdd = true; addUser.kanal='';addUser.gender=null}"
         >Yeni Kullanıcı Ekle</vs-button>
       </div>
     </div>
@@ -87,6 +87,7 @@
                       () => {
                         popupActivo = true;
                         selectedUser = data.data;
+
                       }
                     "
                   ></vs-button>
@@ -122,13 +123,35 @@
       height="auto"
       :active.sync="popupActivo"
     >
-      <vs-input style="width: 100%" label="Şifre" v-model="selectedUser.password" />
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="updatePassword()"
-      >Kaydet</vs-button>
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full lg:w-1/2">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Eklenecek Kanal"
+            v-model="selectedUser.kanal"
+          >
+            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+            <vs-select-item value="İhracat" text="İhracat" />
+            <vs-select-item value="Discount" text="Discount" />
+            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item value="Uçantay" text="Uçantay" />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-1/2">
+          <vs-input style="width: 100%" label="Şifre" v-model="selectedUser.password" />
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <vs-button
+            style="width: 100%; margin-top: 10px"
+            color="success"
+            type="border"
+            @click="updatePassword()"
+          >Kaydet</vs-button>
+        </div>
+      </div>
     </vs-popup>
 
     <vs-popup class="holamundo" title="Yeni Kullanıcı Ekle" height="auto" :active.sync="popupAdd">
@@ -188,8 +211,23 @@
       </div>
 
       <div class="vx-row">
-        <div class="vx-col w-full">
-          <vs-button style="width: 100%; margin-top: 30px" color="success" @click="addUsers()">Ekle</vs-button>
+        <div class="vx-col w-full lg:w-1/2">
+          <vs-select
+            style="margin-top: 30px"
+            autocomplete
+            class="selectExample w-full"
+            label="Eklenecek Kanal"
+            v-model="addUser.kanal"
+          >
+            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+            <vs-select-item value="İhracat" text="İhracat" />
+            <vs-select-item value="Discount" text="Discount" />
+            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item value="Uçantay" text="Uçantay" />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-1/2">
+          <vs-button style="margin-top: 50px;float:right" color="success" @click="addUsers()">Ekle</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -307,6 +345,10 @@ export default {
           caption: "Müşteri Ad",
           dataField: "b2BCariName"
         },
+        {
+          caption: "Kanal",
+          dataField: "kanal"
+        },
 
         {
           dataField: "isActive",
@@ -338,8 +380,9 @@ export default {
         lastName: "",
         email: "",
         password: "",
-        erpUserName: "",
+        erpUserName: "USERS00",
         erpStaffNo: "",
+        erpPassword: "D7K00",
         isVerification: true,
         customerId: 0,
         title: "",
@@ -348,7 +391,8 @@ export default {
         isActive: true,
         b2bLogin: true,
         b2bCariCode: "",
-        b2bCariName: ""
+        b2bCariName: "",
+        kanal: ""
       },
       popupActivo: false,
       popupAdd: false,
@@ -366,6 +410,10 @@ export default {
     async addUsers() {
       if (this.seciliCari == "" || this.seciliCari == null) {
         notify("Lütfen Cari Seçiniz !", "error", 2500);
+        return;
+      }
+      if (this.addUser.kanal == "" || this.addUser.kanal == null) {
+        notify("Lütfen Kanal Seçiniz !", "error", 2500);
         return;
       }
       this.addUser.b2bCariCode = this.seciliCari.KOD;
