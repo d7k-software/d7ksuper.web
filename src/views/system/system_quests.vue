@@ -510,11 +510,18 @@ export default {
         { id: 6, text: "SuppNet Sipariş Entegrasyonu" },
         { id: 7, text: "Api Çalıştırma" },
         { id: 10, text: "Makro Çalıştırma" },
-        { id: 11, text: "Sorgu Calistir Data Varsa Bildir" },
+        {
+          id: 11,
+          text: "Sorgu Calistir Data Varsa Mail Grubuna Bildirim Gönder"
+        },
         { id: 12, text: "Sorgudan Sorgu Oluştur" },
         { id: 13, text: "Sorgu Json Özel Tabloya Kaydet" },
         { id: 14, text: "Yeni Yöntem Makro Çalıştır" },
-        { id: 15, text: "Dosya Yolunu İndirme Linki Gönder" }
+        { id: 15, text: "Dosya Yolunu İndirme Linki Gönder" },
+        {
+          id: 16,
+          text: "Sorgu Calistir Data Varsa Datadaki Maile Bildirim Gönder"
+        }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
