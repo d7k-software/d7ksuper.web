@@ -20,8 +20,34 @@
           />
         </vs-select>
       </div>
-      <div class="vx-col w-full lg:w-3/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <!-- Datetime costum olarak yazıldı tarih alanı bosaltma -->
+        <label>Seçili Tarihin Fiyatları</label>
+        <div class="vx-row">
+          <vs-input type="date" format="yyyy/MM/dd" v-model="seciliTarih"></vs-input>
+          <vx-input-group
+            class="border border-solid border-grey border-l-0 rounded"
+            v-if="seciliTarih!=''"
+          >
+            <template slot="prepend">
+              <div>
+                <vx-tooltip text="Tarihi Temizle">
+                  <feather-icon
+                    style="margin-top:50%"
+                    svgClasses="w-5 h-5"
+                    icon="XIcon"
+                    @click="temizle()"
+                  />
+                </vx-tooltip>
+              </div>
+            </template>
+          </vx-input-group>
+        </div>
+      </div>
 
+      <div class="vx-col w-full lg:w-1/12">
+        <!-- <vs-button style="margin-top: 20px" color="danger" class="w-full" @click="temizle()">Temizle</vs-button> -->
+      </div>
       <div class="vx-col w-full lg:w-3/12"></div>
 
       <div class="vx-col w-full lg:w-2/12">
@@ -52,6 +78,7 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          height="600px"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -124,13 +151,19 @@
             data-type="date"
             format="dd/MM/yyyy HH:mm"
           />
-          <DxColumn width="150px" caption="ACTIONS" alignment="left" cell-template="duzenleFiyat" />
+          <DxColumn
+            width="160px"
+            caption="ACTIONS"
+            cell-template="duzenleFiyat"
+            :fixed="true"
+            fixedPosition="right"
+          />
 
           <template #duzenleFiyat="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+            <div class="vx-row" style="margin: auto;">
               <!-- onay bekliyor  -->
-              <div class="vx-col w-full lg:w-6/12">
-                <vx-tooltip text="İptal" style="margin-left: 5px; margin-right: 5px">
+              <div class="vx-col w-full lg:w-4/12">
+                <vx-tooltip text="İptal" v-if="data.data.DURUM != 3">
                   <vs-button
                     radius
                     size="small"
@@ -138,16 +171,26 @@
                     @click="fiyatIptal(data.data)"
                     type="filled"
                     icon-pack="feather"
+                    icon="icon-x"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip
+                  text="Sil"
+                  v-if="data.data.DURUM == 3 && data.data.ERPUSER==oturumSahibi.erpUserName"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    color="danger"
+                    @click="fiyatSil(data.data)"
+                    type="filled"
+                    icon-pack="feather"
                     icon="icon-trash"
                   ></vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full lg:w-6/12">
-                <vx-tooltip
-                  text="Fiyat Ver"
-                  style="margin-left: 5px; margin-right: 5px"
-                  v-if="data.data.DURUM == 4"
-                >
+              <div class="vx-col w-full lg:w-4/12">
+                <vx-tooltip text="Fiyat Ver" v-if="data.data.DURUM == 4">
                   <vs-button
                     radius
                     size="small"
@@ -156,6 +199,37 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-dollar-sign"
+                  ></vs-button>
+                </vx-tooltip>
+
+                <vx-tooltip
+                  text="Fiyat Düzelt"
+                  v-if="data.data.DURUM == 3 && data.data.ERPUSER==oturumSahibi.erpUserName"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    @click="olusturdugumFiyatiDuzelt(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full lg:w-4/12">
+                <vx-tooltip
+                  text="Onaya Gönder"
+                  v-if="data.data.DURUM == 3 && data.data.ERPUSER==oturumSahibi.erpUserName"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    color="success"
+                    @click="sendOnay(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-check"
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -178,7 +252,7 @@
                 <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Fiyat Bekliyor
               </span>
               <span v-if="data.data.DURUM == 3" class="flex items-center px-2 py-1 rounded">
-                <div class="h-3 w-3 rounded-full mr-2 bg-warning"></div>Onay Bekliyor
+                <div class="h-3 w-3 rounded-full mr-2 bg-dark"></div>Taslak
               </span>
             </div>
           </template>
@@ -231,7 +305,11 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row" style="margin-top:10px" v-if="selectedChannel=='İhracat'">
+      <div
+        class="vx-row"
+        style="margin-top:10px"
+        v-if="selectedChannel=='İhracat'&&secilenMusteri.KOD.trim()!='320.010.0001'"
+      >
         <div class="vx-col w-full lg:w-6/12">
           <label style="color: red">Sevkiyat Hesabı *Zorunlu</label>
           <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
@@ -313,7 +391,7 @@
             class="w-full"
             type="date"
             format="dd/MM/yyyy"
-            label="Baş.Tarihi"
+            label="Bas. Tarihi"
             v-model="fiyatGiris.KRI_TARIH_1"
           />
         </div>
@@ -344,7 +422,7 @@
     </vs-popup>
     <vs-popup
       class="holamundo"
-      title="Fiyatı Düzenle"
+      title="Fiyatı Ver"
       :active.sync="popupRev"
       height="auto"
       style="w-full"
@@ -477,6 +555,169 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup fullscreen title="Taslak Düzeltme" :active.sync="popupTaslak" height="auto">
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-input
+            class="w-full"
+            type="number"
+            label="Önceki Fiyat"
+            disabled
+            v-model="taslakSatir.PREPRICE"
+          />
+        </div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-input class="w-full" type="number" label="Fiyat" v-model="taslakSatir.PRICE" />
+        </div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-select
+            autocomplete
+            label="Para Birimi"
+            class="w-full"
+            v-model="taslakSatir.PRICEUNIT"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in parabirimleri"
+            />
+          </vs-select>
+        </div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <label>Baş. Tarihi</label>
+          <datepicker
+            label="Baş.Tarihi"
+            v-model="taslakSatir.KRI_TARIH_1"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <label>Bit. Tarihi</label>
+          <datepicker
+            style="z-index:5000 !important"
+            v-model="taslakSatir.KRI_TARIH_2"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-8/12">
+          <label style="color: red">Müşteri Seçiniz</label>
+
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="musteriler"
+            v-model="secilenMusteri"
+            :getOptionLabel="(musteriler) => musteriler.AD"
+            @search="musterionSearch"
+            @input="urunsearchClear"
+          >
+            <template slot="no-options">Tedarikçi ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Eklenecek Kanal"
+            v-model="taslakSatir.KANAL"
+          >
+            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
+            <vs-select-item value="İhracat" text="İhracat" />
+            <vs-select-item value="Discount" text="Discount" />
+            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+          </vs-select>
+        </div>
+      </div>
+      <div
+        class="vx-row"
+        style="margin-top:10px"
+        v-if="taslakSatir.KANAL=='İhracat'&&secilenMusteri.KOD!='320 010 0001'"
+      >
+        <div class="vx-col w-full lg:w-6/12">
+          <label style="color: red">Sevkiyat Hesabı *Zorunlu</label>
+          <vs-select
+            autocomplete
+            class="selectExample"
+            v-model="taslakSatir.SEVKIYATHESABI"
+            width="100%"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in cariSevkHesaplari"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full">
+          <label style="color: red">Ürün Seçiniz</label>
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="urunler"
+            v-model="secilenUrun"
+            :getOptionLabel="(urunler) => urunler.AD"
+            @search="urunonSearch"
+          >
+            <template slot="no-options">Ürün ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input
+            class="w-full"
+            placeholder="KOD"
+            label="Kod"
+            disabled
+            v-model="taslakSatir.KOD"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input class="w-full" placeholder="AD" label="Ad" disabled v-model="taslakSatir.AD" />
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top:  80px">
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            class="lg:w-full"
+            @click="taslakRevize()"
+          >Kaydet</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -513,11 +754,9 @@ import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
-import * as lang from "vuejs-datepicker/src/locale";
+
 import "flatpickr/dist/flatpickr.css";
 import DxDateBox from "devextreme-vue/date-box";
-import DatePicker from "vue2-datepicker";
-import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
@@ -542,6 +781,8 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
 export default {
   props: ["url", "comp"],
   components: {
@@ -582,7 +823,7 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
-    DatePicker,
+    Datepicker,
     DxScrolling,
     DxEditing,
     DxLookup,
@@ -608,6 +849,7 @@ export default {
           key: "ID"
         })
       }),
+      format: "dd/MM/yyyy",
       kriterler1: {},
       musteriler: [],
       kriterler: {
@@ -618,7 +860,10 @@ export default {
       options: [],
       languages: lang,
       popupAdd: false,
-      secilenMusteri: null,
+      secilenMusteri: {
+        KOD: "",
+        AD: ""
+      },
       secilenUrun: {
         KOD: "",
         AD: "",
@@ -626,6 +871,7 @@ export default {
       },
       statusler: null,
       popupRev: false,
+      popupTaslak: false,
       krtstatus: {},
       selectedChannel: "",
       fiyatGiris: {
@@ -643,11 +889,295 @@ export default {
       firmaKodlari: [],
       firmaUrunKodu: null,
       cariSevkHesaplari: null,
-      seciliSevkAdresi: ""
+      seciliSevkAdresi: "",
+      oturumSahibi: "",
+      taslakSatir: "",
+      seciliTarih: ""
     };
   },
 
   methods: {
+    async fiyatSil(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Taslak Sil`,
+        text: "Taslağı Silmek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+
+          var kriterler2 = {
+            ModulName: "STOK48S",
+            DocNo: data.EVRAKNO
+          };
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(kriterler2),
+            MacroKey: "EvrakSil"
+          };
+
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Silme İşlemi Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.dataSource.store().remove(data.ID);
+                this.dataSource.reload();
+                this.$vs.loading.close();
+                this.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    async sendOnay(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Fiyat Onay`,
+        text: "Taslağı Onaya Göndermek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+
+          var jsonmodel = {
+            MUSTERIADI: data.KOD,
+            MUSTERIKODU: data.AD,
+            AD: data.AD,
+            KOD: data.KOD,
+            SF_UNIT: data.SF_UNIT,
+            PREPRICE: data.PREPRICE,
+            PRICE: data.PRICE,
+            PRICEUNIT: data.PRICEUNIT,
+            KRI_TARIH_1: data.KRI_TARIH_1,
+            KRI_TARIH_2: data.KRI_TARIH_2,
+            TRNUM: data.TRNUM,
+            EVRAKNO: data.EVRAKNO,
+            DURUM: 0,
+            KANAL: data.KANAL,
+            SEVKIYATHESABI: data.SEVKIYATHESABI
+          };
+
+          this.$vs.loading();
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "FiyatListesiOlustur"
+          };
+
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                data.DURUM = 0;
+                this.$vs.loading.close();
+                this.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    async taslakRevize() {
+      if (
+        this.taslakSatir.KANAL == null ||
+        this.taslakSatir.KANAL == undefined ||
+        this.taslakSatir.KANAL == ""
+      ) {
+        notify("Kanal Boş Olamaz !!", "error", 2000);
+        return;
+      }
+      if (this.taslakSatir.PRICE == 0 || this.taslakSatir.PRICE == undefined) {
+        notify("Fiyat Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      if (
+        this.taslakSatir.PRICEUNIT == "" ||
+        this.taslakSatir.PRICEUNIT == null
+      ) {
+        notify("Para Birimi Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+
+      if (
+        this.taslakSatir.KRI_TARIH_1 == "" ||
+        this.taslakSatir.KRI_TARIH_1 == undefined
+      ) {
+        notify("Baş.Tarih Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      if (
+        this.taslakSatir.KRI_TARIH_2 == "" ||
+        this.taslakSatir.KRI_TARIH_2 == undefined
+      ) {
+        notify("Bit. Tarih Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
+      if (this.secilenMusteri.KOD.trim() != "320 010 0001") {
+        if (this.taslakSatir.KANAL == "İhracat") {
+          if (
+            this.taslakSatir.SEVKIYATHESABI == null ||
+            this.taslakSatir.SEVKIYATHESABI == "" ||
+            this.taslakSatir.SEVKIYATHESABI == undefined
+          ) {
+            notify("Sevk Adresi Seçimi Boş Olamaz..!", "error", 2000);
+            return;
+          }
+        }
+      }
+
+      var sevkAdresi = "";
+      if (this.taslakSatir.KANAL == "İhracat") {
+        sevkAdresi = this.taslakSatir.SEVKIYATHESABI.trim();
+      }
+
+      var KRI_TARIH_1 = moment(this.taslakSatir.KRI_TARIH_1).format(
+        "DD/MM/YYYY"
+      );
+      var KRI_TARIH_2 = moment(this.taslakSatir.KRI_TARIH_2).format(
+        "DD/MM/YYYY"
+      );
+
+      var jsonmodel = {
+        MUSTERIADI: this.secilenMusteri.KOD,
+        MUSTERIKODU: this.secilenMusteri.AD,
+        AD: this.secilenUrun.AD,
+        KOD: this.secilenUrun.KOD,
+        SF_UNIT: this.taslakSatir.SF_UNIT,
+        PREPRICE: this.taslakSatir.PREPRICE,
+        PRICE: this.taslakSatir.PRICE,
+        PRICEUNIT: this.taslakSatir.PRICEUNIT,
+        KRI_TARIH_1: KRI_TARIH_1,
+        KRI_TARIH_2: KRI_TARIH_2,
+        TRNUM: this.taslakSatir.TRNUM,
+        EVRAKNO: this.taslakSatir.EVRAKNO,
+        DURUM: 3,
+        KANAL: this.taslakSatir.KANAL,
+        SEVKIYATHESABI: sevkAdresi
+      };
+
+      this.$vs.loading();
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "FiyatListesiOlustur"
+      };
+
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            this.popupTaslak = false;
+            this.$vs.loading.close();
+            this.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
+
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    // BU kısımda olusturduğum fiyat teklifi taslağa düşüyor eğer ben oluşturmuşsam onay ve taslak düzenleme çıkıyo
+    async olusturdugumFiyatiDuzelt(data) {
+      this.taslakSatir = data;
+      this.secilenMusteri.AD = data.MUSTERIADI;
+      this.secilenMusteri.KOD = data.MUSTERIKODU.trim();
+      this.secilenUrun.AD = data.AD.trim();
+      this.secilenUrun.KOD = data.KOD.trim();
+      this.popupTaslak = true;
+    },
+
+    //
+    temizle() {
+      this.seciliTarih = "";
+    },
     async Listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -663,9 +1193,14 @@ export default {
 
       this.$vs.loading();
 
+      if (this.seciliTarih != "") {
+        this.seciliTarih = moment(this.seciliTarih).format("YYYY/MM/DD");
+      }
+
       this.kriterler1 = {
         queryKey: "MusterininFiyatListesi",
-        metin1: this.krtstatus
+        metin1: this.krtstatus,
+        metin2: this.seciliTarih
       };
 
       await this.$http
@@ -678,6 +1213,7 @@ export default {
               text: "İşlem Başarılı"
             });
             // SATİRLARA BASMA İÇİN dataSource
+            this.seciliTarih = "";
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach(or => {
               this.dataSource
@@ -806,7 +1342,7 @@ export default {
         KRI_TARIH_2: this.seciliFiyat.KRI_TARIH_2,
         TRNUM: this.seciliFiyat.TRNUM,
         EVRAKNO: this.seciliFiyat.EVRAKNO,
-        DURUM: 0,
+        DURUM: 3,
         KANAL: this.selectedChannel,
         SEVKIYATHESABI: sevkAdresi
       };
@@ -869,6 +1405,7 @@ export default {
       this.statusler = [
         { KOD: "0", AD: "Onay Bekliyor" },
         { KOD: "1", AD: "Onaylı" },
+        { KOD: "3", AD: "Taslaklar" },
         { KOD: "4", AD: "Fiyat Bekleyen" },
         { KOD: "5", AD: "İptal" },
         { KOD: "9", AD: "Tümü" }
@@ -964,7 +1501,7 @@ export default {
                 this.$vs.dialog({
                   color: "success",
                   title: "Başarılı",
-                  text: "Silme başarılı",
+                  text: "İptal başarılı",
                   acceptText: "Kapat",
                   accept: null
                 });
@@ -973,7 +1510,7 @@ export default {
                 this.$vs.dialog({
                   color: "danger",
                   title: "Hata",
-                  text: "Silme başarısız",
+                  text: "İptal başarısız",
                   acceptText: "Kapat",
                   accept: null
                 });
@@ -1049,15 +1586,16 @@ export default {
           this.fiyatGiris.PREPRICE = 0;
         }
       }
-
-      if (this.selectedChannel == "İhracat") {
-        if (
-          this.seciliSevkAdresi == null ||
-          this.seciliSevkAdresi == "" ||
-          this.seciliSevkAdresi == undefined
-        ) {
-          notify("Sevk Adresi Seçimi Boş Olamaz..!", "error", 2000);
-          return;
+      if (this.secilenMusteri.KOD.trim() != "320.010.0001") {
+        if (this.selectedChannel == "İhracat") {
+          if (
+            this.seciliSevkAdresi == null ||
+            this.seciliSevkAdresi == "" ||
+            this.seciliSevkAdresi == undefined
+          ) {
+            notify("Sevk Adresi Seçimi Boş Olamaz..!", "error", 2000);
+            return;
+          }
         }
       }
 
@@ -1081,7 +1619,7 @@ export default {
         KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
         KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
         KANAL: this.selectedChannel,
-        DURUM: 0,
+        DURUM: 3,
         SEVKIYATHESABI: sevkAdresi
       };
 
@@ -1122,7 +1660,9 @@ export default {
                 PRICEUNIT: this.fiyatGiris.PRICEUNIT,
                 KRI_TARIH_1: this.fiyatGiris.KRI_TARIH_1,
                 KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
-                DURUM: 0
+                DURUM: 3,
+                KANAL: this.selectedChannel,
+                ERPUSER: this.oturumSahibi.erpUserName
               })
               .then(() => this.dataSource.reload());
           } else {
@@ -1185,6 +1725,8 @@ export default {
     this.getParaBirimleri();
     this.getCariler();
     this.getStatus();
+    var uData = JSON.parse(localStorage.getItem("UserData"));
+    this.oturumSahibi = uData;
   }
 };
 </script>
