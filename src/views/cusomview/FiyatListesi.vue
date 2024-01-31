@@ -1274,6 +1274,18 @@ export default {
         });
     },
     async fiyatDuzelt() {
+      const startDate = new Date(this.fiyatGiris.KRI_TARIH_1);
+      const endDate = new Date(this.fiyatGiris.KRI_TARIH_2);
+
+      // Eğer bitiş tarihi, başlangıç tarihinden önceyse true döner
+      if (endDate < startDate) {
+        notify(
+          "Başlangıç Tarihi Bitiş Tarihinden Sonra Olamaz !",
+          "error",
+          3000
+        );
+        return;
+      }
       if (
         this.selectedChannel == null ||
         this.selectedChannel == undefined ||
@@ -1532,7 +1544,18 @@ export default {
     },
     async ekle() {
       // satı ekleme işlemi için
+      const startDate = new Date(this.fiyatGiris.KRI_TARIH_1);
+      const endDate = new Date(this.fiyatGiris.KRI_TARIH_2);
 
+      // Eğer bitiş tarihi, başlangıç tarihinden önceyse true döner
+      if (endDate < startDate) {
+        notify(
+          "Başlangıç Tarihi Bitiş Tarihinden Sonra Olamaz !",
+          "error",
+          3000
+        );
+        return;
+      }
       if (this.secilenMusteri == null || this.secilenMusteri == undefined) {
         notify("Müşteri Seçimi Yapınız !!", "error", 2000);
         return;
