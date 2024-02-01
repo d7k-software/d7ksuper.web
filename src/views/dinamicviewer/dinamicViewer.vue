@@ -618,6 +618,7 @@
       v-if="type == 0 && comp.key == 'MalzemeTalepleriAlaska'"
       :comp="comp"
     />
+    <b2b-delist-urun-listesi v-if="type == 0 && comp.key == 'B2BDelistUrunListesi'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -752,6 +753,10 @@ export default {
 
     // D7K Sayfaları
 
+    "b2b-delist-urun-listesi": () =>
+      import(
+        /*webpackChunkName:"B2BDelistUrunListesi"*/ "../cusomview/B2BDelistUrunListesi.vue"
+      ),
     "malzeme-talepleri-alaska": () =>
       import(
         /*webpackChunkName:"MalzemeTalepleriAlaska"*/ "../cusomview/MalzemeTalepleriAlaska.vue"

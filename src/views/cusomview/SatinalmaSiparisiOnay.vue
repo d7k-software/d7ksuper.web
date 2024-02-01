@@ -101,153 +101,172 @@
       <div class="vx-row">
         <!-- COL 2 -->
         <div class="vx-col w-full" style="margin: 0px">
-          <div class="vx-row options w-full" style="width: 100%; margin: 0px; padding: 0px">
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0">
-              <div class="w-full">
-                <span>Sipariş No</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.EVRAKNO"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Tarih</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.TARIH"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Ödeme Günü</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.ODEMEGUNU"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
-            <div class="vx-col sm:w-2/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Tedarikçi</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.TEDARIKCI"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
+          <div class="vx-row" style="width: 100%; margin: 0px; padding: 0px">
+            <div class="vx-col w-full sm:w-8/12">
+              <div class="vx-row">
+                <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0">
+                  <div class="w-full">
+                    <span>Sip. No</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.EVRAKNO"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="vx-col sm:w-1/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Tarih</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.TARIH"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="vx-col sm:w-1/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Öde. Gn.</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.ODEMEGUNU"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="vx-col sm:w-4/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Tedarikçi</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.TEDARIKCI"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="vx-col sm:w-2/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Siparişi Veren</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.SIPIVEREN"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="vx-col sm:w-3/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Onay Geçmişi</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.ONAY_GECMISI"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Siparişi Veren</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.SIPIVEREN"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
+            <div class="vx-col sm:w-4/12 w-full">
+              <div class="vx-row">
+                <div
+                  class="vx-col sm:w-3/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Tutar</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.TUTAR"
+                      type="string"
+                      value-format="#,##0.###"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
 
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Onay Geçmişi</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.ONAY_GECMISI"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Tutar</span>
-              </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.TUTAR"
-                  type="string"
-                  value-format="#,##0.###"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
+                <div
+                  class="vx-col sm:w-2/12 w-full"
+                  style="margin: 0px; padding: 0; padding-left: 3px"
+                >
+                  <div class="w-full">
+                    <span>Para Br.</span>
+                  </div>
+                  <div class="w-full">
+                    <vs-input
+                      v-model="STOK46E.PRICEUNIT"
+                      label
+                      class="w-full"
+                      autocomplete="nope"
+                      disabled="true"
+                    />
+                  </div>
+                </div>
+                <div class="vx-col sm:w-5/12 w-full">
+                  <vs-button class="w-full" color="warning" @click="RedHariciTumunuOnayla()">
+                    <span>Red Seçilen Harici Tümünü</span>
+                    <br />
+                    <span>Onayla & Kaydet</span>
+                  </vs-button>
+                </div>
 
-            <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0; padding-left: 3px">
-              <div class="w-full">
-                <span>Para Birimi</span>
+                <div class="vx-col sm:w-2/12 w-full">
+                  <vs-button
+                    class="w-full"
+                    color="success"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-save"
+                    @click="ErpKaydet()"
+                  >
+                    <span>Kaydet</span>
+                  </vs-button>
+                </div>
               </div>
-              <div class="w-full">
-                <vs-input
-                  v-model="STOK46E.PRICEUNIT"
-                  label
-                  class="w-full"
-                  autocomplete="nope"
-                  disabled="true"
-                />
-              </div>
-            </div>
-
-            <div
-              class="vx-col sm:w-2/12 w-full"
-              style="margin: 0px; padding: 0; text-align: center"
-            >
-              <div class="w-full">
-                <span></span>
-              </div>
-              <vs-button width="100%" color="warning" @click="RedHariciTumunuOnayla()">
-                <span>Red Seçilen Harici Tümünü</span>
-                <br />
-                <span>Onayla & Kaydet</span>
-              </vs-button>
-            </div>
-
-            <div
-              class="vx-col sm:w-1/12 w-full"
-              style="margin: 0px; padding: 0; text-align: center"
-            >
-              <vs-button
-                class="dropbtn"
-                color="success"
-                type="filled"
-                icon-pack="feather"
-                icon="icon-save"
-                @click="ErpKaydet()"
-              >
-                <span>Kaydet</span>
-              </vs-button>
             </div>
           </div>
         </div>
