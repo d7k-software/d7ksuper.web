@@ -4223,6 +4223,10 @@ export default {
             var sendfireMiktari =
               this.uretimBildir.fireMik == "" ? 0 : this.uretimBildir.fireMik;
 
+            if (sendurtMiktari > 0) {
+              sendurtMiktari = sendurtMiktari.toFixed(2);
+            }
+
             var request2 = {
               queryKey: "LogoOperasyonUrtIskFireBildir",
               args: [

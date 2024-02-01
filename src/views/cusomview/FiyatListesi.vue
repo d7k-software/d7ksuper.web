@@ -100,9 +100,9 @@
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
 
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn data-field="EVRAKNO" caption="ID" />
           <DxColumn
-            width="220px"
+            width="180px"
             data-field="DURUM"
             caption="DURUM"
             alignment="left"
@@ -151,6 +151,7 @@
             data-type="date"
             format="dd/MM/yyyy HH:mm"
           />
+          <DxColumn data-field="IPTALNEDENI" caption="İptal Nedeni" alignment="left" />
           <DxColumn
             width="160px"
             caption="ACTIONS"
@@ -168,7 +169,7 @@
                     radius
                     size="small"
                     color="danger"
-                    @click="fiyatIptal(data.data)"
+                    @click="iptalSec(data.data)"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-x"
@@ -718,6 +719,36 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="İptal Nedeni" :active.sync="popupIptal" height="auto">
+      <div class="vx-row">
+        <div class="vx-col lg:w-8/12">
+          <vs-select
+            autocomplete
+            label="İptal Nedeni Seç *Zorunlu"
+            class="w-full"
+            v-model="seciliIptalNedeni"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.IPTALNEDENI"
+              :text="item.IPTALNEDENI"
+              v-for="(item, index) in iptalNedenleri"
+            />
+          </vs-select>
+        </div>
+
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-top:19px;float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="fiyatIptal(seciliFiyat)"
+          >Devam</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -857,6 +888,7 @@ export default {
         kodAdSource: {}
       },
       parabirimleri: null,
+      iptalNedenleri: null,
       options: [],
       languages: lang,
       popupAdd: false,
@@ -892,11 +924,19 @@ export default {
       seciliSevkAdresi: "",
       oturumSahibi: "",
       taslakSatir: "",
-      seciliTarih: ""
+      seciliTarih: "",
+      seciliIptalNedeni: "",
+      seciliFiyat: "",
+      popupIptal: false
     };
   },
 
   methods: {
+    async iptalSec(data) {
+      this.seciliFiyat = data;
+      this.seciliIptalNedeni = "";
+      this.popupIptal = true;
+    },
     async fiyatSil(data) {
       this.$vs.dialog({
         type: "confirm",
@@ -1101,8 +1141,8 @@ export default {
       );
 
       var jsonmodel = {
-        MUSTERIADI: this.secilenMusteri.KOD,
-        MUSTERIKODU: this.secilenMusteri.AD,
+        MUSTERIADI: this.secilenMusteri.AD,
+        MUSTERIKODU: this.secilenMusteri.KOD,
         AD: this.secilenUrun.AD,
         KOD: this.secilenUrun.KOD,
         SF_UNIT: this.taslakSatir.SF_UNIT,
@@ -1173,7 +1213,6 @@ export default {
       this.secilenUrun.KOD = data.KOD.trim();
       this.popupTaslak = true;
     },
-
     //
     temizle() {
       this.seciliTarih = "";
@@ -1342,8 +1381,8 @@ export default {
       }
 
       var jsonmodel = {
-        MUSTERIADI: this.seciliFiyat.MUSTERIKODU,
-        MUSTERIKODU: this.seciliFiyat.MUSTERIADI,
+        MUSTERIADI: this.seciliFiyat.MUSTERIADI,
+        MUSTERIKODU: this.seciliFiyat.MUSTERIKODU,
         AD: this.firmaUrunKodu.AD,
         KOD: this.firmaUrunKodu.KOD,
         SF_UNIT: this.seciliFiyat.SF_UNIT,
@@ -1411,7 +1450,6 @@ export default {
       this.popupRev = false;
       this.dataSource.reload();
     },
-
     /* klavyeden select işlemi için metod */
     async getStatus() {
       this.statusler = [
@@ -1426,7 +1464,6 @@ export default {
         s => s.KOD == "9"
       )[0].KOD;
     },
-
     musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -1487,6 +1524,13 @@ export default {
     async fiyatIptal(data) {
       // fiyat iptal alanı
 
+      if (this.seciliIptalNedeni == "" || this.seciliIptalNedeni == null) {
+        notify("Lütfen İptal Nedeni Seçiniz..!", "error", 3000);
+        return;
+      } else {
+        this.popupIptal = false;
+      }
+
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -1500,7 +1544,8 @@ export default {
           this.kriterler1 = {
             queryKey: "MusterininFiyatListesiSil",
             metin1: data.EVRAKNO,
-            metin2: data.TRNUM
+            metin2: data.TRNUM,
+            metin3: this.seciliIptalNedeni
           };
 
           await this.$http
@@ -1742,12 +1787,28 @@ export default {
           this.cariSevkHesaplari = JSON.parse(response.data.data.dataJson);
         }
       }
+    },
+    async getiptalNedenleri() {
+      if (this.parabirimleri == null) {
+        this.kriterler1 = {
+          queryKey: "FiyatOnayIptalNedenleri"
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
     }
   },
   created() {
     this.getParaBirimleri();
     this.getCariler();
     this.getStatus();
+    this.getiptalNedenleri();
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.oturumSahibi = uData;
   }
