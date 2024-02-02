@@ -1730,7 +1730,8 @@ export default {
                 KRI_TARIH_2: this.fiyatGiris.KRI_TARIH_2,
                 DURUM: 3,
                 KANAL: this.selectedChannel,
-                ERPUSER: this.oturumSahibi.erpUserName
+                ERPUSER: this.oturumSahibi.erpUserName,
+                EVRAKNO: response.data
               })
               .then(() => this.dataSource.reload());
           } else {

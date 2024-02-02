@@ -106,20 +106,20 @@
             </div>
           </template>
           <DxColumn
-            width="180px"
+            width="220px"
             caption="İşlemler"
             :allow-editing="false"
             cell-template="duzenleSatir"
           />
           <template #duzenleSatir="{ data }">
             <div class="vx-row">
-              <div class="vx-col w-full lg:w-6/12" v-if="data.data.DURUM==0">
+              <div class="vx-col w-full lg:w-4/12" v-if="data.data.DURUM==0">
                 <vs-button
                   v-if="data.data.AKTARMABEKLIYORMU==1&&data.data.AKTARILMISMI==0"
                   size="small"
                   color="warning"
                   class="w-full"
-                  style="padding:4px"
+                  style="padding:5px"
                   @click="aktarBaslat(data.data)"
                 >Aktar</vs-button>
                 <vs-button
@@ -127,18 +127,27 @@
                   size="small"
                   color="success"
                   class="w-full"
-                  style="padding:4px"
+                  style="padding:5px"
                   @click="detay(data.data)"
                 >Onayla</vs-button>
               </div>
-              <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full lg:w-4/12">
+                <vs-button
+                  size="small"
+                  color="warning"
+                  class="w-full"
+                  style="padding:5px"
+                  @click="kategoriSec(data.data)"
+                >Kategori Seç</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-4/12">
                 <vs-button
                   size="small"
                   color="danger"
                   class="w-full"
-                  style="padding:4px"
-                  @click="kategoriSec(data.data)"
-                >Kategori Seç</vs-button>
+                  style="padding:5px"
+                  @click="iptalSec(data.data)"
+                >İptal</vs-button>
               </div>
             </div>
           </template>
@@ -364,6 +373,35 @@
         <div class="vx-col sm:w-1/3 w-full"></div>
       </div>
     </vs-popup>
+    <vs-popup title="İptal Nedeni" :active.sync="popupIptal" height="auto">
+      <div class="vx-row">
+        <div class="vx-col lg:w-8/12">
+          <vs-select
+            autocomplete
+            label="İptal Nedeni Seç *Zorunlu"
+            class="w-full"
+            v-model="seciliIptalNedeni"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.IPTALNEDENI"
+              :text="item.IPTALNEDENI"
+              v-for="(item, index) in iptalNedenleri"
+            />
+          </vs-select>
+        </div>
+
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-top:19px;float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="fiyatIptal(seciliFiyat)"
+          >Devam</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -544,11 +582,76 @@ export default {
       },
       eksiklerPopup: false,
       aktarimPopup: false,
-      aktarilabilirKisiler: []
+      aktarilabilirKisiler: [],
+      seciliIptalNedeni: "",
+      seciliFiyat: "",
+      popupIptal: false,
+      iptalNedenleri: null
     };
   },
 
   methods: {
+    async iptalSec(data) {
+      this.seciliFiyat = data;
+      this.seciliIptalNedeni = "";
+      this.popupIptal = true;
+    },
+    async fiyatIptal(data) {
+      // fiyat iptal alanı
+
+      if (this.seciliIptalNedeni == "" || this.seciliIptalNedeni == null) {
+        notify("Lütfen İptal Nedeni Seçiniz..!", "error", 3000);
+        return;
+      } else {
+        this.popupIptal = false;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Fiyat İptal`,
+        text: "İptal Etmek istediğinizden eminmisiniz.",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+
+          this.kriterler1 = {
+            queryKey: "MusterininFiyatListesiSil",
+            metin1: data.EVRAKNO,
+            metin2: data.TRNUM,
+            metin3: this.seciliIptalNedeni
+          };
+
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async response => {
+              if (response.status == 200) {
+                this.dataSource.store().remove(data.ID);
+                this.dataSource.reload();
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "İptal başarılı",
+                  acceptText: "Kapat",
+                  accept: null
+                });
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata",
+                  text: "İptal başarısız",
+                  acceptText: "Kapat",
+                  accept: null
+                });
+              }
+            });
+        }
+      });
+    },
+
     async kisiyeAktar(data) {
       this.$vs.loading();
       var satirmodel = {
@@ -964,11 +1067,27 @@ export default {
           this.parabirimleri = JSON.parse(response.data.data.dataJson);
         }
       }
+    },
+    async getiptalNedenleri() {
+      if (this.parabirimleri == null) {
+        this.kriterler1 = {
+          queryKey: "FiyatOnayIptalNedenleri"
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+
+        if (response !== null) {
+          this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
+        }
+      }
     }
   },
   created() {
     this.getParaBirimleri();
     this.getStatus();
+    this.getiptalNedenleri();
   }
 };
 </script>
