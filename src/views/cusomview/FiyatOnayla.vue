@@ -1,7 +1,18 @@
 <template>
   <div class>
     <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full lg:w-10/12" style="float: right !important"></div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
+        <vs-button
+          style="margin-left: 5px; margin-top: 20px"
+          v-if="butonyetkiBilgisi=='var'"
+          color="danger"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="SenkronizeEt()"
+        >Senkronize Et</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-8/12" style="float: right !important"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
         <vs-button
           style="margin-left: 5px; margin-top: 20px"
@@ -586,11 +597,45 @@ export default {
       seciliIptalNedeni: "",
       seciliFiyat: "",
       popupIptal: false,
-      iptalNedenleri: null
+      iptalNedenleri: null,
+      butonyetkiBilgisi: "yok"
     };
   },
 
   methods: {
+    async SenkronizeEt() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        name: "OkuYaz_LogoStokKartBilgileri",
+        id: 114
+      };
+      await this.$http
+        .post("ScheduledTask/RunJobModel", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.dialog({
+              color: "success",
+              title: "Bilgilendirme",
+              text:
+                "Bu işlem birkaç dakika sürebilir. Lütfen biraz bekledikten sonra tekrar listeleme yapıp onay vermeyi deneyiniz.",
+              acceptText: "Tamam",
+              accept: null
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
     async iptalSec(data) {
       this.seciliFiyat = data;
       this.seciliIptalNedeni = "";
@@ -940,7 +985,7 @@ export default {
       }
     },
     async detay(element) {
-      console.log(element);
+      //  console.log(element);
       if (element.EKSIKKONTROL == 1) {
         if (element.KATEGORI == "" || element.KATEGORI == null) {
           this.$vs.dialog({
@@ -1082,9 +1127,34 @@ export default {
           this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
         }
       }
+    },
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          //console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach(or => {
+            if (or.key == "SenkronizasyonButonGormeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+                // console.log(this.butonyetkiBilgisi);
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+                //  console.log(this.butonyetkiBilgisi);
+              }
+            }
+          });
+        });
+      //console.log(this.butonyetkiBilgisi);
+      return;
     }
   },
   created() {
+    this.butonbasmaYetkisi();
     this.getParaBirimleri();
     this.getStatus();
     this.getiptalNedenleri();

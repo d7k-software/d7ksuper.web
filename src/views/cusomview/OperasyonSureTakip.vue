@@ -595,7 +595,8 @@ export default {
       aktarimItems: [],
       yeniSatir: { duruskod: "", durusad: "", fark: 0, statu: "" },
       zamanDilimiBaslangic: "",
-      zamanDilimiBitis: ""
+      zamanDilimiBitis: "",
+      operasyonKodu: ""
     };
   },
   created() {
@@ -650,6 +651,7 @@ export default {
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
       console.log(data.data);
+
       this.selectedRow = data.data;
       this.selectedJobNo = this.selectedRow.JOBNO;
 
@@ -663,6 +665,8 @@ export default {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+
+            this.operasyonKodu = satirlar[0].OPERASYON;
 
             var dakika = 60;
             var i = 0;
@@ -914,7 +918,9 @@ export default {
         URETIM_MIKTARI: 0,
         BASLANGICTARIH: "",
         BITISTARIH: "",
-        KONTROL: "NEW"
+        KONTROL: "NEW",
+        OPERASYON: this.operasyonKodu,
+        TEZGAH: this.seciliGroup.items[0].TEZGAH
       };
       this.detaySource.push(reqItem);
       this.groupSureHesapla(this.seciliGroup.key);
@@ -1009,6 +1015,14 @@ export default {
               {
                 key: "@SURE",
                 value: s.FARK.toString()
+              },
+              {
+                key: "@TEZGAH",
+                value: s.TEZGAH
+              },
+              {
+                key: "@OPERASYON",
+                value: s.OPERASYON
               }
             ]
           };

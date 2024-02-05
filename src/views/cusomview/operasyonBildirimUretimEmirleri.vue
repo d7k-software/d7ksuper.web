@@ -4379,7 +4379,7 @@ export default {
             },
             {
               key: "@OPERASYON",
-              value: ""
+              value: this.seciliSatir.OPERASYON
             }
           ]
         };
@@ -4512,7 +4512,7 @@ export default {
             },
             {
               key: "@OPERASYON",
-              value: ""
+              value: this.seciliSatir.OPERASYON
             }
           ]
         };
@@ -4771,7 +4771,7 @@ export default {
             },
             {
               key: "@OPERASYON",
-              value: ""
+              value: this.seciliSatir.OPERASYON
             }
           ]
         };
@@ -5047,7 +5047,7 @@ export default {
             },
             {
               key: "@OPERASYON",
-              value: ""
+              value: this.seciliSatir.OPERASYON
             }
           ]
         };
@@ -5192,7 +5192,7 @@ export default {
             },
             {
               key: "@OPERASYON",
-              value: ""
+              value: this.seciliSatir.OPERASYON
             }
           ]
         };
