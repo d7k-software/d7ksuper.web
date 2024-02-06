@@ -3326,6 +3326,19 @@ export default {
       this.stokYukleArray = cleanKeyList;
     },
     async stokYukle(data) {
+      if (
+        this.seciliSatir.OPERASYON == "" ||
+        this.seciliSatir.OPERASYON == null
+      ) {
+        notify(
+          "Operasyon Boş Olamaz.. D7K Sistem Yöneticisi ile Görüşün...",
+          "error",
+          3000
+        );
+
+        return;
+      }
+
       var satir = data;
       this.seciliYukluSay = 0;
 
@@ -3447,6 +3460,18 @@ export default {
     },
     //Barkod çıkışı
     async stokKontrolEt() {
+      if (
+        this.seciliSatir.OPERASYON == "" ||
+        this.seciliSatir.OPERASYON == null
+      ) {
+        notify(
+          "Operasyon Boş Olamaz.. D7K Sistem Yöneticisi ile Görüşün...",
+          "error",
+          3000
+        );
+        this.stokKontrol = "";
+        return;
+      }
       if (this.stokKontrol.length >= 13) {
         // devam edecek
       } else {
