@@ -101,6 +101,7 @@
           <DxGrouping :auto-expand-all="false" />
 
           <DxColumn data-field="EVRAKNO" caption="ID" />
+          <DxColumn data-field="KIMDE" caption="Kimde" />
           <DxColumn
             width="180px"
             data-field="DURUM"
@@ -152,6 +153,7 @@
             format="dd/MM/yyyy HH:mm"
           />
           <DxColumn data-field="IPTALNEDENI" caption="İptal Nedeni" alignment="left" />
+          <DxColumn data-field="IPTALEDENKULLANICI" caption="İptal Eden" />
           <DxColumn
             width="160px"
             caption="ACTIONS"
@@ -285,7 +287,7 @@
           >
             <template slot="no-options">Tedarikçi ara..</template>
             <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["AD"] }}</div>
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
             <template slot="selected-option" slot-scope="option">
               <div class="selected d-center">{{ option["AD"] }}</div>
@@ -306,11 +308,7 @@
           </vs-select>
         </div>
       </div>
-      <div
-        class="vx-row"
-        style="margin-top:10px"
-        v-if="selectedChannel=='İhracat'&&secilenMusteri.KOD.trim()!='320.010.0001'"
-      >
+      <div class="vx-row" style="margin-top:10px" v-if="acikKapali==true">
         <div class="vx-col w-full lg:w-6/12">
           <label style="color: red">Sevkiyat Hesabı *Zorunlu</label>
           <vs-select autocomplete class="selectExample" v-model="seciliSevkAdresi" width="100%">
@@ -626,7 +624,7 @@
           >
             <template slot="no-options">Tedarikçi ara..</template>
             <template slot="option" slot-scope="option">
-              <div class="d-center">{{ option["AD"] }}</div>
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
             </template>
             <template slot="selected-option" slot-scope="option">
               <div class="selected d-center">{{ option["AD"] }}</div>
@@ -888,7 +886,7 @@ export default {
         kodAdSource: {}
       },
       parabirimleri: null,
-      iptalNedenleri: null,
+      iptalNedenleri: [],
       options: [],
       languages: lang,
       popupAdd: false,
@@ -921,6 +919,7 @@ export default {
       firmaKodlari: [],
       firmaUrunKodu: null,
       cariSevkHesaplari: null,
+      orjcariSevkHesaplari: null,
       seciliSevkAdresi: "",
       oturumSahibi: "",
       taslakSatir: "",
@@ -930,7 +929,22 @@ export default {
       popupIptal: false
     };
   },
-
+  computed: {
+    acikKapali() {
+      if (this.secilenMusteri != null) {
+        if (
+          this.selectedChannel == "İhracat" &&
+          this.secilenMusteri.KOD != "320.010.0001"
+        ) {
+          return true;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    }
+  },
   methods: {
     async iptalSec(data) {
       this.seciliFiyat = data;
@@ -1486,6 +1500,8 @@ export default {
     async urunsearchClear() {
       this.urunler = [];
       this.secilenUrun = { KOD: "", AD: "", SF_UNIT: "" };
+      await this.getCariler();
+      this.cariSevkHesaplari.push(this.secilenMusteri);
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -1775,18 +1791,16 @@ export default {
       }
     },
     async getCariler() {
-      if (this.cariSevkHesaplari == null) {
-        this.kriterler1 = {
-          queryKey: "CariSevkHesaplari"
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
+      this.kriterler1 = {
+        queryKey: "CariSevkHesaplari"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
 
-        if (response != null) {
-          this.cariSevkHesaplari = JSON.parse(response.data.data.dataJson);
-        }
+      if (response != null) {
+        this.cariSevkHesaplari = JSON.parse(response.data.data.dataJson);
       }
     },
     async getiptalNedenleri() {
@@ -1798,9 +1812,15 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
-
+        var list = JSON.parse(response.data.data.dataJson);
         if (response !== null) {
-          this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
+          for (var i = 0; i < list.length; i++) {
+            var req = {
+              IPTALNEDENI: list[i].KOD
+            };
+
+            this.iptalNedenleri.push(req);
+          }
         }
       }
     }

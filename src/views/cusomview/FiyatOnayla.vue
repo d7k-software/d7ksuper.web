@@ -76,6 +76,14 @@
             alignment="left"
             data-type="number"
           />
+          <DxColumn
+            width="120px"
+            data-field="MALIYET"
+            caption="Maliyet"
+            alignment="left"
+            data-type="number"
+            :visible="maliyetBool"
+          />
           <DxColumn width="80px" data-field="PRICEUNIT" caption="Para Birimi" alignment="left" />
           <DxColumn
             width="120px"
@@ -117,14 +125,16 @@
             </div>
           </template>
           <DxColumn
-            width="220px"
+            width="280px"
             caption="İşlemler"
             :allow-editing="false"
             cell-template="duzenleSatir"
+            :fixed="true"
+            fixedPosition="right"
           />
           <template #duzenleSatir="{ data }">
             <div class="vx-row">
-              <div class="vx-col w-full lg:w-4/12" v-if="data.data.DURUM==0">
+              <div class="vx-col w-full lg:w-3/12" v-if="data.data.DURUM==0">
                 <vs-button
                   v-if="data.data.AKTARMABEKLIYORMU==1&&data.data.AKTARILMISMI==0"
                   size="small"
@@ -142,8 +152,9 @@
                   @click="detay(data.data)"
                 >Onayla</vs-button>
               </div>
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <vs-button
+                  v-if="data.data.EKSIKKONTROL==1"
                   size="small"
                   color="warning"
                   class="w-full"
@@ -151,7 +162,8 @@
                   @click="kategoriSec(data.data)"
                 >Kategori Seç</vs-button>
               </div>
-              <div class="vx-col w-full lg:w-4/12">
+
+              <div class="vx-col w-full lg:w-3/12">
                 <vs-button
                   size="small"
                   color="danger"
@@ -159,6 +171,16 @@
                   style="padding:5px"
                   @click="iptalSec(data.data)"
                 >İptal</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-3/12">
+                <vs-button
+                  v-if="data.data.EKSIKKONTROL==1&&maliyetyetkiBilgisi=='var'"
+                  size="small"
+                  color="black"
+                  class="w-full"
+                  style="padding:5px"
+                  @click="maliyetGir(data.data)"
+                >Maliyet</vs-button>
               </div>
             </div>
           </template>
@@ -413,6 +435,29 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Maliyet Gir" :active.sync="maliyetPopup" height="auto">
+      <div class="vx-row">
+        <div class="vx-col lg:w-8/12">
+          <vs-input
+            class="w-full"
+            type="number"
+            label-placeholder="Maliyet Fiyatı"
+            v-model="seciliSatir.MALIYET"
+          />
+        </div>
+
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-top:19px;float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="maliyetVer()"
+          >Tamam</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -597,12 +642,52 @@ export default {
       seciliIptalNedeni: "",
       seciliFiyat: "",
       popupIptal: false,
-      iptalNedenleri: null,
-      butonyetkiBilgisi: "yok"
+      iptalNedenleri: [],
+      butonyetkiBilgisi: "yok",
+      maliyetyetkiBilgisi: "yok",
+      maliyetPopup: false,
+      maliyetBool: false // Maliyet Görme Yetkisi
     };
   },
 
   methods: {
+    async maliyetVer() {
+      if (
+        this.seciliSatir.MALIYET == 0 ||
+        this.seciliSatir.MALIYET == null ||
+        this.seciliSatir.MALIYET == undefined
+      ) {
+        notify("Maliyet Boş Olamaz !!", "error", 3000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.seciliSatir.EVRAKNO,
+        metin2: this.seciliSatir.MALIYET.toString(),
+        queryKey: "FiyatOnayUrunMaliyetUpdate"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.maliyetPopup = false;
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async maliyetGir(data) {
+      this.seciliSatir = data;
+      this.maliyetPopup = true;
+    },
     async SenkronizeEt() {
       this.$vs.loading();
       this.kriterler1 = {
@@ -985,7 +1070,6 @@ export default {
       }
     },
     async detay(element) {
-      //  console.log(element);
       if (element.EKSIKKONTROL == 1) {
         if (element.KATEGORI == "" || element.KATEGORI == null) {
           this.$vs.dialog({
@@ -999,6 +1083,14 @@ export default {
               this.kategoriSec(element);
             }
           });
+          return;
+        }
+        if (
+          this.seciliSatir.MALIYET == 0 ||
+          this.seciliSatir.MALIYET == null ||
+          this.seciliSatir.MALIYET == undefined
+        ) {
+          notify("Maliyet Boş Olamaz !!", "error", 3000);
           return;
         }
       }
@@ -1122,9 +1214,15 @@ export default {
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
-
+        var list = JSON.parse(response.data.data.dataJson);
         if (response !== null) {
-          this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
+          for (var i = 0; i < list.length; i++) {
+            var req = {
+              IPTALNEDENI: list[i].KOD
+            };
+
+            this.iptalNedenleri.push(req);
+          }
         }
       }
     },
@@ -1151,9 +1249,34 @@ export default {
         });
       //console.log(this.butonyetkiBilgisi);
       return;
+    },
+    async maliyetbutonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "MaliyetGirmeButonYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.maliyetyetkiBilgisi = "var";
+                this.maliyetBool = true;
+              }
+              if (or.value == userData.email) {
+                this.maliyetyetkiBilgisi = "var";
+                this.maliyetBool = true;
+              }
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
+    this.maliyetbutonbasmaYetkisi();
     this.butonbasmaYetkisi();
     this.getParaBirimleri();
     this.getStatus();
