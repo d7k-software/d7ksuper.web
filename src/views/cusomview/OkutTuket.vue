@@ -1130,7 +1130,16 @@
             <span>Formatlı Lot No</span>
             <vs-input class="w-full" v-model="uretimBildir.lotNoFormatli" />
           </div>
-          <div class="vx-col sm:w-1/12 w-full"></div>
+          <div class="vx-col sm:w-1/12 w-full">
+            <!-- Bu kısımda Stokların tümünü sen ne tükettin alanına taşıyorum -->
+            <vs-button
+              v-if="tumStokTuketmeYetkisi=='var'"
+              color="danger"
+              class="w-full"
+              style="height: %100px; float: right !important; margin-top: 20px"
+              @click="stoklarinTumu()"
+            >Tüm Stok</vs-button>
+          </div>
           <div class="vx-col sm:w-1/12 w-full">
             <vs-button
               color="success"
@@ -2634,6 +2643,7 @@ export default {
       //yetki kontrolü
       yetkiBilgisi: "yok",
       butonyetkiBilgisi: "yok",
+      tumStokTuketmeYetkisi: "yok",
       //tuketim degis altta
       popupTuketim: false,
       tuketimDegisecekSatir: "",
@@ -2676,6 +2686,7 @@ export default {
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.butonbasmaYetkisi();
+    this.tumStokTuketmeYetkisivarmi();
     this.bildirimVermeYetkisi();
     var user = JSON.parse(localStorage.getItem("UserData"));
 
@@ -4105,7 +4116,15 @@ export default {
       this.uretimBildir.iskartaKod = null;
     },
     //Tüketilmesi gereken malzemeleri kontrol sayı kontrolü yapmak için tekrar sorgu attığım yer post atarken bekliyorum.
+    // Tum Stokları tüketme yetkisi
+    async stoklarinTumu() {
+      var satirdata = this.uretimdataSource.store()._array;
 
+      for (var i = 0; i < satirdata.length; i++) {
+        satirdata[i].SENNETUKETTIN = satirdata[i].STOK_MIKTAR;
+      }
+      this.uretimdataSource.reload();
+    },
     //Üretim Bildirimi Makro Tetikleme
     async uretimBildirPost() {
       if (
@@ -4160,10 +4179,12 @@ export default {
         return;
       }
 
-      if (neTukettinBuyuk == "var") {
-        notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
-        this.fazlaTuketimSatirlar = [];
-        return;
+      if (this.tumStokTuketmeYetkisi == "yok") {
+        if (neTukettinBuyuk == "var") {
+          notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
+          this.fazlaTuketimSatirlar = [];
+          return;
+        }
       }
 
       var jsonmodel = {
@@ -6918,6 +6939,28 @@ export default {
           });
         });
       // console.log(this.butonyetkiBilgisi);
+      return;
+    },
+    async tumStokTuketmeYetkisivarmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "OkutTuketSenNeTukettinTumStokYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.tumStokTuketmeYetkisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.tumStokTuketmeYetkisi = "var";
+              }
+            }
+          });
+        });
+
       return;
     }
   }
