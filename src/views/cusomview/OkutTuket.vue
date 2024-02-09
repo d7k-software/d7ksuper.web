@@ -3353,10 +3353,10 @@ export default {
       var satir = data;
       this.seciliYukluSay = 0;
 
-      // if (satir.YUKLEME_IZIN == 0) {
-      //   notify("Bu Kod'lu Üründe Yükleme İzni Bulunmuyor...", "error", 2500);
-      //   return;
-      // }
+      if (satir.YUKLEME_IZIN == 0) {
+        notify("Bu Kod'lu Üründe Yükleme İzni Bulunmuyor...", "error", 2500);
+        return;
+      }
 
       this.stokyukleDataSource = new DataSource({
         store: new ArrayStore({
