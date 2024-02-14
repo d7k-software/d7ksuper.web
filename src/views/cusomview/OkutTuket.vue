@@ -76,6 +76,8 @@
               <DxColumn data-field="ANA_URUN_KODU" caption="Kod" />
               <DxColumn data-field="ANA_URUN_ACIK" caption="Ad" />
               <DxColumn data-field="IS_ISTASYONU" caption="İş İstasyonu" />
+              <DxColumn data-field="OPERASYON" caption="Operasyon No" />
+
               <DxColumn
                 data-field="UE_PLN_MIKTAR"
                 caption="İş Emri Miktarı"
