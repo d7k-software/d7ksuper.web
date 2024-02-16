@@ -54,7 +54,7 @@
       <div
         class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
-        <span>Firma Seçim Alanı</span>
+        <vs-button @click="firmalariGetir()" size="small">Firmaları Güncelle</vs-button>
       </div>
     </vs-dropdown-menu>
   </vs-dropdown>
@@ -87,6 +87,23 @@ export default {
     }
   },
   methods: {
+    firmalariGetir() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      const apiUr =
+        `${baseURL}v1/Account/GetCompaniesUser?userId=` + userData.id;
+      axios
+        .get(apiUr, this.getAuthentication())
+        .then(async response => {
+          if (response.data.length > 0) {
+            userData.companies = response.data;
+            localStorage.setItem("UserData", JSON.stringify(userData));
+            this.getUserData();
+          }
+        })
+        .catch(error => {
+          console.error("Hata!", error.message);
+        });
+    },
     getUserData() {
       this.selectedFirm = JSON.parse(localStorage.getItem("UserData"));
       this.firmList = this.selectedFirm.companies;
