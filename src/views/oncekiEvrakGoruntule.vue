@@ -560,27 +560,28 @@ export default {
         "RefBarcodeValue",
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
-
-      if (satir.RefLong01.length > 27) {
-        var ilkParca = satir.RefLong01.substring(0, 27);
-        var ikinciParca = satir.RefLong01.substring(27);
-        etiket = etiket.replaceAll(
-          "@RefLong01",
-          ilkParca == undefined ? "" : ilkParca
-        );
-        etiket = etiket.replaceAll(
-          "@RefLong02",
-          ikinciParca == undefined ? "" : ikinciParca
-        );
-      } else {
-        etiket = etiket.replaceAll(
-          "@RefLong01",
-          satir.RefLong01 == undefined ? "" : satir.RefLong01
-        );
-        etiket = etiket.replaceAll(
-          "@RefLong02",
-          satir.RefLong02 == undefined ? "" : satir.RefLong02
-        );
+      if (satir.RefLong01 != undefined) {
+        if (satir.RefLong01.length > 27) {
+          var ilkParca = satir.RefLong01.substring(0, 27);
+          var ikinciParca = satir.RefLong01.substring(27);
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            ilkParca == undefined ? "" : ilkParca
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            ikinciParca == undefined ? "" : ikinciParca
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            satir.RefLong01 == undefined ? "" : satir.RefLong01
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            satir.RefLong02 == undefined ? "" : satir.RefLong02
+          );
+        }
       }
 
       etiket = etiket.replaceAll(
@@ -637,21 +638,25 @@ export default {
         "@UnitFormatted",
         UnitFormatted == undefined ? "" : UnitFormatted
       );
-
-      if (satir.MusteriAd.length > 30) {
-        var ilk = satir.MusteriAd.substring(0, 30);
-        var ikinci = satir.MusteriAd.substring(30);
-        etiket = etiket.replaceAll("@MusteriAd01", ilk == undefined ? "" : ilk);
-        etiket = etiket.replaceAll(
-          "@MusteriAd02",
-          ikinci == undefined ? "" : ikinci
-        );
-      } else {
-        etiket = etiket.replaceAll(
-          "@MusteriAd01",
-          satir.MusteriAd == undefined ? "" : satir.MusteriAd
-        );
-        etiket = etiket.replaceAll("@MusteriAd02", "");
+      if (satir.MusteriAd != undefined) {
+        if (satir.MusteriAd.length > 30) {
+          var ilk = satir.MusteriAd.substring(0, 30);
+          var ikinci = satir.MusteriAd.substring(30);
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            ilk == undefined ? "" : ilk
+          );
+          etiket = etiket.replaceAll(
+            "@MusteriAd02",
+            ikinci == undefined ? "" : ikinci
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            satir.MusteriAd == undefined ? "" : satir.MusteriAd
+          );
+          etiket = etiket.replaceAll("@MusteriAd02", "");
+        }
       }
 
       etiket = etiket.replaceAll(

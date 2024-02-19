@@ -146,6 +146,18 @@
           />
         </div>
       </div>
+      <div class="vx-row" style="margin-top:20px" v-if="lotGirmeYetkisi=='var'">
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-input
+            class="w-full"
+            v-model="newLotNo"
+            label="Yeni Lot Numarası (max 12 karakter)"
+            maxlength="12"
+          />
+        </div>
+
+        <div class="vx-col lg:w-6/12"></div>
+      </div>
       <div class="vx-row" style="margin-top:20px">
         <div class="vx-col w-full lg:w-3/12">
           <vs-input class="w-full" type="number" v-model="paketMiktari" label="Paket Miktarı" />
@@ -289,7 +301,9 @@ export default {
       paketMiktari: 0,
       paketIcerik: 0,
       toplamMiktar: 0,
-      butonyetkiBilgisi: "yok"
+      butonyetkiBilgisi: "yok",
+      lotGirmeYetkisi: "yok",
+      newLotNo: ""
     };
   },
   computed: {
@@ -307,6 +321,7 @@ export default {
   created() {
     this.depolariGetir();
     this.butonbasmaYetkisi();
+    this.lotGirmevarmi();
     etiketServisi.evrakSec(
       "",
       "GetStok25E",
@@ -324,6 +339,7 @@ export default {
       this.seciliSatir = data;
       this.paketIcerik = 0;
       this.paketMiktari = 0;
+      this.newLotNo = data.NEWLOTNUMBER;
     },
     // Auto Önceki Evrak Görüntüleme
     async evrakManuel(evrakNo) {
@@ -368,7 +384,8 @@ export default {
         VRI_VR_R2: this.seciliSatir.VRI_VR_R2,
         VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
         PAKET_MIKTAR: this.paketMiktari,
-        PAKET_ICERIKIKTAR: this.paketIcerik
+        PAKET_ICERIKIKTAR: this.paketIcerik,
+        NEWLOTNUMBER: this.newLotNo
       };
 
       this.$vs.loading();
@@ -497,21 +514,39 @@ export default {
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          console.log(this.butonyetkiBilgisi);
           yetkiKontrol.forEach(or => {
             if (or.key == "BolmeEtiketlemeListelemeYapabilirmi") {
               if (or.value.includes(userData.email)) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
               }
               if (or.value == userData.email) {
                 this.butonyetkiBilgisi = "var";
-                console.log(this.butonyetkiBilgisi);
               }
             }
           });
         });
-      // console.log(this.butonyetkiBilgisi);
+
+      return;
+    },
+    async lotGirmevarmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "YeniAlanlarıDegistirmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.lotGirmeYetkisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.lotGirmeYetkisi = "var";
+              }
+            }
+          });
+        });
+
       return;
     }
   }

@@ -518,10 +518,7 @@
     <mal-kabul-duzeltme v-if="type == 0 && comp.key == 'MalKabulDuzeltme'" :comp="comp" />
 
     <satin-alma-siparis-logo v-if="type == 0 && comp.key == 'LogoSatinAlmaSiparisi'" :comp="comp" />
-    <satin-alma-siparis-talep-fisleri
-      v-if="type == 0 && comp.key == 'LogoSatinAlmaTalepFisleri'"
-      :comp="comp"
-    />
+
     <satin-alma-talep-onay v-if="type == 0 && comp.key == 'SatinAlmaTalepOnay'" :comp="comp" />
     <calisma-sayfasi v-if="type == 0 && comp.key == 'CalismaSayfasi'" :comp="comp" />
     <masraf-formu v-if="type == 0 && comp.key == 'MasrafFormu'" :comp="comp" />
@@ -1149,11 +1146,7 @@ export default {
         /*webpackChunkName:"LogoSatinAlmaSiparisi"*/
         "../cusomview/LogoSatinAlmaSiparisi.vue"
       ),
-    "satin-alma-siparis-talep-fisleri": () =>
-      import(
-        /*webpackChunkName:"LogoSatinAlmaTalepFisleri"*/
-        "../cusomview/LogoSatinAlmaTalepFisleri.vue"
-      ),
+
     "satin-alma-talep-onay": () =>
       import(
         /*webpackChunkName:"SatinAlmaTalepOnay"*/
