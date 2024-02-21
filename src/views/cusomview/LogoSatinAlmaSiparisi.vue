@@ -1,7 +1,6 @@
 <template>
   <div style="margin-top:-15px">
     <vs-tabs v-model="tabIndex">
-      <!-- vs-alignment="fixed" alignment="fixed" -->
       <vs-tab label="Satınalma Siparişi Oluştur">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
@@ -18,7 +17,7 @@
                 <span>Tarih</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vs-input type="date" format="yyyy/MM/dd" size="small"></vs-input>
+                <vs-input class="w-full" type="date" format="yyyy/MM/dd" size="small"></vs-input>
               </div>
             </div>
             <div class="vx-row mb-3">
@@ -44,7 +43,22 @@
                 <span>Cari Kod</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vs-input style="width: 100%" size="small" />
+                <vx-input-group prependClasses="border border-solid border-grey border-r-0">
+                  <template slot="prepend">
+                    <div class="prepend-text">
+                      <a href="#" @click="cariSecim()" class="flex items-center text-sm">
+                        <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                      </a>
+                    </div>
+                  </template>
+                  <vs-input
+                    class="w-full"
+                    size="small"
+                    v-model="secilenMusteri.KOD"
+                    disabled
+                    style="color:red !important"
+                  />
+                </vx-input-group>
               </div>
             </div>
             <div class="vx-row mb-3">
@@ -52,7 +66,13 @@
                 <span>Cari Ad</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vs-input style="width: 100%" size="small" />
+                <vs-input
+                  class="w-full"
+                  size="small"
+                  v-model="secilenMusteri.AD"
+                  disabled
+                  style="color:red !important"
+                />
               </div>
             </div>
             <div class="vx-row mb-3">
@@ -60,7 +80,7 @@
                 <span>Ödemeler</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vs-input style="width: 100%" size="small" />
+                <vs-input class="w-full" size="small" />
               </div>
             </div>
             <div class="vx-row mb-3">
@@ -68,7 +88,7 @@
                 <span>Tic. İş. Gr.</span>
               </div>
               <div class="vx-col w-full lg:w-8/12">
-                <vs-input style="width: 100%" size="small" />
+                <vs-input class="w-full" size="small" />
               </div>
             </div>
           </div>
@@ -116,7 +136,7 @@
               </div>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-3/12">
             <div class="vx-row mb-3">
               <div class="vx-col mt-1 w-full lg:w-4/12">
                 <span>Özel Kod</span>
@@ -150,7 +170,18 @@
               </div>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="float: right"></div>
+          <div class="vx-col w-full lg:w-1/12" style="float: right">
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full">
+                <vs-button size="small" @click="kaydet()" color="success" class="w-full">Kaydet</vs-button>
+              </div>
+            </div>
+            <div class="vx-row mb-3">
+              <div class="vx-col mt-1 w-full">
+                <vs-button size="small" @click="vazgec()" color="danger" class="w-full">Vazgeç</vs-button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="vx-row">
           <div class="vx-col w-full">
@@ -235,6 +266,62 @@
             </DxDataGrid>
           </div>
         </div>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <h4>Kullanılacak Para Birimi</h4>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="A">Raporlama Dövizi</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="B">İşlem Dövizi</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="evrakRadio" vs-value="C">Euro</vs-radio>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <h4>Satırlar</h4>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="satirRadio" vs-value="0">Yerel Para Birimi</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="satirRadio" vs-value="1">Raporlama Dövizi</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="satirRadio" vs-value="2">İşlem Dövizi</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="satirRadio" vs-value="3">Euro</vs-radio>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-radio color="danger" v-model="satirRadio" vs-value="4">Fiyatlandırma Dövizi</vs-radio>
+              </div>
+            </div>
+          </div>
+        </div>
       </vs-tab>
       <vs-tab label="Satınalma Talepleri" vs-label="Edit">
         <div class="vx-row mb-3">
@@ -311,6 +398,32 @@
         </div>
       </vs-tab>
     </vs-tabs>
+    <vs-popup class="holamundo" title="Cari Seçimi" :active.sync="cariPopup">
+      <div class="vx-row" style="height:450px">
+        <div class="vx-col w-full lg:w-10/12">
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="musteriler"
+            v-model="secilenMusteri"
+            :getOptionLabel="(musteriler) => musteriler.AD"
+            @search="musterionSearch"
+            @input="urunsearchClear"
+          >
+            <template slot="no-options">Tedarikçi ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }} - {{ option["KOD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button @click="cariSec()" color="danger" class="w-full">Tamam</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -350,9 +463,12 @@ import {
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import * as lang from "vuejs-datepicker/src/locale";
+
+import vSelect from "vue-select";
 export default {
   props: ["comp"],
   components: {
+    vSelect,
     lang,
     ArrayStore,
     DataSource,
@@ -408,11 +524,68 @@ export default {
           data: null
         })
       }),
-      tabIndex: 0
+      //Select Modeller
+      secilenMusteri: {
+        KOD: "",
+        AD: ""
+      },
+
+      //Select Modeller bitti
+      //
+      //Array Modelleri
+      musteriler: [],
+
+      //Array Modelleribitti
+      //
+      // Popup Aralıgı
+      cariPopup: false,
+
+      // Popup Aralıgı
+      tabIndex: 0,
+      evrakRadio: "A",
+      satirRadio: "0"
     };
   },
   created() {},
-  methods: { async TalepleriGetir() {} }
+  methods: {
+    async kaydet() {
+      console.log(this.evrakRadio);
+      console.log(this.satirRadio);
+    },
+    async vazgec() {
+      console.log(this.evrakRadio);
+      console.log(this.satirRadio);
+    },
+    async TalepleriGetir() {
+      console.log("");
+    },
+    musterionSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        search = search.toUpperCase();
+        this.musterisearch(loading, search);
+      }
+    },
+    musterisearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "CarikodAdSource"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          this.musteriler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    async cariSecim() {
+      this.secilenUrun = { KOD: "", AD: "" };
+      this.cariPopup = true;
+    },
+    async cariSec() {
+      this.cariPopup = false;
+    }
+  }
 };
 </script>
 

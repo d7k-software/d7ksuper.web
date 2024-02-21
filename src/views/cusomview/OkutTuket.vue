@@ -739,6 +739,7 @@
                       </div>
                       <div class="vx-col w-full lg:w-4/12">
                         <vs-button
+                          v-if="tumStokTuketmeYetkisi=='var'"
                           color="success"
                           style="
                             margin-left: 2px;
@@ -759,6 +760,7 @@
                       </div>
                       <div class="vx-col w-full lg:w-4/12">
                         <vs-button
+                          v-if="tumStokTuketmeYetkisi=='var'"
                           color="warning"
                           style="
                             margin-left:-10px;                            
@@ -2646,6 +2648,7 @@ export default {
       yetkiBilgisi: "yok",
       butonyetkiBilgisi: "yok",
       tumStokTuketmeYetkisi: "yok",
+      stokIndırmeYukleme: "yok",
       //tuketim degis altta
       popupTuketim: false,
       tuketimDegisecekSatir: "",
@@ -2690,6 +2693,7 @@ export default {
     this.butonbasmaYetkisi();
     this.tumStokTuketmeYetkisivarmi();
     this.bildirimVermeYetkisi();
+    this.malzemeYuklemeIndirmeYetkisi();
     var user = JSON.parse(localStorage.getItem("UserData"));
 
     this.username = user.email;
@@ -6958,6 +6962,28 @@ export default {
               }
               if (or.value == userData.email) {
                 this.tumStokTuketmeYetkisi = "var";
+              }
+            }
+          });
+        });
+
+      return;
+    },
+    async malzemeYuklemeIndirmeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "MalzemeYuklemeIndirmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.stokIndırmeYukleme = "var";
+              }
+              if (or.value == userData.email) {
+                this.stokIndırmeYukleme = "var";
               }
             }
           });
