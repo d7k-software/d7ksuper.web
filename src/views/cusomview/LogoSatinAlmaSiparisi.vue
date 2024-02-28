@@ -402,7 +402,7 @@
 
               <DxColumn
                 data-field="TOPLAMTUTAR"
-                caption="Toplam Tutar"
+                caption="KDV Hariç Tutar"
                 :width="160"
                 format="#,##0.###"
                 data-type="number"
@@ -888,9 +888,15 @@ export default {
       for (var i = 0; satirlar.length > 0; i++) {
         var satirTutar =
           Number(satirlar[i].MIKTAR) * Number(satirlar[i].BIRIMFIYAT);
+        satirlar[i].KDVTUTAR =
+          (Number(satirlar[i].MIKTAR) *
+            Number(satirlar[i].BIRIMFIYAT) *
+            Number(satirlar[i].KDVORANI)) /
+          100;
+
         var satirKDV = 0;
         if (satirlar[i].KDV == 1) {
-          //KDV dahil hesabı var ??
+          //KDV dahil hesabı var ?? Yoksa birim fiyat kdv hesapla varsa KDV üzerinden hesap yap
         }
       }
     },
@@ -938,7 +944,9 @@ export default {
         TOPLAMTUTAR: 0,
         PARABIRIMI: 160, //TL Standart
         PRODUCT: "",
-        KDV: 1 // Dahil
+        KDV: 1, // Dahil,
+        KDVTUTAR: 0,
+        KDVORANI: 20
       };
       this.secilisatirTuru = 0; // ilk satır tip malzeme olarak eklendi
       this.satinAlmaSource
@@ -960,6 +968,7 @@ export default {
       //   PRODUCT: "",
       //   KDV: 1 // Dahil
       // };
+
       console.log(this.evrakRadio); // Evrak Döviz tipi string
       console.log(this.satirRadio); // Satır Döviz tipi string
       console.log(this.secilenMusteri); // Müşteri KOD,AD,ODEMEREF

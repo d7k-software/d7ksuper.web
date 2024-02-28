@@ -617,6 +617,8 @@
     />
     <b2b-delist-urun-listesi v-if="type == 0 && comp.key == 'B2BDelistUrunListesi'" :comp="comp" />
 
+    <is-listesi v-if="type == 0 && comp.key == 'IsListesi'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -749,6 +751,8 @@ export default {
       ),
 
     // D7K Sayfaları
+    "is-listesi": () =>
+      import(/*webpackChunkName:"IsListesi"*/ "../cusomview/IsListesi.vue"),
 
     "b2b-delist-urun-listesi": () =>
       import(

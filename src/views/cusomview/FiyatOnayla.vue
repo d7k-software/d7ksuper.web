@@ -1086,9 +1086,9 @@ export default {
           return;
         }
         if (
-          this.seciliSatir.MALIYET == 0 ||
-          this.seciliSatir.MALIYET == null ||
-          this.seciliSatir.MALIYET == undefined
+          element.MALIYET == 0 ||
+          element.MALIYET == null ||
+          element.MALIYET == undefined
         ) {
           notify("Maliyet Boş Olamaz !!", "error", 3000);
           return;
