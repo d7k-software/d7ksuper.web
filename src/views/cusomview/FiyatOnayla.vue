@@ -939,19 +939,21 @@ export default {
         });
     },
     async fiyatOnayla() {
-      if (
-        this.seciliSatir.KRI_TARIH_1 == "" ||
-        this.seciliSatir.KRI_TARIH_1 == null
-      ) {
-        notify("Fiyat Başlangıç Tarihi Boş Olamaz..!", "error", 3000);
-        return;
-      }
-      if (
-        this.seciliSatir.KRI_TARIH_2 == "" ||
-        this.seciliSatir.KRI_TARIH_2 == null
-      ) {
-        notify("Fiyat Bitiş Tarihi Boş Olamaz..!", "error", 3000);
-        return;
+      if (this.seciliSatir.KATEGORI != "DIGER") {
+        if (
+          this.seciliSatir.KRI_TARIH_1 == "" ||
+          this.seciliSatir.KRI_TARIH_1 == null
+        ) {
+          notify("Fiyat Başlangıç Tarihi Boş Olamaz..!", "error", 3000);
+          return;
+        }
+        if (
+          this.seciliSatir.KRI_TARIH_2 == "" ||
+          this.seciliSatir.KRI_TARIH_2 == null
+        ) {
+          notify("Fiyat Bitiş Tarihi Boş Olamaz..!", "error", 3000);
+          return;
+        }
       }
 
       this.$vs.loading();
@@ -1047,6 +1049,7 @@ export default {
           // Resim yoksa Hata alır.
           this.kontrolModel.RESIM = 0;
         }
+
         if (
           this.kontrolModel.MIKTAR == 0 ||
           this.kontrolModel.BRUT == 0 ||
@@ -1094,18 +1097,6 @@ export default {
           return;
         }
       }
-      // Resim Kontrolünü sonraki aşamayla Birleştirdim
-      // try {
-      //   await checkImage(element);
-      // } catch (error) {
-      //   // Resim yoksa Hata alıp durur.
-      //   notify(
-      //     "Ürünün Resmi Yok. Onaylama İşlemi Yapamazsınız.",
-      //     "error",
-      //     3000
-      //   );
-      //   return false;
-      // }
 
       this.kriterler1 = {
         metin1: element.KOD.trim(),
@@ -1119,6 +1110,12 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
             var satir = satirlar[0];
 
+            if (element.KATEGORI != "" || element.KATEGORI != null) {
+              if (element.KATEGORI.trim() == "DIGER") {
+                this.popupDetay = true;
+                return;
+              }
+            }
             this.eksikKontrol(satir);
           }
         })
