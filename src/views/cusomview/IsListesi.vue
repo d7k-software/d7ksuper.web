@@ -37,6 +37,7 @@
           <div class="custom-task-progress" :style="{width: item.taskData.progress + '%'}" />
         </div>
       </template>
+
       <DxColumn
         :width="90"
         data-field="bar"
@@ -63,7 +64,8 @@ import {
   DxToolbar,
   DxItem,
   DxGanttHeaderFilter,
-  DxFilterRow
+  DxFilterRow,
+  DxStripLine
 } from "devextreme-vue/gantt";
 import "devextreme/dist/css/dx.light.css";
 import "devexpress-gantt/dist/dx-gantt.min.css";
@@ -82,7 +84,8 @@ export default {
     DxToolbar,
     DxItem,
     DxGanttHeaderFilter,
-    DxFilterRow
+    DxFilterRow,
+    DxStripLine
   },
   data() {
     return {
