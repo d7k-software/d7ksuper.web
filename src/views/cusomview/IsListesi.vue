@@ -1,6 +1,12 @@
 <template>
   <div>
-    <DxGantt :task-list-width="600" :height="700" scale-type="hours" ref="ganttRef">
+    <DxGantt
+      :task-list-width="600"
+      :height="700"
+      scale-type="hours"
+      ref="ganttRef"
+      :task-content-template="taskContentTemplate"
+    >
       <!-- :onContentReady="onGanttContentReady" -->
       <!--days , weeks :width="120"  -->
       <DxTasks :data-source="gantSatirlar" />
@@ -17,12 +23,29 @@
         <DxItem name="zoomIn" />
         <DxItem name="zoomOut" />
       </DxToolbar>
-
+      <DxGanttHeaderFilter :visible="true" />
+      <DxFilterRow :visible="true" />
       <DxEditing :enabled="false" />
 
-      <DxColumn :width="320" data-field="ad" caption="Tezgah - İş Emri" />
-      <DxColumn :width="140" data-field="start" caption="start" data-type="datetime" />
-      <DxColumn :width="140" data-field="end" caption="end" data-type="datetime" />
+      <DxColumn :width="340" data-field="ad" caption="Tezgah - İş Emri" />
+      <template #taskContentTemplate="{ data: item }">
+        <div class="custom-task custom-task-color-5" :style="{width: item.taskSize.width + 'px'}">
+          <div class="custom-task-img-wrapper"></div>
+          <div class="custom-task-wrapper">
+            <div class="custom-task-title">{{ item.taskData.bar }}</div>
+          </div>
+          <div class="custom-task-progress" :style="{width: item.taskData.progress + '%'}" />
+        </div>
+      </template>
+      <DxColumn
+        :width="90"
+        data-field="bar"
+        caption="Bakiye.Mik."
+        alignment="right"
+        :visible="false"
+      />
+      <DxColumn :width="130" data-field="start" caption="Başlangıç" data-type="datetime" />
+      <DxColumn :width="130" data-field="end" caption="Bitiş" data-type="datetime" />
     </DxGantt>
   </div>
 </template>
@@ -38,7 +61,9 @@ import {
   DxEditing,
   DxValidation,
   DxToolbar,
-  DxItem
+  DxItem,
+  DxGanttHeaderFilter,
+  DxFilterRow
 } from "devextreme-vue/gantt";
 import "devextreme/dist/css/dx.light.css";
 import "devexpress-gantt/dist/dx-gantt.min.css";
@@ -55,7 +80,9 @@ export default {
     DxEditing,
     DxValidation,
     DxToolbar,
-    DxItem
+    DxItem,
+    DxGanttHeaderFilter,
+    DxFilterRow
   },
   data() {
     return {
@@ -87,7 +114,8 @@ export default {
             isemri: "",
             bolum: this.bolumler[i].BOLUM,
             sira: 0,
-            ad: this.bolumler[i].BOLUM
+            ad: this.bolumler[i].BOLUM,
+            bar: ""
           };
           rows.push(row);
           say = say + 1;
@@ -108,7 +136,8 @@ export default {
               isemri: "",
               bolum: this.tezgahlar[x].BOLUM,
               sira: 0,
-              ad: this.tezgahlar[x].TEZGAH
+              ad: this.tezgahlar[x].TEZGAH,
+              bar: "."
             };
             tezgahsay = tezgahsay + 1;
             rows.push(row);
@@ -130,7 +159,8 @@ export default {
               isemri: this.isEmirleri[a].ISEMRI,
               bolum: this.isEmirleri[a].BOLUM,
               sira: this.isEmirleri[a].SIRA,
-              ad: this.isEmirleri[a].ISEMRI
+              ad: this.isEmirleri[a].ISEMRI,
+              bar: this.isEmirleri[a].BARACIKLAMA
             };
             isSay = isSay + 1;
             rows.push(row);
@@ -193,6 +223,7 @@ export default {
         }
         this.gantSatirlar = rows;
         this.gantt.refresh();
+        console.log(rows);
       }
     },
     async isListesiGetir() {
@@ -233,5 +264,48 @@ export default {
 <style>
 #gantt {
   height: 700px;
+}
+.custom-task-color-0 {
+  background-color: #5c57c9;
+}
+
+.custom-task-color-1 {
+  background-color: #35b86b;
+}
+
+.custom-task-color-2 {
+  background-color: #45a4e7;
+}
+
+.custom-task-color-3 {
+  background-color: #db4747;
+}
+
+.custom-task-color-4 {
+  background-color: #ce5b47;
+}
+
+.custom-task-color-5 {
+  background-color: #f78119;
+}
+
+.custom-task-color-6 {
+  background-color: #9f47ce;
+}
+
+.custom-task-wrapper {
+  padding: 5px;
+  color: #000;
+}
+.dx-gantt .dx-row {
+  height: 50px;
+}
+.custom-task-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.2);
 }
 </style>
