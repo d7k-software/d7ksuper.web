@@ -1,53 +1,105 @@
-<template>
+<template >
   <div>
-    <DxGantt
-      :task-list-width="600"
-      :height="700"
-      scale-type="hours"
-      ref="ganttRef"
-      :task-content-template="taskContentTemplate"
-    >
-      <!-- :onContentReady="onGanttContentReady" -->
-      <!--days , weeks :width="120"  -->
-      <DxTasks :data-source="gantSatirlar" />
-      <DxToolbar>
-        <DxItem name="undo" />
-        <DxItem name="redo" />
-        <DxItem name="separator" />
-        <DxItem name="collapseAll" />
-        <DxItem name="expandAll" />
-        <DxItem name="separator" />
-        <DxItem name="addTask" />
-        <DxItem name="deleteTask" />
-        <DxItem name="separator" />
-        <DxItem name="zoomIn" />
-        <DxItem name="zoomOut" />
-      </DxToolbar>
-      <DxGanttHeaderFilter :visible="true" />
-      <DxFilterRow :visible="true" />
-      <DxEditing :enabled="false" />
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-4/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-select
+          autocomplete
+          label="Bölüm Seç"
+          class="w-full"
+          v-model="seciliBolum"
+          @change="vsTezgahlariGetir()"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.KOD + ' - '+item.AD"
+            v-for="(item, index) in vsbolumler"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-select autocomplete label="Tezgah Seç" class="w-full" v-model="seciliTezgah">
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.KOD + ' - '+item.AD"
+            v-for="(item, index) in vstezgahlar"
+          />
+        </vs-select>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="danger"
+          @click="clearPage()"
+          class="w-full"
+          style="margin-top: 20px"
+        >Temizle</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="success"
+          @click="isListesiGetir()"
+          class="w-full"
+          style="margin-top: 20px"
+        >Listele</vs-button>
+      </div>
+    </div>
+    <div class="vx-row" style="margin-top: 10px;margin-bottom:40px">
+      <div class="vx-col w-full">
+        <DxGantt
+          :task-list-width="600"
+          scale-type="hours"
+          ref="ganttRef"
+          id="gantCss"
+          :task-content-template="taskContentTemplate"
+        >
+          <!-- :onContentReady="onGanttContentReady" -->
+          <!--days , weeks :width="120"  -->
+          <DxTasks :data-source="gantSatirlar" />
+          <DxToolbar>
+            <DxItem name="undo" />
+            <DxItem name="redo" />
+            <DxItem name="separator" />
+            <DxItem name="collapseAll" />
+            <DxItem name="expandAll" />
+            <DxItem name="separator" />
+            <DxItem name="addTask" />
+            <DxItem name="deleteTask" />
+            <DxItem name="separator" />
+            <DxItem name="zoomIn" />
+            <DxItem name="zoomOut" />
+          </DxToolbar>
+          <DxGanttHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxEditing :enabled="false" />
 
-      <DxColumn :width="340" data-field="ad" caption="Tezgah - İş Emri" />
-      <template #taskContentTemplate="{ data: item }">
-        <div class="custom-task custom-task-color-5" :style="{width: item.taskSize.width + 'px'}">
-          <div class="custom-task-img-wrapper"></div>
-          <div class="custom-task-wrapper">
-            <div class="custom-task-title">{{ item.taskData.bar }}</div>
-          </div>
-          <div class="custom-task-progress" :style="{width: item.taskData.progress + '%'}" />
-        </div>
-      </template>
+          <DxColumn :width="340" data-field="ad" caption="Tezgah - İş Emri" />
+          <template #taskContentTemplate="{ data: item }">
+            <div
+              class="custom-task custom-task-color-5"
+              :style="{width: item.taskSize.width + 'px'}"
+            >
+              <div class="custom-task-img-wrapper"></div>
+              <div class="custom-task-wrapper">
+                <div class="custom-task-title">{{ item.taskData.bar }}</div>
+              </div>
+              <div class="custom-task-progress" :style="{width: item.taskData.progress + '%'}" />
+            </div>
+          </template>
 
-      <DxColumn
-        :width="90"
-        data-field="bar"
-        caption="Bakiye.Mik."
-        alignment="right"
-        :visible="false"
-      />
-      <DxColumn :width="130" data-field="start" caption="Başlangıç" data-type="datetime" />
-      <DxColumn :width="130" data-field="end" caption="Bitiş" data-type="datetime" />
-    </DxGantt>
+          <DxColumn
+            :width="90"
+            data-field="bar"
+            caption="Bakiye.Mik."
+            alignment="right"
+            :visible="false"
+          />
+          <DxColumn :width="130" data-field="start" caption="Başlangıç" data-type="datetime" />
+          <DxColumn :width="130" data-field="end" caption="Bitiş" data-type="datetime" />
+        </DxGantt>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -92,7 +144,11 @@ export default {
       isEmirleri: [],
       bolumler: [],
       tezgahlar: [],
-      gantSatirlar: []
+      gantSatirlar: [],
+      seciliBolum: "",
+      seciliTezgah: "",
+      vsbolumler: [],
+      vstezgahlar: []
     };
   },
   computed: {
@@ -102,6 +158,12 @@ export default {
   },
 
   methods: {
+    async clearPage() {
+      this.seciliBolum = null;
+      this.seciliTezgah = null;
+      this.gantSatirlar = [];
+      this.gantt.refresh();
+    },
     async duzenle() {
       if (this.bolumler.length > 0) {
         var rows = [];
@@ -153,8 +215,8 @@ export default {
           );
           if (esles.length > 0) {
             var row = {
-              start: new Date(this.isEmirleri[a].R_LATEST_B_DATETIME),
-              end: new Date(this.isEmirleri[a].R_LATEST_E_DATETIME),
+              start: this.isEmirleri[a].R_LATEST_B_DATETIME,
+              end: this.isEmirleri[a].R_LATEST_E_DATETIME,
               parentId: esles[0].id,
               id: isSay,
               progress: this.isEmirleri[a].PROGRESS,
@@ -181,8 +243,8 @@ export default {
             let maxDate = null;
             tezgaz.forEach(item => {
               if (item.start != "" && item.end != "") {
-                const start = new Date(item.start);
-                const end = new Date(item.end);
+                const start = item.start;
+                const end = item.end;
 
                 if (minDate === null || start < minDate) {
                   minDate = start;
@@ -208,8 +270,8 @@ export default {
             let maxDate = null;
             toplam.forEach(item => {
               if (item.start != "" && item.end != "") {
-                const start = new Date(item.start);
-                const end = new Date(item.end);
+                const start = item.start;
+                const end = item.end;
 
                 if (minDate === null || start < minDate) {
                   minDate = start;
@@ -226,11 +288,21 @@ export default {
         }
         this.gantSatirlar = rows;
         this.gantt.refresh();
-        console.log(rows);
       }
     },
     async isListesiGetir() {
+      var bolum = "TUMU";
+      var tezgah = "TUMU";
+      if (this.seciliBolum != "" && this.seciliBolum != null) {
+        bolum = this.seciliBolum;
+      }
+      if (this.seciliTezgah != "" && this.seciliTezgah != null) {
+        tezgah = this.seciliTezgah;
+      }
+      this.$vs.loading();
       this.kriterler1 = {
+        metin1: bolum,
+        metin2: tezgah,
         queryKey: "IsListesiGetirGant_IsEmirleri"
       };
       await this.$http
@@ -239,6 +311,7 @@ export default {
           this.isEmirleri = JSON.parse(response.data.data.dataJson);
 
           this.kriterler2 = {
+            metin1: bolum,
             queryKey: "IsListesiGetirGant_Bolumler"
           };
           await this.$http
@@ -246,20 +319,50 @@ export default {
             .then(async response => {
               this.bolumler = JSON.parse(response.data.data.dataJson);
               this.kriterler3 = {
+                metin1: tezgah,
                 queryKey: "IsListesiGetirGant_Tezgahlar"
               };
               await this.$http
                 .post("v1/Dynamic/GetQueryReplaceData", this.kriterler3)
                 .then(async response => {
                   this.tezgahlar = JSON.parse(response.data.data.dataJson);
-                  this.duzenle();
+                  await this.duzenle();
+                  this.$vs.loading.close();
                 });
             });
         });
+    },
+    async vsTezgahlariGetir() {
+      this.seciliTezgah = null;
+      this.kriterler1 = {
+        metin1: this.seciliBolum,
+        queryKey: "BolumunTezgahlariniGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      if (response !== null) {
+        this.vstezgahlar = JSON.parse(response.data.data.dataJson);
+      }
+    },
+    async vsBolumleriGetir() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "I00GK1",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      if (response !== null) {
+        this.vsbolumler = JSON.parse(response.data.data.dataJson);
+      }
     }
   },
   created() {
-    this.isListesiGetir();
+    this.vsBolumleriGetir();
   }
 };
 </script>
@@ -310,5 +413,8 @@ export default {
   width: 0%;
   height: 100%;
   background: rgba(0, 0, 0, 0.2);
+}
+#gantCss {
+  height: 83vh !important;
 }
 </style>

@@ -627,8 +627,10 @@
                 >Üretim Tamamlandı / Bitti</vs-button>
               </div>
             </div>
-            <div class="vx-row" style="margin-top: 15px" v-if="seciliSatir.LINESTATUS != 4">
-              <div class="vx-col sm:w-4/12 w-full" v-if="seciliSatir.LINESTATUS != 3">
+            <!-- v-if="seciliSatir.LINESTATUS != 4" -->
+            <!-- v-if="seciliSatir.LINESTATUS != 3" -->
+            <div class="vx-row" style="margin-top: 15px">
+              <div class="vx-col sm:w-4/12 w-full">
                 <label>
                   <h5>Barkod</h5>
                 </label>
@@ -716,8 +718,10 @@
                     cell-template="settingTemplate"
                   />
                   <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
-                    <div class="vx-row" style="margin-top: 10px" v-if="seciliSatir.LINESTATUS != 4">
-                      <div class="vx-col w-full lg:w-4/12" v-if="seciliSatir.LINESTATUS != 3">
+                    <!-- v-if="seciliSatir.LINESTATUS != 4" -->
+                    <div class="vx-row" style="margin-top: 10px">
+                      <div class="vx-col w-full lg:w-4/12">
+                        <!-- v-if="seciliSatir.LINESTATUS != 3" -->
                         <vs-button
                           color="danger"
                           style="
@@ -737,7 +741,8 @@
                           </vx-tooltip>
                         </vs-button>
                       </div>
-                      <div class="vx-col w-full lg:w-4/12" v-if="seciliSatir.LINESTATUS != 3">
+                      <div class="vx-col w-full lg:w-4/12">
+                        <!-- v-if="seciliSatir.LINESTATUS != 3" -->
                         <vs-button
                           v-if="stokIndırmeYukleme=='var'"
                           color="success"
