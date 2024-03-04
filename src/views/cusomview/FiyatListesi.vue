@@ -78,6 +78,9 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          :row-alternation-enabled="true"
+          :allow-column-resizing="true"
+          :remote-operations="false"
           height="600px"
         >
           <DxPager

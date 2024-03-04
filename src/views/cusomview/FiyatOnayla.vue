@@ -32,6 +32,7 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          :allow-column-resizing="true"
           height="650px"
         >
           <DxPager
@@ -75,6 +76,14 @@
             caption="Yeni Fiyat"
             alignment="left"
             data-type="number"
+          />
+          <DxColumn
+            width="120px"
+            data-field="APRICE"
+            caption="Adet Fiyat"
+            alignment="left"
+            data-type="number"
+            format="#,##0.###"
           />
           <DxColumn
             width="120px"
