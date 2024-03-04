@@ -22,7 +22,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
         >
-          <DxPaging :enabled="false" />
+          <DxPaging :enabled="true" />
 
           <DxPager
             :show-page-size-selector="true"
@@ -88,6 +88,29 @@
             :allow-editing="false"
             data-type="date"
           ></DxColumn>
+          <DxColumn
+            data-field="BIRIM_FIYAT"
+            caption="Birim Tutar"
+            :allow-editing="false"
+            :visible="true"
+            format="#,##0.###"
+            data-type="number"
+          />
+          <DxColumn
+            data-field="TOPLAM_FIYAT"
+            caption="Toplam Tutar"
+            :allow-editing="false"
+            :visible="true"
+            format="#,##0.###"
+            data-type="number"
+          />
+
+          <DxColumn
+            data-field="PARABIRIMI"
+            caption="Para Birimi"
+            :allow-editing="false"
+            :visible="true"
+          />
         </DxDataGrid>
       </div>
     </div>
@@ -240,7 +263,7 @@ export default {
           key: "ID"
         })
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         queryKey: "SevkEmirleriRaporu"
       };
@@ -263,6 +286,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
         .catch(error => {
