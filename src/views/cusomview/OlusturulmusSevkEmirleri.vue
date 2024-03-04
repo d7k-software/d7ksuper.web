@@ -108,6 +108,21 @@
             :visible="true"
           />
           <DxColumn
+            data-field="TOPLAMTUTAR"
+            caption="Toplam Tutar"
+            :allow-editing="false"
+            :visible="true"
+            format="#,##0.###"
+            data-type="number"
+          />
+
+          <DxColumn
+            data-field="PARABIRIMI"
+            caption="Para Birimi"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
             :width="120"
             :fixed="true"
             caption="İşlemler"
@@ -287,6 +302,21 @@
               data-type="number"
               :allow-editing="true"
             ></DxColumn>
+            <DxColumn
+              data-field="TOPLAMTUTAR"
+              caption="Toplam Tutar"
+              :allow-editing="false"
+              :visible="true"
+              format="#,##0.###"
+              data-type="number"
+            />
+
+            <DxColumn
+              data-field="PARABIRIMI"
+              caption="Para Birimi"
+              :allow-editing="false"
+              :visible="true"
+            />
             <DxColumn
               :width="140"
               :fixed="true"

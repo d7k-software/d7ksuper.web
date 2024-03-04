@@ -53,8 +53,12 @@
               v-model="selectedYear"
               @change="seciliAyGetir()"
             >
-              <vs-select-item :value="123" text="2023" />
-              <vs-select-item :value="124" text="2024" />
+              <vs-select-item
+                :key="index"
+                :value="item"
+                :text="item.YIL"
+                v-for="(item, index) in yilSecimleri"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-2/12">
@@ -617,7 +621,6 @@
 
               <vx-tooltip text="Sil">
                 <vs-button
-                  :disabled="data.data.BIRLESIM==''"
                   style="margin-left: 10px"
                   radius
                   color="danger"
@@ -1172,19 +1175,7 @@ function bulunduguAyYazili(ayIndex) {
   var ayYazili = aylar[ayIndex - 1]; // -1 çünkü JavaScript'te aylar 0'dan başlar (0 Ocak, 1 Şubat, ... 11 Aralık)
   return ayYazili;
 }
-function YılHesapla(year) {
-  const yearMappings = {
-    123: 2023,
-    124: 2024
-    // Add more mappings as needed
-  };
 
-  if (year in yearMappings) {
-    return yearMappings[year];
-  } else {
-    return "No mapping found";
-  }
-}
 function formatSayi(deger1, deger2) {
   var satir = deger1 / deger2;
 
@@ -1280,7 +1271,8 @@ export default {
       },
       urunler: [],
       selectedMoon: null,
-      selectedYear: 123,
+      selectedYear: "",
+      yilSecimleri: [],
       popupDetay: false,
       degerler: {
         v1: 0,
@@ -1399,7 +1391,13 @@ export default {
       this.secilenUrun.AD = data.AD;
       this.secilenUrun.ADET = data.ADET;
       this.selectedMoon = data.AY;
-      this.selectedYear = data.YIL;
+      if (data.YIL != "") {
+        var secYil = this.yilSecimleri.filter(s => s.YIL == data.YIL);
+        if (secYil.length > 0) {
+          this.selectedYear = secYil[0];
+        }
+      }
+
       this.selectedPrice = data.PARABIRIMI;
       this.kriter3 = data.KRITER3;
       this.degerler.v1 = 0;
@@ -1443,7 +1441,7 @@ export default {
       this.secilenUrun.AD = "";
       this.secilenUrun.ADET = 0;
       this.selectedMoon = null;
-      this.selectedYear = "123";
+
       this.selectedPrice = "USD";
       this.kriter3 = "0";
       this.degerler.v1 = 0;
@@ -1562,7 +1560,7 @@ export default {
           },
           {
             key: "@YIL",
-            value: this.selectedYear.toString()
+            value: this.selectedYear.YIL.toString()
           },
           {
             key: "@AY",
@@ -1608,6 +1606,7 @@ export default {
       this.kriterler1 = {
         metin1: this.eklenecekUrun.KOD,
         metin2: this.selectedMoon.toString(),
+        metin3: this.selectedYear.YIL.toString(),
         queryKey: "LogoStandatMaliyetStokKartıEkleGetir"
       };
       await this.$http
@@ -1780,11 +1779,6 @@ export default {
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
-          if (data.BIRLESIM == "") {
-            this.$vs.loading.close();
-            notify("Hesap Yapılmadan Silemezsiniz..", "error", 2000);
-            return;
-          }
           var kontrol = data.BIRLESIM + " | " + data.ALTKOD;
           var satirlar = this.rowsData;
           for (var i = 0; i < satirlar.length; i++) {
@@ -2010,7 +2004,7 @@ export default {
       var satirlar = this.kurData.store()._array;
 
       var ay = bulunduguAyYazili(this.selectedMoon);
-      var yil = YılHesapla(this.selectedYear);
+      var yil = this.selectedYear.YIL;
 
       if (ay == undefined) {
         this.KurAyYıl = yil;
@@ -2121,6 +2115,7 @@ export default {
         metin1: this.secilenUrun.KOD,
         metin2: this.selectedMoon.toString(),
         metin3: this.kriter3,
+        metin4: this.selectedYear.YIL.toString(),
         queryKey: "LogoTumUrunAgaclari"
       };
       await this.$http
@@ -2526,10 +2521,22 @@ export default {
           vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
+    },
+    async LogoYilSecimGetir() {
+      this.kriterler1 = {
+        queryKey: "LogoYılSecimSirketler"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.yilSecimleri = satirlar;
+        });
     }
   },
   created() {
     this.KurBilgisiGetir();
+    this.LogoYilSecimGetir();
     var user = JSON.parse(localStorage.getItem("UserData"));
     this.userEmail = user.email;
   }
