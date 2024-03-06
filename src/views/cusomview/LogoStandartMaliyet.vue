@@ -1,6 +1,6 @@
  <template>
   <div>
-    <div class="vx-row">
+    <div class="vx-row" style="z-index:100">
       <div class="vx-col w-full lg:w-4/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-10/12">
@@ -268,12 +268,48 @@
                 </h5>
               </div>
             </div>
+
+            <div class="vx-row" style="margin-top:15px">
+              <div class="vx-col w-full lg:w-3/12" style="margin-top:0px;z-index:200 !important">
+                <h5 style="margin-top:5px;z-index:200 !important">Lisans Ücreti</h5>
+              </div>
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-switch v-model="yuzdelikSwitch" style="margin-top:3px; z-index:100 !important">
+                  <span slot="off">Kapalı</span>
+                  <span slot="on">Açık</span>
+                </vs-switch>
+              </div>
+              <div
+                class="vx-col w-full lg:w-2/12"
+                style="margin-top:0px;z-index:200 !important;text-align:right"
+                v-if="yuzdelikSwitch==true"
+              >
+                <h6 style="margin-top:5px;z-index:200 !important;">Yüzde (%)</h6>
+              </div>
+              <div class="vx-col w-full lg:w-2/12" v-if="yuzdelikSwitch==true">
+                <vs-input
+                  class="w-full"
+                  type="number"
+                  size="small"
+                  v-model="yuzdelikAlan"
+                  style="z-index:100 !important"
+                />
+              </div>
+              <div class="vx-col w-full lg:w-2/12" v-if="yuzdelikSwitch==true">
+                <vs-button
+                  color="danger"
+                  class="w-full"
+                  style="padding:5px;z-index:100 !important"
+                  @click="yuzdeEkle()"
+                >Yüzde Ekle</vs-button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top:0px">
+    <div class="vx-row" style="margin-top:-25px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="gelenData"
@@ -289,6 +325,7 @@
           column-resizing-mode="widget"
           height="650px"
           @row-updated="degerGuncelle"
+          style="z-index:-9999 !important"
         >
           <DxEditing
             :allow-updating="true"
@@ -1329,6 +1366,10 @@ export default {
       waitPopup: false,
       rowsData: [],
 
+      //yuzdelik
+      yuzdelikSwitch: false,
+      yuzdelikAlan: 0,
+
       // Satır Ekle Models
       addPopup: false,
       eklenecekUrun: "",
@@ -1346,6 +1387,75 @@ export default {
     };
   },
   methods: {
+    async yuzdeEkle() {
+      if (this.yuzdelikSwitch != true) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Yüzdelik hesap açık değil !",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+      if (
+        this.yuzdelikAlan == 0 ||
+        this.yuzdelikAlan == "" ||
+        this.yuzdelikAlan == null
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Yüzdelik Oran Sıfıra Eşit Olamaz !",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+
+      const yuzdelikArtis = 1 + this.yuzdelikAlan / 100;
+
+      if (
+        this.degerler.v1sonuc > 0 &&
+        this.degerler.v2sonuc > 0 &&
+        this.degerler.v3sonuc > 0 &&
+        this.degerler.v4sonuc > 0
+      ) {
+        this.degerler.v1sonuc *= yuzdelikArtis;
+        this.degerler.v1sonuc = this.degerler.v1sonuc.toFixed(2);
+        this.degerler.v1Adet *= yuzdelikArtis;
+        this.degerler.v1Adet = this.degerler.v1Adet.toFixed(4);
+
+        this.degerler.v2sonuc *= yuzdelikArtis;
+        this.degerler.v2sonuc = this.degerler.v2sonuc.toFixed(2);
+        this.degerler.v2Adet *= yuzdelikArtis;
+        this.degerler.v2Adet = this.degerler.v2Adet.toFixed(4);
+
+        this.degerler.v3sonuc *= yuzdelikArtis;
+        this.degerler.v3sonuc = this.degerler.v3sonuc.toFixed(2);
+        this.degerler.v3Adet *= yuzdelikArtis;
+        this.degerler.v3Adet = this.degerler.v3Adet.toFixed(4);
+
+        this.degerler.v4sonuc *= yuzdelikArtis;
+        this.degerler.v4sonuc = this.degerler.v4sonuc.toFixed(2);
+        this.degerler.v4Adet *= yuzdelikArtis;
+        this.degerler.v4Adet = this.degerler.v4Adet.toFixed(4);
+
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lisans Ücreti Eklendi.",
+          color: "success",
+          position: "top-center"
+        });
+      } else {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hesaplama Yapılmadan Yüzdelik artış eklenemez..!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+    },
+
     async taslakSil(data) {
       this.$vs.dialog({
         type: "confirm",
@@ -1465,6 +1575,8 @@ export default {
       this.hesaplar.pazarlamafx = 0;
       this.hesaplar.maliyetfx = 0;
 
+      this.yuzdelikAlan = 0;
+      this.yuzdelikSwitch = false;
       this.gelenData = new DataSource({
         store: new ArrayStore({
           data: null

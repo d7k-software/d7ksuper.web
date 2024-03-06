@@ -521,7 +521,8 @@ export default {
         {
           id: 16,
           text: "Sorgu Calistir Data Varsa Datadaki Maile Bildirim Gönder"
-        }
+        },
+        { id: 17, text: "Sorgu Calistir Makroya Gonder" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
