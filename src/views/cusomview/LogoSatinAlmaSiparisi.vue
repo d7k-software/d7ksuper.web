@@ -986,6 +986,10 @@ export default {
       console.log(this.secilenIsyeri); //  NR: "", AD: ""
       console.log(this.secilenBelgeNo); // Bu alana açıklama giriyorlarmış
       console.log(this.secilenEvrakNo); // bu alan sadece evrak güncellemede kullanılacak
+
+      // var sendModel={
+
+      // }
     },
     async vazgec() {
       this.secilenMusteri = {

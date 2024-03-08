@@ -1030,8 +1030,8 @@ export default {
           this.$vs.loading();
 
           var jsonmodel = {
-            MUSTERIADI: data.KOD,
-            MUSTERIKODU: data.AD,
+            MUSTERIADI: data.MUSTERIADI,
+            MUSTERIKODU: data.MUSTERIKODU,
             AD: data.AD,
             KOD: data.KOD,
             SF_UNIT: data.SF_UNIT,
