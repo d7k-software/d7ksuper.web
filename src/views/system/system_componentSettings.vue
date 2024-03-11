@@ -11,14 +11,13 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="popupAdd = true"
-          >Yeni Modül Ayarı Ekle</vs-button
-        >
+        >Yeni Modül Ayarı Ekle</vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="componentSettings"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -27,23 +26,12 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn
-              data-field="component.caption"
-              caption="Modül Adı"
-              :width="210"
-            />
-            <DxColumn
-              data-field="customer.caption"
-              caption="Müşteri Adı"
-              :width="130"
-            />
+            <DxColumn data-field="component.caption" caption="Modül Adı" :width="210" />
+            <DxColumn data-field="customer.caption" caption="Müşteri Adı" :width="130" />
             <DxColumn data-field="key" caption="Anahtar" />
             <DxColumn data-field="value" caption="Değer" />
-            <DxColumn
-              caption="İşlem"
-              cell-template="settingTemplate"
-              :width="130"
-            />
+            <DxColumn data-field="description" caption="Açıklama" />
+            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="130" />
 
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
@@ -85,21 +73,13 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Yeni Modül Ayarı Ekle"
-      height="auto"
-      :active.sync="popupAdd"
-    >
+    <vs-popup class="holamundo" title="Yeni Modül Ayarı Ekle" height="auto" :active.sync="popupAdd">
       <span>Modül</span>
       <v-select
         autocomplete
@@ -107,25 +87,20 @@
         :options="allComponentCaptions"
         :value="id"
         label="caption"
-      >
-      </v-select>
-      <vs-input
-        style="width: 100%"
-        label="Anahtar"
-        v-model="addComponentReq.key"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Değer"
-        v-model="addComponentReq.value"
+      ></v-select>
+      <vs-input style="width: 100%" label="Anahtar" v-model="addComponentReq.key" />
+      <vs-input style="width: 100%" label="Değer" v-model="addComponentReq.value" />
+      <vs-textarea
+        style="width: 100%;margin-top: 10px"
+        label="Açıklama"
+        v-model="addComponentReq.description"
       />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="addComponentSetting()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
     <vs-popup
       class="holamundo"
@@ -146,23 +121,19 @@
           :key="index"
         />
       </vs-select>
-      <vs-input
-        style="width: 100%"
-        label="Anahtar"
-        v-model="selectedCustomer.key"
-      />
-      <vs-input
-        style="width: 100%"
-        label="Değer"
-        v-model="selectedCustomer.value"
+      <vs-input style="width: 100%" label="Anahtar" v-model="selectedCustomer.key" />
+      <vs-input style="width: 100%" label="Değer" v-model="selectedCustomer.value" />
+      <vs-textarea
+        style="width: 100%;margin-top: 10px"
+        label="Açıklama"
+        v-model="selectedCustomer.description"
       />
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="updateComponentSetting()"
-        >Güncelle</vs-button
-      >
+      >Güncelle</vs-button>
     </vs-popup>
   </div>
 </template>
@@ -180,7 +151,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -198,6 +169,7 @@ export default {
         customerId: 0,
         key: "",
         value: "",
+        description: ""
       },
       isNavOpen: false,
       newsData: [],
@@ -207,15 +179,15 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       popupActivo: false,
-      popupAdd: false,
+      popupAdd: false
     };
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Home"
     };
   },
   methods: {
@@ -257,7 +229,7 @@ export default {
       );
       notify("Modül Ayarı Silindi", "success", 1500);
       this.getComponentSettings();
-    },
+    }
   },
   created() {
     this.getComponentSettings();
@@ -276,7 +248,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    "v-select": vSelect,
+    "v-select": vSelect
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -298,7 +270,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
