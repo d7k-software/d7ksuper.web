@@ -2045,6 +2045,35 @@
             ></DxColumn>
 
             <DxColumn data-field="SF_UNIT" caption="Birim" :allow-editing="false" />
+
+            <DxColumn
+              caption="İşlem"
+              :width="100"
+              alignment="center"
+              :fixed="true"
+              fixedPosition="right"
+              cell-template="settingTemplate"
+            />
+            <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
+              <div class="vx-row">
+                <div class="vx-col w-full">
+                  <vs-button
+                    color="warning"
+                    style="
+                            margin-left:-20px;                            
+                            padding: 0.2rem 1.7rem !important;
+                            padding-left: 0px !important;
+                            width: 40px;
+                          "
+                    @click="indirEtiketCikar(data.data)"
+                  >
+                    <vx-tooltip text="Etiket Çıkar" style="text-align: center; margin: auto">
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                    </vx-tooltip>
+                  </vs-button>
+                </div>
+              </div>
+            </template>
           </DxDataGrid>
         </div>
       </div>
@@ -2436,6 +2465,7 @@ import VueBarcode from "@chenfengyuan/vue-barcode";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
 import vSelect from "vue-select";
+
 function cleanInput(input) {
   // Özel karakterleri temizleme
   return input.replace(/[^a-zA-Z0-9_]/g, "");
@@ -2705,6 +2735,100 @@ export default {
   },
 
   methods: {
+    //
+    async indirEtiketCikar(data) {
+      var etiket = await this.etiketGetir("GetStok25T");
+      var printContent = await this.indirEtiketDuzenle(etiket, data);
+      printContent = printContent.replaceAll(" ", "");
+
+      var zplimageLink = await this.zplGetir(printContent);
+
+      var htmlticket =
+        "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+      htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(htmlticket);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    async zplGetir(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
+        etiketLabel
+      );
+    },
+    async indirEtiketDuzenle(etiket, satir) {
+      etiket = etiket.replaceAll(
+        "@SeriNo",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+      etiket = etiket.replaceAll(
+        "RefQrValue",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+
+      etiket = etiket.replaceAll(
+        "RefBarcodeValue",
+        satir.SERINO == undefined ? "" : satir.SERINO
+      );
+      etiket = etiket.replaceAll(
+        "@ProductCode",
+        satir.KOD == undefined ? "" : satir.KOD
+      );
+      etiket = etiket.replaceAll(
+        "@Ref03",
+        satir.VRI_NUM2 == undefined
+          ? ""
+          : moment(satir.VRI_NUM2).format("YYYY-MM-DD")
+      );
+      etiket = etiket.replaceAll(
+        "@Ref06",
+        satir.LOTNUMBER == undefined ? "" : satir.LOTNUMBER
+      );
+
+      etiket = etiket.replaceAll(
+        "@Ref04",
+        satir.SF_MIKTAR == undefined ? "" : satir.SF_MIKTAR
+      );
+      etiket = etiket.replaceAll(
+        "@Ref05",
+        satir.SF_UNIT == undefined ? "" : satir.SF_UNIT
+      );
+      if (satir.AD != undefined) {
+        if (satir.AD.length > 27) {
+          var ilkParca = satir.AD.substring(0, 27);
+          var ikinciParca = satir.AD.substring(27);
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            ilkParca == undefined ? "" : ilkParca
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            ikinciParca == undefined ? "" : ikinciParca
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            satir.AD == undefined ? "" : satir.AD
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            satir.AD == undefined ? "" : satir.AD
+          );
+        }
+      }
+      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
+      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
+      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
+      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
+      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
+      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
+      return etiket;
+    },
     // hem update hem insert kontrolu
     async aralikGuncelmi(data) {
       var request = {

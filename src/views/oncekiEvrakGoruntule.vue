@@ -167,7 +167,7 @@ import { DxToast } from "devextreme-vue/toast";
 import notify from "devextreme/ui/notify";
 import axios from "axios";
 import etiketServisi from "../etiketServisi.js";
-
+import moment from "moment";
 export default {
   components: {
     DxDataGrid,
@@ -185,7 +185,8 @@ export default {
     DxGrouping,
     DxFilterRow,
     DxHeaderFilter,
-    DxFilterPanel
+    DxFilterPanel,
+    moment
   },
   data() {
     return {
@@ -467,7 +468,7 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@Ref03",
-        satir.Ref03 == undefined ? "" : satir.Ref03
+        satir.Ref03 == undefined ? "" : moment(satir.Ref03).format("YYYY-MM-DD")
       );
       etiket = etiket.replaceAll(
         "@Ref04",
