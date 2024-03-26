@@ -2,14 +2,12 @@
   <div>
     <div v-if="comp.componentType == 12">
       <vs-alert color="danger" icon-pack="feather" icon="icon-info">
-        <span><strong>*</strong> işareti olan alanlar boş geçilemez.</span>
+        <span>
+          <strong>*</strong> işareti olan alanlar boş geçilemez.
+        </span>
       </vs-alert>
       <div class="options">
-        <div
-          class="option"
-          :key="dinamicFilter.name"
-          v-for="dinamicFilter in filters"
-        >
+        <div class="option" :key="dinamicFilter.name" v-for="dinamicFilter in filters">
           <vs-input
             v-if="dinamicFilter.type == 'text'"
             class="w-full"
@@ -29,8 +27,7 @@
             v-if="dinamicFilter.type == 'check'"
             v-model="dinamicFilter.value"
             style="width: 85% !important"
-            >{{ dinamicFilter.placeHolder }}</vs-checkbox
-          >
+          >{{ dinamicFilter.placeHolder }}</vs-checkbox>
           <v-select
             v-if="dinamicFilter.type == 'select'"
             v-model="dinamicFilter.value"
@@ -38,13 +35,13 @@
             :options="dinamicFilter.data"
             :placeholder="dinamicFilter.placeHolder"
           />
-          <span v-if="dinamicFilter.requ" class="req"><strong>*</strong></span>
+          <span v-if="dinamicFilter.requ" class="req">
+            <strong>*</strong>
+          </span>
         </div>
 
         <div class="option">
-          <vs-button class="mr-3 mb-2" width="100%" @click="applyFilter()"
-            >Listele</vs-button
-          >
+          <vs-button class="mr-3 mb-2" width="100%" @click="applyFilter()">Listele</vs-button>
         </div>
       </div>
     </div>
@@ -55,9 +52,7 @@
         <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
         <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
         <vs-button type="filled" @click="pagination(0)">TÜMÜ</vs-button>
-        <vs-button v-if="todoMood" type="filled" @click="showTodoStats()"
-          >İŞ DURUMLARI</vs-button
-        >
+        <vs-button v-if="todoMood" type="filled" @click="showTodoStats()">İŞ DURUMLARI</vs-button>
       </div>
     </div>
 
@@ -67,22 +62,15 @@
         <vs-button type="filled" @click="pagination(90)">3 AY</vs-button>
         <vs-button type="filled" @click="pagination(365)">1 YIL</vs-button>
         <vs-button type="filled" @click="pagination(1000)">TÜMÜ</vs-button>
-        <vs-button v-if="workMood" type="filled" @click="showWorkStats()"
-          >PROJELER</vs-button
-        >
+        <vs-button v-if="workMood" type="filled" @click="showWorkStats()">PROJELER</vs-button>
       </div>
     </div>
 
     <div class="vx-row" v-if="comp.key == 'MagazaGecmisSiparisler'">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <div
-          class="btn"
-          style="float: right !important; margin-bottom: 1% !important"
-        >
-          <vs-button @click="MagazaSiparisListele" style="width: 220px"
-            >Satışları Listele</vs-button
-          >
+        <div class="btn" style="float: right !important; margin-bottom: 1% !important">
+          <vs-button @click="MagazaSiparisListele" style="width: 220px">Satışları Listele</vs-button>
         </div>
       </div>
     </div>
@@ -102,18 +90,9 @@
       @exporting="onExporting"
     >
       <DxPaging :page-size="20" />
-      <DxPager
-        :show-page-size-selector="true"
-        :allowed-page-sizes="pageSizes"
-        :show-info="true"
-      />
+      <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
       <DxColumnFixing :enabled="true" />
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
+      <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
       <DxHeaderFilter :visible="true" />
@@ -123,11 +102,7 @@
       <DxExport :enabled="true" :allow-export-selected-data="true" />
       <DxSortByGroupSummaryInfo summary-item="count" />
       <DxSummary>
-        <DxTotalItem
-          column="BAKIYE"
-          summary-type="sum"
-          value-format="#,##0.##"
-        />
+        <DxTotalItem column="BAKIYE" summary-type="sum" value-format="#,##0.##" />
         <DxGroupItem
           column="STOK"
           summary-type="sum"
@@ -156,43 +131,29 @@
             v-if="data.data.DURUM == 'Borçlu Hesap'"
             class="flex items-center px-2 py-1 rounded"
           >
-            <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>
-            BORÇLU HESAP
+            <div class="h-3 w-3 rounded-full mr-2 bg-danger"></div>BORÇLU HESAP
           </span>
           <span
             v-if="data.data.DURUM == 'Alacaklı Hesap'"
             class="flex items-center px-2 py-1 rounded"
           >
-            <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>
-            ALACAKLI HESAP
+            <div class="h-3 w-3 rounded-full mr-2 bg-success"></div>ALACAKLI HESAP
           </span>
         </div>
       </template>
       <template #grfkPrintTemplate="{ data }">
         <div class="flex flex-wrap">
-          <vs-avatar
-            icon-pack="feather"
-            icon="icon-printer"
-            @click="printPage(data)"
-          />
+          <vs-avatar icon-pack="feather" icon="icon-printer" @click="printPage(data)" />
         </div>
       </template>
       <template #grfkTemplate="{ data }">
         <div class="flex flex-wrap">
           <vs-chip color="primary">
-            <vs-avatar
-              icon-pack="feather"
-              icon="icon-edit"
-              @click="openEdit(data)"
-            />
+            <vs-avatar icon-pack="feather" icon="icon-edit" @click="openEdit(data)" />
             <span>Düzenle</span>
           </vs-chip>
           <vs-chip color="primary">
-            <vs-avatar
-              icon-pack="feather"
-              icon="icon-delete"
-              @click="removeTask(data)"
-            />
+            <vs-avatar icon-pack="feather" icon="icon-delete" @click="removeTask(data)" />
             <span>Sil</span>
           </vs-chip>
         </div>
@@ -211,8 +172,8 @@
       </template>
       <template #startCountingTmp="{ data }">
         <div class="flex flex-wrap">
-          <vs-chip color="success" v-if="data.data.IsStart"> Aktif </vs-chip>
-          <vs-chip color="danger" v-else> Pasif </vs-chip>
+          <vs-chip color="success" v-if="data.data.IsStart">Aktif</vs-chip>
+          <vs-chip color="danger" v-else>Pasif</vs-chip>
         </div>
       </template>
       <template #todoProcTemp="{ data }">
@@ -423,12 +384,8 @@
       </template>
       <template #erpAktarildiMiTemplate="{ data }">
         <div class="flex flex-wrap">
-          <vs-chip transparent color="success" v-if="data.data.ErpAktarildimi">
-            Aktarıldı
-          </vs-chip>
-          <vs-chip transparent color="danger" v-if="!data.data.ErpAktarildimi">
-            Aktarılmadı
-          </vs-chip>
+          <vs-chip transparent color="success" v-if="data.data.ErpAktarildimi">Aktarıldı</vs-chip>
+          <vs-chip transparent color="danger" v-if="!data.data.ErpAktarildimi">Aktarılmadı</vs-chip>
         </div>
       </template>
     </DxDataGrid>
@@ -442,11 +399,7 @@
             <span>Sayım Adı</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-input
-              class="inputx"
-              placeholder="Sayım Adı"
-              v-model="selectedCount.Name"
-            />
+            <vs-input class="inputx" placeholder="Sayım Adı" v-model="selectedCount.Name" />
           </div>
         </div>
         <div class="vx-row mb-6">
@@ -473,9 +426,7 @@
 
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
-            <vs-button class="mr-3 mb-2" width="100%" @click="updateCounting()"
-              >Sayımı Düzenle</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="updateCounting()">Sayımı Düzenle</vs-button>
           </div>
         </div>
       </div>
@@ -488,11 +439,7 @@
             <span>İş Adı</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-input
-              class="w-full"
-              placeholder="İş Adı"
-              v-model="selectedTodo.WorkName"
-            />
+            <vs-input class="w-full" placeholder="İş Adı" v-model="selectedTodo.WorkName" />
           </div>
         </div>
         <div class="vx-row mb-6">
@@ -503,7 +450,7 @@
             <vs-select
               autocomplete
               class="selectExample"
-              label=""
+              label
               v-model="selectedStatus"
               width="100%"
             >
@@ -518,9 +465,7 @@
         </div>
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateTodo()"
-              >Düzenlemeyi Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateTodo()">Düzenlemeyi Kaydet</vs-button>
           </div>
         </div>
       </div>
@@ -533,10 +478,7 @@
             <span>Açıklama</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-textarea
-              placeholder="Açıklama"
-              v-model="selectedWork.Description"
-            />
+            <vs-textarea placeholder="Açıklama" v-model="selectedWork.Description" />
           </div>
         </div>
         <div class="vx-row mb-6">
@@ -549,28 +491,20 @@
         </div>
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()"
-              >Düzenlemeyi Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()">Düzenlemeyi Kaydet</vs-button>
           </div>
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="İş Durumları"
-      :active.sync="showTodoStatus"
-    >
+    <vs-popup class="holamundo" title="İş Durumları" :active.sync="showTodoStatus">
       <div id="data-list-list-view" class="data-list-container">
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-2/3 w-full">
             <vs-input class="w-full" placeholder="Durum" v-model="statName" />
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveTodoStatus()"
-              >Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveTodoStatus()">Kaydet</vs-button>
           </div>
         </div>
         <vs-table
@@ -593,9 +527,7 @@
             <tbody>
               <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                 <vs-td>
-                  <p class="product-name font-medium truncate">
-                    {{ tr.id }}
-                  </p>
+                  <p class="product-name font-medium truncate">{{ tr.id }}</p>
                 </vs-td>
 
                 <vs-td>
@@ -620,22 +552,14 @@
         </vs-table>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Proje Düzenle"
-      :active.sync="editWorkStatus"
-    >
+    <vs-popup class="holamundo" title="Proje Düzenle" :active.sync="editWorkStatus">
       <div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
             <span>Proje Adı</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-input
-              class="w-full"
-              placeholder="Proje Adı"
-              v-model="selectedEditWork.name"
-            />
+            <vs-input class="w-full" placeholder="Proje Adı" v-model="selectedEditWork.name" />
           </div>
           <br />
           <br />
@@ -653,8 +577,7 @@
               class="mr-3 mb-2"
               width="100%"
               @click="saveUpdateWorkStatus()"
-              >Düzenlemeyi Kaydet</vs-button
-            >
+            >Düzenlemeyi Kaydet</vs-button>
           </div>
         </div>
       </div>
@@ -666,9 +589,7 @@
             <vs-input class="w-full" placeholder="Proje" v-model="statName" />
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()"
-              >Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveWorkStatus()">Kaydet</vs-button>
           </div>
         </div>
         <vs-table
@@ -691,9 +612,7 @@
             <tbody>
               <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                 <vs-td>
-                  <p class="product-name font-medium truncate">
-                    {{ tr.id }}
-                  </p>
+                  <p class="product-name font-medium truncate">{{ tr.id }}</p>
                 </vs-td>
 
                 <vs-td>
@@ -754,7 +673,7 @@ import {
   DxPaging,
   DxTotalItem,
   DxSummary,
-  DxGroupItem,
+  DxGroupItem
 } from "devextreme-vue/data-grid";
 import { exportDataGrid } from "devextreme/excel_exporter";
 import ExcelJS from "exceljs";
@@ -775,7 +694,7 @@ import { Turkish } from "flatpickr/dist/l10n/tr.js";
 import * as lang from "vuejs-datepicker/src/locale";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -807,7 +726,7 @@ export default {
     DxTotalItem,
     DxSummary,
     DxGroupItem,
-    flatPickr,
+    flatPickr
   },
   data() {
     return {
@@ -852,18 +771,18 @@ export default {
       configdateTimePicker: {
         enableTime: true,
         dateFormat: "Y-m-d H:i",
-        locale: Turkish,
+        locale: Turkish
       },
-      filters: [],
+      filters: []
     };
   },
   watch: {
-    selected: function (val, old) {
+    selected: function(val, old) {
       if (val != null) {
         this.openCustomerSelect = false;
         this.selectedCustomer.customerName = val.AD;
       }
-    },
+    }
   },
   methods: {
     magazaGecmisSiparisSec(data) {
@@ -900,7 +819,7 @@ export default {
         notes: "",
         productName: "",
         customerMoldCode: "",
-        modifiedUser: "",
+        modifiedUser: ""
       };
       this.selected.id = data.data.Id;
       this.selected.secondaryId = data.data.SecondaryId;
@@ -930,12 +849,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -946,7 +865,7 @@ export default {
     printPage(data) {
       localStorage.setItem("PrintingData", JSON.stringify(data.data));
       let routeData = this.$router.resolve({
-        name: "printer",
+        name: "printer"
       });
       window.open(routeData.href, "_blank");
     },
@@ -963,7 +882,7 @@ export default {
     async editTodoClick(data) {
       this.selectedTodo = data.data;
       this.selectedStatus = this.todoStatutes.filter(
-        (s) => s.id == this.selectedTodo.Status.Id
+        s => s.id == this.selectedTodo.Status.Id
       )[0];
 
       this.selectedTodo.StatusId = this.selectedStatus.id;
@@ -1036,7 +955,7 @@ export default {
       this.$vs.loading();
 
       var response = await this.$http.post("v2/ToDo/CreateToDoStatus", {
-        Name: this.statName,
+        Name: this.statName
       });
       this.statName = "";
       this.initData();
@@ -1051,7 +970,7 @@ export default {
       this.$vs.loading();
 
       var response = await this.$http.post("v2/SpecialWork/CreateStatus", {
-        Name: this.statName,
+        Name: this.statName
       });
       this.statName = "";
       this.initData();
@@ -1076,7 +995,7 @@ export default {
         {
           name: this.selectedCount.Name,
           endTime: new Date(this.selectedCount.EndTime).toJSON(),
-          isVisible: this.selectedCount.IsVisible,
+          isVisible: this.selectedCount.IsVisible
         }
       );
 
@@ -1142,7 +1061,7 @@ export default {
           }, 0);
 
           notify("Sayım Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteTodo(data) {
@@ -1161,7 +1080,7 @@ export default {
           this.initData();
 
           notify("İş Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteWork(data) {
@@ -1180,7 +1099,7 @@ export default {
           this.initData();
 
           notify("İş Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteTodoStat(data) {
@@ -1201,7 +1120,7 @@ export default {
           this.initData();
 
           notify("Durum Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async deleteWorkStat(data) {
@@ -1222,7 +1141,7 @@ export default {
           this.initData();
 
           notify("Proje Silindi.", "success", 1000);
-        },
+        }
       });
     },
     async updateWorkStat(data) {
@@ -1232,14 +1151,14 @@ export default {
     async showCountingDetail(data) {
       let routeData = this.$router.resolve({
         name: "countingResult",
-        query: { Id: data.data.Id },
+        query: { Id: data.data.Id }
       });
       window.open(routeData.href, "_blank");
     },
     async showCountingSum(data) {
       let routeData = this.$router.resolve({
         name: "countingSumResult",
-        query: { Id: data.data.Id },
+        query: { Id: data.data.Id }
       });
       window.open(routeData.href, "_blank");
     },
@@ -1247,7 +1166,7 @@ export default {
     async mukayeseListesiAc(data) {
       let routeData = this.$router.resolve({
         name: "mukayeseListesi",
-        query: { Id: data.data.Id },
+        query: { Id: data.data.Id }
       });
       window.open(routeData.href, "_blank");
     },
@@ -1264,13 +1183,13 @@ export default {
             "v1/Graphic/Delete/" + data.data.Id
           );
           this.initData();
-        },
+        }
       });
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -1287,7 +1206,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -1311,7 +1230,7 @@ export default {
             this.$vs.notify({
               title: "Uyarı",
               text: "Zorunlu alanları doldurunuz.",
-              color: "warning",
+              color: "warning"
             });
             return;
           }
@@ -1359,7 +1278,9 @@ export default {
       if (this.comp.key == "MagazaGecmisSiparisler") {
       } else {
         this.$vs.loading();
+        //console.log(this.url);
         var response = await this.$http.get(this.url);
+        // console.log(response);
         await this.procData(response);
       }
     },
@@ -1393,11 +1314,11 @@ export default {
       }
 
       this.$vs.loading.close();
-    },
+    }
   },
   async created() {
     this.initData();
-  },
+  }
 };
 </script>
 

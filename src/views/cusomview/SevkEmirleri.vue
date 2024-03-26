@@ -274,7 +274,7 @@
             <DxColumn
               :width="100"
               data-field="SF_SEVKEMRIMIK"
-              caption="Sipariş Sevk Emri Miktarı"
+              caption="Sevk Emri Miktarı"
               alignment="right"
               format="#,##0.###"
               data-type="number"
@@ -755,13 +755,15 @@ export default {
     },
     async tumunukaydet() {
       this.seciliPopup = false;
-
       var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
-      var liste = this.detaySource.store()._array;
+      var satirlar = this.detaySource.store()._array;
       var syc = await this.sayac();
       syc = "SE" + syc;
-      this.detaySource.store()._array.forEach(async s => {
-        if (s.BAKIYE_MIKTAR == 0 || s.BAKIYE_MIKTAR < 0) {
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        //
+        if (satir.BAKIYE_MIKTAR == 0 || satir.BAKIYE_MIKTAR < 0) {
           this.$vs.loading.close();
           this.seciliPopup = false;
           this.$vs.notify({
@@ -773,7 +775,8 @@ export default {
           this.$vs.loading.close();
           return;
         }
-        if (s.SF_SEVKEMRIMIK == s.BAKIYE_MIKTAR) {
+        //
+        if (satir.SF_SEVKEMRIMIK == satir.BAKIYE_MIKTAR) {
           this.$vs.loading.close();
           this.seciliPopup = false;
           this.$vs.notify({
@@ -785,22 +788,12 @@ export default {
           this.$vs.loading.close();
           return;
         }
-        var KalanMik = s.BAKIYE_MIKTAR - s.SF_SEVKEMRIMIK;
+        var KalanMik = satir.BAKIYE_MIKTAR - satir.SF_SEVKEMRIMIK;
 
-        // for (var i = 0; i < liste.length; i++) {
-        //   var satir = liste[i];
-        //   var izinliStok =
-        //     satir.STOK_MIKTAR - satir.OLUSTURULMUS_SEVKEMRI_MIKTAR;
-        //   if (KalanMik > izinliStok) {
-        //     this.$vs.notify({
-        //       title: "Hata",
-        //       text: "Yeterli Stok Mevcut Değil",
-        //       color: "danger",
-        //       position: "top-center"
-        //     });
-        //     return;
-        //   }
-        // }
+        satir.SF_SEVKEMRIMIK = Number(satir.SF_SEVKEMRIMIK) + Number(KalanMik);
+
+        satir.SEVK_EMRI_BAKIYE_MIKTAR =
+          Number(satir.SEVK_EMRI_BAKIYE_MIKTAR) - Number(KalanMik);
 
         var request = {
           queryKey: "SevkEmriSiparisGir",
@@ -811,7 +804,7 @@ export default {
             },
             {
               key: "@ARTNO",
-              value: s.ARTNO.toString()
+              value: satir.ARTNO.toString()
             },
             {
               key: "@MIKTAR",
@@ -830,19 +823,21 @@ export default {
 
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then(response => {
+          .then(async response => {
             this.$vs.loading.close();
-            if (response.status == 200) {
-              s.SF_SEVKEMRIMIK = s.SF_SEVKEMRIMIK + KalanMik;
-              s.SEVK_EMRI_BAKIYE_MIKTAR = s.SEVK_EMRI_BAKIYE_MIKTAR - KalanMik;
 
+            if (response.status == 200) {
               var evrak = this.detaySource.store()._array[0].EVRAKNO;
+
               var kontrol = this.dataSource
                 .store()
                 ._array.filter(s => evrak == s.EVRAKNO);
+
               if (kontrol.length > 0) {
                 this.editTumunuKaydetStatuDegis(kontrol[0]);
               }
+
+              this.detaySource.reload();
 
               this.$vs.notify({
                 title: "Başarılı",
@@ -861,7 +856,8 @@ export default {
             });
             this.$vs.loading.close();
           });
-      });
+      }
+
       this.aciklamaEkle(syc);
     },
     async editTumunuKaydetStatuDegis(kontrol) {

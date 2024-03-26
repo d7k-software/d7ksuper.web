@@ -51,6 +51,8 @@
                     <vs-dropdown-item
                       @click="GridAyarlariniTemizle(tab.icon)"
                     >Grid Ayarlarını Temizle</vs-dropdown-item>
+
+                    <vs-dropdown-item @click="DinamikTabloDuzenle(tab.icon)">Tablo Ayarları Düzenle</vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
@@ -85,6 +87,31 @@
             >{{ tab.title }}</span>
           </slot>
         </transition>
+        <vs-popup class="holamundo" title="Evrak Satırları" :active.sync="detayPopup">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <AceEditor
+                style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+                v-model="userSettingJson"
+                height="800px"
+                width="600px"
+                lang="sql"
+                :theme="themeSelect"
+                :options="{
+                tabSize: 4,
+                showPrintMargin: false,
+                useWorker: true,
+              }"
+              />
+            </div>
+          </div>
+          <div class="vx-row" style="margin-top:20px">
+            <div class="vx-col w-full lg:w-10/12"></div>
+            <div class="vx-col w-full lg:w-2/12">
+              <vs-button @click="DinamikTabloKaydet()">Kaydet</vs-button>
+            </div>
+          </div>
+        </vs-popup>
       </div>
     </a>
   </li>
@@ -97,12 +124,21 @@ import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
 import etiketServisi from "../etiketServisi";
+
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/mode/sql";
+import "brace/theme/kuroir";
+import "brace/theme/xcode";
+import "brace/theme/dreamweaver";
 var emitter = require("tiny-emitter/instance");
 export default {
   name: "wizard-step",
   components: {
     EtiketSecmePopup,
-    OncekiEvrakPopup
+    OncekiEvrakPopup,
+    AceEditor
   },
   props: {
     tab: {
@@ -124,7 +160,11 @@ export default {
     etiketler: [],
     evraklar: [],
     aktifPopupAc: false,
-    oncekiEvrakPopup: false
+    oncekiEvrakPopup: false,
+    userSettingJson: "",
+    detayPopup: false,
+    sendComponentKey: "",
+    themeSelect: "xcode"
   }),
   created() {
     var self = this;
@@ -133,6 +173,35 @@ export default {
     });
   },
   methods: {
+    async DinamikTabloDuzenle(componentKey) {
+      this.userSettingJson = "";
+      this.sendComponentKey = "";
+
+      var response = await this.$http.get(
+        "v1/Dynamic/GetAll?queryKey=" + componentKey
+      );
+
+      this.userSettingJson = response.data.data.userSetting;
+      this.sendComponentKey = componentKey;
+      this.detayPopup = true;
+
+      // await this.procData(response);
+    },
+    async DinamikTabloKaydet() {
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      //JSON.stringify(this.userSettingJson)
+      var request = {
+        userId: uData.id,
+        componentKey: this.sendComponentKey,
+        settingText: this.userSettingJson
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+      this.detayPopup = false;
+    },
+    //
     async EvrakYazdir(componentKey) {
       var etiketResult = await this.$http.get(
         "v1/User/GetLabelByKomps?kompKey=" + componentKey
@@ -140,6 +209,7 @@ export default {
       this.etiketler = etiketResult.data.data;
       this.aktifPopupAc = true;
     },
+
     // bu droppdown kısmı kullanımı icin
     async EvrakGoruntule(data) {
       var dataModel = etiketServisi.bilgiGetir();

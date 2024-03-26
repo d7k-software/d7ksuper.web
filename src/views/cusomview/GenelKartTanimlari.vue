@@ -1,421 +1,371 @@
 <template>
-  <div class="">
-    <!-- butonlar grup -->
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12">
+  <div class>
+    <div class="vx-row" style="margin: 0">
+      <div class="vx-col w-full sm:w-2/12">
         <div class="vx-row">
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
-            <vs-button
-              color="orange"
-              icon="icon-chevrons-left"
-              icon-pack="feather"
-              class="lg:w-full"
-              @click="IlkEvrakaGit"
-            ></vs-button>
+          <div class="vx-col w-full sm:w-6/12">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="orange"
+                  icon="icon-chevrons-left"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="ilkEvrakaGit"
+                ></vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="orange"
+                  icon="icon-chevrons-right"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="sonEvrakaGit"
+                ></vs-button>
+              </div>
+            </div>
+            <div class="vx-row" style="margin-top: 5px !important">
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="#ff7c00"
+                  icon="icon-chevron-left"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="birOncekiEvrakaGit"
+                ></vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="#ff7c00"
+                  icon="icon-chevron-right"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="birSonrakiEvrakaGit"
+                ></vs-button>
+              </div>
+            </div>
           </div>
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+
+          <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
-              color="orange"
-              icon="icon-chevrons-right"
-              icon-pack="feather"
-              class="lg:w-full"
-              @click="SonEvrakaGit"
-            ></vs-button>
-          </div>
-        </div>
-        <div class="vx-row" style="margin-top: 3% !important">
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
-            <vs-button
-              color="#ff7c00"
-              icon="icon-chevron-left"
-              icon-pack="feather"
-              class="lg:w-full"
-              @click="BirOncekiEvrakaGit"
-            ></vs-button>
-          </div>
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
-            <vs-button
-              color="#ff7c00"
-              icon="icon-chevron-right"
-              icon-pack="feather"
-              class="lg:w-full"
-              @click="BirSonrakiEvrakaGit"
-            ></vs-button>
+              color="success"
+              class="w-full"
+              size="small"
+              style="height: 83px; padding: 0"
+              @click="temizleTezgah"
+            >
+              <feather-icon icon="MinusCircleIcon"></feather-icon>
+              <br />Operator Temizle
+            </vs-button>
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-row" style="">
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+
+      <div class="vx-col w-full sm:w-2/12">
+        <div class="vx-row" style>
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="success"
-              class="lg:w-full"
+              class="w-full"
+              size="small"
               style="height: 83px; padding: 0"
-              @click="yeniKart"
-            >
-              <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />
-              Yeni {{ degiskenBaslik }}</vs-button
-            >
-          </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
-            <vs-button
-              color="success"
-              class="lg:w-full"
-              style="height: 83px; padding: 0"
-              @click="kaydet"
+              @click="kaydet()"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet</vs-button
-            >
+              <br />Kaydet
+            </vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="danger"
-              class="lg:w-full"
+              class="w-full"
+              size="small"
               style="height: 83px !important; padding: 0"
-              @click="EvrakSil"
-              ><feather-icon icon="Trash2Icon"></feather-icon>
-              <br />Sil</vs-button
+              @click="
+                () => {
+                  silPopup = true;
+                }
+              "
             >
+              <feather-icon icon="Trash2Icon"></feather-icon>
+              <br />Sil
+            </vs-button>
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row">
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="margin-left: 1% !important"
-          >
-            <div class="vx-col w-full">
-              <h4>{{ degiskenBaslik }} Kodu</h4>
-              <br />
-            </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
-              v-model="TABLE.KOD"
-            />
+
+      <div class="vx-col w-full sm:w-8/12">
+        <div class="vx-row" style="margin: 0 !important">
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-input label="Operator No" v-model="IMLT01.KOD" class="w-full" />
           </div>
-          <div class="vx-col w-full lg:w-8/12">
-            <div class="vx-col w-full">
-              <h4>{{ degiskenBaslik }} Adı</h4>
-              <br />
-            </div>
+          <div class="vx-col w-full lg:w-6/12">
             <div class="w-full">
               <vs-input
-                v-model="TABLE.AD"
-                label=""
+                v-model="IMLT01.AD"
+                label="Operator Adı"
                 class="w-full"
                 autocomplete="nope"
               />
             </div>
           </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-button
+              style="margin-top: 20px"
+              color="success"
+              class="w-full"
+              icon-pack="feather"
+              icon="icon-refresh-ccw"
+              @click="listele()"
+            >Listele</vs-button>
+          </div>
         </div>
       </div>
     </div>
 
-    <vs-divider />
-    <div v-if="comp.key == 'DepoTanimlari'">
-      <div class="vx-row">
-        <vs-button
-          color="success"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK20')"
+    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
+      <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
+        <DxDataGrid
+          :data-source="dataSource"
+          :show-row-lines="true"
+          :show-borders="true"
+          :column-auto-width="true"
+          :word-wrap-enabled="false"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :remote-operations="false"
         >
-          Bu Depoyu Üretim Fişinde Varsayılan Üretim Deposu Olarak Ata
-        </vs-button>
-        <feather-icon
-          class="vx-col lg:w-1/9"
-          icon="MoreHorizontalIcon"
-        ></feather-icon>
-        <vs-button
-          color="orange"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('IMALATAMBCODE', 'STOK20')"
-        >
-          Bu Depoyu Üretim Fişinde Varsayılan Tüketim Deposu Olarak Ata
-        </vs-button>
-      </div>
-      <br />
-      <div class="vx-row">
-        <vs-button
-          color="blue"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK60')"
-        >
-          Bu Depoyu Varsayılan Sevkiyat Deposu Olarak Ata
-        </vs-button>
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxPaging :enabled="true" />
+          <DxColumnFixing :enabled="true" />
+          <DxColumnChooser :enabled="true" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="true"
+            mode="cell"
+            :allow-deleting="false"
+            :use-icons="true"
+          />
+          <DxGroupPanel :visible="true" />
+          <DxGrouping :auto-expand-all="false" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn data-field="KOD" caption="Operator No" alignment="left" :allow-editing="false" />
+          <DxColumn data-field="AD" caption="Operator Adı" alignment="left" :allow-editing="false" />
 
-        <feather-icon
-          class="vx-col lg:w-1/9"
-          icon="MoreHorizontalIcon"
-        ></feather-icon>
+          <DxColumn width="180px" caption="işlemler" :allow-editing="false" cell-template="istem" />
 
-        <vs-button
-          color="red"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK29I')"
-        >
-          Bu Depoyu Varsayılan Satış İade Deposu Olarak Ata
-        </vs-button>
-      </div>
-      <br />
-      <div class="vx-row">
-        <vs-button
-          color="green"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK29')"
-        >
-          Bu Depoyu Varsayılan Satınalma Deposu Olarak Ata
-        </vs-button>
-        <feather-icon
-          class="vx-col lg:w-1/9"
-          icon="MoreHorizontalIcon"
-        ></feather-icon>
-        <vs-button
-          color="red"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK60I')"
-        >
-          Bu Depoyu Varsayılan Satınalma İade Deposu Olarak Ata
-        </vs-button>
-      </div>
-      <br />
-      <div class="vx-row">
-        <vs-button
-          color="green"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK24')"
-        >
-          Bu Depoyu Varsayılan Stok Giriş Deposu Olarak Ata
-        </vs-button>
-        <feather-icon
-          class="vx-col lg:w-1/9"
-          icon="MoreHorizontalIcon"
-        ></feather-icon>
-        <vs-button
-          color="green"
-          class="vx-col lg:w-4/9"
-          @click="VarsayilanAta('AMBCODE', 'STOK21')"
-        >
-          Bu Depoyu Varsayılan Stok Çıkış Deposu Olarak Ata
-        </vs-button>
+          <template #istem="{ data }">
+            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+              <!-- Stok Düzenle -->
+              <vx-tooltip text="Tezgah Bilgileri" style="margin-left: 5px; margin-right: 5px">
+                <vs-button
+                  radius
+                  size="small"
+                  color="warning"
+                  @click="evrakYukle(data.data.KOD, '')"
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-arrow-up"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
+        </DxDataGrid>
       </div>
     </div>
+
+    <!-- SİL POPUP -->
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
+      <div class="text" style="margin: 5% !important">
+        <p style="text-align: center !important">
+          <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
+        </p>
+      </div>
+
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="success" type="border" class="w-full" @click="tezgahSil()">Evet</vs-button>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
-
 <script>
 import {
   DxDataGrid,
   DxColumn,
-  DxSummary,
-  DxTotalItem,
   DxExport,
-  DxSelection,
   DxGroupPanel,
   DxGrouping,
   DxFilterRow,
-  DxLoadPanel,
-  DxMasterDetail,
   DxColumnFixing,
-  DxStateStoring,
   DxHeaderFilter,
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling,
-  DxEditing,
-  DxFormat,
-  DxLookup,
-  DxToolbar,
-  DxItem,
+  DxEditing
 } from "devextreme-vue/data-grid";
-import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
-import { DxPopup } from "devextreme-vue/popup";
-import { DxScrollView } from "devextreme-vue/scroll-view";
-import { exportDataGrid } from "devextreme/excel_exporter";
-import ExcelJS from "exceljs";
-import saveAs from "file-saver";
-import DxButton from "devextreme-vue/button";
-import DxCheckBox from "devextreme-vue/check-box";
-import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
-import DxDateBox from "devextreme-vue/date-box";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
-import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
-import moment from "moment";
-import GrupPopup from "../grupPopup.vue";
-import DxList from "devextreme-vue/list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import Field from "./customSelect/Field";
-import Item from "./customSelect/Item";
-
-import DxSelectBox from "devextreme-vue/select-box";
-import DxTextArea from "devextreme-vue/text-area";
-import DxTextBox from "devextreme-vue/text-box";
-import { DxDropDownOptions } from "devextreme-vue/lookup";
-
-var emitter = require("tiny-emitter/instance");
-import {
-  DxValidator,
-  DxRequiredRule,
-  DxCompareRule,
-  DxEmailRule,
-  DxPatternRule,
-  DxStringLengthRule,
-  DxRangeRule,
-  DxAsyncRule,
-} from "devextreme-vue/validator";
-import vSelect from "vue-select";
-import axios from "axios";
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
+import yaziciServisi from "../../yaziciServisi";
 export default {
   props: ["url", "comp"],
   components: {
-    DxList,
-    DxCheckBox,
-    DxPopup,
-    GrupPopup,
-    DxScrollView,
-    DxDropDownOptions,
-    vSelect,
-    Field,
-    Item,
-    DxSelectBox,
-    DxTextArea,
-    DxTextBox,
-    DxButton,
-    FormWizard,
-    TabContent,
     DxDataGrid,
-    DxDateBox,
-    DateBox,
     DxColumn,
-    DxSummary,
-    DxTotalItem,
     DxExport,
-    DxSelection,
     DxGroupPanel,
     DxGrouping,
     DxFilterRow,
-    DxFormat,
-    DxLoadPanel,
-    DxMasterDetail,
     DxColumnFixing,
-    DxStateStoring,
     DxHeaderFilter,
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
     DxPaging,
     DatePicker,
-    DxScrolling,
-    DxEditing,
-    DxLookup,
-    DxToolbar,
-    DxItem,
-    DxValidator,
-    DxRequiredRule,
-    DxCompareRule,
-    DxEmailRule,
-    DxPatternRule,
-    DxStringLengthRule,
-    DxRangeRule,
-    DxAsyncRule,
+    DxEditing
   },
   data() {
     return {
-      TABLE: {
-        KOD: "",
-        AD: "",
-      },
-      popupAdd: false,
+      pageSizes: [50, 100, 200, 500],
+
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
       kriterler1: {},
-      oncekievrakno: "",
-      selected: "",
-      modul: this.comp.key == "OperatorTanimlari" ? "PERS00I" : "GDEF00",
-      sorguicinmodul:
-        this.comp.key == "OperatorTanimlari" ? "PERS00" : "GDEF00",
-      degiskenBaslik:
-        this.comp.key == "OperatorTanimlari" ? "Operatör" : "Depo",
-      options: [],
-      languages: lang,
-      selectedItemKeys: [],
+      option: [],
+      IMLT01: {
+        KOD: "",
+        AD: ""
+      },
+      silPopup: false,
+      oncekievrakno: ""
     };
   },
 
   methods: {
-    async yeniKart() {
-      this.EkranTemizle();
+    async listele() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
 
-      var jsonmodel = {
-        MODUL: this.modul
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "OperatorBilgileriListele"
       };
-      var jsonconvert = JSON.stringify(jsonmodel);
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı",
+              text: "İşlem Başarılı"
+            });
+
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+
+    closePopup() {
+      this.silPopup = false;
+    },
+    async tezgahSil() {
+      if (this.IMLT01.KOD == "") {
+        notify(
+          "Silmek İstediğiniz Operator Değerlerini  Seçiniz ",
+          "error",
+          2000
+        );
+        return;
+      }
+      this.oncekievrakno = this.IMLT01.KOD;
+      var kriterler2 = {
+        ModulName: "IMLT01",
+        DocNo: this.IMLT01.KOD
+      };
 
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "YeniKartOlustur",
+        JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil"
       };
-
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-
-
-      var responseM = JSON.parse(response0.data.data);
+      var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
-      if (responseM.result == true) {
-        this.TABLE.KOD = responseM.data;
-      } else {
+      if (response.result == false) {
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: responseM.message,
+          text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
+      } else {
+        this.ekranTemizle();
+        this.closePopup();
       }
     },
     async kaydet() {
+      if (this.IMLT01.AD == "") {
+        notify("Operator Adı Boş Olamaz!", "error", 2222);
+        return;
+      }
+      if (this.IMLT01.KOD == "") {
+        notify("Operator No Boş Olamaz!", "error", 2222);
+        return;
+      }
+
       var jsonmodel = {
-        modul: this.modul,
-        KOD: this.TABLE.KOD,
-        AD: this.TABLE.AD,
+        KOD: this.IMLT01.KOD,
+        AD: this.IMLT01.AD
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -423,149 +373,86 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "GenelKartOlustur",
+        MacroKey: "PERS00Olustur"
       };
 
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-
+      this.$vs.loading.close();
       var response = JSON.parse(response0.data.data);
       this.$vs.loading.close();
       if (response == null) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
+          text: "Operator İşlenirken Hata Oluştu.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         return;
       }
 
       if (response.result == false) {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
           text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       } else {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "success",
           title: "Başarılı",
           text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
-        this.EvrakYukle(this.TABLE.KOD, "");
+        this.evrakYukle(response.data, "");
       }
     },
-    async VarsayilanAta(deger0, table) {
-      if (this.TABLE.KOD == "") {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Önce atama yapmak istediğiniz depoyu seçiniz.",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        return;
-      }
-      var kriterler78 = {
-        modul: table,
-        talep: deger0,
-        deger: this.TABLE.KOD,
-      };
+    async temizleTezgah() {
+      this.ekranTemizle();
+    },
+    async ekranTemizle() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.IMLT01.AD = "";
+      this.IMLT01.KOD = "";
+    },
 
-      var request = {
-        FunctionName: "VarsayilanAta",
-        MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler78),
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
+    async ilkEvrakaGit() {
+      this.evrakYukle("", "ilkevrak");
     },
-    async EvrakSil(deger) {
-      this.oncekievrakno = this.TABLE.KOD;
-      var kriterler2 = {
-        ModulName: this.modul,
-        DocNo: this.TABLE.KOD,
-      };
-
-      var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler2),
-      };
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      } else {
-        this.EkranTemizle();
-      }
+    async sonEvrakaGit() {
+      this.evrakYukle("", "sonevrak");
     },
-    async EkranTemizle() {
-      this.TABLE.KOD = "";
-      this.TABLE.AD = "";
-    },
-    async IlkEvrakaGit() {
-      this.EvrakYukle("", "ilkevrak");
-    },
-    async SonEvrakaGit() {
-      this.EvrakYukle("", "sonevrak");
-    },
-    async BirOncekiEvrakaGit() {
-      var evrakno = this.TABLE.KOD;
-      if (this.TABLE.KOD == "") {
+    async birOncekiEvrakaGit() {
+      var evrakno = this.IMLT01.KOD;
+      if (this.IMLT01.KOD == "") {
         evrakno = this.oncekievrakno;
       }
-      this.EvrakYukle(evrakno, "bironceki");
+      this.evrakYukle(evrakno, "bironceki");
     },
-    async BirSonrakiEvrakaGit() {
-      var evrakno = this.TABLE.KOD;
-      if (this.TABLE.KOD == "") {
+    async birSonrakiEvrakaGit() {
+      var evrakno = this.IMLT01.KOD;
+      if (this.IMLT01.KOD == "") {
         evrakno = this.oncekievrakno;
       }
-      this.EvrakYukle(evrakno, "birsonraki");
+      this.evrakYukle(evrakno, "birsonraki");
     },
-    async EvrakYukle(evrakno, islem) {
-      this.$vs.loading();
-      this.EkranTemizle();
-
+    async evrakYukle(evrakno, islem) {
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: this.sorguicinmodul,
-          queryKey: "SonKodGetir",
+          metin1: "IMLT01",
+          queryKey: "SonKodGetir" /* son evrak için */
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -573,26 +460,27 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLE.KOD = deger[0].KOD.trim();
+          this.IMLT01.KOD = deger[0].KOD;
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: this.sorguicinmodul,
-          queryKey: "IlkKodGetir",
+          metin1: "IMLT01",
+          queryKey: "IlkKodGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
+
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLE.KOD = deger[0].KOD.trim();
+          this.IMLT01.KOD = deger[0].KOD;
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: this.sorguicinmodul,
+          metin1: "IMLT01",
           metin2: evrakno,
-          queryKey: "BirOncekiKodGetir",
+          queryKey: "BirOncekiKodGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -600,13 +488,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLE.KOD = deger[0].KOD.trim();
+          this.IMLT01.KOD = deger[0].KOD;
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: this.sorguicinmodul,
+          metin1: "IMLT01",
           metin2: evrakno,
-          queryKey: "BirSonrakiKodGetir",
+          queryKey: "BirSonrakiKodGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -614,128 +502,46 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLE.KOD = deger[0].KOD.trim();
+          this.IMLT01.KOD = deger[0].KOD;
         }
       } else if (islem == "") {
-        this.TABLE.KOD = evrakno;
+        this.IMLT01.KOD = evrakno;
       }
 
-      if (evrakno != "" && this.TABLE.KOD == "") {
-        this.TABLE.KOD = evrakno;
+      if (evrakno != "" && this.IMLT01.KOD == "") {
+        this.IMLT01.KOD = evrakno;
       }
 
-      if (this.TABLE.KOD != "") {
+      if (this.IMLT01.KOD != "") {
         this.kriterler1 = {
-          metin1: this.TABLE.KOD,
-          metin2: this.sorguicinmodul,
-          queryKey: this.sorguicinmodul + "Getir",
+          metin1: this.IMLT01.KOD,
+          queryKey: "OperatorBilgileriGetir"
         };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
 
-        var degerE = JSON.parse(response.data.data.dataJson);
-        this.TABLE.AD = degerE[0].AD;
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(async response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+              var evrak = JSON.parse(response.data.data.dataJson);
+
+              this.IMLT01.AD = evrak[0].AD;
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center"
+            });
+          });
       }
 
-      this.$vs.loading.close();
-    },
-    async satirEkle() {
-      this.popupAdd = true;
-    },
+      yaziciServisi.evrakSec(this.IMLT01.KOD, this.comp.key, this.$http);
+    }
   },
-  created() {},
+  created() {}
 };
 </script>
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-.ColumnsAutomatic {
-  background-color: gray;
-}
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-<style>
-#data-grid-demo {
-  min-height: 700px;
-}
-
-#gridDeleteSelected {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  margin: 1px;
-  top: 0;
-}
-
-#gridDeleteSelected .dx-button-text {
-  line-height: 0;
-}
-
-.options {
-  padding: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-}
-</style>
