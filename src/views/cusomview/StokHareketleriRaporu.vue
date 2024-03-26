@@ -12,21 +12,13 @@
           padding-bottom: 5px;
         "
       >
-        <div
-          class="vx-row w-full"
-          style="width: 100%; margin-left: 0px; margin-top: 0px"
-        >
+        <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 0px">
           <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
             <div class="w-full">
               <span>Stok Kodu</span>
             </div>
             <div class="w-full">
-              <vs-input
-                v-model="stokkodu"
-                label=""
-                class="w-full"
-                autocomplete="nope"
-              />
+              <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
@@ -34,12 +26,7 @@
               <span>Stok Adı</span>
             </div>
             <div class="w-full">
-              <vs-input
-                v-model="stokadi"
-                label=""
-                class="w-full"
-                autocomplete="nope"
-              />
+              <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
@@ -58,13 +45,9 @@
               />
 
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
-                <span class="span-text-validation"> .</span>
+                <span class="span-text-validation">.</span>
               </div>
             </div>
           </div>
@@ -84,20 +67,16 @@
               />
 
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
-                <span class="span-text-validation"> .</span>
+                <span class="span-text-validation">.</span>
               </div>
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
             <div class="w-full">
-              <span> . </span>
+              <span>.</span>
             </div>
             <vs-button width="100%" @click="ListeleClick2()">LİSTELE</vs-button>
           </div>
@@ -189,7 +168,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -208,7 +187,7 @@ import notify from "devextreme/ui/notify";
 import moment from "moment";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export default {
@@ -239,7 +218,7 @@ export default {
     DxPager,
     DxPaging,
     DatePicker,
-    DxScrolling,
+    DxScrolling
   },
   data() {
     return {
@@ -264,7 +243,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 500 },
+        offset: { y: 500 }
       },
       stokkodu: "",
       stokadi: "",
@@ -272,7 +251,7 @@ export default {
       tarih2: null,
       popupActivo: false,
       popupAdd: false,
-      languages: lang,
+      languages: lang
     };
   },
 
@@ -308,7 +287,7 @@ export default {
 
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "StokHareketleriRaporuListele",
+        queryKey: "StokHareketleriRaporuListele"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -320,9 +299,9 @@ export default {
       //this.$vs.loading.close();
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -339,7 +318,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -354,11 +333,11 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    },
+    }
   },
   created() {
     this.initTable();
-  },
+  }
 };
 
 function dateConvert(deger) {

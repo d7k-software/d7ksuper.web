@@ -90,19 +90,18 @@
         <vs-popup class="holamundo" title="Evrak Satırları" :active.sync="detayPopup">
           <div class="vx-row">
             <div class="vx-col w-full">
-              <AceEditor
-                style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+              <vue-json-pretty
                 v-model="userSettingJson"
-                height="800px"
-                width="600px"
-                lang="sql"
-                :theme="themeSelect"
-                :options="{
-                tabSize: 4,
-                showPrintMargin: false,
-                useWorker: true,
-              }"
+                :deep="4"
+                :show-double-quotes="true"
+                :show-line="true"
+                :show-line-number="true"
+                :editable="true"
+                editable-trigger="click"
               />
+
+              <!-- <TextEditor :dataSource="userSettingJson" height="400px" /> -->
+              <!-- <vue-json-pretty :data="userSettingJson" :editable="true" /> -->
             </div>
           </div>
           <div class="vx-row" style="margin-top:20px">
@@ -132,13 +131,24 @@ import "brace/mode/sql";
 import "brace/theme/kuroir";
 import "brace/theme/xcode";
 import "brace/theme/dreamweaver";
+import "brace/mode/json";
+import VueJsonPretty from "vue-json-pretty";
+import "vue-json-pretty/lib/styles.css";
+
+import TextEditor from "vue-json-editor-z";
+import "vue-json-editor-z/dist/styles.css";
+import "perfect-scrollbar/css/perfect-scrollbar.css"; // perfect-scrollbar
+
+// Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
 export default {
   name: "wizard-step",
   components: {
     EtiketSecmePopup,
     OncekiEvrakPopup,
-    AceEditor
+    AceEditor,
+    VueJsonPretty,
+    TextEditor
   },
   props: {
     tab: {
@@ -164,7 +174,7 @@ export default {
     userSettingJson: "",
     detayPopup: false,
     sendComponentKey: "",
-    themeSelect: "xcode"
+    themeSelect: "brace"
   }),
   created() {
     var self = this;
@@ -177,23 +187,35 @@ export default {
       this.userSettingJson = "";
       this.sendComponentKey = "";
 
-      var response = await this.$http.get(
-        "v1/Dynamic/GetAll?queryKey=" + componentKey
-      );
-
-      this.userSettingJson = response.data.data.userSetting;
-      this.sendComponentKey = componentKey;
-      this.detayPopup = true;
+      this.$http
+        .get("v1/Dynamic/GetAll?queryKey=" + componentKey)
+        .then(response => {
+          if (response.status == 200) {
+            this.detayPopup = true;
+            this.userSettingJson = JSON.parse(response.data.data.userSetting);
+            this.sendComponentKey = componentKey;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
 
       // await this.procData(response);
     },
+
     async DinamikTabloKaydet() {
       const uData = JSON.parse(localStorage.getItem("UserData"));
       //JSON.stringify(this.userSettingJson)
       var request = {
         userId: uData.id,
         componentKey: this.sendComponentKey,
-        settingText: this.userSettingJson
+        settingText: JSON.stringify(this.userSettingJson)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -386,4 +408,8 @@ export default {
   background-color: transparent !important;
   border-radius: 0 !important;
 }
+</style>
+
+<style lang="scss">
+@import "@/assets/scss/vuexy/pages/profile.scss";
 </style>

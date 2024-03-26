@@ -53,6 +53,8 @@
     "vue-gantt-schedule-timeline-calendar": "^3.0.44",
     "vue-ganttastic": "^0.9.34",
     "vue-html-to-paper": "^1.4.4",
+    "vue-json-editor-z": "^1.1.2",
+    "vue-json-pretty": "^1.9.5",
     "vue-meta": "^2.4.0",
     "vue-moment": "^4.1.0",
     "vue-notification-ui": "^1.0.4",
