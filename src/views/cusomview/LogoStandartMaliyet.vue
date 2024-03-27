@@ -2492,32 +2492,38 @@ export default {
           var euroParite = this.AySatinAlmaEUR / this.AySatisEUR;
           var gbpParite = this.AySatinAlmaGBP / this.AySatisGBP;
           // ihracat Hesabı  degerler.v1sonuc
+
+          var toplamMaliyet =
+            Number(this.hesaplar.maliyet) + Number(this.hesaplar.pazarlama);
+
+          // Bu alan tamamiyle hesap  katsayı 1 eklenerek çarpılıyor.
+
           this.degerler.v1sonuc = (
-            Number(ilkSatir.V1) * Number(this.hesaplar.maliyet) +
-            Number(this.hesaplar.maliyet)
+            (Number(ilkSatir.V1) + 1) *
+            Number(toplamMaliyet)
           ).toFixed(2);
 
           this.degerler.v2 = ilkSatir.V2;
 
           // Özel Kanal degerler.v2sonuc
           this.degerler.v2sonuc = (
-            Number(ilkSatir.V2) * Number(this.hesaplar.maliyet) +
-            Number(this.hesaplar.maliyet)
+            (Number(ilkSatir.V2) + 1) *
+            Number(toplamMaliyet)
           ).toFixed(2);
 
           this.degerler.v3 = ilkSatir.V3;
 
           // Sistem Pazarlama degerler.v3sonuc
           this.degerler.v3sonuc = (
-            Number(ilkSatir.V3) * Number(this.hesaplar.maliyet) +
-            Number(this.hesaplar.maliyet)
+            (Number(ilkSatir.V3) + 1) *
+            Number(toplamMaliyet)
           ).toFixed(2);
           this.degerler.v4 = ilkSatir.V4;
 
           //Discoun degerler.v4sonuc
           this.degerler.v4sonuc = (
-            Number(ilkSatir.V4) * Number(this.hesaplar.maliyet) +
-            Number(this.hesaplar.maliyet)
+            (Number(ilkSatir.V4) + 1) *
+            Number(toplamMaliyet)
           ).toFixed(2);
 
           //PARİTE Hesabı seçili para birimine göre
