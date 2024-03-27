@@ -99,9 +99,6 @@
                 :editable="true"
                 editable-trigger="click"
               />
-
-              <!-- <TextEditor :dataSource="userSettingJson" height="400px" /> -->
-              <!-- <vue-json-pretty :data="userSettingJson" :editable="true" /> -->
             </div>
           </div>
           <div class="vx-row" style="margin-top:20px">
@@ -124,20 +121,8 @@ import services from "../adminServices";
 import notify from "devextreme/ui/notify";
 import etiketServisi from "../etiketServisi";
 
-import AceEditor from "vue2-ace-editor";
-import "brace/theme/monokai";
-import "brace/snippets/sql";
-import "brace/mode/sql";
-import "brace/theme/kuroir";
-import "brace/theme/xcode";
-import "brace/theme/dreamweaver";
-import "brace/mode/json";
 import VueJsonPretty from "vue-json-pretty";
 import "vue-json-pretty/lib/styles.css";
-
-import TextEditor from "vue-json-editor-z";
-import "vue-json-editor-z/dist/styles.css";
-import "perfect-scrollbar/css/perfect-scrollbar.css"; // perfect-scrollbar
 
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
@@ -146,9 +131,7 @@ export default {
   components: {
     EtiketSecmePopup,
     OncekiEvrakPopup,
-    AceEditor,
-    VueJsonPretty,
-    TextEditor
+    VueJsonPretty
   },
   props: {
     tab: {
@@ -173,8 +156,7 @@ export default {
     oncekiEvrakPopup: false,
     userSettingJson: "",
     detayPopup: false,
-    sendComponentKey: "",
-    themeSelect: "brace"
+    sendComponentKey: ""
   }),
   created() {
     var self = this;
@@ -188,11 +170,13 @@ export default {
       this.sendComponentKey = "";
 
       this.$http
-        .get("v1/Dynamic/GetAll?queryKey=" + componentKey)
+        .get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" + componentKey
+        )
         .then(response => {
           if (response.status == 200) {
             this.detayPopup = true;
-            this.userSettingJson = JSON.parse(response.data.data.userSetting);
+            this.userSettingJson = JSON.parse(response.data.data.settingText);
             this.sendComponentKey = componentKey;
           }
         })

@@ -108,140 +108,76 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 10px !important">
-      <DxDataGrid
-        id="gridContainer"
-        :data-source="dataSource"
-        :show-borders="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-        :row-alternation-enabled="false"
-        :allow-column-reordering="true"
-        :allow-column-resizing="true"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-        height="550"
-      >
-        <DxEditing
-          :allow-updating="false"
-          :allow-adding="false"
-          :allow-deleting="false"
-          mode="cell"
-        />
-        <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
+    <div class="vx-row" style="margin-top: 10px !important">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :columns="columns"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="false"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          height="550"
+        >
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+          />
+          <DxColumnFixing :enabled="true" />
+          <DxPaging :enabled="false" />
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
 
-        <DxColumnFixing :enabled="true" />
-        <DxColumn caption="A/K" data-field="ACIKKAPALI" :width="80" id="statu" alignment="center" />
-
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="true"
-        ></DxColumn>
-
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          cssClass="ColumnsColor"
-          data-field="NOTE0"
-          caption="Açıklama"
-          :allow-editing="false"
-        />
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
-        <DxColumn
-          :width="120"
-          data-field="KAPANAN"
-          caption="Sevk Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxColumn
-          :width="120"
-          data-field="URTMIKTAR"
-          caption="Üretim Miktarı"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="120"
-          data-field="URETIMBAKIYE"
-          caption="Üretim Bakiye"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="120"
-          data-field="SEVKBAKIYE"
-          caption="Sevk Bakiye"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
-
-        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
-
-        <DxColumn
-          :width="140"
-          :fixed="true"
-          caption="İşlemler"
-          fixedPosition="right"
-          cellTemplate="KartTemplate"
-        ></DxColumn>
-        <template #KartTemplate="{ data }">
-          <div class="flex flex-wrap">
-            <div class="vx-row">
-              <div class="vx-col w-full sm:w-6/12">
-                <vx-tooltip text="Üretim Bildir" position="top">
-                  <vs-button
-                    color="danger"
-                    @click="urtBildir(data.data)"
-                    style="
+          <template #KartTemplate="{ data }">
+            <div class="flex flex-wrap">
+              <div class="vx-row">
+                <div class="vx-col w-full sm:w-6/12">
+                  <vx-tooltip text="Üretim Bildir" position="top">
+                    <vs-button
+                      color="danger"
+                      @click="urtBildir(data.data)"
+                      style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
                 width: 40px;
               "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-plus" />
-                  </vs-button>
-                </vx-tooltip>
-              </div>
-              <div class="vx-col w-full sm:w-6/12">
-                <vx-tooltip text="Yazdır" position="top">
-                  <vs-button
-                    color="success"
-                    @click="yazdir(data.data)"
-                    style="
+                    >
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-plus" />
+                    </vs-button>
+                  </vx-tooltip>
+                </div>
+                <div class="vx-col w-full sm:w-6/12">
+                  <vx-tooltip text="Yazdır" position="top">
+                    <vs-button
+                      color="success"
+                      @click="yazdir(data.data)"
+                      style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
                 width: 40px;
               "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
-                  </vs-button>
-                </vx-tooltip>
+                    >
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                    </vs-button>
+                  </vx-tooltip>
+                </div>
               </div>
             </div>
-          </div>
-        </template>
-      </DxDataGrid>
+          </template>
+        </DxDataGrid>
+      </div>
     </div>
 
     <vs-popup class="holamundo" title="Üretim Bildirim Ekranı" :active.sync="popupAdd">
@@ -717,6 +653,116 @@ export default {
           key: "ID"
         })
       }),
+      columns: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false
+        },
+        {
+          visibleIndex: 1,
+          id: "statu",
+          alignment: "center",
+          caption: "A/K",
+          dataField: "ACIKKAPALI",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 2,
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true,
+          width: "100px"
+        },
+        {
+          visibleIndex: 3,
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 4,
+          caption: "Açıklama",
+          dataField: "NOTE0",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 5,
+          cssClass: "ColumnsColor",
+          caption: "Miktar",
+          dataField: "SF_MIKTAR",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px"
+        },
+        {
+          visibleIndex: 6,
+          cssClass: "ColumnsColor",
+          caption: "Sevk Miktar",
+          dataField: "KAPANAN",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px"
+        },
+        {
+          visibleIndex: 7,
+          cssClass: "ColumnsColor",
+          caption: "Üretim Miktarı",
+          dataField: "URTMIKTAR",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px"
+        },
+        {
+          visibleIndex: 8,
+          cssClass: "ColumnsColor",
+          caption: "Üretim Bakiye",
+          dataField: "URETIMBAKIYE",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px"
+        },
+        {
+          visibleIndex: 9,
+          cssClass: "ColumnsColor",
+          caption: "Sevk Bakiye",
+          dataField: "SEVKBAKIYE",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px"
+        },
+        {
+          visibleIndex: 10,
+          caption: "Birim",
+          dataField: "SF_SF_UNIT",
+          dataType: "string",
+          visible: true,
+          width: "60px"
+        },
+        {
+          visibleIndex: 11,
+          dataField: "ACTION_CARIKART",
+          caption: "İşlemler",
+          dataType: "string",
+          width: 140,
+          visible: true,
+          fixed: true,
+          fixedPosition: "right",
+          cellTemplate: "KartTemplate"
+        }
+      ],
       seciliTalepler: [],
       detayPopup: false,
       talepPopup: false,
@@ -811,6 +857,7 @@ export default {
     }
   },
   created() {
+    this.initTable();
     this.imalatdepolariGetir();
     this.urundepolariGetir();
     var self = this;
@@ -1431,6 +1478,42 @@ export default {
         this.urunDepo = urunVarsayilan[0];
       } else {
         this.urunDepo = "";
+      }
+    },
+    async saveLayout(state) {
+      state.columns.forEach(element => {
+        var column_custom_ref = this.columns.filter(
+          x => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compId = this.comp.key;
+      var request = {
+        userId: "0",
+        componentKey: compId,
+        settingText: JSON.stringify(state.columns)
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
+    async initTable() {
+      var settings = await this.$http.get(
+        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
+      );
+      var columsData = settings.data.data.settingText;
+      if (columsData != "") {
+        this.columns = eval(columsData);
       }
     }
   }

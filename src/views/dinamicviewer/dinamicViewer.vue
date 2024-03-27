@@ -619,6 +619,8 @@
 
     <is-listesi v-if="type == 0 && comp.key == 'IsListesi'" :comp="comp" />
 
+    <stok-20 v-if="type == 0 && comp.key == 'Stok20'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -751,6 +753,8 @@ export default {
       ),
 
     // D7K Sayfaları
+    "stok-20": () =>
+      import(/*webpackChunkName:"Stok20"*/ "../cusomview/Stok20.vue"),
     "is-listesi": () =>
       import(/*webpackChunkName:"IsListesi"*/ "../cusomview/IsListesi.vue"),
 
