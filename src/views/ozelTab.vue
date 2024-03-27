@@ -87,9 +87,29 @@
             >{{ tab.title }}</span>
           </slot>
         </transition>
-        <vs-popup class="holamundo" title="Evrak Satırları" :active.sync="detayPopup">
+        <vs-popup class="fullscreen" title="Evrak Satırları" :active.sync="detayPopup">
+          <div class="vx-row" style="margin-top:20px">
+            <div class="vx-col w-full lg:w-10/12"></div>
+            <div class="vx-col w-full lg:w-2/12">
+              <vs-button @click="DinamikTabloKaydet()">Kaydet</vs-button>
+            </div>
+          </div>
           <div class="vx-row">
-            <div class="vx-col w-full">
+            <div class="vx-col w-full lg:w-6/12">
+              <AceEditor
+                style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+                v-model="userSettingText"
+                height="600px"
+                width="98%"
+                lang="html"
+                :theme="themeSelect"
+                :options="{
+              tabSize: 4,
+              showPrintMargin: false,wrap: true
+            }"
+              />
+            </div>
+            <div class="vx-col w-full lg:w-6/12">
               <vue-json-pretty
                 v-model="userSettingJson"
                 :deep="4"
@@ -99,12 +119,6 @@
                 :editable="true"
                 editable-trigger="click"
               />
-            </div>
-          </div>
-          <div class="vx-row" style="margin-top:20px">
-            <div class="vx-col w-full lg:w-10/12"></div>
-            <div class="vx-col w-full lg:w-2/12">
-              <vs-button @click="DinamikTabloKaydet()">Kaydet</vs-button>
             </div>
           </div>
         </vs-popup>
@@ -123,7 +137,9 @@ import etiketServisi from "../etiketServisi";
 
 import VueJsonPretty from "vue-json-pretty";
 import "vue-json-pretty/lib/styles.css";
-
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/xcode";
+import "brace/theme/monokai";
 // Bu satırı ekleyin
 var emitter = require("tiny-emitter/instance");
 export default {
@@ -131,7 +147,8 @@ export default {
   components: {
     EtiketSecmePopup,
     OncekiEvrakPopup,
-    VueJsonPretty
+    VueJsonPretty,
+    AceEditor
   },
   props: {
     tab: {
@@ -155,15 +172,29 @@ export default {
     aktifPopupAc: false,
     oncekiEvrakPopup: false,
     userSettingJson: "",
+    userSettingText: "",
     detayPopup: false,
-    sendComponentKey: ""
+    sendComponentKey: "",
+    themeSelect: "monokai"
   }),
+
   created() {
     var self = this;
     emitter.on("EvrakGoruntuleAc", function(data) {
       self.EvrakGoruntuleKontrollu(data);
     });
   },
+  watch: {
+    userSettingText(newVal) {
+      // model1Value değiştiğinde model2Value'yi güncelle
+      this.userSettingJson = JSON.parse(newVal);
+    },
+    userSettingJson(newVal) {
+      // model2Value değiştiğinde model1Value'yi güncelle
+      this.userSettingText = JSON.stringify(newVal);
+    }
+  },
+
   methods: {
     async DinamikTabloDuzenle(componentKey) {
       this.userSettingJson = "";
@@ -176,6 +207,7 @@ export default {
         .then(response => {
           if (response.status == 200) {
             this.detayPopup = true;
+            this.userSettingText = response.data.data.settingText;
             this.userSettingJson = JSON.parse(response.data.data.settingText);
             this.sendComponentKey = componentKey;
           }

@@ -158,7 +158,7 @@
           <DxColumn data-field="IPTALNEDENI" caption="İptal Nedeni" alignment="left" />
           <DxColumn data-field="IPTALEDENKULLANICI" caption="İptal Eden" />
           <DxColumn
-            width="160px"
+            width="200px"
             caption="ACTIONS"
             cell-template="duzenleFiyat"
             :fixed="true"
@@ -168,7 +168,7 @@
           <template #duzenleFiyat="{ data }">
             <div class="vx-row" style="margin: auto;">
               <!-- onay bekliyor  -->
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <vx-tooltip text="İptal" v-if="data.data.DURUM != 3">
                   <vs-button
                     radius
@@ -195,7 +195,7 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <vx-tooltip text="Fiyat Ver" v-if="data.data.DURUM == 4">
                   <vs-button
                     radius
@@ -223,7 +223,7 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <vx-tooltip
                   text="Onaya Gönder"
                   v-if="data.data.DURUM == 3 && data.data.ERPUSER==oturumSahibi.erpUserName"
@@ -236,6 +236,19 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-check"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full lg:w-3/12">
+                <vx-tooltip text="Tarih Güncelle" v-if="data.data.DURUM ==1">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    @click="tarihGuncelle(data.data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-edit"
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -750,6 +763,30 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Tarih Güncelle" :active.sync="popupDateUpdate">
+      <div class="vx-row" style="height:500px">
+        <div class="vx-col lg:w-8/12">
+          <datepicker
+            label="Baş.Tarihi"
+            v-model="seciliSatir.KRI_TARIH_2"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style=" float right !important"
+            icon-pack="feather"
+            class="w-full"
+            @click="fiyatTarihiGuncelle()"
+          >Tarihi Güncelle</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -929,7 +966,9 @@ export default {
       seciliTarih: "",
       seciliIptalNedeni: "",
       seciliFiyat: "",
-      popupIptal: false
+      popupIptal: false,
+      popupDateUpdate: false,
+      seciliSatir: ""
     };
   },
   computed: {
@@ -949,6 +988,67 @@ export default {
     }
   },
   methods: {
+    async fiyatTarihiGuncelle() {
+      const startDate = new Date(this.seciliSatir.KRI_TARIH_1);
+      const endDate = new Date(this.seciliSatir.KRI_TARIH_2);
+
+      // Eğer bitiş tarihi, başlangıç tarihinden önceyse true döner
+      if (endDate < startDate) {
+        notify(
+          "Başlangıç Tarihi Bitiş Tarihinden Sonra Olamaz !",
+          "error",
+          3000
+        );
+        return;
+      }
+      var tarih = moment(this.seciliSatir.KRI_TARIH_2).format("YYYY/MM/DD");
+      var evrak = this.seciliSatir.EVRAKNO;
+
+      if (evrak == null || evrak == "") {
+        notify("Evrak Numarası Bulunamadı", "error", 3000);
+        return;
+      }
+      if (tarih == null || tarih == "") {
+        notify("Tarih Geçersiz..", "error", 3000);
+        return;
+      }
+
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        queryKey: "FiyatListesiDegisimUpdate",
+        metin1: evrak,
+        metin2: tarih
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı",
+              text: "İşlem Başarılı"
+            });
+
+            this.popupDateUpdate = false;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async tarihGuncelle(data) {
+      this.seciliSatir = data;
+      this.popupDateUpdate = true;
+    },
     async iptalSec(data) {
       this.seciliFiyat = data;
       this.seciliIptalNedeni = "";
