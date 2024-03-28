@@ -52,7 +52,10 @@
                       @click="GridAyarlariniTemizle(tab.icon)"
                     >Grid Ayarlarını Temizle</vs-dropdown-item>
 
-                    <vs-dropdown-item @click="DinamikTabloDuzenle(tab.icon)">Tablo Ayarları Düzenle</vs-dropdown-item>
+                    <vs-dropdown-item
+                      @click="DinamikTabloDuzenle(tab.icon)"
+                      v-if="oturumSahibi.isDemo==true"
+                    >Tablo Ayarları Düzenle</vs-dropdown-item>
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
@@ -175,7 +178,8 @@ export default {
     userSettingText: "",
     detayPopup: false,
     sendComponentKey: "",
-    themeSelect: "monokai"
+    themeSelect: "monokai",
+    oturumSahibi: ""
   }),
 
   created() {
@@ -183,6 +187,9 @@ export default {
     emitter.on("EvrakGoruntuleAc", function(data) {
       self.EvrakGoruntuleKontrollu(data);
     });
+
+    var uData = JSON.parse(localStorage.getItem("UserData"));
+    this.oturumSahibi = uData;
   },
   watch: {
     userSettingText(newVal) {
