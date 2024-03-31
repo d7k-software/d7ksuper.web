@@ -13,9 +13,7 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="detayEkle"
-          >
-            İşlem Tipi Tanımla
-          </vs-button>
+          >İşlem Tipi Tanımla</vs-button>
         </div>
       </div>
     </div>
@@ -45,12 +43,7 @@
             :allow-deleting="true"
             mode="popup"
           >
-            <DxPopup
-              :show-title="true"
-              :width="800"
-              :height="600"
-              title="Gelir/Gider Ekle"
-            />
+            <DxPopup :show-title="true" :width="800" :height="600" title="Gelir/Gider Ekle" />
             <DxForm>
               <DxItem :col-count="2" :col-span="2" item-type="group">
                 <DxItem data-field="islemturu">
@@ -84,33 +77,16 @@
             </DxForm>
           </DxEditing>
           <DxColumn data-field="islemturu" caption="İşlem Türü">
-            <DxLookup
-              :data-source="islemturleri"
-              display-expr="Name"
-              value-expr="Name"
-            />
+            <DxLookup :data-source="islemturleri" display-expr="Name" value-expr="Name" />
           </DxColumn>
           <DxColumn data-field="detay" caption="İşlem Tipi">
-            <DxLookup
-              :data-source="Statutes"
-              display-expr="reftexT02"
-              value-expr="reftexT02"
-            />
+            <DxLookup :data-source="Statutes" display-expr="REFTEXT02" value-expr="REFTEXT02" />
           </DxColumn>
 
           <DxColumn data-field="aciklama" caption="Açıklama" />
-          <DxColumn
-            data-field="tutar"
-            caption="Tutar"
-            data-type="number"
-            format="#,##0"
-          />
+          <DxColumn data-field="tutar" caption="Tutar" data-type="number" format="#,##0" />
           <DxColumn data-field="parabirimi" caption="Para birimi">
-            <DxLookup
-              :data-source="parabirimleri"
-              display-expr="Name"
-              value-expr="ID"
-            />
+            <DxLookup :data-source="parabirimleri" display-expr="Name" value-expr="ID" />
           </DxColumn>
           <DxColumn
             :width="125"
@@ -120,11 +96,7 @@
             format="dd/MM/yyyy"
           />
           <DxColumn data-field="durum" caption="Durumu">
-            <DxLookup
-              :data-source="durumlar"
-              display-expr="Name"
-              value-expr="ID"
-            />
+            <DxLookup :data-source="durumlar" display-expr="Name" value-expr="ID" />
           </DxColumn>
 
           <DxFilterRow :visible="true" />
@@ -148,32 +120,19 @@
           <DxGroupPanel :visible="true" />
           <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
           <DxGrouping :auto-expand-all="true" />
-          <DxPager
-            :allowed-page-sizes="pageSizes"
-            :show-page-size-selector="true"
-          />
+          <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
           <DxPaging :page-size="100" />
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="İşlem Tipi Ekle"
-      :active.sync="showStatusPopup"
-    >
+    <vs-popup class="holamundo" title="İşlem Tipi Ekle" :active.sync="showStatusPopup">
       <div id="data-list-list-view" class="data-list-container">
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-2/3 w-full">
-            <vs-input
-              class="w-full"
-              placeholder="İşlem Tipi"
-              v-model="requestTip.reftexT02"
-            />
+            <vs-input class="w-full" placeholder="İşlem Tipi" v-model="requestTip.reftexT02" />
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button class="mr-3 mb-2" width="100%" @click="saveStatus()"
-              >Kaydet</vs-button
-            >
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveStatus()">Kaydet</vs-button>
           </div>
         </div>
         <vs-table
@@ -196,13 +155,11 @@
             <tbody>
               <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
                 <vs-td>
-                  <p class="product-name font-medium truncate">
-                    {{ tr.id }}
-                  </p>
+                  <p class="product-name font-medium truncate">{{ tr.Id }}</p>
                 </vs-td>
 
                 <vs-td>
-                  <p class="product-category">{{ tr.reftexT02 }}</p>
+                  <p class="product-category">{{ tr.REFTEXT02 }}</p>
                 </vs-td>
                 <vs-td>
                   <vx-tooltip text="Durum Sil">
@@ -213,7 +170,7 @@
                       type="filled"
                       icon-pack="feather"
                       icon="icon-trash"
-                      @click="removeTip(tr.id)"
+                      @click="removeTip(tr.Id)"
                     ></vs-button>
                   </vx-tooltip>
                 </vs-td>
@@ -254,7 +211,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -308,15 +265,15 @@ export default {
     DxPaging,
     DataSource,
     ArrayStore,
-    notify,
+    notify
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       showStatusPopup: false,
       Statutes: [],
@@ -329,51 +286,51 @@ export default {
         durum: "",
         detay: "",
         tutar: 0,
-        reftexT05: "",
+        reftexT05: ""
       },
       requestTip: {
         reftexT01: "ISLEMTIPI",
-        reftexT02: "",
+        reftexT02: ""
       },
       statuName: "",
       selected: "",
       islemturleri: [
         {
           ID: 1,
-          Name: "Gelir",
+          Name: "Gelir"
         },
         {
           ID: 2,
-          Name: "Gider",
-        },
+          Name: "Gider"
+        }
       ],
       durumlar: [
         {
           ID: "A",
-          Name: "Açık",
+          Name: "Açık"
         },
         {
           ID: "K",
-          Name: "Kapalı",
-        },
+          Name: "Kapalı"
+        }
       ],
       parabirimleri: [
         {
           ID: "TL",
-          Name: "TL",
+          Name: "TL"
         },
         {
           ID: "EUR",
-          Name: "EURO",
+          Name: "EURO"
         },
         {
           ID: "$",
-          Name: "DOLAR",
+          Name: "DOLAR"
         },
         {
           ID: "GBP",
-          Name: "GBP",
-        },
+          Name: "GBP"
+        }
       ],
 
       pageSizes: [5, 10, "all"],
@@ -381,8 +338,8 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
-      },
+        offset: { y: 10 }
+      }
     };
   },
 
@@ -397,15 +354,15 @@ export default {
           this.dataSource = new DataSource({
             store: new ArrayStore({
               data: response.data,
-              key: "",
-            }),
+              key: ""
+            })
           });
         } else {
           this.$vs.notify({
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -415,7 +372,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -457,18 +414,16 @@ export default {
       this.odemeRequest.detay = e.data.detay;
       this.odemeRequest.reftexT05 = "dolu";
 
-      this.$http
-        .post("GelirGider/Create", this.odemeRequest)
-        .then((response) => {
-          this.$vs.notify({
-            title: "Başarılı",
-            text: "Kayıt başarılı.",
-            color: "success",
-            position: "top-center",
-          });
-
-          this.getData();
+      this.$http.post("GelirGider/Create", this.odemeRequest).then(response => {
+        this.$vs.notify({
+          title: "Başarılı",
+          text: "Kayıt başarılı.",
+          color: "success",
+          position: "top-center"
         });
+
+        this.getData();
+      });
     },
 
     async editRecord(e) {
@@ -484,28 +439,28 @@ export default {
         durum: e.data.durum,
         detay: e.data.detay,
         tutar: e.data.tutar,
-        reftexT05: "dolu",
+        reftexT05: "dolu"
       };
 
       this.$http
         .put("GelirGider/Update", newRecordRequest)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Güncellendi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
         })
-        .catch((error) => {
-          window.setTimeout(function () {
+        .catch(error => {
+          window.setTimeout(function() {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -514,21 +469,21 @@ export default {
       this.$vs.loading();
       this.$http
         .delete("GelirGider/Delete?id=" + e.data.id)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Başarıyla silindi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.getData();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.getData();
         });
@@ -537,28 +492,50 @@ export default {
       this.showStatusPopup = true;
     },
     async islemTipi() {
-      try {
-        var response = await this.$http.get(
-          "GenelAmacli/GetByRef01?ref01=" + this.role
-        );
-        if (response.status == 200) {
-          this.Statutes = response.data;
-        } else {
+      this.kriterler1 = {
+        queryKey: "OnGorulenGelirGiderIslemTipleri"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          var cevap = JSON.parse(response.data.data.dataJson);
+          if (cevap.length > 0) {
+            this.Statutes = cevap;
+          }
+        })
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
-            text: response.data,
+            text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
-        }
-      } catch (e) {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
-          color: "danger",
-          position: "top-center",
+          this.$vs.loading.close();
         });
-      }
+      // try {
+      //   var response = await this.$http.get(
+      //     "GenelAmacli/GetByRef01?ref01=" + this.role
+      //   );
+      //   if (response.status == 200) {
+      //     this.Statutes = response.data;
+      //     console.log(this.Statutes);
+      //   } else {
+      //     this.$vs.notify({
+      //       title: "Hata",
+      //       text: response.data,
+      //       color: "danger",
+      //       position: "top-center"
+      //     });
+      //   }
+      // } catch (e) {
+      //   this.$vs.notify({
+      //     title: "Hata",
+      //     text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+      //     color: "danger",
+      //     position: "top-center"
+      //   });
+      // }
     },
 
     async saveStatus() {
@@ -566,22 +543,22 @@ export default {
       this.showStatusPopup = false;
       this.$http
         .post("GenelAmacli/Create", this.requestTip)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "İşlem Tipi kaydı başarılı.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.islemTipi();
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.$vs.loading.close();
         });
@@ -591,31 +568,31 @@ export default {
       this.showStatusPopup = false;
       this.$http
         .delete("GenelAmacli/Delete?id=" + e)
-        .then((response) => {
+        .then(response => {
           this.$vs.notify({
             title: "Başarılı",
             text: "İşlem Tipi silindi.",
             color: "success",
-            position: "top-center",
+            position: "top-center"
           });
           this.islemTipi();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
           this.islemTipi();
         });
-    },
+    }
   },
   created() {
     this.getData();
     this.islemTipi();
   },
-  mounted() {},
+  mounted() {}
 };
 </script>
 
