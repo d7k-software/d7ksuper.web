@@ -132,7 +132,7 @@
           <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
             <vs-select
               class="w-full"
-              label="Ürün Depo"
+              label="Tüketim Depo"
               autocomplete
               v-model="STOK20E.IMALATAMBCODE"
             >
@@ -161,7 +161,7 @@
                   :remote-operations="false"
                   column-resizing-mode="widget"
                   :column-min-width="50"
-                  :row-alternation-enabled="true"
+                  :row-alternation-enabled="false"
                   :allow-column-resizing="true"
                   :allow-column-reordering="true"
                   :word-wrap-enabled="false"
@@ -169,7 +169,7 @@
                   :column-auto-width="true"
                 >
                   <DxEditing
-                    :allow-updating="false"
+                    :allow-updating="true"
                     :allow-adding="false"
                     :allow-deleting="false"
                     mode="cell"
@@ -199,6 +199,8 @@
                     alignment="right"
                     format="#,##0.###"
                     data-type="number"
+                    :allow-editing="true"
+                    cssClass="ColumnsAutomatic"
                   ></DxColumn>
 
                   <DxColumn
@@ -207,6 +209,29 @@
                     caption="Birim"
                     :allow-editing="false"
                   ></DxColumn>
+                  <DxColumn
+                    width="120px"
+                    caption="işlemler"
+                    :allow-editing="false"
+                    cell-template="islem"
+                    fixedPosition="right"
+                  />
+
+                  <template #islem="{ data }">
+                    <div class="vx-row" style="margin: auto; width: 120px; float: left">
+                      <vx-tooltip text="Sil" style="margin-left: 5px; margin-right: 5px">
+                        <vs-button
+                          radius
+                          size="small"
+                          color="danger"
+                          @click="deleteRow(data.data)"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-trash"
+                        ></vs-button>
+                      </vx-tooltip>
+                    </div>
+                  </template>
                 </DxDataGrid>
               </div>
             </div>
@@ -221,15 +246,16 @@
                   :remote-operations="false"
                   column-resizing-mode="widget"
                   :column-min-width="50"
-                  :row-alternation-enabled="true"
+                  :row-alternation-enabled="false"
                   :allow-column-resizing="true"
                   :allow-column-reordering="true"
                   :word-wrap-enabled="false"
                   :show-row-lines="true"
                   :column-auto-width="true"
+                  @row-updated="editRows"
                 >
                   <DxEditing
-                    :allow-updating="false"
+                    :allow-updating="true"
                     :allow-adding="false"
                     :allow-deleting="false"
                     mode="cell"
@@ -254,10 +280,27 @@
                   />
                   <DxColumn
                     data-field="BILGISATIRIE"
+                    caption="Mlz Düşümü Yapılmasın"
+                    :width="200"
+                    cssClass="ColumnsAutomatic"
+                  >
+                    <DxLookup :data-source="satirTurler" value-expr="KOD" display-expr="AD" />
+                  </DxColumn>
+                  <!-- <DxColumn
+                    data-field="BILGISATIRIE"
                     caption="Mlz Düşümü Yapılacak mı?"
+                    cell-template="durum"
                     :allow-editing="false"
                     :width="200"
                   />
+                  <template #durum="{ data }">
+                    <div class="vx-row" style="margin: auto; width: 120px; float: left">
+                      <div class="vx-col w-full">
+                        <p v-if="data.data.BILGISATIRIE=='E'">Evet</p>
+                        <p v-if="data.data.BILGISATIRIE!='E'">Hayır</p>
+                      </div>
+                    </div>
+                  </template>-->
 
                   <DxColumn
                     :width="120"
@@ -266,6 +309,8 @@
                     alignment="right"
                     format="#,##0.###"
                     data-type="number"
+                    :allow-editing="true"
+                    cssClass="ColumnsAutomatic"
                   ></DxColumn>
 
                   <DxColumn
@@ -274,6 +319,29 @@
                     caption="Birim"
                     :allow-editing="false"
                   ></DxColumn>
+                  <DxColumn
+                    width="120px"
+                    caption="işlemler"
+                    :allow-editing="false"
+                    cell-template="islem"
+                    fixedPosition="right"
+                  />
+
+                  <template #islem="{ data }">
+                    <div class="vx-row" style="margin: auto; width: 120px; float: left">
+                      <vx-tooltip text="Sil" style="margin-left: 5px; margin-right: 5px">
+                        <vs-button
+                          radius
+                          size="small"
+                          color="danger"
+                          @click="tuketimdeleteRow(data.data)"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-trash"
+                        ></vs-button>
+                      </vx-tooltip>
+                    </div>
+                  </template>
                 </DxDataGrid>
               </div>
             </div>
@@ -303,6 +371,74 @@
         </div>
         <div class="vx-col w-full lg:w-3/12">
           <vs-button color="success" class="w-full" @click="uretimsatirEkleSend()">Satır Ekle</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup title="Stok Ekle" :active.sync="popupTuketimSatir">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-9/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button color="success" class="w-full" @click="tuketimsatirEkleSend()">Seçilenleri Ekle</vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-3" style="height:600px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="tuketimSource"
+            :show-borders="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :row-alternation-enabled="false"
+            :allow-column-resizing="true"
+            :allow-column-reordering="true"
+            :word-wrap-enabled="false"
+            :show-row-lines="true"
+            :column-auto-width="true"
+            height="600px"
+            @selection-changed="onSelectionChanged"
+            @row-updated="editRows2"
+          >
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxSelection select-all-mode="allPages" show-check-boxes-mode="always" mode="multiple" />
+            <DxPaging :enabled="false" />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+            <DxColumn :width="180" data-field="KOD" caption="Stok Kodu" :allow-editing="false"></DxColumn>
+
+            <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+
+            <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" :width="180" />
+
+            <DxColumn
+              :width="120"
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="true"
+              cssClass="ColumnsAutomatic"
+            ></DxColumn>
+
+            <DxColumn
+              :width="120"
+              data-field="SF_MIKTAR2"
+              caption="Depo Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+
+            <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false"></DxColumn>
+          </DxDataGrid>
         </div>
       </div>
     </vs-popup>
@@ -434,13 +570,19 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
+          key: "GUID"
         })
       }),
       detaySource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
+          key: "GUID"
+        })
+      }),
+      tuketimSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "GUID"
         })
       }),
       format: "dd/MM/yyyy",
@@ -450,20 +592,7 @@ export default {
         month: new Date().getMonth(),
         day: new Date().getDay()
       },
-      STOK60T: [
-        {
-          ID: "",
-          KOD: "",
-          KOD2: "",
-          AD: "",
-          SERINO: "",
-          SF_MIKTAR: 0,
-          SF_SF_UNIT: "",
-          CH_KODU_AD: "",
-          SIPARTNO: "",
-          SIPARISNO: ""
-        }
-      ],
+
       STOK20E: {
         EVRAKNO: "",
         TARIH: "",
@@ -471,84 +600,232 @@ export default {
         IMALATAMBCODE: ""
       },
       popupUretimSatir: false,
+      popupTuketimSatir: false,
       tabIndex: 0,
       urunDepolari: [],
       imalatDepolari: [],
       oncekievrakno: "",
       selectedProduct: null,
-      products: []
+      products: [],
+      satirTurler: [
+        { KOD: "E", AD: "Evet" },
+        { KOD: "", AD: " " }
+      ],
+      selectedRows: []
     };
   },
   computed: {},
   methods: {
+    async editRows2(e) {
+      var satir = e.data;
+
+      if (satir.SF_MIKTAR > satir.SF_MIKTAR2) {
+        notify("Miktar Db'den gelen değerden büyük olamaz.!!", "error", 3000);
+        satir.SF_MIKTAR = satir.SF_MIKTAR2;
+        return;
+      }
+    },
+    async editRows(e) {
+      var satir = e.data;
+
+      if (satir.SF_MIKTAR > satir.SF_MIKTAR2) {
+        notify("Miktar Db'den gelen değerden büyük olamaz.!!", "error", 3000);
+        satir.SF_MIKTAR = satir.SF_MIKTAR2;
+        return;
+      }
+    },
+    //
+
+    async onSelectionChanged(e) {
+      this.selectedRows = e.selectedRowsData;
+    },
+    async tuketimsatirEkleSend() {
+      //console.log(this.tuketimSource.store()._array);
+      var satirlar = this.selectedRows;
+      for (var i = 0; i < satirlar.length; i++) {
+        var newRow = satirlar[i];
+        newRow.BILGISATIRIE = "";
+        newRow.ID = "";
+        this.detaySource
+          .store()
+          .insert(newRow)
+          .then(() => this.detaySource.reload());
+      }
+
+      this.popupTuketimSatir = false;
+    },
+    async imalatSatirlariEkle() {
+      if (
+        this.STOK20E.IMALATAMBCODE == "" ||
+        this.STOK20E.IMALATAMBCODE == null
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen önce depo seçiniz..",
+          color: "red",
+          position: "top-center"
+        });
+        return;
+      }
+      this.$vs.loading();
+      this.tuketimSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "GUID"
+        })
+      });
+
+      this.kriterler1 = {
+        metin1: this.STOK20E.IMALATAMBCODE,
+        queryKey: "DepodakiUrunleriGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            var tuketimSatirlar = this.detaySource.store()._array;
+            for (var i = 0; i < satirlar.length; i++) {
+              if (tuketimSatirlar.length > 0) {
+                var okutma = tuketimSatirlar.filter(
+                  s =>
+                    s.ID == "" &&
+                    s.KOD == satirlar[i].KOD &&
+                    s.FOKOD == satirlar[i].FOKOD &&
+                    s.SERINO == satirlar[i].SERINO &&
+                    s.LOTNUMBER == satirlar[i].LOTNUMBER &&
+                    s.LOCATION1 == satirlar[i].LOCATION1 &&
+                    s.LOCATION2 == satirlar[i].LOCATION2 &&
+                    s.LOCATION3 == satirlar[i].LOCATION3 &&
+                    s.LOCATION4 == satirlar[i].LOCATION4 &&
+                    s.VRI_NUM1 == satirlar[i].VRI_NUM1 &&
+                    s.VRI_NUM2 == satirlar[i].VRI_NUM2 &&
+                    s.VRI_RECETE == satirlar[i].VRI_RECETE &&
+                    s.VRI_VR_C == satirlar[i].VRI_VR_C &&
+                    s.VRI_VR_R1 == satirlar[i].VRI_VR_R1 &&
+                    s.VRI_VR_R2 == satirlar[i].VRI_VR_R2 &&
+                    s.VRI_VR_R4 == satirlar[i].VRI_VR_R3
+                );
+
+                var sum = 0;
+                if (okutma != null) {
+                  sum = okutma.reduce(
+                    (total, current) =>
+                      Number(total) + Number(current.SF_MIKTAR),
+                    0
+                  );
+
+                  satirlar[i].SF_MIKTAR =
+                    Number(satirlar[i].SF_MIKTAR) - Number(sum);
+
+                  if (satirlar[i].SF_MIKTAR > 0) {
+                    satirlar[i].SF_MIKTAR2 = Number(satirlar[i].SF_MIKTAR);
+                    this.tuketimSource
+                      .store()
+                      .insert(satirlar[i])
+                      .then(() => this.tuketimSource.reload());
+                  }
+                }
+              } else {
+                satirlar[i].SF_MIKTAR2 = Number(satirlar[i].SF_MIKTAR);
+                this.tuketimSource
+                  .store()
+                  .insert(satirlar[i])
+                  .then(() => this.tuketimSource.reload());
+              }
+            }
+
+            this.popupTuketimSatir = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async tuketimdeleteRow(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Silme`,
+        text: "Satırı Silmek istediğinizden eminmisiniz ?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.detaySource.store().remove(data.GUID);
+          this.detaySource.reload();
+        }
+      });
+    },
+    async deleteRow(data) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Silme`,
+        text: "Satırı Silmek istediğinizden eminmisiniz ?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.dataSource.store().remove(data.GUID);
+          this.dataSource.reload();
+        }
+      });
+    },
     async uretimsatirEkleSend() {
       this.popupUretimSatir = false;
-      console.log(this.selectedProduct);
+      var newRow = {
+        AD: this.selectedProduct.AD,
+        KOD: this.selectedProduct.KOD,
+        SF_SF_UNIT: this.selectedProduct.SF_SF_UNIT,
+        SF_MIKTAR: 0,
+        FOKOD: "",
+        LOCATION1: "",
+        LOCATION2: "",
+        LOCATION3: "",
+        LOCATION4: "",
+        LOTNUMBER: "",
+        SERINO: "",
+        SF_VRI_NUM1: "",
+        SF_VRI_NUM2: "",
+        SF_VRI_RECETE: "",
+        SF_VRI_VR_C: "",
+        SF_VRI_VR_R1: "",
+        SF_VRI_VR_R2: "",
+        SF_VRI_VR_R3: ""
+      };
+      this.dataSource
+        .store()
+        .insert(newRow)
+        .then(() => this.dataSource.reload());
     },
     async uretimsatirEkle() {
       this.popupUretimSatir = true;
       this.selectedProduct = null;
     },
-    async fiyatIptal(data) {
-      // fiyat iptal alanı
 
-      if (this.seciliIptalNedeni == "" || this.seciliIptalNedeni == null) {
-        notify("Lütfen İptal Nedeni Seçiniz..!", "error", 3000);
-        return;
-      } else {
-        // this.popupIptal = false;
-      }
-
-      this.$vs.dialog({
-        type: "confirm",
-        color: "danger",
-        title: `Fiyat İptal`,
-        text: "İptal Etmek istediğinizden eminmisiniz.",
-        acceptText: "Evet",
-        cancelText: "Vazgeç",
-        accept: async () => {
-          this.$vs.loading();
-
-          this.kriterler1 = {
-            queryKey: ""
-          };
-
-          await this.$http
-            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then(async response => {
-              if (response.status == 200) {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "İptal başarılı",
-                  acceptText: "Kapat",
-                  accept: null
-                });
-              } else {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Hata",
-                  text: "İptal başarısız",
-                  acceptText: "Kapat",
-                  accept: null
-                });
-              }
-            });
-        }
-      });
-    },
-    async satirEkle() {
-      console.log("yeni satır");
-    },
-    async yeniEvrak(deger) {
-      console.log(deger);
-    },
-    async EvrakSil() {
-      console.log("evrak sil");
-    },
     async kaydet() {
+      var uretimsatirlar = this.dataSource.store()._array;
+      if (uretimsatirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Üretim Satırları Boş Olamaz.!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
       // console.log(this.STOK20E);
       // console.log(this.dataSource.store()._array);
       // console.log(this.detaySource.store()._array);
@@ -560,7 +837,7 @@ export default {
         URETIMSATIRLAR: this.dataSource.store()._array,
         TUKETIMSATIRLAR: this.detaySource.store()._array
       };
-      console.log(JsonParams);
+      // console.log(JsonParams);
       var jsonconvert = JSON.stringify(JsonParams);
       var request = {
         FunctionName: "d7kRun",
@@ -613,13 +890,13 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
+          key: "GUID"
         })
       });
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
+          key: "GUID"
         })
       });
     },
@@ -741,7 +1018,6 @@ export default {
             this.$vs.loading.close();
             var satirlar = JSON.parse(response.data.data.dataJson);
             if (satirlar.length > 0) {
-              console.log(satirlar);
               satirlar.forEach(or => {
                 this.dataSource
                   .store()
@@ -782,8 +1058,9 @@ export default {
             this.$vs.loading.close();
             var satirlar = JSON.parse(response.data.data.dataJson);
             if (satirlar.length > 0) {
-              console.log(satirlar);
               satirlar.forEach(or => {
+                or.SF_MIKTAR = Number(or.SF_MIKTAR);
+                or.SF_MIKTAR2 = or.SF_MIKTAR;
                 this.detaySource
                   .store()
                   .insert(or)
@@ -862,4 +1139,8 @@ export default {
 </script>
 
 <style>
+.ColumnsAutomatic {
+  color: #db4747;
+  background-color: aliceblue;
+}
 </style>
