@@ -350,7 +350,7 @@ export default {
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
       myWindow.document.open();
-      console.log(htmlticket);
+      //  console.log(htmlticket);
       myWindow.document.write(htmlticket);
       myWindow.document.close();
       // myWindow.focus();
@@ -669,6 +669,24 @@ export default {
       etiket = etiket.replaceAll(
         "@Sipno",
         satir.Sipno == undefined ? "" : satir.Sipno
+      );
+      etiket = etiket.replaceAll(
+        "@Vardiya",
+        satir.Vardiya == undefined ? "" : satir.Vardiya + " - "
+      );
+
+      etiket = etiket.replaceAll(
+        "@Tarih",
+        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".") + " - "
+      );
+      etiket = etiket.replaceAll(
+        "@Saat",
+        satir.Saat == undefined ? "" : satir.Saat
+      );
+
+      etiket = etiket.replaceAll(
+        "@Agirlik",
+        satir.Agirlik == undefined ? "" : satir.Agirlik + "- KG"
       );
 
       etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi

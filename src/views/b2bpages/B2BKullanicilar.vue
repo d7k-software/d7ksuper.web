@@ -93,19 +93,19 @@
                   ></vs-button>
                 </vx-tooltip>
               </div>
-              <!-- <div class="vx-col w-full sm:w-1/3">
-                <vx-tooltip text="Kullanıcı Sil">
+              <div class="vx-col w-full sm:w-1/3">
+                <vx-tooltip text="Sevkiyat Hesabı Ekle">
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="danger"
+                    color="warning"
                     type="filled"
                     icon-pack="feather"
-                    icon="icon-trash"
-                    @click="deletePop(data.data)"
+                    icon="icon-list"
+                    @click="sevkPop(data.data)"
                   ></vs-button>
                 </vx-tooltip>
-              </div>-->
+              </div>
             </div>
           </template>
 
@@ -247,6 +247,89 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Sevk Adresleri"
+      height="600px !important"
+      :active.sync="sevkPopup"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-1/3 w-full">
+          <h5>{{seciliSatir.b2BCariName}}</h5>
+        </div>
+        <div class="vx-col sm:w-1/3 w-full"></div>
+        <div class="vx-col sm:w-1/3 w-full">
+          <vs-button color="success" class="w-full" @click="sevkleriKaydet()">Kaydet</vs-button>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col sm:w-1/2 w-full">
+          <v-select
+            label="AD"
+            :filterable="false"
+            :options="sevkAdresleri"
+            v-model="addCari"
+            :getOptionLabel="(sevkAdresleri) => sevkAdresleri.AD"
+            @search="musterionSearch2"
+            @input="musteriCikis()"
+          >
+            <template slot="no-options">Müşteri ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full">
+          <vs-table
+            ref="table"
+            width="100%"
+            height="80%"
+            single
+            max-items="6"
+            pagination
+            :data="sendSevkModel.SATIRLAR"
+          >
+            <template slot="thead">
+              <vs-th sort-key="id">Kod</vs-th>
+              <vs-th sort-key="name">Ad</vs-th>
+              <vs-th sort-key="id">İşlem</vs-th>
+            </template>
+
+            <template slot-scope="{ data }">
+              <tbody>
+                <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
+                  <vs-td>
+                    <p class="product-name font-medium truncate">{{ tr.SEVKIYATKOD }}</p>
+                  </vs-td>
+
+                  <vs-td>
+                    <p class="product-category">{{ tr.SEVKIYATAD }}</p>
+                  </vs-td>
+                  <vs-td>
+                    <vx-tooltip text="Hesabı Sil">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-trash"
+                        @click="removeTip(tr.SEVKLOGICALREF)"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </vs-td>
+                </vs-tr>
+              </tbody>
+            </template>
+          </vs-table>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -370,6 +453,7 @@ export default {
       deleteId: 0,
       cariler: [],
       seciliCari: [],
+      sevkAdresleri: [],
       addUser: {
         firstName: "",
         lastName: "",
@@ -392,16 +476,137 @@ export default {
       popupActivo: false,
       popupAdd: false,
       deletePopup: false,
-      selectedUser: []
+      selectedUser: [],
+      sevkPopup: false,
+      selected: "",
+      seciliSatir: "",
+      sendSevkModel: {
+        EVRAKNO: "",
+        MUSTERIKOD: "",
+        MUSTERIAD: "",
+        SATIRLAR: []
+      },
+      addCari: ""
     };
   },
   methods: {
+    async removeTip(data) {
+      console.log(data);
+    },
+    async sevkleriKaydet() {
+      if (this.sendSevkModel.SATIRLAR == 0) {
+        notify("Boş Olamaz..", "error", 2000);
+        return;
+      }
+      this.$vs.loading();
+      var jsonconvert = JSON.stringify(this.sendSevkModel);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SevkHesaplariniKaydet"
+      };
+
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+            this.sevkPopup = false;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    async musteriCikis() {
+      var satirlar = this.sendSevkModel.SATIRLAR;
+      for (var i = 0; i < satirlar.length; i++) {
+        if (satirlar[i].SEVKIYATKOD == this.addCari.KOD) {
+          notify("Cari 2 kere eklenemez", "error", 3000);
+          return;
+        }
+      }
+      var satirModel = {
+        SEVKIYATKOD: this.addCari.KOD,
+        SEVKIYATAD: this.addCari.AD,
+        SEVKLOGICALREF: this.addCari.LOGICALREF
+      };
+      this.sendSevkModel.SATIRLAR.push(satirModel);
+
+      this.addCari = "";
+    },
+    async sevkSatirlariGetir(evrakNo) {
+      var kriterler2 = {
+        metin1: evrakNo,
+        queryKey: "SevkHesapSatirlariniGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler2)
+        .then(response => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+
+          if (satirlar.length > 0) {
+            satirlar.forEach(s => {
+              this.sendSevkModel.SATIRLAR.push(s);
+            });
+            if (this.sevkPopup == false) {
+              this.sevkPopup = true;
+            }
+          }
+        });
+    },
+    async sevkPop(data) {
+      this.sendSevkModel.EVRAKNO = "";
+      this.sendSevkModel.MUSTERIKOD = data.b2BCariCode;
+      this.sendSevkModel.MUSTERIAD = data.b2BCariName;
+      this.sendSevkModel.SATIRLAR = [];
+      this.seciliSatir = data;
+      var kriterler1 = {
+        metin1: data.b2BCariCode,
+        queryKey: "SevkHesaplariniGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(response => {
+          var degerT = JSON.parse(response.data.data.dataJson);
+          if (degerT.length > 0) {
+            this.sendSevkModel.EVRAKNO = degerT[0].EVRAKNO;
+            this.sevkSatirlariGetir(this.sendSevkModel.EVRAKNO);
+          } else {
+            this.sevkPopup = true;
+          }
+        });
+    },
     async getData() {
       this.users = [];
       var response = await this.$http.get("v1/User/GetAllB2BUsers", this);
       this.users = response.data.data;
     },
-
     async addUsers() {
       if (this.seciliCari == "" || this.seciliCari == null) {
         notify("Lütfen Cari Seçiniz !", "error", 2500);
@@ -477,6 +682,24 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(res => {
           vm.cariler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    musterionSearch2(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.musterisearch2(loading, search, this);
+      }
+    },
+    musterisearch2(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "CarikodAdSourceB2bLogo"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.sevkAdresleri = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
     }

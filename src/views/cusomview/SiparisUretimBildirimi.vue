@@ -303,8 +303,25 @@
         </div>
       </div>-->
       <!-- ekleme alanı  -->
+
       <div class="vx-row" style="margin-top: 30px">
-        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-select
+            autocomplete
+            label="Vardiya"
+            class="w-full"
+            v-model="seciliVardiya"
+            :options="vardiyalar"
+            v-if="vardiyaZorunlu == 'EVET'"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.AD"
+              :text="item.AD"
+              v-for="(item, index) in vardiyalar"
+            />
+          </vs-select>
+        </div>
         <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12">
           <vs-button
@@ -312,7 +329,7 @@
             style="margin-bottom: 10px;float right !important"
             icon-pack="feather"
             icon="icon-plus"
-            class="lg:w-full"
+            class="w-full mt-5"
             @click="urtKaydet()"
           >Kaydet</vs-button>
         </div>
@@ -841,7 +858,10 @@ export default {
       },
       selectedRow: "",
       popupAdd: false,
-      siparisSecPopup: false
+      siparisSecPopup: false,
+      vardiyaZorunlu: "",
+      seciliVardiya: "",
+      vardiyalar: []
     };
   },
   computed: {
@@ -860,6 +880,8 @@ export default {
     this.initTable();
     this.imalatdepolariGetir();
     this.urundepolariGetir();
+    this.vardiyaSecimvarmi();
+    this.vardiyalariGetir();
     var self = this;
     var evrakNo = "";
     emitter.on("EvragiYukleSTOK46", function(evrakNo) {
@@ -876,6 +898,37 @@ export default {
     );
   },
   methods: {
+    async vardiyalariGetir() {
+      this.kriterler1 = {
+        queryKey: "SiparisUretimBildirimiVardiyalar"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.vardiyalar = JSON.parse(response.data.data.dataJson);
+    },
+    async vardiyaSecimvarmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "VardiyaSecimiZorunlumu") {
+              if (or.value == "Evet") {
+                this.vardiyaZorunlu = "EVET";
+              } else {
+                this.vardiyaZorunlu = "";
+              }
+            }
+          });
+        });
+
+      return;
+    },
     async siparisDetay(data) {
       this.DetaySource = new DataSource({
         store: new ArrayStore({
@@ -964,6 +1017,12 @@ export default {
       this.uretimSource.reload();
     },
     async urtKaydet() {
+      if (this.vardiyaZorunlu == "EVET") {
+        if (this.seciliVardiya == "") {
+          notify("Lütfen vardiya seçiniz..!", "error", 2000);
+          return;
+        }
+      }
       if (this.urunDepo == "" || this.urunDepo == null) {
         notify("Depo Seçimi Boş Olamaz..", "error", 2000);
         return;
@@ -1007,7 +1066,8 @@ export default {
         IUNIT: this.selectedRow.IUNIT,
         AMBCODE: this.urunDepo.KOD,
         IMALATAMBCODE: this.imalatDepo.KOD,
-        ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM
+        ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+        VARDIYA: this.seciliVardiya
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1110,9 +1170,9 @@ export default {
       this.popupAdd = true;
       this.request.paketMiktar = 0;
       this.request.paketIcerikMiktar = 0;
+      this.seciliVardiya = "";
     },
     async yazdir(data) {
-      console.log(data);
       var artNo = data.EVRAKNO + data.TRNUM;
       var evrakNo = data.EVRAKNO;
 

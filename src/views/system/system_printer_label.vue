@@ -319,13 +319,13 @@ export default {
       this.kopms = await services.get("Component/GetComponents", this);
     },
     async addLabel() {
-      if (
-        this.requestLabel.etiketBoyut == null ||
-        this.requestLabel.etiketBoyut == ""
-      ) {
-        notify("Etiket Boyutu Zorunlu", "error", 1500);
-        return;
-      }
+      // if (
+      //   this.requestLabel.etiketBoyut == null ||
+      //   this.requestLabel.etiketBoyut == ""
+      // ) {
+      //   notify("Etiket Boyutu Zorunlu", "error", 1500);
+      //   return;
+      // }
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
 
       await services.post("Printer/AddPrinterLabel", this.requestLabel, this);
