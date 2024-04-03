@@ -104,7 +104,7 @@
       </div>
       <div class="vx-col w-full lg:w-9/12">
         <div class="vx-row" style="margin: 0px !important">
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
+          <div class="vx-col w-full lg:w-2/12">
             <vs-input disabled class="w-full" v-model="STOK20E.EVRAKNO" label="Evrak No" />
           </div>
 
@@ -119,7 +119,7 @@
             />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
+          <div class="vx-col w-full lg:w-2/12">
             <vs-select class="w-full" label="Ürün Depo" autocomplete v-model="STOK20E.AMBCODE">
               <vs-select-item
                 :key="index"
@@ -129,7 +129,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
+          <div class="vx-col w-full lg:w-2/12">
             <vs-select
               class="w-full"
               label="Tüketim Depo"
@@ -143,6 +143,13 @@
                 v-for="(item, index) in imalatDepolari"
               />
             </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-button
+              color="success"
+              class="w-full mt-6"
+              @click="h36BHesapla()"
+            >Ürün Ağacına Göre Yeniden Hesapla ve Stoktan Bul</vs-button>
           </div>
         </div>
       </div>
@@ -320,7 +327,36 @@
                     :allow-editing="false"
                   ></DxColumn>
                   <DxColumn
-                    width="120px"
+                    width="80px"
+                    :allow-editing="false"
+                    cell-template="duzenle"
+                    fixedPosition="right"
+                  />
+
+                  <template #duzenle="{ data }">
+                    <div
+                      class="vx-row"
+                      style="margin: auto; width: 120px; float: left"
+                      v-if="data.data.DB=='EVET'"
+                    >
+                      <vx-tooltip
+                        text="Yerine Stok Ekle"
+                        style="margin-left: 5px; margin-right: 5px"
+                      >
+                        <vs-button
+                          radius
+                          size="small"
+                          color="#009BDE"
+                          @click="tuketimeditRow(data.data)"
+                          type="filled"
+                          icon-pack="feather"
+                          icon="icon-plus"
+                        ></vs-button>
+                      </vx-tooltip>
+                    </div>
+                  </template>
+                  <DxColumn
+                    width="80px"
                     caption="işlemler"
                     :allow-editing="false"
                     cell-template="islem"
@@ -398,6 +434,74 @@
             :column-auto-width="true"
             height="600px"
             @selection-changed="onSelectionChanged"
+            @row-updated="editRows2"
+          >
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxSelection select-all-mode="allPages" show-check-boxes-mode="always" mode="multiple" />
+            <DxPaging :enabled="false" />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+            <DxColumn :width="180" data-field="KOD" caption="Stok Kodu" :allow-editing="false"></DxColumn>
+
+            <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+
+            <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" :width="180" />
+
+            <DxColumn
+              :width="120"
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="true"
+              cssClass="ColumnsAutomatic"
+            ></DxColumn>
+
+            <DxColumn
+              :width="120"
+              data-field="SF_MIKTAR2"
+              caption="Depo Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+
+            <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false"></DxColumn>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup title="Stok Ekle" :active.sync="popupSatirDegis">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-9/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button color="success" class="w-full" @click="tuketimsatirDegistir()">Seçilenleri Ekle</vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-3" style="height:600px">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="tuketimSource"
+            :show-borders="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+            :row-alternation-enabled="false"
+            :allow-column-resizing="true"
+            :allow-column-reordering="true"
+            :word-wrap-enabled="false"
+            :show-row-lines="true"
+            :column-auto-width="true"
+            height="600px"
+            @selection-changed="onSelectionChanged2"
             @row-updated="editRows2"
           >
             <DxEditing
@@ -601,6 +705,7 @@ export default {
       },
       popupUretimSatir: false,
       popupTuketimSatir: false,
+      popupSatirDegis: false,
       tabIndex: 0,
       urunDepolari: [],
       imalatDepolari: [],
@@ -611,7 +716,9 @@ export default {
         { KOD: "E", AD: "Evet" },
         { KOD: "", AD: " " }
       ],
-      selectedRows: []
+      selectedRows: [],
+      evrakyenidenYukle: "",
+      secilenSatir: ""
     };
   },
   computed: {},
@@ -635,7 +742,9 @@ export default {
       }
     },
     //
-
+    async onSelectionChanged2(e) {
+      this.selectedRows = e.selectedRowsData;
+    },
     async onSelectionChanged(e) {
       this.selectedRows = e.selectedRowsData;
     },
@@ -653,6 +762,141 @@ export default {
       }
 
       this.popupTuketimSatir = false;
+    },
+    async tuketimsatirDegistir() {
+      var satirlar = this.selectedRows;
+      var toplamMiktar = 0;
+      for (var i = 0; i < satirlar.length; i++) {
+        var newRow = satirlar[i];
+        newRow.BILGISATIRIE = "";
+        newRow.ID = "";
+        toplamMiktar = toplamMiktar + Number(satirlar[i].SF_MIKTAR);
+        this.detaySource
+          .store()
+          .insert(newRow)
+          .then(() => this.detaySource.reload());
+      }
+
+      var degisecekSatir = this.detaySource
+        .store()
+        ._array.filter(x => x.GUID == this.secilenSatir.GUID);
+      if (degisecekSatir != null) {
+        if (degisecekSatir[0].SF_MIKTAR == toplamMiktar) {
+          this.detaySource.store().remove(degisecekSatir[0].GUID);
+          this.detaySource.reload();
+        } else if (toplamMiktar > degisecekSatir[0].SF_MIKTAR) {
+          this.detaySource.store().remove(degisecekSatir[0].GUID);
+          this.detaySource.reload();
+        } else {
+          degisecekSatir[0].SF_MIKTAR =
+            Number(degisecekSatir[0].SF_MIKTAR) - toplamMiktar;
+        }
+      }
+
+      this.popupSatirDegis = false;
+    },
+    async tuketimeditRow(satir) {
+      this.secilenSatir = satir;
+      if (
+        this.STOK20E.IMALATAMBCODE == "" ||
+        this.STOK20E.IMALATAMBCODE == null
+      ) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen önce depo seçiniz..",
+          color: "red",
+          position: "top-center"
+        });
+        return;
+      }
+      this.$vs.loading();
+      this.tuketimSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "GUID"
+        })
+      });
+
+      this.kriterler1 = {
+        metin1: this.STOK20E.IMALATAMBCODE,
+        metin2: satir.KOD,
+        queryKey: "DepodakiUrunleriGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            var tuketimSatirlar = this.detaySource.store()._array;
+            for (var i = 0; i < satirlar.length; i++) {
+              if (tuketimSatirlar.length > 0) {
+                var okutma = tuketimSatirlar.filter(
+                  s =>
+                    s.ID == "" &&
+                    s.KOD == satirlar[i].KOD &&
+                    s.FOKOD == satirlar[i].FOKOD &&
+                    s.SERINO == satirlar[i].SERINO &&
+                    s.LOTNUMBER == satirlar[i].LOTNUMBER &&
+                    s.LOCATION1 == satirlar[i].LOCATION1 &&
+                    s.LOCATION2 == satirlar[i].LOCATION2 &&
+                    s.LOCATION3 == satirlar[i].LOCATION3 &&
+                    s.LOCATION4 == satirlar[i].LOCATION4 &&
+                    s.VRI_NUM1 == satirlar[i].VRI_NUM1 &&
+                    s.VRI_NUM2 == satirlar[i].VRI_NUM2 &&
+                    s.VRI_RECETE == satirlar[i].VRI_RECETE &&
+                    s.VRI_VR_C == satirlar[i].VRI_VR_C &&
+                    s.VRI_VR_R1 == satirlar[i].VRI_VR_R1 &&
+                    s.VRI_VR_R2 == satirlar[i].VRI_VR_R2 &&
+                    s.VRI_VR_R4 == satirlar[i].VRI_VR_R3
+                );
+
+                var sum = 0;
+                if (okutma != null) {
+                  sum = okutma.reduce(
+                    (total, current) =>
+                      Number(total) + Number(current.SF_MIKTAR),
+                    0
+                  );
+
+                  satirlar[i].SF_MIKTAR =
+                    Number(satirlar[i].SF_MIKTAR) - Number(sum);
+
+                  if (satirlar[i].SF_MIKTAR > 0) {
+                    satirlar[i].SF_MIKTAR2 = Number(satirlar[i].SF_MIKTAR);
+                    this.tuketimSource
+                      .store()
+                      .insert(satirlar[i])
+                      .then(() => this.tuketimSource.reload());
+                  }
+                }
+              } else {
+                satirlar[i].SF_MIKTAR2 = Number(satirlar[i].SF_MIKTAR);
+                this.tuketimSource
+                  .store()
+                  .insert(satirlar[i])
+                  .then(() => this.tuketimSource.reload());
+              }
+            }
+
+            this.popupSatirDegis = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async imalatSatirlariEkle() {
       if (
@@ -677,6 +921,7 @@ export default {
 
       this.kriterler1 = {
         metin1: this.STOK20E.IMALATAMBCODE,
+        metin2: "BOS",
         queryKey: "DepodakiUrunleriGetir"
       };
       await this.$http
@@ -684,12 +929,6 @@ export default {
         .then(response => {
           this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center"
-            });
             var satirlar = JSON.parse(response.data.data.dataJson);
             var tuketimSatirlar = this.detaySource.store()._array;
             for (var i = 0; i < satirlar.length; i++) {
@@ -814,8 +1053,16 @@ export default {
       this.popupUretimSatir = true;
       this.selectedProduct = null;
     },
-
-    async kaydet() {
+    async h36BHesapla() {
+      if (this.STOK20E.EVRAKNO == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Evrak Boş Olamaz.!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
       var uretimsatirlar = this.dataSource.store()._array;
       if (uretimsatirlar.length == 0) {
         this.$vs.notify({
@@ -826,14 +1073,13 @@ export default {
         });
         return;
       }
-      // console.log(this.STOK20E);
-      // console.log(this.dataSource.store()._array);
-      // console.log(this.detaySource.store()._array);
+      this.tabIndex = 1;
       var JsonParams = {
         EVRAKNO: this.STOK20E.EVRAKNO,
         TARIH: this.STOK20E.TARIH,
         AMBCODE: this.STOK20E.AMBCODE,
         IMALATAMBCODE: this.STOK20E.IMALATAMBCODE,
+        H36B: true,
         URETIMSATIRLAR: this.dataSource.store()._array,
         TUKETIMSATIRLAR: this.detaySource.store()._array
       };
@@ -858,7 +1104,76 @@ export default {
               position: "top-center"
             });
             this.$vs.loading.close();
+            this.evrakyenidenYukle = this.STOK20E.EVRAKNO;
             this.EkranTemizle();
+            this.EvrakYukle(this.evrakyenidenYukle, "sonKayitGetir");
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        })
+        .catch(response => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+
+    async kaydet() {
+      var uretimsatirlar = this.dataSource.store()._array;
+      if (uretimsatirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Üretim Satırları Boş Olamaz.!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+      var JsonParams = {
+        EVRAKNO: this.STOK20E.EVRAKNO,
+        TARIH: this.STOK20E.TARIH,
+        AMBCODE: this.STOK20E.AMBCODE,
+        IMALATAMBCODE: this.STOK20E.IMALATAMBCODE,
+        H36B: false,
+        URETIMSATIRLAR: this.dataSource.store()._array,
+        TUKETIMSATIRLAR: this.detaySource.store()._array
+      };
+      // console.log(JsonParams);
+      var jsonconvert = JSON.stringify(JsonParams);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Stok20TSatirlarUretimFisiKesme"
+      };
+      this.$vs.loading();
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(response0 => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
+            this.$vs.loading.close();
+            this.evrakyenidenYukle = this.STOK20E.EVRAKNO;
+            this.EkranTemizle();
+            this.EvrakYukle(this.evrakyenidenYukle, "sonKayitGetir");
           } else {
             this.$vs.loading.close();
             this.$vs.notify({
@@ -945,7 +1260,14 @@ export default {
           metin2: evrakno,
           queryKey: "BirSonrakiEvrakNoGetir"
         };
+      } else if (islem == "sonKayitGetir") {
+        this.kriterler1 = {
+          metin1: "STOK20E WHERE ",
+          metin2: evrakno,
+          queryKey: "SonKaydedilenEvrakGetir"
+        };
       }
+
       this.$vs.loading();
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -953,6 +1275,7 @@ export default {
           if (response.status == 200) {
             this.$vs.loading.close();
             var deger = JSON.parse(response.data.data.dataJson);
+
             if (deger.length > 0) {
               this.kriterler2 = {
                 metin1: deger[0].EVRAKNO,
@@ -1061,6 +1384,7 @@ export default {
               satirlar.forEach(or => {
                 or.SF_MIKTAR = Number(or.SF_MIKTAR);
                 or.SF_MIKTAR2 = or.SF_MIKTAR;
+                or.DB = "EVET";
                 this.detaySource
                   .store()
                   .insert(or)
