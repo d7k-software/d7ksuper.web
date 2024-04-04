@@ -60,19 +60,20 @@
           <DxColumn data-field="CODETYPE" caption="A/D" alignment="left" />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
-          <DxColumn width="420px" data-field="AD" caption="Stok Adı" :allow-editing="false" />
-          <DxColumn
-            width="200px"
-            data-field="IUNIT"
-            caption="Birim"
-            alignment="right"
-            data-type="number"
-          />
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
           <DxColumn width="160px" data-field="GK_1" caption="Grup Kodu 1" alignment="left" />
           <DxColumn width="160px" data-field="GK_2" caption="Grup Kodu 2" alignment="left" />
           <DxColumn width="160px" data-field="GK_3" caption="Grup Kodu 3" alignment="left" />
           <DxColumn width="160px" data-field="GK_4" caption="Grup Kodu 4" alignment="left" />
           <DxColumn width="160px" data-field="GK_5" caption="Grup Kodu 5" alignment="left" />
+          <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
+          <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
+
+          <DxColumn data-field="YUKSEKLIK" caption="Yükseklik" :width="80" :allow-editing="false" />
+          <DxColumn data-field="HACIM" caption="Hacim" :width="80" :allow-editing="false" />
+          <DxColumn data-field="AGIRLIK" caption="Ağırlık" :width="80" :allow-editing="false" />
+
           <DxColumn width="180px" caption="ACTIONS" alignment="left" cell-template="stokDetay" />
 
           <template #stokDetay="{ data }">
@@ -400,8 +401,25 @@
           </div>
         </div>
       </div>
+      <div class="vx-row">
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Yükseklik" type="number" v-model="stokEkstra.yukseklik" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
+        </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
+        </div>
+      </div>
 
-      <div class="vx-row" style="margin-top: 5px">
+      <div class="vx-row" style="margin-top: 50px">
         <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12">
@@ -524,7 +542,15 @@ export default {
       codetypelar: null,
       Iunit: null,
       stokKoduDisable: false,
-      nerden: ""
+      nerden: "",
+
+      stokEkstra: {
+        en: 0,
+        boy: 0,
+        yukseklik: 0,
+        hacim: 0,
+        agirlik: 0
+      }
     };
   },
 
@@ -581,11 +607,11 @@ export default {
     stokEkle() {
       this.nerden = "EKLE";
       this.popupOpen = true;
-
       /* stok kodu yeni stok eklerken açılsın diye */
       this.stokKoduDisable = false;
       this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "" };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
+      this.stokEkstra = { en: 0, boy: 0, yukseklik: 0, hacim: 0, agirlik: 0 };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
@@ -769,6 +795,26 @@ export default {
         notify("Birim Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
+      if (this.stokEkstra.boy == null) {
+        notify("Boy bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.en == null) {
+        notify("En bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.yukseklik == null) {
+        notify("Yükseklik bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.agirlik == null) {
+        notify("Ağırlık bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.hacim == null) {
+        notify("Hacim bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
 
       this.$vs.loading();
 
@@ -782,6 +828,11 @@ export default {
         GK_3: this.grupKOD.GK_3,
         GK_4: this.grupKOD.GK_4,
         GK_5: this.grupKOD.GK_5,
+        YUKSEKLIK: this.stokEkstra.yukseklik,
+        HACIM: this.stokEkstra.hacim,
+        BOY: this.stokEkstra.boy,
+        EN: this.stokEkstra.en,
+        AGIRLIK: this.stokEkstra.agirlik,
         BUTTON: this.nerden
       };
 
@@ -820,7 +871,12 @@ export default {
                   GK_2: this.grupKOD.GK_2,
                   GK_3: this.grupKOD.GK_3,
                   GK_4: this.grupKOD.GK_4,
-                  GK_5: this.grupKOD.GK_5
+                  GK_5: this.grupKOD.GK_5,
+                  YUKSEKLIK: this.stokEkstra.yukseklik,
+                  HACIM: this.stokEkstra.hacim,
+                  BOY: this.stokEkstra.boy,
+                  EN: this.stokEkstra.en,
+                  AGIRLIK: this.stokEkstra.agirlik
                 })
                 .then(() => this.dataSource.reload());
             }
@@ -838,6 +894,11 @@ export default {
                 satir[0].GK_3 = this.grupKOD.GK_3;
                 satir[0].GK_4 = this.grupKOD.GK_4;
                 satir[0].GK_5 = this.grupKOD.GK_5;
+                satir[0].YUKSEKLIK = this.stokEkstra.yukseklik;
+                satir[0].HACIM = this.stokEkstra.hacim;
+                satir[0].BOY = this.stokEkstra.boy;
+                satir[0].EN = this.stokEkstra.en;
+                satir[0].AGIRLIK = this.stokEkstra.agirlik;
                 //  this.dataSource.store().remove(this.stoklar.ID);
                 this.dataSource.reload();
               }
