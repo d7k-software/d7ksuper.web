@@ -1,20 +1,27 @@
 <template>
   <div id="profile-page">
     <div class="vx-row">
-      <div class="vx-col w-full">
-        <div
-          class="vx-col w-full lg:w-2/12"
-          style="padding-left: 3px; padding-right: 3px; float: right !important"
-        >
-          <vs-button
-            color="success"
-            icon="icon-print"
-            icon-pack="feather"
-            class="w-full"
-            style="height: 100%; float: right !important"
-            @click="detayEkle"
-          >İşlem Tipi Tanımla</vs-button>
-        </div>
+      <div class="vx-col w-full lg:w-8/12"></div>
+
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="warning"
+          icon="icon-print"
+          icon-pack="feather"
+          class="w-full"
+          style="float: right !important"
+          @click="detayEkle"
+        >İşlem Tipi Tanımla</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="success"
+          icon="icon-print"
+          icon-pack="feather"
+          class="w-full"
+          style="float: right !important"
+          @click="getData()"
+        >Listele</vs-button>
       </div>
     </div>
     <div class="vx-row" style="margin-top: 1%">
@@ -160,19 +167,6 @@
 
                 <vs-td>
                   <p class="product-category">{{ tr.REFTEXT02 }}</p>
-                </vs-td>
-                <vs-td>
-                  <vx-tooltip text="Durum Sil">
-                    <vs-button
-                      style="margin-left: 5px"
-                      radius
-                      color="danger"
-                      type="filled"
-                      icon-pack="feather"
-                      icon="icon-trash"
-                      @click="removeTip(tr.Id)"
-                    ></vs-button>
-                  </vx-tooltip>
                 </vs-td>
               </vs-tr>
             </tbody>
