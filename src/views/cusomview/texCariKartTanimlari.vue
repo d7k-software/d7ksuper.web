@@ -1,128 +1,128 @@
 <template>
-  <div id="profile-page">
+  <div>
     <!-- COL AREA -->
     <div class="vx-row">
-      <!-- COL 2 -->
-      <div class="vx-col w-full">
-        <div class="dropdown" style="margin-left: 5px; float: right; margin-top: -12px !important">
-          <vs-button
-            style="width: 220px"
-            class="dropbtn"
-            color="primary"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-plus"
-          >Yeni Cari Kart Ekle</vs-button>
+      <div class="vx-col">
+        <!-- COL 2 -->
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <div
+              class="dropdown"
+              style="margin-left: 5px; float: right; margin-top: -12px !important"
+            >
+              <vs-button
+                style="width: 220px"
+                class="dropbtn"
+                color="primary"
+                type="filled"
+                icon-pack="feather"
+                icon="icon-plus"
+              >Yeni Cari Kart Ekle</vs-button>
 
-          <div class="dropdown-content">
+              <div class="dropdown-content">
+                <vs-button
+                  style="width: 220px; background-color: #28c76f !important"
+                  class="dropbtn"
+                  color="primary"
+                  type="filled"
+                  icon-pack="feather"
+                  @click="popupTetikle('Müşteri'), (popupAdd = true)"
+                >Müşteri Ekle</vs-button>
+                <vs-button
+                  style="width: 220px; background-color: #1f9d57 !important"
+                  class="dropbtn"
+                  color="primary"
+                  type="filled"
+                  icon-pack="feather"
+                  @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
+                >Tedarikçi Ekle</vs-button>
+              </div>
+            </div>
+
             <vs-button
-              style="width: 220px; background-color: #28c76f !important"
-              class="dropbtn"
-              color="primary"
-              type="filled"
-              icon-pack="feather"
-              @click="popupTetikle('Müşteri'), (popupAdd = true)"
-            >Müşteri Ekle</vs-button>
-            <vs-button
-              style="width: 220px; background-color: #1f9d57 !important"
-              class="dropbtn"
-              color="primary"
-              type="filled"
-              icon-pack="feather"
-              @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
-            >Tedarikçi Ekle</vs-button>
+              style="margin-left: 5px; float: right; margin-top: -12px !important"
+              width="100%"
+              @click="ListeleClick()"
+            >LİSTELE</vs-button>
           </div>
         </div>
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-        >LİSTELE</vs-button>
-      </div>
-      <!-- COL 2 -->
-      <div class="vx-row options w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-        >
-          <DxPaging :page-size="10" />
-          <!-- <DxPaging :enabled="false" /> -->
-          <DxScrolling column-rendering-mode="virtual" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <!-- <DxColumn
+        <div class="vx-row" style="margin-top:40px">
+          <div class="vx-col">
+            <DxDataGrid
+              :data-source="dataSource"
+              :word-wrap-enabled="false"
+              :columns="columns"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              @exporting="onExporting"
+            >
+              <DxPaging :page-size="10" />
+              <!-- <DxPaging :enabled="false" /> -->
+              <DxScrolling column-rendering-mode="virtual" />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxStateStoring
+                :enabled="true"
+                type="custom"
+                storage-key="storage"
+                :customSave="saveLayout"
+              />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <!-- <DxColumn
               caption="İşlem"
               cell-template="cariKartTemplate"
               :width="120"
-          />-->
-          <template #cariKartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                style="
+              />-->
+              <template #cariKartTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vs-button
+                    color="warning"
+                    style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
                 "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-edit"
-                  @click="cariKartDuzenle(data), (popupAdd = true)"
-                />
-              </vs-button>
-              <vs-button
-                color="danger"
-                style="
+                    @click="cariKartDuzenle(data), (popupAdd = true)"
+                  >
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+                  </vs-button>
+                  <vs-button
+                    color="danger"
+                    style="
                   padding: 0.15rem 2rem !important;
                   margin-left: 10px;
                   padding-left: 0px !important;
                   width: 40px;
                 "
-              >
-                <vs-avatar
-                  style="height: 100%"
-                  icon-pack="feather"
-                  icon="icon-trash-2"
-                  @click="cariKartSil(data)"
-                />
-              </vs-button>
-            </div>
-          </template>
-        </DxDataGrid>
+                    @click="cariKartSil(data)"
+                  >
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash-2" />
+                  </vs-button>
+                </div>
+              </template>
+            </DxDataGrid>
+          </div>
+        </div>
       </div>
     </div>
+    <!-- COL 2 -->
 
     <grup-popup
       class="holamundo"
@@ -193,11 +193,6 @@
                     v-for="(item, index) in firmaTipleri"
                   />
                 </vs-select>
-                <div
-                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                >
-                  <span class="span-text-validation">*Zorunlu alan</span>
-                </div>
               </div>
             </div>
           </div>
@@ -243,11 +238,6 @@
                       />
                     </vs-select>
                   </vx-input-group>
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
-                    <span class="span-text-validation">*Zorunlu alan</span>
-                  </div>
                 </div>
               </div>
               <!--Adres -->
@@ -266,6 +256,47 @@
               </div>
             </div>
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
+              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                <div class="vx-col w-full">
+                  <span>Satıcı Kodları</span>
+                </div>
+                <div class="vx-col w-full">
+                  <vx-input-group
+                    class="mb-base"
+                    prependClasses="border border-solid border-grey border-r-0"
+                  >
+                    <template slot="prepend">
+                      <div class="prepend-text">
+                        <a
+                          href="#"
+                          @click="
+                            popupAc('SaticiKodlari', 'GECOUST', 'CARSK', saticiKodlari)
+                          "
+                          class="flex items-center text-sm"
+                        >
+                          <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                        </a>
+                      </div>
+                    </template>
+
+                    <vs-select
+                      :options="saticiKodlari"
+                      autocomplete
+                      class="selectExample"
+                      label
+                      v-model="requestKartAdd.ilce"
+                      width="100%"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.AD"
+                        v-for="(item, index) in saticiKodlari"
+                      />
+                    </vs-select>
+                  </vx-input-group>
+                </div>
+              </div>
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <!--Şehir -->
                 <div class="vx-col w-full">
@@ -314,34 +345,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <!--İlçe -->
-                <div class="vx-col w-full">
-                  <span>İlçe</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="ilceler"
-                    autocomplete
-                    class="selectExample"
-                    label
-                    v-model="requestKartAdd.ilce"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in ilceler"
-                    />
-                  </vs-select>
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
-                    <span class="span-text-validation">.</span>
-                  </div>
-                </div>
-              </div>
+
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
                   <span>Telefon</span>
@@ -747,7 +751,7 @@ export default {
       firmaTipleri: null,
       ulkeler: null,
       sehirler: null,
-      ilceler: null,
+      saticiKodlari: null,
       nakliyeSekilleri: null,
       odemeTurleri: null,
       paraBirimleri: null,
@@ -1046,18 +1050,20 @@ export default {
       }
     },
     async getIlceler(x) {
-      if (this.ilceler == null) {
+      if (this.saticiKodlari == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariIlcelerGetir"
+          queryKey: "TexCariKartTanimlariSaticiKoduGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
           this.kriterler1
         );
-        this.ilceler = JSON.parse(response.data.data.dataJson);
+        this.saticiKodlari = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.requestKartAdd.ilce = this.ilceler.filter(s => s.KOD == x)[0].KOD;
+        this.requestKartAdd.ilce = this.saticiKodlari.filter(
+          s => s.KOD == x
+        )[0].KOD;
       }
     },
     async saveLayout(state) {
@@ -1174,7 +1180,9 @@ export default {
         SEHIRKOD: this.requestKartAdd.sehir,
         ILCE:
           this.requestKartAdd.ilce !== ""
-            ? this.ilceler.filter(s => s.KOD == this.requestKartAdd.ilce)[0].AD
+            ? this.saticiKodlari.filter(
+                s => s.KOD == this.requestKartAdd.ilce
+              )[0].AD
             : "",
         ILCEKOD: this.requestKartAdd.ilce,
         ADRES: this.requestKartAdd.adres,

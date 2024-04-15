@@ -151,7 +151,7 @@
           <DxFilterPanel :visible="true" />
           <DxEditing
             :allow-updating="true"
-            :allow-adding="true"
+            :allow-adding="false"
             mode="cell"
             :allow-deleting="false"
             :use-icons="true"
@@ -451,7 +451,7 @@ export default {
     async evrakYukle(evrakno, islem) {
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: "IMLT01",
+          metin1: "PERS00",
           queryKey: "SonKodGetir" /* son evrak için */
         };
         var response = await this.$http.post(
@@ -464,7 +464,7 @@ export default {
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: "IMLT01",
+          metin1: "PERS00",
           queryKey: "IlkKodGetir"
         };
         var response = await this.$http.post(
@@ -478,7 +478,7 @@ export default {
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "IMLT01",
+          metin1: "PERS00",
           metin2: evrakno,
           queryKey: "BirOncekiKodGetir"
         };
@@ -492,7 +492,7 @@ export default {
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "IMLT01",
+          metin1: "PERS00",
           metin2: evrakno,
           queryKey: "BirSonrakiKodGetir"
         };

@@ -218,7 +218,7 @@
           <DxFilterPanel :visible="true" />
           <DxEditing
             :allow-updating="true"
-            :allow-adding="true"
+            :allow-adding="false"
             mode="cell"
             :allow-deleting="false"
             :use-icons="true"
@@ -257,6 +257,7 @@
           <DxColumn
             data-field="BOMREC_KAYNAK0"
             caption="Hammadde Miktarı/Zaman"
+            format="#,##0.###"
             alignment="right"
             :allow-editing="true"
           />

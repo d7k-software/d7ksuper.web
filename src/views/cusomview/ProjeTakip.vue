@@ -13,7 +13,7 @@
         >Listele</vs-button>
       </div>
     </div>
-    <div class="vx-row">
+    <div class="vx-row" style="margin-top:10px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -154,7 +154,7 @@
             data-field="ATANAN_KISI"
             caption="Atanan Kişi"
             :allow-editing="false"
-            :visible="false"
+            :visible="true"
           />
           <DxColumn data-field="ASAMA_TANIMI" caption="Aşama Tanımı" :allow-editing="false" />
           <DxColumn data-field="ACIKLAMA" caption="Aşama Açıklaması" :allow-editing="false" />
@@ -171,6 +171,7 @@
             <div class="vx-row">
               <div class="vx-col w-full">
                 <vs-button
+                  :disabled="data.data.ATANAN_D7K_USER!=userEmail"
                   style="width:90px;padding:4px"
                   color="danger"
                   icon-pack="feather"
@@ -303,11 +304,14 @@ export default {
       }),
       format: "dd/MM/yyyy",
       popupUpdate: false,
-      seciliSatir: ""
+      seciliSatir: "",
+      userEmail: ""
     };
   },
   created() {
     this.Listele();
+    const uData = JSON.parse(localStorage.getItem("UserData"));
+    this.userEmail = uData.email;
   },
   methods: {
     async updateRow(data) {
