@@ -1196,7 +1196,7 @@ export default {
       cariPopup: false,
 
       // Popup Aralıgı
-      tabIndex: 0,
+      tabIndex: 0, //Satınalma Siparişi Oluştur 0 // Satınalma Talepleri 1 // Oluşturulmuş Siparişleri 2
       evrakRadio: "A", // A Raporlama Dövizi - B İşlem Dövizi - C Euro
       satirRadio: "1", // 4 Fiyatlandırma dövizi - 3 Euro - 2 İşlem Dövizi - 1 Raporlama Dövizi - 0 Yerel Para Birimi
       secilisatirTuru: 0, // satır türü seçime göre değişecek
@@ -1480,6 +1480,7 @@ export default {
       console.log(this.seciliTalep);
       console.log(this.talepGorSource.store()._array);
       console.log("geldi");
+      this.tabIndex = 0;
     },
     // TAB 2 ARALIGI
 
