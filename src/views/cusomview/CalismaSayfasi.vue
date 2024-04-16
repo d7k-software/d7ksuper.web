@@ -1,8 +1,13 @@
 <template>
   <div>
-    <vs-button @click="listele()">Listele</vs-button>
-
-    <vs-button @click="listele2()">Listele2</vs-button>
+    <div class="vx-row" style="margin-top:20px">
+      <div class="vx-col w-full lg:w-1/2">
+        <vs-input style="width: 100%" label="Dosya Adı" v-model="fileName" />
+      </div>
+      <div class="vx-col w-full lg:w-1/2">
+        <vs-button @click="text()" class="mt-6">Getir</vs-button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -42,6 +47,7 @@ import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
+import axios from "axios";
 export default {
   components: {
     DxDataGrid,
@@ -98,11 +104,44 @@ export default {
       revizyonPopup: false,
       revizyonGor: false,
       oturumSahibi: "",
-      revizyonNo: ""
+      revizyonNo: "",
+      fileName: ""
     };
   },
 
   methods: {
+    async text() {
+      var token = localStorage.getItem("UserToken");
+      const config = {
+        method: "get",
+        url:
+          "https://api.d7ksuper.com/api/Document/GetName?fileName=" +
+          this.fileName, // API endpoint URL
+        responseType: "blob", // Dosyanın Blob olarak işlenmesini sağlar
+        headers: {
+          Authorization: "Bearer " + token // Token burada ekleniyor
+        }
+      };
+      this.$vs.loading();
+      axios(config)
+        .then(response => {
+          //const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          const fileURL = window.URL.createObjectURL(
+            new Blob([response.data], { type: "application/pdf" })
+          );
+          const fileLink = document.createElement("a");
+          fileLink.href = fileURL;
+          fileLink.setAttribute("target", "_blank"); // Yeni sekmede açılır
+
+          //fileLink.setAttribute("download", this.fileName);
+          fileLink.click();
+          this.$vs.loading.close();
+          this.fileName = "";
+        })
+        .catch(error => {
+          console.error("Error downloading the file:", error);
+        });
+    },
     async listele() {
       var json = {
         Name: "Ahmet Emin Kurt"

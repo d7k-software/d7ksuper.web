@@ -252,7 +252,8 @@ export default {
         { text: "ŞOK" },
         { text: "FİLE" },
         { text: "METRO" },
-        { text: "TEDİ" }
+        { text: "TEDİ" },
+        { text: "HAKMAR" }
       ],
 
       options: [],
