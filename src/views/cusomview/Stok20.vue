@@ -275,6 +275,7 @@
                     data-field="KOD"
                     caption="Stok Kodu"
                     :allow-editing="false"
+                    sort-order="desc"
                   ></DxColumn>
 
                   <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
@@ -421,6 +422,7 @@
         <div class="vx-col w-full">
           <DxDataGrid
             id="gridContainer"
+            ref="gridTuketim2"
             :data-source="tuketimSource"
             :show-borders="true"
             :remote-operations="false"
@@ -489,6 +491,7 @@
         <div class="vx-col w-full">
           <DxDataGrid
             id="gridContainer"
+            ref="gridTuketim"
             :data-source="tuketimSource"
             :show-borders="true"
             :remote-operations="false"
@@ -749,7 +752,6 @@ export default {
       this.selectedRows = e.selectedRowsData;
     },
     async tuketimsatirEkleSend() {
-      //console.log(this.tuketimSource.store()._array);
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
         var newRow = satirlar[i];
@@ -796,6 +798,9 @@ export default {
       this.popupSatirDegis = false;
     },
     async tuketimeditRow(satir) {
+      this.$refs.gridTuketim.instance.clearSelection();
+      this.$refs.gridTuketim2.instance.clearSelection();
+      this.selectedRows = [];
       this.secilenSatir = satir;
       if (
         this.STOK20E.IMALATAMBCODE == "" ||
@@ -899,6 +904,8 @@ export default {
         });
     },
     async imalatSatirlariEkle() {
+      this.$refs.gridTuketim.instance.clearSelection();
+      this.$refs.gridTuketim2.instance.clearSelection();
       if (
         this.STOK20E.IMALATAMBCODE == "" ||
         this.STOK20E.IMALATAMBCODE == null
@@ -912,6 +919,7 @@ export default {
         return;
       }
       this.$vs.loading();
+      this.selectedRows = [];
       this.tuketimSource = new DataSource({
         store: new ArrayStore({
           data: null,
