@@ -251,6 +251,7 @@ export default {
       var etiketResult = await this.$http.get(
         "v1/User/GetLabelByKomps?kompKey=" + componentKey
       );
+
       this.etiketler = etiketResult.data.data;
       this.aktifPopupAc = true;
     },
