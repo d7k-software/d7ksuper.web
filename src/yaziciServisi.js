@@ -2,13 +2,20 @@ const aktifEvrakNo = "";
 const aktifKomponent = "";
 const aktifVueHttp = null;
 
+const formEvrakNo = "";
 export default {
   //Evrak için gerekli bilgilieri sisteme yüklüyoruz
   evrakSec(evrakNo, komponent, vueHttp) {
     this.aktifEvrakNo = evrakNo;
     this.aktifKomponent = komponent;
     this.aktifVueHttp = vueHttp;
+    this.formEvrakNo = evrakNo;
   },
+  evrakGetir() {
+
+    return this.formEvrakNo;
+  },
+
   //Seçili menü ile seçili evrağın doğruluğunu kontrol ediyoruz
   evrakKontrol(komponent) {
     if (this.aktifEvrakNo == "") {

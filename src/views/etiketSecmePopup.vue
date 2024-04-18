@@ -33,8 +33,7 @@
               id="gridContainer"
               :data-source="veriler"
               :allow-column-reordering="true"
-              :show-borders="true"
-              key-expr="id"
+              :show-borders="true"              
               :show-row-lines="true"
               :remote-operations="false"
               column-resizing-mode="widget"
@@ -67,16 +66,30 @@
                 cell-template="html-yazdirma-temasi"
               />
               <template #html-yazdirma-temasi="{ data }">
-  <vs-button
-    color="primary"
-    type="filled"
-    @click="
-                    printHtml(
+  <div class="vx-row" style="margin-top: 5px !important">
+    <div class="vx-col w-full" v-if="data.data.FORM==undefined">
+      <vs-button
+        color="primary"
+        type="filled"
+        class="w-full"
+        @click="printHtml(
                       data.data.labelData,
                       data.data.rowLabelData,
                       data.data.key
                     )"
-  >Yazdır</vs-button>
+      >Yazdır</vs-button>
+    </div>
+    <div class="vx-col w-full" v-if="data.data.FORM=='FORM'">
+      <vs-button
+        class="w-full"
+        color="warning"
+        type="filled"
+        @click="viewForm(
+                      data.data
+                    )"
+      >Form Getir</vs-button>
+    </div>
+  </div>
 </template>
             </DxDataGrid>
             <DxToast
@@ -225,6 +238,68 @@ export default {
     },
     showHtml(html) {
       this.sampleHtml = html;
+    },
+    async viewForm(data) {
+      var evrakNo = yaziciServisi.evrakGetir();
+
+      if (evrakNo == "" || evrakNo == null || evrakNo == undefined) {
+        this.type = "warning";
+        this.message = "Lütfen önce evrak seçiniz.";
+        this.isVisible = true;
+        const self = this;
+        setTimeout(function() {
+          self.isVisible = false;
+        }, 1500);
+      } else {
+        try {
+          this.$vs.loading();
+          var jsonmodel = {
+            FORMNO: data.FROMNO.trim(),
+            EVRAKNO: evrakNo.trim()
+          };
+          // var request = {
+          //   FunctionName: "d7kRun",
+          //   MacroName: "D7KSUP007",
+          //   JsonParams: JSON.stringify(jsonmodel),
+          //   MacroKey: "PDF_Form_Calistir"
+          // }; RunMacroWithAuth
+          var request = {
+            FunctionName: "d7kRunPrintDoc",
+            MacroName: "MMPS10-001",
+            JsonParams: JSON.stringify(jsonmodel)
+          };
+
+          await this.$http
+            .post("Com/MacroRunnerWithAuth", request)
+            .then(response => {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+
+                return;
+              } else {
+                this.$vs.loading.close();
+                console.log("Geldi");
+                console.log(response);
+              }
+            });
+        } catch {
+          this.$vs.loading.close();
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata",
+            text: "bir sorun oluştu lütfen tekrar deneyin.!",
+            acceptText: "Kapat",
+            accept: null
+          });
+        }
+      }
     },
     printHtml(html, rowHtml, key) {
       var kontrol = yaziciServisi.evrakKontrol(this.compKey);

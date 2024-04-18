@@ -248,12 +248,64 @@ export default {
     },
     //
     async EvrakYazdir(componentKey) {
-      var etiketResult = await this.$http.get(
-        "v1/User/GetLabelByKomps?kompKey=" + componentKey
-      );
+      await this.$http
+        .get("v1/User/GetLabelByKomps?kompKey=" + componentKey)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center"
+            });
 
-      this.etiketler = etiketResult.data.data;
-      this.aktifPopupAc = true;
+            var satirlar = response.data.data;
+            this.etiketler = satirlar;
+            this.kriterler1 = {
+              metin1: componentKey,
+              queryKey: "ComponentKeydenFormlariGetir"
+            };
+
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then(async response => {
+                if (response.status == 200) {
+                  this.$vs.notify({
+                    color: "success",
+                    title: "Başarılı",
+                    text: "İşlem Başarılı"
+                  });
+
+                  var rows = JSON.parse(response.data.data.dataJson);
+
+                  for (var i = 0; i < rows.length; i++) {
+                    this.etiketler.push(rows[i]);
+                  }
+                  this.aktifPopupAc = true;
+                  console.log(this.etiketler);
+                }
+              })
+              .catch(error => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data.Message,
+                  color: "red",
+                  position: "top-center"
+                });
+              });
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
 
     // bu droppdown kısmı kullanımı icin

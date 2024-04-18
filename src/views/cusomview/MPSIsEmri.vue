@@ -484,7 +484,7 @@ import ArrayStore from "devextreme/data/array_store";
 import Item from "./customSelect/Item";
 import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
-
+import yaziciServisi from "../../yaziciServisi";
 import vSelect from "vue-select";
 export default {
   props: ["url", "comp"],
@@ -956,7 +956,7 @@ export default {
             });
           });
       }
-      // yaziciServisi.evrakSec(this.BOMU01E.EVRAKNO, this.comp.key, this.$http);
+      yaziciServisi.evrakSec(this.MMPS10E.EVRAKNO, this.comp.key, this.$http);
     },
     async evrakSil() {
       this.oncekievrakno = this.MMPS10E.EVRAKNO;
