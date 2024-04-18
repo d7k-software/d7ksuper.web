@@ -82,7 +82,7 @@
       </div>
       <div class="vx-col w-full sm:w-8/12">
         <div class="vx-row w-full" style="margin-top: 5px">
-          <div class="vx-col sm:w-6/12 w-full">
+          <div class="vx-col sm:w-5/12 w-full">
             <div class="w-full">
               <label>Not1</label>
               <vs-textarea
@@ -93,7 +93,7 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-6/12 w-full">
+          <div class="vx-col sm:w-5/12 w-full">
             <div class="w-full">
               <label>Not2</label>
               <vs-textarea
@@ -102,6 +102,25 @@
                 disabled
                 height="90px"
               />
+            </div>
+          </div>
+          <div class="vx-col sm:w-2/12 w-full">
+            <div class="vx-row mt-4">
+              <div class="vx-col w-full">
+                <vs-input
+                  label="Tartım Sonucu"
+                  v-if="masaustu==true"
+                  disabled
+                  v-model="tartimSonucu"
+                  color="danger"
+                  class="w-full"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-button v-if="masaustu==true" color="danger" class="w-full" @click="tart()">Tart</vs-button>
+              </div>
             </div>
           </div>
         </div>
@@ -861,7 +880,9 @@ export default {
       siparisSecPopup: false,
       vardiyaZorunlu: "",
       seciliVardiya: "",
-      vardiyalar: []
+      vardiyalar: [],
+      masaustu: false,
+      tartimSonucu: ""
     };
   },
   computed: {
@@ -896,8 +917,31 @@ export default {
       "pasif",
       ""
     );
+
+    // Tartım için ???
+    const urlParams = new URLSearchParams(window.location.search);
+    const masaustu = urlParams.get("Masaustu");
+    if (masaustu === "Evet") {
+      this.masaustu = true;
+    }
+  },
+  mounted() {
+    window.addEventListener("message", this.iframeEvent, false);
+
+    //this.masaüstüDinleyici();
   },
   methods: {
+    iframeEvent(event) {
+      //console.log("data received:  " + event.data);
+      if (event.data.includes("TART_SONUC")) {
+        var cevap = event.data.split("|")[1];
+        this.tartimSonucu = cevap;
+      }
+    },
+    async tart() {
+      //window.chrome.webview.postMessage("TART|");
+      window.parent.postMessage("TART|");
+    },
     async vardiyalariGetir() {
       this.kriterler1 = {
         queryKey: "SiparisUretimBildirimiVardiyalar"
