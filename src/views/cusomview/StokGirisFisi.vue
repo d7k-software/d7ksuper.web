@@ -201,6 +201,78 @@
           </div>
         </template>
 
+        <template #sfcTemp="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.SF_VRI_VR_C">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in sfcDatas"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp1="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION1">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations1"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+
+        <template #locationTemp2="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION2">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations2"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp3="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION3">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations3"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp4="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION4">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations4"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -393,7 +465,7 @@ export default {
       },
       TBLE: {
         EVRAKNO: "",
-        TARIH: null,
+        TARIH: moment(new Date()).format("YYYY/MM/DD"),
         AMBCODE: {}
       },
       AMBCODEler: null,
@@ -439,6 +511,7 @@ export default {
           caption: "Lot No",
           dataField: "LOTNUMBER",
           allowEditing: true,
+          cssClass: "ColumnsAutomatic",
           dataType: "string",
           visible: true
         },
@@ -450,6 +523,7 @@ export default {
           dataField: "SERINO",
           dataType: "string",
           allowEditing: true,
+          cssClass: "ColumnsAutomatic",
           visible: true
         },
 
@@ -459,6 +533,7 @@ export default {
           width: "150",
           dataField: "SF_MIKTAR",
           allowEditing: true,
+          cssClass: "ColumnsAutomatic",
           format: "#,##0.###",
           dataType: "number",
           visible: true
@@ -474,39 +549,159 @@ export default {
         },
         {
           visibleIndex: 7,
-          width: "180",
-          caption: "Variant1",
-          dataField: "SF_VRI_NUM1",
-          allowEditing: true,
-          dataType: "string",
-          visible: true
-        },
-        {
-          visibleIndex: 8,
-          width: "180",
-          caption: "Variant2",
-          dataField: "SF_VRI_NUM2",
-          allowEditing: true,
-          dataType: "string",
-          visible: true
-        },
-        {
-          visibleIndex: 9,
           caption: "Fiyat",
           width: "150",
           dataField: "OR_FIYAT",
           allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
+        },
+        {
+          visibleIndex: 8,
+          width: "120px",
+          caption: "Para Birimi",
+          allowEditing: false,
+          cssClass: "ColumnsAutomatic",
+          visible: true,
+          cellTemplate: "parabirimiX"
+        },
+        {
+          visibleIndex: 9,
+          caption: "Kur",
+          width: "90",
+          dataField: "KUR",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
           format: "#,##0.###",
           dataType: "number",
           visible: true
         },
         {
           visibleIndex: 10,
-          width: "120px",
-          caption: "Para Birimi",
-          allowEditing: false,
+          width: "180",
+          caption: "Variant1",
+          dataField: "SF_VRI_NUM1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 11,
+          width: "180",
+          caption: "Variant2",
+          dataField: "SF_VRI_NUM2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 12,
+          width: "180",
+          caption: "SF_VRI_VR_R1",
+          dataField: "SF_VRI_VR_R1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 13,
+          width: "180",
+          caption: "SF_VRI_VR_R2",
+          dataField: "SF_VRI_VR_R2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 14,
+          width: "180",
+          caption: "SF_VRI_VR_R3",
+          dataField: "SF_VRI_VR_R3",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 15,
+          width: "180",
+          caption: "FOKOD",
+          dataField: "FOKOD",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 16,
+          width: "180",
+          caption: "SF_VRI_VR_C",
+          dataField: "SF_VRI_VR_C",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
           visible: true,
-          cellTemplate: "parabirimiX"
+          cellTemplate: "sfcTemp"
+        },
+        {
+          visibleIndex: 17,
+          width: "180",
+          caption: "SF_VRI_RECETE",
+          dataField: "SF_VRI_RECETE",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 18,
+          width: "180",
+          caption: "LOCATION1",
+          dataField: "LOCATION1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp1"
+        },
+        {
+          visibleIndex: 19,
+          width: "180",
+          caption: "LOCATION2",
+          dataField: "LOCATION2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp2"
+        },
+        {
+          visibleIndex: 20,
+          width: "180",
+          caption: "LOCATION3",
+          dataField: "LOCATION3",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp3"
+        },
+        {
+          visibleIndex: 21,
+          width: "180",
+          caption: "LOCATION4",
+          dataField: "LOCATION4",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp4"
         }
       ],
       dataSourceDetay1: null,
@@ -530,6 +725,12 @@ export default {
       popupacilandata: null,
       selectedItemKeys: [],
       paraBirimleri: [],
+      sfcDatas: [],
+      locations1: [],
+      locations2: [],
+      locations3: [],
+      locations4: [],
+
       selectionChanged: data => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
@@ -552,6 +753,7 @@ export default {
           //
         );
         var columsData = settings.data.data.settingText;
+
         if (columsData != "") {
           this.columns = eval(columsData);
         }
@@ -576,6 +778,28 @@ export default {
       var compKey = this.comp.key;
       var user = JSON.parse(localStorage.getItem("UserData"));
       var userId = user.id;
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+      }
+
       var request = {
         userId: userId,
         componentKey: compKey,
@@ -730,8 +954,19 @@ export default {
           OR_FIYAT: or.OR_FIYAT,
           PUNIT_ORG: or.PUNIT_ORG,
           LOTNUMBER: or.LOTNUMBER,
+          KUR: or.KUR,
           SF_VRI_NUM1: or.SF_VRI_NUM1,
-          SF_VRI_NUM2: or.SF_VRI_NUM2
+          SF_VRI_NUM2: or.SF_VRI_NUM2,
+          LOCATION1: or.LOCATION1,
+          LOCATION2: or.LOCATION2,
+          LOCATION3: or.LOCATION3,
+          LOCATION4: or.LOCATION4,
+          SF_VRI_RECETE: or.SF_VRI_RECETE,
+          FOKOD: or.FOKOD,
+          SF_VRI_VR_R3: or.SF_VRI_VR_R3,
+          SF_VRI_VR_R2: or.SF_VRI_VR_R2,
+          SF_VRI_VR_R1: or.SF_VRI_VR_R1,
+          SF_VRI_VR_C: or.SF_VRI_VR_C
         };
         req.push(reqItem);
       }
@@ -815,7 +1050,7 @@ export default {
     async EkranTemizle() {
       this.TBLE.EVRAKNO = "";
       this.TBLE.AMBCODE = "";
-      this.TBLE.TARIH = null;
+      this.TBLE.TARIH = moment(new Date()).format("YYYY/MM/DD");
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -991,12 +1226,79 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           this.paraBirimleri = satirlar;
         });
+    },
+    async getGrupkodlari() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "SCVAR1",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.sfcDatas = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation1() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT1",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations1 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation2() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT2",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations2 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation3() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT3",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations3 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation4() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT4",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations4 = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
+    this.getGrupkodlari();
     this.initTable();
     this.paraBirimleriGetir();
     this.getAMBCODE();
+
+    this.getlocation1();
+    this.getlocation2();
+    this.getlocation3();
+    this.getlocation4();
+
     var self = this;
     emitter.on("EvragiYukleSTOK24", function(evrakno) {
       self.EvrakYukle(evrakno, "");
@@ -1008,94 +1310,11 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
+<style >
 .ColumnsAutomatic {
-  background-color: gray;
-}
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
+  background-color: #ecf2ff !important;
 }
 </style>
-
-<style>
-#data-grid-demo {
-  min-height: 700px;
-}
-
-#gridDeleteSelected {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  margin: 1px;
-  top: 0;
-}
-
-#gridDeleteSelected .dx-button-text {
-  line-height: 0;
-}
-
-.options {
-  padding: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-}
-</style>
-
 
 
 
