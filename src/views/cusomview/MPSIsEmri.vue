@@ -126,7 +126,7 @@
             <vs-input disabled label="Evrak No" class="w-full" v-model="MMPS10E.EVRAKNO" />
           </div>
 
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-6/12">
             <label style="color: red;  ">Ürün Seçiniz</label>
             <v-select
               label="AD"
@@ -139,23 +139,14 @@
             >
               <template slot="no-options">Ürün ara..</template>
               <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
+                <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
               </template>
               <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
+                <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
               </template>
             </v-select>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <div class="w-full">
-              <vs-input
-                v-model="MMPS10E.NOTLAR_1"
-                label="Açıklama"
-                class="w-full"
-                autocomplete="nope"
-              />
-            </div>
-          </div>
+
           <div class="vx-col w-full lg:w-2/12">
             <div class="w-full">
               <label style="color: red; font-size: 13px">Teslim Tarih</label>
@@ -217,10 +208,13 @@
       </div>
     </div>
 
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-8/12"></div>
-      <div class="vx-col w-full lg:w-2/12"></div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
+    <div class="vx-row mt-3">
+      <div class="vx-col w-full lg:w-10/12">
+        <div class="w-full">
+          <vs-input v-model="MMPS10E.NOTLAR_1" label="Açıklama" class="w-full" autocomplete="nope" />
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mt-6" style="float: right !important">
         <vs-button
           color="success"
           class="w-full"
@@ -241,80 +235,61 @@
           :word-wrap-enabled="false"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
-          :allow-column-resizing="true"
+          :allow-column-resizing="false"
           :remote-operations="false"
+          :columns="columns"
         >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
             :show-info="true"
           />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxExport :enabled="false" :allow-export-selected-data="false" />
           <DxPaging :enabled="true" />
-          <DxColumnFixing :enabled="true" />
-          <DxColumnChooser :enabled="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
+          <DxColumnFixing :enabled="false" />
+          <DxColumnChooser :enabled="false" />
+          <DxHeaderFilter :visible="false" />
+          <DxFilterRow :visible="false" />
+          <DxFilterPanel :visible="false" />
           <DxEditing
             :allow-updating="true"
-            :allow-adding="true"
+            :allow-adding="false"
             mode="cell"
             :allow-deleting="false"
             :use-icons="true"
           />
-          <DxGroupPanel :visible="true" />
+          <DxGroupPanel :visible="false" />
           <DxGrouping :auto-expand-all="false" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn
-            data-field="R_KAYNAKTYPE"
-            caption="Hammadde/Operasyon"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="R_KAYNAKKODU"
-            caption="Hammadde/Tezgah Kodu"
-            alignment="left"
-            :allow-editing="false"
-          />
 
-          <DxColumn data-field="AD" caption="Kaynak Adı" :allow-editing="false" />
+          <template #hammaddeTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col" v-if="data.data.R_KAYNAKTYPE=='I'">
+                <img
+                  src="https://document.d7ksuper.com\Dokuman\icon\I.png"
+                  style="witdh:30px;height:30px"
+                />
+              </div>
+              <div class="vx-col" v-if="data.data.R_KAYNAKTYPE=='H'">
+                <img
+                  src="https://document.d7ksuper.com\Dokuman\icon\H.png"
+                  style="witdh:30px;height:30px"
+                />
+              </div>
+              <div class="vx-col" v-if="data.data.R_KAYNAKTYPE=='Y'">
+                <img
+                  src="https://document.d7ksuper.com\Dokuman\icon\Y.png"
+                  style="witdh:30px;height:30px"
+                />
+              </div>
+            </div>
+          </template>
 
-          <DxColumn
-            width="160px"
-            data-field="R_OPERASYON"
-            caption="Operasyon Kodu"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="IMLAD"
-            caption="Operasyon Adı"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="R_MIKTAR0"
-            caption="Hammadde Miktarı/Zaman"
-            alignment="right"
-            format="#,##0.00"
-            :allow-editing="true"
-          />
-          <DxColumn
-            data-field="IUNIT"
-            caption="Birim"
-            alignment="right"
-            data-type="number"
-            :allow-editing="false"
-          />
-          <DxColumn
-            width="110px"
-            caption="İşlemler"
-            alignment="left"
-            :allow-editing="false"
-            cell-template="duzenleSatir"
-          />
           <template #duzenleSatir="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <vx-tooltip text="iptal" style="margin-left: 5px; margin-right: 5px">
@@ -364,10 +339,10 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -392,10 +367,10 @@
         >
           <template slot="no-options">Tezgah ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -415,10 +390,10 @@
         >
           <template slot="no-options">Operasyon ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -472,7 +447,8 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxEditing
+  DxEditing,
+  DxStateStoring
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
@@ -505,7 +481,8 @@ export default {
     DxPager,
     DxPaging,
     DatePicker,
-    DxEditing
+    DxEditing,
+    DxStateStoring
   },
   data() {
     return {
@@ -572,11 +549,112 @@ export default {
       aktifpasif: null,
       /* */
       selectedUrun: "",
-      urunAgaclari: []
+      urunAgaclari: [],
+      columns: [
+        {
+          dataField: "ID",
+          caption: "ID",
+          dataType: "string",
+          visible: false,
+          visibleIndex: 0
+        },
+        {
+          dataField: "R_KAYNAKTYPE",
+          caption: "H/I",
+          width: "60px",
+          cellTemplate: "hammaddeTemplate",
+          visible: true,
+          allowEditing: false
+        },
+        {
+          dataField: "R_KAYNAKKODU",
+          caption: "Hammadde/Tezgah Kodu",
+          alignment: "left",
+          allowEditing: false
+        },
+        {
+          dataField: "AD",
+          caption: "Kaynak Adı",
+          allowEditing: false
+        },
+        {
+          dataField: "R_OPERASYON",
+          caption: "Operasyon Kodu",
+          alignment: "left",
+          allowEditing: false,
+          width: 160
+        },
+        {
+          dataField: "IMLAD",
+          caption: "Operasyon Adı",
+          alignment: "left",
+          allowEditing: false
+        },
+        {
+          dataField: "R_MIKTAR0",
+          caption: "Hammadde Miktarı/Zaman",
+          alignment: "right",
+          allowEditing: true,
+          format: "#,##0.00"
+        },
+        {
+          dataField: "IUNIT",
+          caption: "Birim",
+          alignment: "right",
+          allowEditing: false
+        },
+        {
+          caption: "İşlemler",
+          alignment: "left",
+          allowEditing: false,
+          cellTemplate: "duzenleSatir"
+        }
+      ]
     };
   },
 
   methods: {
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
+    async saveLayout(state) {
+      state.columns.forEach(element => {
+        var column_custom_ref = this.columns.filter(
+          x => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns)
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
     async geldim() {
       this.MMPS10E.ACIK_KAPALI = "A";
     },
@@ -1139,6 +1217,8 @@ export default {
         });
     }
   },
-  created() {}
+  created() {
+    this.initTable();
+  }
 };
 </script>

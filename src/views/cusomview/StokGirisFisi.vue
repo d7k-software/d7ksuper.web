@@ -700,12 +700,26 @@ export default {
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
-      const req = [];
+
       if (satirdata.length == 0) {
         notify("Satırlar Boş Olamaz !", "error", 2000);
         return;
       }
-      satirdata.forEach(or => {
+      if (this.TBLE.TARIH == null || this.TBLE.TARIH == "") {
+        notify("Tarih Seçimi Boş Olamaz !", "error", 2000);
+        return;
+      }
+      if (this.TBLE.AMBCODE == null || this.TBLE.AMBCODE == "") {
+        notify("Depo Seçimi Boş Olamaz !", "error", 2000);
+        return;
+      }
+      const req = [];
+      for (let i = 0; i < satirdata.length; i++) {
+        const or = satirdata[i];
+        if (or.SF_MIKTAR == 0 || or.SF_MIKTAR == "" || or.SF_MIKTAR == null) {
+          notify("Miktar Boş Olamaz!", "error", 2000);
+          return;
+        }
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
@@ -720,14 +734,15 @@ export default {
           SF_VRI_NUM2: or.SF_VRI_NUM2
         };
         req.push(reqItem);
-      });
+      }
+      var tarih = moment(this.TBLE.TARIH).format("YYYY/MM/DD");
 
       try {
         this.$vs.loading();
         var jsonmodel = {
           EVRAKNO: this.TBLE.EVRAKNO,
           AMBCODE: this.TBLE.AMBCODE,
-          TARIH: this.TBLE.TARIH,
+          TARIH: tarih,
           data: req
         };
 
@@ -740,6 +755,7 @@ export default {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
           .then(response => {
+            this.$vs.loading.close();
             if (response.data.succeeded == false) {
               this.$vs.loading.close();
               this.$vs.dialog({
@@ -753,9 +769,8 @@ export default {
             } else {
               this.$vs.loading.close();
               var cevap = JSON.parse(response.data.data);
-              this.TBLE.EVRAKNO == cevap.data;
               notify("Kayıt Başarılı..!", "success", 2000);
-              this.EvrakYukle(this.TBLE.EVRAKNO, "");
+              this.EvrakYukle(cevap.data, "");
             }
           });
       } catch {
