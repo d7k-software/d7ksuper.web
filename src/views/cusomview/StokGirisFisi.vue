@@ -1,13 +1,10 @@
 <template>
-  <div class="">
+  <div class>
     <!-- butonlar grup -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row">
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="orange"
               icon="icon-chevrons-left"
@@ -16,10 +13,7 @@
               @click="IlkEvrakaGit"
             ></vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="orange"
               icon="icon-chevrons-right"
@@ -30,10 +24,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 3% !important">
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-left"
@@ -42,10 +33,7 @@
               @click="BirOncekiEvrakaGit"
             ></vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-6/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-right"
@@ -57,11 +45,8 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-3/12">
-        <div class="vx-row" style="">
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+        <div class="vx-row" style>
+          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="success"
               class="lg:w-full"
@@ -69,14 +54,10 @@
               @click="yeniEvrak"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />
-              Yeni Evrak</vs-button
-            >
+              <br />Yeni Evrak
+            </vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="orange"
               class="lg:w-full"
@@ -84,14 +65,10 @@
               @click="satirEkle(''), (popupAdd = true)"
             >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />
-              Satır Ekle</vs-button
-            >
+              <br />Satır Ekle
+            </vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="success"
               class="lg:w-full"
@@ -99,30 +76,25 @@
               @click="kaydet"
             >
               <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet</vs-button
-            >
+              <br />Kaydet
+            </vs-button>
           </div>
-          <div
-            class="vx-col w-full lg:w-3/12"
-            style="padding-left: 3px; padding-right: 3px"
-          >
+          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="danger"
               class="lg:w-full"
               style="height: 83px !important; padding: 0"
               @click="EvrakSil"
-              ><feather-icon icon="Trash2Icon"></feather-icon>
-              <br />Sil</vs-button
             >
+              <feather-icon icon="Trash2Icon"></feather-icon>
+              <br />Sil
+            </vs-button>
           </div>
         </div>
       </div>
       <div class="vx-col w-full lg:w-7/12">
         <div class="vx-row" style="margin: 0px !important">
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="padding: 0px; margin-left: 1% !important"
-          >
+          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Evrak No</h4>
               <br />
@@ -135,36 +107,21 @@
             />
           </div>
 
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="margin-left: 1% !important"
-          >
+          <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Tarih</h4>
               <br />
             </div>
-            <DxDateBox
-              :value="bugun"
-              type="date"
-              v-model="TBLE.TARIH"
-              :format="kriterDateFormat"
-            />
+            <DxDateBox :value="bugun" type="date" v-model="TBLE.TARIH" :format="kriterDateFormat" />
 
             <div
-              class="
-                con-text-validation
-                span-text-validation-danger
-                vs-input--text-validation-span
-              "
+              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
             >
-              <span class="span-text-validation"> .</span>
+              <span class="span-text-validation">.</span>
             </div>
           </div>
 
-          <div
-            class="vx-col w-full lg:w-2/12"
-            style="padding: 0px; margin-left: 1% !important"
-          >
+          <div class="vx-col w-full lg:w-5/12" style="padding: 0px; margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Depo</h4>
               <br />
@@ -174,25 +131,21 @@
                 :options="AMBCODEler"
                 autocomplete
                 class="selectExample"
-                label=""
+                label
                 v-model="TBLE.AMBCODE"
                 width="100%"
               >
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.AD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in AMBCODEler"
                 />
               </vs-select>
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
-                <span class="span-text-validation"> . </span>
+                <span class="span-text-validation">.</span>
               </div>
             </div>
           </div>
@@ -205,12 +158,10 @@
       </div>
     </div>
 
-    <!-- <vs-divider />
-
-    <vs-divider /> -->
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
       <DxDataGrid
         id="gridContainer"
+        :columns="columns"
         :data-source="dataSource"
         width="100%"
         :show-borders="true"
@@ -226,57 +177,29 @@
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-              </DxSummary> -->
-        <DxEditing
-          :allow-updating="true"
-          :allow-adding="false"
-          :allow-deleting="true"
-          mode="cell"
+        <DxStateStoring
+          :enabled="true"
+          type="custom"
+          storage-key="storage"
+          :customSave="saveLayout"
         />
+        <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="false"
-        >
-        </DxColumn>
-        <DxColumn
-          :width="400"
-          data-field="KOD2"
-          caption="Stok Kodu"
-          :allow-editing="false"
-        >
-        </DxColumn>
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          data-field="SERINO"
-          caption="Ambalaj No (KOLİ/ÇUVAL)"
-          :allow-editing="true"
-          :width="180"
-        />
 
-        <DxColumn
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Giren Miktar"
-          alignment="right"
-          format="#,##0.###"
-          dataType="number"
-        >
-        </DxColumn>
-
-        <DxColumn
-          :width="60"
-          data-field="SF_SF_UNIT"
-          caption="Birim"
-          :allow-editing="false"
-        >
-        </DxColumn>
+        <template #parabirimiX="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.PUNIT_ORG">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in paraBirimleri"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
 
         <DxSummary>
           <DxTotalItem
@@ -289,11 +212,7 @@
         </DxSummary>
       </DxDataGrid>
     </div>
-    <vs-popup
-      class="holamundo"
-      title="Stok Kartı Seçim Ekranı"
-      :active.sync="popupAdd"
-    >
+    <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-col w-full">
         <div class="vx-col w-full">
           <div class="vx-row full">
@@ -307,8 +226,7 @@
                 icon-pack="feather"
                 class="lg:w-full"
                 @click="popupUrunGoster"
-                >Ekle</vs-button
-              >
+              >Ekle</vs-button>
             </div>
           </div>
         </div>
@@ -320,16 +238,12 @@
           :getOptionLabel="(urunler) => urunler.AD"
           @search="urunonSearch"
         >
-          <template slot="no-options"> Ürün ara.. </template>
+          <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">
-              {{ option["AD"] }}
-            </div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">
-              {{ option["AD"] }}
-            </div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -363,7 +277,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem,
+  DxItem
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -403,14 +317,9 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 export default {
   props: ["url", "comp"],
@@ -464,7 +373,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule,
+    DxAsyncRule
   },
   data() {
     return {
@@ -473,19 +382,19 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay(),
+        day: new Date().getDay()
       },
       TBLE: {
         EVRAKNO: "",
         TARIH: null,
-        AMBCODE: {},
+        AMBCODE: {}
       },
       AMBCODEler: null,
 
@@ -497,53 +406,108 @@ export default {
           AD: "",
           SERINO: "",
           SF_MIKTAR: 0,
-          SF_SF_UNIT: "",
-        },
+          SF_SF_UNIT: ""
+        }
       ],
-      columnsDetay1: [
+      columns: [
         {
           visibleIndex: 0,
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false,
+          visible: false
         },
         {
           visibleIndex: 1,
           caption: "Stok Kodu",
           dataField: "KOD",
           dataType: "string",
-          visible: true,
+          allowEditing: false,
+          visible: true
         },
         {
           visibleIndex: 2,
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
-          visible: true,
+          allowEditing: false,
+          visible: true
         },
         {
           visibleIndex: 3,
-          caption: "Ambalaj No (KOLİ/ÇUVAL)",
+          width: "180",
+          caption: "Lot No",
+          dataField: "LOTNUMBER",
+          allowEditing: true,
+          dataType: "string",
+          visible: true
+        },
+
+        {
+          visibleIndex: 4,
+          width: "180",
+          caption: "Seri No",
           dataField: "SERINO",
           dataType: "string",
-          visible: true,
+          allowEditing: true,
+          visible: true
+        },
+
+        {
+          visibleIndex: 5,
+          caption: "Miktar",
+          width: "150",
+          dataField: "SF_MIKTAR",
+          allowEditing: true,
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
+        },
+        {
+          visibleIndex: 6,
+          caption: "Birim",
+          width: "60",
+          allowEditing: false,
+          dataField: "SF_SF_UNIT",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 7,
+          width: "180",
+          caption: "Variant1",
+          dataField: "SF_VRI_NUM1",
+          allowEditing: true,
+          dataType: "string",
+          visible: true
         },
         {
           visibleIndex: 8,
-          caption: "Miktar",
-          dataField: "SF_MIKTAR",
-          format: "#,##0.000",
-          dataType: "number",
-          visible: true,
+          width: "180",
+          caption: "Variant2",
+          dataField: "SF_VRI_NUM2",
+          allowEditing: true,
+          dataType: "string",
+          visible: true
         },
         {
-          visibleIndex: 12,
-          caption: "Birim",
-          dataField: "SF_UNIT",
-          dataType: "string",
-          visible: true,
+          visibleIndex: 9,
+          caption: "Fiyat",
+          width: "150",
+          dataField: "OR_FIYAT",
+          allowEditing: true,
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
         },
+        {
+          visibleIndex: 10,
+          width: "120px",
+          caption: "Para Birimi",
+          allowEditing: false,
+          visible: true,
+          cellTemplate: "parabirimiX"
+        }
       ],
       dataSourceDetay1: null,
       popupAdd: false,
@@ -554,7 +518,7 @@ export default {
       selected: "",
       kriterler: {
         barkod: "",
-        kodAdSource: {},
+        kodAdSource: {}
       },
       pageSizes: 20,
       options: [],
@@ -565,20 +529,63 @@ export default {
       secilililer: [],
       popupacilandata: null,
       selectedItemKeys: [],
-      selectionChanged: (data) => {
+      paraBirimleri: [],
+      selectionChanged: data => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
       deleteRecords: () => {
-        this.selectedItemKeys.forEach((key) => {
+        this.selectedItemKeys.forEach(key => {
           this.dataSource.store().remove(key);
         });
         this.selectedItemKeys = [];
         this.dataSource.reload();
-      },
+      }
     };
   },
 
   methods: {
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+          //
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
+    async saveLayout(state) {
+      state.columns.forEach(element => {
+        var column_custom_ref = this.columns.filter(
+          x => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns)
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
       this.secilililer = selectedRowsData;
     },
@@ -586,14 +593,14 @@ export default {
       var satirdata = this.secilililer;
       var miktar = this.popupacilandata.data.SF_MIKTAR;
       const req = [];
-      satirdata.forEach((or) => {
+      satirdata.forEach(or => {
         const reqItem = {
           KOD: this.popupacilandata.data.KOD,
           KOD2: this.popupacilandata.data.KOD2,
           AD: this.popupacilandata.data.AD,
           SERINO: or.SERINO,
           SF_MIKTAR: or.SF_MIKTAR,
-          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT
         };
         miktar = miktar - or.SF_MIKTAR;
         req.push(reqItem);
@@ -608,12 +615,12 @@ export default {
           AD: this.popupacilandata.data.AD,
           SERINO: "",
           SF_MIKTAR: miktar,
-          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT
         };
         req.push(reqItem);
         this.dataSource.store().remove(this.popupacilandata.data.ID);
       }
-      req.forEach((or) => {
+      req.forEach(or => {
         this.dataSource
           .store()
           .insert({
@@ -622,7 +629,7 @@ export default {
             AD: or.AD,
             SERINO: or.SERINO,
             SF_MIKTAR: or.SF_MIKTAR,
-            SF_SF_UNIT: or.SF_SF_UNIT,
+            SF_SF_UNIT: or.SF_SF_UNIT
           })
           .then(() => this.dataSource.reload());
       });
@@ -633,7 +640,7 @@ export default {
     async getAMBCODE(x) {
       if (this.AMBCODEler == null) {
         this.kriterler1 = {
-          queryKey: "STOK24AMBCODEGetir",
+          queryKey: "STOK24AMBCODEGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -642,7 +649,7 @@ export default {
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.TBLE.AMBCODE = this.AMBCODEler.filter((s) => s.KOD == x)[0].KOD;
+        this.TBLE.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
       }
     },
 
@@ -655,118 +662,124 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource",
+        queryKey: "UrunkodAdSource"
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
+        .then(res => {
           vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
     },
     async yeniEvrak() {
       this.EkranTemizle();
-      this.$vs.loading();
-      var request15 = {
-        FunctionName: "YeniEvrakOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: "STOK24",
-      };
-      var response0 = await this.$http.post(
-        "Com/MacroRunnerWithAuth",
-        request15
-      );
-      var responseM = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (responseM.result == true) {
-        this.TBLE.EVRAKNO = responseM.data;
-        this.EvrakYukle(this.TBLE.EVRAKNO, "");
-      } else {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: responseM.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
+      // this.$vs.loading();
+      // var request15 = {
+      //   FunctionName: "YeniEvrakOlustur",
+      //   MacroName: "D7KSUP010",
+      //   JsonParams: "STOK24",
+      // };
+      // var response0 = await this.$http.post(
+      //   "Com/MacroRunnerWithAuth",
+      //   request15
+      // );
+      // var responseM = JSON.parse(response0.data.data);
+      // this.$vs.loading.close();
+      // if (responseM.result == true) {
+      //   this.TBLE.EVRAKNO = responseM.data;
+      //   this.EvrakYukle(this.TBLE.EVRAKNO, "");
+      // } else {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: responseM.message,
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      // }
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
       const req = [];
-      satirdata.forEach((or) => {
+      if (satirdata.length == 0) {
+        notify("Satırlar Boş Olamaz !", "error", 2000);
+        return;
+      }
+      satirdata.forEach(or => {
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
-          KOD2: or.KOD2,
           AD: or.AD,
           SERINO: or.SERINO,
-          SF_MIKTAR: or.SF_MIKTAR,
+          GIREN_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
+          OR_FIYAT: or.OR_FIYAT,
+          PUNIT_ORG: or.PUNIT_ORG,
+          LOTNUMBER: or.LOTNUMBER,
+          SF_VRI_NUM1: or.SF_VRI_NUM1,
+          SF_VRI_NUM2: or.SF_VRI_NUM2
         };
         req.push(reqItem);
       });
 
-      var jsonmodel = {
-        modul: "STOK24",
-        EVRAKNO: this.TBLE.EVRAKNO,
-        AMBCODE: this.TBLE.AMBCODE,
-        TARIH: this.TBLE.TARIH,
-        data: req,
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
+      try {
+        this.$vs.loading();
+        var jsonmodel = {
+          EVRAKNO: this.TBLE.EVRAKNO,
+          AMBCODE: this.TBLE.AMBCODE,
+          TARIH: this.TBLE.TARIH,
+          data: req
+        };
 
-      var request = {
-        FunctionName: "GenelYeniEvrakOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert,
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
+        var request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "StokGirisCikisFisiOlustur"
+        };
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            if (response.data.succeeded == false) {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              return;
+            } else {
+              this.$vs.loading.close();
+              var cevap = JSON.parse(response.data.data);
+              this.TBLE.EVRAKNO == cevap.data;
+              notify("Kayıt Başarılı..!", "success", 2000);
+              this.EvrakYukle(this.TBLE.EVRAKNO, "");
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
-        return;
-      }
-
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null,
-        });
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null,
-        });
-        this.EvrakYukle(this.TBLE.EVRAKNO, "");
       }
     },
     async EvrakSil(deger) {
       this.oncekievrakno = this.TBLE.EVRAKNO;
       var kriterler2 = {
         ModulName: "STOK24",
-        DocNo: this.TBLE.EVRAKNO,
+        DocNo: this.TBLE.EVRAKNO
       };
 
       var request = {
         FunctionName: "EvrakSil",
         MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler2),
+        JsonParams: JSON.stringify(kriterler2)
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
@@ -778,7 +791,7 @@ export default {
           title: "Hata",
           text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       } else {
         this.EkranTemizle();
@@ -791,8 +804,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
     },
     async IlkEvrakaGit() {
@@ -821,14 +834,14 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "STOK24E",
-          queryKey: "SonEvrakNoGetir",
+          queryKey: "SonEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -843,7 +856,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "STOK24E",
-          queryKey: "IlkEvrakNoGetir",
+          queryKey: "IlkEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -859,7 +872,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK24E WHERE",
           metin2: evrakno,
-          queryKey: "BirOncekiEvrakNoGetir",
+          queryKey: "BirOncekiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -875,7 +888,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK24E WHERE",
           metin2: evrakno,
-          queryKey: "BirSonrakiEvrakNoGetir",
+          queryKey: "BirSonrakiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -898,7 +911,7 @@ export default {
       if (this.TBLE.EVRAKNO != "") {
         this.kriterler1 = {
           metin1: this.TBLE.EVRAKNO,
-          queryKey: "Stok24eEvrakBilgileriniGetir",
+          queryKey: "Stok24eEvrakBilgileriniGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -911,7 +924,7 @@ export default {
 
         this.kriterler1 = {
           metin1: this.TBLE.EVRAKNO,
-          queryKey: "Stok24tEvrakBilgileriniGetir",
+          queryKey: "Stok24tEvrakBilgileriniGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -919,7 +932,7 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
-        degerT.forEach((or) => {
+        degerT.forEach(or => {
           this.dataSource
             .store()
             .insert(or)
@@ -937,10 +950,15 @@ export default {
         .store()
         .insert({
           KOD: this.secilenUrun.KOD,
-          KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
-          SF_MIKTAR: 0,
+          GIREN_MIKTAR: 0,
+          SERINO: "",
           SF_SF_UNIT: this.secilenUrun.IUNIT,
+          OR_FIYAT: 0,
+          PUNIT_ORG: "",
+          LOTNUMBER: "",
+          SF_VRI_NUM1: "",
+          SF_VRI_NUM2: ""
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
@@ -948,14 +966,27 @@ export default {
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
+    async paraBirimleriGetir() {
+      this.kriterler1 = {
+        queryKey: "ParaBirimleriGetirKlasik"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.paraBirimleri = satirlar;
+        });
+    }
   },
   created() {
+    this.initTable();
+    this.paraBirimleriGetir();
     this.getAMBCODE();
     var self = this;
-    emitter.on("EvragiYukleSTOK24", function (evrakno) {
+    emitter.on("EvragiYukleSTOK24", function(evrakno) {
       self.EvrakYukle(evrakno, "");
     });
-  },
+  }
 };
 </script>
 <style lang="scss">
