@@ -689,8 +689,6 @@ import MagazaGecmisSiparisler from "../cusomview/magazaGecmisSiparisler";
 import Section17View from "../cusomview/section17View";
 import TexStokKartlariUrunAgaclari from "../cusomview/texStokKartlariUrunAgaclari.vue";
 import BarkodTemelli from "../cusomview/barkodTemelli";
-import OperatorTanimlari from "../cusomview/GenelKartTanimlari";
-import DepoTanimlari from "../cusomview/GenelKartTanimlari";
 
 import UretimFisiGirisi from "../cusomview/UretimFisiGirisi";
 import TexUretimFisiGirisi from "../cusomview/texUretimFisiGirisi";
@@ -754,6 +752,16 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "operator-tanimlari": () =>
+      import(
+        /*webpackChunkName:"OperatorTanimlari"*/ "../cusomview/OperatorTanimlari.vue"
+      ),
+
+    "depo-tanimlari": () =>
+      import(
+        /*webpackChunkName:"DepoTanimlari"*/ "../cusomview/DepoTanimlari.vue"
+      ),
 
     "proje-takip": () =>
       import(/*webpackChunkName:"ProjeTakip"*/ "../cusomview/ProjeTakip.vue"),
@@ -1241,8 +1249,7 @@ export default {
     "satis-akibetRaporu01": SatisAkibetRaporu01,
     "tex-satinAlmaSiparisi": TexSatinAlmaSiparisi,
     "tex-satinAlmaSiparisListesi": TexSatinAlmaSiparisListesi,
-    "operator-tanimlari": OperatorTanimlari,
-    "depo-tanimlari": DepoTanimlari,
+
     "uretim-fisiGirisi": UretimFisiGirisi,
     "texuretim-fisiGirisi": TexUretimFisiGirisi,
     "uretim-fisiSiparisSecimEkrani": UretimFisiSiparisSecimEkrani,

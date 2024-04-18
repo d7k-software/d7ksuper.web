@@ -305,10 +305,10 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -333,10 +333,10 @@
         >
           <template slot="no-options">Tezgah ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -356,10 +356,10 @@
         >
           <template slot="no-options">Operasyon ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -548,7 +548,8 @@ export default {
           caption: "Hammadde Miktarı/Zaman",
           format: "#,##0.###",
           alignment: "right",
-          allowEditing: true
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic"
         },
         {
           dataField: "IUNIT",
@@ -596,6 +597,26 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+      }
       var compKey = this.comp.key;
       var user = JSON.parse(localStorage.getItem("UserData"));
       var userId = user.id;
@@ -1125,4 +1146,8 @@ export default {
 };
 </script>
 
-
+<style >
+.ColumnsAutomatic {
+  background-color: #ecf2ff !important;
+}
+</style>

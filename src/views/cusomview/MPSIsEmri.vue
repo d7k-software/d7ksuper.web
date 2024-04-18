@@ -595,7 +595,8 @@ export default {
           caption: "Hammadde Miktarı/Zaman",
           alignment: "right",
           allowEditing: true,
-          format: "#,##0.00"
+          format: "#,##0.00",
+          cssClass: "ColumnsAutomatic"
         },
         {
           dataField: "IUNIT",
@@ -642,6 +643,27 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+      }
       var compKey = this.comp.key;
       var user = JSON.parse(localStorage.getItem("UserData"));
       var userId = user.id;
@@ -1222,3 +1244,8 @@ export default {
   }
 };
 </script>
+<style >
+.ColumnsAutomatic {
+  background-color: #ecf2ff !important;
+}
+</style>
