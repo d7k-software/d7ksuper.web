@@ -1,127 +1,122 @@
 <template>
   <div>
     <!-- COL AREA -->
+
+    <!-- COL 2 -->
     <div class="vx-row">
-      <div class="vx-col">
-        <!-- COL 2 -->
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <div
-              class="dropdown"
-              style="margin-left: 5px; float: right; margin-top: -12px !important"
-            >
-              <vs-button
-                style="width: 220px"
-                class="dropbtn"
-                color="primary"
-                type="filled"
-                icon-pack="feather"
-                icon="icon-plus"
-              >Yeni Cari Kart Ekle</vs-button>
+      <div class="vx-col w-full">
+        <div class="dropdown" style="margin-left: 5px; float: right; margin-top: -12px !important">
+          <vs-button
+            style="width: 220px"
+            class="dropbtn"
+            color="primary"
+            type="filled"
+            icon-pack="feather"
+            icon="icon-plus"
+          >Yeni Cari Kart Ekle</vs-button>
 
-              <div class="dropdown-content">
-                <vs-button
-                  style="width: 220px; background-color: #28c76f !important"
-                  class="dropbtn"
-                  color="primary"
-                  type="filled"
-                  icon-pack="feather"
-                  @click="popupTetikle('Müşteri'), (popupAdd = true)"
-                >Müşteri Ekle</vs-button>
-                <vs-button
-                  style="width: 220px; background-color: #1f9d57 !important"
-                  class="dropbtn"
-                  color="primary"
-                  type="filled"
-                  icon-pack="feather"
-                  @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
-                >Tedarikçi Ekle</vs-button>
-              </div>
-            </div>
-
+          <div class="dropdown-content">
             <vs-button
-              style="margin-left: 5px; float: right; margin-top: -12px !important"
-              width="100%"
-              @click="ListeleClick()"
-            >LİSTELE</vs-button>
+              style="width: 220px; background-color: #28c76f !important"
+              class="dropbtn"
+              color="primary"
+              type="filled"
+              icon-pack="feather"
+              @click="popupTetikle('Müşteri'), (popupAdd = true)"
+            >Müşteri Ekle</vs-button>
+            <vs-button
+              style="width: 220px; background-color: #1f9d57 !important"
+              class="dropbtn"
+              color="primary"
+              type="filled"
+              icon-pack="feather"
+              @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
+            >Tedarikçi Ekle</vs-button>
           </div>
         </div>
-        <div class="vx-row" style="margin-top:40px">
-          <div class="vx-col">
-            <DxDataGrid
-              :data-source="dataSource"
-              :word-wrap-enabled="false"
-              :columns="columns"
-              :remote-operations="false"
-              column-resizing-mode="widget"
-              :column-min-width="50"
-              :show-borders="true"
-              :show-row-lines="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :column-auto-width="true"
-              @exporting="onExporting"
-            >
-              <DxPaging :page-size="10" />
-              <!-- <DxPaging :enabled="false" /> -->
-              <DxScrolling column-rendering-mode="virtual" />
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="pageSizes"
-                :show-info="true"
-              />
-              <DxColumnFixing :enabled="true" />
-              <DxStateStoring
-                :enabled="true"
-                type="custom"
-                storage-key="storage"
-                :customSave="saveLayout"
-              />
-              <DxColumnChooser :enabled="true" />
-              <DxGroupPanel :visible="true" />
-              <DxHeaderFilter :visible="true" />
-              <DxFilterRow :visible="true" />
-              <DxFilterPanel :visible="true" />
-              <DxGrouping :auto-expand-all="true" />
-              <DxExport :enabled="true" :allow-export-selected-data="true" />
-              <!-- <DxColumn
+
+        <vs-button
+          style="margin-left: 5px; float: right; margin-top: -12px !important"
+          width="100%"
+          @click="ListeleClick()"
+        >LİSTELE</vs-button>
+      </div>
+    </div>
+    <div class="vx-row" style="margin-top:40px">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          :data-source="dataSource"
+          :word-wrap-enabled="false"
+          :columns="columns"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :show-borders="true"
+          :show-row-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          @exporting="onExporting"
+        >
+          <DxPaging :page-size="10" />
+          <!-- <DxPaging :enabled="false" /> -->
+          <DxScrolling column-rendering-mode="virtual" />
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
+          <DxColumnFixing :enabled="true" />
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
+          <DxColumnChooser :enabled="true" />
+          <DxGroupPanel :visible="true" />
+          <DxHeaderFilter :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxFilterPanel :visible="true" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <!-- <DxColumn
               caption="İşlem"
               cell-template="cariKartTemplate"
               :width="120"
-              />-->
-              <template #cariKartTemplate="{ data }">
-                <div class="flex flex-wrap">
-                  <vs-button
-                    color="warning"
-                    style="
+          />-->
+          <template #cariKartTemplate="{ data }">
+            <div class="flex flex-wrap">
+              <vs-button
+                color="warning"
+                style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
                 "
-                    @click="cariKartDuzenle(data), (popupAdd = true)"
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
-                  </vs-button>
-                  <vs-button
-                    color="danger"
-                    style="
+                @click="cariKartDuzenle(data), (popupAdd = true)"
+              >
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+              </vs-button>
+              <vs-button
+                color="danger"
+                style="
                   padding: 0.15rem 2rem !important;
                   margin-left: 10px;
                   padding-left: 0px !important;
                   width: 40px;
                 "
-                    @click="cariKartSil(data)"
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash-2" />
-                  </vs-button>
-                </div>
-              </template>
-            </DxDataGrid>
-          </div>
-        </div>
+                @click="cariKartSil(data)"
+              >
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash-2" />
+              </vs-button>
+            </div>
+          </template>
+        </DxDataGrid>
       </div>
     </div>
+
     <!-- COL 2 -->
 
     <grup-popup

@@ -73,6 +73,12 @@
           <DxColumn data-field="YUKSEKLIK" caption="Yükseklik" :width="80" :allow-editing="false" />
           <DxColumn data-field="HACIM" caption="Hacim" :width="80" :allow-editing="false" />
           <DxColumn data-field="AGIRLIK" caption="Ağırlık" :width="80" :allow-editing="false" />
+          <DxColumn
+            data-field="ADETMIKTAR"
+            caption="Adet\Miktar"
+            :width="110"
+            :allow-editing="false"
+          />
 
           <DxColumn width="180px" caption="ACTIONS" alignment="left" cell-template="stokDetay" />
 
@@ -417,6 +423,14 @@
         <div class="vx-col w-full sm:w-1/6">
           <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
         </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-input
+            label="Adet\Miktar"
+            type="number"
+            v-model="stokEkstra.adetMiktar"
+            class="w-full"
+          />
+        </div>
       </div>
 
       <div class="vx-row" style="margin-top: 50px">
@@ -549,7 +563,8 @@ export default {
         boy: 0,
         yukseklik: 0,
         hacim: 0,
-        agirlik: 0
+        agirlik: 0,
+        adetMiktar: 0
       }
     };
   },
@@ -611,7 +626,14 @@ export default {
       this.stokKoduDisable = false;
       this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "" };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
-      this.stokEkstra = { en: 0, boy: 0, yukseklik: 0, hacim: 0, agirlik: 0 };
+      this.stokEkstra = {
+        en: 0,
+        boy: 0,
+        yukseklik: 0,
+        hacim: 0,
+        agirlik: 0,
+        adetMiktar: 0
+      };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
@@ -782,7 +804,6 @@ export default {
         notify("A/D Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
-
       if (this.stoklar.KOD == "") {
         notify("Stok Kodu Seçimi Yapmalısınız.!", "error", 2000);
         return;
@@ -815,6 +836,10 @@ export default {
         notify("Hacim bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
+      if (this.stokEkstra.adetMiktar == null) {
+        notify("Adet Miktar bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
 
       this.$vs.loading();
 
@@ -833,7 +858,8 @@ export default {
         BOY: this.stokEkstra.boy,
         EN: this.stokEkstra.en,
         AGIRLIK: this.stokEkstra.agirlik,
-        BUTTON: this.nerden
+        BUTTON: this.nerden,
+        ADETMIKTAR: this.stokEkstra.adetMiktar
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -876,7 +902,8 @@ export default {
                   HACIM: this.stokEkstra.hacim,
                   BOY: this.stokEkstra.boy,
                   EN: this.stokEkstra.en,
-                  AGIRLIK: this.stokEkstra.agirlik
+                  AGIRLIK: this.stokEkstra.agirlik,
+                  ADETMIKTAR: this.stokEkstra.adetMiktar
                 })
                 .then(() => this.dataSource.reload());
             }
@@ -899,6 +926,7 @@ export default {
                 satir[0].BOY = this.stokEkstra.boy;
                 satir[0].EN = this.stokEkstra.en;
                 satir[0].AGIRLIK = this.stokEkstra.agirlik;
+                satir[0].ADETMIKTAR = this.stokEkstra.adetMiktar;
                 //  this.dataSource.store().remove(this.stoklar.ID);
                 this.dataSource.reload();
               }
@@ -927,6 +955,7 @@ export default {
 
     /* aksiyon içerisindeki düzenle butonu */
     async stokDuzenle(deger) {
+      console.log(deger);
       this.nerden = "DUZENLE";
       this.stokKoduDisable = true;
       this.stoklar.ID = deger.data.ID;
@@ -934,6 +963,12 @@ export default {
       this.stoklar.AD = deger.data.AD;
       this.stoklar.CODETYPE = deger.data.CODETYPE;
       this.stoklar.IUNIT = deger.data.IUNIT;
+      this.stokEkstra.adetMiktar = deger.data.ADETMIKTAR;
+      this.stokEkstra.yukseklik = deger.data.YUKSEKLIK;
+      this.stokEkstra.agirlik = deger.data.AGIRLIK;
+      this.stokEkstra.boy = deger.data.BOY;
+      this.stokEkstra.hacim = deger.data.HACIM;
+      this.stokEkstra.en = deger.data.EN;
       this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
       this.getGrupkod2(deger.data.GK_2 !== "" ? deger.data.GK_2 : null);
       this.getGrupkod3(deger.data.GK_3 !== "" ? deger.data.GK_3 : null);

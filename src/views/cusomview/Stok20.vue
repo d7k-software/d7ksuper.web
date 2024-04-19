@@ -1137,6 +1137,72 @@ export default {
           });
         });
     },
+    async EvrakSil() {
+      if (this.STOK20E != null) {
+        if (this.STOK20E.EVRAKNO == "" || this.STOK20E.EVRAKNO == null) {
+          notify("Lütfen Evrak Seçiniz.!", "error", 2000);
+          return;
+        }
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var JsonParams = {
+            ModulName: "STOK20",
+            DocNo: this.STOK20E.EVRAKNO
+          };
+          var jsonconvert = JSON.stringify(JsonParams);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.$vs.loading.close();
+                this.EkranTemizle();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
 
     async kaydet() {
       var uretimsatirlar = this.dataSource.store()._array;

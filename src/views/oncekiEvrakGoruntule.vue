@@ -660,6 +660,9 @@ export default {
           );
           etiket = etiket.replaceAll("@MusteriAd02", "");
         }
+      } else {
+        etiket = etiket.replaceAll("@MusteriAd01", "");
+        etiket = etiket.replaceAll("@MusteriAd02", "");
       }
 
       etiket = etiket.replaceAll(

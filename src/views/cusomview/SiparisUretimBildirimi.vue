@@ -167,7 +167,7 @@
           <template #KartTemplate="{ data }">
             <div class="flex flex-wrap">
               <div class="vx-row">
-                <div class="vx-col w-full sm:w-6/12">
+                <div class="vx-col w-full sm:w-4/12">
                   <vx-tooltip text="Üretim Bildir" position="top">
                     <vs-button
                       color="danger"
@@ -182,11 +182,26 @@
                     </vs-button>
                   </vx-tooltip>
                 </div>
-                <div class="vx-col w-full sm:w-6/12">
-                  <vx-tooltip text="Yazdır" position="top">
+                <div class="vx-col w-full sm:w-4/12">
+                  <vx-tooltip text="Palet Etiketi" position="top">
                     <vs-button
                       color="success"
                       @click="yazdir(data.data)"
+                      style="
+                padding: 0.2rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+              "
+                    >
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
+                    </vs-button>
+                  </vx-tooltip>
+                </div>
+                <div class="vx-col w-full sm:w-4/12">
+                  <vx-tooltip text="Koli Etiketi" position="top">
+                    <vs-button
+                      color="warning"
+                      @click="koliyazdir(data.data)"
                       style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
@@ -939,6 +954,80 @@ export default {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);
   },
   methods: {
+    async koliyazdir(data) {
+      var satir = await this.satirlariGetir(this.STOK40E.EVRAKNO, data.TRNUM);
+
+      if (satir == null || satir.length == 0) {
+        notify("Satır bulunamadı..!", "error", 2000);
+        return;
+      }
+      this.$vs.loading();
+      var etiket = await this.etiketGetir("KoliEtiketi");
+      var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
+
+      if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
+        var zplimageLink = await this.zplGetir(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (
+        etiket.etiketBoyut != null &&
+        etiket.etiketBoyut == "100X100"
+      ) {
+        var zplimageLink = await this.zplGetir100X100(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
+        var zplimageLink = await this.zplGetir100X80(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      }
+
+      this.$vs.loading.close();
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(htmlticket);
+      myWindow.document.close();
+      myWindow.focus();
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    async satirlariGetir(evrakno, trnum) {
+      var request = {
+        queryKey: "GetStok40T",
+        args: [
+          {
+            key: "@DocNo",
+            value: evrakno
+          },
+          {
+            key: "@Trnum",
+            value: trnum
+          }
+        ]
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+
+      return JSON.parse(response.data.data.dataJson);
+    },
     iframeEvent(event) {
       if (
         event.data &&
@@ -1567,6 +1656,15 @@ export default {
           });
       }
       yaziciServisi.evrakSec(this.STOK40E.EVRAKNO, this.comp.key, this.$http);
+      etiketServisi.evrakSec(
+        "",
+        "GetStok20E",
+        "GetStok20T",
+        "",
+        "GetStok20T",
+        "pasif",
+        ""
+      );
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -1648,6 +1746,268 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
+    },
+    async etiketiDuzenle(etiket, satir) {
+      etiket = etiket.replaceAll(
+        "@Ref01",
+        satir.Ref01 == undefined ? "" : satir.Ref01
+      );
+      etiket = etiket.replaceAll(
+        "@Ref02",
+        satir.Ref02 == undefined ? "" : satir.Ref02
+      );
+      etiket = etiket.replaceAll(
+        "@Ref03",
+        satir.Ref03 == undefined ? "" : moment(satir.Ref03).format("YYYY-MM-DD")
+      );
+      etiket = etiket.replaceAll(
+        "@Ref04",
+        satir.Ref04 == undefined ? "" : satir.Ref04
+      );
+      etiket = etiket.replaceAll(
+        "@Ref05",
+        satir.Ref05 == undefined ? "" : satir.Ref05
+      );
+      etiket = etiket.replaceAll(
+        "@Ref06",
+        satir.Ref06 == undefined ? "" : satir.Ref06
+      );
+      etiket = etiket.replaceAll(
+        "@Ref07",
+        satir.Ref07 == undefined ? "" : satir.Ref07
+      );
+      etiket = etiket.replaceAll(
+        "@Ref08",
+        satir.Ref08 == undefined ? "" : satir.Ref08
+      );
+      etiket = etiket.replaceAll(
+        "@Ref09",
+        satir.Ref09 == undefined ? "" : satir.Ref09
+      );
+
+      etiket = etiket.replaceAll(
+        "@Ref10",
+        satir.Ref10 == undefined ? "" : satir.Ref10
+      );
+
+      etiket = etiket.replaceAll(
+        "@Ref11",
+        satir.Ref11 == undefined ? "" : satir.Ref11
+      );
+      etiket = etiket.replaceAll(
+        "@Ref12",
+        satir.Ref12 == undefined ? "" : satir.Ref12
+      );
+      etiket = etiket.replaceAll(
+        "@Ref13",
+        satir.Ref13 == undefined ? "" : satir.Ref13
+      );
+      etiket = etiket.replaceAll(
+        "@Ref14",
+        satir.Ref14 == undefined ? "" : satir.Ref14
+      );
+      etiket = etiket.replaceAll(
+        "@Ref15",
+        satir.Ref15 == undefined ? "" : satir.Ref15
+      );
+      etiket = etiket.replaceAll(
+        "@Ref16",
+        satir.Ref16 == undefined ? "" : satir.Ref16
+      );
+      etiket = etiket.replaceAll(
+        "@Ref17",
+        satir.Ref17 == undefined ? "" : satir.Ref17
+      );
+      etiket = etiket.replaceAll(
+        "@Ref18",
+        satir.Ref18 == undefined ? "" : satir.Ref18
+      );
+      etiket = etiket.replaceAll(
+        "@Ref19",
+        satir.Ref19 == undefined ? "" : satir.Ref19
+      );
+      etiket = etiket.replaceAll(
+        "@Ref20",
+        satir.Ref20 == undefined ? "" : satir.Ref20
+      );
+
+      etiket = etiket.replaceAll(
+        "@LotNumber",
+        satir.LotNumber == undefined ? "" : satir.LotNumber
+      );
+      etiket = etiket.replaceAll(
+        "@ProductCode",
+        satir.ProductCode == undefined ? "" : satir.ProductCode
+      );
+
+      etiket = etiket.replaceAll(
+        "@SeriNo",
+        satir.SeriNo == undefined ? "" : satir.SeriNo
+      );
+      etiket = etiket.replaceAll(
+        "RefQrValue",
+        satir.RefQrValue == undefined ? "" : satir.RefQrValue
+      );
+
+      etiket = etiket.replaceAll(
+        "RefBarcodeValue",
+        satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
+      );
+      if (satir.RefLong01 != undefined) {
+        if (satir.RefLong01.length > 27) {
+          var ilkParca = satir.RefLong01.substring(0, 27);
+          var ikinciParca = satir.RefLong01.substring(27);
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            ilkParca == undefined ? "" : ilkParca
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            ikinciParca == undefined ? "" : ikinciParca
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            satir.RefLong01 == undefined ? "" : satir.RefLong01
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            satir.RefLong02 == undefined ? "" : satir.RefLong02
+          );
+        }
+      }
+
+      etiket = etiket.replaceAll(
+        "@RefLong03",
+        satir.RefLong03 == undefined ? "" : satir.RefLong03
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong04",
+        satir.RefLong04 == undefined ? "" : satir.RefLong04
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong05",
+        satir.RefLong05 == undefined ? "" : satir.RefLong05
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong06",
+        satir.RefLong06 == undefined ? "" : satir.RefLong06
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong07",
+        satir.RefLong07 == undefined ? "" : satir.RefLong07
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong08",
+        satir.RefLong08 == undefined ? "" : satir.RefLong08
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong09",
+        satir.RefLong09 == undefined ? "" : satir.RefLong09
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong10",
+        satir.RefLong10 == undefined ? "" : satir.RefLong10
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong11",
+        satir.RefLong11 == undefined ? "" : satir.RefLong11
+      );
+      etiket = etiket.replaceAll(
+        "@RefLong11",
+        satir.RefLong11 == undefined ? "" : satir.RefLong11
+      );
+      etiket = etiket.replaceAll(
+        "@UnitFormatsiz",
+        satir.UnitFormatsiz == undefined ? "" : satir.UnitFormatsiz
+      );
+      etiket = etiket.replaceAll(
+        "@UnitType",
+        satir.UnitType == undefined ? "" : satir.UnitType
+      );
+      var UnitFormatted = satir.Unit + " " + satir.UnitType;
+
+      etiket = etiket.replaceAll(
+        "@UnitFormatted",
+        UnitFormatted == undefined ? "" : UnitFormatted
+      );
+      if (satir.MusteriAd != undefined) {
+        if (satir.MusteriAd.length > 30) {
+          var ilk = satir.MusteriAd.substring(0, 30);
+          var ikinci = satir.MusteriAd.substring(30);
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            ilk == undefined ? "" : ilk
+          );
+          etiket = etiket.replaceAll(
+            "@MusteriAd02",
+            ikinci == undefined ? "" : ikinci
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            satir.MusteriAd == undefined ? "" : satir.MusteriAd
+          );
+          etiket = etiket.replaceAll("@MusteriAd02", "");
+        }
+      } else {
+        etiket = etiket.replaceAll("@MusteriAd01", "");
+        etiket = etiket.replaceAll("@MusteriAd02", "");
+      }
+
+      etiket = etiket.replaceAll(
+        "@MusteriSipNo",
+        satir.MusteriSipNo == undefined ? "" : satir.MusteriSipNo
+      );
+      etiket = etiket.replaceAll(
+        "@Sipno",
+        satir.Sipno == undefined ? "" : satir.Sipno
+      );
+      etiket = etiket.replaceAll(
+        "@Vardiya",
+        satir.Vardiya == undefined ? "" : satir.Vardiya
+      );
+
+      etiket = etiket.replaceAll(
+        "@Tarih",
+        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".") + " - "
+      );
+      etiket = etiket.replaceAll(
+        "@Saat",
+        satir.Saat == undefined ? "" : satir.Saat
+      );
+
+      etiket = etiket.replaceAll(
+        "@Agirlik",
+        satir.Agirlik == undefined ? "" : satir.Agirlik + "- KG"
+      );
+
+      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
+      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
+      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
+      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
+      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
+      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
+
+      return etiket;
+    },
+    async zplGetir(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
+        etiketLabel
+      );
+    },
+    async zplGetir100X100(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x5.3/0/" +
+        etiketLabel
+      );
+    },
+    async zplGetir100X80(etiketLabel) {
+      return (
+        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x4.24/0/" +
+        etiketLabel
+      );
     }
   }
 };
