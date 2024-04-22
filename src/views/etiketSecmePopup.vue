@@ -127,7 +127,7 @@ import { DxToast } from "devextreme-vue/toast";
 import notify from "devextreme/ui/notify";
 
 import yaziciServisi from "../yaziciServisi.js";
-
+import axios from "axios";
 export default {
   components: {
     DxDataGrid,
@@ -257,20 +257,15 @@ export default {
             FORMNO: data.FROMNO.trim(),
             EVRAKNO: evrakNo.trim()
           };
-          // var request = {
-          //   FunctionName: "d7kRun",
-          //   MacroName: "D7KSUP007",
-          //   JsonParams: JSON.stringify(jsonmodel),
-          //   MacroKey: "PDF_Form_Calistir"
-          // }; RunMacroWithAuth
           var request = {
-            FunctionName: "d7kRunPrintDoc",
-            MacroName: "MMPS10-001",
-            JsonParams: JSON.stringify(jsonmodel)
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(jsonmodel),
+            MacroKey: "PDF_Form_Calistir"
           };
 
           await this.$http
-            .post("Com/MacroRunnerWithAuth", request)
+            .post("Com/RunMacroWithAuth", request)
             .then(response => {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
@@ -285,8 +280,9 @@ export default {
                 return;
               } else {
                 this.$vs.loading.close();
-                console.log("Geldi");
-                console.log(response);
+                var cevap = JSON.parse(response.data.data);
+                self.isVisible = false;
+                this.pdfView(cevap.data);
               }
             });
         } catch {
@@ -301,6 +297,46 @@ export default {
         }
       }
     },
+    // Bu kısımda isim alıp pdf i çağırıyorum...
+    async pdfView(fileName) {
+      try {
+        var token = localStorage.getItem("UserToken");
+        const config = {
+          method: "get",
+          url:
+            "https://api.d7ksuper.com/api/Document/GetName?fileName=" +
+            fileName, // API endpoint URL
+          responseType: "blob", // Dosyanın Blob olarak işlenmesini sağlar
+          headers: {
+            Authorization: "Bearer " + token // Token burada ekleniyor
+          }
+        };
+        this.$vs.loading();
+        axios(config)
+          .then(response => {
+            //const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            const fileURL = window.URL.createObjectURL(
+              new Blob([response.data], { type: "application/pdf" })
+            );
+            const fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute("target", "_blank"); // Yeni sekmede açılır
+
+            //fileLink.setAttribute("download", this.fileName);
+            fileLink.click();
+            this.$vs.loading.close();
+            this.fileName = "";
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            console.error("Error downloading the file:", error);
+          });
+      } catch (e) {
+        this.$vs.loading.close();
+        console.error("Error downloading the file:", e);
+      }
+    },
+    // Bu üst aralık
     printHtml(html, rowHtml, key) {
       var kontrol = yaziciServisi.evrakKontrol(this.compKey);
       if (kontrol == false) {

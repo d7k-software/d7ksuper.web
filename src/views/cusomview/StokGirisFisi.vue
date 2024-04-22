@@ -381,6 +381,8 @@ import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 
 var emitter = require("tiny-emitter/instance");
+
+import etiketServisi from "../../etiketServisi.js";
 import {
   DxValidator,
   DxRequiredRule,
@@ -1191,6 +1193,16 @@ export default {
       }
 
       this.$vs.loading.close();
+
+      etiketServisi.evrakSec(
+        "",
+        "GetStok24E",
+        "GetStok24T",
+        "",
+        "GetStok24T",
+        "pasif",
+        ""
+      );
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -1208,7 +1220,19 @@ export default {
           PUNIT_ORG: "",
           LOTNUMBER: "",
           SF_VRI_NUM1: "",
-          SF_VRI_NUM2: ""
+          SF_VRI_NUM2: "",
+          KUR: 0,
+          LOCATION1: "",
+          LOCATION2: "",
+          LOCATION3: "",
+          LOCATION4: "",
+          SF_VRI_RECETE: "",
+          SF_VRI_RECETE: "",
+          FOKOD: "",
+          SF_VRI_VR_R3: "",
+          SF_VRI_VR_R2: "",
+          SF_VRI_VR_R1: "",
+          SF_VRI_VR_C: ""
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
@@ -1303,6 +1327,15 @@ export default {
     emitter.on("EvragiYukleSTOK24", function(evrakno) {
       self.EvrakYukle(evrakno, "");
     });
+    etiketServisi.evrakSec(
+      "",
+      "GetStok24E",
+      "GetStok24T",
+      "",
+      "GetStok24T",
+      "pasif",
+      ""
+    );
   }
 };
 </script>

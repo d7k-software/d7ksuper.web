@@ -278,12 +278,10 @@ export default {
                   });
 
                   var rows = JSON.parse(response.data.data.dataJson);
-
                   for (var i = 0; i < rows.length; i++) {
                     this.etiketler.push(rows[i]);
                   }
                   this.aktifPopupAc = true;
-                  console.log(this.etiketler);
                 }
               })
               .catch(error => {
