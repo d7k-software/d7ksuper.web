@@ -592,7 +592,7 @@ export default {
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
       if (satir.RefLong01 != undefined) {
-        if (satir.RefLong01.length > 33) {
+        if (satir.RefLong01.length > 35) {
           var ilkParca = satir.RefLong01.substring(0, 35);
           var ikinciParca = satir.RefLong01.substring(35);
           etiket = etiket.replaceAll(

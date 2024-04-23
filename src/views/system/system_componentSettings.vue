@@ -208,7 +208,7 @@ export default {
     },
     async addComponentSetting() {
       this.addComponentReq.customerId = parseInt(this.$route.params.customerId);
-      this.addComponentReq.componentId = this.addComponentReq.componentId.id;
+
       await this.$http.post(
         "v1/User/AddComponentSetting",
         this.addComponentReq,
@@ -270,8 +270,6 @@ export default {
 
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
-    this.getData();
-    this.getCustomers();
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);

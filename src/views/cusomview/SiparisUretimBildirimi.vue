@@ -850,7 +850,8 @@ export default {
       masaustu: false,
       tartimSonucu: "",
       musteriBazliKontrol: false,
-      zorunluPaketMiktari: 0
+      zorunluPaketMiktari: 0,
+      otomatikYazdirma: "Hayır"
     };
   },
   computed: {
@@ -872,6 +873,7 @@ export default {
     this.paketMiktariSabitmi();
     this.vardiyalariGetir();
     this.vardiyaSecimvarmi();
+    this.autoYazdirVarmi();
     var self = this;
     var evrakNo = "";
     emitter.on("EvragiYukleSTOK46", function(evrakNo) {
@@ -898,6 +900,27 @@ export default {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);
   },
   methods: {
+    async autoYazdirVarmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "OtomatikYazdırmaAktif") {
+              if (or.value == "Evet") {
+                this.otomatikYazdirma = "Evet";
+              } else {
+                this.otomatikYazdirma = "Hayır";
+              }
+            }
+          });
+        });
+
+      return;
+    },
     async koliyazdir(data) {
       var satir = await this.satirlariGetir(this.STOK40E.EVRAKNO, data.TRNUM);
 
@@ -1084,7 +1107,6 @@ export default {
       this.EvrakYukle(evrakno, "");
       // Sorgudan gelen datayı popup içinden seçip aldım.
     },
-
     async sipGetir() {
       this.ListSource = new DataSource({
         store: new ArrayStore({
@@ -1263,17 +1285,69 @@ export default {
           });
       }
     },
-    async urtKaydetYazdir(evrakNo) {
-      etiketServisi.evrakSec(
-        evrakNo,
-        "GetStok20E",
-        "GetStok20T",
-        "",
-        "GetStok20T",
-        "pasif",
-        ""
+    async basariliSiparisGetir(evrakNo) {
+      var request = {
+        queryKey: "GetStok20T",
+        args: [
+          {
+            key: "@DocNo",
+            value: evrakNo
+          }
+        ]
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
       );
-      emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
+
+      return JSON.parse(response.data.data.dataJson);
+    },
+    async urtKaydetYazdir(evrakNo) {
+      var satir = await this.basariliSiparisGetir(evrakNo);
+      if (satir == null || satir.length == 0) {
+        notify("Satır bulunamadı..!", "error", 2000);
+        return;
+      }
+      var etiket = await this.etiketGetir("GetStok20T");
+      var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
+
+      if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
+        var zplimageLink = await this.zplGetir(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (
+        etiket.etiketBoyut != null &&
+        etiket.etiketBoyut == "100X100"
+      ) {
+        var zplimageLink = await this.zplGetir100X100(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
+        var zplimageLink = await this.zplGetir100X80(etiketLabel);
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+      }
+
+      this.$vs.loading.close();
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+      myWindow.document.write(htmlticket);
+      myWindow.document.close();
+      myWindow.focus();
+      if (this.otomatikYazdirma == "Evet") {
+        myWindow.focus();
+        setTimeout(function() {
+          myWindow.print();
+          myWindow.close();
+        }, 2000);
+      }
     },
     async urunDeger() {
       console.log(this.selectedRow);
@@ -1822,8 +1896,8 @@ export default {
       );
       if (satir.RefLong01 != undefined) {
         if (satir.RefLong01.length > 32) {
-          var ilkParca = satir.RefLong01.substring(0, 32);
-          var ikinciParca = satir.RefLong01.substring(32);
+          var ilkParca = satir.RefLong01.substring(0, 35);
+          var ikinciParca = satir.RefLong01.substring(35);
           etiket = etiket.replaceAll(
             "@RefLong01",
             ilkParca == undefined ? "" : ilkParca
@@ -1899,9 +1973,9 @@ export default {
         UnitFormatted == undefined ? "" : UnitFormatted
       );
       if (satir.MusteriAd != undefined) {
-        if (satir.MusteriAd.length > 30) {
-          var ilk = satir.MusteriAd.substring(0, 30);
-          var ikinci = satir.MusteriAd.substring(30);
+        if (satir.MusteriAd.length > 35) {
+          var ilk = satir.MusteriAd.substring(0, 35);
+          var ikinci = satir.MusteriAd.substring(35);
           etiket = etiket.replaceAll(
             "@MusteriAd01",
             ilk == undefined ? "" : ilk
@@ -1937,7 +2011,7 @@ export default {
 
       etiket = etiket.replaceAll(
         "@Tarih",
-        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".") + " - "
+        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".")
       );
       etiket = etiket.replaceAll(
         "@Saat",
