@@ -198,7 +198,8 @@ export default {
       type: "info",
       detayPopup: false,
       detaysatirlar: [],
-      seciliSatir: ""
+      seciliSatir: "",
+      otomatikYazdirma: "Hayır"
     };
   },
   name: "OncekiEvrakPopup",
@@ -283,11 +284,33 @@ export default {
   },
   created() {
     var self = this;
+    this.autoYazdirVarmi();
     emitter.on("AutoEvrakYazdir", function(data) {
       self.autoYazdir(data);
     });
   },
   methods: {
+    async autoYazdirVarmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "OtomatikYazdırmaAktif") {
+              if (or.value == "Evet") {
+                this.otomatikYazdirma = "Evet";
+              } else {
+                this.otomatikYazdirma = "Hayır";
+              }
+            }
+          });
+        });
+
+      return;
+    },
     async autoYazdir(data) {
       this.seciliSatir = data;
       var request = {
@@ -325,7 +348,8 @@ export default {
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
       // console.log(etiket, "Burada Kontrollu Olması Lazım");
 
-      etiketLabel = etiketLabel.replaceAll(" ", "");
+      //Etikette boşluk hatası olduğu zaman düzeltmiştim ZPL apisi boşluk olunca bazen hata veriyordu..
+      //etiketLabel = etiketLabel.replaceAll(" ", "");
 
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         var zplimageLink = await this.zplGetir(etiketLabel);
@@ -346,18 +370,22 @@ export default {
           "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       }
+      console.log(zplimageLink);
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
       myWindow.document.open();
-      //  console.log(htmlticket);
+
       myWindow.document.write(htmlticket);
       myWindow.document.close();
-      // myWindow.focus();
-      // setTimeout(function() {
-      //   myWindow.print();
-      //   myWindow.close();
-      // }, 500);
+
+      if (this.otomatikYazdirma == "Evet") {
+        myWindow.focus();
+        setTimeout(function() {
+          myWindow.print();
+          myWindow.close();
+        }, 2000);
+      }
     },
     async topluYazdir() {
       var topluHtml = [];
@@ -564,9 +592,9 @@ export default {
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
       if (satir.RefLong01 != undefined) {
-        if (satir.RefLong01.length > 27) {
-          var ilkParca = satir.RefLong01.substring(0, 27);
-          var ikinciParca = satir.RefLong01.substring(27);
+        if (satir.RefLong01.length > 33) {
+          var ilkParca = satir.RefLong01.substring(0, 33);
+          var ikinciParca = satir.RefLong01.substring(33);
           etiket = etiket.replaceAll(
             "@RefLong01",
             ilkParca == undefined ? "" : ilkParca
@@ -689,7 +717,7 @@ export default {
 
       etiket = etiket.replaceAll(
         "@Agirlik",
-        satir.Agirlik == undefined ? "" : satir.Agirlik + "- KG"
+        satir.Agirlik == undefined ? "" : satir.Agirlik
       );
 
       etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi

@@ -54,21 +54,21 @@
 
       <div class="vx-col w-full sm:w-3/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-6/12">
             <label>Sipariş No</label>
             <vs-input disabled class="w-full" v-model="STOK40E.EVRAKNO" />
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-1/12">
             <vs-button
               color="success"
               icon="icon-list"
               icon-pack="feather"
               class="w-full"
-              style="margin-top:19px"
+              style="margin-top:19px;padding:15px"
               @click="sipGetir()"
             ></vs-button>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-5/12">
             <label>Tarih</label>
             <vs-input disabled class="w-full" v-model="STOK40E.TARIHG" />
           </div>
@@ -142,7 +142,8 @@
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
-          :row-alternation-enabled="false"
+          :row-alternation-enabled="true"
+          :show-row-lines="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :selected-row-keys="selectedItemKeys"
@@ -272,7 +273,7 @@
         <div class="vx-col w-full lg:w-3/12">
           <vs-input
             type="number"
-            :disabled="masaustu==true"
+            :disabled="masaustu==true||musteriBazliKontrol==true"
             v-model="request.paketMiktar"
             label="Paket Miktarı"
           />
@@ -287,66 +288,6 @@
           <vs-input v-model="selectedRow.SF_SF_UNIT" disabled label="Birim" />
         </div>
       </div>
-
-      <!-- source alanı  Şimdilik Devre Dışı-->
-      <!-- <div class="vx-row" style="margin-top: 15px !important">
-        <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="uretimSource"
-            :show-row-lines="true"
-            :show-borders="true"
-            :column-auto-width="true"
-            height="400px"
-          >
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxExport :enabled="false" :allow-export-selected-data="true" />
-            <DxPaging :enabled="true" />
-            <DxHeaderFilter :visible="false" />
-            <DxFilterRow :visible="false" />
-            <DxFilterPanel :visible="false" />
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              mode="cell"
-              :allow-deleting="false"
-              :use-icons="true"
-            />
-            <DxGroupPanel :visible="false" />
-            <DxGrouping :auto-expand-all="false" />
-
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
-            <DxColumn data-field="BOMREC_KAYNAKCODE" caption="Hammadde Kod" alignment="left" />
-
-            <DxColumn data-field="AD" caption="Hammadde Adı" alignment="left" />
-            <DxColumn
-              data-field="KAYNAK0"
-              caption="Hammadde Miktarı"
-              alignment="right"
-              :allow-editing="false"
-              format="#,##0.00"
-            />
-            <DxColumn
-              data-field="MAMULMIKTAR"
-              caption="İhtiyaç Miktarı"
-              alignment="right"
-              :allow-editing="false"
-            />
-            <DxColumn
-              data-field="SF_MIKTAR"
-              caption="Stok Miktarı"
-              alignment="right"
-              :allow-editing="false"
-              format="#,##0.00"
-            />
-            <DxColumn data-field="IUNIT" caption="BİRİM" alignment="left" :allow-editing="false" />
-          </DxDataGrid>
-        </div>
-      </div>-->
-      <!-- ekleme alanı  -->
 
       <div class="vx-row" style="margin-top: 30px">
         <div class="vx-col lg:w-4/12">
@@ -907,7 +848,9 @@ export default {
       seciliVardiya: "",
       vardiyalar: [],
       masaustu: false,
-      tartimSonucu: ""
+      tartimSonucu: "",
+      musteriBazliKontrol: false,
+      zorunluPaketMiktari: 0
     };
   },
   computed: {
@@ -926,8 +869,9 @@ export default {
     this.initTable();
     this.imalatdepolariGetir();
     this.urundepolariGetir();
-    this.vardiyaSecimvarmi();
+    this.paketMiktariSabitmi();
     this.vardiyalariGetir();
+    this.vardiyaSecimvarmi();
     var self = this;
     var evrakNo = "";
     emitter.on("EvragiYukleSTOK46", function(evrakNo) {
@@ -1056,6 +1000,25 @@ export default {
         this.kriterler1
       );
       this.vardiyalar = JSON.parse(response.data.data.dataJson);
+    },
+    async paketMiktariSabitmi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "PaketMiktariSabit") {
+              this.musteriBazliKontrol = true;
+              this.zorunluPaketMiktari = or.value;
+              console.log(this.zorunluPaketMiktari);
+            }
+          });
+        });
+
+      return;
     },
     async vardiyaSecimvarmi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
@@ -1329,7 +1292,12 @@ export default {
       } else {
         this.selectedRow = data;
         this.popupAdd = true;
-        this.request.paketMiktar = 0;
+
+        if (this.musteriBazliKontrol == true) {
+          this.request.paketMiktar = this.zorunluPaketMiktari;
+        } else {
+          this.request.paketMiktar = 0;
+        }
         this.request.paketIcerikMiktar = 0;
         this.seciliVardiya = "";
       }
@@ -1669,7 +1637,6 @@ export default {
     async satirEkle() {
       this.popupAdd = true;
     },
-
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
     },
@@ -1854,9 +1821,9 @@ export default {
         satir.RefBarcodeValue == undefined ? "" : satir.RefBarcodeValue
       );
       if (satir.RefLong01 != undefined) {
-        if (satir.RefLong01.length > 27) {
-          var ilkParca = satir.RefLong01.substring(0, 27);
-          var ikinciParca = satir.RefLong01.substring(27);
+        if (satir.RefLong01.length > 32) {
+          var ilkParca = satir.RefLong01.substring(0, 32);
+          var ikinciParca = satir.RefLong01.substring(32);
           etiket = etiket.replaceAll(
             "@RefLong01",
             ilkParca == undefined ? "" : ilkParca
@@ -1979,7 +1946,7 @@ export default {
 
       etiket = etiket.replaceAll(
         "@Agirlik",
-        satir.Agirlik == undefined ? "" : satir.Agirlik + "- KG"
+        satir.Agirlik == undefined ? "" : satir.Agirlik
       );
 
       etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi

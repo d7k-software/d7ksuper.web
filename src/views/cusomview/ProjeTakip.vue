@@ -1,7 +1,16 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
+      <div class="vx-col w-full lg:w-9/12"></div>
+      <div class="vx-col w-full lg:w-1/12">
+        <div class="vx-row">
+          <vs-radio color="danger" v-model="projeKriter" vs-value="A">Açıklar</vs-radio>
+        </div>
+        <div class="vx-row mt-2">
+          <vs-radio color="danger" v-model="projeKriter" vs-value="K">Kapalılar</vs-radio>
+        </div>
+      </div>
+
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           style="margin-left: 5px"
@@ -13,7 +22,7 @@
         >Listele</vs-button>
       </div>
     </div>
-    <div class="vx-row" style="margin-top:10px">
+    <div class="vx-row mt-2">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -21,7 +30,6 @@
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
-          :row-alternation-enabled="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :column-auto-width="true"
@@ -58,23 +66,67 @@
             :group-index="0"
             group-cell-template="projectTemplate"
           />
-          <template #projectTemplate="{ data }" style="margin-bottom: 0px !important">
-            <div class="vx-row">
-              <div class="vx-col w-full">
+          <template #projectTemplate="{ data }">
+            <div class="vx-row mt-4" style="background-color:#999999 !important">
+              <div class="vx-col w-full mt-4">
                 <div class="vx-row">
-                  <div class="vx-col w-full">
-                    Proje Adı: {{data.value}}
-                    - | - Proje Durumu: {{data.data.collapsedItems ==null ? data.data.items[0].PROJE_DURUMU: data.data.collapsedItems[0].PROJE_DURUMU}}
-                    - | - Proje Sorumlusu: {{data.data.collapsedItems ==null ? data.data.items[0].PROJE_SORUMLUSU: data.data.collapsedItems[0].PROJE_SORUMLUSU}}
-                    - | - Müşteri: {{data.data.collapsedItems ==null ? data.data.items[0].MUSTERIKODU_AD: data.data.collapsedItems[0].MUSTERIKODU_AD}}
-                    - | - Talep Eden: {{data.data.collapsedItems ==null ? data.data.items[0].TALEP_EDEN_KISI: data.data.collapsedItems[0].TALEP_EDEN_KISI}}
+                  <div class="vx-col w-full lg:w-4/12">
+                    <vs-input
+                      class="w-full"
+                      disabled
+                      style="color:black;background-color:white;"
+                      label="Proje Adı"
+                      v-model="data.value"
+                    ></vs-input>
+                  </div>
+                  <div class="vx-col w-full lg:w-2/12">
+                    <vs-input
+                      class="w-full"
+                      disabled
+                      style="background-color:white;color:blue"
+                      label="Proje Durumu"
+                      v-model="data.data.collapsedItems ==null ? data.data.items[0].PROJE_DURUMU: data.data.collapsedItems[0].PROJE_DURUMU"
+                    ></vs-input>
+                  </div>
+                  <div class="vx-col w-full lg:w-2/12">
+                    <vs-input
+                      class="w-full"
+                      disabled
+                      style="background-color:white;color:black"
+                      label="Proje Sorumlusu"
+                      v-model="data.data.collapsedItems ==null ? data.data.items[0].PROJE_SORUMLUSU: data.data.collapsedItems[0].PROJE_SORUMLUSU"
+                    ></vs-input>
+                  </div>
+                  <div class="vx-col w-full lg:w-2/12">
+                    <vs-input
+                      class="w-full"
+                      disabled
+                      style="background-color:white;color:red"
+                      label="Müşteri"
+                      v-model="data.data.collapsedItems ==null ? data.data.items[0].MUSTERIKODU_AD: data.data.collapsedItems[0].MUSTERIKODU_AD"
+                    ></vs-input>
+                  </div>
+                  <div class="vx-col w-full lg:w-2/12">
+                    <vs-input
+                      class="w-full"
+                      disabled
+                      style="background-color:white;color:red"
+                      label="Talep Eden"
+                      v-model="data.data.collapsedItems ==null ? data.data.items[0].TALEP_EDEN_KISI: data.data.collapsedItems[0].TALEP_EDEN_KISI"
+                    ></vs-input>
                   </div>
                 </div>
-              </div>
-              <div class="vx-row" style="margin-top:8px">
-                <div
-                  class="vx-col w-full ml-4"
-                >Proje Açıklaması: {{data.data.collapsedItems ==null ? data.data.items[0].PROJE_ACIKLAMASI: data.data.collapsedItems[0].PROJE_ACIKLAMASI}}</div>
+                <div class="vx-row mt-4">
+                  <div class="vx-col w-full lg:w-11/12">
+                    <vs-textarea
+                      class="w-full"
+                      disabled
+                      style="width:74%;color: red; background-color: white;"
+                      rows="5"
+                      v-model="data.data.collapsedItems == null ? data.data.items[0].PROJE_ACIKLAMASI : data.data.collapsedItems[0].PROJE_ACIKLAMASI"
+                    ></vs-textarea>
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -84,7 +136,41 @@
             data-field="ASAMA_DURUMU"
             caption="Aşama Durumu"
             :allow-editing="false"
+            cell-template="statuTemplate"
           />
+          <template #statuTemplate="{ data }" style="margin-bottom: 0px !important">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-chip
+                  transparent
+                  color="success"
+                  v-if="data.data.ASAMA_DURUMU.trim() == 'TAMAMLANDI'"
+                >TAMAMLANDI</vs-chip>
+
+                <vs-chip
+                  transparent
+                  color="warning"
+                  v-if="data.data.ASAMA_DURUMU.trim() == 'PLANLANDI'"
+                >PLANLANDI</vs-chip>
+
+                <vs-chip
+                  transparent
+                  color="secondary"
+                  v-if="data.data.ASAMA_DURUMU.trim() == 'BASLANDI'"
+                >BASLANDI</vs-chip>
+                <vs-chip
+                  transparent
+                  color="secondary"
+                  v-if="data.data.ASAMA_DURUMU.trim() == 'ERTELENDI'"
+                >ERTELENDI</vs-chip>
+                <vs-chip
+                  transparent
+                  color="danger"
+                  v-if="data.data.ASAMA_DURUMU.trim() == 'IPTAL EDILDI'"
+                >IPTAL EDILDI</vs-chip>
+              </div>
+            </div>
+          </template>
           <DxColumn :width="90" data-field="ONCELIK" caption="Öncelik" :allow-editing="false" />
           <DxColumn
             data-field="PROJE_ACIKLAMASI"
@@ -305,7 +391,8 @@ export default {
       format: "dd/MM/yyyy",
       popupUpdate: false,
       seciliSatir: "",
-      userEmail: ""
+      userEmail: "",
+      projeKriter: "A"
     };
   },
   created() {
@@ -360,6 +447,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
+        metin1: this.projeKriter,
         queryKey: "ProjeTakipEvrakSatirlari"
       };
 

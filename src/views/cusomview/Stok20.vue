@@ -721,7 +721,8 @@ export default {
       ],
       selectedRows: [],
       evrakyenidenYukle: "",
-      secilenSatir: ""
+      secilenSatir: "",
+      satirDepolari: []
     };
   },
   computed: {},
@@ -1051,6 +1052,7 @@ export default {
         SF_VRI_VR_R1: "",
         SF_VRI_VR_R2: "",
         SF_VRI_VR_R3: ""
+        //  ALAN_DEPO_KOD: ""
       };
       this.dataSource
         .store()
@@ -1525,6 +1527,17 @@ export default {
           vm.products = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
+    },
+    async satirDepolariGetir() {
+      this.kriterler1 = {
+        queryKey: "Stok20UrunDepolariGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.satirDepolari = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
@@ -1532,6 +1545,7 @@ export default {
     this.userData = uData;
     this.urunDepolariGetir();
     this.imalatDepolariGetir();
+    this.satirDepolariGetir();
   }
 };
 </script>

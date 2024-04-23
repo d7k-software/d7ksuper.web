@@ -10,8 +10,16 @@
           type="filled"
           icon-pack="feather"
           icon="icon-plus"
-          @click="popupAdd = true"
+          @click="openAddPopup()"
         >Yeni Etiket Ekle</vs-button>
+        <vs-button
+          style="margin-left: 5px; float: right"
+          color="warning"
+          type="filled"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="getData()"
+        >Listele</vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="labels"
@@ -31,6 +39,7 @@
             <DxColumn data-field="key" caption="Key" :width="250" />
             <DxColumn data-field="customer.caption" caption="Müşteri Adı" :width="160" />
             <DxColumn data-field="company.caption" caption="Firma Adı" :width="160" />
+            <DxColumn data-field="user.email" caption="Kullanıcı" :width="250" />
             <DxColumn data-field="bagliComponent" caption="Baglı Komponent" :width="250" />
             <DxColumn data-field="labelData" caption="Etiket" />
 
@@ -38,7 +47,7 @@
             <DxColumn data-field="wrapCount" caption="Karakter Sayısı" />
             <DxColumn data-field="etiketBoyut" caption="Etiket Boyutu" />
 
-            <DxColumn caption="İşlem" cell-template="settingTemplate" />
+            <DxColumn caption="İşlem" cell-template="settingTemplate" :width="220" />
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
@@ -55,6 +64,17 @@
                         selectedLabel = data.data;
                       }
                     "
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Kopyala">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="warning"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-copy"
+                    @click="copyLabel(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sil">
@@ -79,7 +99,7 @@
                   <vs-button
                     style="margin-left: 5px"
                     radius
-                    color="danger"
+                    color="warning"
                     type="filled"
                     icon-pack="feather"
                     icon="icon-flag"
@@ -106,139 +126,223 @@
       </div>
     </div>
     <vs-popup class="holamundo" title="Etiket Düzenle" height="auto" :active.sync="popupActivo">
-      <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
-      <br />
-      <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
-
-      <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
-
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Müşteri"
-        v-model="selectedLabel.customerId"
-        @change="getCompanysel(selectedLabel.customerId)"
-      >
-        <vs-select-item
-          :value="labelCustomers.id"
-          :text="labelCustomers.caption"
-          v-for="(labelCustomers, index) in labelCustomers"
-          :key="index"
-        />
-      </vs-select>
-
-      <vs-select
-        autocomplete
-        label="Firma"
-        class="selectExample w-full"
-        v-model="selectedLabel.companyId"
-      >
-        <vs-select-item
-          :value="company.id"
-          :text="company.caption"
-          v-for="(company, index) in selcompanies"
-          :key="index"
-        />
-      </vs-select>
-
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Komponent"
-        v-model="selectedLabel.bagliComponent"
-      >
-        <vs-select-item
-          :value="kopm.componentKey"
-          :text="kopm.caption"
-          v-for="(kopm, index) in kopms"
-          :key="index"
-        />
-      </vs-select>
-
-      <vs-input
-        style="width: 100%"
-        label="Karakter Sayısı - HTML ise maximum satır sayısı"
-        v-model="selectedLabel.wrapCount"
-      />
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Etiket Boyutu"
-        v-model="selectedLabel.etiketBoyut"
-      >
-        <vs-select-item value="100X70" text="100X70" />
-        <vs-select-item value="100X80" text="100X80" />
-        <vs-select-item value="100X100" text="100X100" />
-      </vs-select>
-      <vs-button
-        style="width: 100%; margin-top: 10px"
-        color="success"
-        type="border"
-        @click="updateLabel()"
-      >Güncelle</vs-button>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-input style="width: 100%" label="Key" v-model="selectedLabel.key" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-textarea label="Etiket" v-model="selectedLabel.labelData" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-textarea label="Etiket Satırı" v-model="selectedLabel.rowLabelData" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="w-full"
+            label="Müşteri"
+            v-model="selectedLabel.customerId"
+            @change="getCompanysel(selectedLabel.customerId)"
+          >
+            <vs-select-item
+              :value="labelCustomers.id"
+              :text="labelCustomers.caption"
+              v-for="(labelCustomers, index) in labelCustomers"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select autocomplete label="Firma" class="w-full" v-model="selectedLabel.companyId">
+            <vs-select-item
+              :value="company.id"
+              :text="company.caption"
+              v-for="(company, index) in selcompanies"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select autocomplete label="Kullanıcı" class="w-full" v-model="selectedLabel.userId">
+            <vs-select-item
+              :value="user.id"
+              :text="user.email"
+              v-for="(user, index) in users"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Komponent"
+            v-model="selectedLabel.bagliComponent"
+          >
+            <vs-select-item
+              :value="kopm.componentKey"
+              :text="kopm.caption"
+              v-for="(kopm, index) in kopms"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-input
+            class="w-full"
+            label="Karakter Sayısı - HTML ise maximum satır sayısı"
+            v-model="selectedLabel.wrapCount"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="w-full"
+            label="Etiket Boyutu"
+            v-model="selectedLabel.etiketBoyut"
+          >
+            <vs-select-item value="100X70" text="100X70" />
+            <vs-select-item value="100X80" text="100X80" />
+            <vs-select-item value="100X100" text="100X100" />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-8">
+        <div class="vx-col w-full">
+          <vs-button class="w-full" color="success" type="border" @click="updateLabel()">Güncelle</vs-button>
+        </div>
+      </div>
     </vs-popup>
     <vs-popup class="holamundo" title="Yeni Etiket Ekle" height="auto" :active.sync="popupAdd">
-      <vs-input style="width: 100%" label="Key" v-model="requestLabel.key" />
-      <br />
-      <vs-textarea label="Etiket" v-model="requestLabel.labelData" />
-      <vs-textarea label="Etiket Satırı" v-model="requestLabel.rowLabelData" />
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-input style="width: 100%" label="Key" v-model="requestLabel.key" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-textarea label="Etiket" v-model="requestLabel.labelData" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-textarea label="Etiket Satırı" v-model="requestLabel.rowLabelData" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            label="Müşteri"
+            class="selectExample w-full"
+            v-model="requestLabel.customerId"
+            @change="getCompany(requestLabel.customerId)"
+          >
+            <vs-select-item
+              :value="labelCustomers.id"
+              :text="labelCustomers.caption"
+              v-for="(labelCustomers, index) in labelCustomers"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            label="Firma"
+            class="selectExample w-full"
+            v-model="requestLabel.companyId"
+          >
+            <vs-select-item
+              :value="company.id"
+              :text="company.caption"
+              v-for="(company, index) in companies"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select autocomplete label="Kullanıcı" class="w-full" v-model="requestLabel.userId">
+            <vs-select-item
+              :value="user.id"
+              :text="user.email"
+              v-for="(user, index) in users"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
 
-      <span>Müşteri</span>
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        v-model="requestLabel.customerId"
-        @change="getCompany(requestLabel.customerId)"
-      >
-        <vs-select-item
-          :value="labelCustomers.id"
-          :text="labelCustomers.caption"
-          v-for="(labelCustomers, index) in labelCustomers"
-          :key="index"
-        />
-      </vs-select>
-
-      <span>Firma</span>
-      <vs-select autocomplete class="selectExample w-full" v-model="requestLabel.companyId">
-        <vs-select-item
-          :value="company.id"
-          :text="company.caption"
-          v-for="(company, index) in companies"
-          :key="index"
-        />
-      </vs-select>
-
-      <span>Komponent</span>
-
-      <vs-select autocomplete class="selectExample w-full" v-model="requestLabel.bagliComponent">
-        <vs-select-item
-          :value="kopm.componentKey"
-          :text="kopm.caption"
-          v-for="(kopm, index) in kopms"
-          :key="index"
-        />
-      </vs-select>
-      <vs-input
-        style="width: 100%"
-        label="Karakter Sayısı - HTML ise maximum satır sayısı"
-        v-model="requestLabel.wrapCount"
-      />
-      <vs-select
-        autocomplete
-        class="selectExample w-full"
-        label="Etiket Boyutu"
-        v-model="requestLabel.etiketBoyut"
-      >
-        <vs-select-item value="100X70" text="100X70" />
-        <vs-select-item value="100X80" text="100X80" />
-        <vs-select-item value="100X100" text="100X100" />
-      </vs-select>
-      <vs-button
-        style="width: 100%; margin-top:30px"
-        color="success"
-        type="border"
-        @click="addLabel()"
-      >Kaydet</vs-button>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            label="Komponent"
+            class="selectExample w-full"
+            v-model="requestLabel.bagliComponent"
+          >
+            <vs-select-item
+              :value="kopm.componentKey"
+              :text="kopm.caption"
+              v-for="(kopm, index) in kopms"
+              :key="index"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-input
+            style="width: 100%"
+            label="Karakter Sayısı - HTML ise maximum satır sayısı"
+            v-model="requestLabel.wrapCount"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Etiket Boyutu"
+            v-model="requestLabel.etiketBoyut"
+          >
+            <vs-select-item value="100X70" text="100X70" />
+            <vs-select-item value="100X80" text="100X80" />
+            <vs-select-item value="100X100" text="100X100" />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-button
+            style="width: 100%; margin-top:30px"
+            color="success"
+            type="border"
+            @click="addLabel()"
+          >Kaydet</vs-button>
+        </div>
+      </div>
     </vs-popup>
   </div>
 </template>
@@ -266,7 +370,7 @@ export default {
     return {
       selectedCustomer: [],
       selectedCompany: [],
-      selectedLabel: [],
+      selectedLabel: "",
       labels: [],
       companies: [],
       selcompanies: [],
@@ -291,10 +395,12 @@ export default {
         wrapCount: 0,
         rowLabelData: "",
         companyId: null,
-        etikeyBoyut: null
+        etikeyBoyut: null,
+        userId: null
       },
       popupActivo: false,
-      popupAdd: false
+      popupAdd: false,
+      users: []
     };
   },
   metaInfo() {
@@ -303,9 +409,33 @@ export default {
     };
   },
   methods: {
+    async openAddPopup() {
+      this.requestLabel.key = "";
+      this.requestLabel.labelData = "";
+      this.requestLabel.rowLabelData = "";
+      this.requestLabel.customerId = 0;
+      this.requestLabel.companyId = null;
+      this.requestLabel.etiketBoyut = null;
+      this.requestLabel.userId = null;
+      this.requestLabel.wrapCount = "";
+      this.popupAdd = true;
+      this.bagliComponent = null;
+    },
+    async copyLabel(data) {
+      this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
+      this.requestLabel.key = data.key;
+      this.requestLabel.labelData = data.labelData;
+      this.requestLabel.rowLabelData = data.rowLabelData;
+      this.requestLabel.customerId = "";
+      this.requestLabel.companyId = null;
+      this.requestLabel.etiketBoyut = data.etiketBoyut;
+      this.requestLabel.userId = null;
+      this.requestLabel.wrapCount = data.wrapCount;
+      this.popupAdd = true;
+    },
     async getData() {
       this.labels = await services.get("Printer/GetPrinterLabel", this);
-      console.log(this.labels);
+
       await this.getCustomer();
       await this.getKomps();
     },
@@ -319,13 +449,13 @@ export default {
       this.kopms = await services.get("Component/GetComponents", this);
     },
     async addLabel() {
-      // if (
-      //   this.requestLabel.etiketBoyut == null ||
-      //   this.requestLabel.etiketBoyut == ""
-      // ) {
-      //   notify("Etiket Boyutu Zorunlu", "error", 1500);
-      //   return;
-      // }
+      if (
+        this.requestLabel.customerId == null ||
+        this.requestLabel.customerId == ""
+      ) {
+        notify("Müşteri Seçimi Zorunlu", "error", 1500);
+        return;
+      }
       this.requestLabel.wrapCount = parseInt(this.requestLabel.wrapCount);
 
       await services.post("Printer/AddPrinterLabel", this.requestLabel, this);
@@ -334,9 +464,9 @@ export default {
       this.requestLabel.labelData = "";
       this.requestLabel.rowLabelData = "";
       this.requestLabel.customerId = "";
-      this.requestLabel.companyId == null;
-      this.requestLabel.etiketBoyut == null;
-
+      this.requestLabel.companyId = null;
+      this.requestLabel.etiketBoyut = null;
+      this.requestLabel.userId = null;
       this.requestLabel.wrapCount = "";
       notify("Etiket Eklendi", "success", 1500);
       this.labels = await services.get("Printer/GetPrinterLabel", this);
@@ -389,7 +519,6 @@ export default {
         this.selectedLabel,
         this
       );
-
       this.popupActivo = false;
       this.getData();
       notify("Etiketler Güncellendi", "success", 1500);
@@ -405,6 +534,10 @@ export default {
     OpenLabel(url) {
       var res = url + this.selectedLabel.labelData;
       window.open(res, "_blank");
+    },
+    async getUsers() {
+      var response = await this.$http.get("v1/User/GetAllUsers", this);
+      this.users = response.data.data;
     }
   },
   components: {
@@ -437,6 +570,7 @@ export default {
     this.wasSidebarOpen = this.$store.state.reduceButton;
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
+    this.getUsers();
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
