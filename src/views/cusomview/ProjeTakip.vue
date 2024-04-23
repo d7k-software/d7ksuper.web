@@ -7,7 +7,7 @@
           <vs-radio color="danger" v-model="projeKriter" vs-value="A">Açıklar</vs-radio>
         </div>
         <div class="vx-row mt-2">
-          <vs-radio color="danger" v-model="projeKriter" vs-value="K">Kapalılar</vs-radio>
+          <vs-radio color="danger" v-model="projeKriter" vs-value="T">Tümü</vs-radio>
         </div>
       </div>
 

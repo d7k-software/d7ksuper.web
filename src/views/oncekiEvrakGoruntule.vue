@@ -703,12 +703,12 @@ export default {
       );
       etiket = etiket.replaceAll(
         "@Vardiya",
-        satir.Vardiya == undefined ? "" : satir.Vardiya + " - "
+        satir.Vardiya == undefined ? "" : satir.Vardiya
       );
 
       etiket = etiket.replaceAll(
         "@Tarih",
-        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".") + " - "
+        satir.Tarih == undefined ? "" : satir.Tarih.replaceAll("/", ".")
       );
       etiket = etiket.replaceAll(
         "@Saat",

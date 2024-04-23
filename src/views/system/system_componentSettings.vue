@@ -80,14 +80,19 @@
       </div>
     </div>
     <vs-popup class="holamundo" title="Yeni Modül Ayarı Ekle" height="auto" :active.sync="popupAdd">
-      <span>Modül</span>
-      <v-select
+      <vs-select
         autocomplete
+        class="selectExample w-full"
+        label="Modül"
         v-model="addComponentReq.componentId"
-        :options="allComponentCaptions"
-        :value="id"
-        label="caption"
-      ></v-select>
+      >
+        <vs-select-item
+          :value="allComponentCaptions.id"
+          :text="allComponentCaptions.caption + ' - '+ allComponentCaptions.componentKey"
+          v-for="(allComponentCaptions, index) in allComponentCaptions"
+          :key="index"
+        />
+      </vs-select>
       <vs-input style="width: 100%" label="Anahtar" v-model="addComponentReq.key" />
       <vs-input style="width: 100%" label="Değer" v-model="addComponentReq.value" />
       <vs-textarea
@@ -116,7 +121,7 @@
       >
         <vs-select-item
           :value="allComponentCaptions.id"
-          :text="allComponentCaptions.caption"
+          :text="allComponentCaptions.caption+ ' - '+ allComponentCaptions.componentKey"
           v-for="(allComponentCaptions, index) in allComponentCaptions"
           :key="index"
         />

@@ -1,19 +1,11 @@
 <template>
   <div id="profile-page" style="z-index: 8 !important">
     <!-- COL AREA -->
+
     <div class="vx-row">
-      <div
-        class="vx-row options w-full"
-        style="
-          width: 100%;
-          margin: auto;
-          margin-top: 0px;
-          padding-top: 5px;
-          padding-bottom: 5px;
-        "
-      >
-        <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 0px">
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+      <div class="vx-col w-full">
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/6 w-full">
             <div class="w-full">
               <span>Stok Kodu</span>
             </div>
@@ -21,7 +13,7 @@
               <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-1/6 w-full">
             <div class="w-full">
               <span>Stok Adı</span>
             </div>
@@ -29,7 +21,7 @@
               <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-1/6 w-full">
             <!--Ödeme Türü -->
             <div class="vx-col w-full">
               <span>Başlangıç Tarihi</span>
@@ -43,15 +35,9 @@
                 style="width: 85% !important"
                 :format="kriterDateFormat"
               />
-
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
-                <span class="span-text-validation">.</span>
-              </div>
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px">
+          <div class="vx-col sm:w-1/6 w-full">
             <!--Ödeme Türü -->
             <div class="vx-col w-full">
               <span>Bitiş Tarihi</span>
@@ -65,90 +51,90 @@
                 style="width: 85% !important"
                 :format="kriterDateFormat"
               />
-
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
-                <span class="span-text-validation">.</span>
-              </div>
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="margin-left: 0px"></div>
+          <div class="vx-col sm:w-1/6 w-full" style="float: right"></div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <div class="w-full">
-              <span>.</span>
-            </div>
-            <vs-button width="100%" @click="ListeleClick2()">LİSTELE</vs-button>
+            <vs-button class="w-full mt-6" @click="ListeleClick2()">LİSTELE</vs-button>
           </div>
         </div>
-      </div>
 
-      <!-- COL 2 -->
+        <!-- COL 2 -->
 
-      <!-- COL 2 -->
-      <div
-        class="vx-row options w-full"
-        style="
-          width: 100%;
-          margin: auto;
-          margin-top: 0px;
-          padding-top: 5px;
-          padding-bottom: 5px;
-        "
-      >
-        <DxDataGrid
-          :data-source="dataSource"
-          width="100%"
-          height="650px"
-          :word-wrap-enabled="false"
-          :columns="columns"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-        >
-          <DxPaging :enabled="false" />
-          <!-- :page-size="15" -->
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxColumnFixing :enabled="true" />
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterRow :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxSummary>
-            <DxTotalItem
-              column="SF_MIKTAR"
-              value-format="#,##0.###"
-              summary-type="sum"
-              display-format="{0}"
-              alignment="right"
-            />
-          </DxSummary>
-        </DxDataGrid>
+        <!-- COL 2 -->
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="dataSource"
+              width="100%"
+              height="650px"
+              :word-wrap-enabled="false"
+              :columns="columns"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              column-resizing-mode="widget"
+              :column-min-width="50"
+            >
+              <DxPaging :enabled="false" />
+              <!-- :page-size="15" -->
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxStateStoring
+                :enabled="true"
+                type="custom"
+                storage-key="storage"
+                :customSave="saveLayout"
+              />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxSummary>
+                <DxTotalItem
+                  column="SF_MIKTAR"
+                  value-format="#,##0.###"
+                  summary-type="sum"
+                  display-format="{0}"
+                  alignment="right"
+                />
+              </DxSummary>
+
+              <template #KartTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vx-tooltip text="Sil">
+                    <vs-button
+                      :disabled="evrakSilmeYetkisi!='Evet'"
+                      style="margin-left: 5px"
+                      radius
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-delete"
+                      @click="deleteLabel(data.data)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+              </template>
+            </DxDataGrid>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 <script>
-//import vSelect from "vue-select";
 import {
   DxDataGrid,
   DxColumn,
@@ -186,10 +172,6 @@ import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 export default {
   props: ["url", "comp"],
   components: {
@@ -218,14 +200,13 @@ export default {
     DxPager,
     DxPaging,
     DatePicker,
-    DxScrolling
+    DxScrolling,
+    notify
   },
   data() {
     return {
-      url: "",
       now: null,
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
-      columns: null,
       dataSource: null,
       selected: "",
       taskEndPopup: false,
@@ -251,11 +232,155 @@ export default {
       tarih2: null,
       popupActivo: false,
       popupAdd: false,
-      languages: lang
+      languages: lang,
+      columns: [
+        {
+          visibleIndex: 0,
+          dataField: "AMBCODE",
+          name: "AMBCODE",
+          dataType: "string",
+          visible: true,
+          caption: "Depo"
+        },
+        {
+          visibleIndex: 1,
+          dataField: "EVRAKTIPI",
+          name: "EVRAKTIPI",
+          dataType: "string",
+          visible: true,
+          caption: "Evrak Tipi"
+        },
+        {
+          visibleIndex: 2,
+          dataField: "TARIH",
+          name: "TARIH",
+          dataType: "string",
+          visible: true,
+          format: "dd/MM/yyyy",
+          caption: "Tarih"
+        },
+        {
+          visibleIndex: 3,
+          dataField: "EVRAKNO",
+          name: "EVRAKNO",
+          dataType: "string",
+          visible: true,
+          caption: "EvrakNo"
+        },
+        {
+          visibleIndex: 4,
+          dataField: "KOD",
+          name: "KOD",
+          dataType: "string",
+          visible: true,
+          caption: "Stok Kodu"
+        },
+        {
+          visibleIndex: 5,
+          dataField: "AD",
+          name: "AD",
+          dataType: "string",
+          visible: true,
+          caption: "Stok Adı"
+        },
+        {
+          visibleIndex: 6,
+          dataField: "SERINO",
+          name: "SERINO",
+          dataType: "string",
+          visible: true,
+          caption: "Seri No"
+        },
+        {
+          visibleIndex: 7,
+          dataField: "SF_MIKTAR",
+          name: "SF_MIKTAR",
+          dataType: "number",
+          visible: true,
+          format: "#,##0.#",
+          caption: "Miktar"
+        },
+        {
+          visibleIndex: 8,
+          dataField: "SF_UNIT",
+          name: "SF_UNIT",
+          dataType: "string",
+          visible: true,
+          caption: "Birim"
+        },
+        {
+          visibleIndex: 9,
+          dataField: "LOTNO",
+          name: "LOTNO",
+          dataType: "string",
+          visible: true,
+          caption: "Lot No"
+        },
+        {
+          visibleIndex: 10,
+          caption: "İşlemler",
+          width: 140,
+          visible: true,
+          fixed: true,
+          fixedPosition: "right",
+          cellTemplate: "KartTemplate"
+        }
+      ],
+      evrakSilmeYetkisi: "Hayir"
     };
   },
 
   methods: {
+    async deleteLabel(data) {
+      console.log(data);
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Hareketi Silmek istediğinizden eminmisiniz ?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.seciliSatir = data;
+          var kriterler2 = {
+            ModulName: this.seciliSatir.MODULNAME,
+            DocNo: this.seciliSatir.EVRAKNO
+          };
+
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(kriterler2),
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+          var response = JSON.parse(response0.data.data);
+          if (response.result == false) {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null
+            });
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              position: "top-right",
+              color: "success",
+              title: "Başarılı",
+              text: "Evrak Silme Başarılı.."
+            });
+            this.ListeleClick2();
+          }
+        }
+      });
+    },
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
@@ -333,10 +458,29 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
+    },
+    async evrakSilmeYetkiKontrol() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "StokHareketiSilmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.evrakSilmeYetkisi = "Evet";
+              }
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
     this.initTable();
+    this.evrakSilmeYetkiKontrol();
   }
 };
 
