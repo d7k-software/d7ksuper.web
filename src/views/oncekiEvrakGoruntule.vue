@@ -593,8 +593,8 @@ export default {
       );
       if (satir.RefLong01 != undefined) {
         if (satir.RefLong01.length > 33) {
-          var ilkParca = satir.RefLong01.substring(0, 33);
-          var ikinciParca = satir.RefLong01.substring(33);
+          var ilkParca = satir.RefLong01.substring(0, 35);
+          var ikinciParca = satir.RefLong01.substring(35);
           etiket = etiket.replaceAll(
             "@RefLong01",
             ilkParca == undefined ? "" : ilkParca
@@ -670,9 +670,9 @@ export default {
         UnitFormatted == undefined ? "" : UnitFormatted
       );
       if (satir.MusteriAd != undefined) {
-        if (satir.MusteriAd.length > 30) {
-          var ilk = satir.MusteriAd.substring(0, 30);
-          var ikinci = satir.MusteriAd.substring(30);
+        if (satir.MusteriAd.length > 35) {
+          var ilk = satir.MusteriAd.substring(0, 35);
+          var ikinci = satir.MusteriAd.substring(35);
           etiket = etiket.replaceAll(
             "@MusteriAd01",
             ilk == undefined ? "" : ilk
