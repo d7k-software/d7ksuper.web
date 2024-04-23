@@ -381,15 +381,22 @@
         </template>
         <DxSummary>
           <DxTotalItem
+            column="SF_MIKTAR"
+            value-format="#,##0.##"
+            summary-type="sum"
+            display-format="{0}"
+            alignment="right"
+          />
+          <DxTotalItem
             column="OR_TUTAR"
-            value-format="#,##0.00"
+            value-format="#,##0.##"
             summary-type="sum"
             display-format="{0}"
             alignment="right"
           />
           <DxTotalItem
             column="TL_TUTAR"
-            value-format="#,##0.00"
+            value-format="#,##0.##"
             summary-type="sum"
             display-format="{0}"
             alignment="right"

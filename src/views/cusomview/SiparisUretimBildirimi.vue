@@ -507,6 +507,25 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup title="Yazdırılacak Sayfa Sayısı" :active.sync="sayfaSayisiPopup">
+      <div class="vx-row" style="z-index: 90 !important">
+        <div class="vx-col w-full lg:w-4/12" style="z-index: 90 !important">
+          <vs-input v-model="yazdırmaSayisi" type="number" label="Sayfa Sayısı" />
+        </div>
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12" style="z-index: 90 !important">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            icon="icon-plus"
+            class="w-full mt-5"
+            @click="htmlAyarla()"
+          >Yazdır</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -851,7 +870,10 @@ export default {
       tartimSonucu: "",
       musteriBazliKontrol: false,
       zorunluPaketMiktari: 0,
-      otomatikYazdirma: "Hayır"
+      otomatikYazdirma: "Hayır",
+      yazdırmaSayisi: 1,
+      htmlEtiketi: "",
+      sayfaSayisiPopup: false
     };
   },
   computed: {
@@ -935,7 +957,7 @@ export default {
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         var zplimageLink = await this.zplGetir(etiketLabel);
         var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       } else if (
         etiket.etiketBoyut != null &&
@@ -943,25 +965,51 @@ export default {
       ) {
         var zplimageLink = await this.zplGetir100X100(etiketLabel);
         var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
         var zplimageLink = await this.zplGetir100X80(etiketLabel);
         var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
         htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
       }
-
       this.$vs.loading.close();
+      this.htmlEtiketi = htmlticket;
+
+      this.sayfaSayisiPopup = true;
+    },
+    // sayfa sayısı kadar html olustur...
+    async htmlAyarla() {
+      if (this.yazdırmaSayisi == null || this.yazdırmaSayisi == 0) {
+        notify("Yazdırma sayısı 0 dan büyük olmalı...!");
+        return;
+      }
+      var html = "";
+      console.log(this.yazdırmaSayisi);
+      for (var i = 0; i < this.yazdırmaSayisi; i++) {
+        html = html + this.htmlEtiketi;
+      }
 
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
       var myWindow = window.open("", "", disp_setting);
       myWindow.document.open();
-      myWindow.document.write(htmlticket);
+
+      myWindow.document.write(html);
+
+      var button = myWindow.document.createElement("button");
+      button.innerHTML = "Yazdır";
+      button.className = "button";
+      button.addEventListener("click", () => {
+        myWindow.print();
+      });
+      var body = myWindow.document.getElementsByTagName("body")[0];
+      body.appendChild(button);
       myWindow.document.close();
       myWindow.focus();
+      this.sayfaSayisiPopup = false;
     },
+
     async etiketGetir(selectedEtiket) {
       var etiketAdi = selectedEtiket;
       var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);

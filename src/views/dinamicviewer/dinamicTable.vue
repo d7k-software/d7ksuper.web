@@ -124,6 +124,13 @@
           value-format="0,###"
           display-format="Toplam: {0}"
         />
+        <DxTotalItem
+          column="TOPLAM_STOK"
+          value-format="#,##0.##"
+          summary-type="sum"
+          display-format="{0}"
+          alignment="right"
+        />
       </DxSummary>
       <template #chbStatus="{ data }">
         <div>
@@ -1202,12 +1209,44 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+        if (this.columns[i].dataType == "number") {
+          var ss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (ss != null) {
+            ss[0].summaryType = "sum";
+          }
+        }
+      }
+
       var compId = this.comp.key; //this.$route.params.paramsId;
       var request = {
         userId: "0",
         componentKey: compId,
         settingText: JSON.stringify(state.columns)
       };
+      console.log(request.settingText);
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
         request
