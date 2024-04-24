@@ -26,7 +26,7 @@
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          height="650px"
+          height="83vh"
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"

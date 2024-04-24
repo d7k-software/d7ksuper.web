@@ -156,6 +156,8 @@
             :allow-deleting="false"
             mode="cell"
           />
+          <DxFilterPanel :visible="true" />
+          <DxFilterRow :visible="true" />
           <DxColumnFixing :enabled="true" />
           <DxPaging :enabled="false" />
           <DxStateStoring
@@ -1805,6 +1807,7 @@ export default {
         var column_custom_ref = this.columns.filter(
           x => x.dataField == element.dataField
         )[0];
+
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
         if (column_custom_ref.format != null)
@@ -1816,6 +1819,7 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+
       var compId = this.comp.key;
       var request = {
         userId: "0",

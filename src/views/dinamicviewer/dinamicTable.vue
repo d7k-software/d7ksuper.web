@@ -77,6 +77,7 @@
     <DxDataGrid
       :data-source="dataSource"
       width="100%"
+      height="85vh"
       :word-wrap-enabled="true"
       :columns="columns"
       :show-borders="true"
