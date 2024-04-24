@@ -5,7 +5,7 @@
         <vs-input style="width: 100%" label="Dosya Adı" v-model="fileName" />
       </div>
       <div class="vx-col w-full lg:w-1/2">
-        <vs-button @click="text()" class="mt-6">Getir</vs-button>
+        <vs-button @click="listele()" class="w-full mt-6">Makro Hatayı Getir</vs-button>
       </div>
     </div>
   </div>
@@ -142,6 +142,7 @@ export default {
           console.error("Error downloading the file:", error);
         });
     },
+    // Test makrosu
     async listele() {
       var json = {
         Name: "Ahmet Emin Kurt"
@@ -151,10 +152,28 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "TestMakro"
+        MacroKey: "HataTest"
       };
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
       console.log(response0);
+      if (response0.data != "") {
+        var response = JSON.parse(response0.data.data);
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Makrodan Dönen Cevap: " + response.data,
+          acceptText: "Kapat",
+          accept: null
+        });
+      } else {
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Makrodan Dönen Cevap: " + response0.data,
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
     },
     async listele2() {
       var json = {
@@ -167,7 +186,6 @@ export default {
         JsonParams: jsonconvert
       };
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      console.log(response0);
     }
   }
 };

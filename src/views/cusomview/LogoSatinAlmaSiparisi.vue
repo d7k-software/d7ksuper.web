@@ -1373,7 +1373,6 @@ export default {
 
           for (var i = 0; i < satirlar.length; i++) {
             var masrafMerkez = null;
-            console.log("Geldi");
             if (satirlar[i].MASRAF_REF > 0) {
               masrafMerkez = this.masrafMerkezleri.filter(
                 item => item.MASRAF_REF === satirlar[i].MASRAF_REF
@@ -1402,9 +1401,9 @@ export default {
               KDVTUTAR: 0,
               KDVORANI: satirlar[i].KDV_ORANI,
               TRNUM: satirlar[i].TRNUM,
-              TALEP_MIKTAR: satirlar[i].MIKTAR,
-              TALEP_LOGICALREF: satirlar[i].LOGICALREF,
-              TALEPSATIR_LOGICALREF: satirlar[i].SATIRLOGICALREF
+              TALEP_MIKTAR: satirlar[i].TALEP_MIKTAR,
+              TALEP_LOGICALREF: satirlar[i].TALEP_LOGICALREF,
+              TALEPSATIR_LOGICALREF: satirlar[i].TALEPSATIR_LOGICALREF
             };
             this.satinAlmaSource
               .store()
@@ -1476,11 +1475,13 @@ export default {
       await this.vazgec();
       this.talepPopup = false;
       var satirlar = this.talepGorSource.store()._array;
-      console.log(satirlar);
-      console.log(this.seciliTalep);
-
       for (var i = 0; i < satirlar.length; i++) {
-        console.log("Geldi");
+        var newProduct = {
+          KOD: satirlar[i].KOD,
+          AD: satirlar[i].AD,
+          BIRIM: satirlar[i].BIRIM
+        };
+        this.ortakSearch.push(newProduct);
         var newRow = {
           MASRAFMERKEZI: { MASRAF_AD: "", MASRAF_KOD: "", MASRAF_REF: "" },
           TUR: satirlar[i].TUR, // Malzeme Standart
@@ -1489,11 +1490,7 @@ export default {
           BIRIMFIYAT: 0,
           TOPLAMTUTAR: 0,
           PARABIRIMI: null, //TL Standart
-          PRODUCT: {
-            KOD: satirlar[i].KOD,
-            AD: satirlar[i].AD,
-            BIRIM: satirlar[i].BIRIM
-          },
+          PRODUCT: newProduct,
           KDV: 1, // Dahil,
           KDVTUTAR: 0,
           KDVORANI: 20,
@@ -1508,7 +1505,7 @@ export default {
         }
         this.satinAlmaSource.store().insert(newRow);
       }
-      console.log(this.satinAlmaSource.store()._array);
+
       this.satinAlmaSource.reload();
 
       this.tabIndex = 0;
@@ -1638,7 +1635,7 @@ export default {
       }
     },
     async aramaCikis(e) {
-      console.log(e);
+      //  console.log(e);
     },
     // Yeni satır eklediğim method
     async satirEkle() {
@@ -1671,38 +1668,14 @@ export default {
     },
     //kaydet makroya gönderdiğim alan
     async kaydet() {
-      // console.log(this.satinAlmaSource.store()._array);
-      // var newRow = {
-      //   MASRAFMERKEZI: "",
-      //   TUR: 0, // Malzeme Standart
-      //   ACIKLAMA: "",
-      //   MIKTAR: 0,
-      //   BIRIM: "KG", // Dahil
-      //   BIRIMFIYAT: 0,
-      //   TOPLAMTUTAR: 0,
-      //   PARABIRIMI: 160, //TL Standart
-      //   PRODUCT: "",
-      //   KDV: 1 // Dahil
-      // };
-
-      // console.log(this.evrakRadio); // Evrak Döviz tipi string
-      // console.log(this.satirRadio); // Satır Döviz tipi string
-      // console.log(this.secilenMusteri); // Müşteri KOD,AD,ODEMEREF
-      // console.log(this.secilenOdeme); // Ödeme günü KOD,AD,LOGICALREF
-      // console.log(this.secilenTeslimatSekli); //Teslimat Şekli KOD,AD,LOGICALREF
-      // console.log(this.secilenSatisElemani); //Satış Elemanı KOD,AD,LOGICALREF
-      // console.log(this.secilenDepo); // Ambar alanı KOD,AD,LOGICALREF
-      // console.log(this.secilenTicariGrup); // Ticari iş grubu KOD,AD,LOGICALREF
-      // console.log(this.secilenDoviz); // işlem Dövizi KOD,KUR,DOVIZTURU,TARIH
-      // console.log(this.secilenTarih); // Evrak oluşturma Tarihi
-      // console.log(this.secilenSaat); // Evrak oluşturma Saati
-      // console.log(this.secilenYuklemeTarihi); // Yükleme tarihi alanı
-      // console.log(this.secilenBolum); //  NR: "", AD: ""
-      // console.log(this.secilenFabrika); //  NR: "", AD: ""
-      // console.log(this.secilenIsyeri); //  NR: "", AD: ""
-      // console.log(this.secilenBelgeNo); // Bu alana açıklama giriyorlarmış
-      // console.log(this.secilenEvrakNo); // bu alan sadece evrak güncellemede kullanılacak
-
+      if (this.secilenTarih == null || this.secilenTarih == "") {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Tarih Seçimi Boş Olamaz!"
+        });
+        return;
+      }
       if (this.secilenMusteri == null) {
         this.$vs.notify({
           color: "danger",
@@ -1716,6 +1689,131 @@ export default {
             color: "danger",
             title: "Hata",
             text: "Tedarikçi Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (this.secilenTicariGrup == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Ticari İşlem Grubu Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (
+          this.secilenTicariGrup.KOD == "" ||
+          this.secilenTicariGrup.AD == ""
+        ) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Ticari İşlem Grubu Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (this.secilenTicariGrup == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Ticari İşlem Grubu Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (
+          this.secilenTicariGrup.KOD == "" ||
+          this.secilenTicariGrup.AD == ""
+        ) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Ticari İşlem Grubu Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (this.secilenTeslimatSekli == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Teslimat Şekli Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (
+          this.secilenTeslimatSekli.KOD == "" ||
+          this.secilenTeslimatSekli.AD == ""
+        ) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Teslimat Şekli Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (this.secilenOdeme == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Ödeme Şekli Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (this.secilenOdeme.KOD == "" || this.secilenOdeme.AD == "") {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Ödeme Şekli Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (
+        this.secilenYuklemeTarihi == null ||
+        this.secilenYuklemeTarihi == ""
+      ) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Yükleme Tarih Seçimi Boş Olamaz!"
+        });
+        return;
+      }
+      if (this.secilenSatisElemani == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Satış Elemanı Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (
+          this.secilenSatisElemani.KOD == "" ||
+          this.secilenSatisElemani.AD == ""
+        ) {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Satış Elemanı Seçimi Boş Olamaz!"
+          });
+          return;
+        }
+      }
+      if (this.secilenDepo == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Depo Seçimi Boş Olamaz!"
+        });
+        return;
+      } else {
+        if (this.secilenDepo.KOD == "" || this.secilenDepo.AD == "") {
+          this.$vs.notify({
+            color: "danger",
+            title: "Hata",
+            text: "Depo Seçimi Boş Olamaz!"
           });
           return;
         }
