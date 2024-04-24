@@ -1438,7 +1438,6 @@ export default {
     // TAB 2 ARALIGI
     async talepGoruntule(data) {
       this.seciliTalep = data;
-
       this.talepGorSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1454,7 +1453,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
           var satirlar = JSON.parse(response.data.data.dataJson);
-
           satirlar.forEach(or => {
             this.talepGorSource
               .store()
@@ -1477,9 +1475,42 @@ export default {
     async talepAc() {
       await this.vazgec();
       this.talepPopup = false;
+      var satirlar = this.talepGorSource.store()._array;
+      console.log(satirlar);
       console.log(this.seciliTalep);
-      console.log(this.talepGorSource.store()._array);
-      console.log("geldi");
+
+      for (var i = 0; i < satirlar.length; i++) {
+        console.log("Geldi");
+        var newRow = {
+          MASRAFMERKEZI: { MASRAF_AD: "", MASRAF_KOD: "", MASRAF_REF: "" },
+          TUR: satirlar[i].TUR, // Malzeme Standart
+          ACIKLAMA: "",
+          MIKTAR: satirlar[i].MIKTAR,
+          BIRIMFIYAT: 0,
+          TOPLAMTUTAR: 0,
+          PARABIRIMI: null, //TL Standart
+          PRODUCT: {
+            KOD: satirlar[i].KOD,
+            AD: satirlar[i].AD,
+            BIRIM: satirlar[i].BIRIM
+          },
+          KDV: 1, // Dahil,
+          KDVTUTAR: 0,
+          KDVORANI: 20,
+          TALEP_MIKTAR: satirlar[i].MIKTAR,
+          TALEP_LOGICALREF: satirlar[i].LOGICALREF,
+          TALEPSATIR_LOGICALREF: satirlar[i].SATIRLOGICALREF
+        };
+        for (var a = 0; a < this.paraBirimleri.length; a++) {
+          if (this.paraBirimleri[a].KOD == 160) {
+            newRow.PARABIRIMI = this.paraBirimleri[a];
+          }
+        }
+        this.satinAlmaSource.store().insert(newRow);
+      }
+      console.log(this.satinAlmaSource.store()._array);
+      this.satinAlmaSource.reload();
+
       this.tabIndex = 0;
     },
     // TAB 2 ARALIGI

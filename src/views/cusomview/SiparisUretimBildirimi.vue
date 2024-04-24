@@ -149,6 +149,7 @@
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
           height="550"
+          @cell-prepared="onCellPrepared"
         >
           <DxEditing
             :allow-updating="false"
@@ -166,11 +167,10 @@
             storage-key="storage"
             :customSave="saveLayout"
           />
-
-          <template #KartTemplate="{ data }">
+          <template #stokTemplate="{ data }">
             <div class="flex flex-wrap">
               <div class="vx-row">
-                <div class="vx-col w-full sm:w-4/12">
+                <div class="vx-col w-full">
                   <vx-tooltip text="Üretim Bildir" position="top">
                     <vs-button
                       color="danger"
@@ -185,7 +185,14 @@
                     </vs-button>
                   </vx-tooltip>
                 </div>
-                <div class="vx-col w-full sm:w-4/12">
+              </div>
+            </div>
+          </template>
+
+          <template #KartTemplate="{ data }">
+            <div class="flex flex-wrap">
+              <div class="vx-row">
+                <div class="vx-col w-full sm:w-6/12">
                   <vx-tooltip text="Palet Etiketi" position="top">
                     <vs-button
                       color="success"
@@ -200,7 +207,7 @@
                     </vs-button>
                   </vx-tooltip>
                 </div>
-                <div class="vx-col w-full sm:w-4/12">
+                <div class="vx-col w-full sm:w-6/12">
                   <vx-tooltip text="Koli Etiketi" position="top">
                     <vs-button
                       color="warning"
@@ -694,8 +701,17 @@ export default {
           visible: true,
           width: "100px"
         },
+
         {
           visibleIndex: 2,
+          caption: "Üretim",
+          dataType: "string",
+          width: 60,
+          visible: true,
+          cellTemplate: "stokTemplate"
+        },
+        {
+          visibleIndex: 3,
           caption: "Stok Kodu",
           dataField: "KOD",
           dataType: "string",
@@ -703,21 +719,21 @@ export default {
           width: "100px"
         },
         {
-          visibleIndex: 3,
+          visibleIndex: 4,
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
           visible: true
         },
         {
-          visibleIndex: 4,
+          visibleIndex: 5,
           caption: "Açıklama",
           dataField: "NOTE0",
           dataType: "string",
           visible: true
         },
         {
-          visibleIndex: 5,
+          visibleIndex: 6,
           cssClass: "ColumnsColor",
           caption: "Miktar",
           dataField: "SF_MIKTAR",
@@ -727,7 +743,7 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 6,
+          visibleIndex: 7,
           cssClass: "ColumnsColor",
           caption: "Sevk Miktar",
           dataField: "KAPANAN",
@@ -737,7 +753,7 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 7,
+          visibleIndex: 8,
           cssClass: "ColumnsColor",
           caption: "Üretim Miktarı",
           dataField: "URTMIKTAR",
@@ -747,7 +763,7 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 8,
+          visibleIndex: 9,
           cssClass: "ColumnsColor",
           caption: "Üretim Bakiye",
           dataField: "URETIMBAKIYE",
@@ -757,7 +773,7 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 9,
+          visibleIndex: 10,
           cssClass: "ColumnsColor",
           caption: "Sevk Bakiye",
           dataField: "SEVKBAKIYE",
@@ -767,7 +783,7 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 10,
+          visibleIndex: 11,
           caption: "Birim",
           dataField: "SF_SF_UNIT",
           dataType: "string",
@@ -775,11 +791,11 @@ export default {
           width: "60px"
         },
         {
-          visibleIndex: 11,
+          visibleIndex: 12,
           dataField: "ACTION_CARIKART",
           caption: "İşlemler",
           dataType: "string",
-          width: 140,
+          width: 120,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -924,6 +940,18 @@ export default {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);
   },
   methods: {
+    // devextreme row color satır rengi değiştirme alternate olması zor
+    onCellPrepared(e) {
+      if (e.rowType === "data") {
+        if (
+          e.data.URETIMBAKIYE == e.data.SATIR_RENK_LIMIT ||
+          e.data.URETIMBAKIYE < e.data.SATIR_RENK_LIMIT
+        ) {
+          e.cellElement.style.backgroundColor = "#E7B9C0";
+        }
+      }
+    },
+
     async autoYazdirVarmi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
@@ -1609,7 +1637,7 @@ export default {
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "STOK40E",
-          queryKey: "SonEvrakNoGetir"
+          queryKey: "SiparisUretimBildirimiSonEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1624,7 +1652,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "STOK40E",
-          queryKey: "IlkEvrakNoGetir"
+          queryKey: "SiparisUretimBildirimiIlkEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1640,7 +1668,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK40E WHERE",
           metin2: evrakno,
-          queryKey: "BirOncekiEvrakNoGetir"
+          queryKey: "SiparisUretimBildirimiBirOncekiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1656,7 +1684,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK40E WHERE",
           metin2: evrakno,
-          queryKey: "BirSonrakiEvrakNoGetir"
+          queryKey: "SiparisUretimBildirimiBirSonrakiEvrakNoGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -2111,5 +2139,14 @@ export default {
 <style>
 .ColumnsColor {
   background-color: #f8f8ff;
+}
+.red-row {
+  background-color: red !important;
+  color: white;
+}
+
+.blue-row {
+  background-color: blue !important;
+  color: white;
 }
 </style>

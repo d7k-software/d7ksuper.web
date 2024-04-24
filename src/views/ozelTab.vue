@@ -92,7 +92,13 @@
         </transition>
         <vs-popup class="fullscreen" title="Evrak Satırları" :active.sync="detayPopup">
           <div class="vx-row" style="margin-top:20px">
-            <div class="vx-col w-full lg:w-10/12"></div>
+            <div class="vx-col w-full lg:w-3/12">
+              <vs-button
+                @click="TumTabloAyarlariniSil()"
+                color="danger"
+              >Müşteri Tüm Ayarlarını Sıfırla</vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-7/12"></div>
             <div class="vx-col w-full lg:w-2/12">
               <vs-button @click="DinamikTabloKaydet()">Kaydet</vs-button>
             </div>
@@ -230,6 +236,33 @@ export default {
         });
 
       // await this.procData(response);
+    },
+    async TumTabloAyarlariniSil() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Ayarları Sil`,
+        text:
+          "Tüm kullanıcı grid ayarlarını silmek istediğinize emin misiniz ?",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          const uData = JSON.parse(localStorage.getItem("UserData"));
+
+          await services.get(
+            `Component/AllUserSettingsRemove?componentKey=${this.sendComponentKey}&customerId=` +
+              uData.companies[0].customerId,
+            this
+          );
+
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Tüm Kullanıcı Grid Ayarları Temizlendi.",
+            color: "success",
+            position: "top-center"
+          });
+        }
+      });
     },
 
     async DinamikTabloKaydet() {
