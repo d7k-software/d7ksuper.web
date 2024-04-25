@@ -1211,25 +1211,36 @@ export default {
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
         .then(async response => {
-          this.addQueryPopup = false;
-          await this.getData();
-          notify(response.data.message, "success", 1500);
+          if (response == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text:
+                "Kayıt Hatalı Bu özellikler de Kayıt Mevcut Console kısmından hangi ID li sorgu ile çakıştığına bak..",
+              acceptText: "Kapat",
+              accept: null
+            });
+            return;
+          } else {
+            this.addQueryPopup = false;
+            await this.getData();
+            notify(response.data.message, "success", 1500);
+            this.requestQueryAdd.queryAccessType = 0;
+            this.requestQueryAdd.customerId = null;
+            this.requestQueryAdd.companyId = null;
+            this.requestQueryAdd.userId = null;
+            this.requestQueryAdd.componentId = null;
+            this.requestQueryAdd.reftexT01 = "";
+            this.requestQueryAdd.reftexT02 = "";
+            this.requestQueryAdd.reftexT03 = "";
+            this.requestQueryAdd.caption = "";
+            this.requestQueryAdd.queryKey = "";
+            this.requestQueryAdd.queryText = "";
+            this.requestQueryAdd.erpDbType = null;
+            this.requestQueryAdd.erpType = null;
+            this.requestQueryAdd.neredeCalissin = null;
+          }
         });
-
-      this.requestQueryAdd.queryAccessType = 0;
-      this.requestQueryAdd.customerId = null;
-      this.requestQueryAdd.companyId = null;
-      this.requestQueryAdd.userId = null;
-      this.requestQueryAdd.componentId = null;
-      this.requestQueryAdd.reftexT01 = "";
-      this.requestQueryAdd.reftexT02 = "";
-      this.requestQueryAdd.reftexT03 = "";
-      this.requestQueryAdd.caption = "";
-      this.requestQueryAdd.queryKey = "";
-      this.requestQueryAdd.queryText = "";
-      this.requestQueryAdd.erpDbType = null;
-      this.requestQueryAdd.erpType = null;
-      this.requestQueryAdd.neredeCalissin = null;
     },
     async getData() {
       this.modules = await services.get("Module/GetModules", this);
@@ -1269,9 +1280,21 @@ export default {
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
         .then(async response => {
-          this.detailsQueryPopup = false;
-          await this.getData();
-          notify(response.data.message, "success", 1500);
+          if (response == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text:
+                "Kayıt Hatalı Bu özellikler de Kayıt Mevcut Console kısmından hangi ID li sorgu ile çakıştığına bak..",
+              acceptText: "Kapat",
+              accept: null
+            });
+            return;
+          } else {
+            this.detailsQueryPopup = false;
+            await this.getData();
+            notify(response.data.message, "success", 1500);
+          }
         });
     },
     async gotoPermissionPage(selectedRole) {

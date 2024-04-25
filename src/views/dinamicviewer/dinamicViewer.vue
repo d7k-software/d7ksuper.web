@@ -622,6 +622,15 @@
     <stok-20 v-if="type == 0 && comp.key == 'Stok20'" :comp="comp" />
     <proje-takip v-if="type == 0 && comp.key == 'ProjeTakip'" :comp="comp" />
 
+    <istirakler-stok-devir-raporu
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu'"
+      :comp="comp"
+    />
+    <istirakler-stok-devir-raporu-parametreleri
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporuParametreleri'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -753,6 +762,14 @@ export default {
 
     // D7K Sayfaları
 
+    "istirakler-stok-devir-raporu-parametreleri": () =>
+      import(
+        /*webpackChunkName:"IstiraklerStokDevirRaporuParametreleri"*/ "../cusomview/IstiraklerStokDevirRaporuParametreleri.vue"
+      ),
+    "istirakler-stok-devir-raporu": () =>
+      import(
+        /*webpackChunkName:"IstiraklerStokDevirRaporu"*/ "../cusomview/IstiraklerStokDevirRaporu.vue"
+      ),
     "operator-tanimlari": () =>
       import(
         /*webpackChunkName:"OperatorTanimlari"*/ "../cusomview/OperatorTanimlari.vue"

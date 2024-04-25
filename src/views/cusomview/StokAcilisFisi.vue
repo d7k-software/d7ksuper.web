@@ -93,8 +93,8 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12" style="margin-left: 1% !important">
+        <div class="vx-row" style="margin: 0px !important">
+          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Evrak No</h4>
               <br />
@@ -103,20 +103,16 @@
               disabled
               class="w-full"
               style="width: 100% !important"
-              v-model="TABLEE.EVRAKNO"
+              v-model="TBLE.EVRAKNO"
             />
           </div>
+
           <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Tarih</h4>
               <br />
             </div>
-            <DxDateBox
-              :value="bugun"
-              type="date"
-              v-model="TABLEE.TARIH"
-              :format="kriterDateFormat"
-            />
+            <DxDateBox :value="bugun" type="date" v-model="TBLE.TARIH" :format="kriterDateFormat" />
 
             <div
               class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
@@ -124,7 +120,8 @@
               <span class="span-text-validation">.</span>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-4/12" style="margin-left: 1% !important">
+
+          <div class="vx-col w-full lg:w-5/12" style="padding: 0px; margin-left: 1% !important">
             <div class="vx-col w-full">
               <h4>Depo</h4>
               <br />
@@ -135,13 +132,13 @@
                 autocomplete
                 class="selectExample"
                 label
-                v-model="TABLEE.AMBCODE"
+                v-model="TBLE.AMBCODE"
                 width="100%"
               >
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.AD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in AMBCODEler"
                 />
               </vs-select>
@@ -152,55 +149,130 @@
               </div>
             </div>
           </div>
+
+          <div
+            class="vx-col w-full lg:w-4/12"
+            style="float: right; padding: 0px; margin-left: 1% !important"
+          ></div>
         </div>
       </div>
     </div>
-    <!--
-    <vs-divider />-->
+
     <div class="vx-row w-full" style="width: 100%; margin: 0px">
       <DxDataGrid
         id="gridContainer"
+        :columns="columns"
         :data-source="dataSource"
+        width="100%"
+        :show-borders="true"
         :remote-operations="false"
         column-resizing-mode="widget"
         :column-min-width="50"
-        :show-borders="true"
-        @row-updated="calcTottal"
-        @row-removed="calcTottal"
+        :row-alternation-enabled="true"
+        :allow-column-resizing="true"
+        :allow-column-reordering="true"
+        :word-wrap-enabled="false"
+        :show-row-lines="true"
+        :column-auto-width="true"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
       >
-        <!-- <DxSummary>
-                <DxTotalItem column="TUTAR" summary-type="sum" />
-        </DxSummary>-->
+        <DxStateStoring
+          :enabled="true"
+          type="custom"
+          storage-key="storage"
+          :customSave="saveLayout"
+        />
         <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
         <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="false"
-        ></DxColumn>
-        <DxColumn :width="400" data-field="KOD2" caption="Stok Kodu" :allow-editing="false"></DxColumn>
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          :width="180"
-          data-field="SERINO"
-          caption="Ambalaj No (KOLİ/ÇUVAL)"
-          :allow-editing="true"
-        />
-        <DxColumn
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
-        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false"></DxColumn>
+        <template #parabirimiX="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.PUNIT_ORG">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.AD"
+                  v-for="(item, index) in paraBirimleri"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+
+        <template #sfcTemp="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.SF_VRI_VR_C">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in sfcDatas"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp1="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION1">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations1"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+
+        <template #locationTemp2="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION2">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations2"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp3="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION3">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations3"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+        <template #locationTemp4="{ data }">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION4">
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in locations4"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </template>
+
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -240,10 +312,10 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -309,6 +381,8 @@ import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 
 var emitter = require("tiny-emitter/instance");
+
+import etiketServisi from "../../etiketServisi.js";
 import {
   DxValidator,
   DxRequiredRule,
@@ -320,11 +394,6 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
-
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
 
 export default {
   props: ["url", "comp"],
@@ -382,6 +451,8 @@ export default {
   },
   data() {
     return {
+      checkBoxesMode: "always",
+      allMode: "allPages",
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -394,13 +465,14 @@ export default {
         month: new Date().getMonth(),
         day: new Date().getDay()
       },
-      TABLEE: {
+      TBLE: {
         EVRAKNO: "",
-        TARIH: null,
+        TARIH: moment(new Date()).format("YYYY/MM/DD"),
         AMBCODE: {}
       },
       AMBCODEler: null,
-      TABLET: [
+
+      TBLT: [
         {
           ID: "",
           KOD: "",
@@ -411,7 +483,232 @@ export default {
           SF_SF_UNIT: ""
         }
       ],
+      columns: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false
+        },
+        {
+          visibleIndex: 1,
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          allowEditing: false,
+          visible: true
+        },
+        {
+          visibleIndex: 2,
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          allowEditing: false,
+          visible: true
+        },
+        {
+          visibleIndex: 3,
+          width: "180",
+          caption: "Lot No",
+          dataField: "LOTNUMBER",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+
+        {
+          visibleIndex: 4,
+          width: "180",
+          caption: "Seri No",
+          dataField: "SERINO",
+          dataType: "string",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          visible: true
+        },
+
+        {
+          visibleIndex: 5,
+          caption: "Miktar",
+          width: "150",
+          dataField: "SF_MIKTAR",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
+        },
+        {
+          visibleIndex: 6,
+          caption: "Birim",
+          width: "60",
+          allowEditing: false,
+          dataField: "SF_SF_UNIT",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 7,
+          caption: "Fiyat",
+          width: "150",
+          dataField: "OR_FIYAT",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
+        },
+        {
+          visibleIndex: 8,
+          width: "120px",
+          caption: "Para Birimi",
+          allowEditing: false,
+          cssClass: "ColumnsAutomatic",
+          visible: true,
+          cellTemplate: "parabirimiX"
+        },
+        {
+          visibleIndex: 9,
+          caption: "Kur",
+          width: "90",
+          dataField: "KUR",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true
+        },
+        {
+          visibleIndex: 10,
+          width: "180",
+          caption: "Variant1",
+          dataField: "SF_VRI_NUM1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 11,
+          width: "180",
+          caption: "Variant2",
+          dataField: "SF_VRI_NUM2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 12,
+          width: "180",
+          caption: "SF_VRI_VR_R1",
+          dataField: "SF_VRI_VR_R1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 13,
+          width: "180",
+          caption: "SF_VRI_VR_R2",
+          dataField: "SF_VRI_VR_R2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 14,
+          width: "180",
+          caption: "SF_VRI_VR_R3",
+          dataField: "SF_VRI_VR_R3",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 15,
+          width: "180",
+          caption: "FOKOD",
+          dataField: "FOKOD",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 16,
+          width: "180",
+          caption: "SF_VRI_VR_C",
+          dataField: "SF_VRI_VR_C",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "sfcTemp"
+        },
+        {
+          visibleIndex: 17,
+          width: "180",
+          caption: "SF_VRI_RECETE",
+          dataField: "SF_VRI_RECETE",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true
+        },
+        {
+          visibleIndex: 18,
+          width: "180",
+          caption: "LOCATION1",
+          dataField: "LOCATION1",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp1"
+        },
+        {
+          visibleIndex: 19,
+          width: "180",
+          caption: "LOCATION2",
+          dataField: "LOCATION2",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp2"
+        },
+        {
+          visibleIndex: 20,
+          width: "180",
+          caption: "LOCATION3",
+          dataField: "LOCATION3",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp3"
+        },
+        {
+          visibleIndex: 21,
+          width: "180",
+          caption: "LOCATION4",
+          dataField: "LOCATION4",
+          allowEditing: true,
+          cssClass: "ColumnsAutomatic",
+          dataType: "string",
+          visible: true,
+          cellTemplate: "locationTemp4"
+        }
+      ],
+      dataSourceDetay1: null,
       popupAdd: false,
+      popupAdd2: false,
       kriterler1: {},
       oncekievrakno: "",
       urunler: [],
@@ -420,10 +717,22 @@ export default {
         barkod: "",
         kodAdSource: {}
       },
+      pageSizes: 20,
       options: [],
       languages: lang,
       secilenUrun: null,
+
+      selectedRowKeys: [],
+      secilililer: [],
+      popupacilandata: null,
       selectedItemKeys: [],
+      paraBirimleri: [],
+      sfcDatas: [],
+      locations1: [],
+      locations2: [],
+      locations3: [],
+      locations4: [],
+
       selectionChanged: data => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
@@ -438,10 +747,126 @@ export default {
   },
 
   methods: {
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+          //
+        );
+        var columsData = settings.data.data.settingText;
+
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
+    async saveLayout(state) {
+      state.columns.forEach(element => {
+        var column_custom_ref = this.columns.filter(
+          x => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+      }
+
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns)
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
+    onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
+      this.secilililer = selectedRowsData;
+    },
+    async secilenStoklariEkle() {
+      var satirdata = this.secilililer;
+      var miktar = this.popupacilandata.data.SF_MIKTAR;
+      const req = [];
+      satirdata.forEach(or => {
+        const reqItem = {
+          KOD: this.popupacilandata.data.KOD,
+          KOD2: this.popupacilandata.data.KOD2,
+          AD: this.popupacilandata.data.AD,
+          SERINO: or.SERINO,
+          SF_MIKTAR: or.SF_MIKTAR,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT
+        };
+        miktar = miktar - or.SF_MIKTAR;
+        req.push(reqItem);
+      });
+      if (miktar < 0) {
+        this.dataSource.store().remove(this.popupacilandata.data.ID);
+      } else if (miktar > 0 && miktar !== this.popupacilandata.data.SF_MIKTAR) {
+        const reqItem = {
+          ID: this.popupacilandata.data.ID,
+          KOD: this.popupacilandata.data.KOD,
+          KOD2: this.popupacilandata.data.KOD2,
+          AD: this.popupacilandata.data.AD,
+          SERINO: "",
+          SF_MIKTAR: miktar,
+          SF_SF_UNIT: this.popupacilandata.data.SF_SF_UNIT
+        };
+        req.push(reqItem);
+        this.dataSource.store().remove(this.popupacilandata.data.ID);
+      }
+      req.forEach(or => {
+        this.dataSource
+          .store()
+          .insert({
+            KOD: or.KOD,
+            KOD2: or.KOD2,
+            AD: or.AD,
+            SERINO: or.SERINO,
+            SF_MIKTAR: or.SF_MIKTAR,
+            SF_SF_UNIT: or.SF_SF_UNIT
+          })
+          .then(() => this.dataSource.reload());
+      });
+
+      this.popupAdd2 = false;
+    },
+
     async getAMBCODE(x) {
       if (this.AMBCODEler == null) {
         this.kriterler1 = {
-          queryKey: "TümAMBCODEGetir"
+          queryKey: "STOK24AMBCODEGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -450,7 +875,7 @@ export default {
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.TABLEE.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
+        this.TBLE.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
       }
     },
 
@@ -474,81 +899,134 @@ export default {
     },
     async yeniEvrak() {
       this.EkranTemizle();
+      // this.$vs.loading();
+      // var request15 = {
+      //   FunctionName: "YeniEvrakOlustur",
+      //   MacroName: "D7KSUP010",
+      //   JsonParams: "STOK24",
+      // };
+      // var response0 = await this.$http.post(
+      //   "Com/MacroRunnerWithAuth",
+      //   request15
+      // );
+      // var responseM = JSON.parse(response0.data.data);
+      // this.$vs.loading.close();
+      // if (responseM.result == true) {
+      //   this.TBLE.EVRAKNO = responseM.data;
+      //   this.EvrakYukle(this.TBLE.EVRAKNO, "");
+      // } else {
+      //   this.$vs.dialog({
+      //     color: "danger",
+      //     title: "Hata",
+      //     text: responseM.message,
+      //     acceptText: "Kapat",
+      //     accept: null,
+      //   });
+      // }
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
+
+      if (satirdata.length == 0) {
+        notify("Satırlar Boş Olamaz !", "error", 2000);
+        return;
+      }
+      if (this.TBLE.TARIH == null || this.TBLE.TARIH == "") {
+        notify("Tarih Seçimi Boş Olamaz !", "error", 2000);
+        return;
+      }
+      if (this.TBLE.AMBCODE == null || this.TBLE.AMBCODE == "") {
+        notify("Depo Seçimi Boş Olamaz !", "error", 2000);
+        return;
+      }
       const req = [];
-      satirdata.forEach(or => {
+      for (let i = 0; i < satirdata.length; i++) {
+        const or = satirdata[i];
+        if (or.SF_MIKTAR == 0 || or.SF_MIKTAR == "" || or.SF_MIKTAR == null) {
+          notify("Miktar Boş Olamaz!", "error", 2000);
+          return;
+        }
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
-          KOD2: or.KOD2,
           AD: or.AD,
           SERINO: or.SERINO,
           SF_MIKTAR: or.SF_MIKTAR,
-          SF_SF_UNIT: or.SF_SF_UNIT
+          SF_SF_UNIT: or.SF_SF_UNIT,
+          OR_FIYAT: or.OR_FIYAT,
+          PUNIT_ORG: or.PUNIT_ORG,
+          LOTNUMBER: or.LOTNUMBER,
+          KUR: or.KUR,
+          SF_VRI_NUM1: or.SF_VRI_NUM1,
+          SF_VRI_NUM2: or.SF_VRI_NUM2,
+          LOCATION1: or.LOCATION1,
+          LOCATION2: or.LOCATION2,
+          LOCATION3: or.LOCATION3,
+          LOCATION4: or.LOCATION4,
+          SF_VRI_RECETE: or.SF_VRI_RECETE,
+          FOKOD: or.FOKOD,
+          SF_VRI_VR_R3: or.SF_VRI_VR_R3,
+          SF_VRI_VR_R2: or.SF_VRI_VR_R2,
+          SF_VRI_VR_R1: or.SF_VRI_VR_R1,
+          SF_VRI_VR_C: or.SF_VRI_VR_C
         };
         req.push(reqItem);
-      });
-
-      var jsonmodel = {
-        modul: "STOK2A",
-        EVRAKNO: this.TABLEE.EVRAKNO,
-        TARIH: this.TABLEE.TARIH,
-        AMBCODE: this.TABLEE.AMBCODE,
-        data: req
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
-
-      var request = {
-        FunctionName: "GenelYeniEvrakOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert
-      };
-
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response == null) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Evrak İşlenirken Hata Oluştu.!",
-          acceptText: "Kapat",
-          accept: null
-        });
-
-        this.$vs.loading.close();
-        return;
       }
+      console.log(req);
+      var tarih = moment(this.TBLE.TARIH).format("YYYY/MM/DD");
 
-      if (response.result == false) {
+      try {
+        this.$vs.loading();
+        var jsonmodel = {
+          EVRAKNO: this.TBLE.EVRAKNO,
+          AMBCODE: this.TBLE.AMBCODE,
+          TARIH: tarih,
+          data: req
+        };
+
+        var request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "StokAcilisFisiOlustur"
+        };
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.data.succeeded == false) {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              return;
+            } else {
+              this.$vs.loading.close();
+              var cevap = JSON.parse(response.data.data);
+              notify("Kayıt Başarılı..!", "success", 2000);
+              this.EvrakYukle(cevap.data, "");
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
           title: "Hata",
-          text: response.message,
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
           accept: null
         });
-        this.$vs.loading.close();
-      } else {
-        this.$vs.dialog({
-          color: "success",
-          title: "Başarılı",
-          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
-          acceptText: "Kapat",
-          accept: null
-        });
-        this.$vs.loading.close();
-        this.EvrakYukle(this.TABLEE.EVRAKNO, "");
       }
     },
     async EvrakSil(deger) {
-      this.oncekievrakno = this.TABLEE.EVRAKNO;
+      this.oncekievrakno = this.TBLE.EVRAKNO;
       var kriterler2 = {
-        ModulName: "STOK2A",
-        DocNo: this.TABLEE.EVRAKNO
+        ModulName: "STOK2AE",
+        DocNo: this.TBLE.EVRAKNO
       };
 
       var request = {
@@ -573,8 +1051,9 @@ export default {
       }
     },
     async EkranTemizle() {
-      this.TABLEE.EVRAKNO = "";
-      this.TABLEE.AMBCODE = "";
+      this.TBLE.EVRAKNO = "";
+      this.TBLE.AMBCODE = "";
+      this.TBLE.TARIH = moment(new Date()).format("YYYY/MM/DD");
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -589,15 +1068,15 @@ export default {
       this.EvrakYukle("", "sonevrak");
     },
     async BirOncekiEvrakaGit() {
-      var evrakno = this.TABLEE.EVRAKNO;
-      if (this.TABLEE.EVRAKNO == "") {
+      var evrakno = this.TBLE.EVRAKNO;
+      if (this.TBLE.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      var evrakno = this.TABLEE.EVRAKNO;
-      if (this.TABLEE.EVRAKNO == "") {
+      var evrakno = this.TBLE.EVRAKNO;
+      if (this.TBLE.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "birsonraki");
@@ -623,7 +1102,7 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLEE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
+          this.TBLE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
             -10
           );
         }
@@ -638,7 +1117,7 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLEE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
+          this.TBLE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
             -10
           );
         }
@@ -654,7 +1133,7 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLEE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
+          this.TBLE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
             -10
           );
         }
@@ -670,22 +1149,22 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.TABLEE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
+          this.TBLE.EVRAKNO = ("          " + deger[0].EVRAKNO.trim()).substr(
             -10
           );
         }
       } else if (islem == "") {
-        this.TABLEE.EVRAKNO = ("          " + evrakno).substr(-10);
+        this.TBLE.EVRAKNO = ("          " + evrakno).substr(-10);
       }
 
-      if (evrakno != "" && this.TABLEE.EVRAKNO == "") {
-        this.TABLEE.EVRAKNO = evrakno;
+      if (evrakno != "" && this.TBLE.EVRAKNO == "") {
+        this.TBLE.EVRAKNO = evrakno;
       }
 
-      if (this.TABLEE.EVRAKNO != "") {
+      if (this.TBLE.EVRAKNO != "") {
         this.kriterler1 = {
-          metin1: this.TABLEE.EVRAKNO,
-          queryKey: "Stok2AEEvrakBilgileriniGetir"
+          metin1: this.TBLE.EVRAKNO,
+          queryKey: "Stok2aeEvrakBilgileriniGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -693,12 +1172,12 @@ export default {
         );
 
         var degerE = JSON.parse(response.data.data.dataJson);
-        this.TABLEE.TARIH = degerE[0].TARIH;
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
+        this.TBLE.TARIH = degerE[0].TARIH;
 
         this.kriterler1 = {
-          metin1: this.TABLEE.EVRAKNO,
-          queryKey: "Stok2ATEvrakBilgileriniGetir"
+          metin1: this.TBLE.EVRAKNO,
+          queryKey: "Stok2atEvrakBilgileriniGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -715,6 +1194,16 @@ export default {
       }
 
       this.$vs.loading.close();
+
+      etiketServisi.evrakSec(
+        "",
+        "Stok2aeEvrakBilgileriniGetir",
+        "GetStok24T",
+        "",
+        "Stok2atEvrakBilgileriniGetir",
+        "pasif",
+        ""
+      );
     },
     async satirEkle() {
       this.popupAdd = true;
@@ -724,24 +1213,130 @@ export default {
         .store()
         .insert({
           KOD: this.secilenUrun.KOD,
-          KOD2: this.secilenUrun.KOD2,
           AD: this.secilenUrun.AD,
           SF_MIKTAR: 0,
-          SF_SF_UNIT: this.secilenUrun.IUNIT
+          SERINO: "",
+          SF_SF_UNIT: this.secilenUrun.IUNIT,
+          OR_FIYAT: 0,
+          PUNIT_ORG: "",
+          LOTNUMBER: "",
+          SF_VRI_NUM1: "",
+          SF_VRI_NUM2: "",
+          KUR: 0,
+          LOCATION1: "",
+          LOCATION2: "",
+          LOCATION3: "",
+          LOCATION4: "",
+          SF_VRI_RECETE: "",
+          SF_VRI_RECETE: "",
+          FOKOD: "",
+          SF_VRI_VR_R3: "",
+          SF_VRI_VR_R2: "",
+          SF_VRI_VR_R1: "",
+          SF_VRI_VR_C: ""
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
+    },
+    async paraBirimleriGetir() {
+      this.kriterler1 = {
+        queryKey: "ParaBirimleriGetirKlasik"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.paraBirimleri = satirlar;
+        });
+    },
+    async getGrupkodlari() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "SCVAR1",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.sfcDatas = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation1() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT1",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations1 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation2() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT2",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations2 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation3() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT3",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations3 = JSON.parse(response.data.data.dataJson);
+    },
+    async getlocation4() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "LOCAT4",
+        queryKey: "DinamikGrupDataGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.locations4 = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
+    this.getGrupkodlari();
+    this.initTable();
+    this.paraBirimleriGetir();
     this.getAMBCODE();
+
+    this.getlocation1();
+    this.getlocation2();
+    this.getlocation3();
+    this.getlocation4();
+
     var self = this;
-    emitter.on("EvrakYukleSTOK2A", function(evrakno) {
+    emitter.on("EvragiYukleSTOK24", function(evrakno) {
       self.EvrakYukle(evrakno, "");
     });
+    etiketServisi.evrakSec(
+      "",
+      "Stok2aeEvrakBilgileriniGetir",
+      "Stok2atEvrakBilgileriniGetir",
+      "",
+      "GetStok24T",
+      "pasif",
+      ""
+    );
   }
 };
 </script>
@@ -749,94 +1344,11 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
+<style >
 .ColumnsAutomatic {
-  background-color: gray;
-}
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
+  background-color: #ecf2ff !important;
 }
 </style>
-
-<style>
-#data-grid-demo {
-  min-height: 700px;
-}
-
-#gridDeleteSelected {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  margin: 1px;
-  top: 0;
-}
-
-#gridDeleteSelected .dx-button-text {
-  line-height: 0;
-}
-
-.options {
-  padding: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-}
-</style>
-
 
 
 
