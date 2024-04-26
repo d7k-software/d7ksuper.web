@@ -1015,7 +1015,7 @@ export default {
         return;
       }
       var html = "";
-      console.log(this.yazdırmaSayisi);
+
       for (var i = 0; i < this.yazdırmaSayisi; i++) {
         html = html + this.htmlEtiketi;
       }
@@ -1027,14 +1027,14 @@ export default {
 
       myWindow.document.write(html);
 
-      var button = myWindow.document.createElement("button");
-      button.innerHTML = "Yazdır";
-      button.className = "button";
-      button.addEventListener("click", () => {
-        myWindow.print();
-      });
-      var body = myWindow.document.getElementsByTagName("body")[0];
-      body.appendChild(button);
+      // var button = myWindow.document.createElement("button");
+      // button.innerHTML = "Yazdır";
+      // button.className = "button";
+      // button.addEventListener("click", () => {
+      //   myWindow.print();
+      // });
+      // var body = myWindow.document.getElementsByTagName("body")[0];
+      // body.appendChild(button);
       myWindow.document.close();
       myWindow.focus();
       this.sayfaSayisiPopup = false;
