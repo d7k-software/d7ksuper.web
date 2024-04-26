@@ -972,7 +972,7 @@ export default {
         };
         req.push(reqItem);
       }
-      console.log(req);
+
       var tarih = moment(this.TBLE.TARIH).format("YYYY/MM/DD");
 
       try {
@@ -1025,7 +1025,7 @@ export default {
     async EvrakSil(deger) {
       this.oncekievrakno = this.TBLE.EVRAKNO;
       var kriterler2 = {
-        ModulName: "STOK2AE",
+        ModulName: "STOK2A",
         DocNo: this.TBLE.EVRAKNO
       };
 

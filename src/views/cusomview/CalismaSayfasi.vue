@@ -154,22 +154,49 @@ export default {
         JsonParams: jsonconvert,
         MacroKey: "HataTest"
       };
-      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-      console.log(response0);
-      if (response0.data != "") {
-        var response = JSON.parse(response0.data.data);
+
+      try {
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Makro Hatası",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+                return;
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "İşlem Başarılı"
+                });
+              }
+            } else {
+              console.log(response);
+              // Api dönüş hatasına bakıcam
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Api Hatası",
+                text: response.data.message,
+                position: "top-center"
+              });
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
         this.$vs.dialog({
           color: "danger",
-          title: "Hata",
-          text: "Makrodan Dönen Cevap: " + response.data,
-          acceptText: "Kapat",
-          accept: null
-        });
-      } else {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "Makrodan Dönen Cevap: " + response0.data,
+          title: "Web Hatası",
+          text:
+            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
           acceptText: "Kapat",
           accept: null
         });

@@ -34,56 +34,6 @@
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
           <DxColumn
-            data-field="BOLGE_YONETICISI"
-            caption="Bölge Yöneticisi"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-
-          <DxColumn
-            data-field="SISNET_BAYI_ID"
-            caption="Bayi Id"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="SAP_BAYI_KODU"
-            caption="Bayi Kod"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="BAYI_ADI"
-            caption="Bayi Ad"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-
-          <DxColumn
-            data-field="PLASIYER_ID"
-            caption="Plasiyer Id"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="PLASIYER_ADI"
-            caption="Plasiyer Ad"
-            alignment="center"
-            :width="120"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
             data-field="KOD"
             caption="Uçantay Kodu"
             alignment="center"
@@ -99,6 +49,96 @@
             :allow-editing="false"
             :visible="true"
           />
+          <DxColumn
+            caption="Ülke Kodu"
+            :width="250"
+            alignment="center"
+            data-field="PIYASAOZEL"
+            :allow-editing="false"
+            cell-template="writerowcell"
+          />
+          <template #writerowcell="{ data }">
+            <div>
+              {{
+              data.data.KOD2 +
+              " " +
+              data.data.KOD3 +
+              " " +
+              data.data.KOD4 +
+              " " +
+              data.data.KOD5
+              }}
+            </div>
+          </template>
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
+
+          <DxColumn caption="Stoklar" alignment="center">
+            <DxColumn
+              :width="120"
+              format="#,##0"
+              alignment="center"
+              data-type="number"
+              data-field="MIKTAR"
+              caption="Uçantay"
+              :allow-editing="false"
+              :allow-filtering="false"
+            />
+            <DxColumn
+              :width="120"
+              format="#,##0"
+              alignment="center"
+              data-type="number"
+              data-field="INGILTERE"
+              caption="İngiltere"
+              :allow-editing="false"
+              :allow-filtering="false"
+            />
+          </DxColumn>
+
+          <DxColumn
+            format="#,##0"
+            :width="120"
+            alignment="center"
+            data-type="number"
+            data-field="TOPLAMSTOK"
+            caption="Toplam Stok"
+            :allow-editing="false"
+            :visible="true"
+            :calculate-cell-value="toplamMiktar"
+            :allow-filtering="false"
+          />
+
+          <DxColumn caption="Aylık Ortalama Satış" alignment="center">
+            <DxColumn
+              :width="90"
+              alignment="center"
+              caption="Uçantay"
+              :allow-editing="false"
+              data-field="OZEL1"
+              cell-template="uctdevirtemplate"
+              :allow-filtering="false"
+            />
+
+            <DxColumn
+              :width="90"
+              format="#,##0"
+              alignment="center"
+              caption="Sistem Paz."
+              data-field="OZEL2"
+              :allow-editing="false"
+              cell-template="sistemdevirtemplate"
+              :allow-filtering="false"
+            />
+            <DxColumn
+              :width="90"
+              alignment="center"
+              caption="Sisnet"
+              :allow-editing="false"
+              data-field="OZEL3"
+              cell-template="sisnetdevirtemplate"
+              :allow-filtering="false"
+            />
+          </DxColumn>
         </DxDataGrid>
       </div>
     </div>
@@ -396,10 +436,8 @@ export default {
               if (gridCell.column.dataField == "TOPLAMSTOK") {
                 excelCell.value = excelCell.value.toFixed(0);
               }
-              if (gridCell.column.dataField == "SISNETSTOK") {
-                excelCell.value = excelCell.value.toFixed(0);
-              }
-              if (gridCell.column.dataField == "SISTEMSTOK") {
+
+              if (gridCell.column.dataField == "INGILTERE") {
                 excelCell.value = excelCell.value.toFixed(0);
               }
               if (gridCell.column.dataField == "MIKTAR") {
@@ -421,7 +459,7 @@ export default {
       e.cancel = true;
     },
     toplamMiktar(row) {
-      return row.MIKTAR + row.SISTEMSTOK + row.SISNETSTOK;
+      return row.MIKTAR + row.INGILTERE;
     },
 
     async listele() {
@@ -436,8 +474,21 @@ export default {
       stepBar.$data.activeStep = 0;
 
       //Uçantay IN için kodlar çekilir kriter olarak verilir
+      var responseParam1 = await this.$http.get(
+        "GenelAmacli/GetByRef01In?ref01=IstiraklerStokDevirRaporu"
+      );
+      //Parametrelerin hepsi çekilir
       var responseData = await this.$http.get(
         "GenelAmacli/GetByRef01?ref01=IstiraklerStokDevirRaporu"
+      );
+      this.kriterler1 = {
+        metin1: responseParam1.data,
+        queryKey: "UcantayIstiraklerIcinStoklar"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
@@ -464,14 +515,12 @@ export default {
 
       stepBar.$data.activeStep = 1;
       await this.ingiltereSoap(responseData.data);
+      console.log("Geldim");
 
       satirlar.forEach(or => {
-        or.SISTEMSTOK = 0;
-        or.SISNETSTOK = 0;
-        or.SISTEMHIZ = 0;
-        or.SISNETHIZ = 0;
+        or.INGILTERE = 0;
 
-        this.sistemStoklar
+        this.ingiltereStoklar
           .filter(
             s =>
               s.KOD == or.KOD ||
@@ -480,54 +529,10 @@ export default {
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach(item => (or.SISTEMSTOK += item.MIKTAR));
-
-        this.sisnetBayiStoklari
-          .filter(
-            s =>
-              s.MAMUL_NO == or.KOD ||
-              s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3 ||
-              s.MAMUL_NO == or.KOD4 ||
-              s.MAMUL_NO == or.KOD5
-          )
-          .forEach(item => (or.SISNETSTOK += item.KOLI));
-
-        this.sisnetAracStoklari
-          .filter(
-            s =>
-              s.MAMUL_NO == or.KOD ||
-              s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3 ||
-              s.MAMUL_NO == or.KOD4 ||
-              s.MAMUL_NO == or.KOD5
-          )
-          .forEach(item => (or.SISNETSTOK += item.KOLI));
-
-        this.sistemSatislar
-          .filter(
-            s =>
-              s.KOD == or.KOD ||
-              s.KOD == or.KOD2 ||
-              s.KOD == or.KOD3 ||
-              s.KOD == or.KOD4 ||
-              s.KOD == or.KOD5
-          )
-          .forEach(item => (or.SISTEMHIZ += item.MIKTAR));
-
-        this.sisnetSatislar
-          .filter(
-            s =>
-              s.MAMUL_NO == or.KOD ||
-              s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3 ||
-              s.MAMUL_NO == or.KOD4 ||
-              s.MAMUL_NO == or.KOD5
-          )
-          .forEach(item => (or.SISNETHIZ += item.KOLI));
+          .forEach(item => (or.INGILTERE += item.MIKTAR));
 
         const rekrarReq = [];
-        this.sisnetSatislar
+        this.ingiltereSatislar
           .filter(
             s =>
               s.MAMUL_NO == or.KOD ||
@@ -554,6 +559,7 @@ export default {
         or.NOKTASAYISI = rekrarReq.length;
       });
       ozelLoading.close();
+      console.log(satirlar);
 
       this.dataSource = satirlar;
 
