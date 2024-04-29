@@ -136,9 +136,8 @@ export default {
   },
   mounted() {
     setInterval(() => {
-      this.getNotification(); // Tetiklemek istediğiniz methodun adını buraya yazın
       this.getNotificationCount();
-    }, 5 * 60 * 1000); // 5 dakika (5 * 60 * 1000 milisaniye)
+    }, 6 * 1000); // 5 saniye(5 * 60 * 1000 milisaniye)
   },
 
   methods: {
@@ -207,8 +206,13 @@ export default {
       });
     },
     getNotificationCount() {
+      var sonBildirimSayisi = this.notifyCount;
+
       this.$http.get("v1/Notify/GetUserNotReadedNotificationsCount").then(x => {
         this.notifyCount = x.data.data;
+        if (sonBildirimSayisi != this.notifyCount) {
+          this.getNotification();
+        }
       });
     },
     async readNotification() {

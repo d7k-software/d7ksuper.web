@@ -53,9 +53,16 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-1/6 w-full" style="float: right"></div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <vs-button class="w-full mt-6" @click="ListeleClick2()">LİSTELE</vs-button>
+            <vs-button
+              v-if="maliyetAktif==true"
+              class="w-full mt-6"
+              color="danger"
+              @click="maliyetCalistir()"
+            >Maliyet Çalıştır</vs-button>
+          </div>
+          <div class="vx-col sm:w-1/6 w-full" style="float: right">
+            <vs-button class="w-full mt-6" @click="ListeleClick2()">Listele</vs-button>
           </div>
         </div>
 
@@ -123,6 +130,30 @@
                       icon-pack="feather"
                       icon="icon-delete"
                       @click="deleteLabel(data.data)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+              </template>
+              <template #MaliyetTemplate="{ data }">
+                <div class="flex flex-wrap">
+                  <vx-tooltip text="Maliyet Çalıştırılmış">
+                    <vs-button
+                      v-if="data.data.TLMALIYETOK=='D'"
+                      color="success"
+                      size="small"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-check"
+                    ></vs-button>
+                  </vx-tooltip>
+                  <vx-tooltip text="Henüz Maliyet Çalıştırılmamış">
+                    <vs-button
+                      v-if="data.data.TLMALIYETOK!='D'"
+                      color="black"
+                      type="filled"
+                      size="small"
+                      icon-pack="feather"
+                      icon="icon-check"
                     ></vs-button>
                   </vx-tooltip>
                 </div>
@@ -285,6 +316,14 @@ export default {
         },
         {
           visibleIndex: 6,
+          dataField: "LOTNO",
+          name: "LOTNO",
+          dataType: "string",
+          visible: true,
+          caption: "Lot No"
+        },
+        {
+          visibleIndex: 7,
           dataField: "SERINO",
           name: "SERINO",
           dataType: "string",
@@ -292,7 +331,7 @@ export default {
           caption: "Seri No"
         },
         {
-          visibleIndex: 7,
+          visibleIndex: 8,
           dataField: "SF_MIKTAR",
           name: "SF_MIKTAR",
           dataType: "number",
@@ -301,7 +340,7 @@ export default {
           caption: "Miktar"
         },
         {
-          visibleIndex: 8,
+          visibleIndex: 9,
           dataField: "SF_UNIT",
           name: "SF_UNIT",
           dataType: "string",
@@ -309,15 +348,24 @@ export default {
           caption: "Birim"
         },
         {
-          visibleIndex: 9,
-          dataField: "LOTNO",
-          name: "LOTNO",
-          dataType: "string",
+          visibleIndex: 10,
+          dataField: "TL_TUTAR",
+          dataType: "number",
           visible: true,
-          caption: "Lot No"
+          width: 100,
+          format: "#,##0.### ₺",
+          caption: "Maliyet"
         },
         {
-          visibleIndex: 10,
+          visibleIndex: 11,
+          dataType: "number",
+          visible: true,
+          width: 60,
+          dataType: "string",
+          cellTemplate: "MaliyetTemplate"
+        },
+        {
+          visibleIndex: 12,
           caption: "İşlemler",
           width: 140,
           visible: true,
@@ -326,13 +374,38 @@ export default {
           cellTemplate: "KartTemplate"
         }
       ],
-      evrakSilmeYetkisi: "Hayir"
+      evrakSilmeYetkisi: "Hayir",
+      maliyetAktif: false
     };
   },
 
   methods: {
+    async maliyetCalistir() {
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      var json = {
+        D7KUSER: uData.email,
+        MAKRO: "RECL22-001",
+        MAKROKEY: "d7kRunMaliyet"
+      };
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "BatMakroCalistir"
+      };
+      this.$vs.dialog({
+        color: "success",
+        title: "Maliyet Bildirim",
+        text: "Maliyet çalıştırılacak, işlem tamamlanınca bildirilecek..",
+        position: "top-center",
+        acceptText: "Kapat",
+        accept: null
+      });
+
+      var response = await this.$http.post("Com/RunMacroWithAuth", request);
+    },
     async deleteLabel(data) {
-      console.log(data);
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -439,6 +512,7 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+
       var compId = this.comp.key;
       var request = {
         userId: "0",
@@ -476,10 +550,29 @@ export default {
         });
 
       return;
+    },
+    async maliyetCalistirmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "MaliyetCalistiraBilenKullanicilar") {
+              if (or.value.includes(userData.email)) {
+                this.maliyetAktif = true;
+              }
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
     this.initTable();
+    this.maliyetCalistirmaYetkisi();
     this.evrakSilmeYetkiKontrol();
   }
 };

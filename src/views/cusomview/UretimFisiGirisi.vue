@@ -1,6 +1,5 @@
 <template>
   <div class>
-    <!-- butonlar grup -->
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row">

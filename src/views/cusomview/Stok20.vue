@@ -1114,7 +1114,8 @@ export default {
               position: "top-center"
             });
             this.$vs.loading.close();
-            this.evrakyenidenYukle = this.STOK20E.EVRAKNO;
+
+            this.evrakyenidenYukle = response.data;
             this.EkranTemizle();
             this.EvrakYukle(this.evrakyenidenYukle, "sonKayitGetir");
           } else {
@@ -1247,17 +1248,21 @@ export default {
               position: "top-center"
             });
             this.$vs.loading.close();
-            this.evrakyenidenYukle = this.STOK20E.EVRAKNO;
+
+            this.evrakyenidenYukle = response.data;
+
             this.EkranTemizle();
             this.EvrakYukle(this.evrakyenidenYukle, "sonKayitGetir");
           } else {
             this.$vs.loading.close();
-            this.$vs.notify({
+            this.$vs.dialog({
+              color: "danger",
               title: "Hata",
               text:
                 "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
-              color: "danger",
-              position: "top-center"
+              position: "top-center",
+              acceptText: "Kapat",
+              accept: null
             });
             return;
           }
@@ -1274,7 +1279,7 @@ export default {
     },
     async EkranTemizle() {
       this.STOK20E.EVRAKNO = "";
-      this.STOK20E.TARIH = "";
+      this.STOK20E.TARIH = moment(new Date()).format("YYYY/MM/DD"); //2024/04/20
       this.STOK20E.AMBCODE = "";
       this.STOK20E.IMALATAMBCODE = "";
 
