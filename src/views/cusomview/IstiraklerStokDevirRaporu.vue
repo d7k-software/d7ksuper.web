@@ -510,9 +510,9 @@ export default {
       ozelLoading.close();
 
       this.dataSource = satirlar;
-      console.log(satirlar);
-      console.log(this.ingiltereSatislar);
-      console.log(this.ingiltereStoklar);
+      // console.log(satirlar);
+      //console.log(this.ingiltereSatislar);
+      //console.log(this.ingiltereStoklar);
       // this.raporGuncelle();
     },
     async ingiltereSoap(satirlar) {
@@ -587,14 +587,14 @@ export default {
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
             "n0:ZKR_SAP_TO_UCT2Response"
           ]["ZKR_SAP_TO_UCT_TT01"];
-        console.log("ZKR_SAP_TO_UCT_TT01", ZKR_SAP_TO_UCT_TT01);
+        // console.log("ZKR_SAP_TO_UCT_TT01", ZKR_SAP_TO_UCT_TT01);
 
         var ZKR_SAP_TO_UCT_TT02 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
             "n0:ZKR_SAP_TO_UCT2Response"
           ]["ZKR_SAP_TO_UCT_TT02"];
 
-        console.log("ZKR_SAP_TO_UCT_TT02", ZKR_SAP_TO_UCT_TT02);
+        // console.log("ZKR_SAP_TO_UCT_TT02", ZKR_SAP_TO_UCT_TT02);
 
         var ZKR_SAP_TO_UCT_TT01Satirlari = [];
         ZKR_SAP_TO_UCT_TT01.item.forEach(or => {
@@ -624,7 +624,7 @@ export default {
         this.ingiltereStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
         this.ingiltereSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
 
-        console.log(this.ingiltereSatislar);
+        // console.log(this.ingiltereSatislar);
       } catch (e) {
         console.log("HATAAA");
         console.log(e);
