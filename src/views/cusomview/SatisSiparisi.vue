@@ -302,7 +302,7 @@
           cssClass="ColumnsColor"
           :width="90"
           data-field="OR_FIYAT"
-          format="#,##0.0000"
+          format="#,##0.####"
           alignment="right"
           data-type="number"
           caption="Birim Fiyat"
@@ -310,7 +310,7 @@
         <DxColumn
           :width="80"
           data-field="OR_TUTAR"
-          format="#,##0.00"
+          format="#,##0.##"
           alignment="right"
           data-type="number"
           caption="Tutar"
@@ -321,7 +321,7 @@
         <DxColumn
           :width="80"
           data-field="KUR"
-          format="#,##0.00"
+          format="#,##0.####"
           alignment="right"
           data-type="number"
           caption="Kur"
@@ -333,7 +333,7 @@
         <DxColumn
           :width="90"
           data-field="TL_TUTAR"
-          format="#,##0.00"
+          format="#,##0.##"
           alignment="right"
           data-type="number"
           caption="TL Tutar"

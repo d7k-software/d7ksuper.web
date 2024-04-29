@@ -422,10 +422,10 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -960,6 +960,17 @@ export default {
         notify("Kur bilgisi Giriniz !", "error", 2222);
         return;
       }
+
+      if (this.STOK46E.PRICEUNIT.trim() != "TL") {
+        if (
+          this.STOK46E.KUR == "" ||
+          this.STOK46E.KUR == null ||
+          this.STOK46E.KUR == 1
+        ) {
+          notify("Kur bilgisi Giriniz !", "error", 2222);
+          return;
+        }
+      }
       if (this.STOK46E.PRICEUNIT == "" || this.STOK46E.PRICEUNIT == null) {
         notify("Lütfen Para Birimi Seçiniz!", "error", 2222);
         return;
@@ -980,10 +991,10 @@ export default {
           notify("Sipariş Miktarı Sıfır Olamaz!", "error", 2000);
           return;
         }
-        // if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
-        //   notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
-        //   return;
-        // }
+        if (satir.OR_FIYAT == 0 || satir.OR_FIYAT < 0) {
+          notify("Birim Fiyat Sıfır Olamaz!", "error", 2000);
+          return;
+        }
         if (satir.RTESTARIH == "" || satir.RTESTARIH == null) {
           notify("Tarih Boş Olamaz!", "error", 2000);
           return;
@@ -991,7 +1002,7 @@ export default {
       }
 
       const req = [];
-      //console.log(satirdata);
+
       satirdata.forEach(or => {
         const reqItem = {
           EVRAKNO: or.EVRAKNO,

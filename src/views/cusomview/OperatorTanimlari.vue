@@ -326,7 +326,7 @@ export default {
       }
       this.oncekievrakno = this.IMLT01.KOD;
       var kriterler2 = {
-        ModulName: "IMLT01",
+        ModulName: "PERS00",
         DocNo: this.IMLT01.KOD
       };
 
