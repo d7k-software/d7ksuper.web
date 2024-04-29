@@ -15,8 +15,7 @@
           :remote-operations="false"
           :column-min-width="50"
           :show-row-lines="true"
-          width="100%"
-          height="650px"
+          height="83vh"
           :word-wrap-enabled="true"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
@@ -47,29 +46,16 @@
             caption="Kanal"
             :width="150"
             :allow-editing="false"
-            :visible="true"
+            :visible="false"
           />
           <DxColumn
-            caption="Ülke Kodu"
-            :width="250"
+            caption="İngiltere Kodu"
+            :width="110"
             alignment="center"
-            data-field="PIYASAOZEL"
+            data-field="KOD2"
             :allow-editing="false"
-            cell-template="writerowcell"
           />
-          <template #writerowcell="{ data }">
-            <div>
-              {{
-              data.data.KOD2 +
-              " " +
-              data.data.KOD3 +
-              " " +
-              data.data.KOD4 +
-              " " +
-              data.data.KOD5
-              }}
-            </div>
-          </template>
+
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
 
           <DxColumn caption="Stoklar" alignment="center">
@@ -88,7 +74,7 @@
               format="#,##0"
               alignment="center"
               data-type="number"
-              data-field="INGILTERE"
+              data-field="INGILTERESTOK"
               caption="İngiltere"
               :allow-editing="false"
               :allow-filtering="false"
@@ -114,7 +100,6 @@
               alignment="center"
               caption="Uçantay"
               :allow-editing="false"
-              data-field="OZEL1"
               cell-template="uctdevirtemplate"
               :allow-filtering="false"
             />
@@ -123,22 +108,74 @@
               :width="90"
               format="#,##0"
               alignment="center"
-              caption="Sistem Paz."
-              data-field="OZEL2"
+              caption="İngiltere"
               :allow-editing="false"
-              cell-template="sistemdevirtemplate"
-              :allow-filtering="false"
-            />
-            <DxColumn
-              :width="90"
-              alignment="center"
-              caption="Sisnet"
-              :allow-editing="false"
-              data-field="OZEL3"
-              cell-template="sisnetdevirtemplate"
+              cell-template="ingilteredevirtemplate"
               :allow-filtering="false"
             />
           </DxColumn>
+          <template #uctdevirtemplate="{ data }">
+            <div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 3 > 1"
+              >
+                {{
+                Number(
+                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
+              >
+                {{
+                Number(
+                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+              <div style="color: #000; background-color: #fff" v-if="data.data.UCANTAYHIZ >= 45">
+                {{
+                Number(
+                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+            </div>
+          </template>
+          <template #ingilteredevirtemplate="{ data }">
+            <div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.INGILTEREHIZ < 30 && data.data.INGILTEREHIZ / 3 > 1"
+              >
+                {{
+                Number(
+                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.INGILTEREHIZ >= 30 && data.data.INGILTEREHIZ < 45"
+              >
+                {{
+                Number(
+                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+              <div style="color: #000; background-color: #fff" v-if="data.data.INGILTEREHIZ >= 45">
+                {{
+                Number(
+                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                ).toLocaleString()
+                }}
+              </div>
+            </div>
+          </template>
         </DxDataGrid>
       </div>
     </div>
@@ -329,16 +366,6 @@ export default {
             };
 
             if (gridCell.column.dataField != undefined) {
-              if (gridCell.column.dataField == "PIYASAOZEL") {
-                excelCell.value =
-                  gridCell.data.KOD2 +
-                  " " +
-                  gridCell.data.KOD3 +
-                  " " +
-                  gridCell.data.KOD4 +
-                  " " +
-                  gridCell.data.KOD5;
-              }
               if (gridCell.column.dataField == "OZEL1") {
                 excelCell.value = Math.round(gridCell.data.UCANTAYHIZ / 3)
                   .toFixed(0)
@@ -370,68 +397,6 @@ export default {
                   };
                 }
               }
-              if (gridCell.column.dataField == "OZEL2") {
-                excelCell.value = Math.round(gridCell.data.SISTEMHIZ / 3)
-                  .toFixed(0)
-                  .toLocaleString();
-
-                if (
-                  Math.round(gridCell.data.SISTEMHIZ / 3) < 30 &&
-                  Math.round(gridCell.data.SISTEMHIZ / 3) > 1
-                ) {
-                  excelCell.font = {
-                    color: { argb: "FF008000" },
-                    fgColor: { argb: "FF00FA9A" }
-                  };
-                }
-
-                if (
-                  Math.round(gridCell.data.SISTEMHIZ / 3) >= 30 &&
-                  Math.round(gridCell.data.SISTEMHIZ / 3) < 45
-                ) {
-                  excelCell.font = {
-                    color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFFFF8DC" }
-                  };
-                }
-                if (Math.round(gridCell.data.SISTEMHIZ / 3) >= 45) {
-                  excelCell.font = {
-                    color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFFFC0CB" }
-                  };
-                }
-              }
-              if (gridCell.column.dataField == "OZEL3") {
-                excelCell.value = Math.round(gridCell.data.SISNETHIZ / 3)
-                  .toFixed(0)
-                  .toLocaleString();
-
-                if (
-                  Math.round(gridCell.data.SISNETHIZ / 3) < 30 &&
-                  Math.round(gridCell.data.SISNETHIZ / 3) > 1
-                ) {
-                  excelCell.font = {
-                    color: { argb: "FF008000" },
-                    fgColor: { argb: "FF00FA9A" }
-                  };
-                }
-
-                if (
-                  Math.round(gridCell.data.SISNETHIZ / 3) >= 30 &&
-                  Math.round(gridCell.data.SISNETHIZ / 3) < 45
-                ) {
-                  excelCell.font = {
-                    color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFFFF8DC" }
-                  };
-                }
-                if (Math.round(gridCell.data.SISNETHIZ / 3) >= 45) {
-                  excelCell.font = {
-                    color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFFFC0CB" }
-                  };
-                }
-              }
 
               if (gridCell.column.dataField == "TOPLAMSTOK") {
                 excelCell.value = excelCell.value.toFixed(0);
@@ -459,7 +424,7 @@ export default {
       e.cancel = true;
     },
     toplamMiktar(row) {
-      return row.MIKTAR + row.INGILTERE;
+      return row.MIKTAR + row.INGILTERESTOK;
     },
 
     async listele() {
@@ -515,10 +480,10 @@ export default {
 
       stepBar.$data.activeStep = 1;
       await this.ingiltereSoap(responseData.data);
-      console.log("Geldim");
 
       satirlar.forEach(or => {
-        or.INGILTERE = 0;
+        or.INGILTERESTOK = 0;
+        or.INGILTEREHIZ = 0;
 
         this.ingiltereStoklar
           .filter(
@@ -529,40 +494,25 @@ export default {
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach(item => (or.INGILTERE += item.MIKTAR));
+          .forEach(item => (or.INGILTERESTOK += item.MIKTAR));
 
-        const rekrarReq = [];
         this.ingiltereSatislar
           .filter(
             s =>
-              s.MAMUL_NO == or.KOD ||
-              s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3 ||
-              s.MAMUL_NO == or.KOD4 ||
-              s.MAMUL_NO == or.KOD5
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
           )
-          .forEach(item => {
-            var datacc = rekrarReq.filter(
-              z =>
-                z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
-            );
-
-            if (datacc.length == 0) {
-              const reqItem = {
-                MAMUL_NO: item.MAMUL_NO,
-                ID_CARIKOD: item.ID_CARIKOD
-              };
-              rekrarReq.push(reqItem);
-            }
-          });
-
-        or.NOKTASAYISI = rekrarReq.length;
+          .forEach(item => (or.INGILTEREHIZ += item.MIKTAR));
       });
       ozelLoading.close();
-      console.log(satirlar);
 
       this.dataSource = satirlar;
-
+      console.log(satirlar);
+      console.log(this.ingiltereSatislar);
+      console.log(this.ingiltereStoklar);
       // this.raporGuncelle();
     },
     async ingiltereSoap(satirlar) {
@@ -673,6 +623,8 @@ export default {
 
         this.ingiltereStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
         this.ingiltereSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
+
+        console.log(this.ingiltereSatislar);
       } catch (e) {
         console.log("HATAAA");
         console.log(e);

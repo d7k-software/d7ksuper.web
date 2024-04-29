@@ -630,6 +630,10 @@
       v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporuParametreleri'"
       :comp="comp"
     />
+    <istirakler-ingiltere-stok-satislar
+      v-if="type == 0 && comp.key == 'IstiraklerIngiltereStokveSatislari'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -761,6 +765,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "istirakler-ingiltere-stok-satislar": () =>
+      import(
+        /*webpackChunkName:"IstiraklerIngiltereStokveSatislari"*/ "../cusomview/IstiraklerIngiltereStokveSatislari.vue"
+      ),
 
     "istirakler-stok-devir-raporu-parametreleri": () =>
       import(
