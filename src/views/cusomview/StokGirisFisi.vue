@@ -276,7 +276,7 @@
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
-            value-format="#,##0.000"
+            value-format="#,##0.###"
             summary-type="sum"
             display-format="{0}"
             alignment="right"
@@ -556,7 +556,7 @@ export default {
           dataField: "OR_FIYAT",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
-          format: "#,##0.###",
+          format: "#,##0.####",
           dataType: "number",
           visible: true
         },
@@ -576,7 +576,7 @@ export default {
           dataField: "KUR",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
-          format: "#,##0.###",
+          format: "#,##0.####",
           dataType: "number",
           visible: true
         },

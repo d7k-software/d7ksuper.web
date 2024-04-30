@@ -116,6 +116,13 @@
                   display-format="{0}"
                   alignment="right"
                 />
+                <DxTotalItem
+                  column="TL_TUTAR"
+                  value-format="#,##0.##"
+                  summary-type="sum"
+                  display-format="{0}"
+                  alignment="right"
+                />
               </DxSummary>
 
               <template #KartTemplate="{ data }">
@@ -336,7 +343,7 @@ export default {
           name: "SF_MIKTAR",
           dataType: "number",
           visible: true,
-          format: "#,##0.#",
+          format: "#,##0.###",
           caption: "Miktar"
         },
         {

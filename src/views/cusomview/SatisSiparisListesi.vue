@@ -1,18 +1,16 @@
 <template>
-  <div id="profile-page">
+  <div>
     <!-- COL AREA -->
     <div class="vx-row">
       <!-- COL 2 -->
-      <div class="vx-col w-full">
+      <div class="vx-col w-full sm:w-3/12">
         <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
         <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 80px">Kapalı</vs-radio>
         <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
-
-        <vs-button
-          style="margin-left: 5px; float: right; margin-top: -12px !important"
-          width="100%"
-          @click="ListeleClick()"
-        >LİSTELE</vs-button>
+      </div>
+      <div class="vx-col w-full sm:w-7/12"></div>
+      <div class="vx-col w-full sm:w-2/12">
+        <vs-button class="w-full" width="100%" @click="ListeleClick()">LİSTELE</vs-button>
       </div>
     </div>
     <!-- COL 2 -->
@@ -21,7 +19,6 @@
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          width="100%"
           :word-wrap-enabled="false"
           :remote-operations="false"
           column-resizing-mode="widget"
@@ -71,6 +68,29 @@
               </vs-button>
             </div>
           </template>
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
         </DxDataGrid>
       </div>
     </div>
@@ -93,7 +113,9 @@ import {
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
-  DxPaging
+  DxPaging,
+  DxSummary,
+  DxTotalItem
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -133,7 +155,9 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging
+    DxPaging,
+    DxSummary,
+    DxTotalItem
   },
   data() {
     return {
@@ -198,7 +222,7 @@ export default {
           visibleIndex: 8,
           caption: "Miktar",
           dataField: "SF_MIKTAR",
-          format: "#,##0.000",
+          format: "#,##0.###",
           dataType: "number",
           visible: true
         },
@@ -206,7 +230,7 @@ export default {
           visibleIndex: 9,
           caption: "Sevk Miktar",
           dataField: "SF_NETKAPANANMIK",
-          format: "#,##0.000",
+          format: "#,##0.###",
           dataType: "number",
           visible: true
         },
@@ -214,7 +238,7 @@ export default {
           visibleIndex: 10,
           caption: "Bakiye Miktar",
           dataField: "BAKIYE",
-          format: "#,##0.000",
+          format: "#,##0.###",
           dataType: "number",
           visible: true
         },
@@ -222,7 +246,7 @@ export default {
           visibleIndex: 11,
           caption: "Tutar",
           dataField: "OR_TUTAR",
-          format: "#,##0.00",
+          format: "#,##0.####",
           dataType: "number",
           visible: true
         },
@@ -237,7 +261,7 @@ export default {
           visibleIndex: 13,
           caption: "TL Tutar",
           dataField: "TL_TUTAR",
-          format: "#,##0.00",
+          format: "#,##0.####",
           dataType: "number",
           visible: true
         },
@@ -395,48 +419,7 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-
+ 
 
 
 

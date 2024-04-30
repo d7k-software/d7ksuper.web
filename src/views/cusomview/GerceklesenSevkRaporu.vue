@@ -83,7 +83,7 @@
             data-field="MIKTAR"
             caption="Stok Miktar"
             data-type="number"
-            format="#,###"
+            format="#,##0.###"
             :allow-editing="false"
           />
           <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />

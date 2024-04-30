@@ -382,7 +382,7 @@
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
-            value-format="#,##0.##"
+            value-format="#,##0.###"
             summary-type="sum"
             display-format="{0}"
             alignment="right"
@@ -504,7 +504,7 @@
             <DxColumn
               :width="90"
               data-field="MIKTAR"
-              format="#,##0.00"
+              format="#,##0.###"
               alignment="right"
               data-type="number"
               :allow-editing="false"
@@ -513,7 +513,7 @@
             <DxColumn
               :width="90"
               data-field="KAPANAN"
-              format="#,##0.00"
+              format="#,##0.###"
               alignment="right"
               data-type="number"
               :allow-editing="false"
@@ -522,7 +522,7 @@
             <DxColumn
               :width="90"
               data-field="BAKIYE"
-              format="#,##0.00"
+              format="#,##0.###"
               alignment="right"
               data-type="number"
               :allow-editing="false"

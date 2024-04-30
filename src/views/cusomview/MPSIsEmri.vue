@@ -595,7 +595,7 @@ export default {
           caption: "Hammadde Miktarı/Zaman",
           alignment: "right",
           allowEditing: true,
-          format: "#,##0.00",
+          format: "#,##0.###",
           cssClass: "ColumnsAutomatic"
         },
         {

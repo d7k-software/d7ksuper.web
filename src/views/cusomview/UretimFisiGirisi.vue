@@ -253,7 +253,7 @@
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
-            value-format="#,##0.000"
+            value-format="#,##0.###"
             summary-type="sum"
             display-format="{0}"
             alignment="right"
