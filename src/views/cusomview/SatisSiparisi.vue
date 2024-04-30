@@ -235,7 +235,7 @@
         :allow-column-resizing="true"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
-        height="550"
+        height="80vh"
       >
         <DxEditing
           :allow-updating="true"

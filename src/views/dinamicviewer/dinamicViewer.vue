@@ -634,6 +634,7 @@
       v-if="type == 0 && comp.key == 'IstiraklerIngiltereStokveSatislari'"
       :comp="comp"
     />
+    <ihtiyac-planlama v-if="type == 0 && comp.key == 'IhtiyacPlanlama'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -765,6 +766,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "ihtiyac-planlama": () =>
+      import(
+        /*webpackChunkName:"IhtiyacPlanlama"*/ "../cusomview/IhtiyacPlanlama.vue"
+      ),
 
     "istirakler-ingiltere-stok-satislar": () =>
       import(

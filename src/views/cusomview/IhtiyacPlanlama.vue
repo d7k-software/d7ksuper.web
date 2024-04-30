@@ -1,0 +1,490 @@
+<template>
+  <div>
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-4/12">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-8/12">
+            <vs-input class="w-full" v-model="requestData.siparisNo" label="Sipariş No"></vs-input>
+          </div>
+          <div class="vx-col w-full lg:w-4/12 mt-6"></div>
+        </div>
+      </div>
+
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <DxCheckBox style="float:left" :value.sync="requestData.siparisler" text="Siparişler" />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full justify-content-start">
+            <DxCheckBox
+              style="float:left"
+              :value.sync="requestData.guvenliStok"
+              text="Güvenlik Stoğu"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              style="float:left"
+              :value.sync="requestData.mpsIhtiyac"
+              text="MPS İhtiyaçları"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              :value.sync="requestData.serbestStok"
+              text="Serbest Stokları Dikkate Al"
+              style="float:left"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              style="float:left"
+              :value.sync="requestData.rezerveStok"
+              text="Rezerve Stokları Dikkate Al"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              style="float:left"
+              :value.sync="requestData.isemirleri"
+              text="İş Emirlerini Dikkate Al"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              :value.sync="requestData.satinalmaTalepleri"
+              text="Satınalma Taleplerini Dikkate Al"
+              style="float:left"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full">
+            <DxCheckBox
+              style="float:left"
+              :value.sync="requestData.satinalmaSiparisleri"
+              text="Satınalma Siparişlerini Dikkate Al"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-col w-full lg:w-2/12 mt-6">
+        <vs-button
+          color="success"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="Listele()"
+        >Listele</vs-button>
+      </div>
+    </div>
+    <div class="vx-row mt-5">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="false"
+          :show-row-lines="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :word-wrap-enabled="true"
+          height="78vh"
+          :columns="columns"
+        >
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+          />
+          <DxFilterPanel :visible="true" />
+          <DxFilterRow :visible="true" />
+          <DxColumnFixing :enabled="true" />
+          <DxPaging :enabled="false" />
+
+          <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+          <DxColumnFixing :enabled="true" />
+
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
+        </DxDataGrid>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxSummary,
+  DxTotalItem,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxScrolling,
+  DxEditing,
+  DxFormat,
+  DxLookup,
+  DxToolbar,
+  DxItem
+} from "devextreme-vue/data-grid";
+import { FormWizard, TabContent } from "vue-form-wizard";
+import "vue-form-wizard/dist/vue-form-wizard.min.css";
+import { DxPopup } from "devextreme-vue/popup";
+import { DxScrollView } from "devextreme-vue/scroll-view";
+import DxButton from "devextreme-vue/button";
+import DxCheckBox from "devextreme-vue/check-box";
+import * as lang from "vuejs-datepicker/src/locale";
+import "flatpickr/dist/flatpickr.css";
+import DxDateBox from "devextreme-vue/date-box";
+import DatePicker from "vue2-datepicker";
+import "vue2-datepicker/index.css";
+import DateBox from "devextreme/ui/date_box";
+import notify from "devextreme/ui/notify";
+import moment from "moment";
+import GrupPopup from "../grupPopup.vue";
+import DxList from "devextreme-vue/list";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import Field from "./customSelect/Field";
+import Item from "./customSelect/Item";
+
+import DxSelectBox from "devextreme-vue/select-box";
+import DxTextArea from "devextreme-vue/text-area";
+import DxTextBox from "devextreme-vue/text-box";
+import { DxDropDownOptions } from "devextreme-vue/lookup";
+import yaziciServisi from "../../yaziciServisi";
+var emitter = require("tiny-emitter/instance");
+import {
+  DxValidator,
+  DxRequiredRule,
+  DxCompareRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxStringLengthRule,
+  DxRangeRule,
+  DxAsyncRule
+} from "devextreme-vue/validator";
+import vSelect from "vue-select";
+export default {
+  props: ["url", "comp"],
+  components: {
+    DxList,
+    DxCheckBox,
+    DxPopup,
+    GrupPopup,
+    DxScrollView,
+    DxDropDownOptions,
+    vSelect,
+    Field,
+    Item,
+    DxSelectBox,
+    DxTextArea,
+    DxTextBox,
+    DxButton,
+    FormWizard,
+    TabContent,
+    DxDataGrid,
+    DxDateBox,
+    DateBox,
+    DxScrolling,
+    DxColumn,
+    DxSummary,
+    DxTotalItem,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxFormat,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DatePicker,
+    DxScrolling,
+    DxEditing,
+    DxLookup,
+    DxToolbar,
+    DxItem,
+    DxValidator,
+    DxRequiredRule,
+    DxCompareRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxStringLengthRule,
+    DxRangeRule,
+    DxAsyncRule,
+    moment
+  },
+  data() {
+    return {
+      pageSizes: [50, 100, 200, 500],
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
+      requestData: {
+        siparisNo: "",
+        serbestStok: true,
+        rezerveStok: true,
+        isemirleri: true,
+        satinalmaTalepleri: true,
+        satinalmaSiparisleri: true,
+        siparisler: false,
+        guvenliStok: false,
+        mpsIhtiyac: false
+      },
+      columns: [
+        {
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false
+        },
+        {
+          caption: "Kart Tipi",
+          dataField: "KART_TIPI",
+          dataType: "string",
+          visible: true,
+          width: "80px"
+        },
+        {
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true,
+          width: "120px",
+          alignment: "center"
+        },
+        {
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          visible: true,
+          alignment: "center"
+        },
+        {
+          caption: "( - ) Eksi Değerler",
+          alignment: "center",
+          columns: [
+            {
+              visibleIndex: 4,
+              caption: "Sipariş Miktarı",
+              dataField: "SIPARIS_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic",
+              alignment: "center"
+            },
+            {
+              visibleIndex: 5,
+              caption: "Güvenlik Stoğu",
+              dataField: "GUVENLIK_STOGU",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic",
+              alignment: "center"
+            },
+            {
+              visibleIndex: 6,
+              caption: "İş Emri İhtiyaç Miktarı",
+              dataField: "IS_EMRI_IHTIYAC_MIKTAR",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic",
+              alignment: "center"
+            }
+          ]
+        },
+        {
+          caption: "Birim",
+          dataField: "BIRIM",
+          dataType: "string",
+          visible: true,
+          width: "60px",
+          alignment: "center"
+        },
+        {
+          caption: "( + ) Artı Değerler",
+          alignment: "center",
+          columns: [
+            {
+              caption: "Serbest Stok Miktarı",
+              dataField: "SERBEST_STOK_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic2",
+              alignment: "center"
+            },
+            {
+              caption: "Rezerv Stok Miktarı",
+              dataField: "REZERVE_STOK_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic2",
+              alignment: "center"
+            },
+            {
+              caption: "İş Emri Miktarı",
+              dataField: "IS_EMRI_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic2",
+              alignment: "center"
+            },
+            {
+              caption: "Satınalma Talep Miktarı",
+              dataField: "SATINALMA_TALEBI_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic2",
+              alignment: "center"
+            },
+            {
+              caption: "Satınalma Sipariş Miktarı",
+              dataField: "SATINALMA_SIPARISI_MIKTARI",
+              format: "#,##0.###",
+              dataType: "number",
+              visible: true,
+              width: "120px",
+              cssClass: "ColumnsAutomatic2",
+              alignment: "center"
+            }
+          ]
+        },
+        {
+          caption: "İhtiyaç Miktarı",
+          dataField: "IHTIYAC_MIKTAR",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: "120px",
+          alignment: "center"
+        }
+      ]
+    };
+  },
+  methods: {
+    async Listele() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "IhtiyacPlanlama"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    }
+  },
+  created() {}
+};
+</script>
+<style >
+.ColumnsAutomatic {
+  background-color: #ecf2ff !important;
+}
+.ColumnsAutomatic2 {
+  background-color: #fbffec !important;
+}
+</style>
