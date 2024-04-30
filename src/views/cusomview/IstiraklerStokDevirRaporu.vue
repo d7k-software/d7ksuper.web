@@ -1,7 +1,10 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button id="myExcelButton" class="w-full" color="warning" @click="excelAl()">Excel Al</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-8/12"></div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button id="myButton" color="success" class="w-full" @click="listele()">Listele</vs-button>
       </div>
@@ -23,6 +26,7 @@
           :column-auto-width="true"
           column-resizing-mode="widget"
           @exporting="onExporting"
+          @content-ready="contentReady"
         >
           <DxFilterRow :visible="true" />
           <DxHeaderFilter :visible="true" />
@@ -99,6 +103,7 @@
               :width="90"
               alignment="center"
               caption="Uçantay"
+              data-field="OZEL1"
               :allow-editing="false"
               cell-template="uctdevirtemplate"
               :allow-filtering="false"
@@ -109,6 +114,7 @@
               format="#,##0"
               alignment="center"
               caption="İngiltere"
+              data-field="OZEL2"
               :allow-editing="false"
               cell-template="ingilteredevirtemplate"
               :allow-filtering="false"
@@ -243,12 +249,14 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import ozelLoading from "../../components/ozelLoading";
-
+import moment from "moment";
 var convert = require("xml-js");
-
+import notify from "devextreme/ui/notify";
 export default {
   props: ["url", "comp"],
   components: {
+    notify,
+    moment,
     DxList,
     ozelLoading,
     DxCheckBox,
@@ -320,7 +328,9 @@ export default {
       ingiltereSatislar: null
     };
   },
-
+  async created() {
+    this.selectList();
+  },
   methods: {
     async excelAl() {
       if (this.dataSource != null) {
@@ -394,6 +404,37 @@ export default {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
                     fgColor: { argb: "FFC0CB" }
+                  };
+                }
+              }
+              if (gridCell.column.dataField == "OZEL2") {
+                excelCell.value = Math.round(gridCell.data.INGILTEREHIZ / 3)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                if (
+                  Math.round(gridCell.data.INGILTEREHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.INGILTEREHIZ / 3) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" }
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.INGILTEREHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.INGILTEREHIZ / 3) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" }
+                  };
+                }
+                if (Math.round(gridCell.data.INGILTEREHIZ / 3) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" }
                   };
                 }
               }
@@ -513,7 +554,7 @@ export default {
       // console.log(satirlar);
       //console.log(this.ingiltereSatislar);
       //console.log(this.ingiltereStoklar);
-      // this.raporGuncelle();
+      this.raporGuncelle();
     },
     async ingiltereSoap(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
@@ -628,6 +669,73 @@ export default {
       } catch (e) {
         console.log("HATAAA");
         console.log(e);
+      }
+    },
+    async raporGuncelle() {
+      var jsonData = JSON.stringify(this.dataSource);
+      let newRecordRequest = {
+        id: this.updateId,
+        REFTEXT01: "RAPORSONUCU",
+        REFTEXT02: "ISTIRAKLERSATISSTOKRAPORKAYDI",
+        REFTEXT03: jsonData,
+        REFTEXT04: new Date(),
+        REFTEXT05: "",
+        REFTEXT06: "",
+        REFTEXT07: "",
+        REFTEXT08: "",
+        REFTEXT09: "",
+        REFTEXT10: ""
+      };
+
+      this.$http
+        .put("GenelAmacli/Update", newRecordRequest)
+        .then(response => {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Güncellendi.",
+            color: "success",
+            position: "bottom-right"
+          });
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    async selectList() {
+      this.$vs.loading();
+      try {
+        var response = await this.$http.get(
+          "GenelAmacli/GetByRef02?ref01=RAPORSONUCU&ref02=ISTIRAKLERSATISSTOKRAPORKAYDI"
+        );
+        if (response.status == 200) {
+          if (response.data.length > 0) {
+            this.sendType = "Update";
+            this.updateId = response.data[0].id;
+          } else {
+            this.sendType = "Create";
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        }
+        this.$vs.loading.close();
+      } catch (e) {
+        this.$vs.loading.close();
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
+          color: "danger",
+          position: "top-center"
+        });
       }
     }
   }
