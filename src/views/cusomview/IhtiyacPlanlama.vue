@@ -126,6 +126,42 @@
           <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
           <DxColumnFixing :enabled="true" />
 
+          <template #karttipiTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col" v-if="data.data.KART_TIPI=='U'">
+                <vx-tooltip text="Üretilen" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\uretilen.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KART_TIPI=='S'">
+                <vx-tooltip text="Satınalınan" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\satinalinan.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KART_TIPI=='T'">
+                <vx-tooltip text="Tümden Gelen" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\tumdengelen.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KART_TIPI=='F'">
+                <vx-tooltip text="Fason" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\fason.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
           <DxSummary>
             <DxTotalItem
               column="SF_MIKTAR"
@@ -285,17 +321,7 @@ export default {
           key: "ID"
         })
       }),
-      requestData: {
-        siparisNo: "",
-        serbestStok: true,
-        rezerveStok: true,
-        isemirleri: true,
-        satinalmaTalepleri: true,
-        satinalmaSiparisleri: true,
-        siparisler: false,
-        guvenliStok: false,
-        mpsIhtiyac: false
-      },
+
       columns: [
         {
           caption: "ID",
@@ -308,7 +334,8 @@ export default {
           dataField: "KART_TIPI",
           dataType: "string",
           visible: true,
-          width: "80px"
+          width: "40px",
+          cellTemplate: "karttipiTemplate"
         },
         {
           caption: "Stok Kodu",
@@ -323,7 +350,7 @@ export default {
           dataField: "AD",
           dataType: "string",
           visible: true,
-          alignment: "center"
+          alignment: "left"
         },
         {
           caption: "( - ) Eksi Değerler",
@@ -437,11 +464,71 @@ export default {
           width: "120px",
           alignment: "center"
         }
-      ]
+      ],
+      requestData: {
+        siparisNo: "",
+        serbestStok: true,
+        rezerveStok: true,
+        isemirleri: true,
+        satinalmaTalepleri: true,
+        satinalmaSiparisleri: true,
+        siparisler: false,
+        guvenliStok: false,
+        mpsIhtiyac: false
+      }
     };
   },
   methods: {
     async Listele() {
+      var serbeststok = 0;
+      var rezerveStok = 0;
+      var isemirleri = 0;
+      var satinalmaTalepleri = 0;
+      var satinalmaSiparisleri = 0;
+      var siparisler = 0;
+      var guvenliStok = 0;
+      var mpsIhtiyac = 0;
+
+      if (this.requestData.serbestStok == true) {
+        serbeststok = 1;
+      } else {
+        serbeststok = 0;
+      }
+      if (this.requestData.rezerveStok == true) {
+        rezerveStok = 1;
+      } else {
+        rezerveStok = 0;
+      }
+      if (this.requestData.isemirleri == true) {
+        isemirleri = 1;
+      } else {
+        isemirleri = 0;
+      }
+      if (this.requestData.satinalmaTalepleri == true) {
+        satinalmaTalepleri = 1;
+      } else {
+        satinalmaTalepleri = 0;
+      }
+      if (this.requestData.satinalmaSiparisleri == true) {
+        satinalmaSiparisleri = 1;
+      } else {
+        satinalmaSiparisleri = 0;
+      }
+      if (this.requestData.siparisler == true) {
+        siparisler = 1;
+      } else {
+        siparisler = 0;
+      }
+      if (this.requestData.guvenliStok == true) {
+        guvenliStok = 1;
+      } else {
+        guvenliStok = 0;
+      }
+      if (this.requestData.mpsIhtiyac == true) {
+        mpsIhtiyac = 1;
+      } else {
+        mpsIhtiyac = 0;
+      }
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -450,6 +537,15 @@ export default {
       });
       this.$vs.loading();
       this.kriterler1 = {
+        metin1: this.requestData.siparisNo, // Sipariş numarası
+        metin2: serbeststok.toString(), // Serbest stokları dikkate al
+        metin3: rezerveStok.toString(), // Rezerve stokları dikkate al
+        metin4: isemirleri.toString(), // İş emirlerini dikkate al
+        metin5: satinalmaTalepleri.toString(), // satinalma taleplerini dikkate al
+        metin6: satinalmaSiparisleri.toString(), // satinalma siparişlerini dikkate al
+        metin7: siparisler.toString(), // Siparişler
+        metin8: guvenliStok.toString(), // Güvenli stok
+        metin9: mpsIhtiyac.toString(), // MPS ihtiyaç
         queryKey: "IhtiyacPlanlama"
       };
       await this.$http
@@ -463,6 +559,9 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
+            this.requestData.siparisNo = "";
+          } else {
             this.$vs.loading.close();
           }
         })
