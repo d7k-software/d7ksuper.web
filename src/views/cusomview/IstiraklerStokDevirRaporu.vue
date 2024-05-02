@@ -525,6 +525,7 @@ export default {
       satirlar.forEach(or => {
         or.INGILTERESTOK = 0;
         or.INGILTEREHIZ = 0;
+        or.INGILTERESURE = 0;
 
         this.ingiltereStoklar
           .filter(
@@ -536,6 +537,16 @@ export default {
               s.KOD == or.KOD5
           )
           .forEach(item => (or.INGILTERESTOK += item.MIKTAR));
+        this.ingiltereStoklar
+          .filter(
+            s =>
+              s.KOD == or.KOD ||
+              s.KOD == or.KOD2 ||
+              s.KOD == or.KOD3 ||
+              s.KOD == or.KOD4 ||
+              s.KOD == or.KOD5
+          )
+          .forEach(item => (or.INGILTERESURE += item.SURE));
 
         this.ingiltereSatislar
           .filter(
@@ -657,7 +668,8 @@ export default {
             MIKTAR: or.LABST._text - or.OMENG._text,
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
-            BIRIM: or.MEINS._text
+            BIRIM: or.MEINS._text,
+            SURE: or.SURE._text
           };
           ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
         });
@@ -673,6 +685,7 @@ export default {
     },
     async raporGuncelle() {
       var jsonData = JSON.stringify(this.dataSource);
+      console.log(this.dataSource);
       let newRecordRequest = {
         id: this.updateId,
         REFTEXT01: "RAPORSONUCU",

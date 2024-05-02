@@ -516,7 +516,7 @@ export default {
           .insert(or)
           .then(() => this.dataSource.reload());
       });
-      console.log(this.columns);
+      //console.log(this.columns);
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       //this.$vs.loading.close();
     },
