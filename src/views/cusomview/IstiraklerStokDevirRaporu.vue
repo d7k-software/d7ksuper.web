@@ -82,8 +82,31 @@
               caption="İngiltere"
               :allow-editing="false"
               :allow-filtering="false"
+              cell-template="ingiltereSureTemp"
             />
           </DxColumn>
+          <template #ingiltereSureTemp="{ data }">
+            <div>
+              <div
+                style="color: #000; background-color: #61CC80"
+                v-if="data.data.INGILTERESURE < 30 && data.data.INGILTERESURE > 0"
+              >
+                <b>{{data.data.INGILTERESTOK}}</b>
+              </div>
+              <div
+                style="color: #000; background-color: yellow"
+                v-if="data.data.INGILTERESURE >= 31 && data.data.INGILTERESURE <= 60"
+              >
+                <b>{{data.data.INGILTERESTOK}}</b>
+              </div>
+              <div
+                style="color: #000; background-color: #F3686D"
+                v-if="data.data.INGILTERESURE >= 61"
+              >
+                <b>{{data.data.INGILTERESTOK}}</b>
+              </div>
+            </div>
+          </template>
 
           <DxColumn
             format="#,##0"
