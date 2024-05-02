@@ -74,21 +74,18 @@
             <DxDataGrid
               :data-source="dataSource"
               width="100%"
-              height="83vh"
-              :word-wrap-enabled="false"
+              height="85vh"
+              :word-wrap-enabled="true"
               :columns="columns"
               :show-borders="true"
-              :show-row-lines="true"
-              :row-alternation-enabled="true"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :column-auto-width="true"
               :remote-operations="false"
               column-resizing-mode="widget"
               :column-min-width="50"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
             >
-              <DxPaging :enabled="false" />
-              <!-- :page-size="15" -->
+              <DxPaging :page-size="20" />
               <DxPager
                 :show-page-size-selector="true"
                 :allowed-page-sizes="pageSizes"
@@ -106,8 +103,9 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxGrouping :auto-expand-all="true" />
+              <DxGrouping :auto-expand-all="true" :context-menu-enabled="true" />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxSortByGroupSummaryInfo summary-item="count" />
               <DxSummary>
                 <DxTotalItem
                   column="SF_MIKTAR"
@@ -192,7 +190,8 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling
+  DxScrolling,
+  DxSortByGroupSummaryInfo
 } from "devextreme-vue/data-grid";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -210,9 +209,14 @@ import DateBox from "devextreme/ui/date_box";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
 
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 export default {
   props: ["url", "comp"],
   components: {
+    DxSortByGroupSummaryInfo,
+    DataSource,
+    ArrayStore,
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -373,7 +377,7 @@ export default {
         },
         {
           visibleIndex: 12,
-          caption: "İşlemler",
+          caption: " ",
           width: 140,
           visible: true,
           fixed: true,
@@ -465,7 +469,12 @@ export default {
       return moment(newDate).format("YYYY-MM-DD");
     },
     async ListeleClick2() {
-      this.dataSource = null;
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
       var orgu = "1 = 1 ";
       if (this.stokkodu != "") {
         orgu =
@@ -498,8 +507,16 @@ export default {
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
-      this.dataSource = JSON.parse(response.data.data.dataJson);
+      //this.dataSource = JSON.parse(response.data.data.dataJson);
+      var satirlar = JSON.parse(response.data.data.dataJson);
 
+      satirlar.forEach(or => {
+        this.dataSource
+          .store()
+          .insert(or)
+          .then(() => this.dataSource.reload());
+      });
+      console.log(this.columns);
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       //this.$vs.loading.close();
     },
@@ -518,13 +535,24 @@ export default {
           element.maxWidth = column_custom_ref.maxWidth;
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
+
+        if (element.filterValue != undefined) {
+          element.filterValue = "";
+        }
+        if (element.selectedFilterOperation != undefined) {
+          element.selectedFilterOperation = "";
+        }
+        if (element.filterValues != undefined) {
+          element.filterValues = null;
+        }
       });
 
+      var json = JSON.stringify(state.columns);
       var compId = this.comp.key;
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns)
+        settingText: json
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -634,62 +662,6 @@ function dateConvert(deger) {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 
-
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-/* .dropbtn {
-  background-color: #04aa6d;
-  color: white;
-  padding: 16px;
-  font-size: 16px;
-  border: none;
-} */
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-/* Change color of dropdown links on hover */
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-
-
+  
 
 

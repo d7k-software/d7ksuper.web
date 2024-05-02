@@ -1247,7 +1247,7 @@ export default {
         componentKey: compId,
         settingText: JSON.stringify(state.columns)
       };
-      console.log(request.settingText);
+      //console.log(request.settingText);
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
         request
