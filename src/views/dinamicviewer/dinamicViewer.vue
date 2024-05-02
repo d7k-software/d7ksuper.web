@@ -636,6 +636,11 @@
     />
     <ihtiyac-planlama v-if="type == 0 && comp.key == 'IhtiyacPlanlama'" :comp="comp" />
 
+    <uretime-masraf-paylari-dagitimi
+      v-if="type == 0 && comp.key == 'UretimeMasrafPaylariDagitimi'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -767,6 +772,10 @@ export default {
 
     // D7K Sayfaları
 
+    "uretime-masraf-paylari-dagitimi": () =>
+      import(
+        /*webpackChunkName:"UretimeMasrafPaylariDagitimi"*/ "../cusomview/UretimeMasrafPaylariDagitimi.vue"
+      ),
     "ihtiyac-planlama": () =>
       import(
         /*webpackChunkName:"IhtiyacPlanlama"*/ "../cusomview/IhtiyacPlanlama.vue"

@@ -35,6 +35,7 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
+          :word-wrap-enabled="true"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -77,6 +78,12 @@
             data-field="ADETMIKTAR"
             caption="Adet\Miktar"
             :width="110"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="B_MASRF_DGTM_KATS1"
+            caption="Masraf Dağıtım Katsayısı"
+            :width="140"
             :allow-editing="false"
           />
 
@@ -434,17 +441,24 @@
       </div>
 
       <div class="vx-row" style="margin-top: 50px">
-        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-input
+            label="Masraf Dağıtım Katsayısı"
+            type="number"
+            v-model="stokEkstra.masrafDagitim"
+            class="w-full"
+          />
+        </div>
         <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-4/12">
           <vs-button
             color="success"
-            style="margin-bottom: 10px;float right !important"
+            style="float right !important"
             icon-pack="feather"
             icon="icon-plus"
-            class="lg:w-full"
+            class="lg:w-full mt-6"
             @click="yeniStokekleKaydet()"
-          >Ekle</vs-button>
+          >Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -564,7 +578,8 @@ export default {
         yukseklik: 0,
         hacim: 0,
         agirlik: 0,
-        adetMiktar: 0
+        adetMiktar: 0,
+        masrafDagitim: 0
       }
     };
   },
@@ -632,7 +647,8 @@ export default {
         yukseklik: 0,
         hacim: 0,
         agirlik: 0,
-        adetMiktar: 0
+        adetMiktar: 0,
+        masrafDagitim: 0
       };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
@@ -840,6 +856,10 @@ export default {
         notify("Adet Miktar bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
+      if (this.stokEkstra.masrafDagitim == null) {
+        notify("Masraf Dağıtım katsayı bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
 
       this.$vs.loading();
 
@@ -859,7 +879,8 @@ export default {
         EN: this.stokEkstra.en,
         AGIRLIK: this.stokEkstra.agirlik,
         BUTTON: this.nerden,
-        ADETMIKTAR: this.stokEkstra.adetMiktar
+        ADETMIKTAR: this.stokEkstra.adetMiktar,
+        MASRAFKATSAYI: this.stokEkstra.masrafDagitim
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -955,7 +976,7 @@ export default {
 
     /* aksiyon içerisindeki düzenle butonu */
     async stokDuzenle(deger) {
-      console.log(deger);
+      // console.log(deger);
       this.nerden = "DUZENLE";
       this.stokKoduDisable = true;
       this.stoklar.ID = deger.data.ID;
@@ -969,6 +990,7 @@ export default {
       this.stokEkstra.boy = deger.data.BOY;
       this.stokEkstra.hacim = deger.data.HACIM;
       this.stokEkstra.en = deger.data.EN;
+      this.stokEkstra.masrafDagitim = deger.data.B_MASRF_DGTM_KATS1;
       this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
       this.getGrupkod2(deger.data.GK_2 !== "" ? deger.data.GK_2 : null);
       this.getGrupkod3(deger.data.GK_3 !== "" ? deger.data.GK_3 : null);

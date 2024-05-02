@@ -364,7 +364,13 @@
 
           <DxColumn :width="250" data-field="KOD" caption="Stok Kodu" :allow-editing="false"></DxColumn>
           <DxColumn data-field="KOD_STOK00_AD" caption="Stok Adı" :allow-editing="false"></DxColumn>
-          <DxColumn :width="320" data-field="NOTE0" caption="Açıklama" :allow-editing="true"></DxColumn>
+          <DxColumn
+            :width="320"
+            data-field="NOTE0"
+            caption="Açıklama"
+            :allow-editing="true"
+            cssClass="ColumnsAutomatic"
+          ></DxColumn>
           <DxColumn
             :width="250"
             data-field="SF_MIKTAR"
@@ -372,6 +378,7 @@
             alignment="right"
             format="#,##0.###"
             data-type="number"
+            cssClass="ColumnsAutomatic"
           ></DxColumn>
           <DxColumn :width="120" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
           <DxColumn
@@ -382,6 +389,7 @@
             format="dd/MM/yyyy"
             :allow-editing="true"
             :visible="true"
+            cssClass="ColumnsAutomatic"
           />
           <DxColumn
             :width="120"
@@ -651,6 +659,20 @@ export default {
   },
 
   methods: {
+    async satirİptal(satir) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Satır Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.dataSource.store().remove(satir.ID);
+          this.dataSource.reload();
+        }
+      });
+    },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
       this.aktifPopupBaslik = popupBaslik;
       this.aktifPopupTablo = popupTablo;
@@ -836,7 +858,7 @@ export default {
           KOD: or.KOD,
           KOD_STOK00_AD: or.KOD_STOK00_AD,
           SF_MIKTAR: or.SF_MIKTAR,
-          RTALEPEDILENTESTARIH: or.RTALEPEDILENTESTARIH,
+          RTALEPEDILENTESTARIH: this.formatDate(or.RTALEPEDILENTESTARIH),
           SF_SF_UNIT: or.SF_SF_UNIT,
           NOTE0: or.NOTE0
         };
@@ -886,7 +908,10 @@ export default {
                   title: "Başarılı",
                   text: "İşlem Başarılı"
                 });
-                this.EvrakYukle(this.STOK47E.EVRAKNO, "");
+                var cevap = JSON.parse(response.data.data);
+                notify("Kayıt Başarılı..!", "success", 2000);
+
+                this.EvrakYukle(cevap.data, "");
               }
             } else {
               console.log(response);
@@ -913,32 +938,70 @@ export default {
       }
     },
     async EvrakSil(deger) {
-      this.oncekievrakno = this.STOK47E.EVRAKNO;
-      var kriterler2 = {
-        ModulName: "STOK47",
-        DocNo: this.STOK47E.EVRAKNO
-      };
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: JSON.stringify(kriterler2),
-        MacroKey: "EvrakSil"
-      };
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
-        });
-      } else {
-        this.EkranTemizle();
+      if (this.STOK47E != null) {
+        if (this.STOK47E.EVRAKNO == "" || this.STOK47E.EVRAKNO == null) {
+          notify("Lütfen Evrak Seçiniz.!", "error", 2000);
+          return;
+        }
       }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var JsonParams = {
+            ModulName: "STOK47",
+            DocNo: this.STOK47E.EVRAKNO
+          };
+          var jsonconvert = JSON.stringify(JsonParams);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.$vs.loading.close();
+                this.EkranTemizle();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
+            });
+        }
+      });
     },
 
     async EkranTemizle() {
@@ -1158,77 +1221,11 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
-
-<style scoped>
-.options {
-  padding: 20px;
-  margin-top: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
+ <style type="text/css">
 .ColumnsAutomatic {
-  background-color: gray;
+  background-color: aliceblue;
 }
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
-  margin-top: 10px;
-}
-
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-.dropdown-content {
-  display: none;
-  position: absolute;
-  z-index: 1;
-}
-
-.dropdown-content a {
-  text-decoration: none;
-  display: block;
-}
-
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-</style>
-
-<style>
-#data-grid-demo {
-  min-height: 700px;
-}
-
-#gridDeleteSelected {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  margin: 1px;
-  top: 0;
-}
-
-#gridDeleteSelected .dx-button-text {
-  line-height: 0;
-}
-
-.options {
-  padding: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.caption {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.option {
-  width: 33%;
-  display: inline-block;
+.ColumnsAutomatic2 {
+  color: #303030;
 }
 </style>
