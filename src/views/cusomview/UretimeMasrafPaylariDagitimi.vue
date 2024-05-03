@@ -48,7 +48,7 @@
 
           <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
-              color="danger"
+              color="success"
               class="w-full"
               style="height: 83px; padding: 0"
               @click="temizle()"
@@ -60,21 +60,9 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-2/12">
+      <div class="vx-col w-full sm:w-1/12">
         <div class="vx-row" style>
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="success"
-              class="w-full"
-              style="height: 83px; padding: 0"
-              @click="kaydet()"
-            >
-              <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet
-            </vs-button>
-          </div>
-
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          <div class="vx-col w-full" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="danger"
               class="w-full"
@@ -88,7 +76,7 @@
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-8/12">
+      <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row" style="margin: 0 !important">
           <div class="vx-col w-full lg:w-2/12">
             <vs-input label="Evrak No" v-model="RECL04.EVRAKNO" disabled class="w-full" />
@@ -142,7 +130,7 @@
                   :show-row-lines="true"
                   :show-borders="true"
                   :column-auto-width="true"
-                  :word-wrap-enabled="false"
+                  :word-wrap-enabled="true"
                   :row-alternation-enabled="true"
                   :allow-column-reordering="true"
                   :allow-column-resizing="true"
@@ -241,7 +229,7 @@
                   :show-row-lines="true"
                   :show-borders="true"
                   :column-auto-width="true"
-                  :word-wrap-enabled="false"
+                  :word-wrap-enabled="true"
                   :row-alternation-enabled="true"
                   :allow-column-reordering="true"
                   :allow-column-resizing="true"
@@ -270,26 +258,43 @@
                   <DxGroupPanel :visible="false" />
                   <DxGrouping :auto-expand-all="false" />
                   <DxColumn data-field="ID" caption="ID" :visible="false" />
-                  <DxColumn
-                    :width="180"
-                    data-field="MASRAF_TIPI"
-                    caption="Masraf Tipi"
-                    :allow-editing="false"
-                  />
-                  <DxColumn
-                    data-field="DAGITIM_KOD"
-                    caption="Dağıtım Anahtarı"
-                    :allow-editing="false"
-                  />
-
+                  <DxColumn data-field="code" caption="Stok Kodu" :allow-editing="false" />
+                  <DxColumn data-field="code_stok00_ad" caption="Stok Adı" :allow-editing="false" />
                   <DxColumn
                     :width="140"
-                    data-field="TL_TUTAR"
-                    caption="Dağıtılacak Tutar"
+                    data-field="sf_stok_miktar"
+                    caption="Stok Miktarı"
                     alignment="right"
                     format="#,##0.###"
                     data-type="number"
+                    :allow-editing="false"
                   ></DxColumn>
+                  <DxColumn
+                    :width="140"
+                    data-field="s00_masrf_dagtm_ks1"
+                    caption="Masraf Dağıtım Sayısı"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="140"
+                    data-field="masrafpayi_01"
+                    caption="Masraf Payı"
+                    alignment="right"
+                    format="#,##0.##"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    data-field="tarih"
+                    caption="Tarih"
+                    data-type="date"
+                    format="dd/MM/yyyy"
+                    :width="120"
+                    :allow-editing="false"
+                  />
                 </DxDataGrid>
               </div>
             </div>
@@ -374,27 +379,133 @@ export default {
   },
 
   methods: {
+    // makroya gönderirken nerden gittiğimi anlamak için
+    // 1 - KAYDET 2- HESAPLA 3 - HESAPLA - ÜRETİM FİŞLERİNE DAĞIT
     async hesapla() {
-      console.log(this.RECL04);
-      console.log(this.dataSource.store()._array);
+      const uData = JSON.parse(localStorage.getItem("UserData"));
+      var orders = this.dataSource.store()._array;
+      const req = [];
+      orders.forEach(or => {
+        const reqItem = {
+          YONTEM: or.YONTEM,
+          ENDEKS: or.ENDEKS,
+          TUTAR: or.TUTAR,
+          TRNUM: or.TRNUM
+        };
+        req.push(reqItem);
+      });
       var json = {
         EVRAKNO: this.RECL04.EVRAKNO,
         NOTES: this.RECL04.NOTES,
         TARIH1: moment(this.RECL04.TARIH1).format("DD/MM/YYYY"),
-        TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY")
+        TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY"),
+        SATIRLAR: req,
+        STATU: 2, //,
+        D7KUSER: uData.erpUserName
       };
+      // this.$vs.loading();
+
       var jsonconvert = JSON.stringify(json);
+      //  console.log(jsonconvert);
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "HataTest"
+        MacroKey: "RECL04Olustur"
       };
+
+      try {
+        this.$vs.dialog({
+          color: "success",
+          title: "Bildirim",
+          text: "Hesaplama başladı. Bitince tarafınıza bildirim gelecek.",
+          acceptText: "Tamam",
+          accept: null
+        });
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(async response => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+
+                return;
+              } else {
+                this.$vs.loading.close();
+              }
+            } else {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                color: "success",
+                title: "Başarılı",
+                text: "İşlem Başarılı"
+              });
+              this.temizle();
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Web Hatası",
+          text:
+            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
+    },
+    async dagitimSonucu(satirlar) {
+      this.dataSource2 = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      satirlar.forEach(or => {
+        this.dataSource2
+          .store()
+          .insert(or)
+          .then(() => this.dataSource2.reload());
+      });
+
+      this.tabIndex = 1;
+    },
+    async fislereDagit() {
+      var orders = this.dataSource.store()._array;
+      const req = [];
+      orders.forEach(or => {
+        const reqItem = {
+          YONTEM: or.YONTEM,
+          ENDEKS: or.ENDEKS,
+          TUTAR: or.TUTAR,
+          TRNUM: or.TRNUM
+        };
+        req.push(reqItem);
+      });
+      var json = {
+        EVRAKNO: this.RECL04.EVRAKNO,
+        NOTES: this.RECL04.NOTES,
+        TARIH1: moment(this.RECL04.TARIH1).format("DD/MM/YYYY"),
+        TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY"),
+        SATIRLAR: req,
+        STATU: 3 //
+      };
+
+      var jsonconvert = JSON.stringify(json);
+      //  console.log(jsonconvert);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "RECL04Olustur"
+      };
+      this.$vs.loading();
 
       try {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then(response => {
+          .then(async response => {
             if (response.status == 200) {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
@@ -407,6 +518,7 @@ export default {
                 });
                 return;
               } else {
+                // var cevap = JSON.parse(response.data.data);
                 this.$vs.loading.close();
                 this.$vs.notify({
                   color: "success",
@@ -439,7 +551,6 @@ export default {
         });
       }
     },
-    async fislereDagit() {},
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -564,6 +675,7 @@ export default {
           key: "ID"
         })
       });
+      this.tabIndex = 0;
       this.RECL04.EVRAKNO = "";
       this.RECL04.NOTES = "";
       this.RECL04.TARIH1 = moment(new Date()).format("DD/MM/YYYY");
@@ -727,6 +839,7 @@ export default {
             });
           });
       }
+      this.$vs.loading.close();
     },
     async EvrakSil() {
       if (this.RECL04 != null) {

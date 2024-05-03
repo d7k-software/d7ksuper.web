@@ -370,6 +370,8 @@ export default {
         {
           visibleIndex: 11,
           dataType: "number",
+          caption: "Durum",
+          dataField: "Durum",
           visible: true,
           width: 60,
           dataType: "string",
@@ -377,7 +379,8 @@ export default {
         },
         {
           visibleIndex: 12,
-          caption: " ",
+          caption: "İşlemler",
+          dataField: "İşlemler",
           width: 140,
           visible: true,
           fixed: true,
@@ -548,6 +551,7 @@ export default {
       });
 
       var json = JSON.stringify(state.columns);
+
       var compId = this.comp.key;
       var request = {
         userId: "0",
@@ -563,7 +567,9 @@ export default {
       var settings = await this.$http.get(
         "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
       );
+
       var columsData = settings.data.data.settingText;
+
       if (columsData != "") {
         this.columns = eval(columsData);
       }
