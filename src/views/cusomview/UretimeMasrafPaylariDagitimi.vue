@@ -400,8 +400,8 @@ export default {
         TARIH1: moment(this.RECL04.TARIH1).format("DD/MM/YYYY"),
         TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY"),
         SATIRLAR: req,
-        STATU: 2, //,
-        D7KUSER: uData.erpUserName
+        STATU: 2, 
+        D7KUSER: uData.email
       };
       // this.$vs.loading();
 
@@ -472,6 +472,7 @@ export default {
       this.tabIndex = 1;
     },
     async fislereDagit() {
+      const uData = JSON.parse(localStorage.getItem("UserData"));
       var orders = this.dataSource.store()._array;
       const req = [];
       orders.forEach(or => {
@@ -489,7 +490,8 @@ export default {
         TARIH1: moment(this.RECL04.TARIH1).format("DD/MM/YYYY"),
         TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY"),
         SATIRLAR: req,
-        STATU: 3 //
+        STATU: 3, //
+        D7KUSER: uData.email
       };
 
       var jsonconvert = JSON.stringify(json);
@@ -500,43 +502,34 @@ export default {
         JsonParams: jsonconvert,
         MacroKey: "RECL04Olustur"
       };
-      this.$vs.loading();
 
       try {
+        this.$vs.dialog({
+          color: "success",
+          title: "Bildirim",
+          text: "Hesaplama ve Dağıtım başladı. Bitince tarafınıza bildirim gelecek.",
+          acceptText: "Tamam",
+          accept: null
+        });
         await this.$http
           .post("Com/RunMacroWithAuth", request)
           .then(async response => {
             if (response.status == 200) {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Makro Hatası",
-                  text: response.data.message,
-                  acceptText: "Kapat",
-                  accept: null
-                });
+
                 return;
               } else {
-                // var cevap = JSON.parse(response.data.data);
                 this.$vs.loading.close();
-                this.$vs.notify({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "İşlem Başarılı"
-                });
-                this.temizle();
               }
             } else {
-              console.log(response);
-              // Api dönüş hatasına bakıcam
               this.$vs.loading.close();
-              this.$vs.dialog({
-                color: "danger",
-                title: "Api Hatası",
-                text: response.data.message,
-                position: "top-center"
+              this.$vs.notify({
+                color: "success",
+                title: "Başarılı",
+                text: "İşlem Başarılı"
               });
+              this.temizle();
             }
           });
       } catch {
