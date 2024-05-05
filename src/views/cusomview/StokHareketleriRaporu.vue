@@ -28,13 +28,8 @@
             </div>
 
             <div class="vx-col w-full">
-              <DxDateBox
-                :value="now"
-                type="date"
-                v-model="tarih1"
-                style="width: 85% !important"
-                :format="kriterDateFormat"
-              />
+              <DxDateBox :value="now" type="date" v-model="tarih1" style="width: 85% !important"
+                :format="kriterDateFormat" />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full">
@@ -44,22 +39,13 @@
             </div>
 
             <div class="vx-col w-full">
-              <DxDateBox
-                :value="now"
-                type="date"
-                v-model="tarih2"
-                style="width: 85% !important"
-                :format="kriterDateFormat"
-              />
+              <DxDateBox :value="now" type="date" v-model="tarih2" style="width: 85% !important"
+                :format="kriterDateFormat" />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <vs-button
-              v-if="maliyetAktif==true"
-              class="w-full mt-6"
-              color="danger"
-              @click="maliyetCalistir()"
-            >Maliyet Çalıştır</vs-button>
+            <vs-button v-if="maliyetAktif == true" class="w-full mt-6" color="danger" @click="maliyetCalistir()">Maliyet
+              Çalıştır</vs-button>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
             <vs-button class="w-full mt-6" @click="ListeleClick2()">Listele</vs-button>
@@ -71,33 +57,13 @@
         <!-- COL 2 -->
         <div class="vx-row mt-3">
           <div class="vx-col w-full">
-            <DxDataGrid
-              :data-source="dataSource"
-              width="100%"
-              height="85vh"
-              :word-wrap-enabled="true"
-              :columns="columns"
-              :show-borders="true"
-              :remote-operations="false"
-              column-resizing-mode="widget"
-              :column-min-width="50"
-              :allow-column-reordering="true"
-              :allow-column-resizing="true"
-              :column-auto-width="true"
-            >
+            <DxDataGrid :data-source="dataSource" width="100%" height="85vh" :word-wrap-enabled="true" :columns="columns"
+              :show-borders="true" :remote-operations="false" column-resizing-mode="widget" :column-min-width="50"
+              :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true">
               <DxPaging :page-size="20" />
-              <DxPager
-                :show-page-size-selector="true"
-                :allowed-page-sizes="pageSizes"
-                :show-info="true"
-              />
+              <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
               <DxColumnFixing :enabled="true" />
-              <DxStateStoring
-                :enabled="true"
-                type="custom"
-                storage-key="storage"
-                :customSave="saveLayout"
-              />
+              <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
               <DxColumnChooser :enabled="true" />
               <DxGroupPanel :visible="true" />
               <DxHeaderFilter :visible="true" />
@@ -107,59 +73,29 @@
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxSortByGroupSummaryInfo summary-item="count" />
               <DxSummary>
-                <DxTotalItem
-                  column="SF_MIKTAR"
-                  value-format="#,##0.###"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
-                <DxTotalItem
-                  column="TL_TUTAR"
-                  value-format="#,##0.##"
-                  summary-type="sum"
-                  display-format="{0}"
-                  alignment="right"
-                />
+                <DxTotalItem column="SF_MIKTAR" value-format="#,##0.###" summary-type="sum" display-format="{0}"
+                  alignment="right" />
+                <DxTotalItem column="TL_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
+                  alignment="right" />
               </DxSummary>
 
               <template #KartTemplate="{ data }">
                 <div class="flex flex-wrap">
                   <vx-tooltip text="Sil">
-                    <vs-button
-                      :disabled="evrakSilmeYetkisi!='Evet'"
-                      style="margin-left: 5px"
-                      radius
-                      color="danger"
-                      type="filled"
-                      icon-pack="feather"
-                      icon="icon-delete"
-                      @click="deleteLabel(data.data)"
-                    ></vs-button>
+                    <vs-button :disabled="evrakSilmeYetkisi != 'Evet'" style="margin-left: 5px" radius color="danger"
+                      type="filled" icon-pack="feather" icon="icon-delete" @click="deleteLabel(data.data)"></vs-button>
                   </vx-tooltip>
                 </div>
               </template>
               <template #MaliyetTemplate="{ data }">
                 <div class="flex flex-wrap">
                   <vx-tooltip text="Maliyet Çalıştırılmış">
-                    <vs-button
-                      v-if="data.data.TLMALIYETOK=='D'"
-                      color="success"
-                      size="small"
-                      type="filled"
-                      icon-pack="feather"
-                      icon="icon-check"
-                    ></vs-button>
+                    <vs-button v-if="data.data.TLMALIYETOK == 'D'" color="success" size="small" type="filled"
+                      icon-pack="feather" icon="icon-check"></vs-button>
                   </vx-tooltip>
                   <vx-tooltip text="Henüz Maliyet Çalıştırılmamış">
-                    <vs-button
-                      v-if="data.data.TLMALIYETOK!='D'"
-                      color="black"
-                      type="filled"
-                      size="small"
-                      icon-pack="feather"
-                      icon="icon-check"
-                    ></vs-button>
+                    <vs-button v-if="data.data.TLMALIYETOK != 'D'" color="black" type="filled" size="small"
+                      icon-pack="feather" icon="icon-check"></vs-button>
                   </vx-tooltip>
                 </div>
               </template>
@@ -296,7 +232,7 @@ export default {
           visibleIndex: 2,
           dataField: "TARIH",
           name: "TARIH",
-          dataType: "string",
+          dataType: "date",
           visible: true,
           format: "dd/MM/yyyy",
           caption: "Tarih"
@@ -358,8 +294,35 @@ export default {
           visible: true,
           caption: "Birim"
         },
+
         {
           visibleIndex: 10,
+          dataField: "OR_TUTAR",
+          dataType: "number",
+          visible: true,
+          width: 100,
+          format: "#,##0.###",
+          caption: "Tutar"
+        },
+        {
+          visibleIndex: 11,
+          dataField: "PUNIT",
+          name: "PUNIT",
+          dataType: "string",
+          visible: true,
+          caption: "Para Birimi"
+        },
+        {
+          visibleIndex: 12,
+          dataField: "TL_FIYAT",
+          dataType: "number",
+          visible: true,
+          width: 100,
+          format: "#,##0.### ₺",
+          caption: "Birim Maliyet"
+        },
+        {
+          visibleIndex: 13,
           dataField: "TL_TUTAR",
           dataType: "number",
           visible: true,
@@ -368,7 +331,16 @@ export default {
           caption: "Maliyet"
         },
         {
-          visibleIndex: 11,
+          visibleIndex: 14,
+          dataField: "TL_NONMIKTARTUTAR",
+          dataType: "number",
+          visible: true,
+          width: 100,
+          format: "#,##0.### ₺",
+          caption: "Gider"
+        },
+        {
+          visibleIndex: 15,
           dataType: "number",
           caption: "Durum",
           dataField: "Durum",
@@ -378,7 +350,7 @@ export default {
           cellTemplate: "MaliyetTemplate"
         },
         {
-          visibleIndex: 12,
+          visibleIndex: 16,
           caption: "İşlemler",
           dataField: "İşlemler",
           width: 140,

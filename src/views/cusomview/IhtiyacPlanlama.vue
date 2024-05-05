@@ -20,7 +20,7 @@
           <div class="vx-col w-full justify-content-start">
             <DxCheckBox
               style="float:left"
-              :value.sync="requestData.guvenliStok"
+              :value.sync="requestData.guvenlikStogu"
               text="Güvenlik Stoğu"
             />
           </div>
@@ -473,7 +473,7 @@ export default {
         satinalmaTalepleri: true,
         satinalmaSiparisleri: true,
         siparisler: false,
-        guvenliStok: false,
+        guvenlikStogu: false,
         mpsIhtiyac: false
       }
     };
@@ -486,7 +486,7 @@ export default {
       var satinalmaTalepleri = 0;
       var satinalmaSiparisleri = 0;
       var siparisler = 0;
-      var guvenliStok = 0;
+      var guvenlikStogu = 0;
       var mpsIhtiyac = 0;
 
       if (this.requestData.serbestStok == true) {
@@ -519,10 +519,10 @@ export default {
       } else {
         siparisler = 0;
       }
-      if (this.requestData.guvenliStok == true) {
-        guvenliStok = 1;
+      if (this.requestData.guvenlikStogu == true) {
+        guvenlikStogu = 1;
       } else {
-        guvenliStok = 0;
+        guvenlikStogu = 0;
       }
       if (this.requestData.mpsIhtiyac == true) {
         mpsIhtiyac = 1;
@@ -544,7 +544,7 @@ export default {
         metin5: satinalmaTalepleri.toString(), // satinalma taleplerini dikkate al
         metin6: satinalmaSiparisleri.toString(), // satinalma siparişlerini dikkate al
         metin7: siparisler.toString(), // Siparişler
-        metin8: guvenliStok.toString(), // Güvenli stok
+        metin8: guvenlikStogu.toString(), // Güvenlik stok
         metin9: mpsIhtiyac.toString(), // MPS ihtiyaç
         queryKey: "IhtiyacPlanlama"
       };
@@ -560,7 +560,6 @@ export default {
                 .then(() => this.dataSource.reload());
             });
             this.$vs.loading.close();
-            this.requestData.siparisNo = "";
           } else {
             this.$vs.loading.close();
           }
