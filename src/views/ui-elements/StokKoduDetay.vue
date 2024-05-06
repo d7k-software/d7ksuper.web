@@ -21,6 +21,7 @@
             :style="stylePopup"
             class="vs-popup--close vs-popup--close--icon"
             @click="close"
+          
           />
         </header>
         <div
@@ -28,9 +29,84 @@
           :class="classContent"
           class="vs-popup--content"
         >
+         <div class="vs-row">
+            <div class="vs-col w-full lg:w-10/12"><vs-input ></vs-input> </div>
+            <div class="vs-col w-full lg:w-2/12">    
+             <vs-button color="success" class="w-full" style="float:right" @click="dataGetir()" >Bilgileri Getir</vs-button>
+            </div>
+          </div>
           <div class="vs-row">
             <div class="vs-col w-full">
-             selam 
+            <DxDataGrid
+            :data-source="dataSource"            
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"        
+          > 
+            <DxPaging :page-size="50" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" /> 
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />         
+           
+            <DxColumn data-field="BOLUM" caption="Bölüm" :allow-editing="false" />
+            <DxColumn
+              data-field="TALEP_EDEN"
+              caption="Talep Eden"
+              :width="120"
+              :allow-editing="false"
+            />
+
+            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn
+              :width="90"
+              data-field="MIKTAR"
+              format="#,##0.###"
+              alignment="right"
+              data-type="number"
+              :allow-editing="false"
+              caption="Miktar"
+            />
+            <DxColumn
+              :width="90"
+              data-field="KAPANAN"
+              format="#,##0.###"
+              alignment="right"
+              data-type="number"
+              :allow-editing="false"
+              caption="Kapanan"
+            />
+            <DxColumn
+              :width="90"
+              data-field="BAKIYE"
+              format="#,##0.###"
+              alignment="right"
+              data-type="number"
+              :allow-editing="false"
+              caption="Bakiye"
+            />
+
+            <DxColumn data-field="BIRIM" caption="Birim" :width="120" :allow-editing="false" />
+            <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
+            <DxColumn data-field="ARTNO" caption="ArtNo" :allow-editing="false" :visible="false" />
+            </DxDataGrid>
             </div>
           </div>
         </div>
@@ -53,6 +129,8 @@ import {
   DxFilterRow,
   DxHeaderFilter,
   DxFilterPanel,
+  DxColumnChooser,
+  DxColumnFixing
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -62,9 +140,6 @@ import _color from "../../components/color.js";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import { DxToast } from "devextreme-vue/toast";
-import notify from "devextreme/ui/notify";
-import axios from "axios";
-import etiketServisi from "../../etiketServisi.js";
 import moment from "moment";
 export default {
   components: {
@@ -84,100 +159,108 @@ export default {
     DxFilterRow,
     DxHeaderFilter,
     DxFilterPanel,
-    moment,
+    DxColumnChooser,
+    DxColumnFixing,
+    moment
   },
   data() {
     return {
-      componentKey:"",
-      seciliSatirDatasi:null
+      compKey: "",
+      seciliSatirDatasi: null,
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      })
     };
   },
   name: "StokKoduDetay",
   props: {
     color: {
       default: "primary",
-      type: String,
+      type: String
     },
     active: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     title: {
       default: "popup",
-      type: String,
+      type: String
     },
     buttonCloseHidden: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     fullscreen: {
-      default: false,
-      type: Boolean,
+      default: true,
+      type: Boolean
     },
     backgroundColor: {
       default: null,
-      type: String,
+      type: String
     },
     backgroundColorPopup: {
       default: "rgb(255,255,255)",
-      type: String,
+      type: String
     },
     styleContent: {
       default: null,
-      type: String,
+      type: String
     },
     classContent: {
       default: null,
-      type: String,
+      type: String
     },
     iconPack: {
       default: "material-icons",
-      type: String,
+      type: String
     },
     iconClose: {
       default: "close",
-      type: String,
+      type: String
     },
     compKey: {
       type: String,
-      default: "",
-    },
+      default: ""
+    }
   },
   computed: {
     styleHeader() {
       return {
-        color: _color.getColor(this.color, 1),
+        color: _color.getColor(this.color, 1)
       };
     },
     styleAfter() {
       return {
-        background: _color.getColor(this.color, 1),
+        background: _color.getColor(this.color, 1)
       };
     },
     styleCon() {
       return {
-        background: _color.getColor(this.backgroundColor, 1),
+        background: _color.getColor(this.backgroundColor, 1)
       };
     },
     stylePopup() {
       return {
-        background: _color.getColor(this.backgroundColorPopup, 1),
+        background: _color.getColor(this.backgroundColorPopup, 1)
       };
-    },
+    }
   },
   mounted() {
     this.insertBody();
   },
   created() {
-    emitter.on("StokDetaySatirDoldur", function (componentKey,satirDatasi) {
-      self.componentKey= componentKey;
-      self.seciliSatirDatasi= satirDatasi;
-
-      console.log(self.seciliSatirDatasi);
-      console.log(componentKey);
+    emitter.on("StokDetaySatirDoldur", function(componentKey, satirDatasi) {
+      self.compKey = componentKey;
+      self.seciliSatirDatasi = satirDatasi;
     });
   },
   methods: {
+    async dataGetir() {
+      this.seciliSatirDatasi = self.seciliSatirDatasi;
+    },
     giveColor(color) {
       return _color.rColor(color);
     },
@@ -202,27 +285,8 @@ export default {
     insertBody() {
       let elx = this.$refs.con;
       document.body.insertBefore(elx, document.body.firstChild);
-    },
-  },
+    }
+  }
 };
 </script>
-
-<style>
-#data-grid-demo {
-}
-#gridDeleteSelected {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  margin: 1px;
-  top: 0;
-}
-
-#gridDeleteSelected .dx-button-text {
-  line-height: 0;
-}
-
-#dx-overlay-wrapper dx-toast-wrapper {
-  z-index: 99999 !important;
-}
-</style>
+ 
