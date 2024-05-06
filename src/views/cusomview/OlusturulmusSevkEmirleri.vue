@@ -1038,7 +1038,7 @@ export default {
           key: "ID"
         })
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.acikkapali,
         queryKey: "OlusturulmusSevkEmirleriniGetir"

@@ -1139,7 +1139,7 @@ export default {
           key: "ID"
         })
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.sevkStatu == true ? "A" : "K",
         queryKey: "SevkEmriSiparisEvrakListele"
@@ -1147,14 +1147,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(async response => {
-          this.$vs.loading.close();
           if (response.status == 200) {
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı.",
-              color: "success",
-              position: "top-center"
-            });
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.kriterler2 = {
               queryKey: "SevkEmriStatuGetir"
@@ -1164,6 +1157,12 @@ export default {
               .then(response => {
                 this.$vs.loading.close();
                 if (response.status == 200) {
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "İşlem Başarılı.",
+                    color: "success",
+                    position: "top-center"
+                  });
                   var statuler = JSON.parse(response.data.data.dataJson);
                   satirlar.forEach(s => {
                     var sonuc = statuler.filter(
