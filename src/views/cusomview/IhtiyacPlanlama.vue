@@ -85,14 +85,29 @@
         </div>
       </div>
 
-      <div class="vx-col w-full lg:w-2/12 mt-6">
-        <vs-button
-          color="success"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="Listele()"
-        >Listele</vs-button>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <vs-button
+              color="success"
+              class="w-full"
+              icon-pack="feather"
+              icon="icon-refresh-ccw"
+              @click="Listele()"
+            >Listele</vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <vs-button
+              color="danger"
+              class="w-full"
+              icon-pack="feather"
+              icon="icon-grid"
+              @click="sendData()"
+            >Hesapla</vs-button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="vx-row mt-5">
@@ -111,6 +126,7 @@
           :word-wrap-enabled="true"
           height="78vh"
           :columns="columns"
+          @selection-changed="onSelectionChanged"
         >
           <DxEditing
             :allow-updating="false"
@@ -188,6 +204,93 @@
         </DxDataGrid>
       </div>
     </div>
+    <vs-popup
+      fullscreen
+      title="Sipariş Detay"
+      :active.sync="detayPopup"
+      style="z-index: 90 !important;background-color:grey;"
+    >
+      <div class="vx-row" style="z-index: 90 !important">
+        <div class="vx-col w-full" style="z-index: 90 !important">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="detaySource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="100"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+          >
+            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+            <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxColumn
+              :width="150"
+              data-field="KOD"
+              caption="Stok Kodu"
+              :allow-editing="false"
+              :visible="true"
+            ></DxColumn>
+
+            <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+            <DxColumn
+              cssClass="ColumnsColor"
+              data-field="NOTE0"
+              caption="Açıklama"
+              :allow-editing="false"
+            />
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="KAPANAN"
+              caption="Sevk Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="URTMIKTAR"
+              caption="Üretim Miktarı"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="URETIMBAKIYE"
+              caption="Üretim Bakiye"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="120"
+              data-field="SEVKBAKIYE"
+              caption="Sevk Bakiye"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+            ></DxColumn>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -321,7 +424,12 @@ export default {
           key: "ID"
         })
       }),
-
+      detaySource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
       columns: [
         {
           caption: "ID",
@@ -475,7 +583,9 @@ export default {
         siparisler: false,
         guvenlikStogu: false,
         mpsIhtiyac: false
-      }
+      },
+      detayPopup: false,
+      selectedRows: []
     };
   },
   methods: {
@@ -573,6 +683,81 @@ export default {
             position: "top-center"
           });
         });
+    },
+    async onSelectionChanged(e) {
+      this.selectedRows = e.selectedRowsData;
+    },
+    async sendData() {
+      var json = {
+        SIPARISNO: this.requestData.siparisNo,
+        SERBESTSTOK: this.requestData.serbestStok,
+        REZERVESTOK: this.requestData.rezerveStok,
+        ISEMIRLERI: this.requestData.isemirleri,
+        SATINALMATALEPLERI: this.requestData.satinalmaTalepleri,
+        SATINALMASIPARISLERI: this.requestData.satinalmaSiparisleri,
+        SIPARISLER: this.requestData.siparisler,
+        GUVENLIKSTOGU: this.requestData.guvenlikStogu,
+        MPSIHTIYAC: this.requestData.mpsIhtiyac,
+        SATIRLAR: this.selectedRows
+      };
+      var jsonconvert = JSON.stringify(json);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "IhtiyacPlanlamaDagitim"
+      };
+
+      try {
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Makro Hatası",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+                return;
+              } else {
+                this.$vs.loading.close();
+                var satirlar = JSON.parse(response.data.data);
+                console.log(satirlar);
+                // satirlar.forEach(or => {
+                //   this.detaySource
+                //     .store()
+                //     .insert(or)
+                //     .then(() => this.detaySource.reload());
+                // });
+              }
+            } else {
+              console.log(response);
+              // Api dönüş hatasına bakıcam
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Api Hatası",
+                text: response.data.message,
+                position: "top-center"
+              });
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Web Hatası",
+          text:
+            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
     }
   },
   created() {}

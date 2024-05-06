@@ -258,43 +258,128 @@
                   <DxGroupPanel :visible="false" />
                   <DxGrouping :auto-expand-all="false" />
                   <DxColumn data-field="ID" caption="ID" :visible="false" />
-                  <DxColumn data-field="code" caption="Stok Kodu" :allow-editing="false" />
-                  <DxColumn data-field="code_stok00_ad" caption="Stok Adı" :allow-editing="false" />
+
                   <DxColumn
-                    :width="140"
-                    data-field="sf_stok_miktar"
-                    caption="Stok Miktarı"
-                    alignment="right"
-                    format="#,##0.###"
-                    data-type="number"
+                    data-field="URTFISEVRAKNO"
+                    :width="110"
+                    caption="Üretim Fiş Evrakno"
                     :allow-editing="false"
-                  ></DxColumn>
+                  />
                   <DxColumn
-                    :width="140"
-                    data-field="s00_masrf_dagtm_ks1"
-                    caption="Masraf Dağıtım Sayısı"
-                    alignment="right"
-                    format="#,##0.###"
-                    data-type="number"
-                    :allow-editing="false"
-                  ></DxColumn>
-                  <DxColumn
-                    :width="140"
-                    data-field="masrafpayi_01"
-                    caption="Masraf Payı"
-                    alignment="right"
-                    format="#,##0.##"
-                    data-type="number"
-                    :allow-editing="false"
-                  ></DxColumn>
-                  <DxColumn
-                    data-field="tarih"
+                    data-field="TARIH"
                     caption="Tarih"
                     data-type="date"
                     format="dd/MM/yyyy"
-                    :width="120"
+                    :width="110"
                     :allow-editing="false"
                   />
+                  <DxColumn
+                    data-field="KOD"
+                    :width="130"
+                    caption="Stok Kodu"
+                    :allow-editing="false"
+                  />
+                  <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_01"
+                    caption="Masraf Payı 1"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_02"
+                    caption="Masraf Payı 2"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_02"
+                    caption="Masraf Payı 2"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_03"
+                    caption="Masraf Payı 3"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_04"
+                    caption="Masraf Payı 4"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="MASRAFPAYI_05"
+                    caption="Masraf Payı 5"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="S00_MASRF_DAGTM_KS1"
+                    caption="Dağıtım Katsayısı 1"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="S00_MASRF_DAGTM_KS2"
+                    caption="Dağıtım Katsayısı 2"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+
+                  <DxColumn
+                    :width="120"
+                    data-field="S00_MASRF_DAGTM_KS3"
+                    caption="Dağıtım Katsayısı 3"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="S00_MASRF_DAGTM_KS4"
+                    caption="Dağıtım Katsayısı 4"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
+                  <DxColumn
+                    :width="120"
+                    data-field="S00_MASRF_DAGTM_KS5"
+                    caption="Dağıtım Katsayısı 5"
+                    alignment="right"
+                    format="#,##0.###"
+                    data-type="number"
+                    :allow-editing="false"
+                  ></DxColumn>
                 </DxDataGrid>
               </div>
             </div>
@@ -400,7 +485,7 @@ export default {
         TARIH1: moment(this.RECL04.TARIH1).format("DD/MM/YYYY"),
         TARIH2: moment(this.RECL04.TARIH2).format("DD/MM/YYYY"),
         SATIRLAR: req,
-        STATU: 2, 
+        STATU: 2,
         D7KUSER: uData.email
       };
       // this.$vs.loading();
@@ -507,7 +592,8 @@ export default {
         this.$vs.dialog({
           color: "success",
           title: "Bildirim",
-          text: "Hesaplama ve Dağıtım başladı. Bitince tarafınıza bildirim gelecek.",
+          text:
+            "Hesaplama ve Dağıtım başladı. Bitince tarafınıza bildirim gelecek.",
           acceptText: "Tamam",
           accept: null
         });
@@ -810,6 +896,7 @@ export default {
                       .then(() => this.dataSource.reload());
                     this.$vs.loading.close();
                   });
+                  this.dagitimSatirlari();
                 })
                 .catch(er => {
                   this.$vs.loading.close();
@@ -833,6 +920,40 @@ export default {
           });
       }
       this.$vs.loading.close();
+    },
+    async dagitimSatirlari() {
+      this.dataSource2 = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      var kriterler1 = {
+        metin1: this.RECL04.EVRAKNO,
+        queryKey: "RECL04TDagitimSatirlariGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(resX => {
+          var degerT = JSON.parse(resX.data.data.dataJson);
+
+          degerT.forEach(or => {
+            this.dataSource2
+              .store()
+              .insert(or)
+              .then(() => this.dataSource2.reload());
+            this.$vs.loading.close();
+          });
+        })
+        .catch(er => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: er.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async EvrakSil() {
       if (this.RECL04 != null) {
