@@ -781,7 +781,7 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.barcodeCode.toString()
+            value: this.barcodeCode.trim()
           },
           {
             key: "@KRITER2",

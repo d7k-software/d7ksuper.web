@@ -129,7 +129,13 @@
         <PaletEtiketi></PaletEtiketi>
       </vs-tab>
     </vs-tabs>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="koliyazdirPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="koliyazdirPopup"
+      fullscreen
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-2/12 w-full">
           <span>Üretim Tarih</span>
@@ -795,7 +801,7 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.barcodeCode
+            value: this.barcodeCode.trim()
           },
           {
             key: "@KRITER2",
@@ -1291,10 +1297,14 @@ export default {
       }
     },
     changeDate() {
-      this.uretimBildir.sktDate = new Date(
-        this.uretimBildir.urtDate.getTime() +
-          this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
+      this.uretimBildir.sktDate.setMonth(
+        this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
       );
+      // this.uretimBildir.sktDate = new Date(
+      //   this.uretimBildir.urtDate.getTime() +
+      //     this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      // );
 
       this.lotFormatCikis();
     },

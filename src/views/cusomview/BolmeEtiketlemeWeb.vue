@@ -80,6 +80,10 @@
           <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" />
 
           <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" />
+          <DxColumn :width="40" data-field="LOCATION1" caption="L1" :allow-editing="false" />
+          <DxColumn :width="40" data-field="LOCATION2" caption="L2" :allow-editing="false" />
+          <DxColumn :width="40" data-field="LOCATION3" caption="L3" :allow-editing="false" />
+          <DxColumn :width="40" data-field="LOCATION4" caption="L4" :allow-editing="false" />
 
           <DxColumn
             data-field="SF_MIKTAR"

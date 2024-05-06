@@ -153,7 +153,7 @@
                     <vs-chip transparent color="#303030">Kapandı</vs-chip>
                   </div>
                   <div v-if="data.data.STATU == 'B'">
-                    <vs-chip transparent color="#303030">Üretime Ara Verildi</vs-chip>
+                    <vs-chip transparent color="#2DABFF">Üretime Ara Verildi</vs-chip>
                   </div>
                 </div>
               </template>
@@ -799,7 +799,12 @@
         </div>
       </b-tab>
       <!-- Üretim Kayıtları Etiket Kısmı -->
-      <b-tab title="Üretim Kayıtları" title-item-class="mytab" :disabled="yazdirtab">
+      <b-tab
+        title="Üretim Kayıtları"
+        title-item-class="mytab"
+        :disabled="yazdirtab"
+        @click="urtKayitlariClick()"
+      >
         <div class="vx-row w-full" style="margin-top: 15px">
           <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
           <div class="vx-col w-full lg:w-1/12" style="float: right">
@@ -1748,7 +1753,13 @@
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="koliyazdirPopup">
+    <vs-popup
+      class="holamundo"
+      fullscreen
+      title="Uyarı"
+      height="auto"
+      :active.sync="koliyazdirPopup"
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-2/12 w-full">
           <span>Üretim Tarih</span>
@@ -1812,6 +1823,24 @@
 
             <template>
               <tbody style="border: 1px solid #f8f8f8">
+                <vs-tr style="border: 1px solid #f8f8f8">
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <h5>UCANTAY STANDART KOLİ ETİKETİ KÜÇÜK 10X6</h5>
+                  </vs-td>
+
+                  <vs-td style="border: 1px solid #f8f8f8">
+                    <vs-button
+                      color="success"
+                      width="120px"
+                      @click="
+                        () => {
+                          selectedEtiket = 'UcantayYazdirKoliKucuk';
+                          yazdirKoliStandart(selectedEtiketRow);
+                        }
+                      "
+                    >Yazdır</vs-button>
+                  </vs-td>
+                </vs-tr>
                 <vs-tr style="border: 1px solid #f8f8f8">
                   <vs-td style="border: 1px solid #f8f8f8">
                     <h5>UCANTAY STANDART KOLİ ETİKETİ</h5>
@@ -3604,7 +3633,7 @@ export default {
         });
       }
     },
-    //Barkod çıkışı
+    //Barkod çıkışı Stok Yükleme
     async stokKontrolEt() {
       if (
         this.seciliSatir.OPERASYON == "" ||
@@ -4543,10 +4572,14 @@ export default {
     },
     //Üretim Gününü değiştirince otomatik hesap
     changeDate() {
-      this.uretimBildir.sktDate = new Date(
-        this.uretimBildir.urtDate.getTime() +
-          this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
+      this.uretimBildir.sktDate.setMonth(
+        this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
       );
+      // this.uretimBildir.sktDate = new Date(
+      //   this.uretimBildir.urtDate.getTime() +
+      //     this.uretimBildir.rafomur * 365 * 24 * 60 * 60 * 1000
+      // );
 
       this.lotFormatCikis();
     },
@@ -4904,10 +4937,15 @@ export default {
       }
 
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
-      this.uretimBildir.sktDate = new Date(
-        this.uretimBildir.urtDate.getTime() +
-          this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
+      this.uretimBildir.sktDate.setMonth(
+        this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
       );
+
+      // this.uretimBildir.sktDate = new Date(
+      //   this.uretimBildir.urtDate.getTime() +
+      //     this.uretimBildir.rafomur * 30 * 24 * 60 * 60 * 1000
+      // );
 
       await this.uretimbildirDataDoldur();
       this.tabIndex = 5;
@@ -6322,6 +6360,14 @@ export default {
     },
 
     // Üretim Kayıtları İstekleri Buradan Altta
+    async urtKayitlariClick() {
+      this.dataSourceEtiket = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+    },
 
     //Ucantay Standart Palet Etiketi
     async yazdirStandart(selectedEtiketRow) {
@@ -6666,7 +6712,10 @@ export default {
         data.BIRIM == null ? "" : data.BIRIM
       );
       etiket = etiket.replaceAll("@NET", data.NET == null ? "" : data.NET);
-      etiket = etiket.replaceAll("@MUSTERIURUNKODU", data.MUSTERIURUNKODU);
+      etiket = etiket.replaceAll(
+        "@MUSTERIURUNKODU",
+        data.MUSTERIURUNKODU == null ? "" : data.MUSTERIURUNKODU
+      );
       etiket = etiket.replaceAll(
         "@SKT_TARIH",
         moment(this.uretimBildir.sktDate).format("YYYY/MM/DD")
