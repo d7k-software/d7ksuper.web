@@ -701,7 +701,7 @@ export default {
         SATIRLAR: this.selectedRows
       };
       var jsonconvert = JSON.stringify(json);
-
+      console.log(jsonconvert);
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -726,6 +726,8 @@ export default {
                 return;
               } else {
                 this.$vs.loading.close();
+                this.detayPopup = true;
+                console.log(response);
                 var satirlar = JSON.parse(response.data.data);
                 console.log(satirlar);
                 // satirlar.forEach(or => {
