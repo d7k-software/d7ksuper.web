@@ -3683,21 +3683,22 @@ export default {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
           .then(response => {
-            if (response.data.succeeded == false) {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.stokKontrol = "";
+                this.$vs.notify({
+                  color: "danger",
+                  title: "Hata",
+                  text: response.data.message
+                });
+                this.$vs.loading.close();
+                return;
+              }
+            } else {
               this.stokKontrol = "";
-              this.$vs.dialog({
-                color: "danger",
-                title: "Hata",
-                text: response.data.message,
-                acceptText: "Kapat",
-                accept: null
-              });
               this.$vs.loading.close();
-              return;
+              this.tukelilmesiGerekenMalzemeler();
             }
-            this.stokKontrol = "";
-            this.$vs.loading.close();
-            this.tukelilmesiGerekenMalzemeler();
           });
       } catch {
         this.$vs.loading.close();
