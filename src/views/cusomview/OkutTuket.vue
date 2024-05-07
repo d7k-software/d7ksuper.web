@@ -3671,7 +3671,7 @@ export default {
         IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
         OPERASYON: this.seciliSatir.OPERASYON
       };
-      this.$vs.loading();
+
       try {
         var request = {
           FunctionName: "d7kRun",
@@ -3686,19 +3686,14 @@ export default {
             if (response.status == 200) {
               if (response.data.succeeded == false) {
                 this.stokKontrol = "";
-                this.$vs.notify({
-                  color: "danger",
-                  title: "Hata",
-                  text: response.data.message
-                });
                 this.$vs.loading.close();
                 return;
               }
             } else {
-              this.stokKontrol = "";
-              this.$vs.loading.close();
-              this.tukelilmesiGerekenMalzemeler();
             }
+            this.stokKontrol = "";
+            this.$vs.loading.close();
+            this.tukelilmesiGerekenMalzemeler();
           });
       } catch {
         this.$vs.loading.close();

@@ -3,7 +3,7 @@
     <div
       v-show="active"
       ref="con"
-      :class="[`vs-popup-${color}`, { fullscreen: fullscreen }]"
+      :class="[`vs-popup-${color}` ]"
       class="vs-component con-vs-popup"
       @click="close($event, true)"
     >
@@ -29,14 +29,14 @@
           :class="classContent"
           class="vs-popup--content"
         >
-         <div class="vs-row">
-            <div class="vs-col w-full lg:w-10/12"><vs-input ></vs-input> </div>
-            <div class="vs-col w-full lg:w-2/12">    
-             <vs-button color="success" class="w-full" style="float:right" @click="dataGetir()" >Bilgileri Getir</vs-button>
-            </div>
+         <div class="vs-row">            
+            <div class="vs-col lg:w-2/12 ml-1 mr-1"><vs-input class="w-full" label="Stok Kodu"style="color:red" v-model="seciliSatirDatasi==null ?'':seciliSatirDatasi.KOD" disabled ></vs-input> </div>
+            <div class="vs-col lg:w-7/12 ml-1 mr-1"><vs-input class="w-full" label="Stok Adı" style="color:red" v-model="seciliSatirDatasi==null ?'':seciliSatirDatasi.AD" disabled ></vs-input> </div>
+            <div class="vs-col lg:w-2/12 ml-1"><vs-input class="w-full" label="Birim" style="color:red" v-model="seciliSatirDatasi==null ?'':seciliSatirDatasi.SF_SF_UNIT" disabled ></vs-input>  </div>
+            
           </div>
           <div class="vs-row">
-            <div class="vs-col w-full">
+            <div class="vs-col w-full mt-3">
             <DxDataGrid
             :data-source="dataSource"            
             :word-wrap-enabled="true"
@@ -44,20 +44,17 @@
             :show-row-lines="true"
             :row-alternation-enabled="true"
             :allow-column-reordering="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"        
+            :allow-column-resizing="true"                          
+            height="65vh"    
           > 
             <DxPaging :page-size="50" />
-            <DxColumnFixing :enabled="true" />
-            <DxColumnChooser :enabled="true" />
+            <DxColumnFixing :enabled="false" />
+            <DxColumnChooser :enabled="false" />
             <DxGroupPanel :visible="false" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="true" />
-            <DxGrouping :auto-expand-all="true" /> 
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="false" />
+            <DxFilterPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" /> 
             <DxEditing
               :allow-updating="false"
               :allow-adding="false"
@@ -65,49 +62,62 @@
               mode="cell"
             />         
            
-            <DxColumn data-field="BOLUM" caption="Bölüm" :allow-editing="false" />
+            <DxColumn :width="120"  data-field="DEPO_KOD" caption="Depo Kodu" :allow-editing="false" />
             <DxColumn
-              data-field="TALEP_EDEN"
-              caption="Talep Eden"
-              :width="120"
-              :allow-editing="false"
+              data-field="DEPO_AD"
+              caption="Depo Adı" 
+              :allow-editing="false"                
             />
 
-            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
-            <DxColumn
-              :width="90"
-              data-field="MIKTAR"
-              format="#,##0.###"
+            <DxColumn data-field="SERBEST"
+             format="#,##0.###"
               alignment="right"
               data-type="number"
-              :allow-editing="false"
-              caption="Miktar"
-            />
-            <DxColumn
-              :width="90"
-              data-field="KAPANAN"
-              format="#,##0.###"
-              alignment="right"
-              data-type="number"
-              :allow-editing="false"
-              caption="Kapanan"
-            />
-            <DxColumn
-              :width="90"
-              data-field="BAKIYE"
-              format="#,##0.###"
-              alignment="right"
-              data-type="number"
-              :allow-editing="false"
-              caption="Bakiye"
-            />
+              caption="Serbest"
+              
+              :allow-editing="false" />
 
-            <DxColumn data-field="BIRIM" caption="Birim" :width="120" :allow-editing="false" />
-            <DxColumn data-field="ACIKLAMA" caption="Açıklama" :allow-editing="false" />
-            <DxColumn data-field="ARTNO" caption="ArtNo" :allow-editing="false" :visible="false" />
+            <DxColumn data-field="REZERVE"
+              format="#,##0.###"
+              alignment="right"
+              data-type="number" 
+              caption="Rezerve" 
+            
+              :allow-editing="false" />
+            <DxColumn  
+              data-field="TOPLAM"             
+              :allow-editing="false"
+              caption="Toplam"
+               format="#,##0.###"
+              alignment="right"
+              data-type="number"
+            /> 
+          <DxSummary>
+            <DxTotalItem
+              column="REZERVE"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="Rezerve Toplam: {0}"
+              alignment="right"
+            />
+             <DxTotalItem
+              column="SERBEST"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="Serbest Toplam: {0}"
+              alignment="right"
+            />
+             <DxTotalItem
+              column="TOPLAM"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="Toplam: {0}"
+              alignment="right"
+            />
+          </DxSummary>
             </DxDataGrid>
             </div>
+           
           </div>
         </div>
       </div>
@@ -130,7 +140,9 @@ import {
   DxHeaderFilter,
   DxFilterPanel,
   DxColumnChooser,
-  DxColumnFixing
+  DxColumnFixing,
+  DxSummary,
+  DxTotalItem
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
@@ -161,11 +173,13 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxColumnFixing,
-    moment
+    moment,
+    DxSummary,
+    DxTotalItem
   },
   data() {
     return {
-      compKey: "",
+      component: "",
       seciliSatirDatasi: null,
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -248,18 +262,60 @@ export default {
       };
     }
   },
+  watch: {
+    dataKontrol(newVal) {
+      // model1Value değiştiğinde model2Value'yi güncelle
+      this.userSettingJson = JSON.parse(newVal);
+    },
+    active(data) {
+      if (data == true) {
+        this.dataGetir();
+      }
+    }
+  },
   mounted() {
     this.insertBody();
-  },
-  created() {
     emitter.on("StokDetaySatirDoldur", function(componentKey, satirDatasi) {
-      self.compKey = componentKey;
+      self.component = componentKey;
       self.seciliSatirDatasi = satirDatasi;
     });
   },
+  created() {},
   methods: {
     async dataGetir() {
       this.seciliSatirDatasi = self.seciliSatirDatasi;
+
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+
+      var kriterler1 = {
+        metin1: this.seciliSatirDatasi.KOD,
+        queryKey: "DepoMevcutlariniGoruntule"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(resX => {
+          var degerT = JSON.parse(resX.data.data.dataJson);
+          degerT.forEach(or => {
+            this.dataSource
+              .store()
+              .insert(or)
+              .then(() => this.dataSource.reload());
+          });
+        })
+        .catch(er => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: er.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     giveColor(color) {
       return _color.rColor(color);

@@ -752,16 +752,36 @@ export default {
         e.items = [
           {
             text: "Depo Mevcutları",
+            onItemClick: () => this.depoAc(e.row.data)
+          },
+          {
+            text: "Depo Mevcutları (Detaylı)",
             onItemClick: () => this.stokDetayAc(e.row.data)
+          },
+          {
+            text: "Stok Hareket Detayı",
+            onItemClick: () => this.stokHareketDetayı(e.row.data)
           }
         ];
       }
+    },
+    depoAc(rowData) {
+      //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+      emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
+      //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+      emitter.emit("StokDetayAc", true);
     },
     stokDetayAc(rowData) {
       //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
       emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
       //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
-      emitter.emit("StokDetayAc", true);
+      emitter.emit("DepoMevcutlariDetayli", true);
+    },
+    stokHareketDetayı(rowData) {
+      //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+      emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
+      //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+      emitter.emit("StokHareketDetayı", true);
     },
     async closePopup() {
       this.silPopup = false;
