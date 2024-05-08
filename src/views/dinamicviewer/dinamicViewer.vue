@@ -53,8 +53,6 @@
       :comp="comp"
     ></iadeUygunsuzluklari-List>
 
-    <add-stokKartTanimlari v-if="type == 0 && comp.key == 'StokKartTanimlari'" />
-
     <!-- YELDA TEKSTİL -->
     <tex-cariKartTanimlari
       :tasinacakveri="tasinacakveri"
@@ -640,6 +638,7 @@
       v-if="type == 0 && comp.key == 'UretimeMasrafPaylariDagitimi'"
       :comp="comp"
     />
+    <stok-kart-tanimlari v-if="type == 0 && comp.key == 'StokKartTanimlari'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -667,7 +666,7 @@ import UnsuitabilityList from "../cusomview/unsuitability";
 import CreateUnsuitability from "../cusomview/addUnsuitability";
 import CreateIadeUygunsuzluk from "../cusomview/iadeUygunsuzlukEkle.vue";
 import IadeUygunsuzluklariList from "../cusomview/iadeUygunsuzlukList.vue";
-import StokKartTanimlari from "../cusomview/addStokKartTanimlari";
+
 import TexCariKartTanimlari from "../cusomview/texCariKartTanimlari";
 import TexStokKartTanimlariEkstrafor from "../cusomview/texStokKartTanimlari";
 import TexStokKartTanimlariEkstraforUBOM from "../cusomview/texUrunAgaciTanimlari";
@@ -771,6 +770,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "stok-kart-tanimlari": () =>
+      import(
+        /*webpackChunkName:"StokKartTanimlari"*/ "../cusomview/addStokKartTanimlari.vue"
+      ),
 
     "uretime-masraf-paylari-dagitimi": () =>
       import(
@@ -1265,7 +1269,6 @@ export default {
     "add-unsuitability": CreateUnsuitability,
     "add-iadeuygunsuzluk": CreateIadeUygunsuzluk,
     "iadeUygunsuzluklari-List": IadeUygunsuzluklariList,
-    "add-stokKartTanimlari": StokKartTanimlari,
     "tex-cariKartTanimlari": TexCariKartTanimlari,
     "tex-stokKartTanimlariEkstrafor": TexStokKartTanimlariEkstrafor,
     "tex-stokKartTanimlariEkstraforUBOM": TexStokKartTanimlariEkstraforUBOM,

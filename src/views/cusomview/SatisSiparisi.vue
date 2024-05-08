@@ -235,6 +235,7 @@
         :allow-column-resizing="true"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
+        @context-menu-preparing="onContextMenuPreparing"
         height="80vh"
       >
         <DxEditing
@@ -620,9 +621,10 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

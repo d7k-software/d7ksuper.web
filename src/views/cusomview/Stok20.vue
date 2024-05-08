@@ -174,6 +174,7 @@
                   :word-wrap-enabled="false"
                   :show-row-lines="true"
                   :column-auto-width="true"
+                  @context-menu-preparing="onContextMenuPreparing"
                 >
                   <DxEditing
                     :allow-updating="true"
@@ -613,8 +614,10 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import Datepicker from "vuejs-datepicker";
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

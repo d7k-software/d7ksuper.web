@@ -36,6 +36,9 @@
           :show-borders="true"
           :column-auto-width="true"
           :word-wrap-enabled="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -504,9 +507,11 @@ import { DxPopup } from "devextreme-vue/popup";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
-import {} from "devextreme-vue/validator";
-
+import contextMenu from "../ui-elements/MixingMenu";
+var emitter = require("tiny-emitter/instance");
 export default {
+  props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxDataGrid,
     DxColumn,
@@ -580,6 +585,10 @@ export default {
         agirlik: 0,
         adetMiktar: 0,
         masrafDagitim: 0
+      },
+      selectedItemKeys: [],
+      selectionChanged: data => {
+        this.selectedItemKeys = data.selectedRowKeys;
       }
     };
   },

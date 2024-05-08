@@ -238,6 +238,7 @@
           :allow-column-resizing="false"
           :remote-operations="false"
           :columns="columns"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxStateStoring
             :enabled="true"
@@ -462,8 +463,11 @@ import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
 import yaziciServisi from "../../yaziciServisi";
 import vSelect from "vue-select";
+var emitter = require("tiny-emitter/instance");
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     Item,
     DxDataGrid,

@@ -236,7 +236,7 @@
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
         @context-menu-preparing="onContextMenuPreparing"
-        height="550"
+        height="75vh"
       >
         <DxEditing
           :allow-updating="true"
@@ -596,7 +596,7 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
-
+import contextMenu from "../ui-elements/MixingMenu";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
@@ -671,6 +671,7 @@ export default {
     DxAsyncRule,
     moment
   },
+  mixins: [contextMenu],
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
@@ -747,42 +748,42 @@ export default {
   },
 
   methods: {
-    onContextMenuPreparing(e) {
-      if (e.row.rowType === "data" && e.column.dataField === "KOD") {
-        e.items = [
-          {
-            text: "Depo Mevcutları",
-            onItemClick: () => this.depoAc(e.row.data)
-          },
-          {
-            text: "Depo Mevcutları (Detaylı)",
-            onItemClick: () => this.stokDetayAc(e.row.data)
-          },
-          {
-            text: "Stok Hareket Detayı",
-            onItemClick: () => this.stokHareketDetayı(e.row.data)
-          }
-        ];
-      }
-    },
-    depoAc(rowData) {
-      //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
-      emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
-      //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
-      emitter.emit("StokDetayAc", true);
-    },
-    stokDetayAc(rowData) {
-      //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
-      emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
-      //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
-      emitter.emit("DepoMevcutlariDetayli", true);
-    },
-    stokHareketDetayı(rowData) {
-      //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
-      emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
-      //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
-      emitter.emit("StokHareketDetayı", true);
-    },
+    // onContextMenuPreparing(e) {
+    //   if (e.row.rowType === "data" && e.column.dataField === "KOD") {
+    //     e.items = [
+    //       {
+    //         text: "Depo Mevcutları",
+    //         onItemClick: () => this.depoAc(e.row.data)
+    //       },
+    //       {
+    //         text: "Depo Mevcutları (Detaylı)",
+    //         onItemClick: () => this.stokDetayAc(e.row.data)
+    //       },
+    //       {
+    //         text: "Stok Hareket Detayı",
+    //         onItemClick: () => this.stokHareketDetayı(e.row.data)
+    //       }
+    //     ];
+    //   }
+    // },
+    // depoAc(rowData) {
+    //   // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+    //   emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
+    //   //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+    //   emitter.emit("StokDetayAc", true);
+    // },
+    // stokDetayAc(rowData) {
+    //   //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+    //   emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
+    //   //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+    //   emitter.emit("DepoMevcutlariDetayli", true);
+    // },
+    // stokHareketDetayı(rowData) {
+    //   //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+    //   emitter.emit("StokDetaySatirDoldur", "SatinAlmaSiparisi", rowData);
+    //   //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+    //   emitter.emit("StokHareketDetayı", true);
+    // },
     async closePopup() {
       this.silPopup = false;
     },

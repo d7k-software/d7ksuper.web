@@ -173,6 +173,7 @@
           :column-auto-width="true"
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxEditing
             :allow-updating="true"
@@ -188,9 +189,9 @@
             data-field="KOD"
             caption="Stok Kodu"
             :allow-editing="false"
-            :visible="false"
+            :visible="true"
           ></DxColumn>
-          <DxColumn :width="400" data-field="KOD2" caption="Stok Kodu" :allow-editing="false"></DxColumn>
+
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
           <DxColumn data-field="LOTNUMBER" caption="Lot No" :allow-editing="false" :width="100" />
           <DxColumn data-field="SERINO" caption="Seri No" :allow-editing="false" :width="140" />
@@ -419,8 +420,11 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
+import contextMenu from "../ui-elements/MixingMenu";
+
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxScrolling,
     DxList,

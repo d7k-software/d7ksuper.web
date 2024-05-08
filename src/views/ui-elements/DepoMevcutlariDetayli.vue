@@ -269,7 +269,6 @@ export default {
   methods: {
     async dataGetir() {
       this.seciliSatirDatasi = self.seciliSatirDatasi;
-      console.log("Detaylı");
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,

@@ -158,131 +158,139 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px">
-      <DxDataGrid
-        id="gridContainer"
-        :columns="columns"
-        :data-source="dataSource"
-        width="100%"
-        :show-borders="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-        :row-alternation-enabled="true"
-        :allow-column-resizing="true"
-        :allow-column-reordering="true"
-        :word-wrap-enabled="false"
-        :show-row-lines="true"
-        :column-auto-width="true"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-      >
-        <DxStateStoring
-          :enabled="true"
-          type="custom"
-          storage-key="storage"
-          :customSave="saveLayout"
-        />
-        <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
-        <DxPaging :enabled="false" />
-
-        <template #parabirimiX="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.PUNIT_ORG">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.AD"
-                  v-for="(item, index) in paraBirimleri"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-
-        <template #sfcTemp="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.SF_VRI_VR_C">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD"
-                  v-for="(item, index) in sfcDatas"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-        <template #locationTemp1="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION1">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD"
-                  v-for="(item, index) in locations1"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-
-        <template #locationTemp2="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION2">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD"
-                  v-for="(item, index) in locations2"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-        <template #locationTemp3="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION3">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD"
-                  v-for="(item, index) in locations3"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-        <template #locationTemp4="{ data }">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <vs-select class="w-full" autocomplete v-model="data.data.LOCATION4">
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD"
-                  v-for="(item, index) in locations4"
-                />
-              </vs-select>
-            </div>
-          </div>
-        </template>
-
-        <DxSummary>
-          <DxTotalItem
-            column="SF_MIKTAR"
-            value-format="#,##0.###"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
+    <div class="vx-row mt-3">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :columns="columns"
+          :data-source="dataSource"
+          width="100%"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="true"
+          :allow-column-resizing="true"
+          :allow-column-reordering="true"
+          :word-wrap-enabled="false"
+          :show-row-lines="true"
+          :column-auto-width="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
+        >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
           />
-        </DxSummary>
-      </DxDataGrid>
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="true"
+            mode="cell"
+          />
+          <DxPaging :enabled="false" />
+
+          <template #parabirimiX="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.PUNIT_ORG">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.AD"
+                    v-for="(item, index) in paraBirimleri"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+
+          <template #sfcTemp="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.SF_VRI_VR_C">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in sfcDatas"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+          <template #locationTemp1="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.LOCATION1">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in locations1"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+
+          <template #locationTemp2="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.LOCATION2">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in locations2"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+          <template #locationTemp3="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.LOCATION3">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in locations3"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+          <template #locationTemp4="{ data }">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select class="w-full" autocomplete v-model="data.data.LOCATION4">
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in locations4"
+                  />
+                </vs-select>
+              </div>
+            </div>
+          </template>
+
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
+        </DxDataGrid>
+      </div>
     </div>
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-col w-full">
@@ -381,7 +389,6 @@ import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 
 var emitter = require("tiny-emitter/instance");
-
 import etiketServisi from "../../etiketServisi.js";
 import {
   DxValidator,
@@ -394,9 +401,10 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

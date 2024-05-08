@@ -204,6 +204,7 @@
           :allow-column-resizing="true"
           :remote-operations="false"
           :columns="columns"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxStateStoring
             :enabled="true"
@@ -427,8 +428,10 @@ import Item from "./customSelect/Item";
 import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
 import vSelect from "vue-select";
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     Item,
     DxDataGrid,
@@ -566,6 +569,41 @@ export default {
         }
       ]
     };
+  },
+  created() {
+    this.initTable();
+    this.getAktifPasif(null);
+
+    var self = this;
+    emitter.on("EvragiYukleBomu01", function(evrakno) {
+      self.evrakYukle(evrakno, "");
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const evrakNo = urlParams.get("EVRAKNO");
+    if (evrakNo != undefined) {
+      if (evrakNo != "") {
+        this.kriterler1 = {
+          metin1: evrakNo.trim(),
+          queryKey: "Bomu01UrunkodAdSource"
+        };
+        this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(res => {
+            var cevap = JSON.parse(res.data.data.dataJson);
+            cevap = cevap[0];
+            if (cevap.EVRAKNO != undefined) {
+              if (cevap.EVRAKNO != "") {
+                this.urunAgaci(cevap);
+              } else {
+                notify("Ürün Ağacı Bulunamadı..", "error", 2000);
+              }
+            } else {
+              notify("Ürün Ağacı Bulunamadı..", "error", 2000);
+            }
+          });
+      }
+    }
   },
 
   methods: {
@@ -725,8 +763,6 @@ export default {
       this.evrakYukle(evrakno, "birsonraki");
     },
     async evrakYukle(evrakno, islem) {
-      console.log("Evrakno : " + evrakno);
-
       this.ekranTemizle();
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1025,7 +1061,6 @@ export default {
       }
     },
     async urunAgaci(dissecilenUrun) {
-      console.log(dissecilenUrun);
       if (dissecilenUrun.EVRAKNO != "" && dissecilenUrun.EVRAKNO != null) {
         if (dissecilenUrun.EVRAKNO.trim() != "") {
           this.evrakYukle(dissecilenUrun.EVRAKNO, "");
@@ -1060,6 +1095,7 @@ export default {
       }
     },
     disurunsearch(loading, search, vm) {
+      search = search.toUpperCase();
       this.kriterler1 = {
         metin1: search,
         queryKey: "Bomu01UrunkodAdSource"
@@ -1133,15 +1169,6 @@ export default {
         }
       }
     }
-  },
-  created() {
-    this.initTable();
-    this.getAktifPasif(null);
-
-    var self = this;
-    emitter.on("EvragiYukleBomu01", function(evrakno) {
-      self.evrakYukle(evrakno, "");
-    });
   }
 };
 </script>

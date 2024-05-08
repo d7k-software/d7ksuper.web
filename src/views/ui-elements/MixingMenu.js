@@ -1,0 +1,103 @@
+var emitter = require("tiny-emitter/instance");
+export default {
+    props: ["url", "comp"],
+    methods: {
+        onContextMenuPreparing(e) {
+            if (e.row.rowType === "data" && e.column.dataField === "KOD") {
+                // araya çizgi vermek için beginGroup: true, kullanırım
+                e.items = [
+                    {
+
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    }
+                ];
+
+            }
+            if (e.row.rowType === "data" && e.column.dataField === "R_KAYNAKKODU") {
+                e.row.data.KOD = e.row.data.R_KAYNAKKODU.trim();
+                e.items = [
+                    {
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    }
+                ];
+            }
+            if (e.row.rowType === "data" && e.column.dataField === "BOMREC_KAYNAKCODE") {
+                e.row.data.KOD = e.row.data.BOMREC_KAYNAKCODE.trim();
+                e.items = [
+                    {
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    }
+                ];
+            }
+
+        },
+        depoAc(rowData) {
+            // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+            emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
+            //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+            emitter.emit("StokDetayAc", true);
+        },
+        stokDetayAc(rowData) {
+            //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+            emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
+            //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+            emitter.emit("DepoMevcutlariDetayli", true);
+        },
+        stokHareketDetayı(rowData) {
+            //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+            emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
+            //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+            emitter.emit("StokHareketDetayı", true);
+        },
+        urunAgacinaGit(rowData) {
+            //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+            emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
+            window.open(`/Modules/UrunAgaciTanimlari?EVRAKNO=${rowData.KOD}`, '_blank');
+
+        }
+    }
+};

@@ -235,6 +235,7 @@
                   :allow-column-resizing="true"
                   :remote-operations="false"
                   height="75vh"
+                  @context-menu-preparing="onContextMenuPreparing"
                 >
                   <DxPager
                     :show-page-size-selector="true"
@@ -414,8 +415,11 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import DxDateBox from "devextreme-vue/date-box";
 import moment from "moment";
+import contextMenu from "../ui-elements/MixingMenu";
+
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxDateBox,
     DxDataGrid,

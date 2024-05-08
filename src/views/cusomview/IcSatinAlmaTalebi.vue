@@ -340,6 +340,7 @@
           :allow-column-resizing="true"
           :word-wrap-enabled="true"
           :show-row-lines="true"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxEditing
             :allow-updating="true"
@@ -533,8 +534,11 @@ import {
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
+import contextMenu from "../ui-elements/MixingMenu";
+
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxDataGrid,

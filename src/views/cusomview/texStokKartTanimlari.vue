@@ -8,25 +8,17 @@
             <span>Ürün Tanımı</span>
           </div>
           <div class="w-full">
-            <vs-input
-              v-model="stok00Krt.ad"
-              label=""
-              class="w-full"
-              autocomplete="nope"
-            />
+            <vs-input v-model="stok00Krt.ad" label class="w-full" autocomplete="nope" />
           </div>
         </div>
         <div style="float: right">
-          <vs-button class="mr-3 mb-2" @click="ListeleClick()"
-            >Listele</vs-button
-          >
+          <vs-button class="mr-3 mb-2" @click="ListeleClick()">Listele</vs-button>
           <vs-button
             color="primary"
             type="border"
             class="mb-2"
             @click="popupTetikle(), (popupAdd = true)"
-            >Yeni Ekle</vs-button
-          >
+          >Yeni Ekle</vs-button>
         </div>
       </div>
 
@@ -60,7 +52,7 @@
         :allow-adding="true"
         :allow-deleting="true"
         mode="cell"
-      /> -->
+          />-->
           <DxColumnFixing :enabled="true" />
           <DxStateStoring
             :enabled="true"
@@ -105,23 +97,17 @@
                   <vs-dropdown-item
                     style="width: 200px"
                     @click="kartDuzenle(data), (popupAdd = true)"
-                  >
-                    Düzenle
-                  </vs-dropdown-item>
+                  >Düzenle</vs-dropdown-item>
                   <vs-dropdown-item
                     divider
                     style="width: 200px"
                     @click="urunAgaciGit(data)"
-                  >
-                    Ürün Üretim Ağacı
-                  </vs-dropdown-item>
+                  >Ürün Üretim Ağacı</vs-dropdown-item>
                   <vs-dropdown-item
                     divider
                     style="width: 200px"
                     @click="urunPaketlemeAgaciGit(data)"
-                  >
-                    Ürün Paketleme Ağacı
-                  </vs-dropdown-item>
+                  >Ürün Paketleme Ağacı</vs-dropdown-item>
                 </vs-dropdown-menu>
               </vs-dropdown>
               <vs-button
@@ -154,18 +140,10 @@
       :active.sync="aktifPopupAc"
       @veridegisimiemit="veridegisimi"
     />
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Ekstrafor Kart Tanımları"
-      :active.sync="popupAdd"
-    >
+    <vs-popup fullscreen class="holamundo" title="Ekstrafor Kart Tanımları" :active.sync="popupAdd">
       <div class="vx-row" style="margin: auto">
         <div class="vx-col" style="width: 90%; margin: auto">
-          <div
-            class="vx-row options w-full"
-            style="width: 100%; margin-top: 10px"
-          >
+          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
             <!--Ürün Kodu -->
             <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
               <div class="w-full">
@@ -173,7 +151,7 @@
               </div>
               <vs-input
                 v-model="requestKartAdd.aD"
-                label=""
+                label
                 :disabled="true"
                 icon-no-border
                 class="w-full"
@@ -182,13 +160,9 @@
                 autocomplete="nope"
               />
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
-                <span class="span-text-validation"> *Zorunlu alan </span>
+                <span class="span-text-validation">*Zorunlu alan</span>
               </div>
             </div>
             <!--Desen -->
@@ -223,7 +197,7 @@
                     :options="kTA_DESENler"
                     autocomplete
                     class="selectExample"
-                    label=""
+                    label
                     v-on:change="adBirlestirCikis"
                     v-model="requestKartAdd.kTA_DESENKOD"
                     width="100%"
@@ -237,13 +211,9 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
-                  <span class="span-text-validation"> *Zorunlu alan</span>
+                  <span class="span-text-validation">*Zorunlu alan</span>
                 </div>
               </div>
             </div>
@@ -279,7 +249,7 @@
                     :options="kTA_DESENVRIlar"
                     autocomplete
                     class="selectExample"
-                    label=""
+                    label
                     v-on:change="adBirlestirCikis"
                     v-model="requestKartAdd.kTA_DESENVRIKOD"
                     width="100%"
@@ -293,13 +263,9 @@
                   </vs-select>
                 </vx-input-group>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
-                  <span class="span-text-validation"> *Zorunlu alan </span>
+                  <span class="span-text-validation">*Zorunlu alan</span>
                 </div>
               </div>
             </div>
@@ -310,26 +276,19 @@
               </div>
               <vs-input
                 v-model="requestKartAdd.tEXT_TECH_1"
-                label=""
+                label
                 class="w-full"
                 autocomplete="nope"
               />
 
               <div
-                class="
-                  con-text-validation
-                  span-text-validation-danger
-                  vs-input--text-validation-span
-                "
+                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
               >
-                <span class="span-text-validation"> *Zorunlu alan </span>
+                <span class="span-text-validation">*Zorunlu alan</span>
               </div>
             </div>
           </div>
-          <div
-            class="vx-row options w-full"
-            style="width: 100%; margin-top: 10px"
-          >
+          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <!--Birim -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -341,7 +300,7 @@
                     :options="iUNITler"
                     autocomplete
                     class="selectExample"
-                    label=""
+                    label
                     v-model="requestKartAdd.iUNITKOD"
                     width="100%"
                   >
@@ -353,13 +312,9 @@
                     />
                   </vs-select>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
-                    <span class="span-text-validation"> *Zorunlu alan </span>
+                    <span class="span-text-validation">*Zorunlu alan</span>
                   </div>
                 </div>
               </div>
@@ -369,12 +324,7 @@
                   <span>Genişlik</span>
                 </div>
                 <div class="w-full">
-                  <vs-input
-                    v-model="requestKartAdd.b_EN"
-                    label=""
-                    class="w-full"
-                    autocomplete="nope"
-                  />
+                  <vs-input v-model="requestKartAdd.b_EN" label class="w-full" autocomplete="nope" />
                 </div>
               </div>
               <!--Paket Sayısı -->
@@ -385,7 +335,7 @@
                 <div class="w-full">
                   <vs-input
                     v-model="requestKartAdd.b_B_TECH_2"
-                    label=""
+                    label
                     class="w-full"
                     autocomplete="nope"
                   />
@@ -423,7 +373,7 @@
                       :options="kTA_TARAKNOlar"
                       autocomplete
                       class="selectExample"
-                      label=""
+                      label
                       v-model="requestKartAdd.kTA_TARAKNOKOD"
                       width="100%"
                     >
@@ -436,13 +386,9 @@
                     </vs-select>
                   </vx-input-group>
                   <div
-                    class="
-                      con-text-validation
-                      span-text-validation-danger
-                      vs-input--text-validation-span
-                    "
+                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                   >
-                    <span class="span-text-validation"> .</span>
+                    <span class="span-text-validation">.</span>
                   </div>
                 </div>
               </div>
@@ -454,7 +400,7 @@
                 <div class="w-full">
                   <vs-input
                     v-model="requestKartAdd.b_B_TECH_3"
-                    label=""
+                    label
                     class="w-full"
                     autocomplete="nope"
                   />
@@ -470,7 +416,7 @@
                 <div class="w-full">
                   <vs-input
                     v-model="requestKartAdd.b_B_TECH_4"
-                    label=""
+                    label
                     class="w-full"
                     autocomplete="nope"
                   />
@@ -484,19 +430,15 @@
                 <div class="w-full">
                   <vs-input
                     v-model="requestKartAdd.b_B_TECH_1"
-                    label=""
+                    label
                     class="w-full"
                     autocomplete="nope"
                   />
                 </div>
                 <div
-                  class="
-                    con-text-validation
-                    span-text-validation-danger
-                    vs-input--text-validation-span
-                  "
+                  class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
                 >
-                  <span class="span-text-validation"> *Zorunlu alan </span>
+                  <span class="span-text-validation">*Zorunlu alan</span>
                 </div>
               </div>
               <!--Pile Oranı -->
@@ -507,7 +449,7 @@
                 <div class="w-full">
                   <vs-input
                     v-model="requestKartAdd.kTA_PILEORANI"
-                    label=""
+                    label
                     class="w-full"
                     autocomplete="nope"
                   />
@@ -528,16 +470,12 @@
                     v-model="requestKartAdd.tEXT_TECH_2KOD"
                     style="width: 100%; height: 30px"
                   >
-                    <template slot="no-options"> Müşteri ara.. </template>
+                    <template slot="no-options">Müşteri ara..</template>
                     <template slot="option" slot-scope="option">
-                      <div class="d-center">
-                        {{ option["AD"] }}
-                      </div>
+                      <div class="d-center">{{ option["AD"] }}</div>
                     </template>
                     <template slot="selected-option" slot-scope="option">
-                      <div class="selected d-center">
-                        {{ option["AD"] }}
-                      </div>
+                      <div class="selected d-center">{{ option["AD"] }}</div>
                     </template>
                   </v-select>
                 </div>
@@ -587,13 +525,7 @@
               margin-right: 13px;
             "
           >
-            <vs-button
-              class="w-full"
-              color="success"
-              type="border"
-              @click="addKart()"
-              >Kaydet</vs-button
-            >
+            <vs-button class="w-full" color="success" type="border" @click="addKart()">Kaydet</vs-button>
           </div>
         </div>
       </div>
@@ -618,7 +550,7 @@ import {
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
-  DxPaging,
+  DxPaging
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -642,7 +574,7 @@ import { baseURL } from "../../productionStatus";
 var emitter = require("tiny-emitter/instance");
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 export default {
   props: ["url", "comp", "tasinacakveri"],
@@ -672,7 +604,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging,
+    DxPaging
   },
   data() {
     return {
@@ -682,7 +614,7 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false,
+          visible: false
         },
         {
           visibleIndex: 1,
@@ -690,7 +622,7 @@ export default {
           dataField: "KOD",
           dataType: "string",
           visible: false,
-          width: "150px",
+          width: "150px"
         },
         {
           visibleIndex: 2,
@@ -698,7 +630,7 @@ export default {
           dataField: "AD",
           dataType: "string",
           visible: true,
-          width: "250px",
+          width: "250px"
         },
         {
           visibleIndex: 3,
@@ -706,7 +638,7 @@ export default {
           dataField: "KTA_DESENAD",
           dataType: "string",
           visible: true,
-          width: "80px",
+          width: "80px"
         },
         {
           visibleIndex: 3,
@@ -714,7 +646,7 @@ export default {
           dataField: "KTA_DESENKOD",
           dataType: "string",
           visible: false,
-          width: "80px",
+          width: "80px"
         },
         {
           visibleIndex: 4,
@@ -722,7 +654,7 @@ export default {
           dataField: "KTA_DESENVRIAD",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 4,
@@ -730,7 +662,7 @@ export default {
           dataField: "KTA_DESENVRIKOD",
           dataType: "string",
           visible: false,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 5,
@@ -738,7 +670,7 @@ export default {
           dataField: "TEXT_TECH_1",
           dataType: "string",
           visible: true,
-          width: "300px",
+          width: "300px"
         },
         {
           visibleIndex: 6,
@@ -746,7 +678,7 @@ export default {
           dataField: "B_EN",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 7,
@@ -754,7 +686,7 @@ export default {
           dataField: "KTA_PILEORANI",
           dataType: "string",
           visible: true,
-          width: "300px",
+          width: "300px"
         },
         {
           visibleIndex: 8,
@@ -762,7 +694,7 @@ export default {
           dataField: "IUNITAD",
           dataType: "string",
           visible: true,
-          width: "50px",
+          width: "50px"
         },
         {
           visibleIndex: 8,
@@ -770,7 +702,7 @@ export default {
           dataField: "IUNITKOD",
           dataType: "string",
           visible: false,
-          width: "50px",
+          width: "50px"
         },
         {
           visibleIndex: 9,
@@ -778,7 +710,7 @@ export default {
           dataField: "B_B_TECH_2",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 10,
@@ -786,7 +718,7 @@ export default {
           dataField: "KTA_TARAKNOAD",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 10,
@@ -794,7 +726,7 @@ export default {
           dataField: "KTA_TARAKNOKOD",
           dataType: "string",
           visible: false,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 11,
@@ -802,7 +734,7 @@ export default {
           dataField: "B_B_TECH_3",
           dataType: "string",
           visible: true,
-          width: "130px",
+          width: "130px"
         },
         {
           visibleIndex: 12,
@@ -810,7 +742,7 @@ export default {
           dataField: "B_B_TECH_4",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 13,
@@ -818,7 +750,7 @@ export default {
           dataField: "B_B_TECH_1",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 14,
@@ -826,7 +758,7 @@ export default {
           dataField: "TEXT_TECH_2AD",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 14,
@@ -834,7 +766,7 @@ export default {
           dataField: "TEXT_TECH_2KOD",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 15,
@@ -842,7 +774,7 @@ export default {
           dataField: "REFTEXT01",
           dataType: "string",
           visible: true,
-          width: "100px",
+          width: "100px"
         },
         {
           visibleIndex: 16,
@@ -853,14 +785,14 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "kartTemplate",
-        },
+          cellTemplate: "kartTemplate"
+        }
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       options: [],
 
@@ -881,13 +813,13 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       openPopup: false,
       stok00Krt: {
         gk_1:
           this.comp.key == "TexStokKartTanimlariEkstrafor" ? "EKSTRAFOR" : "",
-        ad: "",
+        ad: ""
       },
       requestKartAdd: {
         kOD: "",
@@ -907,7 +839,7 @@ export default {
         rEFTEXT01: "",
         veritipi: "",
 
-        medias: [],
+        medias: []
       },
       popupActivo: false,
       popupAdd: false,
@@ -916,7 +848,7 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
-      aktifPopupAc: false,
+      aktifPopupAc: false
     };
   },
 
@@ -951,11 +883,11 @@ export default {
     search(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSource",
+        queryKey: "CarikodAdSource"
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
+        .then(res => {
           vm.options = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -966,12 +898,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
@@ -1007,7 +939,7 @@ export default {
     async kartSil(deger) {
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
-        queryKey: "TexStokKartTanimlariKartKontrol",
+        queryKey: "TexStokKartTanimlariKartKontrol"
       };
       var reskont1 = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1020,20 +952,20 @@ export default {
           title: "Hata",
           text: geldat[0].HATA1 + "\n" + geldat[0].HATA2,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         return;
       }
 
       var kriterler2 = {
         ModulName: "STOK00",
-        DocNo: deger.data.KOD.trim(),
+        DocNo: deger.data.KOD.trim()
       };
 
       var request = {
         FunctionName: "EvrakSil",
         MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler2),
+        JsonParams: JSON.stringify(kriterler2)
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
@@ -1045,7 +977,7 @@ export default {
           title: "Hata",
           text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       } else {
         this.dataSource
@@ -1074,7 +1006,7 @@ export default {
       this.requestKartAdd.kTA_PILEORANI = deger.data.KTA_PILEORANI;
       this.requestKartAdd.tEXT_TECH_2KOD = {
         KOD: deger.data.TEXT_TECH_2KOD,
-        AD: deger.data.TEXT_TECH_2AD,
+        AD: deger.data.TEXT_TECH_2AD
       };
       this.requestKartAdd.rEFTEXT01 = deger.data.REFTEXT01;
 
@@ -1118,7 +1050,7 @@ export default {
         for (const medya of yuklenecekMedyalar) {
           var mediaRow = {
             type: "",
-            url: "",
+            url: ""
           };
           mediaRow.type = medya.type;
           request.append("file[" + index + "]", medya);
@@ -1135,7 +1067,7 @@ export default {
         for (const medya of yukluMedyalar) {
           var mediaRow = {
             type: medya.type,
-            url: medya.src,
+            url: medya.src
           };
           this.requestKartAdd.medias.push(mediaRow);
         }
@@ -1148,7 +1080,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "!GRUP01",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1165,7 +1097,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "!GRUP02",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1182,7 +1114,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STUNIT",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1198,7 +1130,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "!GRUP03",
-          queryKey: "DinamikGrupDataGetir",
+          queryKey: "DinamikGrupDataGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1211,9 +1143,9 @@ export default {
       }
     },
     async saveLayout(state) {
-      state.columns.forEach((element) => {
+      state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
-          (x) => x.dataField == element.dataField
+          x => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -1230,7 +1162,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns),
+        settingText: JSON.stringify(state.columns)
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -1248,7 +1180,7 @@ export default {
 
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "TexStokKartTanimlariEkstraforListele",
+        queryKey: "TexStokKartTanimlariEkstraforListele"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1258,8 +1190,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.$vs.loading.close();
@@ -1284,7 +1216,7 @@ export default {
 
       //tek tek dönüyoruz içini silmek için
       var index = 0;
-      files.forEach((element) => {
+      files.forEach(element => {
         this.$refs.upload.removeFile(index);
         index++;
       });
@@ -1301,7 +1233,7 @@ export default {
       for (const medya of medyalar) {
         var medyaSatir = {
           url: medya.FULLFILENAME1,
-          type: medya.FULLFILENAME1.split(".").pop(),
+          type: medya.FULLFILENAME1.split(".").pop()
         };
 
         if (
@@ -1319,7 +1251,7 @@ export default {
           percent: null,
           remove: null,
           src: medyaSatir.url,
-          type: medyaSatir.type,
+          type: medyaSatir.type
         });
       }
     },
@@ -1335,7 +1267,7 @@ export default {
           title: "Hata",
           text: "Zorunlu Alanları Doldurmanız Gerekmektedir",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         return;
       }
@@ -1343,7 +1275,7 @@ export default {
       if (this.requestKartAdd.veritipi == "create") {
         var kriterler5 = {
           metin1: this.requestKartAdd.aD.trim(),
-          queryKey: "TexStokKartTanimlariAcilmismiKontrol",
+          queryKey: "TexStokKartTanimlariAcilmismiKontrol"
         };
         var reskont5 = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1356,7 +1288,7 @@ export default {
             title: "Hata",
             text: "Daha önce Açılmış",
             acceptText: "Kapat",
-            accept: null,
+            accept: null
           });
           return;
         }
@@ -1395,10 +1327,10 @@ export default {
         TEXT_TECH_2KOD: t_t_2kod,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
         veritipi: this.requestKartAdd.veritipi,
-        document: [],
+        document: []
       };
 
-      this.requestKartAdd.medias.forEach((media) => {
+      this.requestKartAdd.medias.forEach(media => {
         jsonmodel.document.push(media.url);
       });
 
@@ -1409,15 +1341,14 @@ export default {
         KTA_DESENAD:
           this.requestKartAdd.kTA_DESENKOD !== ""
             ? this.kTA_DESENler.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.kTA_DESENKOD.trim()
+                s => s.KOD.trim() == this.requestKartAdd.kTA_DESENKOD.trim()
               )[0].AD
             : "",
         KTA_DESENKOD: this.requestKartAdd.kTA_DESENKOD,
         KTA_DESENVRIAD:
           this.requestKartAdd.kTA_DESENVRIKOD !== ""
             ? this.kTA_DESENVRIlar.filter(
-                (s) =>
-                  s.KOD.trim() == this.requestKartAdd.kTA_DESENVRIKOD.trim()
+                s => s.KOD.trim() == this.requestKartAdd.kTA_DESENVRIKOD.trim()
               )[0].AD
             : "",
         KTA_DESENVRIKOD: this.requestKartAdd.kTA_DESENVRIKOD,
@@ -1425,7 +1356,7 @@ export default {
         IUNITAD:
           this.requestKartAdd.iUNITKOD !== ""
             ? this.iUNITler.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.iUNITKOD.trim()
+                s => s.KOD.trim() == this.requestKartAdd.iUNITKOD.trim()
               )[0].AD
             : "",
         IUNITKOD: this.requestKartAdd.iUNITKOD,
@@ -1434,7 +1365,7 @@ export default {
         KTA_TARAKNOAD:
           this.requestKartAdd.kTA_TARAKNOKOD !== ""
             ? this.kTA_TARAKNOlar.filter(
-                (s) => s.KOD.trim() == this.requestKartAdd.kTA_TARAKNOKOD.trim()
+                s => s.KOD.trim() == this.requestKartAdd.kTA_TARAKNOKOD.trim()
               )[0].AD
             : "",
         KTA_TARAKNOKOD: this.requestKartAdd.kTA_TARAKNOKOD,
@@ -1445,14 +1376,14 @@ export default {
         TEXT_TECH_2KOD: this.requestKartAdd.tEXT_TECH_2KOD.KOD,
         TEXT_TECH_2AD: this.requestKartAdd.tEXT_TECH_2KOD.AD,
         REFTEXT01: this.requestKartAdd.rEFTEXT01,
-        data: ["asdad", "asd"],
+        data: ["asdad", "asd"]
       };
       //fotoğraf düzenleme listeleme gönderme
       var jsonconvert = JSON.stringify(jsonmodel);
       var request = {
         FunctionName: "TexStokKartOlustur",
         MacroName: "D7KSUP010",
-        JsonParams: jsonconvert,
+        JsonParams: jsonconvert
       };
 
       this.$vs.loading();
@@ -1465,7 +1396,7 @@ export default {
           title: "Hata",
           text: "Evrak İşlenirken Hata Oluştu.!",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         return;
       }
@@ -1476,7 +1407,7 @@ export default {
           title: "Hata",
           text: response.message,
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
       } else {
         this.responseId = response.data;
@@ -1486,7 +1417,7 @@ export default {
           title: "Başarılı",
           text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
           acceptText: "Kapat",
-          accept: null,
+          accept: null
         });
         this.popupAdd = false;
         if (this.requestKartAdd.veritipi == "create") {
@@ -1509,7 +1440,7 @@ export default {
     async medyaGetir(arg) {
       const args = {
         metin1: arg,
-        queryKey: "StokKartiDokumanGetir",
+        queryKey: "StokKartiDokumanGetir"
       };
       var veri = await this.$http.post("v1/Dynamic/GetQueryReplaceData", args);
       return JSON.parse(veri.data.data.dataJson);
@@ -1524,12 +1455,12 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    },
+    }
   },
   created() {
     this.users = JSON.parse(localStorage.getItem("UserData"));
     this.initTable();
-  },
+  }
 };
 </script>
 <style lang="scss">
