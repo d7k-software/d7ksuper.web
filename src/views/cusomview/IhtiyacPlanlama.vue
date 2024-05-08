@@ -289,7 +289,7 @@
               <DxColumn data-field="ad" caption="Stok Adı" :allow-editing="false" />
               <DxColumn
                 :width="120"
-                data-field="miktar"
+                data-field="kalan"
                 caption="Miktar"
                 alignment="right"
                 format="#,##0.###"
@@ -402,7 +402,7 @@
               <DxColumn data-field="ad" caption="Stok Adı" :allow-editing="false" />
               <DxColumn
                 :width="120"
-                data-field="miktar"
+                data-field="kalan"
                 caption="Miktar"
                 alignment="right"
                 format="#,##0.###"
@@ -1257,6 +1257,29 @@ export default {
         notify("Seçili Satır yok", "error", 2000);
         return;
       }
+
+      this.uretilecekler = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+
+      this.satinalinacaklar = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+
+      this.analizSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+
+
       var json = {
         SIPARISNO: this.requestData.siparisNo,
         SERBESTSTOK: this.requestData.serbestStok ? 1 : 0,
@@ -1354,7 +1377,7 @@ export default {
     async getBolumler() {
       this.kriterler1 = {
         metin1: "GECOUST",
-        metin2: "I00GK1",
+        metin2: "DEPT",
         queryKey: "DinamikGrupDataGetir"
       };
       var response = await this.$http.post(
