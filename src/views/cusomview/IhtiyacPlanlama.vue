@@ -688,16 +688,17 @@ export default {
       this.selectedRows = e.selectedRowsData;
     },
     async sendData() {
+
       var json = {
         SIPARISNO: this.requestData.siparisNo,
-        SERBESTSTOK: this.requestData.serbestStok,
-        REZERVESTOK: this.requestData.rezerveStok,
-        ISEMIRLERI: this.requestData.isemirleri,
-        SATINALMATALEPLERI: this.requestData.satinalmaTalepleri,
-        SATINALMASIPARISLERI: this.requestData.satinalmaSiparisleri,
-        SIPARISLER: this.requestData.siparisler,
-        GUVENLIKSTOGU: this.requestData.guvenlikStogu,
-        MPSIHTIYAC: this.requestData.mpsIhtiyac,
+        SERBESTSTOK: this.requestData.serbestStok ? 1 : 0,
+        REZERVESTOK: this.requestData.rezerveStok ? 1 : 0,
+        ISEMIRLERI: this.requestData.isemirleri ? 1 : 0,
+        SATINALMATALEPLERI: this.requestData.satinalmaTalepleri ? 1 : 0,
+        SATINALMASIPARISLERI: this.requestData.satinalmaSiparisleri ? 1 : 0,
+        SIPARISLER: this.requestData.siparisler ? 1 : 0,
+        GUVENLIKSTOGU: this.requestData.guvenlikStogu ? 1 : 0,
+        MPSIHTIYAC: this.requestData.mpsIhtiyac ? 1 : 0,
         SATIRLAR: this.selectedRows
       };
       var jsonconvert = JSON.stringify(json);
@@ -729,7 +730,13 @@ export default {
                 this.detayPopup = true;
                 console.log(response);
                 var satirlar = JSON.parse(response.data.data);
-                console.log(satirlar);
+                
+                var veri_metni = response.data.data;
+                var veri = JSON.parse(veri_metni); // "data" alanını alalım ve özel karakterleri düzelte
+                var dataMetni = veri.data.replace(/\#\#\#/g, '"').replace(/###/g, '""');
+                var responseRow = JSON.parse(dataMetni);
+                console.log(responseRow);
+        
                 // satirlar.forEach(or => {
                 //   this.detaySource
                 //     .store()
