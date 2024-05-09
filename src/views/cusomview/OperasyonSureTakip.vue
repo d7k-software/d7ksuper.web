@@ -51,6 +51,14 @@
                   <DxSelection mode="single" :allowSelectAll="true" :width="40" />
                   <DxColumn data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
                   <DxColumn data-field="VARDIYA" caption="Vardiya Bilgisi" :allow-editing="false" />
+                  <DxColumn
+                    data-field="BASLANGICTARIH"
+                    caption="Başlangıç Tarihi"
+                    data-type="datetime"
+                    format="dd/MM/yyyy HH:MM"
+                    :width="180"
+                    :allow-editing="false"
+                  />
 
                   <DxColumn
                     :width="120"
@@ -117,7 +125,7 @@
                 <DxDataGrid
                   :data-source="detaySource"
                   height="650px"
-                  :word-wrap-enabled="true"
+                  :word-wrap-enabled="false"
                   :show-borders="true"
                   :show-row-lines="true"
                   :row-alternation-enabled="true"
@@ -235,12 +243,7 @@
                     :visible="true"
                   />
                   <DxColumn :width="80" data-field="STATU" caption="Durum" :allow-editing="false" />
-                  <DxColumn
-                    :width="150"
-                    data-field="DURSEBEPAD"
-                    caption="Duruş"
-                    :allow-editing="false"
-                  />
+                  <DxColumn data-field="DURSEBEPAD" caption="Duruş" :allow-editing="false" />
                   <DxColumn
                     :width="120"
                     data-field="URETIM_MIKTARI"
@@ -280,32 +283,23 @@
                     caption="Vardiya Durumu"
                     :allow-editing="false"
                   />
+
                   <DxColumn
-                    data-field="BASLANGICTARIH"
-                    caption="Başlangıç Tarihi"
-                    :allow-editing="false"
-                    :visible="false"
-                  />
-                  <DxColumn
+                    :width="150"
                     data-field="BTARIH"
                     caption="Baş Tarihi"
                     :allow-editing="false"
                     data-type="datetime"
                   />
+
                   <DxColumn
-                    data-field="BITISTARIH"
-                    caption="Bitiş Tarihi"
-                    :allow-editing="false"
-                    :visible="false"
-                  />
-                  <DxColumn
+                    :width="150"
                     data-field="BITTARIH"
                     caption="Bit Tarihi"
                     :allow-editing="true"
                     data-type="datetime"
                   />
                   <DxColumn
-                    :width="120"
                     data-field="FARK"
                     caption="Süre (dk)"
                     :allow-editing="false"
@@ -313,7 +307,7 @@
                     :visible="true"
                   />
                   <DxColumn
-                    :width="120"
+                    :width="130"
                     :fixed="true"
                     caption="İşlemler"
                     fixedPosition="right"
@@ -650,8 +644,6 @@ export default {
 
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
-      console.log(data.data);
-
       this.selectedRow = data.data;
       this.selectedJobNo = this.selectedRow.JOBNO;
 
@@ -669,84 +661,87 @@ export default {
             this.operasyonKodu = satirlar[0].OPERASYON;
 
             var dakika = 60;
-            var i = 0;
+
             var sure_farki = 0;
             var groupid = 0;
             var firstTime = 0;
             var groupType = 0;
             const req = [];
 
-            satirlar.forEach(or => {
-              if (or.BASID != 0) {
-                groupid = or.BASID;
+            for (var i = 0; i < satirlar.length; i++) {
+              //Son satır için Bitiş süresi var mı yok mu Kontrolu
+
+              if (
+                satirlar[i].BITISTARIH == "" ||
+                satirlar[i].BITISTARIH == null ||
+                satirlar[i].BITISTARIH == undefined
+              ) {
+                notify("Bitmemiş iş emri düzenlenemez..!", "error", 3000);
+                return;
               }
-              or.BASID = groupid;
+
+              if (satirlar[i].BASID != 0) {
+                groupid = satirlar[i].BASID;
+              } else {
+                satirlar[i].BASID = groupid;
+              }
               //bu kısımda Vardiya değişiminde başlangıç zamanızı sıfırlıyorum
-              if (or.BASID > 0) {
+              if (satirlar[i].BASID > 0) {
                 groupType = 0;
               }
-              if (or.ISKARTA_MIKTARI == null) {
-                or.ISKARTA_MIKTARI = 0;
+              if (satirlar[i].ISKARTA_MIKTARI == null) {
+                satirlar[i].ISKARTA_MIKTARI = 0;
               }
-              if (or.FIRE_MIKTARI == null) {
-                or.FIRE_MIKTARI = 0;
+              if (satirlar[i].FIRE_MIKTARI == null) {
+                satirlar[i].FIRE_MIKTARI = 0;
               }
               // Başlangıç ve bitiş aralığını Hesaplıyorum.
-              if (or.BASLANGICTARIH != "") {
-                if (or.BITISTARIH != "") {
+              if (satirlar[i].BASLANGICTARIH != "") {
+                if (satirlar[i].BITISTARIH != "") {
                   sure_farki =
-                    new Date(or.BITISTARIH) - new Date(or.BASLANGICTARIH);
-                  or.FARK = sure_farki / 1000 / dakika;
-                  or.FARK = or.FARK.toFixed(2);
+                    new Date(satirlar[i].BITISTARIH) -
+                    new Date(satirlar[i].BASLANGICTARIH);
+                  satirlar[i].FARK = sure_farki / 1000 / dakika;
+                  satirlar[i].FARK = satirlar[i].FARK.toFixed(2);
                 }
               }
               // Başlangıç ve bitiş tarihlerine yazıyorum..
               if (groupType == 0) {
                 firstTime = new Date(
-                  new Date(or.BASLANGICTARIH).getTime() + sure_farki
+                  new Date(satirlar[i].BASLANGICTARIH).getTime() + sure_farki
                 );
-                or.BTARIH = or.BASLANGICTARIH;
-                if (or.BITISTARIH != "") {
-                  or.BITTARIH = moment(new Date(firstTime)).format(
+                satirlar[i].BTARIH = satirlar[i].BASLANGICTARIH;
+                if (satirlar[i].BITISTARIH != "") {
+                  satirlar[i].BITTARIH = moment(new Date(firstTime)).format(
                     "YYYY-MM-DD HH:mm:ss"
                   );
                 } else {
                   or.BITTARIH = "";
                 }
               } else {
-                if (or.BASID != 0) {
+                if (satirlar[i].BASID != 0) {
                   firstTime = new Date(
-                    new Date(or.BASLANGICTARIH).getTime() + sure_farki
+                    new Date(satirlar[i].BASLANGICTARIH).getTime() + sure_farki
                   );
                 }
                 // 2. satır için ilk satırda dolan zaman üzerine eklenecek
-                or.BTARIH = moment(new Date(firstTime)).format(
+                satirlar[i].BTARIH = moment(new Date(firstTime)).format(
                   "YYYY-MM-DD HH:mm:ss"
                 );
-                if (or.BITISTARIH != "") {
+                if (satirlar[i].BITISTARIH != "") {
                   firstTime = new Date(firstTime).getTime() + sure_farki;
-                  or.BITTARIH = moment(new Date(firstTime)).format(
+                  satirlar[i].BITTARIH = moment(new Date(firstTime)).format(
                     "YYYY-MM-DD HH:mm:ss"
                   );
                 } else {
-                  or.BITTARIH = "";
-                }
-              }
-
-              //Satır Takibi için değer atadım.
-              i = i + 1;
-
-              //Son satır için Bitiş süresi var mı yok mu Kontrolu
-              if (satirlar.length == i) {
-                if (or.BITISTARIH == "" || or.BITISTARIH == null) {
-                  or.BITTARIH = "";
+                  satirlar[i].BITTARIH = "";
                 }
               }
               groupType = groupType + 1;
-              or.KONTROL = "";
+              satirlar[i].KONTROL = "";
               //
-              req.push(or);
-            });
+              req.push(satirlar[i]);
+            }
             this.detaySource = req;
 
             if (
@@ -783,7 +778,6 @@ export default {
         });
     },
     async getVardiyaSure(kriter) {
-      console.log(kriter);
       this.kriterler1 = {
         queryKey: "VardiyaSaatBilgisiGetir",
         metin1: kriter
