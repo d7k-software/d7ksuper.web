@@ -1127,23 +1127,13 @@ export default {
               } else {
                 this.$vs.loading.close();
                 var satirlar = this.satinalinacaklar.store()._array;
-                for (var i = 0; i < satirlar.length; i++) {
-                  for (
-                    var a = 0;
-                    a < this.selectedSatinalinacaklar.length;
-                    a++
-                  ) {
-                    if (
-                      satirlar[i].ID === this.selectedSatinalinacaklar[a].ID
-                    ) {
-                      this.satinalinacaklar
-                        .store()
-                        .remove(this.selectedSatinalinacaklar[a].ID);
-                      this.satinalinacaklar.reload();
-                      break; // Eşleşme bulunduğunda iç döngüden çık
-                    }
-                  }
+
+                for (var i = 0; i < this.selectedSatinalinacaklar.length; i++) {
+                  this.satinalinacaklar
+                    .store()
+                    .remove(this.selectedSatinalinacaklar[a].ID);
                 }
+                this.satinalinacaklar.reload();
 
                 notify("İşlem Başarılı..", "success", 2000);
               }
@@ -1278,7 +1268,6 @@ export default {
           key: "ID"
         })
       });
-
 
       var json = {
         SIPARISNO: this.requestData.siparisNo,
