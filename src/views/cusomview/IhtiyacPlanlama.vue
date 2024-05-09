@@ -1126,19 +1126,16 @@ export default {
                 return;
               } else {
                 this.$vs.loading.close();
-                var satirlar = this.satinalinacaklar.store()._array;
-
                 for (var i = 0; i < this.selectedSatinalinacaklar.length; i++) {
                   this.satinalinacaklar
                     .store()
-                    .remove(this.selectedSatinalinacaklar[a].ID);
+                    .remove(this.selectedSatinalinacaklar[i].ID);
                 }
                 this.satinalinacaklar.reload();
 
                 notify("İşlem Başarılı..", "success", 2000);
               }
             } else {
-              console.log(response);
               // Api dönüş hatasına bakıcam
               this.$vs.loading.close();
               this.$vs.dialog({
@@ -1200,20 +1197,14 @@ export default {
                 return;
               } else {
                 this.$vs.loading.close();
-                var satirlar = this.uretilecekler.store()._array;
-                for (var i = 0; i < satirlar.length; i++) {
-                  for (var a = 0; a < this.selectedUretilecekler.length; a++) {
-                    console.log("geldi");
-                    if (satirlar[i].ID === this.selectedUretilecekler[a].ID) {
-                      console.log("geldi2");
-                      this.uretilecekler
-                        .store()
-                        .remove(this.selectedUretilecekler[a].ID);
-                      this.uretilecekler.reload();
-                      break; // Eşleşme bulunduğunda iç döngüden çık
-                    }
-                  }
+                console.log(this.selectedUretilecekler);
+
+                for (var i = 0; i < this.selectedUretilecekler.length; i++) {
+                  this.uretilecekler
+                    .store()
+                    .remove(this.selectedUretilecekler[i].ID);
                 }
+                this.uretilecekler.reload();
 
                 notify("İşlem Başarılı..", "success", 2000);
               }

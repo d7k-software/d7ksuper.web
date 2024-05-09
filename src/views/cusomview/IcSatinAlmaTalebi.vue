@@ -918,7 +918,6 @@ export default {
                 this.EvrakYukle(cevap.data, "");
               }
             } else {
-              console.log(response);
               // Api dönüş hatasına bakıcam
               this.$vs.loading.close();
               this.$vs.dialog({

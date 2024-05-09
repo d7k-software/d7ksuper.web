@@ -393,7 +393,7 @@ export default {
 
             this.popupDelist = false;
             this.$vs.loading.close();
-            console.log(response.data);
+
             this.dataSource
               .store()
               .insert({

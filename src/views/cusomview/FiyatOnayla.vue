@@ -716,7 +716,7 @@ export default {
               accept: null
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log(satirlar);
+            // console.log(satirlar);
             this.$vs.loading.close();
           }
         })

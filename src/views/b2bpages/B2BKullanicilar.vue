@@ -491,7 +491,7 @@ export default {
   },
   methods: {
     async removeTip(data) {
-      console.log(data);
+      //  console.log(data);
     },
     async sevkleriKaydet() {
       if (this.sendSevkModel.SATIRLAR == 0) {
@@ -620,7 +620,7 @@ export default {
       this.addUser.b2bCariName = this.seciliCari.AD;
 
       await services.post("User/AddUser", this.addUser, this).then(res => {
-        console.log(res);
+        //   console.log(res);
       });
       notify("Kullanıcı Eklendi", "success", 1500);
       this.addUser.firstName = "";
