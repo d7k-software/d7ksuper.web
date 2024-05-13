@@ -40,6 +40,7 @@
             <vs-select-item :value="2" text="IBMDB2" />
             <vs-select-item :value="41" text="POSTGRE" />
             <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
+            <vs-select-item :value="6" text="EXCEL" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
@@ -241,6 +242,8 @@
                 <span v-if="data.data.erpDbType == 1">ORACLE</span>
                 <span v-if="data.data.erpDbType == 2">IBMDB2</span>
                 <span v-if="data.data.erpDbType == 41">MUSTERI POSTGRE</span>
+                <span v-if="data.data.erpDbType == 5">ALTERNATİF MSSQL</span>
+                <span v-if="data.data.erpDbType == 6">EXCEL</span>
               </div>
             </template>
 
@@ -577,6 +580,7 @@
               <vs-select-item :value="2" text="IBMDB2" />
               <vs-select-item :value="41" text="POSTGRE" />
               <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
+              <vs-select-item :value="6" text="EXCEL" />
             </vs-select>
           </div>
         </div>
@@ -756,6 +760,7 @@
               <vs-select-item :value="2" text="IBMDB2" />
               <vs-select-item :value="41" text="POSTGRE" />
               <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
+              <vs-select-item :value="6" text="EXCEL" />
             </vs-select>
           </div>
         </div>

@@ -11,8 +11,7 @@
           icon-pack="feather"
           icon="icon-plus"
           @click="addQueryPopup = true"
-          >Yeni Sorgu Ekle</vs-button
-        >
+        >Yeni Sorgu Ekle</vs-button>
         <vx-card class="mt-base">
           <DxDataGrid
             :data-source="tempQuerys"
@@ -34,51 +33,41 @@
             <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
 
-            <DxColumn
-              data-field="customer.caption"
-              cell-template="caption"
-              caption="Müşteri"
-            />
+            <DxColumn data-field="customer.caption" cell-template="caption" caption="Müşteri" />
             <template #caption="{ data }">
               <div>
                 <span v-if="data.data.customer == null">Genel</span>
-                <span v-if="data.data.customer != null">{{
+                <span v-if="data.data.customer != null">
+                  {{
                   data.data.customer.caption
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
 
-            <DxColumn
-              data-field="user.firstName"
-              cell-template="userName"
-              caption="Kullanıcı Adı"
-            />
+            <DxColumn data-field="user.firstName" cell-template="userName" caption="Kullanıcı Adı" />
             <template #userName="{ data }">
               <div>
-                <span v-if="data.data.user == null"> </span>
-                <span v-if="data.data.user != null">{{
+                <span v-if="data.data.user == null"></span>
+                <span v-if="data.data.user != null">
+                  {{
                   data.data.user.firstName + " " + data.data.user.lastName
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
-            <DxColumn
-              data-field="user.email"
-              cell-template="userEmail"
-              caption="Email"
-            />
+            <DxColumn data-field="user.email" cell-template="userEmail" caption="Email" />
             <template #userEmail="{ data }">
               <div>
-                <span v-if="data.data.user == null"> </span>
-                <span v-if="data.data.user != null">{{
+                <span v-if="data.data.user == null"></span>
+                <span v-if="data.data.user != null">
+                  {{
                   data.data.user.email
-                }}</span>
+                  }}
+                </span>
               </div>
             </template>
-            <DxColumn
-              data-field="erpType"
-              caption="Erp Tipi"
-              cell-template="type"
-            />
+            <DxColumn data-field="erpType" caption="Erp Tipi" cell-template="type" />
             <template #type="{ data }">
               <div>
                 <span v-if="data.data.erpType == 0">Dinamo ERP</span>
@@ -86,11 +75,7 @@
               </div>
             </template>
 
-            <DxColumn
-              data-field="erpDbType"
-              caption="Erp DB Tipi"
-              cell-template="dbType"
-            />
+            <DxColumn data-field="erpDbType" caption="Erp DB Tipi" cell-template="dbType" />
             <template #dbType="{ data }">
               <div>
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
@@ -162,21 +147,13 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager
-              :allowed-page-sizes="pageSizes"
-              :show-page-size-selector="true"
-            />
+            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
       </div>
     </div>
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Sorgu Düzenle"
-      :active.sync="detailsQueryPopup"
-    >
+    <vs-popup fullscreen class="holamundo" title="Sorgu Düzenle" :active.sync="detailsQueryPopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -296,22 +273,19 @@
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
         <vs-select-item :value="2" text="IBMDB2" />
+        <vs-select-item :value="41" text="POSTGRE" />
+        <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
+        <vs-select-item :value="6" text="EXCEL" />
       </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="updateQuery()"
-        >Güncelle</vs-button
-      >
+      >Güncelle</vs-button>
     </vs-popup>
 
-    <vs-popup
-      fullscreen
-      class="holamundo"
-      title="Yeni Sorgu Ekle"
-      :active.sync="addQueryPopup"
-    >
+    <vs-popup fullscreen class="holamundo" title="Yeni Sorgu Ekle" :active.sync="addQueryPopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -352,23 +326,14 @@
           type="button"
           name="button"
           @click="addComKey"
-          class="
-            vs-component vs-button
-            mr-4
-            vs-button-primary vs-button-filled
-            includeIcon
-          "
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
         >
-          <span class="vs-button-text vs-button--text">Şirket </span></button
-        ><button
+          <span class="vs-button-text vs-button--text">Şirket</span>
+        </button>
+        <button
           type="button"
           name="button"
-          class="
-            vs-component vs-button
-            mr-4
-            vs-button-primary vs-button-filled
-            includeIcon
-          "
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
           style="background: transparent"
           @click="addComYear"
         >
@@ -449,7 +414,7 @@
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
         <vs-select-item :value="1" text="FREEDOM ERP" />
-      </vs-select> -->
+      </vs-select>-->
       <span>ERP Tipi</span>
       <v-select
         autocomplete
@@ -465,7 +430,7 @@
       >
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
-      </vs-select> -->
+      </vs-select>-->
       <span>Veritabanı Tipi</span>
       <v-select
         autocomplete
@@ -479,39 +444,22 @@
         color="success"
         type="border"
         @click="addQuery()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Uyarı"
-      height="auto"
-      :active.sync="popupDeleteQueries"
-      ><div class="text" style="margin: 5% !important">
+    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDeleteQueries">
+      <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
-          <b> Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
+          <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
         </p>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            color="success"
-            type="border"
-            class="w-full"
-            @click="deleteQuery()"
-            >Evet</vs-button
-          >
+          <vs-button color="success" type="border" class="w-full" @click="deleteQuery()">Evet</vs-button>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button
-            class="w-full"
-            color="danger"
-            type="border"
-            @click="closePopup()"
-            >Hayır</vs-button
-          >
+          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -533,7 +481,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling,
+  DxScrolling
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import services from "../../adminServices";
@@ -560,7 +508,7 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     "v-select": vSelect,
-    AceEditor,
+    AceEditor
   },
   data() {
     return {
@@ -582,37 +530,37 @@ export default {
         mode: "text/x-sql",
         lineWrapping: true,
         theme: "solarized light",
-        line: true,
+        line: true
       },
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       erpTypes: [
         {
           erpTypeValue: "DİNAMO ERP",
-          id: 0,
+          id: 0
         },
         {
           erpTypeValue: "FREEDOM ERP",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       dbTypes: [
         {
           dbTypeValue: "MSSQL",
-          id: 0,
+          id: 0
         },
         {
           dbTypeValue: "ORACLE",
-          id: 1,
+          id: 1
         },
         {
           dbTypeValue: "IBMDB2",
-          id: 2,
-        },
+          id: 2
+        }
       ],
       customers: [],
       requestQueryAdd: {
@@ -625,16 +573,16 @@ export default {
         customerId: null,
         companyId: null,
         userId: null,
-        componentId: null,
+        componentId: null
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
-      popupDeleteQueries: false,
+      popupDeleteQueries: false
     };
   },
   metaInfo() {
     return {
-      title: "Sorgu İşlemleri",
+      title: "Sorgu İşlemleri"
     };
   },
   methods: {
@@ -654,7 +602,7 @@ export default {
       this.requestQueryAdd.erpDbType = this.requestQueryAdd.erpDbType.id;
       await services
         .post("Query/AddQuery", this.requestQueryAdd, this)
-        .then(async (response) => {
+        .then(async response => {
           this.addQueryPopup = false;
           await this.getData();
           notify(response.data.message, "success", 1500);
@@ -676,7 +624,7 @@ export default {
     async updateQuery() {
       await services
         .post("Query/UpdateQuery", this.selectedQuery, this)
-        .then(async (response) => {
+        .then(async response => {
           this.detailsQueryPopup = false;
           await this.getData();
           notify(response.data.message, "success", 1500);
@@ -686,8 +634,8 @@ export default {
       this.$router.push({
         name: "system_pageview",
         params: {
-          moduleId: this.selectedModul.id,
-        },
+          moduleId: this.selectedModul.id
+        }
       });
     },
     addIcon(url) {
@@ -715,7 +663,7 @@ export default {
     },
     closePopup() {
       this.popupDeleteQueries = false;
-    },
+    }
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -739,7 +687,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 

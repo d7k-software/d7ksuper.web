@@ -1,11 +1,7 @@
 <template>
   <div id="profile-page">
     <!-- COL AREA -->
-    <page-view
-      :isSidebarActive="pageDraw"
-      @closeSidebar="tooglePage"
-      :moduleId="selectedModule"
-    />
+    <page-view :isSidebarActive="pageDraw" @closeSidebar="tooglePage" :moduleId="selectedModule" />
     <permisson-view
       :isSidebarActive="permissionDraw"
       @closeSidebar="tooglePage"
@@ -40,11 +36,7 @@
               @click="addRolePopup = true"
             />
           </div>
-          <div
-            class="vx-col w-full lg:w-1/4"
-            v-for="(role, index) in roles"
-            :key="index"
-          >
+          <div class="vx-col w-full lg:w-1/4" v-for="(role, index) in roles" :key="index">
             <statistics-card-line
               hideChart
               class="mb-base"
@@ -87,11 +79,7 @@
               @click="addModulePopup = true"
             />
           </div>
-          <div
-            class="vx-col w-full lg:w-1/4"
-            v-for="(modul, index) in modules"
-            :key="index"
-          >
+          <div class="vx-col w-full lg:w-1/4" v-for="(modul, index) in modules" :key="index">
             <statistics-card-line
               hideChart
               class="mb-base"
@@ -129,7 +117,7 @@
             />
           </div>
         </div>
-      </vs-collapse-item> -->
+      </vs-collapse-item>-->
       <vs-collapse-item>
         <div slot="header">
           <b>Sorgular</b>
@@ -158,11 +146,7 @@
               @click="addQueryPopup = true"
             />
           </div>
-          <div
-            class="vx-col w-full lg:w-1/3"
-            v-for="(query, index) in querys"
-            :key="index"
-          >
+          <div class="vx-col w-full lg:w-1/3" v-for="(query, index) in querys" :key="index">
             <statistics-card-line
               hideChart
               class="mb-base"
@@ -186,11 +170,7 @@
     </vs-collapse>
 
     <!--PERMISSION START-->
-    <vs-popup
-      class="holamundo"
-      title="Yeni Rol Ekle"
-      :active.sync="addPermissionPopup"
-    >
+    <vs-popup class="holamundo" title="Yeni Rol Ekle" :active.sync="addPermissionPopup">
       <vs-input
         icon-no-border
         icon="icon icon-user"
@@ -247,14 +227,9 @@
         color="success"
         type="border"
         @click="addPermission()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Rol Düzenle"
-      :active.sync="detailPermissionPopup"
-    >
+    <vs-popup class="holamundo" title="Rol Düzenle" :active.sync="detailPermissionPopup">
       <vs-input
         icon-no-border
         icon="icon icon-user"
@@ -311,17 +286,12 @@
         color="success"
         type="border"
         @click="updatePermission()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
     <!--PERMISSION END-->
 
     <!--MODULE START-->
-    <vs-popup
-      class="holamundo"
-      title="Yeni Modül Ekle"
-      :active.sync="addModulePopup"
-    >
+    <vs-popup class="holamundo" title="Yeni Modül Ekle" :active.sync="addModulePopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -351,14 +321,10 @@
         class="w-full"
         icon="icon icon-user"
         icon-pack="feather"
-      /> -->
+      />-->
       <br />
       <vx-input-group class="mb-base">
-        <vs-input
-          title="Simge"
-          v-model="requestModule.icon"
-          placeholder="Simge"
-        />
+        <vs-input title="Simge" v-model="requestModule.icon" placeholder="Simge" />
 
         <template slot="append">
           <div
@@ -378,17 +344,12 @@
         color="success"
         type="border"
         @click="addModule()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
     <!--MODULE END-->
 
     <!--ROLE START-->
-    <vs-popup
-      class="holamundo"
-      title="Yeni Rol Ekle"
-      :active.sync="addRolePopup"
-    >
+    <vs-popup class="holamundo" title="Yeni Rol Ekle" :active.sync="addRolePopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -427,17 +388,12 @@
         color="success"
         type="border"
         @click="addRole()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
     <!--ROLE END-->
 
     <!--QUERY START-->
-    <vs-popup
-      class="holamundo"
-      title="Sorgu Düzenle"
-      :active.sync="detailsQueryPopup"
-    >
+    <vs-popup class="holamundo" title="Sorgu Düzenle" :active.sync="detailsQueryPopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -542,21 +498,19 @@
         <vs-select-item :value="0" text="MSSQL" />
         <vs-select-item :value="1" text="ORACLE" />
         <vs-select-item :value="2" text="IBMDB2" />
+        <vs-select-item :value="41" text="POSTGRE" />
+        <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
+        <vs-select-item :value="6" text="EXCEL" />
       </vs-select>
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="border"
         @click="updateQuery()"
-        >Güncelle</vs-button
-      >
+      >Güncelle</vs-button>
     </vs-popup>
 
-    <vs-popup
-      class="holamundo"
-      title="Yeni Sorgu Ekle"
-      :active.sync="addQueryPopup"
-    >
+    <vs-popup class="holamundo" title="Yeni Sorgu Ekle" :active.sync="addQueryPopup">
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -596,23 +550,14 @@
           type="button"
           name="button"
           @click="addComKey"
-          class="
-            vs-component vs-button
-            mr-4
-            vs-button-primary vs-button-filled
-            includeIcon
-          "
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
         >
-          <span class="vs-button-text vs-button--text">Şirket </span></button
-        ><button
+          <span class="vs-button-text vs-button--text">Şirket</span>
+        </button>
+        <button
           type="button"
           name="button"
-          class="
-            vs-component vs-button
-            mr-4
-            vs-button-primary vs-button-filled
-            includeIcon
-          "
+          class="vs-component vs-button mr-4 vs-button-primary vs-button-filled includeIcon"
           style="background: transparent"
           @click="addComYear"
         >
@@ -680,7 +625,7 @@
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
         <vs-select-item :value="1" text="FREEDOM ERP" />
-      </vs-select> -->
+      </vs-select>-->
       <span>ERP Tipi</span>
       <v-select
         autocomplete
@@ -703,8 +648,7 @@
         color="success"
         type="border"
         @click="addQuery()"
-        >Ekle</vs-button
-      >
+      >Ekle</vs-button>
     </vs-popup>
     <!--QUERY END-->
   </div>
@@ -740,7 +684,7 @@ export default {
       requestModule: {
         caption: "",
         moduleKey: "",
-        icon: "",
+        icon: ""
       },
       pageDraw: false,
       permissionDraw: false,
@@ -755,12 +699,12 @@ export default {
         tabSize: 5,
         mode: "text/x-mysql",
         theme: "solarized light",
-        line: true,
+        line: true
       },
       requestRoleAdd: {
         caption: "",
         roleAccessType: 0,
-        customerId: 0,
+        customerId: 0
       },
       customers: [],
       companys: [],
@@ -774,7 +718,7 @@ export default {
         erpDbType: 0,
         customerId: null,
         companyId: null,
-        userId: null,
+        userId: null
       },
       addPermissionPopup: false,
       requestPermission: {
@@ -783,48 +727,48 @@ export default {
         permissionType: 0,
         permissionAccessType: 0,
         subPermissionId: 0,
-        queryId: 0,
+        queryId: 0
       },
       erpTypes: [
         {
           erpTypeValue: "DİNAMO ERP",
-          id: 0,
+          id: 0
         },
         {
           erpTypeValue: "FREEDOM ERP",
-          id: 1,
-        },
+          id: 1
+        }
       ],
       dbTypes: [
         {
           dbTypeValue: "MSSQL",
-          id: 0,
+          id: 0
         },
         {
           dbTypeValue: "ORACLE",
-          id: 1,
+          id: 1
         },
         {
           dbTypeValue: "IBMDB2",
-          id: 2,
-        },
+          id: 2
+        }
       ],
       detailPermissionPopup: false,
       selectedPermission: {},
       search: "",
       searchRole: "",
-      searchQuerys: "",
+      searchQuerys: ""
     };
   },
   metaInfo() {
     return {
-      title: "Home",
+      title: "Home"
     };
   },
   methods: {
     searchResultQuerys(data) {
       if (data.length > 2) {
-        this.querys = this.tempQuerys.filter((item) => {
+        this.querys = this.tempQuerys.filter(item => {
           return (
             item.caption.toLowerCase().includes(data.toLowerCase()) ||
             item.queryKey.toLowerCase().includes(data.toLowerCase())
@@ -837,7 +781,7 @@ export default {
     },
     searchResultModule(data) {
       if (data.length > 2) {
-        this.modules = this.tempModules.filter((item) => {
+        this.modules = this.tempModules.filter(item => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
         });
       } else {
@@ -856,7 +800,7 @@ export default {
     },
     searchResultRole(data) {
       if (data.length > 2) {
-        this.roles = this.tempRoles.filter((item) => {
+        this.roles = this.tempRoles.filter(item => {
           return item.caption.toLowerCase().includes(data.toLowerCase());
         });
       } else {
@@ -991,14 +935,14 @@ export default {
         " - " +
         val.queryKey;
       return response;
-    },
+    }
   },
   components: {
     StatisticsCardLine,
     PageView,
     PermissonView,
     "v-select": vSelect,
-    AceEditor,
+    AceEditor
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -1026,7 +970,7 @@ export default {
 
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  },
+  }
 };
 </script>
 
