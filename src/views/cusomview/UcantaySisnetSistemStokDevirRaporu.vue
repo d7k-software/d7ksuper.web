@@ -942,7 +942,6 @@ export default {
           satirlar[x].YETERLISTOKSISNETPAZ = 0;
         }
       }
-      console.log(satirlar);
 
       this.raporGuncelle();
     },
