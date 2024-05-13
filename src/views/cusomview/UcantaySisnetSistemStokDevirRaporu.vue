@@ -138,8 +138,7 @@
             alignment="center"
             caption="Uçantay"
             :allow-editing="false"
-            data-field="OZEL1"
-            cell-template="uctdevirtemplate"
+            data-field="UCANTAYHIZ3AY"
             :allow-filtering="false"
           />
 
@@ -148,9 +147,8 @@
             format="#,##0"
             alignment="center"
             caption="Sistem Paz."
-            data-field="OZEL2"
+            data-field="SISTEMHIZ3AY"
             :allow-editing="false"
-            cell-template="sistemdevirtemplate"
             :allow-filtering="false"
           />
           <DxColumn
@@ -158,8 +156,7 @@
             alignment="center"
             caption="Sisnet"
             :allow-editing="false"
-            data-field="OZEL3"
-            cell-template="sisnetdevirtemplate"
+            data-field="SISNETHIZ3AY"
             :allow-filtering="false"
           />
         </DxColumn>
@@ -171,6 +168,29 @@
           data-type="number"
           data-field="NOKTASAYISI"
           caption="Satış Nokta Sayısı"
+          :allow-editing="false"
+          :visible="true"
+          :allow-filtering="false"
+        />
+
+        <DxColumn
+          format="#,##0"
+          :width="80"
+          alignment="center"
+          data-type="number"
+          data-field="YETERLISTOKSISTEMPAZ"
+          caption="Yeterli Stok Sistem Paz. Ay"
+          :allow-editing="false"
+          :visible="true"
+          :allow-filtering="false"
+        />
+        <DxColumn
+          format="#,##0"
+          :width="80"
+          alignment="center"
+          data-type="number"
+          data-field="YETERLISTOKSISNETPAZ"
+          caption="Yeterli Stok Sisnet Ay"
           :allow-editing="false"
           :visible="true"
           :allow-filtering="false"
@@ -892,6 +912,37 @@ export default {
       ozelLoading.close();
 
       this.dataSource = satirlar;
+
+      for (var x = 0; x < satirlar.length; x++) {
+        satirlar[x].UCANTAYHIZ3AY = Number(
+          Math.round(satirlar[x].UCANTAYHIZ / 3).toFixed(0)
+        );
+        satirlar[x].SISTEMHIZ3AY = Number(
+          Math.round(satirlar[x].SISTEMHIZ / 3).toFixed(0)
+        );
+        satirlar[x].SISNETHIZ3AY = Number(
+          Math.round(satirlar[x].SISNETHIZ / 3).toFixed(0)
+        );
+        if (satirlar[x].SISTEMSTOK > 0 && satirlar[x].SISTEMHIZ3AY) {
+          satirlar[x].YETERLISTOKSISTEMPAZ = Number(
+            Math.round(
+              satirlar[x].SISTEMSTOK / satirlar[x].SISTEMHIZ3AY
+            ).toFixed(0)
+          );
+        } else {
+          satirlar[x].YETERLISTOKSISTEMPAZ = 0;
+        }
+        if (satirlar[x].SISNETSTOK > 0 && satirlar[x].SISNETHIZ3AY) {
+          satirlar[x].YETERLISTOKSISNETPAZ = Number(
+            Math.round(
+              satirlar[x].SISNETSTOK / satirlar[x].SISNETHIZ3AY
+            ).toFixed(0)
+          );
+        } else {
+          satirlar[x].YETERLISTOKSISNETPAZ = 0;
+        }
+      }
+      console.log(satirlar);
 
       this.raporGuncelle();
     },
