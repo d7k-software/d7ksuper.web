@@ -290,7 +290,9 @@
                   <div class="vx-col w-full lg:w-10/12" style="text-align: center !important">
                     <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
                       <b>{{ getAktifDurum(seciliSatir["STATU"]) }}</b>
-                      <b v-if="seciliSatir.STATU == 'D'">- {{ seciliSatir.DURSEBEPAD }}</b>
+                      <b
+                        v-if="seciliSatir.STATU == 'D'||seciliSatir.STATU == 'B'"
+                      >- {{ seciliSatir.DURSEBEPAD }}</b>
                     </h2>
                     <h2 v-if="seciliSatir.VARDIYA_STATU == 'BITTI'">Vardiya Başlatılmayı Bekliyor</h2>
                   </div>
@@ -591,11 +593,7 @@
               >
                 <vs-button
                   v-if="seciliSatir.STATU!='B'&&seciliSatir.STATU=='U'&&seciliSatir.VARDIYA_STATU == ''"
-                  @click="
-                    () => {
-                      uretimeAraverPopup = true;
-                    }
-                  "
+                  @click="uretimeAravermethod()"
                   color="#F3686D"
                   size="large"
                   class="w-full"
@@ -1541,6 +1539,25 @@
         <p style="text-align: center !important">
           <b>Üretime Ara vermek İstediğinize Emin Misiniz?</b>
         </p>
+      </div>
+      <div class="vx-row" style="margin: 5% !important">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full">
+          <vs-select
+            label="Ara verme nedenleri"
+            autocomplete
+            class="selectExample w-full"
+            v-model="seciliAravermeSebep"
+          >
+            <vs-select-item
+              :value="araNeden"
+              :text="araNeden.AD"
+              v-for="araNeden in aravermeNedenleri"
+              :key="araNeden"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
 
       <div class="vx-row" style="margin: 5% !important">
@@ -2747,7 +2764,9 @@ export default {
           data: null
         })
       }),
-      uretimeAraverPopup: false //Alan 2
+      uretimeAraverPopup: false, //Alan 2
+      aravermeNedenleri: [],
+      seciliAravermeSebep: null
     };
   },
 
@@ -2758,6 +2777,8 @@ export default {
     this.tumStokTuketmeYetkisivarmi();
     this.bildirimVermeYetkisi();
     this.malzemeYuklemeIndirmeYetkisi();
+
+    this.araNedenleriGetir();
     var user = JSON.parse(localStorage.getItem("UserData"));
 
     this.username = user.email;
@@ -2905,8 +2926,23 @@ export default {
     //
 
     // Üretime Ara Verme Alan 7
+    async uretimeAravermethod() {
+      this.uretimeAraverPopup = true;
+      this.seciliAravermeSebep = null;
+    },
     async uretimeAraVer() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
+
+      if (this.seciliAravermeSebep == null || this.seciliAravermeSebep == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen ara verme nedeni seçiniz..!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+
       if (cevap.length > 0) {
         this.$vs.notify({
           title: "Hata",
@@ -2929,6 +2965,14 @@ export default {
             {
               key: "@BITISTARIH",
               value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            },
+            {
+              key: "@DURSEBEPAD",
+              value: this.seciliAravermeSebep.AD
+            },
+            {
+              key: "@DURSEBEPKOD",
+              value: this.seciliAravermeSebep.KOD
             }
           ]
         };
@@ -6342,6 +6386,16 @@ export default {
         this.kriterler1
       );
       this.vardiyalar = JSON.parse(response.data.data.dataJson);
+    },
+    async araNedenleriGetir() {
+      this.kriterler1 = {
+        queryKey: "LogoOperasyonBildirimAravermeNedenleri"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.aravermeNedenleri = JSON.parse(response.data.data.dataJson);
     },
     BarcodeRead() {
       this.popupCamera = true;
