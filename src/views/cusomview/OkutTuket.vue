@@ -3151,7 +3151,7 @@ export default {
         .then(response => {
           if (response.status == 200) {
             var cevap = JSON.parse(response.data.data.dataJson);
-            console.log(cevap);
+            //  console.log(cevap);
             this.operasyonlar = cevap;
             this.popupaktifTezgah = false;
             this.popupOperasyonSec = true;
