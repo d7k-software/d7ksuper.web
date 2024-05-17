@@ -742,7 +742,7 @@
                       <div class="vx-col w-full lg:w-4/12">
                         <!-- v-if="seciliSatir.LINESTATUS != 3" -->
                         <vs-button
-                          v-if="stokIndırmeYukleme=='var'"
+                          v-if="stokYukleme=='var'"
                           color="success"
                           style="
                             margin-left: 2px;
@@ -763,7 +763,7 @@
                       </div>
                       <div class="vx-col w-full lg:w-4/12">
                         <vs-button
-                          v-if="stokIndırmeYukleme=='var'"
+                          v-if="stokIndırme=='var'"
                           color="warning"
                           style="
                             margin-left:-10px;                            
@@ -2729,7 +2729,8 @@ export default {
       yetkiBilgisi: "yok",
       butonyetkiBilgisi: "yok",
       tumStokTuketmeYetkisi: "yok",
-      stokIndırmeYukleme: "yok",
+      stokIndırme: "yok",
+      stokYukleme: "yok",
       //tuketim degis altta
       popupTuketim: false,
       tuketimDegisecekSatir: "",
@@ -2776,8 +2777,8 @@ export default {
     this.butonbasmaYetkisi();
     this.tumStokTuketmeYetkisivarmi();
     this.bildirimVermeYetkisi();
-    this.malzemeYuklemeIndirmeYetkisi();
-
+    this.malzemeIndirmeYetkisi();
+    this.malzemeYuklemeYetkisi();
     this.araNedenleriGetir();
     var user = JSON.parse(localStorage.getItem("UserData"));
 
@@ -7197,7 +7198,7 @@ export default {
 
       return;
     },
-    async malzemeYuklemeIndirmeYetkisi() {
+    async malzemeYuklemeYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
       this.$http
@@ -7206,12 +7207,34 @@ export default {
           var yetkiKontrol = cevapYetkisi.data.data;
 
           yetkiKontrol.forEach(or => {
-            if (or.key == "MalzemeYuklemeIndirmeYetkisi") {
+            if (or.key == "MalzemeYuklemeYetkisi") {
               if (or.value.includes(userData.email)) {
-                this.stokIndırmeYukleme = "var";
+                this.stokYukleme = "var";
               }
               if (or.value == userData.email) {
-                this.stokIndırmeYukleme = "var";
+                this.stokYukleme = "var";
+              }
+            }
+          });
+        });
+
+      return;
+    },
+    async malzemeIndirmeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "MalzemeIndirmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.stokIndırme = "var";
+              }
+              if (or.value == userData.email) {
+                this.stokIndırme = "var";
               }
             }
           });
