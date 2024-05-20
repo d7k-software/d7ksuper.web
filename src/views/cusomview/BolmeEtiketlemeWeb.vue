@@ -99,20 +99,29 @@
             caption="İşlem"
             alignment="right"
             :fixed="true"
-            :width="105"
+            :width="145"
             fixedPosition="right"
             cell-template="settingTemplate"
           />
           <template #settingTemplate="{ data }" style="margin-bottom: 0px !important">
             <div class="vx-row">
-              <div class="vx-col w-full">
+              <div class="vx-col w-full lg:w-6/12">
                 <vs-button
-                  style="width:90px;padding:4px"
+                  style="width:60px;padding:4px"
                   color="danger"
                   icon-pack="feather"
                   icon="icon-scissors"
                   @click="detayGit(data.data)"
                 >Böl</vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-6/12" v-if="lotGirmeYetkisi=='var'">
+                <vs-button
+                  style="width:60px;padding:4px"
+                  color="warning"
+                  icon-pack="feather"
+                  icon="icon-refresh-ccw"
+                  @click="lotDegistir(data.data)"
+                >Lot</vs-button>
               </div>
             </div>
           </template>
@@ -150,22 +159,15 @@
           />
         </div>
       </div>
-      <div class="vx-row" style="margin-top:20px" v-if="lotGirmeYetkisi=='var'">
-        <div class="vx-col w-full lg:w-6/12">
-          <!-- <vs-input
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <vs-input
             class="w-full"
+            disabled
             v-model="newLotNo"
             label="Yeni Lot Numarası (max 12 karakter)"
             maxlength="12"
-          />-->
-          <vs-select label="Yeni Lot Numarası" class="w-full" v-model="newLotNo">
-            <vs-select-item
-              :key="index"
-              :value="item.LOTNUMBER"
-              :text="item.LOTNUMBER"
-              v-for="(item, index) in lotnumaralari"
-            />
-          </vs-select>
+          />
         </div>
 
         <div class="vx-col lg:w-6/12"></div>
@@ -192,6 +194,39 @@
             icon="icon-scissors"
             @click="sendData()"
           >Böl ve Etiketle</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Bölme Etiketleme"
+      height="auto"
+      :active.sync="popupLotnumber"
+    >
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full">
+          <vs-select label="Yeni Lot Numarası" class="w-full" v-model="newLotNo">
+            <vs-select-item
+              :key="index"
+              :value="item.LOTNUMBER"
+              :text="item.LOTNUMBER+' - '+item.TARIH+' - '+item.MUSTERIAD"
+              v-for="(item, index) in lotnumaralari"
+            />
+          </vs-select>
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top:20px">
+        <div class="vx-col w-full lg:w-8/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-button
+            class="w-full"
+            style="float:right"
+            color="danger"
+            icon-pack="feather"
+            icon="icon-scissors"
+            @click="lotDegisData()"
+          >Lot Numarası Değiştir</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -316,7 +351,8 @@ export default {
       butonyetkiBilgisi: "yok",
       lotGirmeYetkisi: "yok",
       newLotNo: "",
-      lotnumaralari: []
+      lotnumaralari: [],
+      popupLotnumber: false
     };
   },
   computed: {
@@ -348,11 +384,15 @@ export default {
 
   methods: {
     async detayGit(data) {
-      this.lotnumaralari = [];
       this.seciliSatir = data;
       this.paketIcerik = 0;
       this.paketMiktari = 0;
-
+      this.popupDetail = true;
+      this.newLotNo = data.NEWLOTNUMBER;
+    },
+    async lotDegistir(data) {
+      this.seciliSatir = data;
+      this.lotnumaralari = [];
       this.kriterler1 = {
         metin1: data.KOD,
         queryKey: "BolmeEtiketlemeWebLotlariGetir"
@@ -373,7 +413,7 @@ export default {
               });
               return;
             }
-            this.popupDetail = true;
+            this.popupLotnumber = true;
             this.newLotNo = data.NEWLOTNUMBER;
           }
         })
@@ -386,6 +426,86 @@ export default {
             position: "top-center"
           });
         });
+    },
+    async lotDegisData() {
+      var jsonmodel = {
+        AD: this.seciliSatir.AD,
+        AMBCODE: this.seciliSatir.AMBCODE,
+        FOKOD: this.seciliSatir.FOKOD,
+        KOD: this.seciliSatir.KOD,
+        LOCATION1: this.seciliSatir.LOCATION1,
+        LOCATION2: this.seciliSatir.LOCATION2,
+        LOCATION3: this.seciliSatir.LOCATION3,
+        LOCATION4: this.seciliSatir.LOCATION4,
+        LOTNUMBER: this.seciliSatir.LOTNUMBER,
+        SERINO: this.seciliSatir.SERINO,
+        SF_MIKTAR: this.seciliSatir.SF_MIKTAR,
+        SF_UNIT: this.seciliSatir.SF_UNIT,
+        VRI_NUM1: this.seciliSatir.VRI_NUM1,
+        VRI_NUM2: this.seciliSatir.VRI_NUM2,
+        VRI_RECETE: this.seciliSatir.VRI_RECETE,
+        VRI_VR_C: this.seciliSatir.VRI_VR_C,
+        VRI_VR_R1: this.seciliSatir.VRI_VR_R1,
+        VRI_VR_R2: this.seciliSatir.VRI_VR_R2,
+        VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
+        PAKET_MIKTAR: 1,
+        PAKET_ICERIKIKTAR: this.seciliSatir.SF_MIKTAR,
+        NEWLOTNUMBER: this.newLotNo,
+        NEWSERINO: this.seciliSatir.SERINO
+      };
+
+      this.$vs.loading();
+      try {
+        var request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "BolmeEtiketlemeWebOlustur"
+        };
+
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(async response => {
+            if (response.data.succeeded == false) {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null
+              });
+              this.$vs.loading.close();
+              return;
+            }
+            var cevap = JSON.parse(response.data.data);
+            this.popupLotnumber = false;
+            this.dataSource.store().remove(this.seciliSatir.ID);
+            this.dataSource.reload();
+            this.$vs.loading.close();
+
+            this.$vs.dialog({
+              color: "success",
+              title: "Başarılı..",
+              text:
+                "Oluşturulan Evrak No:" +
+                cevap.data +
+                " Oluşturulan Evrakı Yazdırmak İstermisiniz ?",
+              acceptText: "Yazdır",
+              accept: async () => {
+                this.evrakManuel(cevap.data);
+              }
+            });
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
     },
     // Auto Önceki Evrak Görüntüleme
     async evrakManuel(evrakNo) {
@@ -431,7 +551,8 @@ export default {
         VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
         PAKET_MIKTAR: this.paketMiktari,
         PAKET_ICERIKIKTAR: this.paketIcerik,
-        NEWLOTNUMBER: this.newLotNo
+        NEWLOTNUMBER: this.newLotNo,
+        NEWSERINO: ""
       };
 
       this.$vs.loading();
@@ -582,7 +703,7 @@ export default {
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
           yetkiKontrol.forEach(or => {
-            if (or.key == "YeniAlanlarıDegistirmeYetkisi") {
+            if (or.key == "LotDegistirmeYetkisi") {
               if (or.value.includes(userData.email)) {
                 this.lotGirmeYetkisi = "var";
               }
