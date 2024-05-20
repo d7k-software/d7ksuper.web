@@ -5,7 +5,16 @@
       <div class="vx-col w-full lg:w-2/12">
         <vs-button id="myExcelButton" class="w-full" color="warning" @click="excelAl()">Excel Al</vs-button>
       </div>
-      <div class="vx-col w-full lg:w-8/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          id="myChannelButton"
+          class="w-full"
+          color="success"
+          @click="kanalSec()"
+          hidden
+        >Filtrele</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-6/12"></div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
           class="w-full"
@@ -528,7 +537,8 @@ export default {
       sisnetSatislardetay: null,
       sendType: "Update",
       updateId: 0,
-      events: ""
+      events: "",
+      filterValue: ["KANAL", "=", "SİSTEM PAZ."]
     };
   },
 
@@ -541,6 +551,11 @@ export default {
       } else {
         notify("Lütfen Listeleme Yapınız..", "error", 2000);
       }
+    },
+    async kanalSec() {
+      const dataGridInstance = this.$refs.myGrid.instance;
+
+      dataGridInstance.filter(["KANAL", "=", "SİSTEM PAZ."]);
     },
     contentReady(e) {
       this.events = e;
