@@ -239,7 +239,7 @@ export default {
     okSms() {
       this.$http
         .post("v1/Account/Authenticate", {
-          email: this.email,
+          email: this.email.trim(),
           password: this.password,
           smsCode: this.smsCode
         })
