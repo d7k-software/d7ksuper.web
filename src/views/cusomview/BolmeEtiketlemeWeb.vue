@@ -152,12 +152,20 @@
       </div>
       <div class="vx-row" style="margin-top:20px" v-if="lotGirmeYetkisi=='var'">
         <div class="vx-col w-full lg:w-6/12">
-          <vs-input
+          <!-- <vs-input
             class="w-full"
             v-model="newLotNo"
             label="Yeni Lot Numarası (max 12 karakter)"
             maxlength="12"
-          />
+          />-->
+          <vs-select label="Yeni Lot Numarası" class="w-full" v-model="newLotNo">
+            <vs-select-item
+              :key="index"
+              :value="item.LOTNUMBER"
+              :text="item.LOTNUMBER"
+              v-for="(item, index) in lotnumaralari"
+            />
+          </vs-select>
         </div>
 
         <div class="vx-col lg:w-6/12"></div>
@@ -307,7 +315,8 @@ export default {
       toplamMiktar: 0,
       butonyetkiBilgisi: "yok",
       lotGirmeYetkisi: "yok",
-      newLotNo: ""
+      newLotNo: "",
+      lotnumaralari: []
     };
   },
   computed: {
@@ -339,11 +348,44 @@ export default {
 
   methods: {
     async detayGit(data) {
-      this.popupDetail = true;
+      this.lotnumaralari = [];
       this.seciliSatir = data;
       this.paketIcerik = 0;
       this.paketMiktari = 0;
-      this.newLotNo = data.NEWLOTNUMBER;
+
+      this.kriterler1 = {
+        metin1: data.KOD,
+        queryKey: "BolmeEtiketlemeWebLotlariGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.lotnumaralari = JSON.parse(response.data.data.dataJson);
+            if (this.lotnumaralari.length == 0) {
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "D7K danışmanınız ile görüşünüz..! Lot Numarası Bulunamadı..",
+                color: "red",
+                position: "top-center"
+              });
+              return;
+            }
+            this.popupDetail = true;
+            this.newLotNo = data.NEWLOTNUMBER;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     // Auto Önceki Evrak Görüntüleme
     async evrakManuel(evrakNo) {
