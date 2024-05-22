@@ -907,30 +907,6 @@ export default {
     },
     async yeniEvrak() {
       this.EkranTemizle();
-      // this.$vs.loading();
-      // var request15 = {
-      //   FunctionName: "YeniEvrakOlustur",
-      //   MacroName: "D7KSUP010",
-      //   JsonParams: "STOK24",
-      // };
-      // var response0 = await this.$http.post(
-      //   "Com/MacroRunnerWithAuth",
-      //   request15
-      // );
-      // var responseM = JSON.parse(response0.data.data);
-      // this.$vs.loading.close();
-      // if (responseM.result == true) {
-      //   this.TBLE.EVRAKNO = responseM.data;
-      //   this.EvrakYukle(this.TBLE.EVRAKNO, "");
-      // } else {
-      //   this.$vs.dialog({
-      //     color: "danger",
-      //     title: "Hata",
-      //     text: responseM.message,
-      //     acceptText: "Kapat",
-      //     accept: null,
-      //   });
-      // }
     },
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
@@ -954,6 +930,16 @@ export default {
           notify("Miktar Boş Olamaz!", "error", 2000);
           return;
         }
+        if (or.PUNIT_ORG == "" || or.PUNIT_ORG == null) {
+          notify("Para Birimi Boş Olamaz..!!", "error", 2000);
+          return;
+        }
+        if (or.PUNIT_ORG.trim() != "TL") {
+          if (or.KUR == 0 || or.KUR == null || or.KUR == "") {
+            notify("Kur Bilgisi Boş Olamaz..!!", "error", 2000);
+            return;
+          }
+        }
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
@@ -962,7 +948,7 @@ export default {
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
           OR_FIYAT: or.OR_FIYAT,
-          PUNIT_ORG: or.PUNIT_ORG,
+          PUNIT_ORG: or.PUNIT_ORG, //para birimi
           LOTNUMBER: or.LOTNUMBER,
           KUR: or.KUR,
           SF_VRI_NUM1: or.SF_VRI_NUM1,
@@ -1205,12 +1191,12 @@ export default {
 
       etiketServisi.evrakSec(
         "",
-        "Stok2aeEvrakBilgileriniGetir",
-        "GetStok24T",
+        "GetStok2AE",
+        "GetStok2AT",
         "",
-        "Stok2atEvrakBilgileriniGetir",
+        "StandartDocumentDetailLabel",
         "pasif",
-        ""
+        this.TBLE.EVRAKNO
       );
     },
     async satirEkle() {
@@ -1226,11 +1212,11 @@ export default {
           SERINO: "",
           SF_SF_UNIT: this.secilenUrun.IUNIT,
           OR_FIYAT: 0,
-          PUNIT_ORG: "",
+          PUNIT_ORG: "TL",
           LOTNUMBER: "",
           SF_VRI_NUM1: "",
           SF_VRI_NUM2: "",
-          KUR: 0,
+          KUR: 1,
           LOCATION1: "",
           LOCATION2: "",
           LOCATION3: "",
@@ -1338,10 +1324,10 @@ export default {
     });
     etiketServisi.evrakSec(
       "",
-      "Stok2aeEvrakBilgileriniGetir",
-      "Stok2atEvrakBilgileriniGetir",
+      "GetStok2AE",
+      "GetStok2AT",
       "",
-      "GetStok24T",
+      "StandartDocumentDetailLabel",
       "pasif",
       ""
     );

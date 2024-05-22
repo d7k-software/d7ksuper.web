@@ -720,6 +720,23 @@ export default {
         satir.Agirlik == undefined ? "" : satir.Agirlik
       );
 
+      etiket = etiket.replaceAll(
+        "@Loc1",
+        satir.Loc1 == undefined ? "" : satir.Loc1
+      );
+      etiket = etiket.replaceAll(
+        "@Loc2",
+        satir.Loc2 == undefined ? "" : satir.Loc2
+      );
+      etiket = etiket.replaceAll(
+        "@Loc3",
+        satir.Loc3 == undefined ? "" : satir.Loc3
+      );
+      etiket = etiket.replaceAll(
+        "@Loc4",
+        satir.Loc4 == undefined ? "" : satir.Loc4
+      );
+
       etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
       etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
       etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
@@ -732,6 +749,13 @@ export default {
     async etiketGetir(etiket) {
       var etiketResult = await this.$http.get("v1/User/GetLabel?key=" + etiket);
       var ticket = etiketResult.data.data;
+      if (ticket == null || ticket == undefined) {
+        etiketResult = await this.$http.get(
+          "v1/User/GetLabel?key=" + "StandartDocumentDetailLabel"
+        );
+        ticket = etiketResult.data.data;
+      }
+
       return ticket;
     },
 

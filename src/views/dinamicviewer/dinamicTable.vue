@@ -396,6 +396,22 @@
           <vs-chip transparent color="danger" v-if="!data.data.ErpAktarildimi">Aktarılmadı</vs-chip>
         </div>
       </template>
+
+      <template #groupFormYazdirTemplate="{ data }">
+        <div class="vx-row">
+          <div class="vx-col w-full sm:w-1/6">Evrak No: {{ data.key }}</div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-button
+              color="success"
+              icon="icon-printer"
+              icon-pack="feather"
+              size="small"
+              @click="evrakYazdir(data.data)"
+            >Yazdır</vs-button>
+          </div>
+          <div class="vx-col w-full sm:w-4/6"></div>
+        </div>
+      </template>
     </DxDataGrid>
     <vs-popup class="holamundo" title="DÜZENLE" :active.sync="openCustomer">
       <grp-added :requestGraphic="selected" v-on:addedCrmEvent="addedCrm" />
@@ -700,7 +716,8 @@ import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import { Turkish } from "flatpickr/dist/l10n/tr.js";
 import * as lang from "vuejs-datepicker/src/locale";
-
+import etiketServisi from "../../etiketServisi.js";
+import yaziciServisi from "../../yaziciServisi";
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -793,6 +810,19 @@ export default {
     }
   },
   methods: {
+    async evrakYazdir(data) {
+      emitter.emit("EvrakYazdirAc", this.comp.key);
+
+      yaziciServisi.evrakSec(
+        data.key, //evrakno
+        "",
+        "",
+        "",
+        "",
+        "pasif",
+        ""
+      );
+    },
     magazaGecmisSiparisSec(data) {
       emitter.emit("SayfaDegis", 0);
 
@@ -1228,6 +1258,15 @@ export default {
 
           if (satircss != null) {
             satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+        if (this.columns[i].groupCellTemplate != undefined) {
+          var satircss = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].groupCellTemplate = this.columns[i].groupCellTemplate;
           }
         }
         if (this.columns[i].dataType == "number") {

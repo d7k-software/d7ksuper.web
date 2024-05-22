@@ -217,13 +217,18 @@ export default {
     detayPopup: false,
     sendComponentKey: "",
     themeSelect: "monokai",
-    oturumSahibi: ""
+    oturumSahibi: "",
+    dinamicModel: ""
   }),
 
   created() {
     var self = this;
     emitter.on("EvrakGoruntuleAc", function(data) {
       self.EvrakGoruntuleKontrollu(data);
+    });
+
+    emitter.on("EvrakYazdirAc", function(componentKey) {
+      self.EvrakYazdir(componentKey);
     });
 
     emitter.on("StokDetayAc", function(data) {
@@ -321,6 +326,7 @@ export default {
       this.detayPopup = false;
     },
     //
+
     async EvrakYazdir(componentKey) {
       await this.$http
         .get("v1/User/GetLabelByKomps?kompKey=" + componentKey)

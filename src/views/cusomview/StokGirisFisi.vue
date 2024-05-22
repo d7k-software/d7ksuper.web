@@ -954,6 +954,16 @@ export default {
           notify("Miktar Boş Olamaz!", "error", 2000);
           return;
         }
+        if (or.PUNIT_ORG == "" || or.PUNIT_ORG == null) {
+          notify("Para Birimi Boş Olamaz..!!", "error", 2000);
+          return;
+        }
+        if (or.PUNIT_ORG.trim() != "TL") {
+          if (or.KUR == 0 || or.KUR == null || or.KUR == "") {
+            notify("Kur Bilgisi Boş Olamaz..!!", "error", 2000);
+            return;
+          }
+        }
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
@@ -1209,7 +1219,7 @@ export default {
         "",
         "GetStok24T",
         "pasif",
-        ""
+        this.TBLE.EVRAKNO
       );
     },
     async satirEkle() {
@@ -1225,11 +1235,11 @@ export default {
           SERINO: "",
           SF_SF_UNIT: this.secilenUrun.IUNIT,
           OR_FIYAT: 0,
-          PUNIT_ORG: "",
+          PUNIT_ORG: "TL",
           LOTNUMBER: "",
           SF_VRI_NUM1: "",
           SF_VRI_NUM2: "",
-          KUR: 0,
+          KUR: 1,
           LOCATION1: "",
           LOCATION2: "",
           LOCATION3: "",

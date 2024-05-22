@@ -8,6 +8,7 @@ const kriter1 = "";
 export default {
   //Evrak için gerekli bilgilieri sisteme yüklüyoruz
   evrakSec(evrakNo, evrakSorgu, satirSorgu, evrakEtiket, satirEtiket, kontrol, kriter1) {
+
     this.aktifEvrakNo = evrakNo;
     this.evrakSorgu = evrakSorgu;
     this.satirSorgu = satirSorgu;
