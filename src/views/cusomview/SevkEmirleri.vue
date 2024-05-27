@@ -414,7 +414,6 @@ import DxDateBox from "devextreme-vue/date-box";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import * as lang from "vuejs-datepicker/src/locale";
-import satisAkibetRaporu01Vue from "./satisAkibetRaporu01.vue";
 
 export default {
   components: {
@@ -1139,6 +1138,7 @@ export default {
           key: "ID"
         })
       });
+
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.sevkStatu == true ? "A" : "K",
@@ -1149,51 +1149,13 @@ export default {
         .then(async response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            this.kriterler2 = {
-              queryKey: "SevkEmriStatuGetir"
-            };
-            await this.$http
-              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler2)
-              .then(response => {
-                this.$vs.loading.close();
-                if (response.status == 200) {
-                  this.$vs.notify({
-                    title: "Başarılı",
-                    text: "İşlem Başarılı.",
-                    color: "success",
-                    position: "top-center"
-                  });
-                  var statuler = JSON.parse(response.data.data.dataJson);
-                  satirlar.forEach(s => {
-                    var sonuc = statuler.filter(
-                      q => q.EVRAKNO.trim() == s.EVRAKNO.trim()
-                    );
-                    if (sonuc.length > 0) {
-                      s.STATU = sonuc[0].STATU;
-                      s.STATUID = sonuc[0].ID;
-                    } else {
-                      s.STATU = null;
-                      s.STATUID = null;
-                    }
-                  });
-                }
-              })
-              .catch(error => {
-                this.$vs.loading.close();
-                this.$vs.notify({
-                  title: "Hata",
-                  text: error.response.data.Message,
-                  color: "red",
-                  position: "top-center"
-                });
-              });
-
             satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
         .catch(error => {

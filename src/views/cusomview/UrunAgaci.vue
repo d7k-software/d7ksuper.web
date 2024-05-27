@@ -1,282 +1,459 @@
 <template>
   <div>
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-1/12">
+    <vs-tabs v-model="tabIndex">
+      <vs-tab label="Ürün Ağacı">
         <div class="vx-row">
-          <div class="vx-col w-full sm:w-6/12">
+          <div class="vx-col w-full lg:w-1/12">
             <div class="vx-row">
-              <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="ilkEvrakaGit"
-                ></vs-button>
+              <div class="vx-col w-full sm:w-6/12">
+                <div class="vx-row">
+                  <div
+                    class="vx-col w-full sm:w-6/12"
+                    style="padding-left: 3px; padding-right: 3px"
+                  >
+                    <vs-button
+                      color="orange"
+                      icon="icon-chevrons-left"
+                      icon-pack="feather"
+                      class="w-full"
+                      @click="ilkEvrakaGit"
+                    ></vs-button>
+                  </div>
+                  <div
+                    class="vx-col w-full lg:w-6/12"
+                    style="padding-left: 3px; padding-right: 3px"
+                  >
+                    <vs-button
+                      color="orange"
+                      icon="icon-chevrons-right"
+                      icon-pack="feather"
+                      class="w-full"
+                      @click="sonEvrakaGit"
+                    ></vs-button>
+                  </div>
+                </div>
+                <div class="vx-row" style="margin-top: 5px !important">
+                  <div
+                    class="vx-col w-full lg:w-6/12"
+                    style="padding-left: 3px; padding-right: 3px"
+                  >
+                    <vs-button
+                      color="#ff7c00"
+                      icon="icon-chevron-left"
+                      icon-pack="feather"
+                      class="w-full"
+                      @click="birOncekiEvrakaGit"
+                    ></vs-button>
+                  </div>
+                  <div
+                    class="vx-col w-full lg:w-6/12"
+                    style="padding-left: 3px; padding-right: 3px"
+                  >
+                    <vs-button
+                      color="#ff7c00"
+                      icon="icon-chevron-right"
+                      icon-pack="feather"
+                      class="w-full"
+                      @click="birSonrakiEvrakaGit"
+                    ></vs-button>
+                  </div>
+                </div>
               </div>
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+
+              <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; ">
                 <vs-button
-                  color="orange"
-                  icon="icon-chevrons-right"
-                  icon-pack="feather"
+                  color="success"
                   class="w-full"
-                  @click="sonEvrakaGit"
-                ></vs-button>
+                  size="small"
+                  style="height: 83px; padding:3px"
+                  @click="yeniSiparis"
+                >
+                  <feather-icon icon="PlusCircleIcon"></feather-icon>
+                  <br />Yeni Evrak
+                </vs-button>
               </div>
             </div>
-            <div class="vx-row" style="margin-top: 5px !important">
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          </div>
+
+          <div class="vx-col w-full lg:w-2/12" style="margin-left: -5px !important">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
                 <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-left"
-                  icon-pack="feather"
+                  color="warning"
                   class="w-full"
-                  @click="birOncekiEvrakaGit"
-                ></vs-button>
+                  size="small"
+                  style="height: 83px; padding: 0"
+                  @click="hammaddeEkle(''), (popupAdd = true)"
+                >
+                  <feather-icon icon="PlusCircleIcon"></feather-icon>
+                  <br />Hammadde Ekle
+                </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+
+              <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
                 <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-right"
-                  icon-pack="feather"
+                  color="warning"
                   class="w-full"
-                  @click="birSonrakiEvrakaGit"
-                ></vs-button>
+                  size="small"
+                  style="height: 83px; padding: 0"
+                  @click="tezgahEkle(''), (popup2Add = true)"
+                >
+                  <feather-icon icon="PlusCircleIcon"></feather-icon>
+                  <br />Tezgah Ekle
+                </vs-button>
               </div>
-            </div>
-          </div>
+              <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px; padding: 0"
+                  @click="kaydet()"
+                >
+                  <feather-icon icon="SaveIcon"></feather-icon>
+                  <br />Kaydet
+                </vs-button>
+              </div>
 
-          <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; ">
-            <vs-button
-              color="success"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding:3px"
-              @click="yeniSiparis"
-            >
-              <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Yeni Evrak
-            </vs-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-col w-full lg:w-2/12" style="margin-left: -5px !important">
-        <div class="vx-row">
-          <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="warning"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding: 0"
-              @click="hammaddeEkle(''), (popupAdd = true)"
-            >
-              <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Hammadde Ekle
-            </vs-button>
-          </div>
-
-          <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="warning"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding: 0"
-              @click="tezgahEkle(''), (popup2Add = true)"
-            >
-              <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Tezgah Ekle
-            </vs-button>
-          </div>
-          <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="success"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding: 0"
-              @click="kaydet()"
-            >
-              <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet
-            </vs-button>
-          </div>
-
-          <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="danger"
-              class="w-full"
-              size="small"
-              style="height: 83px !important; padding: 0"
-              @click="
+              <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button
+                  color="danger"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px !important; padding: 0"
+                  @click="
                 () => {
                   silPopup = true;
                 }
               "
-            >
-              <feather-icon icon="Trash2Icon"></feather-icon>
-              <br />Sil
-            </vs-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-col w-full lg:w-9/12" style="padding-left: 0px !important">
-        <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-1/12">
-            <vs-input disabled label="Evrak No" class="w-full" v-model="BOMU01E.EVRAKNO" />
-          </div>
-
-          <div class="vx-col w-full lg:w-4/12">
-            <label style="color: red">Ürün Seçiniz</label>
-            <v-select
-              label="AD"
-              :filterable="false"
-              :options="urunler"
-              v-model="dissecilenUrun"
-              :getOptionLabel="(urunler) => urunler.AD"
-              @search="disurunonSearch"
-              @input="urunAgaci(dissecilenUrun)"
-            >
-              <template slot="no-options">Ürün ara..</template>
-              <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-              </template>
-              <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-              </template>
-            </v-select>
-          </div>
-          <div class="vx-col w-full lg:w-4/12">
-            <div class="w-full">
-              <vs-input
-                v-model="BOMU01E.ACIKLAMA"
-                label="Açıklama"
-                class="w-full"
-                autocomplete="nope"
-              />
-            </div>
-          </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <div class="vx-row">
-              <div class="vx-col w-full lg:w-6/12">
-                <vs-input
-                  v-model="BOMU01E.MAMULMIKTAR"
-                  label="Mamul Miktar"
-                  label-position="up"
-                  class="w-full"
-                  autocomplete="nope"
-                  type="number"
-                />
-              </div>
-              <div class="vx-col w-full lg:w-6/12">
-                <vs-select
-                  :options="aktifpasif"
-                  width="100%"
-                  autocomplete
-                  label="A/P"
-                  class="w-full"
-                  v-model="BOMU01E.AKTIF_PASIF"
                 >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.KOD + ' ' + item.AD"
-                    v-for="(item, index) in aktifpasif"
+                  <feather-icon icon="Trash2Icon"></feather-icon>
+                  <br />Sil
+                </vs-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vx-col w-full lg:w-9/12" style="padding-left: 0px !important">
+            <div class="vx-row" style="margin: 0 !important">
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-input disabled label="Evrak No" class="w-full" v-model="BOMU01E.EVRAKNO" />
+              </div>
+
+              <div class="vx-col w-full lg:w-4/12">
+                <label style="color: red">Ürün Seçiniz</label>
+                <v-select
+                  label="AD"
+                  :filterable="false"
+                  :options="urunler"
+                  v-model="dissecilenUrun"
+                  :getOptionLabel="(urunler) => urunler.AD"
+                  @search="disurunonSearch"
+                  @input="urunAgaci(dissecilenUrun)"
+                >
+                  <template slot="no-options">Ürün ara..</template>
+                  <template slot="option" slot-scope="option">
+                    <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+                  </template>
+                  <template slot="selected-option" slot-scope="option">
+                    <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+                  </template>
+                </v-select>
+              </div>
+              <div class="vx-col w-full lg:w-4/12">
+                <div class="w-full">
+                  <vs-input
+                    v-model="BOMU01E.ACIKLAMA"
+                    label="Açıklama"
+                    class="w-full"
+                    autocomplete="nope"
                   />
-                </vs-select>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-3/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-6/12">
+                    <vs-input
+                      v-model="BOMU01E.MAMULMIKTAR"
+                      label="Mamul Miktar"
+                      label-position="up"
+                      class="w-full"
+                      autocomplete="nope"
+                      type="number"
+                    />
+                  </div>
+                  <div class="vx-col w-full lg:w-6/12">
+                    <vs-select
+                      :options="aktifpasif"
+                      width="100%"
+                      autocomplete
+                      label="A/P"
+                      class="w-full"
+                      v-model="BOMU01E.AKTIF_PASIF"
+                    >
+                      <vs-select-item
+                        :key="index"
+                        :value="item.KOD"
+                        :text="item.KOD + ' ' + item.AD"
+                        v-for="(item, index) in aktifpasif"
+                      />
+                    </vs-select>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="vx-row" style="margin-top: 15px !important">
-      <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :show-row-lines="true"
-          :show-borders="true"
-          :column-auto-width="true"
-          :word-wrap-enabled="false"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :remote-operations="false"
-          :columns="columns"
-          @context-menu-preparing="onContextMenuPreparing"
-        >
-          <DxStateStoring
-            :enabled="true"
-            type="custom"
-            storage-key="storage"
-            :customSave="saveLayout"
-          />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
-          <DxExport :enabled="false" :allow-export-selected-data="true" />
-          <DxPaging :enabled="true" />
-          <DxColumnFixing :enabled="false" />
-          <DxColumnChooser :enabled="false" />
-          <DxHeaderFilter :visible="false" />
-          <DxFilterRow :visible="false" />
-          <DxFilterPanel :visible="false" />
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="false"
-            mode="cell"
-            :allow-deleting="false"
-            :use-icons="true"
-          />
-          <DxGroupPanel :visible="false" />
-          <DxGrouping :auto-expand-all="false" />
+        <div class="vx-row" style="margin-top: 15px !important">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="dataSource"
+              :show-row-lines="true"
+              :show-borders="true"
+              :column-auto-width="true"
+              :word-wrap-enabled="false"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :remote-operations="false"
+              :columns="columns"
+              @context-menu-preparing="onContextMenuPreparing"
+            >
+              <DxStateStoring
+                :enabled="true"
+                type="custom"
+                storage-key="storage"
+                :customSave="saveLayout"
+              />
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxExport :enabled="false" :allow-export-selected-data="true" />
+              <DxPaging :enabled="true" />
+              <DxColumnFixing :enabled="false" />
+              <DxColumnChooser :enabled="false" />
+              <DxHeaderFilter :visible="false" />
+              <DxFilterRow :visible="false" />
+              <DxFilterPanel :visible="false" />
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                mode="cell"
+                :allow-deleting="false"
+                :use-icons="true"
+              />
+              <DxGroupPanel :visible="false" />
+              <DxGrouping :auto-expand-all="false" />
 
-          <template #hammaddeTemplate="{ data }">
-            <div class="vx-row">
-              <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='I'">
-                <img
-                  src="https://document.d7ksuper.com\Dokuman\icon\I.png"
-                  style="witdh:30px;height:30px"
-                />
-              </div>
-              <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='H'">
-                <img
-                  src="https://document.d7ksuper.com\Dokuman\icon\H.png"
-                  style="witdh:30px;height:30px"
-                />
-              </div>
-              <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='Y'">
-                <img
-                  src="https://document.d7ksuper.com\Dokuman\icon\Y.png"
-                  style="witdh:30px;height:30px"
-                />
-              </div>
-            </div>
-          </template>
+              <template #hammaddeTemplate="{ data }">
+                <div class="vx-row">
+                  <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='I'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\I.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                  <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='H'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\H.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                  <div class="vx-col" v-if="data.data.BOMREC_INPUTTYPE=='Y'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\Y.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                </div>
+              </template>
 
-          <template #duzenleSatir="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip text="iptal" style="margin-left: 5px; margin-right: 5px">
-                <vs-button
-                  radius
-                  size="small"
-                  alignment="cener"
-                  color="danger"
-                  @click="satirİptal(data.data)"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-trash"
-                ></vs-button>
-              </vx-tooltip>
-            </div>
-          </template>
-        </DxDataGrid>
-      </div>
-    </div>
+              <template #duzenleSatir="{ data }">
+                <div class="vx-row" style="margin: auto; width: 120px; float: left">
+                  <vx-tooltip text="iptal" style="margin-left: 5px; margin-right: 5px">
+                    <vs-button
+                      radius
+                      size="small"
+                      alignment="cener"
+                      color="danger"
+                      @click="satirİptal(data.data)"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+              </template>
+            </DxDataGrid>
+          </div>
+        </div>
+      </vs-tab>
+      <vs-tab label="Çok Seviyeli Ürün Ağacı" @click="cokSeviyeli()">
+        <div class="vx-row mt-1" v-if="BOMU01E.EVRAKNO!=''">
+          <div class="vx-col w-full lg:w-10/12"></div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              style="margin-left: 5px; margin-top: 20px"
+              color="success"
+              class="w-full"
+              icon-pack="feather"
+              icon="icon-refresh-ccw"
+              @click="cokSeviyeli()"
+            >Listele</vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-1" v-if="BOMU01E.EVRAKNO!=''">
+          <div class="vx-col w-full">
+            <DxDataGrid
+              :data-source="gelenData"
+              :show-borders="true"
+              :remote-operations="false"
+              :column-min-width="50"
+              :show-row-lines="true"
+              :word-wrap-enabled="true"
+              :row-alternation-enabled="true"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              column-resizing-mode="widget"
+              height="650px"
+            >
+              <DxEditing
+                :allow-updating="true"
+                :allow-editing="true"
+                :allow-adding="false"
+                mode="cell"
+                :allow-deleting="false"
+                :use-icons="true"
+              />
 
+              <DxPaging :enabled="false" />
+              <DxPager
+                :show-page-size-selector="true"
+                allowed-page-sizes="20"
+                :show-info="true"
+                :enabled="false"
+              />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxGroupPanel :visible="false" />
+              <DxHeaderFilter :visible="true" />
+              <DxFilterRow :visible="true" />
+              <DxFilterPanel :visible="true" />
+              <DxGrouping :auto-expand-all="false" />
+              <DxColumn
+                :width="200"
+                data-field="xlevel"
+                caption="Seviye"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+                :visible="true"
+                cellTemplate="template"
+              />
+              <template #template="{ data }">
+                <div class="vx-row">
+                  <div
+                    class="vx-col w-full lg:w-1/12"
+                    style="background-color:#FE9A00"
+                    :data="tr"
+                    :key="indextr"
+                    v-for="(tr, indextr) in data.data.xlevel"
+                  >|</div>
+                  <div class="vx-col w-full lg:w-1/12">{{data.data.xlevel}}</div>
+                </div>
+              </template>
+              <DxColumn
+                data-field="bomrec_inputtype"
+                caption="H/I"
+                :allow-editing="false"
+                :visible="true"
+                cellTemplate="karttipiTemplate"
+                :width="70"
+              />
+              <template #karttipiTemplate="{ data }">
+                <div class="vx-row">
+                  <div class="vx-col" v-if="data.data.bomrec_inputtype=='I'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\I.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                  <div class="vx-col" v-if="data.data.bomrec_inputtype=='H'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\H.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                  <div class="vx-col" v-if="data.data.bomrec_inputtype=='Y'">
+                    <img
+                      src="https://document.d7ksuper.com\Dokuman\icon\Y.png"
+                      style="witdh:30px;height:30px"
+                    />
+                  </div>
+                </div>
+              </template>
+
+              <DxColumn
+                data-field="tree_code"
+                caption="Çok Seviyeli Kod"
+                :allow-editing="false"
+                :visible="true"
+                data-type="string"
+              />
+              <DxColumn
+                data-field="bomrec_kaynakcode"
+                caption="Hammadde/ Tezgah Kodu"
+                :allow-editing="false"
+                :visible="true"
+                :width="130"
+              />
+              <DxColumn
+                data-field="aciklama"
+                caption="Açıklama"
+                alignment="left"
+                :allow-editing="false"
+              />
+              <DxColumn
+                :width="110"
+                data-field="bomrec_operasyon"
+                caption="Operasyon Kodu"
+                alignment="left"
+                :allow-editing="false"
+              />
+              <DxColumn
+                data-field="bomrec_operasyon_imlt01_ad"
+                caption="Operasyon Adı"
+                alignment="left"
+                :width="140"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                data-field="bomrec_kaynak0"
+                caption="Miktar"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+                :visible="true"
+                :width="110"
+              />
+              <DxColumn
+                :width="110"
+                data-field="kaynak_birim"
+                caption="Birim"
+                alignment="left"
+                :allow-editing="false"
+              />
+            </DxDataGrid>
+          </div>
+        </div>
+      </vs-tab>
+    </vs-tabs>
     <!-- hammadde popup -->
     <vs-popup class="holamundo" title="Hammadde Seçme Ekranı" :active.sync="popupAdd">
       <div class="vx-col w-full">
@@ -453,6 +630,7 @@ export default {
   },
   data() {
     return {
+      tabIndex: 0,
       pageSizes: [50, 100, 200, 500],
 
       dataSource: new DataSource({
@@ -461,7 +639,12 @@ export default {
           key: "ID"
         })
       }),
-
+      gelenData: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
       urunler: [],
 
       dissecilenUrun: null,
@@ -607,6 +790,102 @@ export default {
   },
 
   methods: {
+    async cokSeviyeli() {
+      if (this.dissecilenUrun == null) {
+        notify("Ürün Seçimi Yapınız!", "error", 2000);
+        return;
+      }
+      if (this.BOMU01E.EVRAKNO == "") {
+        notify("Evrak Seçili Olmalıdır..!", "error", 2222);
+        return;
+      }
+
+      if (this.BOMU01E.MAMULMIKTAR == "" || this.BOMU01E.MAMULMIKTAR < "0") {
+        notify("Mamul Miktar 0 veya Boş Olamaz!", "error", 2222);
+        return;
+      }
+      this.gelenData = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.$vs.loading();
+      var json = {
+        KOD: this.dissecilenUrun.KOD,
+        MIKTAR: this.BOMU01E.MAMULMIKTAR
+      };
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "CokSeviyeliUrunAgaci"
+      };
+
+      try {
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Makro Hatası",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+                return;
+              } else {
+                this.$vs.loading.close();
+
+                var veri_metni = response.data.data;
+                var veri = JSON.parse(veri_metni); // "data" alanını alalım ve özel karakterleri düzelte
+                var dataMetni = veri.data
+                  .replace(/\#\#\#/g, '"')
+                  .replace(/###/g, '""');
+                var responseRow = JSON.parse(dataMetni);
+
+                responseRow.forEach(or => {
+                  or.xlevel = parseInt(or.xlevel);
+                  this.gelenData
+                    .store()
+                    .insert(or)
+                    .then(() => this.gelenData.reload());
+                });
+
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "İşlem Başarılı"
+                });
+              }
+            } else {
+              console.log(response);
+              // Api dönüş hatasına bakıcam
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Api Hatası",
+                text: response.data.message,
+                position: "top-center"
+              });
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Web Hatası",
+          text:
+            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
+    },
     async initTable() {
       try {
         var settings = await this.$http.get(
@@ -732,6 +1011,7 @@ export default {
       this.BOMU01E.ACIKLAMA = "";
       this.BOMU01E.MAMULMIKTAR = "";
       this.BOMU01E.AKTIF_PASIF = "";
+      this.tabIndex = 0;
 
       this.secilenUrun = null;
       this.dissecilenUrun = null;

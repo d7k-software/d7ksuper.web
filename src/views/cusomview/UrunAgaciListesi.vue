@@ -357,7 +357,8 @@ export default {
           caption: "İşlemler",
           allowEditing: false,
           cellTemplate: "islem",
-          fixedPosition: "right"
+          fixedPosition: "right",
+          fixed: "true"
         }
       ]
     };

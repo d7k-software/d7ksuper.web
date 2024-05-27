@@ -317,10 +317,12 @@
             label="Eklenecek Kanal"
             v-model="selectedChannel"
           >
-            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
-            <vs-select-item value="İhracat" text="İhracat" />
-            <vs-select-item value="Discount" text="Discount" />
-            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in kanallar"
+            />
           </vs-select>
         </div>
       </div>
@@ -480,10 +482,12 @@
             label="Eklenecek Kanal"
             v-model="selectedChannel"
           >
-            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
-            <vs-select-item value="İhracat" text="İhracat" />
-            <vs-select-item value="Discount" text="Discount" />
-            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in kanallar"
+            />
           </vs-select>
         </div>
       </div>
@@ -654,10 +658,12 @@
             label="Eklenecek Kanal"
             v-model="taslakSatir.KANAL"
           >
-            <vs-select-item value="Özel Kanal" text="Özel Kanal" />
-            <vs-select-item value="İhracat" text="İhracat" />
-            <vs-select-item value="Discount" text="Discount" />
-            <vs-select-item value="Sistem Pazarlama" text="Sistem Pazarlama" />
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in kanallar"
+            />
           </vs-select>
         </div>
       </div>
@@ -968,7 +974,8 @@ export default {
       seciliFiyat: "",
       popupIptal: false,
       popupDateUpdate: false,
-      seciliSatir: ""
+      seciliSatir: "",
+      kanallar: []
     };
   },
   computed: {
@@ -1926,6 +1933,19 @@ export default {
           }
         }
       }
+    },
+    async getKanallar() {
+      this.kriterler1 = {
+        metin1: "GECOUST",
+        metin2: "!KANALLAR",
+        queryKey: "DinamikGrupDataGetir"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kanallar = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
@@ -1933,6 +1953,7 @@ export default {
     this.getCariler();
     this.getStatus();
     this.getiptalNedenleri();
+    this.getKanallar();
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.oturumSahibi = uData;
   }
