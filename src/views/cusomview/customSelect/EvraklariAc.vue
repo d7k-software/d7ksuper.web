@@ -1,0 +1,225 @@
+<template>
+  <div>
+    <label>Evrak No</label>
+    <vx-input-group class="mb-base" lebel="Evrak No">
+      <vs-input title="URL" v-model="evrakNo" disabled />
+
+      <template slot="append">
+        <div class="append-text bg-primary" @click="handleButtonClick">
+          <span>Seç</span>
+        </div>
+      </template>
+    </vx-input-group>
+
+    <vs-popup class="holamundo" title="Evraklar" :active.sync="evraklarPopup">
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="dataSource"
+            :show-row-lines="true"
+            :show-borders="true"
+            :column-auto-width="true"
+            :word-wrap-enabled="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :remote-operations="false"
+            height="75vh"
+          >
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxPaging :enabled="true" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              mode="cell"
+              :allow-deleting="false"
+              :use-icons="true"
+            />
+            <DxGroupPanel :visible="true" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn
+              data-field="EVRAKNO"
+              caption="Evrak No"
+              alignment="left"
+              :allow-editing="false"
+            />
+            <DxColumn data-field="KOD" caption="Ürün Kodu" alignment="left" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ürün Adı" alignment="left" :allow-editing="false" />
+            <DxColumn
+              data-field="ACIKLAMA"
+              caption="Açıklama"
+              alignment="left"
+              :allow-editing="false"
+            />
+            <DxColumn
+              :width="120"
+              data-field="MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+
+            <DxColumn
+              width="120px"
+              caption="işlemler"
+              :allow-editing="false"
+              cell-template="islem"
+              fixedPosition="right"
+            />
+
+            <template #islem="{ data }">
+              <div class="vx-row" style="margin: auto; width: 120px; float: left">
+                <vx-tooltip
+                  text="Ürün Bilgileri"
+                  style="margin-left: 5px; margin-right: 5px;z-index:1000 !important"
+                >
+                  <vs-button
+                    radius
+                    size="small"
+                    color="success"
+                    @click="evrakiAc(data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-check"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxColumnFixing,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxEditing,
+  DxStateStoring
+} from "devextreme-vue/data-grid";
+import "vue-form-wizard/dist/vue-form-wizard.min.css";
+import "flatpickr/dist/flatpickr.css";
+import "vue2-datepicker/index.css";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+import notify from "devextreme/ui/notify";
+var emitter = require("tiny-emitter/instance");
+export default {
+  props: ["evrakNo", "module", "comp"],
+  components: {
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxColumnFixing,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DxEditing,
+    DxStateStoring
+  },
+  data() {
+    return {
+      pageSizes: [50, 100, 200, 500],
+
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
+      evraklarPopup: false
+    };
+  },
+  methods: {
+    async handleButtonClick() {
+      if (this.module == "" || this.module == null) {
+        notify("Modül bilgisi boş..!");
+        return;
+      }
+
+      this.evraklarPopup = true;
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.kriterler1 = {
+        queryKey: "GetEvraklar" + this.module
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+      // GetEvraklar sorgu
+    },
+    async evrakiAc(data) {
+      var evrakno = data.data.EVRAKNO;
+      if (this.module == "BOMU01E") {
+        emitter.emit("EvragiYukleBomu01", evrakno);
+      }
+      this.evraklarPopup = false;
+    }
+  }
+};
+</script>
+
+<style scoped>
+.with-button {
+  display: flex;
+  align-items: center;
+}
+.with-button .vs-input__content {
+  flex: 1;
+}
+</style>

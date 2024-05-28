@@ -1,7 +1,24 @@
 <template>
   <div class>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+        <vs-button
+          class="w-full"
+          color="warning"
+          @click="hammaddeDegistir()"
+        >Seçilen Hammaddeleri Değiştir - {{rowCountHammadde}}</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+        <vs-button
+          class="w-full"
+          color="danger"
+          @click="tezgahOperasyonDegistir()"
+        >Seçilen Operasyonları Değiştir - {{rowCountOperasyon}}</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
+        <vs-button class="w-full" color="success" @click="clearSelection()">Seçilenleri Temizle</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
         <vs-button
           style="margin-top: 20px"
@@ -21,13 +38,18 @@
           :show-row-lines="true"
           :show-borders="true"
           :column-auto-width="true"
-          :word-wrap-enabled="false"
+          :word-wrap-enabled="true"
           :row-alternation-enabled="true"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :remote-operations="false"
           :columns="columns"
+          height="73vh"
+          @selection-changed="onSelectionChanged"
+          @row-updated="editRecord"
+          ref="dataGrid"
         >
+          <DxSelection mode="multiple" :fixed="true" fixedPosition="right" />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -55,104 +77,154 @@
           />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
-          <!-- <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn
-            data-field="EVRAKNO"
-            caption="Evrak No"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="MAMULCODE"
-            caption="Ürün Kodu"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn data-field="SAD" caption="Ürün Adı" alignment="left" :allow-editing="false" />
-          <DxColumn
-            data-field="ACIKLAMA"
-            caption="Açıklama"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="MAMULMIKTAR"
-            caption="Mamul Miktar"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="AKTIF_PASIF"
-            caption="Aktif/Pasif"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="BOMREC_INPUTTYPE"
-            caption="Hammadde/Operasyon"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="BOMREC_KAYNAKCODE"
-            caption="Hammadde/Tezgah Kodu"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn data-field="AD" caption="Kaynak Adı" alignment="left" :allow-editing="false" />
-          <DxColumn
-            width="110px"
-            data-field="BOMREC_OPERASYON"
-            caption="Operasyon Kodu"
-            alignment="left"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="IMLAD"
-            caption="Operasyon Adı"
-            alignment="left"
-            :allow-editing="false"
-          />
-
-          <DxColumn
-            width="130px"
-            data-field="BOMREC_KAYNAK0"
-            caption="Hammadde Miktarı/Zaman"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="IUNIT"
-            caption="Birim"
-            alignment="right"
-            data-type="number"
-            :allow-editing="false"
-          />-->
-          <!-- <DxColumn
-            width="120px"
-            caption="işlemler"
-            :allow-editing="false"
-            cell-template="islem"
-            fixedPosition="right"
-          />-->
 
           <template #islem="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip text="Ürün Bilgileri" style="margin-left: 5px; margin-right: 5px">
-                <vs-button
-                  radius
-                  size="small"
-                  color="warning"
-                  @click="evrakiAc(data)"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-arrow-up"
-                ></vs-button>
-              </vx-tooltip>
+              <div class="vx-col w-full lg:w-6/12">
+                <vx-tooltip text="Ürün Bilgileri" style="margin-left: 5px; margin-right: 5px">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="warning"
+                    @click="evrakiAc(data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-arrow-up"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vx-tooltip text="Ürün Sil" style="margin-right: 5px">
+                  <vs-button
+                    radius
+                    size="small"
+                    color="danger"
+                    @click="satirSil(data)"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-trash"
+                  ></vs-button>
+                </vx-tooltip>
+              </div>
             </div>
           </template>
         </DxDataGrid>
       </div>
     </div>
+    <vs-popup class="holamundo" title="Hammadde Seçme Ekranı" :active.sync="popupAdd">
+      <div class="vx-row mt-1 mb-5" style="height:300px">
+        <div class="vx-col w-full lg:w-9/12">
+          <label>Hammadde Seçimi</label>
+          <v-select
+            :filterable="false"
+            :options="hammaddeler"
+            v-model="secilenHammadde"
+            :getOptionLabel="(hammaddeler) => hammaddeler.AD"
+            @search="urunonSearch"
+          >
+            <template slot="no-options">Ürün ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+            </template>
+          </v-select>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Miktar</label>
+          <vs-input v-model="hammaddeMiktari" type="number" class="w-full"></vs-input>
+        </div>
+      </div>
+
+      <div class="vx-row mt-3">
+        <div class="vx-col lg:w-8/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            icon-pack="feather"
+            class="w-full"
+            @click="hammaddeDegistirSend()"
+          >Seçili Hammaddeleri Değiştir</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Tezgah Seçme Ekranı" :active.sync="popup2Add">
+      <div class="vx-row mt-1 mb-5">
+        <div class="vx-col w-full">
+          <label>Tezgah Seçiniz</label>
+          <v-select
+            label="AD"
+            id="1"
+            :filterable="false"
+            :options="tezgahlar"
+            v-model="secilenTezgah"
+            :getOptionLabel="(tezgahlar) => tezgahlar.AD"
+            @search="tezgahonSearch"
+          >
+            <template slot="no-options">Tezgah ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">
+                <b>{{ option["KOD"] }}</b>
+                - {{ option["AD"] }}
+              </div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                <b>{{ option["KOD"] }}</b>
+                - {{ option["AD"] }}
+              </div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row mt-2 mb-5">
+        <div class="vx-col w-full">
+          <label>Operasyon Seçiniz</label>
+          <v-select
+            label="AD"
+            id="2"
+            :filterable="false"
+            :options="operasyonlar"
+            v-model="secilenOperasyon"
+            :getOptionLabel="(operasyonlar) => operasyonlar.AD"
+            @search="operasyononSearch"
+          >
+            <template slot="no-options">Operasyon ara..</template>
+            <template slot="option" slot-scope="option">
+              <div class="d-center">
+                <b>{{ option["KOD"] }}</b>
+                - {{ option["AD"] }}
+              </div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">
+                <b>{{ option["KOD"] }}</b>
+                - {{ option["AD"] }}
+              </div>
+            </template>
+          </v-select>
+        </div>
+      </div>
+      <div class="vx-row full" style="height:300px">
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Süre (Saat)</label>
+          <vs-input v-model="operasyonSaat" type="number" class="w-full"></vs-input>
+        </div>
+      </div>
+      <div class="vx-row full">
+        <div class="vx-col lg:w-5/12"></div>
+        <div class="vx-col lg:w-7/12">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px"
+            icon-pack="feather"
+            class="lg:w-full"
+            @click="tezgahOperasyonDegistirSend()"
+          >Seçili Operasyon ve Tezgah Değiştir</vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -170,17 +242,21 @@ import {
   DxPager,
   DxPaging,
   DxEditing,
-  DxStateStoring
+  DxStateStoring,
+  DxSelection
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
 import "vue2-datepicker/index.css";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import vSelect from "vue-select";
+import notify from "devextreme/ui/notify";
 var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
   components: {
+    vSelect,
     DxDataGrid,
     DxColumn,
     DxExport,
@@ -194,7 +270,8 @@ export default {
     DxPager,
     DxPaging,
     DxEditing,
-    DxStateStoring
+    DxStateStoring,
+    DxSelection
   },
   data() {
     return {
@@ -206,7 +283,6 @@ export default {
           key: "ID"
         })
       }),
-
       BOMU01ET: {
         EVRAKNO: "",
         MAMULCODE: "" /* ÜRÜN KODU OLARAK ANLIYORUM */,
@@ -214,7 +290,6 @@ export default {
         ACIKLAMA: "",
         MAMULMIKTAR: "",
         AKTIF_PASIF: "",
-        /* */
         BOMREC_INPUTTYPE: "",
         BOMREC_KAYNAKCODE: "",
         AD: "",
@@ -225,6 +300,20 @@ export default {
       },
       kriterler1: {},
       oncekievrakno: "",
+      selectedRowsHammadde: [],
+      selectedRowsOperasyon: [],
+      hammaddeler: [],
+      rowCountOperasyon: 0,
+      rowCountHammadde: 0,
+      hammaddeMiktari: 0,
+      operasyonSaat: 0,
+      secilenHammadde: null,
+      popupAdd: false,
+      popup2Add: false,
+      tezgahlar: [],
+      secilenTezgah: null,
+      operasyonlar: [],
+      secilenOperasyon: null,
       columns: [
         {
           visibleIndex: 0,
@@ -289,7 +378,7 @@ export default {
         },
         {
           visibleIndex: 7,
-          caption: "Hammadde/Operasyon",
+          caption: "Hammadde/ Operasyon",
           dataField: "BOMREC_INPUTTYPE",
           dataType: "string",
           visible: true,
@@ -298,7 +387,7 @@ export default {
         },
         {
           visibleIndex: 8,
-          caption: "Hammadde/Tezgah Kodu",
+          caption: "Hammadde/ Tezgah Kodu",
           dataField: "BOMREC_KAYNAKCODE",
           dataType: "string",
           visible: true,
@@ -335,18 +424,19 @@ export default {
         },
         {
           visibleIndex: 12,
-          caption: "Hammadde Miktarı/Zaman",
+          caption: "Hammadde Miktarı/ Zaman",
           dataField: "BOMREC_KAYNAK0",
           dataType: "string",
           visible: true,
-          allowEditing: false,
-          width: "130px"
+          allowEditing: true,
+          format: "#,##0.###",
+          width: "130px",
+          alignment: "right"
         },
         {
           visibleIndex: 13,
           caption: "Birim",
           dataField: "IUNIT",
-          dataType: "number",
           visible: true,
           allowEditing: false,
           alignment: "right"
@@ -365,6 +455,245 @@ export default {
   },
 
   methods: {
+    async tezgahOperasyonDegistirSend() {
+      if (
+        this.operasyonSaat == 0 ||
+        this.operasyonSaat == null ||
+        this.operasyonSaat == ""
+      ) {
+        notify("Süre Boş Olamaz...!", "error", 2000);
+        return;
+      }
+      if (this.secilenTezgah == null || this.secilenTezgah == "") {
+        notify("Tezgah Seçimi Boş Olamaz...!", "error", 2000);
+        return;
+      }
+      if (this.secilenOperasyon == null || this.secilenOperasyon == "") {
+        notify("Operasyon Seçimi Boş Olamaz...!", "error", 2000);
+        return;
+      }
+      var satirlar = this.selectedRowsOperasyon;
+
+      for (var i = 0; i < satirlar.length; i++) {
+        this.kriterler1 = {
+          metin1: this.operasyonSaat,
+          metin2: this.secilenTezgah.KOD.trim(),
+          metin3: this.secilenOperasyon.KOD.trim(),
+          metin4: satirlar[i].EVRAKNO.trim(),
+          metin5: satirlar[i].TRNUM.trim(),
+          queryKey: "Bomu01TTezgahOperasyonGuncelle"
+        };
+
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(response => {
+            if (response.status == 200) {
+              satirlar[i].BOMREC_KAYNAK0 = this.operasyonSaat;
+              satirlar[i].IMLAD = this.secilenOperasyon.AD;
+              satirlar[i].BOMREC_OPERASYON = this.secilenOperasyon.KOD;
+              satirlar[i].BOMREC_KAYNAKCODE = this.secilenTezgah.KOD;
+              satirlar[i].AD = this.secilenTezgah.AD;
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center"
+            });
+          });
+      }
+      this.$vs.notify({
+        color: "success",
+        title: "Başarılı",
+        text: "Toplu Operasyon ve Tezgah Değişikliği Başarılı"
+      });
+      this.$vs.loading.close();
+      this.popup2Add = false;
+      this.clearSelection();
+    },
+    async tezgahOperasyonDegistir() {
+      if (
+        this.selectedRowsOperasyon != null &&
+        this.selectedRowsOperasyon.length > 0
+      ) {
+        this.operasyonSaat = 0;
+        this.popup2Add = true;
+        this.secilenTezgah = null;
+        this.secilenOperasyon = null;
+      } else {
+        notify("Seçili Tezgah bulunamadı.!", "error", 2000);
+        return;
+      }
+    },
+    clearSelection() {
+      this.$refs.dataGrid.instance.clearSelection();
+      this.selectedRowsHammadde = [];
+      this.selectedRowsOperasyon = [];
+      this.rowCountHammadde = this.selectedRowsHammadde.length;
+      this.rowCountOperasyon = this.selectedRowsOperasyon.length;
+    },
+    // burada sepet mantıgı kullanıcam
+    async onSelectionChanged(e) {
+      var satirlar = e.selectedRowsData;
+      this.selectedRowsHammadde = [];
+      this.selectedRowsOperasyon = [];
+      for (var i = 0; i < satirlar.length; i++) {
+        if (satirlar[i].BOMREC_INPUTTYPE.trim() == "H") {
+          this.selectedRowsHammadde.push(satirlar[i]);
+        }
+        if (satirlar[i].BOMREC_INPUTTYPE.trim() == "I") {
+          this.selectedRowsOperasyon.push(satirlar[i]);
+        }
+      }
+
+      this.rowCountHammadde = this.selectedRowsHammadde.length;
+      this.rowCountOperasyon = this.selectedRowsOperasyon.length;
+    },
+    async hammaddeDegistirSend() {
+      if (
+        this.hammaddeMiktari == 0 ||
+        this.hammaddeMiktari == null ||
+        this.hammaddeMiktari == ""
+      ) {
+        notify("Miktar Boş Olamaz...!", "error", 2000);
+        return;
+      }
+      if (this.secilenHammadde == null || this.secilenHammadde == "") {
+        notify("Hammadde Seçimi Boş Olamaz...!", "error", 2000);
+        return;
+      }
+      for (var i = 0; i < this.selectedRowsHammadde.length; i++) {
+        this.kriterler1 = {
+          metin1: this.hammaddeMiktari,
+          metin2: this.secilenHammadde.KOD.trim(),
+          metin3: this.selectedRowsHammadde[i].EVRAKNO.trim(),
+          metin4: this.selectedRowsHammadde[i].TRNUM.trim(),
+          queryKey: "Bomu01THammaddeGuncelle"
+        };
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(response => {
+            if (response.status == 200) {
+              this.selectedRowsHammadde[
+                i
+              ].BOMREC_KAYNAKCODE = this.secilenHammadde.KOD;
+              this.selectedRowsHammadde[i].AD = this.secilenHammadde.AD;
+              this.selectedRowsHammadde[
+                i
+              ].BOMREC_KAYNAK0 = this.hammaddeMiktari;
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center"
+            });
+          });
+      }
+      this.$vs.notify({
+        color: "success",
+        title: "Başarılı",
+        text: "Toplu Hammadde Değişikliği Başarılı"
+      });
+      this.$vs.loading.close();
+      this.popupAdd = false;
+      this.clearSelection();
+    },
+    async hammaddeDegistir() {
+      if (
+        this.selectedRowsHammadde != null &&
+        this.selectedRowsHammadde.length > 0
+      ) {
+        this.hammaddeMiktari = 0;
+        this.popupAdd = true;
+        this.secilenHammadde = null;
+      } else {
+        notify("Seçili hammadde bulunamadı.!", "error", 2000);
+        return;
+      }
+    },
+    async satirSil(data) {
+      var satir = data.data;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Silme`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: satir.EVRAKNO.trim(),
+            metin2: satir.TRNUM.trim(),
+            queryKey: "Bomu01TSatirSil"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async response => {
+              if (response.status == 200) {
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "Silme İşlemi Başarılı"
+                });
+                this.$vs.loading.close();
+                this.dataSource.store().remove(satir.ID);
+                this.dataSource.reload();
+              }
+            })
+            .catch(error => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    async editRecord(e) {
+      this.$vs.loading();
+      var miktar = e.data.BOMREC_KAYNAK0;
+      if (miktar > 0 && miktar != null) {
+        this.kriterler1 = {
+          metin1: miktar.toString(),
+          metin2: e.data.EVRAKNO.trim(),
+          metin3: e.data.TRNUM.trim(),
+          queryKey: "Bomu01TMiktarGuncelle"
+        };
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(async response => {
+            if (response.status == 200) {
+              this.$vs.notify({
+                color: "success",
+                title: "Başarılı",
+                text: "Miktar Güncelleme Başarılı"
+              });
+              this.$vs.loading.close();
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data.Message,
+              color: "red",
+              position: "top-center"
+            });
+          });
+      }
+    },
+
     async initTable() {
       try {
         var settings = await this.$http.get(
@@ -378,6 +707,7 @@ export default {
         }
       } catch (error) {}
     },
+
     async saveLayout(state) {
       state.columns.forEach(element => {
         var column_custom_ref = this.columns.filter(
@@ -394,6 +724,17 @@ export default {
         if (column_custom_ref.caption != null)
           element.caption = column_custom_ref.caption;
       });
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            s => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+      }
       var compKey = this.comp.key;
       var user = JSON.parse(localStorage.getItem("UserData"));
       var userId = user.id;
@@ -456,6 +797,63 @@ export default {
       var evrakno = data.data.EVRAKNO;
       emitter.emit("EvragiYukleBomu01", evrakno);
       emitter.emit("SayfaDegis", 0);
+    },
+    urunonSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        search = search.toUpperCase();
+        this.urunsearch(loading, search, this);
+      }
+    },
+    urunsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Bomu01UrunkodAdSource"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.hammaddeler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    tezgahonSearch(search, loading) {
+      if (search.length >= 2) {
+        loading(true);
+        search = search.toUpperCase();
+        this.tezgahsearch(loading, search, this);
+      }
+    },
+    tezgahsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "TezgahkodAdSource"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.tezgahlar = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    operasyononSearch(search, loading) {
+      if (search.length >= 3) {
+        loading(true);
+        search = search.toUpperCase();
+        this.operasyonsearch(loading, search, this);
+      }
+    },
+    operasyonsearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "OperasyonkodAdSource" /* değişecek */
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          vm.operasyonlar = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
     }
   },
   created() {

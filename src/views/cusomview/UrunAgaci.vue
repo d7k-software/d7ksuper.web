@@ -3,7 +3,7 @@
     <vs-tabs v-model="tabIndex">
       <vs-tab label="Ürün Ağacı">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-1/12">
+          <div class="vx-col w-full lg:w-1/12 mt-5">
             <div class="vx-row">
               <div class="vx-col w-full sm:w-6/12">
                 <div class="vx-row">
@@ -75,7 +75,7 @@
             </div>
           </div>
 
-          <div class="vx-col w-full lg:w-2/12" style="margin-left: -5px !important">
+          <div class="vx-col w-full lg:w-2/12 mt-5">
             <div class="vx-row">
               <div class="vx-col w-full sm:w-3/12" style="padding-left: 3px; padding-right: 3px">
                 <vs-button
@@ -134,13 +134,13 @@
             </div>
           </div>
 
-          <div class="vx-col w-full lg:w-9/12" style="padding-left: 0px !important">
-            <div class="vx-row" style="margin: 0 !important">
-              <div class="vx-col w-full lg:w-1/12">
-                <vs-input disabled label="Evrak No" class="w-full" v-model="BOMU01E.EVRAKNO" />
+          <div class="vx-col w-full lg:w-9/12">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-2/12">
+                <evraklari-Ac :evrakNo="BOMU01E.EVRAKNO" :module="'BOMU01E'"></evraklari-Ac>
               </div>
 
-              <div class="vx-col w-full lg:w-4/12">
+              <div class="vx-col w-full lg:w-7/12">
                 <label style="color: red">Ürün Seçiniz</label>
                 <v-select
                   label="AD"
@@ -153,23 +153,20 @@
                 >
                   <template slot="no-options">Ürün ara..</template>
                   <template slot="option" slot-scope="option">
-                    <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+                    <div class="d-center">
+                      <b>{{ option["KOD"] }}</b>
+                      - {{ option["AD"] }}
+                    </div>
                   </template>
                   <template slot="selected-option" slot-scope="option">
-                    <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
+                    <div class="selected d-center">
+                      <b>{{ option["KOD"] }}</b>
+                      - {{ option["AD"] }}
+                    </div>
                   </template>
                 </v-select>
               </div>
-              <div class="vx-col w-full lg:w-4/12">
-                <div class="w-full">
-                  <vs-input
-                    v-model="BOMU01E.ACIKLAMA"
-                    label="Açıklama"
-                    class="w-full"
-                    autocomplete="nope"
-                  />
-                </div>
-              </div>
+
               <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row">
                   <div class="vx-col w-full lg:w-6/12">
@@ -202,6 +199,11 @@
                 </div>
               </div>
             </div>
+            <div class="vx-row" style="margin-top:-20px">
+              <div class="vx-col w-full">
+                <vs-input v-model="BOMU01E.ACIKLAMA" class="w-full" autocomplete="nope" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -219,6 +221,7 @@
               :remote-operations="false"
               :columns="columns"
               @context-menu-preparing="onContextMenuPreparing"
+              height="58vh"
             >
               <DxStateStoring
                 :enabled="true"
@@ -403,8 +406,9 @@
                 caption="Çok Seviyeli Kod"
                 :allow-editing="false"
                 :visible="true"
-                data-type="string"
+                cssClass="preserve-whitespace"
               />
+
               <DxColumn
                 data-field="bomrec_kaynakcode"
                 caption="Hammadde/ Tezgah Kodu"
@@ -606,6 +610,7 @@ import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
 import vSelect from "vue-select";
 import contextMenu from "../ui-elements/MixingMenu";
+import evraklariAc from "../cusomview/customSelect/EvraklariAc.vue";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -626,7 +631,8 @@ export default {
     DxPaging,
     DatePicker,
     DxEditing,
-    DxStateStoring
+    DxStateStoring,
+    evraklariAc
   },
   data() {
     return {
@@ -648,7 +654,6 @@ export default {
       urunler: [],
 
       dissecilenUrun: null,
-      secilenTezgah: null,
       secilenUrun: null,
       tezgahlar: [],
       secilenTezgah: {
@@ -850,6 +855,7 @@ export default {
 
                 responseRow.forEach(or => {
                   or.xlevel = parseInt(or.xlevel);
+
                   this.gelenData
                     .store()
                     .insert(or)
@@ -981,6 +987,7 @@ export default {
         notify("Operasyon Seçimi Yapınız!", "error", 2000);
         return;
       }
+
       this.dataSource
         .store()
         .insert({
@@ -1456,5 +1463,8 @@ export default {
 <style >
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
+}
+.preserve-whitespace {
+  white-space: pre;
 }
 </style>
