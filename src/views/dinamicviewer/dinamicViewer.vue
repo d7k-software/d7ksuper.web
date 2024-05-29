@@ -640,6 +640,8 @@
     />
     <stok-kart-tanimlari v-if="type == 0 && comp.key == 'StokKartTanimlari'" :comp="comp" />
 
+    <malzeme-talebi-olustur2 v-if="type == 0 && comp.key == 'MalzemeTalebiOlustur2'" :comp="comp" />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -770,6 +772,11 @@ export default {
       ),
 
     // D7K Sayfaları
+
+    "malzeme-talebi-olustur2": () =>
+      import(
+        /*webpackChunkName:"MalzemeTalebiOlustur2||"*/ "../cusomview/MalzemeTalebiOlustur2.vue"
+      ),
 
     "stok-kart-tanimlari": () =>
       import(

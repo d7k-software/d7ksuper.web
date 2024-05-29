@@ -48,7 +48,7 @@
             />
             <DxGroupPanel :visible="true" />
             <DxGrouping :auto-expand-all="false" />
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <!-- <DxColumn data-field="ID" caption="ID" :visible="false" />
             <DxColumn
               data-field="EVRAKNO"
               caption="Evrak No"
@@ -71,8 +71,13 @@
               format="#,##0.###"
               data-type="number"
               :allow-editing="false"
-            ></DxColumn>
-
+            ></DxColumn>-->
+            <DxColumn
+              v-for="column in columns"
+              :key="column.dataField"
+              :dataField="column.dataField"
+              :caption="column.caption"
+            />
             <DxColumn
               width="120px"
               caption="işlemler"
@@ -130,6 +135,7 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import notify from "devextreme/ui/notify";
 var emitter = require("tiny-emitter/instance");
+import CustomStore from "devextreme/data/custom_store";
 export default {
   props: ["evrakNo", "module", "comp"],
   components: {
@@ -146,18 +152,14 @@ export default {
     DxPager,
     DxPaging,
     DxEditing,
-    DxStateStoring
+    DxStateStoring,
+    CustomStore
   },
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
-
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      }),
+      columns: [],
+      dataSource: [],
       evraklarPopup: false
     };
   },
@@ -169,12 +171,8 @@ export default {
       }
 
       this.evraklarPopup = true;
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      });
+      this.dataSource = [];
+
       this.kriterler1 = {
         queryKey: "GetEvraklar" + this.module
       };
@@ -183,12 +181,15 @@ export default {
         .then(response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach(or => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
+            // Dinamik kolonları ayarlayın
+            if (satirlar.length > 0) {
+              const sampleData = satirlar[0];
+              this.columns = Object.keys(sampleData).map(key => {
+                return { dataField: key, caption: this.formatHeader(key) };
+              });
+            }
+
+            this.dataSource = satirlar;
             this.$vs.loading.close();
           }
         })
@@ -203,10 +204,17 @@ export default {
         });
       // GetEvraklar sorgu
     },
+    formatHeader(key) {
+      // Kolon başlıklarını formatlamak için burayı kullanabilirsiniz
+      return key.charAt(0).toUpperCase() + key.slice(1);
+    },
     async evrakiAc(data) {
       var evrakno = data.data.EVRAKNO;
       if (this.module == "BOMU01E") {
         emitter.emit("EvragiYukleBomu01", evrakno);
+      }
+      if (this.module == "ZU_MALZTAL10E") {
+        emitter.emit("EvragiYukleZU_MALZTAL10E", evrakno);
       }
       this.evraklarPopup = false;
     }

@@ -3,6 +3,7 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
         <vs-button
+          v-if="guncellemeyetkiBilgisi=='var'"
           class="w-full"
           color="warning"
           @click="hammaddeDegistir()"
@@ -10,13 +11,19 @@
       </div>
       <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
         <vs-button
+          v-if="guncellemeyetkiBilgisi=='var'"
           class="w-full"
           color="danger"
           @click="tezgahOperasyonDegistir()"
         >Seçilen Operasyonları Değiştir - {{rowCountOperasyon}}</vs-button>
       </div>
       <div class="vx-col w-full lg:w-2/12" style="float: right; margin-top: 19px">
-        <vs-button class="w-full" color="success" @click="clearSelection()">Seçilenleri Temizle</vs-button>
+        <vs-button
+          class="w-full"
+          color="success"
+          @click="clearSelection()"
+          v-if="guncellemeyetkiBilgisi=='var'"
+        >Seçilenleri Temizle</vs-button>
       </div>
       <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
@@ -94,7 +101,11 @@
                 </vx-tooltip>
               </div>
               <div class="vx-col w-full lg:w-6/12">
-                <vx-tooltip text="Ürün Sil" style="margin-right: 5px">
+                <vx-tooltip
+                  text="Ürün Sil"
+                  style="margin-right: 5px"
+                  v-if="guncellemeyetkiBilgisi=='var'"
+                >
                   <vs-button
                     radius
                     size="small"
@@ -314,6 +325,7 @@ export default {
       secilenTezgah: null,
       operasyonlar: [],
       secilenOperasyon: null,
+      guncellemeyetkiBilgisi: "yok",
       columns: [
         {
           visibleIndex: 0,
@@ -661,36 +673,38 @@ export default {
       });
     },
     async editRecord(e) {
-      this.$vs.loading();
-      var miktar = e.data.BOMREC_KAYNAK0;
-      if (miktar > 0 && miktar != null) {
-        this.kriterler1 = {
-          metin1: miktar.toString(),
-          metin2: e.data.EVRAKNO.trim(),
-          metin3: e.data.TRNUM.trim(),
-          queryKey: "Bomu01TMiktarGuncelle"
-        };
-        await this.$http
-          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(async response => {
-            if (response.status == 200) {
-              this.$vs.notify({
-                color: "success",
-                title: "Başarılı",
-                text: "Miktar Güncelleme Başarılı"
-              });
+      if (this.guncellemeyetkiBilgisi == "var") {
+        this.$vs.loading();
+        var miktar = e.data.BOMREC_KAYNAK0;
+        if (miktar > 0 && miktar != null) {
+          this.kriterler1 = {
+            metin1: miktar.toString(),
+            metin2: e.data.EVRAKNO.trim(),
+            metin3: e.data.TRNUM.trim(),
+            queryKey: "Bomu01TMiktarGuncelle"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async response => {
+              if (response.status == 200) {
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "Miktar Güncelleme Başarılı"
+                });
+                this.$vs.loading.close();
+              }
+            })
+            .catch(error => {
               this.$vs.loading.close();
-            }
-          })
-          .catch(error => {
-            this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data.Message,
-              color: "red",
-              position: "top-center"
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
             });
-          });
+        }
       }
     },
 
@@ -854,10 +868,32 @@ export default {
           vm.operasyonlar = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
+    },
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "UrunAgaciGuncellemeYetkisiVarmi") {
+              if (or.value.includes(userData.email)) {
+                this.guncellemeyetkiBilgisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.guncellemeyetkiBilgisi = "var";
+              }
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
     this.initTable();
+    this.butonbasmaYetkisi();
   }
 };
 </script>
