@@ -775,7 +775,7 @@ export default {
 
     "malzeme-talebi-olustur2": () =>
       import(
-        /*webpackChunkName:"MalzemeTalebiOlustur2||"*/ "../cusomview/MalzemeTalebiOlustur2.vue"
+        /*webpackChunkName:"MalzemeTalebiOlustur2"*/ "../cusomview/MalzemeTalebiOlustur2.vue"
       ),
 
     "stok-kart-tanimlari": () =>
