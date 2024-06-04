@@ -99,6 +99,7 @@
             </slot>
             <span :style="stylex" class="line-vs-tabs" />
           </div>
+
           <slot v-if="!tab.active">
             <span
               v-if="!tab.active"
@@ -155,6 +156,11 @@
         </vs-popup>
       </div>
     </a>
+    <grup-kodlari-duzenle
+      class="holamundo"
+      title="Grup Kodları Düzenle"
+      :active.sync="grupKodlariDuzenle"
+    />
   </li>
 </template>
 <script>
@@ -164,12 +170,11 @@ import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
 import StokKoduDetay from "../views/ui-elements/StokKoduDetay.vue";
 import DepoMevcutlariDetayli from "../views/ui-elements/DepoMevcutlariDetayli.vue";
 import StokHareketleriDetayli from "../views/ui-elements/StokHareketleriDetayli.vue";
-
 import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
 import etiketServisi from "../etiketServisi";
-
+import GrupKodlariDuzenle from "./cusomview/customSelect/DinamikGrupKodlariDuzenle.vue";
 import VueJsonPretty from "vue-json-pretty";
 import "vue-json-pretty/lib/styles.css";
 import AceEditor from "vue2-ace-editor";
@@ -186,7 +191,8 @@ export default {
     VueJsonPretty,
     AceEditor,
     DepoMevcutlariDetayli,
-    StokHareketleriDetayli
+    StokHareketleriDetayli,
+    GrupKodlariDuzenle
   },
   props: {
     tab: {
@@ -212,6 +218,7 @@ export default {
     stokKoduDetayPopup: false,
     depoMevcutlariPopup: false,
     stokHareketleriPopup: false,
+    grupKodlariDuzenle: false,
     userSettingJson: "",
     userSettingText: "",
     detayPopup: false,
@@ -239,6 +246,9 @@ export default {
     });
     emitter.on("StokHareketDetayı", function(data) {
       self.stokHareketleriPopup = data;
+    });
+    emitter.on("GrupKodlariDuzenle", function(data) {
+      self.grupKodlariDuzenle = data;
     });
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.oturumSahibi = uData;

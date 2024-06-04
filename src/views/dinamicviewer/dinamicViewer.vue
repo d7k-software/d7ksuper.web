@@ -642,6 +642,15 @@
 
     <malzeme-talebi-olustur2 v-if="type == 0 && comp.key == 'MalzemeTalebiOlustur2'" :comp="comp" />
 
+    <kalite-kontrol-plani-tanimlari
+      v-if="type == 0 && comp.key == 'KaliteKontrolPlaniTanimlari'"
+      :comp="comp"
+    />
+    <grup-kodu-tanimlari-klasik
+      v-if="type == 0 && comp.key == 'GrupKoduTanimlariKlasik'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -772,6 +781,16 @@ export default {
       ),
 
     // D7K Sayfaları
+    //
+    "grup-kodu-tanimlari-klasik": () =>
+      import(
+        /*webpackChunkName:"GrupKoduTanimlariKlasik"*/ "../cusomview/GrupKoduTanimlariKlasik.vue"
+      ),
+
+    "kalite-kontrol-plani-tanimlari": () =>
+      import(
+        /*webpackChunkName:"KaliteKontrolPlaniTanimlari"*/ "../cusomview/KaliteKontrolPlaniTanimlari.vue"
+      ),
 
     "malzeme-talebi-olustur2": () =>
       import(

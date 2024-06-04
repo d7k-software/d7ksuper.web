@@ -40,7 +40,7 @@
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxEditing
-              :allow-updating="true"
+              :allow-updating="false"
               :allow-adding="false"
               mode="cell"
               :allow-deleting="false"
@@ -215,6 +215,12 @@ export default {
       }
       if (this.module == "ZU_MALZTAL10E") {
         emitter.emit("EvragiYukleZU_MALZTAL10E", evrakno);
+      }
+      if (this.module == "QVAL10E") {
+        emitter.emit("EvragiYukleQVAL10E", evrakno);
+      }
+      if (this.module == "GECOUSE") {
+        emitter.emit("EvragiYukleGECOUSE", evrakno);
       }
       this.evraklarPopup = false;
     }

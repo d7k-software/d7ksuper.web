@@ -1,6 +1,7 @@
 var emitter = require("tiny-emitter/instance");
 export default {
     props: ["url", "comp"],
+
     methods: {
         onContextMenuPreparing(e) {
             if (e.row.rowType === "data" && e.column.dataField === "KOD") {
@@ -73,7 +74,24 @@ export default {
                     }
                 ];
             }
+            if (e.row.rowType === "data" && e.column.dataField === "VARCODE") {
 
+                e.items = [
+                    {
+                        text: "Grup Kodunu Düzenle",
+                        onItemClick: () => this.grupKodları(e.row.data)
+                    }
+                ];
+            }
+            if (e.row.rowType === "data" && e.column.dataField === "VERIFIKASYONTEXT3") {
+
+                e.items = [
+                    {
+                        text: "Sayfaya Git",
+                        onItemClick: () => this.grupKodlariSayfasi(e.row.data)
+                    }
+                ];
+            }
         },
         depoAc(rowData) {
             // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
@@ -94,9 +112,19 @@ export default {
             emitter.emit("StokHareketDetayı", true);
         },
         urunAgacinaGit(rowData) {
-            //              DİNLEYİCİ          BULUNDUĞUMUZ SAYFA     SATIRDAKI DATA
+            //DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
             emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
             window.open(`/Modules/UrunAgaciTanimlari?EVRAKNO=${rowData.KOD}`, '_blank');
+
+        },
+        grupKodları(rowData) {
+            emitter.emit("GrupKodlariDuzenle", "QVALSC");
+        },
+        grupKodlariSayfasi(rowData) {
+            //Sayfa degistirme yontemi
+            var lokasyon = window.location;
+            lokasyon.href = lokasyon.href.replace(lokasyon.pathname, "/Modules/GrupKoduTanimlariKlasik");
+
 
         }
     }
