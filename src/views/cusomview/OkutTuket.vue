@@ -4614,13 +4614,34 @@ export default {
     //Üretim Gününü değiştirince otomatik hesap
     changeDate() {
       this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
-      this.uretimBildir.sktDate.setMonth(
-        this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
-      );
+
+      // this.uretimBildir.sktDate.setMonth(
+      //   this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
+      // );
       // this.uretimBildir.sktDate = new Date(
       //   this.uretimBildir.urtDate.getTime() +
       //     this.uretimBildir.rafomur * 365 * 24 * 60 * 60 * 1000
       // );
+      if (Number.isInteger(this.uretimBildir.rafomur)) {
+        // Tam sayı ise sadece ayları ekle
+        this.uretimBildir.sktDate.setMonth(
+          this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
+        );
+      } else {
+        // Ondalıklı sayı ise ay ve gün olarak ayır
+        const months = Math.floor(this.uretimBildir.rafomur);
+        const days = (this.uretimBildir.rafomur - months) * 30; // Ortalama ay uzunluğu olarak 30 gün kullanılıyor
+
+        // Ayları ekle
+        this.uretimBildir.sktDate.setMonth(
+          this.uretimBildir.sktDate.getMonth() + months
+        );
+
+        // Günleri ekle
+        this.uretimBildir.sktDate.setDate(
+          this.uretimBildir.sktDate.getDate() + days
+        );
+      }
 
       this.lotFormatCikis();
     },
@@ -6672,6 +6693,7 @@ export default {
       var satir = data.data;
 
       this.uretimBildir.rafomur = satir.RAF_OMRU;
+
       this.uretimBildir.lotFormat = null;
       this.uretimBildir.lotNo = "";
       this.uretimBildir.lotNoFormatli = "";

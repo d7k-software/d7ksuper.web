@@ -474,12 +474,13 @@ export default {
           caption: "Kod",
           alignment: "left",
           cellTemplate: "kodTemplate",
+          allowEditing: false,
           width: 200
         },
         {
           dataField: "VARTYPE",
           caption: "Tip",
-          allowEditing: true,
+          allowEditing: false,
           cellTemplate: "typeTemplate",
           width: 130
         },
@@ -526,7 +527,7 @@ export default {
           caption: "Grup Kodu Seçimi",
           cellTemplate: "grupKoduTemplate",
           alignment: "right",
-          allowEditing: true,
+          allowEditing: false,
           width: 160
         },
         {
@@ -554,7 +555,7 @@ export default {
       if (newValue == true) {
         this.QVAL10E.KRITERCODE_1 = "SKOD";
         this.QVAL10E.KRITERVALUE_1 = "";
-      } else if (newValue == false) {
+      } else {
         this.QVAL10E.KRITERCODE_1 = "SGK3";
         this.QVAL10E.KRITERVALUE_1 = "";
       }
@@ -754,6 +755,7 @@ export default {
               this.QVAL10E.KRITERCODE_1 = evrak.KRITERCODE_1;
               this.QVAL10E.KRITERVALUE_1 = evrak.KRITERVALUE_1;
               this.QVAL10E.KRITERCODE_2 = evrak.KRITERCODE_2;
+              console.log(this.QVAL10E);
               var model = {
                 KOD: evrak.KRITERVALUE_2,
                 AD: evrak.CARIAD
@@ -812,10 +814,11 @@ export default {
       this.QVAL10E.EVRAKNO = "";
       this.QVAL10E.NOTES = "";
       this.QVAL10E.AP10 = "1";
-      this.QVAL10E.KRITERCODE_1 = "";
+      this.QVAL10E.KRITERCODE_1 = "SKOD";
       this.QVAL10E.KRITERVALUE_1 = "";
-      this.QVAL10E.KRITERCODE_2 = "";
+      this.QVAL10E.KRITERCODE_2 = "CKOD";
       this.QVAL10E.KRITERVALUE_2 = "";
+      this.urunOrCins = true;
     },
     async inputTemizle() {
       this.QVAL10E.KRITERVALUE_1 = "";

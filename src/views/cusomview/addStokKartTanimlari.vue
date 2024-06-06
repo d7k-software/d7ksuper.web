@@ -39,6 +39,8 @@
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
           @context-menu-preparing="onContextMenuPreparing"
+          :allow-column-resizing="true"
+          column-resizing-mode="widget"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -64,7 +66,7 @@
           <DxColumn data-field="CODETYPE" caption="A/D" alignment="left" />
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
-          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
           <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
           <DxColumn width="160px" data-field="GK_1" caption="Grup Kodu 1" alignment="left" />
           <DxColumn width="160px" data-field="GK_2" caption="Grup Kodu 2" alignment="left" />
@@ -90,7 +92,13 @@
             :allow-editing="false"
           />
 
-          <DxColumn width="180px" caption="ACTIONS" alignment="left" cell-template="stokDetay" />
+          <DxColumn
+            width="180px"
+            caption="İşlemler"
+            :fixed="true"
+            fixedPosition="right"
+            cell-template="stokDetay"
+          />
 
           <template #stokDetay="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
