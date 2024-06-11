@@ -624,6 +624,11 @@
       v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu'"
       :comp="comp"
     />
+    <istirakler-stok-devir-raporu2
+      v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporu2'"
+      :comp="comp"
+    />
+
     <istirakler-stok-devir-raporu-parametreleri
       v-if="type == 0 && comp.key == 'IstiraklerStokDevirRaporuParametreleri'"
       :comp="comp"
@@ -782,6 +787,10 @@ export default {
 
     // D7K Sayfaları
     //
+    "istirakler-stok-devir-raporu2": () =>
+      import(
+        /*webpackChunkName:"IstiraklerStokDevirRaporu2"*/ "../cusomview/IstiraklerStokDevirRaporu2.vue"
+      ),
     "grup-kodu-tanimlari-klasik": () =>
       import(
         /*webpackChunkName:"GrupKoduTanimlariKlasik"*/ "../cusomview/GrupKoduTanimlariKlasik.vue"
