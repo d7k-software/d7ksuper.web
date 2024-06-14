@@ -42,7 +42,7 @@
           title-color="primary"
           class="mb-5"
           v-for="(childMaterial, index) in childMaterialList"
-          :key="childMaterialList.KOD"
+          :key="'childTest' + index"
         >
           <div class="vx-col w-full mb-5">
             <vs-select
