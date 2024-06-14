@@ -2,6 +2,7 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
+    customerList:[],
     isSaved:false,
     groupList:[],
     name:"",
@@ -20,6 +21,9 @@ export default {
     evrakNo:"!600000000",
   },
   mutations: {
+    setCustomerList(state, customerList) {
+      state.customerList = customerList;
+    },
     setIsSaved(state) {
       state.isSaved = !state.isSaved;
     },
@@ -31,7 +35,8 @@ export default {
       codeList.forEach((item, index) => {
         let list={
           kod: item.kod,
-          ad:state.name
+          ad: state.name,
+          aciklama:""
         }
         updatedList.push(list);
         item = list;
@@ -92,6 +97,9 @@ export default {
     }
   },
   getters: {
+    _getCustomerList(state) {
+      return state.customerList;
+    },
     _getIsSaved(state) {
       return state.isSaved;
     },
@@ -277,15 +285,16 @@ export default {
     },
     async pushSaveData(context, payload) {
 
-      const { selectedCardType, selectedUnitType, howMany } = payload;
+      const { selectedCardType, selectedUnitType, howMany,codeList,checkAuth,selectedCustomer } = payload;
       const jsonValue = {
         KARTTIPI:selectedCardType,
         BIRIMTIPI: selectedUnitType,
         ADET: howMany,
         GRUPKODLARI:context.state.groupList,
-        STOKKODLARI: context.state.codeList,
-        };
-
+        STOKKODLARI: codeList,
+      };
+      checkAuth ? jsonValue.GRUPKODLARI.push(selectedCustomer) : "";
+      console.log(jsonValue);
         let request = {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
@@ -295,7 +304,6 @@ export default {
 
         try {
           await fetchAx.post("Com/RunMacroWithAuth", request).then(response => {
-            console.log(response);
             if (response.status == 200) {
               if (response.data.succeeded == false) {
               let error = {
@@ -327,19 +335,34 @@ export default {
               context.commit("setErrorStatus", error);
             }
             }); }
-        catch (error) {
-          console.log(error);
-          // let error = {
-          //   color: "danger",
-          //   title: "Web Hatası",
-          //   text:
-          //     "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-          //   acceptText: "Kapat",
-          //   accept: null
-          // }
-          // context.commit("setErrorStatus", error);
+        catch (e) {
+          console.log(e);
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text:
+              "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null
+          }
+          context.commit("setErrorStatus", error);
           }
 
+    },
+    async getCustomerList({ commit }) {
+      const kriterler = {
+        queryKey: "TopluStokKartiAcmaMusteriSecenekleriGetir"
+      };
+      try {
+        await fetchAx.post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then(response => {
+             commit("setCustomerList",JSON.parse(JSON.stringify(response.data.data.dataJson).replace(/\\\"/g, '"').replace(/\"\[/g, '[').replace(/\]\"/g, ']')));
+          });
+      } catch (error) {
+        console.log(error)
+      }
+
+      // commit("setCustomerList");
     }
   },
 };

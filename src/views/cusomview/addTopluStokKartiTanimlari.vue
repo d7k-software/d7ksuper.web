@@ -1,5 +1,6 @@
 <template>
   <div>
+    {{ selectedCustomer }}
     <vs-button
       color="warning"
       type="gradient"
@@ -109,11 +110,42 @@
       </vx-card>
     </transition>
     <transition name="slide-fade">
+      <vx-card
+        title-color="primary"
+        class="mb-5"
+        title="Müşteri Seç"
+        v-if="checkAuth && isStop && selectedCardType && selectedUnitType"
+      >
+        <div class="cardAndUnit">
+          <div class="w-full">
+            <vs-select
+              autocomplete
+              v-model="selectedCustomer"
+              color="primary w-50"
+              class="w-full"
+            >
+              <vs-select-item
+                :key="index"
+                :value="unit"
+                :text="unit.KOD + ' - ' + unit.AD"
+                v-for="(unit, index) in customerList"
+              />
+            </vs-select>
+          </div>
+        </div>
+      </vx-card>
+    </transition>
+    <transition name="slide-fade">
       <div>
         <vs-input-number
           v-model="howMany"
           :min="1"
-          v-if="isStop && selectedCardType && selectedUnitType"
+          v-if="
+            isStop &&
+            selectedCardType &&
+            selectedUnitType &&
+            ((checkAuth && selectedCustomer) || checkAuth == false)
+          "
           label="Üretilecek Stok Kodu adedi:"
           style="justify-content: flex-start; margin: 2vw 0px"
         />
@@ -125,7 +157,12 @@
         type="filled"
         class="mb-5"
         @click="sendData"
-        v-if="isStop && selectedCardType && selectedUnitType"
+        v-if="
+          isStop &&
+          selectedCardType &&
+          selectedUnitType &&
+          ((checkAuth && selectedCustomer) || checkAuth == false)
+        "
         >Stok Kodu Oluştur : {{ stokKodu !== null ? stokKodu : "" }}</vs-button
       >
     </transition>
@@ -133,16 +170,20 @@
       title="Stok Kodu İsimlendir"
       title-color="primary"
       class="mb-5"
-      v-if="codeList.length > 0"
+      v-if="localeCodeList.length > 0"
     >
-      <vs-table :data="codeList">
+      <vs-table :data="localeCodeList">
         <template slot="thead">
           <vs-th>Stok Adı</vs-th>
+          <vs-th>Stok Açıklaması</vs-th>
           <vs-th>Stok Kodu</vs-th>
         </template>
 
         <template slot-scope="{ data }">
           <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+            <vs-td :data="tr.username">
+              {{ tr.kod }}
+            </vs-td>
             <vs-td :data="tr.ad">
               {{ tr.ad }}
               <template slot="edit">
@@ -153,9 +194,15 @@
                 />
               </template>
             </vs-td>
-
-            <vs-td :data="tr.username">
-              {{ tr.kod }}
+            <vs-td :data="tr.aciklama">
+              {{ tr.aciklama ? tr.aciklama : "Açıklama Giriniz" }}
+              <template slot="edit">
+                <vs-input
+                  v-model="tr.aciklama"
+                  class="inputx"
+                  placeholder="Stok Açıklaması"
+                />
+              </template>
             </vs-td>
           </vs-tr>
         </template>
@@ -167,7 +214,7 @@
         type="filled"
         class="mb-5"
         @click="saveData"
-        v-if="codeList.length > 0"
+        v-if="localeCodeList.length > 0"
         >KAYDET</vs-button
       >
     </transition>
@@ -175,6 +222,9 @@
 </template>
 
 <style lang="scss">
+.empty {
+  display: none !important;
+}
 .vs-con-input {
   width: 60% !important;
 }
@@ -213,6 +263,7 @@
 }
 </style>
 <script>
+import _ from "lodash";
 import notify from "devextreme/ui/notify";
 import vSelect from "vue-select";
 import { FormWizard, TabContent } from "vue-form-wizard";
@@ -221,6 +272,10 @@ import { mapGetters } from "vuex";
 export default {
   data() {
     return {
+      localeCodeList: [],
+      selectedCustomer: "",
+      checkAuth: false,
+      switch1: false,
       howMany: 1,
       selectedCardType: "",
       selectedUnitType: "",
@@ -234,22 +289,42 @@ export default {
     };
   },
   methods: {
+    async checkAuthor() {
+      await this.$http
+        .get(
+          "v1/User/GetComponentSettings?Id=" +
+            JSON.parse(localStorage.getItem("UserData")).companies[0].customerId
+        )
+        .then((response) => {
+          this.checkAuth = response.data.data.some(
+            (item) => item.key == "MusteriSecimiYapilsin"
+          );
+        });
+    },
     saveData() {
+      this.selectedCustomer = {
+        kod: this.selectedCustomer.KOD,
+        ad: this.selectedCustomer.AD,
+        kodAlanNo: this.selectedCustomer.GRUPKODU_TABLO_ALAN,
+        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO,
+      };
       this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
         selectedCardType: this.selectedCardType,
         selectedUnitType: this.selectedUnitType,
         howMany: this.howMany,
+        codeList: this.localeCodeList,
+        selectedCustomer: this.selectedCustomer,
+        checkAuth: this.checkAuth,
       });
       console.log(this.codeList);
     },
-
-    sendData() {
+    async sendData() {
       this.$vs.loading();
       const value = {
         birlesim: this.stokKodu,
         adet: this.howMany,
       };
-      this.$store.dispatch("topluStokKartTanimlari/pushAllCode", value);
+      await this.$store.dispatch("topluStokKartTanimlari/pushAllCode", value);
     },
     async selectedGroup(selectedValue) {
       if (selectedValue !== null) {
@@ -291,8 +366,10 @@ export default {
       this.contentColor = "";
       this.cardBackground = "";
       this.howMany = 1;
+      this.selectedCustomer = "";
       await this.$store.dispatch("topluStokKartTanimlari/resetAllData");
       await this.$store.dispatch("topluStokKartTanimlari/getGrupkod");
+      await this.checkAuthor();
     },
   },
   async created() {
@@ -310,6 +387,7 @@ export default {
       success: "topluStokKartTanimlari/_getSuccess",
       codeList: "topluStokKartTanimlari/_getCodeList",
       isSaved: "topluStokKartTanimlari/_getIsSaved",
+      customerList: "topluStokKartTanimlari/_getCustomerList",
     }),
   },
   components: {
@@ -317,6 +395,19 @@ export default {
     TabContent,
   },
   watch: {
+    materialName(value) {
+      if (this.checkAuth === true && value !== null && value.KOD == 5) {
+        this.checkAuth = true;
+      } else {
+        this.checkAuth = false;
+      }
+      if (this.checkAuth) {
+        this.$store.dispatch("topluStokKartTanimlari/getCustomerList");
+      }
+    },
+    codeList(value) {
+      this.localeCodeList = _.cloneDeep(value);
+    },
     isSaved(value) {
       if (value === true) {
         this.resetAllData();
