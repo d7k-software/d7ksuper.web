@@ -174,9 +174,9 @@
     >
       <vs-table :data="localeCodeList">
         <template slot="thead">
+          <vs-th>Stok Kodu</vs-th>
           <vs-th>Stok Adı</vs-th>
           <vs-th>Stok Açıklaması</vs-th>
-          <vs-th>Stok Kodu</vs-th>
         </template>
 
         <template slot-scope="{ data }">
@@ -200,7 +200,6 @@
                 <vs-input
                   v-model="tr.aciklama"
                   class="inputx"
-                  placeholder="Stok Açıklaması"
                 />
               </template>
             </vs-td>
@@ -221,7 +220,7 @@
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped >
 .empty {
   display: none !important;
 }
