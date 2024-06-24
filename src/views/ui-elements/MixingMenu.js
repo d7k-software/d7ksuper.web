@@ -9,6 +9,11 @@ export default {
                 e.items = [
                     {
 
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
                         text: "Depo Mevcutları",
                         onItemClick: () => this.depoAc(e.row.data)
                     },
@@ -124,8 +129,36 @@ export default {
             //Sayfa degistirme yontemi
             var lokasyon = window.location;
             lokasyon.href = lokasyon.href.replace(lokasyon.pathname, "/Modules/GrupKoduTanimlariKlasik");
+        },
+        kopyala(rowData) {
+            if (rowData.KOD != null || rowData.KOD != undefined) {
+                navigator.clipboard.writeText(rowData.KOD);
+                this.$vs.notify({
+                    title: "Kopyalama Başarılı..",
+                    text: "Kopyalanan Değer: " + rowData.KOD,
+                    color: "success",
+                    position: "bottom-left"
+                });
+            } else if (rowData.STOKKODU != null || rowData.STOKKODU != undefined) {
+                navigator.clipboard.writeText(rowData.STOKKODU);
+                this.$vs.notify({
+                    title: "Kopyalama Başarılı..",
+                    text: "Kopyalanan Değer: " + rowData.STOKKODU,
+                    color: "success",
+                    position: "bottom-left"
+                });
+            } else if (rowData.STOK_KODU != null || rowData.STOK_KODU != undefined) {
+                navigator.clipboard.writeText(rowData.STOK_KODU);
+                this.$vs.notify({
+                    title: "Kopyalama Başarılı..",
+                    text: "Kopyalanan Değer: " + rowData.STOK_KODU,
+                    color: "success",
+                    position: "bottom-left"
+                });
+            }
 
 
         }
+
     }
 };

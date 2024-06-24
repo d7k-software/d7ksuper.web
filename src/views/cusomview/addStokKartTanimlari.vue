@@ -1,12 +1,13 @@
 <template>
-  <div class>
-    <div class="vx-row" style="margin: 0">
+  <div>
+    <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12"></div>
 
-      <div class="vx-col w-full lg:w-4/12"></div>
-      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-6/12"></div>
+
       <div class="vx-col w-full lg:w-2/12">
         <vs-button
+          v-if="yeniStokEkleYetkisi=='HAYIR'"
           style="margin-top: 20px"
           color="dark"
           class="w-full"
@@ -28,7 +29,7 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
+    <div class="vx-row mt-3">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -67,7 +68,9 @@
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
+          <DxColumn data-field="AD2" caption="Stok Adı2" :width="160" :allow-editing="false" />
           <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
+          <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
           <DxColumn width="160px" data-field="GK_1" caption="Grup Kodu 1" alignment="left" />
           <DxColumn width="160px" data-field="GK_2" caption="Grup Kodu 2" alignment="left" />
           <DxColumn width="160px" data-field="GK_3" caption="Grup Kodu 3" alignment="left" />
@@ -86,7 +89,7 @@
             :allow-editing="false"
           />
           <DxColumn
-            data-field="B_MASRF_DGTM_KATS1"
+            data-field="MASRAFKATSAYI"
             caption="Masraf Dağıtım Katsayısı"
             :width="140"
             :allow-editing="false"
@@ -153,24 +156,16 @@
       :active.sync="aktifPopupAc"
       @veridegisimiemit="veridegisimi"
     />
-    <vs-popup
-      class="holamundo"
-      title="Stok Kartı Seçim Ekranı"
-      :active.sync="popupOpen"
-      height="auto"
-      style="w-full"
-    >
-      <div class="vx-col w-full"></div>
 
-      <div class="vx-row" style="margin-top: 10px">
-        <div class="vx-col w-full lg:w-2/12">
-          <!-- <vs-input class="w-full" type="text" label="A/D" /> -->
+    <vs-popup fullscreen title="Stok Kartı Düzenle" :active.sync="popupOpen" height="auto">
+      <div class="vx-row">
+        <div class="vx-col w-full sm:w-1/6">
           <vs-select
+            class="w-full"
             :options="codetypelar"
             width="100%"
             autocomplete
             label="A/D"
-            class="w-full"
             v-model="stoklar.CODETYPE"
           >
             <vs-select-item
@@ -181,30 +176,14 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col w-full lg:w-3/12">
-          <vs-input
-            class="w-full"
-            placeholder="KOD"
-            label="Stok Kodu"
-            :disabled="stokKoduDisable == true"
-            v-model="stoklar.KOD"
-          />
-        </div>
 
-        <div class="vx-col w-full lg:w-4/12">
-          <vs-input class="w-full" placeholder="AD" label="Stok Adı" v-model="stoklar.AD" />
-        </div>
-
-        <div class="vx-col w-full lg:w-2/12">
-          <!-- <vs-input class="w-full" type="text" label="Birim" /> -->
-
+        <div class="vx-col w-full sm:w-1/6">
           <vs-select
+            class="w-full"
             autocomplete
             label="Birim"
-            class="w-full"
             v-model="stoklar.IUNIT"
             :options="Iunit"
-            width="100%"
           >
             <vs-select-item
               :key="index"
@@ -214,9 +193,43 @@
             />
           </vs-select>
         </div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-select
+            class="w-full"
+            autocomplete
+            label="Kart Tipi"
+            v-model="stoklar.KARTTIPI"
+            :options="cardTypes"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in cardTypes"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full sm:w-3/6"></div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col sm:w-1/5 w-full">
+          <vs-input
+            class="w-full"
+            placeholder="KOD"
+            label="Stok Kodu"
+            :disabled="stokKoduDisable == true"
+            v-model="stoklar.KOD"
+          />
+        </div>
+        <div class="vx-col sm:w-2/5 w-full">
+          <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
+        </div>
+        <div class="vx-col sm:w-2/5 w-full">
+          <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
+        </div>
       </div>
       <!-- grup kodları -->
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row mt-6">
         <!--grup kodu 1 -->
         <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
           <div class="w-full">
@@ -251,7 +264,7 @@
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.AD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in grup1ler"
                 />
               </vs-select>
@@ -293,7 +306,7 @@
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in grup2ler"
                 />
               </vs-select>
@@ -334,7 +347,7 @@
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in grup3ler"
                 />
               </vs-select>
@@ -375,7 +388,7 @@
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in grup4ler"
                 />
               </vs-select>
@@ -417,7 +430,7 @@
                 <vs-select-item
                   :key="index"
                   :value="item.KOD"
-                  :text="item.KOD"
+                  :text="item.KOD +' - '+ item.AD"
                   v-for="(item, index) in grup5ler"
                 />
               </vs-select>
@@ -425,7 +438,7 @@
           </div>
         </div>
       </div>
-      <div class="vx-row">
+      <div class="vx-row mt-6">
         <div class="vx-col w-full sm:w-1/6">
           <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
         </div>
@@ -450,9 +463,8 @@
           />
         </div>
       </div>
-
-      <div class="vx-row" style="margin-top: 50px">
-        <div class="vx-col lg:w-4/12">
+      <div class="vx-row mt-6">
+        <div class="vx-col sm:w-1/4">
           <vs-input
             label="Masraf Dağıtım Katsayısı"
             type="number"
@@ -460,8 +472,35 @@
             class="w-full"
           />
         </div>
-        <div class="vx-col lg:w-4/12"></div>
-        <div class="vx-col lg:w-4/12">
+        <div class="vx-col sm:w-1/4">
+          <vs-input
+            label="Güvenlik Stoğu"
+            type="number"
+            v-model="stokEkstra.guvenlikStogu"
+            class="w-full"
+          />
+        </div>
+        <div class="vx-col sm:w-1/4">
+          <vs-input
+            label="Minimum Sipariş Miktarı"
+            type="number"
+            v-model="stokEkstra.minimumSipMiktari"
+            class="w-full"
+          />
+        </div>
+        <div class="vx-col sm:w-1/4">
+          <vs-input
+            label="Ortalama Temin Süresi"
+            type="number"
+            v-model="stokEkstra.ortTeminSuresi"
+            class="w-full"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col sm:w-3/4"></div>
+
+        <div class="vx-col sm:w-1/4">
           <vs-button
             color="success"
             style="float right !important"
@@ -473,6 +512,7 @@
         </div>
       </div>
     </vs-popup>
+
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
@@ -506,8 +546,6 @@ import {
   DxPaging,
   DxEditing
 } from "devextreme-vue/data-grid";
-import "vue-form-wizard/dist/vue-form-wizard.min.css";
-import "flatpickr/dist/flatpickr.css";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import notify from "devextreme/ui/notify";
@@ -577,14 +615,17 @@ export default {
         CODETYPE: "",
         KOD: "",
         AD: "",
-        IUNIT: ""
+        AD2: "",
+        IUNIT: "",
+        KARTTIPI: ""
       },
       silStok: "",
       codetypelar: null,
       Iunit: null,
+      cardTypes: null,
       stokKoduDisable: false,
       nerden: "",
-
+      yeniStokEkleYetkisi: "HAYIR",
       stokEkstra: {
         en: 0,
         boy: 0,
@@ -592,7 +633,10 @@ export default {
         hacim: 0,
         agirlik: 0,
         adetMiktar: 0,
-        masrafDagitim: 0
+        masrafDagitim: 0,
+        guvenlikStogu: 0,
+        minimumSipMiktari: 0,
+        ortTeminSuresi: 0
       },
       selectedItemKeys: [],
       selectionChanged: data => {
@@ -849,33 +893,80 @@ export default {
         notify("Birim Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
+      if (this.stoklar.KARTTIPI == "" || this.stoklar.KARTTIPI == null) {
+        notify("Kart Tiği Seçimi Yapmalısınız.!", "error", 2000);
+        return;
+      }
       if (this.stokEkstra.boy == null) {
-        notify("Boy bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Boy Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.en == null) {
-        notify("En bilgisi Girmelisiniz.!", "error", 2000);
+        notify("En Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.yukseklik == null) {
-        notify("Yükseklik bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Yükseklik Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.agirlik == null) {
-        notify("Ağırlık bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Ağırlık Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.hacim == null) {
-        notify("Hacim bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Hacim Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.adetMiktar == null) {
-        notify("Adet Miktar bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Adet Miktar Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
       if (this.stokEkstra.masrafDagitim == null) {
-        notify("Masraf Dağıtım katsayı bilgisi Girmelisiniz.!", "error", 2000);
+        notify("Masraf Dağıtım katsayı Bilgisi Girmelisiniz.!", "error", 2000);
         return;
+      }
+      if (this.stokEkstra.guvenlikStogu == null) {
+        notify("Güvenlik Stoğu Bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.minimumSipMiktari == null) {
+        notify("Masraf Dağıtım katsayı Bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.ortTeminSuresi == null) {
+        notify("Ortalama Temin Süresi Bilgisi Girmelisiniz.!", "error", 2000);
+        return;
+      }
+      if (this.stokEkstra.ortTeminSuresi == "") {
+        this.stokEkstra.ortTeminSuresi = 0;
+      }
+      if (this.stokEkstra.masrafDagitim == "") {
+        this.stokEkstra.masrafDagitim = 0;
+      }
+      if (this.stokEkstra.minimumSipMiktari == "") {
+        this.stokEkstra.minimumSipMiktari = 0;
+      }
+      if (this.stokEkstra.guvenlikStogu == "") {
+        this.stokEkstra.guvenlikStogu = 0;
+      }
+      //
+      if (this.stokEkstra.adetMiktar == "") {
+        this.stokEkstra.adetMiktar = 0;
+      }
+      if (this.stokEkstra.hacim == "") {
+        this.stokEkstra.hacim = 0;
+      }
+      if (this.stokEkstra.agirlik == "") {
+        this.stokEkstra.agirlik = 0;
+      }
+      if (this.stokEkstra.yukseklik == "") {
+        this.stokEkstra.yukseklik = 0;
+      }
+      if (this.stokEkstra.en == "") {
+        this.stokEkstra.en = 0;
+      }
+      if (this.stokEkstra.boy == "") {
+        this.stokEkstra.boy = 0;
       }
 
       this.$vs.loading();
@@ -885,6 +976,8 @@ export default {
         KOD: this.stoklar.KOD,
         AD: this.stoklar.AD,
         IUNIT: this.stoklar.IUNIT,
+        AD2: this.stoklar.AD2,
+        KARTTIPI: this.stoklar.KARTTIPI,
         GK_1: this.grupKOD.GK_1,
         GK_2: this.grupKOD.GK_2,
         GK_3: this.grupKOD.GK_3,
@@ -897,7 +990,10 @@ export default {
         AGIRLIK: this.stokEkstra.agirlik,
         BUTTON: this.nerden,
         ADETMIKTAR: this.stokEkstra.adetMiktar,
-        MASRAFKATSAYI: this.stokEkstra.masrafDagitim
+        MASRAFKATSAYI: this.stokEkstra.masrafDagitim,
+        GUVENLIKSTOKU: this.stokEkstra.guvenlikStogu,
+        MINIMUMSIPMIKTARI: this.stokEkstra.minimumSipMiktari,
+        ORTTEMINSURESI: this.stokEkstra.ortTeminSuresi
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -931,6 +1027,8 @@ export default {
                   KOD: this.stoklar.KOD,
                   AD: this.stoklar.AD,
                   IUNIT: this.stoklar.IUNIT,
+                  AD2: this.stoklar.AD2,
+                  KARTTIPI: this.stoklar.KARTTIPI,
                   GK_1: this.grupKOD.GK_1,
                   GK_2: this.grupKOD.GK_2,
                   GK_3: this.grupKOD.GK_3,
@@ -941,7 +1039,12 @@ export default {
                   BOY: this.stokEkstra.boy,
                   EN: this.stokEkstra.en,
                   AGIRLIK: this.stokEkstra.agirlik,
-                  ADETMIKTAR: this.stokEkstra.adetMiktar
+                  BUTTON: this.nerden,
+                  ADETMIKTAR: this.stokEkstra.adetMiktar,
+                  MASRAFKATSAYI: this.stokEkstra.masrafDagitim,
+                  GUVENLIKSTOKU: this.stokEkstra.guvenlikStogu,
+                  MINIMUMSIPMIKTARI: this.stokEkstra.minimumSipMiktari,
+                  ORTTEMINSURESI: this.stokEkstra.ortTeminSuresi
                 })
                 .then(() => this.dataSource.reload());
             }
@@ -953,6 +1056,8 @@ export default {
                 satir[0].CODETYPE = this.stoklar.CODETYPE;
                 satir[0].KOD = this.stoklar.KOD;
                 satir[0].AD = this.stoklar.AD;
+                satir[0].AD2 = this.stoklar.AD2;
+                satir[0].KARTTIPI = this.stoklar.KARTTIPI;
                 satir[0].IUNIT = this.stoklar.IUNIT;
                 satir[0].GK_1 = this.grupKOD.GK_1;
                 satir[0].GK_2 = this.grupKOD.GK_2;
@@ -965,7 +1070,11 @@ export default {
                 satir[0].EN = this.stokEkstra.en;
                 satir[0].AGIRLIK = this.stokEkstra.agirlik;
                 satir[0].ADETMIKTAR = this.stokEkstra.adetMiktar;
-                //  this.dataSource.store().remove(this.stoklar.ID);
+                satir[0].GUVENLIKSTOKU = this.stokEkstra.guvenlikStogu;
+                satir[0].MASRAFKATSAYI = this.stokEkstra.masrafDagitim;
+                satir[0].MINIMUMSIPMIKTARI = this.stokEkstra.minimumSipMiktari;
+                satir[0].ORTTEMINSURESI = this.stokEkstra.ortTeminSuresi;
+
                 this.dataSource.reload();
               }
             }
@@ -999,6 +1108,9 @@ export default {
       this.stoklar.ID = deger.data.ID;
       this.stoklar.KOD = deger.data.KOD;
       this.stoklar.AD = deger.data.AD;
+      this.stoklar.AD2 = deger.data.AD2;
+
+      this.stoklar.KARTTIPI = deger.data.KARTTIPI;
       this.stoklar.CODETYPE = deger.data.CODETYPE;
       this.stoklar.IUNIT = deger.data.IUNIT;
       this.stokEkstra.adetMiktar = deger.data.ADETMIKTAR;
@@ -1007,7 +1119,11 @@ export default {
       this.stokEkstra.boy = deger.data.BOY;
       this.stokEkstra.hacim = deger.data.HACIM;
       this.stokEkstra.en = deger.data.EN;
-      this.stokEkstra.masrafDagitim = deger.data.B_MASRF_DGTM_KATS1;
+      this.stokEkstra.masrafDagitim = deger.data.MASRAFKATSAYI;
+      this.stokEkstra.ortTeminSuresi = deger.data.ORTTEMINSURESI;
+      this.stokEkstra.guvenlikStogu = deger.data.GUVENLIKSTOKU;
+      this.stokEkstra.minimumSipMiktari = deger.data.MINIMUMSIPMIKTARI;
+
       this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
       this.getGrupkod2(deger.data.GK_2 !== "" ? deger.data.GK_2 : null);
       this.getGrupkod3(deger.data.GK_3 !== "" ? deger.data.GK_3 : null);
@@ -1072,7 +1188,9 @@ export default {
         CODETYPE: "",
         AD: "",
         KOD: "",
-        IUNIT: ""
+        IUNIT: "",
+        AD2: "",
+        KARTTIPI: ""
       };
       this.grupKOD = {
         GK_1: "",
@@ -1081,15 +1199,57 @@ export default {
         GK_4: "",
         GK_5: ""
       };
+      this.stokEkstra = {
+        en: 0,
+        boy: 0,
+        yukseklik: 0,
+        hacim: 0,
+        agirlik: 0,
+        adetMiktar: 0,
+        masrafDagitim: 0,
+        guvenlikStogu: 0,
+        minimumSipMiktari: 0,
+        ortTeminSuresi: 0
+      };
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
           key: "ID"
         })
       });
+    },
+    async stokKartiEklemeButonuYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "YeniStokKartiEkleKapali") {
+              if (or.value == "EVET") {
+                this.yeniStokEkleYetkisi = "EVET";
+              }
+            }
+          });
+        });
+
+      return;
+    },
+    async kartTipleriniGetir() {
+      this.kriterler1 = {
+        queryKey: "StokKartiKartTipiGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.cardTypes = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
+    this.stokKartiEklemeButonuYetkisi();
+    this.kartTipleriniGetir();
     this.getCodetype(null);
     this.getIunit(null);
     this.getGrupkod1(null);
@@ -1101,7 +1261,4 @@ export default {
 };
 </script>
 
-
-<style lang="scss">
-@import "@/assets/scss/vuexy/pages/profile.scss";
-</style>
+ 
