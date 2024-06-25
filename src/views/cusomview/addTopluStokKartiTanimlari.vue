@@ -186,20 +186,25 @@
             </vs-td>
             <vs-td :data="tr.ad">
               {{ tr.ad }}
+
               <template slot="edit">
-                <vs-input
-                  v-model="tr.ad"
-                  class="inputx"
-                  placeholder="Stok Adı"
-                />
+                <vs-row>
+                  <vs-col>
+                    <vs-input
+                    class="w-full"
+                      v-model="tr.ad"
+                      placeholder="Stok Adı"
+                    />
+                  </vs-col>
+                </vs-row>
               </template>
             </vs-td>
             <vs-td :data="tr.aciklama">
               {{ tr.aciklama ? tr.aciklama : "Açıklama Giriniz" }}
               <template slot="edit">
                 <vs-input
+                 class="w-full"
                   v-model="tr.aciklama"
-                  class="inputx"
                 />
               </template>
             </vs-td>
@@ -225,13 +230,7 @@
 span .empty {
   display: none !important;
 }
-.inputx .vs-con-input {
-  width: 60% !important;
-}
-.inputx {
-  display: flex;
-  width: 100%;
-}
+
 .slide-fade-enter-active,
 .slide-fade-leave-active {
   transition: all 1s ease;
@@ -251,9 +250,6 @@ span .empty {
 .dropdown-button-container {
   display: flex;
   align-items: center;
-
-
-
 
 }.btn-drop {
   border-radius: 0px 5px 5px 0px;
