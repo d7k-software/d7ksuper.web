@@ -912,6 +912,7 @@ export default {
               z =>
                 z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
             );
+            // var datacc = rekrarReq.filter(z => z.ID_CARIKOD == item.ID_CARIKOD);
 
             if (datacc.length == 0) {
               const reqItem = {
@@ -1186,6 +1187,7 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetSatislar = sqlResult.data;
+      console.log(this.sisnetSatislar);
     },
     // burada raporun sonucunu postgre sql e genel amaclı tabloya kaydediyorum.
     async raporKaydet() {

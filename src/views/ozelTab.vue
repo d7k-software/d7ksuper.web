@@ -81,6 +81,7 @@
                   :compKey="tab.icon"
                   :active.sync="stokKoduDetayPopup"
                 />
+
                 <depo-mevcutlari-detayli
                   class="holamundo"
                   title="Detaylı Depo Mevcutları"
@@ -93,7 +94,12 @@
                   :compKey="tab.icon"
                   :active.sync="stokHareketleriPopup"
                 />
-
+                <stok-karti-duzenle-popup
+                  class="holamundo"
+                  title="Stok Detay"
+                  :compKey="tab.icon"
+                  :active.sync="stokKartiDuzenlePopup"
+                />
                 <!-- TODO -->
               </slot>
             </slot>
@@ -170,6 +176,7 @@ import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
 import StokKoduDetay from "../views/ui-elements/StokKoduDetay.vue";
 import DepoMevcutlariDetayli from "../views/ui-elements/DepoMevcutlariDetayli.vue";
 import StokHareketleriDetayli from "../views/ui-elements/StokHareketleriDetayli.vue";
+import StokKartiDuzenlePopup from "../views/ui-elements/StokKartiDuzenlePopup.vue";
 import OncekiEvrakPopup from "../views/oncekiEvrakGoruntule.vue";
 import services from "../adminServices";
 import notify from "devextreme/ui/notify";
@@ -192,7 +199,8 @@ export default {
     AceEditor,
     DepoMevcutlariDetayli,
     StokHareketleriDetayli,
-    GrupKodlariDuzenle
+    GrupKodlariDuzenle,
+    StokKartiDuzenlePopup
   },
   props: {
     tab: {
@@ -219,6 +227,7 @@ export default {
     depoMevcutlariPopup: false,
     stokHareketleriPopup: false,
     grupKodlariDuzenle: false,
+    stokKartiDuzenlePopup: false,
     userSettingJson: "",
     userSettingText: "",
     detayPopup: false,
@@ -250,6 +259,11 @@ export default {
     emitter.on("GrupKodlariDuzenle", function(data) {
       self.grupKodlariDuzenle = data;
     });
+
+    emitter.on("StokKartiAc", function(data) {
+      self.stokKartiDuzenlePopup = data;
+    });
+
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.oturumSahibi = uData;
   },

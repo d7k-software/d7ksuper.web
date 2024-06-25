@@ -34,7 +34,7 @@ export default {
                     },
                     {
 
-                        text: "Stok Kartını Düzenle",
+                        text: "Stok Kart Tanımı",
                         onItemClick: () => this.stokKartinaGit(e.row.data)
                     }
                 ];
@@ -130,6 +130,7 @@ export default {
         stokKartinaGit(rowData) {
             //DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
             emitter.emit("UrunAgaciniGosterDuzenle", this.comp.key, rowData);
+            emitter.emit("StokKartiAc", true);
         },
         grupKodları(rowData) {
             emitter.emit("GrupKodlariDuzenle", "QVALSC");
