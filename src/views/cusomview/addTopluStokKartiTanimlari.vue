@@ -209,6 +209,7 @@
     </vx-card>
     <transition name="slide-fade">
       <vs-button
+        :disabled="buttonIsDisabled"
         color="primary"
         type="filled"
         class="mb-5"
@@ -220,11 +221,11 @@
   </div>
 </template>
 
-<style lang="scss" scoped >
-.empty {
+<style>
+span .empty {
   display: none !important;
 }
-.vs-con-input {
+.inputx .vs-con-input {
   width: 60% !important;
 }
 .inputx {
@@ -251,14 +252,15 @@
   display: flex;
   align-items: center;
 
-  .btnx {
-    border-radius: 5px 0px 0px 5px;
-  }
 
-  .btn-drop {
-    border-radius: 0px 5px 5px 0px;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
+
+
+}.btn-drop {
+  border-radius: 0px 5px 5px 0px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+.btnx {
+  border-radius: 5px 0px 0px 5px;
 }
 </style>
 <script>
@@ -271,6 +273,7 @@ import { mapGetters } from "vuex";
 export default {
   data() {
     return {
+      buttonIsDisabled: false,
       localeCodeList: [],
       selectedCustomer: "",
       checkAuth: false,
@@ -300,14 +303,15 @@ export default {
           );
         });
     },
-    saveData() {
+    async saveData() {
+      this.buttonIsDisabled = true;
       this.selectedCustomer = {
         kod: this.selectedCustomer.KOD,
         ad: this.selectedCustomer.AD,
         kodAlanNo: this.selectedCustomer.GRUPKODU_TABLO_ALAN,
         kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO,
       };
-      this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
+      await this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
         selectedCardType: this.selectedCardType,
         selectedUnitType: this.selectedUnitType,
         howMany: this.howMany,
@@ -316,6 +320,7 @@ export default {
         checkAuth: this.checkAuth,
       });
       console.log(this.codeList);
+      this.buttonIsDisabled = false;
     },
     async sendData() {
       this.$vs.loading();
