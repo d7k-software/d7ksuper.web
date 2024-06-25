@@ -199,7 +199,8 @@
                 </vs-row>
               </template>
             </vs-td>
-            <vs-td :data="tr.aciklama">
+            <vs-td :data="tr.aciklama" class="aciklama">
+
               {{ tr.aciklama ? tr.aciklama : "Açıklama Giriniz" }}
               <template slot="edit">
                 <vs-input
@@ -226,8 +227,8 @@
   </div>
 </template>
 
-<style>
-span .empty {
+<style >
+.aciklama .empty {
   display: none !important;
 }
 
@@ -247,6 +248,7 @@ span .empty {
   column-gap: 3vw;
   flex-wrap: wrap;
 }
+
 .dropdown-button-container {
   display: flex;
   align-items: center;
