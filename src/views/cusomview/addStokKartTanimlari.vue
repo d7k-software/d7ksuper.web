@@ -204,7 +204,7 @@
             <vs-select-item
               :key="index"
               :value="item.KOD"
-              :text="item.KOD"
+              :text="item.KOD +' - '+ item.AD"
               v-for="(item, index) in cardTypes"
             />
           </vs-select>
@@ -700,7 +700,7 @@ export default {
       this.popupOpen = true;
       /* stok kodu yeni stok eklerken açılsın diye */
       this.stokKoduDisable = false;
-      this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "" };
+      this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "", KARTTIPI: "" };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
         en: 0,
@@ -709,7 +709,10 @@ export default {
         hacim: 0,
         agirlik: 0,
         adetMiktar: 0,
-        masrafDagitim: 0
+        masrafDagitim: 0,
+        guvenlikStogu: 0,
+        minimumSipMiktari: 0,
+        ortTeminSuresi: 0
       };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {

@@ -31,6 +31,11 @@ export default {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kartını Düzenle",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
                     }
                 ];
 
@@ -121,6 +126,10 @@ export default {
             emitter.emit("StokDetaySatirDoldur", this.comp.key, rowData);
             window.open(`/Modules/UrunAgaciTanimlari?EVRAKNO=${rowData.KOD}`, '_blank');
 
+        },
+        stokKartinaGit(rowData) {
+            //DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+            emitter.emit("UrunAgaciniGosterDuzenle", this.comp.key, rowData);
         },
         grupKodları(rowData) {
             emitter.emit("GrupKodlariDuzenle", "QVALSC");
