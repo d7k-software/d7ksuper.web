@@ -1187,7 +1187,7 @@ export default {
         uzakKaynakCalistirmaIstegi
       );
       this.sisnetSatislar = sqlResult.data;
-      console.log(this.sisnetSatislar);
+      //  console.log(this.sisnetSatislar);
     },
     // burada raporun sonucunu postgre sql e genel amaclı tabloya kaydediyorum.
     async raporKaydet() {
