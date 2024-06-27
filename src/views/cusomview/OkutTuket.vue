@@ -541,7 +541,7 @@
                         seciliSatir.STATU != 'U' ||
                         seciliSatir.VARDIYA_STATU == 'BITTI'||butonyetkiBilgisi=='yok'
                       "
-                          @click="iskartaKodlarıGetir()"
+                          @click="personelSayisi()"
                         >Üretim Bildir</vs-button>
                       </div>
                       <div class="vx-col w-full sm:w-6/12">
@@ -2387,6 +2387,38 @@
       </div>
     </vs-popup>
 
+    <vs-popup
+      class="holamundo"
+      title="Personel Sayısı"
+      height="auto"
+      :active.sync="personelSayisiPopup"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-8/12">
+          <h4>İş Emri Çalışan Personel Sayısı Girilmemiş Lütfen Giriş Yapınız..</h4>
+        </div>
+        <div class="vx-col w-full lg:w-2/12"></div>
+      </div>
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" v-model="personelSay" label="Personel Sayısı" />
+        </div>
+
+        <div class="vx-col w-full lg:w-4/12 mt-6">
+          <vs-button
+            class="w-full"
+            color="success"
+            width="120px"
+            @click="personelSayisiYaz()"
+          >Gönder</vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-2/12"></div>
+      </div>
+    </vs-popup>
+
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <qr-code
@@ -2767,7 +2799,9 @@ export default {
       }),
       uretimeAraverPopup: false, //Alan 2
       aravermeNedenleri: [],
-      seciliAravermeSebep: null
+      seciliAravermeSebep: null,
+      personelSayisiPopup: false,
+      personelSay: 0
     };
   },
 
@@ -2786,6 +2820,77 @@ export default {
   },
 
   methods: {
+    // Personel sayısı girilmiş mi kontrol edicem yoksa girmek zorunlu
+    async personelSayisi() {
+      this.personelSay = 0;
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonPersonelSayisiVarmi"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            this.$vs.loading.close();
+            var cevap = JSON.parse(response.data.data.dataJson);
+
+            if (cevap != null) {
+              if (cevap.length == 0) {
+                this.personelSayisiPopup = true;
+                return;
+              } else {
+                this.iskartaKodlarıGetir();
+                this.personelSay = cevap[0].PERSONEL_SAYISI;
+              }
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async personelSayisiYaz() {
+      if (
+        this.personelSay == "" ||
+        this.personelSay == null ||
+        this.personelSay == undefined ||
+        this.personelSay == 0
+      ) {
+        notify("Personel sayısı boş olamaz..!", "error", 3000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        metin2: this.personelSay,
+        queryKey: "OperasyonPersonelSayisiGonder"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            this.personelSayisiPopup = false;
+            this.iskartaKodlarıGetir();
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     //
     async indirEtiketCikar(data) {
       var etiket = await this.etiketGetir("GetStok25T");

@@ -28,6 +28,15 @@ export default {
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
                     {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
+                    },
+                    {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
@@ -64,6 +73,15 @@ export default {
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
                     {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
+                    },
+                    {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
@@ -97,6 +115,15 @@ export default {
 
                         text: "Stok Hareket Detayı",
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
                     },
                     {
                         beginGroup: true,
@@ -155,6 +182,15 @@ export default {
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
                     {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
+                    },
+                    {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
@@ -194,6 +230,15 @@ export default {
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
                     {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
+                    },
+                    {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
@@ -204,7 +249,6 @@ export default {
                         onItemClick: () => this.stokKartinaGit(e.row.data)
                     }
                 ];
-
             }
             if (e.row.rowType === "data" && e.column.dataField === "MAMULCODE") {
                 // araya çizgi vermek için beginGroup: true, kullanırım
@@ -233,6 +277,15 @@ export default {
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
                     {
+
+                        text: "Alış Hareketleri",
+                        onItemClick: () => this.alisHareketleri(e.row.data)
+                    }, {
+
+                        text: "Satış Hareketleri",
+                        onItemClick: () => this.satisHareketleri(e.row.data)
+                    },
+                    {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
@@ -246,6 +299,18 @@ export default {
 
             }
 
+        },
+        satisHareketleri(rowData) {
+            // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+            emitter.emit("KodSatisHareketleriGetir", this.comp.key, rowData);
+            //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+            emitter.emit("SatisHareketleriDetayAc", true);
+        },
+        alisHareketleri(rowData) {
+            // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
+            emitter.emit("KodAlisHareketleriGetir", this.comp.key, rowData);
+            //BUDA EKRANA GÖRÜNÜR OLMASI İÇİN
+            emitter.emit("AlisHareketleriDetayAc", true);
         },
         depoAc(rowData) {
             // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA

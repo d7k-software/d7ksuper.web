@@ -94,6 +94,19 @@
                   :compKey="tab.icon"
                   :active.sync="stokHareketleriPopup"
                 />
+                <alis-hareketleri-detay
+                  class="holamundo"
+                  title="Alış Hareketleri Raporu"
+                  :compKey="tab.icon"
+                  :active.sync="alisHareketleriPopup"
+                />
+                <satis-hareketleri-detay
+                  class="holamundo"
+                  title="Satış Hareketleri Raporu"
+                  :compKey="tab.icon"
+                  :active.sync="satisHareketleriPopup"
+                />
+
                 <stok-karti-duzenle-popup
                   class="holamundo"
                   title="Stok Detay"
@@ -174,6 +187,8 @@ import { defaults } from "chart.js";
 import etiket from "../components/etiket";
 import EtiketSecmePopup from "../views/etiketSecmePopup.vue";
 import StokKoduDetay from "../views/ui-elements/StokKoduDetay.vue";
+import AlisHareketleriDetay from "../views/ui-elements/AlisHareketleriDetay.vue";
+import SatisHareketleriDetay from "../views/ui-elements/SatisHareketleriDetay.vue";
 import DepoMevcutlariDetayli from "../views/ui-elements/DepoMevcutlariDetayli.vue";
 import StokHareketleriDetayli from "../views/ui-elements/StokHareketleriDetayli.vue";
 import StokKartiDuzenlePopup from "../views/ui-elements/StokKartiDuzenlePopup.vue";
@@ -194,6 +209,8 @@ export default {
   components: {
     EtiketSecmePopup,
     StokKoduDetay,
+    AlisHareketleriDetay,
+    SatisHareketleriDetay,
     OncekiEvrakPopup,
     VueJsonPretty,
     AceEditor,
@@ -228,6 +245,8 @@ export default {
     stokHareketleriPopup: false,
     grupKodlariDuzenle: false,
     stokKartiDuzenlePopup: false,
+    alisHareketleriPopup: false,
+    satisHareketleriPopup: false,
     userSettingJson: "",
     userSettingText: "",
     detayPopup: false,
@@ -262,6 +281,12 @@ export default {
 
     emitter.on("StokKartiAc", function(data) {
       self.stokKartiDuzenlePopup = data;
+    });
+    emitter.on("AlisHareketleriDetayAc", function(data) {
+      self.alisHareketleriPopup = data;
+    });
+    emitter.on("SatisHareketleriDetayAc", function(data) {
+      self.satisHareketleriPopup = data;
     });
 
     var uData = JSON.parse(localStorage.getItem("UserData"));
