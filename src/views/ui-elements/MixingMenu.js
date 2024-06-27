@@ -44,14 +44,22 @@ export default {
                 e.row.data.KOD = e.row.data.R_KAYNAKKODU.trim();
                 e.items = [
                     {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
                         text: "Depo Mevcutları",
                         onItemClick: () => this.depoAc(e.row.data)
                     },
                     {
+
                         text: "Depo Mevcutları (Detaylı)",
                         onItemClick: () => this.stokDetayAc(e.row.data)
                     },
                     {
+
                         text: "Stok Hareket Detayı",
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
@@ -59,6 +67,11 @@ export default {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kart Tanımı",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
                     }
                 ];
             }
@@ -66,14 +79,22 @@ export default {
                 e.row.data.KOD = e.row.data.BOMREC_KAYNAKCODE.trim();
                 e.items = [
                     {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
                         text: "Depo Mevcutları",
                         onItemClick: () => this.depoAc(e.row.data)
                     },
                     {
+
                         text: "Depo Mevcutları (Detaylı)",
                         onItemClick: () => this.stokDetayAc(e.row.data)
                     },
                     {
+
                         text: "Stok Hareket Detayı",
                         onItemClick: () => this.stokHareketDetayı(e.row.data)
                     },
@@ -81,6 +102,11 @@ export default {
                         beginGroup: true,
                         text: "Ürün Ağacına Git",
                         onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kart Tanımı",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
                     }
                 ];
             }
@@ -102,6 +128,124 @@ export default {
                     }
                 ];
             }
+            if (e.row.rowType === "data" && e.column.dataField === "SKOD") {
+                // araya çizgi vermek için beginGroup: true, kullanırım
+
+                e.row.data.KOD = e.row.data.SKOD;
+
+                e.items = [
+                    {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kart Tanımı",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
+                    }
+                ];
+
+            }
+            if (e.row.rowType === "data" && e.column.dataField === "MAMULKOD") {
+                // araya çizgi vermek için beginGroup: true, kullanırım
+
+                e.row.data.KOD = e.row.data.MAMULKOD;
+
+                e.items = [
+                    {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kart Tanımı",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
+                    }
+                ];
+
+            }
+            if (e.row.rowType === "data" && e.column.dataField === "MAMULCODE") {
+                // araya çizgi vermek için beginGroup: true, kullanırım
+
+                e.row.data.KOD = e.row.data.MAMULCODE;
+
+                e.items = [
+                    {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyala(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Depo Mevcutları",
+                        onItemClick: () => this.depoAc(e.row.data)
+                    },
+                    {
+
+                        text: "Depo Mevcutları (Detaylı)",
+                        onItemClick: () => this.stokDetayAc(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Hareket Detayı",
+                        onItemClick: () => this.stokHareketDetayı(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "Ürün Ağacına Git",
+                        onItemClick: () => this.urunAgacinaGit(e.row.data)
+                    },
+                    {
+
+                        text: "Stok Kart Tanımı",
+                        onItemClick: () => this.stokKartinaGit(e.row.data)
+                    }
+                ];
+
+            }
+
         },
         depoAc(rowData) {
             // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA

@@ -89,6 +89,7 @@
       :allow-column-resizing="true"
       :column-auto-width="true"
       @exporting="onExporting"
+      @context-menu-preparing="onContextMenuPreparing"
     >
       <DxPaging :page-size="20" />
       <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
@@ -711,7 +712,7 @@ import notify from "devextreme/ui/notify";
 import moment from "moment";
 import Datepicker from "vuejs-datepicker";
 var emitter = require("tiny-emitter/instance");
-
+import contextMenu from "../ui-elements/MixingMenu";
 import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import { Turkish } from "flatpickr/dist/l10n/tr.js";
@@ -724,6 +725,7 @@ function sleep(ms) {
 
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxPopup,
     DxScrollView,

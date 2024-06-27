@@ -94,8 +94,8 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row" style="margin: 0px !important">
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-2/12">
             <label>Evrak No</label>
 
             <vs-input
@@ -106,8 +106,8 @@
             />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full" style="padding-bottom: 7px">
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-col w-full">
               <label>Tarih</label>
               <DxDateBox
                 placeholder="Tarih"
@@ -118,7 +118,7 @@
               />
             </div>
 
-            <div class="vx-col w-full" style="width: 100% !important">
+            <div class="vx-col w-full">
               <label>Depolar</label>
               <vs-select
                 :options="AMBCODEler"
@@ -142,31 +142,15 @@
               </div>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
-            <div class="vx-col w-full" style="padding-bottom: 7px">
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-col w-full">
               <label>İrsaliye Sıra No</label>
-              <vs-input
-                placeholder="İrsaliye Sıra No"
-                class="w-full"
-                style="width: 100% !important"
-                v-model="STOK29E.OREVRAKSN"
-              />
+              <vs-input placeholder="İrsaliye Sıra No" class="w-full" v-model="STOK29E.OREVRAKSN" />
             </div>
             <label>İrsaliye Seri No</label>
-            <vs-input
-              placeholder="İrsaliye Seri No"
-              class="w-full"
-              style="width: 100% !important"
-              v-model="STOK29E.XIRSALIYENO"
-            />
-
-            <div
-              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-            >
-              <span class="span-text-validation">.</span>
-            </div>
+            <vs-input placeholder="İrsaliye Seri No" class="w-full" v-model="STOK29E.XIRSALIYENO" />
           </div>
-          <div class="vx-col w-full lg:w-5/12" style="float: right; padding: 0px; ">
+          <div class="vx-col w-full lg:w-6/12">
             <label>Tedarikçi Seçiniz</label>
             <v-select
               label="AD"
@@ -202,6 +186,7 @@
         :column-min-width="50"
         :selected-row-keys="selectedItemKeys"
         @selection-changed="selectionChanged"
+        @context-menu-preparing="onContextMenuPreparing"
       >
         <!-- <DxSummary>
                 <DxTotalItem column="TUTAR" summary-type="sum" />
@@ -269,10 +254,10 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
+            <div class="d-center">{{ option["KOD"] + ' - '+option["AD"]}}</div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
+            <div class="selected d-center">{{ option["KOD"] + ' - '+option["AD"] }}</div>
           </template>
         </v-select>
       </div>
@@ -350,14 +335,12 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import axios from "axios";
 import ozelTab from "../ozelTab.vue";
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+import contextMenu from "../ui-elements/MixingMenu";
 
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

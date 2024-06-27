@@ -150,6 +150,7 @@
           @selection-changed="selectionChanged"
           height="550"
           @cell-prepared="onCellPrepared"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxEditing
             :allow-updating="false"
@@ -592,7 +593,7 @@ import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
 import yaziciServisi from "../../yaziciServisi";
 var emitter = require("tiny-emitter/instance");
-
+import contextMenu from "../ui-elements/MixingMenu";
 import etiketServisi from "../../etiketServisi.js";
 import {
   DxValidator,
@@ -608,6 +609,7 @@ import vSelect from "vue-select";
 
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

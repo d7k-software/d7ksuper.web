@@ -54,6 +54,7 @@
           height="73vh"
           @selection-changed="onSelectionChanged"
           @row-updated="editRecord"
+          @context-menu-preparing="onContextMenuPreparing"
           ref="dataGrid"
         >
           <DxSelection mode="multiple" :fixed="true" fixedPosition="right" />
@@ -263,9 +264,11 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
+import contextMenu from "../ui-elements/MixingMenu";
 var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     vSelect,
     DxDataGrid,

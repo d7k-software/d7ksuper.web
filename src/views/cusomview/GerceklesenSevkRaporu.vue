@@ -30,6 +30,7 @@
           :remote-operations="false"
           column-resizing-mode="widget"
           :column-min-width="50"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxPaging :enabled="false" />
           <DxColumnFixing :enabled="true" />
@@ -157,8 +158,11 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,

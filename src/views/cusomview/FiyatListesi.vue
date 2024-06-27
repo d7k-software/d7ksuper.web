@@ -82,6 +82,7 @@
           :allow-column-resizing="true"
           :remote-operations="false"
           height="600px"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxPager
             :show-page-size-selector="true"
@@ -858,8 +859,11 @@ import {
 import vSelect from "vue-select";
 import * as lang from "vuejs-datepicker/src/locale";
 import Datepicker from "vuejs-datepicker";
+
+import contextMenu from "../ui-elements/MixingMenu";
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,
