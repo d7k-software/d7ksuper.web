@@ -109,7 +109,16 @@
                   v-model="zamanDilimiBitis"
                 />
               </div>
-              <div class="vx-col w-full lg:w-6/12"></div>
+              <div class="vx-col w-full lg:w-4/12"></div>
+              <div class="vx-col w-full lg:w-2/12 mt-6">
+                <vs-button
+                  color="black"
+                  icon="icon-send"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="logoyaAktar()"
+                >Logoya Aktar</vs-button>
+              </div>
               <div class="vx-col w-full lg:w-2/12" style="margin-top:7px">
                 <vs-button
                   color="success"
@@ -222,16 +231,7 @@
                         >Kaydet</vs-button>
                       </div>
 
-                      <div class="vx-col w-full lg:w-2/12">
-                        <vs-button
-                          color="black"
-                          icon="icon-send"
-                          icon-pack="feather"
-                          class="w-full"
-                          style="float: right !important; padding: 3px;"
-                          @click="vardiyaAktar(data.data)"
-                        >Logoya Aktarım İçin Onay</vs-button>
-                      </div>
+                      <div class="vx-col w-full lg:w-2/12"></div>
                     </div>
                   </template>
                   <DxColumn :width="60" data-field="ID" caption="ID" :allow-editing="false" />
@@ -497,6 +497,7 @@ import vSelect from "vue-select";
 import notify from "devextreme/ui/notify";
 
 export default {
+  props: ["url", "comp"],
   components: {
     vSelect,
     DxDateBox,
@@ -590,14 +591,184 @@ export default {
       yeniSatir: { duruskod: "", durusad: "", fark: 0, statu: "" },
       zamanDilimiBaslangic: "",
       zamanDilimiBitis: "",
-      operasyonKodu: ""
+      operasyonKodu: "",
+      companyId: 0
     };
   },
   created() {
     this.getJobs();
     this.duruslariGetir();
+    var companies = JSON.parse(localStorage.getItem("UserData")).companies;
+    var compKey = localStorage.getItem("secilenFirmaKeyi");
+
+    this.companyId = companies.filter(s => s.companyKey == compKey)[0].id;
   },
   methods: {
+    async logoyaAktar() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Aktarım`,
+        text: "Logoya Aktarım Yapmak İstediğinize Eminmisiniz ?",
+        acceptText: "Aktar",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var veriler = this.detaySource;
+
+          let ilkTarih = veriler[0].BTARIH;
+          let sonTarih = veriler[0].BITTARIH;
+          var toplamDk = 0;
+
+          for (let i = 0; i < veriler.length; i++) {
+            if (new Date(veriler[i].BTARIH) < new Date(ilkTarih)) {
+              ilkTarih = veriler[i].BTARIH;
+            }
+            if (new Date(veriler[i].BITTARIH) > new Date(sonTarih)) {
+              sonTarih = veriler[i].BITTARIH;
+            }
+            if (veriler[i].STATU != "D") {
+              toplamDk = Number(veriler[i].FARK) + toplamDk;
+            }
+          }
+          this.$vs.loading();
+          const ilkTarihformatted = ilkTarih.slice(0, 10).replace(/-/g, "");
+          const sonTarihformatted = sonTarih.slice(0, 10).replace(/-/g, "");
+
+          this.kriterler1 = {
+            metin1: ilkTarihformatted,
+            metin2: sonTarihformatted,
+            metin3: ilkTarih,
+            metin4: sonTarih,
+            metin5: veriler[0].JOBNO,
+            metin6: toplamDk.toString(),
+            queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(async response => {
+              if (response.status == 200) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Süreler aktarıldı...",
+                  color: "success",
+                  position: "top-center"
+                });
+                await this.duruslariGir();
+                await this.isEmriBitir();
+                this.$vs.loading.close();
+              }
+            })
+            .catch(error => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    // User bilgisi vs Period kısmı aktarımı için firma bilgisi ve company code dinamik değil
+
+    async duruslariGir() {
+      var veriler = this.detaySource.filter(s => s.STATU == "D");
+      var orderRef = await this.jobnoLogicalGetir(this.detaySource[0].JOBNO);
+
+      if (veriler != null) {
+        for (var i = 0; i < veriler.length; i++) {
+          var stopRef = await this.stopCodeGetir(veriler[i].DURSEBEPKOD);
+
+          var sendModel = {
+            WOrderRef: orderRef,
+            StopRef: stopRef,
+            StopBegin: moment(veriler[i].BTARIH).format("YYYY-MM-DDTHH:mm:ss"),
+            stopEnd: moment(veriler[i].BITTARIH).format("YYYY-MM-DDTHH:mm:ss"),
+            CompanyId: this.companyId,
+            Messages: null,
+            IsSuccess: false,
+            User: "LOGO",
+            Pass: "Uct2022!*$",
+            CompanyCode: "123",
+            Period: "01",
+            ComApiUrl: ""
+          };
+
+          await this.$http
+            .post("bridge/operationaddstoptransaction", sendModel)
+            .then(async response => {
+              this.$vs.loading.close();
+              if (response.data.isSuccess == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Duruşlar aktarıldı...",
+                  color: "success",
+                  position: "top-center"
+                });
+              } else {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: response.data.messages,
+                  color: "red",
+                  position: "top-center"
+                });
+              }
+            })
+            .catch(error => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
+            });
+        }
+      }
+      this.$vs.loading.close();
+    },
+    // en son is emri bitir yapmam gerekiyr yoksa devam ediyor statusunde kalıyor.
+    async isEmriBitir() {
+      this.kriterler1 = {
+        metin1: this.detaySource[0].JOBNO.trim(),
+        queryKey: "LogoIsEmriTamamlandı"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+    },
+    async stopCodeGetir(stopCode) {
+      this.kriterler1 = {
+        metin1: stopCode,
+        queryKey: "LogoDurusLogicalGetir"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      var satir = cevap[0].LOGICALREF;
+      return satir;
+    },
+    async jobnoLogicalGetir(evrakno) {
+      this.kriterler1 = {
+        metin1: evrakno.trim(),
+        queryKey: "JobnoLogicalGetir"
+      };
+
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      var satir = cevap[0].LOGICALREF;
+      return satir;
+    },
+
     async getJobs() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1361,7 +1532,7 @@ export default {
       );
       this.duruslar = JSON.parse(response.data.data.dataJson);
     },
-    //Vardyia Aktarım
+    //Vardyia Aktarım kullanılmıyor doğrudan aktarıma çevrildi...
     async vardiyaAktar(data) {
       this.aktarimItems = data.items;
       var aktarKontrol = this.aktarimItems.filter(q => q.KONTROL == "NEW");
