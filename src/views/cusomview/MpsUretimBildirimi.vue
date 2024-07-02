@@ -132,10 +132,10 @@
                   </vx-tooltip>
                 </div>
                 <div class="vx-col w-full sm:w-6/12">
-                  <!-- <vx-tooltip text="Koli Etiketi" position="top">
+                  <vx-tooltip text="Logosuz" position="top">
                     <vs-button
                       color="warning"
-                      @click="koliyazdir(data.data)"
+                      @click="yazdir2(data.data)"
                       style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
@@ -144,7 +144,7 @@
                     >
                       <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-printer" />
                     </vs-button>
-                  </vx-tooltip>-->
+                  </vx-tooltip>
                 </div>
               </div>
             </div>
@@ -941,7 +941,21 @@ export default {
         "MMPS10GetStok20E",
         "GetStok20T",
         "",
+        "GetStok20T_Logolu",
+        "pasif",
+        evrakNo
+      );
+      emitter.emit("EvrakGoruntuleAc", evrakNo.trim());
+    },
+    async yazdir2(data) {
+      var evrakNo = this.MMPS10E.EVRAKNO;
+
+      etiketServisi.evrakSec(
+        "",
+        "MMPS10GetStok20E",
         "GetStok20T",
+        "",
+        "GetStok20T_Logosuz",
         "pasif",
         evrakNo
       );

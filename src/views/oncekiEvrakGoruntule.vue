@@ -456,6 +456,7 @@ export default {
     },
     async goruntule(data) {
       this.seciliSatir = data;
+      this.$vs.loading();
       var request = {
         queryKey: data.satirSorgu,
         args: [
