@@ -650,6 +650,11 @@
     />
     <mps-uretim-bildirimi v-if="type == 0 && comp.key == 'MpsUretimBildirimi'" :comp="comp" />
 
+    <ithalat-maliyet-hesaplama
+      v-if="type == 0 && comp.key == 'IthalatMaliyetHesaplama'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -770,6 +775,10 @@ export default {
     // D7K Sayfaları
     //
 
+    "ithalat-maliyet-hesaplama": () =>
+      import(
+        /*webpackChunkName:"IthalatMaliyetHesaplama"*/ "../cusomview/IthalatMaliyetHesaplama.vue"
+      ),
     "mps-uretim-bildirimi": () =>
       import(
         /*webpackChunkName:"MpsUretimBildirimi"*/ "../cusomview/MpsUretimBildirimi.vue"
