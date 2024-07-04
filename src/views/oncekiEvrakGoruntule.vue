@@ -346,7 +346,10 @@ export default {
     async satirYazdir(data) {
       var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
       var etiketLabel = await this.etiketDuzenle(etiket.labelData, data);
+
       // console.log(etiket, "Burada Kontrollu Olması Lazım");
+      //etiketLabel = etiketLabel.replace(/\//g, "\\/");
+      etiketLabel = etiketLabel.replace(/\//g, "/2F");
 
       //Etikette boşluk hatası olduğu zaman düzeltmiştim ZPL apisi boşluk olunca bazen hata veriyordu..
       //etiketLabel = etiketLabel.replaceAll(" ", "");
@@ -404,7 +407,9 @@ export default {
           etiket.labelData,
           satirlar[i]
         );
-        etiketLabel = etiketLabel.replaceAll(" ", "");
+        etiketLabel = etiketLabel.replace(/\//g, "/2F");
+        // etiketLabel = etiketLabel.replaceAll(" ", "");
+
         if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
           var zplimageLink = await this.zplGetir(etiketLabel);
 
@@ -412,7 +417,7 @@ export default {
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
         } else if (
-          etiket.etiketBoyut != null ||
+          etiket.etiketBoyut != null &&
           etiket.etiketBoyut == "100X100"
         ) {
           var zplimageLink = await this.zplGetir100X100(etiketLabel);
@@ -428,7 +433,7 @@ export default {
             "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:120mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:120mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:120mm}}</style></html>";
           htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
         } else if (
-          etiket.etiketBoyut != null ||
+          etiket.etiketBoyut != null &&
           etiket.etiketBoyut == "100X80"
         ) {
           var zplimageLink = await this.zplGetir100X80(etiketLabel);
@@ -441,11 +446,20 @@ export default {
       }
       var disp_setting =
         "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
+      //var myWindow = window.open("", "", disp_setting);
+      const myWindow = window.open("", "_blank", disp_setting);
+      const htmlContent = `${topluHtml.join("")}`;
 
       myWindow.document.open();
-      myWindow.document.write(topluHtml.join(""));
-      myWindow.document.close();
+      myWindow.document.write(htmlContent);
+      // myWindow.document.close();
+
+      // myWindow.document.open();
+      // setTimeout(function() {
+      //   myWindow.document.write(topluHtml.join(""));
+      // }, 1000);
+
+      // myWindow.document.close();
       // myWindow.focus();
       // setTimeout(function() {
       //   myWindow.print();
