@@ -41,10 +41,58 @@
 
           <DxColumn
             :width="120"
-            data-field="KALITEONAY"
             caption="Kalite Onay"
             :allow-editing="false"
+            cellTemplate="karttipiTemplate"
+            data-field="KALITEONAY"
           />
+          <template #karttipiTemplate="{ data }">
+            <div class="vx-row">
+              <div class="vx-col" v-if="data.data.KALITEONAY=='E'">
+                <vx-tooltip text="KABUL" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\malkabulicon\E.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KALITEONAY=='R'">
+                <vx-tooltip text="RED" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\malkabulicon\R.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KALITEONAY=='I'">
+                <vx-tooltip
+                  text="RED Stok Hareket Edebilir"
+                  style="margin-left: 5px; margin-right: 5px"
+                >
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\malkabulicon\I.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KALITEONAY=='H'">
+                <vx-tooltip text="HAYIR Stok Rezerve" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\malkabulicon\H.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+              <div class="vx-col" v-if="data.data.KALITEONAY=='S'">
+                <vx-tooltip text="ŞARTLI KABUL" style="margin-left: 5px; margin-right: 5px">
+                  <img
+                    src="https://document.d7ksuper.com\Dokuman\icon\malkabulicon\S.png"
+                    style="witdh:25px;height:25px"
+                  />
+                </vx-tooltip>
+              </div>
+            </div>
+          </template>
 
           <DxColumn
             data-field="IRSSERI"
@@ -146,6 +194,7 @@
         </DxDataGrid>
       </div>
     </div>
+
     <vs-popup class="holamundo" title="Etiket Çıkar" height="auto" :active.sync="yazdirPopup">
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col w-full">
@@ -335,7 +384,7 @@ export default {
           key: "ID"
         })
       });
-
+      this.$vs.loading();
       this.kriterler1 = {
         queryKey: "MalKabulKaliteRaporu"
       };
@@ -358,6 +407,7 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
         .catch(error => {
