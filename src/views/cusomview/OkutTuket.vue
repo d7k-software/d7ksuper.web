@@ -287,7 +287,10 @@
                       @click="operasyonYenile()"
                     >Yenile</vs-button>
                   </div>
-                  <div class="vx-col w-full lg:w-10/12" style="text-align: center !important">
+                  <div class="vx-col w-full lg:w-4/12">
+                    <vs-button color="black" @click="personelSayisiGuncelle()">Personel Sayısı</vs-button>
+                  </div>
+                  <div class="vx-col w-full lg:w-6/12" style="text-align: center !important">
                     <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
                       <b>{{ getAktifDurum(seciliSatir["STATU"]) }}</b>
                       <b
@@ -2418,6 +2421,30 @@
         <div class="vx-col w-full lg:w-2/12"></div>
       </div>
     </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Personel Sayısı"
+      height="auto"
+      :active.sync="personelSayisiGuncellePopup"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" v-model="personelSay" label="Personel Sayısı" />
+        </div>
+
+        <div class="vx-col w-full lg:w-4/12 mt-6">
+          <vs-button
+            class="w-full"
+            color="success"
+            width="120px"
+            @click="personelSayisiGuncelleYaz()"
+          >Güncelle</vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-2/12"></div>
+      </div>
+    </vs-popup>
 
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
@@ -2801,7 +2828,8 @@ export default {
       aravermeNedenleri: [],
       seciliAravermeSebep: null,
       personelSayisiPopup: false,
-      personelSay: 0
+      personelSay: 0,
+      personelSayisiGuncellePopup: false
     };
   },
 
@@ -2820,6 +2848,76 @@ export default {
   },
 
   methods: {
+    async personelSayisiGuncelleYaz() {
+      if (
+        this.personelSay == "" ||
+        this.personelSay == null ||
+        this.personelSay == undefined ||
+        this.personelSay == 0
+      ) {
+        notify("Personel sayısı boş olamaz..!", "error", 3000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        metin2: this.personelSay.toString(),
+        queryKey: "OperasyonPersonelSayisiGuncelle"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            this.personelSayisiGuncellePopup = false;
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
+    async personelSayisiGuncelle() {
+      this.personelSay = 0;
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonPersonelSayisiVarmi"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            this.$vs.loading.close();
+            var cevap = JSON.parse(response.data.data.dataJson);
+
+            if (cevap != null) {
+              if (cevap.length == 0) {
+                this.personelSay = 0;
+                this.personelSayisiPopup = true;
+                return;
+              } else {
+                this.personelSay = cevap[0].PERSONEL_SAYISI;
+                this.personelSayisiGuncellePopup = true;
+              }
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     // Personel sayısı girilmiş mi kontrol edicem yoksa girmek zorunlu
     async personelSayisi() {
       this.personelSay = 0;
@@ -2878,7 +2976,9 @@ export default {
         .then(response => {
           if (response.status == 200) {
             this.personelSayisiPopup = false;
-            this.iskartaKodlarıGetir();
+            if (this.tabIndex == 0) {
+              this.iskartaKodlarıGetir();
+            }
           }
         })
         .catch(error => {

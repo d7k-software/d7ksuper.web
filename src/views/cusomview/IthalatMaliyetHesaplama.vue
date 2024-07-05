@@ -27,7 +27,7 @@
             <vs-select
               autocomplete
               class="w-full"
-              v-model="giris.konteynır"
+              v-model="giris.konteynir"
               label="Konteynır Seçimi"
             >
               <vs-select-item :value="20" text="20" />
@@ -225,10 +225,15 @@
         </div>
         <div class="vx-row mt-2">
           <div class="vx-col w-full">
+            <vs-input class="w-full" v-model="katsayi" label="Katsayi %" disabled style="color:red"></vs-input>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full">
             <vs-input
               class="w-full"
-              v-model="giderlerToplami"
-              label="Giderler Toplamı %"
+              v-model="turkiyeMaliyeti"
+              label="Türkiye Maliyeti TL"
               disabled
               style="color:red"
             ></vs-input>
@@ -672,12 +677,13 @@ export default {
       genelGiderPopup: false,
       vergilerPopup: false,
       yurticiGiderlerPopup: false,
+
       giris: {
         kilogw: 0,
         urunBirimKiymeti: 0,
         koliIcAdet: 0,
         koliCbm: 0,
-        konteynır: 68
+        konteynir: 0
       },
 
       doviz: {
@@ -712,6 +718,53 @@ export default {
   },
 
   computed: {
+    turkiyeMaliyeti() {
+      var total = 0;
+
+      let birimKiymati = this.giris.urunBirimKiymeti;
+      let kur = this.doviz.kur;
+      let katsayi = parseCurrency(this.katsayi);
+      katsayi = Number(katsayi) / 100;
+      katsayi = Number(katsayi) + 1;
+
+      total = Number(birimKiymati) * Number(kur);
+      total = Number(total) * Number(katsayi);
+
+      var formatter = new Intl.NumberFormat("tr-TR", {
+        style: "decimal",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      var formattedTotal = formatter.format(total);
+
+      if (formattedTotal == "NaN") {
+        formattedTotal = 0;
+      }
+      return formattedTotal;
+    },
+    katsayi() {
+      var total = 0;
+
+      let ggt = parseCurrency(this.giderlerToplami);
+      let fatura = parseCurrency(this.faturaBedeli);
+      total = Number(fatura) * Number(this.doviz.kur);
+      total = Number(ggt) / Number(total);
+      total = Number(total) * 100;
+
+      var formatter = new Intl.NumberFormat("tr-TR", {
+        style: "decimal",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      var formattedTotal = formatter.format(total);
+
+      if (formattedTotal == "NaN") {
+        formattedTotal = 0;
+      }
+      return formattedTotal;
+    },
     giderlerToplami() {
       var total = 0;
 
@@ -728,7 +781,7 @@ export default {
       });
 
       var formattedTotal = formatter.format(total);
-      console.log(formattedTotal);
+
       if (formattedTotal == "NaN") {
         formattedTotal = 0;
       }
@@ -938,7 +991,7 @@ export default {
     },
     koliAdeti() {
       var total = Math.ceil(
-        Number(this.giris.konteynır) / Number(this.giris.koliCbm)
+        Number(this.giris.konteynir) / Number(this.giris.koliCbm)
       );
       if (total == "Infinity") {
         total = 0;
@@ -971,6 +1024,48 @@ export default {
     async genelGiderlerKaydet() {
       this.genelGiderPopup = false;
     },
+    async vergileriGetir() {
+      this.vergi.gumruk = 0;
+      this.vergi.ekVergi = 0;
+      this.vergi.kdvOrani = 0;
+      this.vergi.kgBasinaGozetim = 0;
+      this.vergi.damgaVergisi = 0;
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonPersonelSayisiVarmi"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            this.$vs.loading.close();
+            var cevap = JSON.parse(response.data.data.dataJson);
+
+            if (cevap != null) {
+              if (cevap.length == 0) {
+                this.personelSay = 0;
+                this.personelSayisiPopup = true;
+                return;
+              } else {
+                this.personelSay = cevap[0].PERSONEL_SAYISI;
+                this.personelSayisiGuncellePopup = true;
+              }
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     async vergileriGuncelle() {
       this.vergilerPopup = true;
     },
@@ -984,7 +1079,9 @@ export default {
       this.yurticiGiderlerPopup = false;
     }
   },
-  created() {}
+  created() {
+    this.giris.konteynir = 68;
+  }
 };
 </script>
 
