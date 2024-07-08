@@ -13,6 +13,7 @@
           @click="kanalSec()"
           hidden
         >Filtrele</vs-button>
+        <!-- hidden -->
       </div>
       <div class="vx-col w-full lg:w-6/12"></div>
       <div class="vx-col w-full lg:w-2/12">
@@ -555,7 +556,11 @@ export default {
     async kanalSec() {
       const dataGridInstance = this.$refs.myGrid.instance;
 
-      dataGridInstance.filter(["KANAL", "=", "SİSTEM PAZ."]);
+      dataGridInstance.filter(["KANAL", "=", "SİSTEM PAZ."], "and", [
+        "KOD",
+        "<>",
+        "16017706-00"
+      ]);
     },
     contentReady(e) {
       this.events = e;
