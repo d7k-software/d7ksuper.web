@@ -1,12 +1,44 @@
 <template>
   <div class="hello">
     <div class="vx-row w-full">
-      <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
-      <div class="vx-col w-full lg:w-1/12" style="float: right">
+      <div class="vx-col w-full lg:w-7/12" style="float: right"></div>
+      <div class="vx-col sm:w-2/12 w-full">
+        <!--Ödeme Türü -->
+        <div class="vx-col w-full">
+          <span>Başlangıç Tarihi</span>
+        </div>
+
+        <div class="vx-col w-full">
+          <DxDateBox
+            :value="now"
+            type="date"
+            v-model="tarih1"
+            style="width: 85% !important"
+            :format="kriterDateFormat"
+          />
+        </div>
+      </div>
+      <div class="vx-col sm:w-2/12 w-full">
+        <!--Ödeme Türü -->
+        <div class="vx-col w-full">
+          <span>Bitiş Tarihi</span>
+        </div>
+
+        <div class="vx-col w-full">
+          <DxDateBox
+            :value="now"
+            type="date"
+            v-model="tarih2"
+            style="width: 85% !important"
+            :format="kriterDateFormat"
+          />
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-1/12 mt-5" style="float: right">
         <vs-button class="w-full" @click="listele()">LİSTELE</vs-button>
       </div>
     </div>
-    <div class="vx-row w-full" style="margin-top: 10px">
+    <div class="vx-row" style="margin-top: 10px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -22,8 +54,7 @@
           column-resizing-mode="widget"
           :column-min-width="50"
         >
-          <DxPaging :enabled="false" />
-
+          <DxPaging :page-size="20" />
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
@@ -43,27 +74,24 @@
             :allow-deleting="false"
             mode="cell"
           />
+          <DxColumn data-field="ID" caption="ID" :visible="false" sort-order="desc" />
+          <DxColumn :width="120" data-field="KOD" caption="Kod" :allow-editing="false" />
+          <DxColumn :width="200" data-field="AD" caption="Ad" :allow-editing="false" />
+
           <DxColumn
-            data-field="ID"
-            caption="ID"
-            :visible="false"
-            sort-order="desc"
-          />
-          <DxColumn
-            :width="90"
+            :width="160"
             data-field="BASLANGICTARIH"
             caption="Başlangıç Tarihi"
             :allow-editing="false"
-            data-type="date"
-          >
-          </DxColumn>
+            data-type="datetime"
+          ></DxColumn>
           <DxColumn
-            :width="100"
+            :width="160"
             data-field="BITISTARIH"
             caption="Bitiş Tarihi"
             :allow-editing="false"
-          >
-          </DxColumn>
+            data-type="datetime"
+          ></DxColumn>
           <DxColumn
             :width="120"
             data-field="DURSEBEPAD"
@@ -77,67 +105,47 @@
             caption="Duruş Sebep Kod"
             :allow-editing="false"
           />
-          <DxColumn
-            data-field="EVRAKNO"
-            caption="Evrak No"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="JOBNO"
-            caption="İş Emri No"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
+          <DxColumn :width="150" data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
 
           <DxColumn
             data-field="ISKARTA_MIKTARI"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Iskarta Mik"
             :allow-editing="false"
           />
           <DxColumn
             data-field="FIRE_MIKTARI"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Fire Mik"
             :allow-editing="false"
           />
           <DxColumn
             data-field="URETIM_MIKTARI"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Üretim Mik"
             :allow-editing="false"
           />
           <DxColumn
             data-field="SARF_MIKTARI"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Sarf Mik"
             :allow-editing="false"
           />
 
-          <DxColumn
-            data-field="OPERATOR"
-            caption="Operatör"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="VARDIYA"
-            caption="Vardiya"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="VARDIYA_STATU"
-            caption="Vardiya Durum"
-            :allow-editing="false"
-          />
+          <DxColumn data-field="OPERATOR" caption="Operatör" :allow-editing="false" />
+          <DxColumn data-field="VARDIYA" caption="Vardiya" :allow-editing="false" />
+          <DxColumn data-field="VARDIYA_STATU" caption="Vardiya Durum" :allow-editing="false" />
 
           <DxColumn data-field="STATU" caption="Durum" :allow-editing="false" />
           <DxColumn
             data-field="SURE"
             alignment="right"
-            dataType="number"
+            data-type="number"
             caption="Süre dk"
             :allow-editing="false"
           />
@@ -175,7 +183,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
   DxTotalItem,
-  DxSummary,
+  DxSummary
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -233,72 +241,87 @@ export default {
     DxDateBox,
     DxSummary,
     DxTotalItem,
-    DatePicker,
+    DatePicker
   },
   data() {
     return {
+      now: null,
+      tarih1: null,
+      tarih2: null,
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
+        offset: { y: 10 }
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
 
-      languages: lang,
+      languages: lang
     };
   },
 
   methods: {
     async listele() {
+      if (this.tarih1 == null || this.tarih1 == "") {
+        notify("Başlangıç Tarihi boş olamaz...!", "error", 2000);
+        return;
+      }
+      if (this.tarih2 == null || this.tarih2 == "") {
+        notify("Bitiş Tarihi boş olamaz...!", "error", 2000);
+        return;
+      }
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       });
 
       this.kriterler1 = {
-        queryKey: "OperasyonKayitlariGetir",
+        metin1: moment(this.tarih1).format("YYYY/MM/DD"),
+        metin2: moment(this.tarih2).format("YYYY/MM/DD"),
+        queryKey: "OperasyonKayitlariGetir"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          this.$vs.loading.close();
+        .then(response => {
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
+            satirlar.forEach(or => {
               this.dataSource
                 .store()
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
+            this.$vs.loading.close();
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center",
+            position: "top-center"
           });
         });
-    },
-  },
+    }
+  }
 };
 </script> 
 <style type="text/css">

@@ -1,7 +1,33 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-8/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-input class="w-full" v-model="evrakNo" label="Evrak No" disabled></vs-input>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="warning"
+          class="w-full mt-6"
+          style="float: right !important"
+          @click="KayitliEvraklariGetir()"
+        >Kaydedilenler</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="danger"
+          class="w-full mt-6"
+          style="float: right !important"
+          @click="temizle()"
+        >Temizle</vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="success"
+          class="w-full mt-6"
+          style="float: right !important"
+          @click="() => {aciklamaPopup = true;}"
+        >Kaydet</vs-button>
+      </div>
       <div class="vx-col w-full lg:w-2/12">
         <vs-input class="w-full" type="number" v-model="doviz.kur" label="Kur Bilgisi TL"></vs-input>
       </div>
@@ -49,7 +75,7 @@
               class="w-full"
               type="number"
               v-model="giris.urunBirimKiymeti"
-              label="Ürün Birim Kıymeti"
+              label="Ürün Birim Kıymeti USD"
             ></vs-input>
           </div>
         </div>
@@ -409,7 +435,12 @@
         <div class="vx-col w-full lg:w-6/12">
           <div class="vx-row mt-2">
             <div class="vx-col w-full">
-              <vs-input class="w-full" type="number" v-model="genelGiderler.navlun" label="Navlun"></vs-input>
+              <vs-input
+                class="w-full"
+                type="number"
+                v-model="genelGiderler.navlun"
+                label="Navlun TL"
+              ></vs-input>
             </div>
           </div>
           <div class="vx-row mt-2">
@@ -418,7 +449,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.sigorta"
-                label="Sigorta"
+                label="Sigorta TL"
               ></vs-input>
             </div>
           </div>
@@ -428,7 +459,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.nakliye"
-                label="Nakliye"
+                label="Nakliye TL"
               ></vs-input>
             </div>
           </div>
@@ -438,7 +469,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.komisyon"
-                label="Komisyon"
+                label="Komisyon TL"
               ></vs-input>
             </div>
           </div>
@@ -448,7 +479,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.terminalTart"
-                label="Terminal Tartı"
+                label="Terminal Tartı TL"
               ></vs-input>
             </div>
           </div>
@@ -460,7 +491,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.ardiyeAktarma"
-                label="Ardiye Liman içi aktarma"
+                label="Ardiye Liman içi aktarma TL"
               ></vs-input>
             </div>
           </div>
@@ -470,7 +501,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.tamTespit"
-                label="Tam Tespit"
+                label="Tam Tespit TL"
               ></vs-input>
             </div>
           </div>
@@ -480,7 +511,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.gozetimDenetim"
-                label="Gözetim Denetim"
+                label="Gözetim Denetim TL"
               ></vs-input>
             </div>
           </div>
@@ -490,7 +521,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.dtsMakbuzu"
-                label="DTS Makbuzu"
+                label="DTS Makbuzu TL"
               ></vs-input>
             </div>
           </div>
@@ -500,7 +531,7 @@
                 class="w-full"
                 type="number"
                 v-model="genelGiderler.geciciGuvenlik"
-                label="Geçici Kabul Güvenlik Bedeli"
+                label="Geçici Kabul Güvenlik Bedeli TL"
               ></vs-input>
             </div>
           </div>
@@ -656,6 +687,120 @@
         <div class="vx-col w-full lg:w-3/12"></div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Hesabı Kaydet" :active.sync="aciklamaPopup">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-textarea label="Açıklama" class="vs-textarea" v-model="evrakAciklama"></vs-textarea>
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-button
+            color="success"
+            class="w-full"
+            style="float: right !important"
+            @click="evrakKaydet()"
+          >Kaydet</vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+    </vs-popup>
+    <vs-popup class="holamundo" title="Kayıtlı Hesaplar" :active.sync="evraklarPopup">
+      <div class="vx-row" style="z-index: 9 !important">
+        <div class="vx-col w-full" style="z-index: 9 !important">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="ListSource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="100"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+          >
+            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+            <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+            <DxHeaderFilter :visible="false" style="z-index: 11 !important" />
+            <DxFilterRow :visible="true" style="z-index: 11 !important" />
+            <DxFilterPanel :visible="false" style="z-index: 11 !important" />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn
+              :width="120"
+              data-field="TARIH"
+              caption="Tarih"
+              data-type="date"
+              format="dd/MM/yyyy"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              :width="120"
+              data-field="EVRAKNO"
+              caption="Evrak Numarası"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="ACIKLAMA"
+              caption="Açıklama"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              :width="120"
+              data-field="KUR"
+              caption="Kur Bilgisi"
+              :allow-editing="false"
+              :visible="true"
+              data-type="number"
+            />
+            <DxColumn
+              :width="120"
+              data-field="TIP"
+              caption="Tip"
+              :allow-editing="false"
+              :visible="true"
+            />
+
+            <DxColumn :width="120" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
+
+            <template #template="{ data }">
+              <div class="vx-row">
+                <div class="vx-col lg:w-6/12">
+                  <vs-button
+                    style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                    color="success"
+                    @click="evrakAc(data.data)"
+                  >
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
+                  </vs-button>
+                </div>
+                <div class="vx-col lg:w-6/12">
+                  <vs-button
+                    style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                    color="danger"
+                    @click="EvrakSil(data.data)"
+                  >
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+                  </vs-button>
+                </div>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -670,14 +815,81 @@ function parseCurrency(value) {
   let result = value.replace(/\./g, "").replace(",", ".");
   return parseFloat(result);
 }
+import {
+  DxDataGrid,
+  DxColumn,
+  DxSummary,
+  DxTotalItem,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxScrolling,
+  DxEditing,
+  DxFormat,
+  DxLookup,
+  DxToolbar,
+  DxItem
+} from "devextreme-vue/data-grid";
+import moment from "moment";
+import notify from "devextreme/ui/notify";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 export default {
   props: ["url", "comp"],
+  components: {
+    moment,
+    notify,
+    DxDataGrid,
+    DxColumn,
+    DxSummary,
+    DxTotalItem,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DxScrolling,
+    DxEditing,
+    DxFormat,
+    DxLookup,
+    DxToolbar,
+    DxItem
+  },
   data() {
     return {
+      ListSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
       genelGiderPopup: false,
       vergilerPopup: false,
       yurticiGiderlerPopup: false,
-
+      aciklamaPopup: false,
+      evraklarPopup: false,
+      evrakNo: "",
+      evrakAciklama: "",
       giris: {
         kilogw: 0,
         urunBirimKiymeti: 0,
@@ -685,7 +897,6 @@ export default {
         koliCbm: 0,
         konteynir: 0
       },
-
       doviz: {
         kur: 0,
         tip: "USD"
@@ -792,7 +1003,8 @@ export default {
 
       let gumruk = parseCurrency(this.gumrukVergisi);
       let ilavegumruk = parseCurrency(this.ilaveGumrukVergisi);
-      let damga = parseCurrency(this.vergi.damgaVergisi);
+      //let damga = parseCurrency(this.vergi.damgaVergisi);
+      let damga = this.vergi.damgaVergisi;
       let kdv = parseCurrency(this.kdvHesabi);
 
       total = Math.ceil(
@@ -1008,21 +1220,303 @@ export default {
       });
       return formatter.format(value);
     },
-    async hesapla() {
-      console.log(this.giris);
-      console.log(this.doviz);
-      console.log(this.koliAdeti);
-      console.log(this.urunAdeti);
-      console.log(this.urunKilosu);
+    async EvrakSil(deger) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var JsonParams = {
+            ModulName: "ZU_ITHMAL",
+            DocNo: deger.EVRAKNO
+          };
+          var jsonconvert = JSON.stringify(JsonParams);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil"
+          };
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.$vs.loading.close();
+                this.evraklarPopup = false;
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
+            });
+        }
+      });
     },
-    async vergileriKaydet() {
-      console.log(this.vergi);
+    async evrakKaydet() {
+      if (this.evrakAciklama == null || this.evrakAciklama == "") {
+        notify("Açıklama alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.giris.kilogw == null ||
+        this.giris.kilogw == "" ||
+        this.giris.kilogw == 0
+      ) {
+        notify("Kilo giriş alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.giris.urunBirimKiymeti == null ||
+        this.giris.urunBirimKiymeti == "" ||
+        this.giris.urunBirimKiymeti == 0
+      ) {
+        notify("Ürün birim kıymeti alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.giris.koliIcAdet == null ||
+        this.giris.koliIcAdet == "" ||
+        this.giris.koliIcAdet == 0
+      ) {
+        notify("Koli içi adet alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.giris.koliCbm == null ||
+        this.giris.koliCbm == "" ||
+        this.giris.koliCbm == 0
+      ) {
+        notify("Koli CBM alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.doviz.kur == null ||
+        this.doviz.kur == "" ||
+        this.doviz.kur == 0
+      ) {
+        notify("Döviz Kur alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+
+      var json = {
+        ACIKLAMA: this.evrakAciklama,
+        KILOGW: parseFloat(this.giris.kilogw),
+        URUNBIRIMKIYMETI: parseFloat(this.giris.urunBirimKiymeti),
+        KOLIICADET: parseFloat(this.giris.koliIcAdet),
+        KOLICBM: parseFloat(this.giris.koliCbm),
+        KONTEYNIR: this.giris.konteynir,
+        KUR: parseFloat(this.doviz.kur),
+        GUMRUK: this.vergi.gumruk,
+        EKVERGI: this.vergi.ekVergi,
+        KDVORANI: this.vergi.kdvOrani,
+        KGBASINAGOZETIM: this.vergi.kgBasinaGozetim,
+        DAMGAVERGISI: this.vergi.damgaVergisi,
+        NAVLUN: this.genelGiderler.navlun,
+        SIGORTA: this.genelGiderler.sigorta,
+        NAKLIYE: this.genelGiderler.nakliye,
+        KOMISYON: this.genelGiderler.komisyon,
+        TERMINALTART: this.genelGiderler.terminalTart,
+        ARDIYEAKTARMA: this.genelGiderler.ardiyeAktarma,
+        TAMTESPIT: this.genelGiderler.tamTespit,
+        GOZETIMDENETIM: this.genelGiderler.gozetimDenetim,
+        DTSMAKBUZU: this.genelGiderler.dtsMakbuzu,
+        GECICIGUVENLIK: this.genelGiderler.geciciGuvenlik,
+        DEPOLAMAGIDERI: this.yurticiGiderler.depolamaGideri,
+        TAHMILTAHLIYE: this.yurticiGiderler.tahmilTahliye,
+        DIGER: this.yurticiGiderler.diger,
+        TIP: this.doviz.tip
+      };
+      var jsonconvert = JSON.stringify(json);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "İthalatMaliyetKayitOlustur"
+      };
+
+      try {
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(response => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Makro Hatası",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+                return;
+              } else {
+                var cevap = JSON.parse(response.data.data);
+                this.aciklamaPopup = false;
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı",
+                  text: "İşlem Başarılı"
+                });
+              }
+            } else {
+              console.log(response);
+              // Api dönüş hatasına bakıcam
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Api Hatası",
+                text: response.data.message,
+                position: "top-center"
+              });
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Web Hatası",
+          text:
+            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+      }
     },
     async genelGiderlerGuncelle() {
       this.genelGiderPopup = true;
     },
     async genelGiderlerKaydet() {
-      this.genelGiderPopup = false;
+      if (
+        this.genelGiderler.navlun == null ||
+        this.genelGiderler.navlun == ""
+      ) {
+        notify("Navlun boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.sigorta == null ||
+        this.genelGiderler.sigorta == ""
+      ) {
+        notify("Sigorta boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.nakliye == null ||
+        this.genelGiderler.nakliye == ""
+      ) {
+        notify("Nakliye boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.komisyon == null ||
+        this.genelGiderler.komisyon == ""
+      ) {
+        notify("Komisyon boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.terminalTart == null ||
+        this.genelGiderler.terminalTart == ""
+      ) {
+        notify("Terminal Tartı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.ardiyeAktarma == null ||
+        this.genelGiderler.ardiyeAktarma == ""
+      ) {
+        notify("Ardiye Aktarma boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.tamTespit == null ||
+        this.genelGiderler.tamTespit == ""
+      ) {
+        notify("Tam Tespit boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.gozetimDenetim == null ||
+        this.genelGiderler.gozetimDenetim == ""
+      ) {
+        notify("Gözetim Denetim boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.dtsMakbuzu == null ||
+        this.genelGiderler.dtsMakbuzu == ""
+      ) {
+        notify("Dts Makbuzu boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.genelGiderler.geciciGuvenlik == null ||
+        this.genelGiderler.geciciGuvenlik == ""
+      ) {
+        notify("Geçici Güvenlik boş olamaz..!", "error", 2000);
+        return;
+      }
+
+      this.kriterler1 = {
+        metin1: this.genelGiderler.navlun.toString(),
+        metin2: this.genelGiderler.sigorta.toString(),
+        metin3: this.genelGiderler.nakliye.toString(),
+        metin4: this.genelGiderler.komisyon.toString(),
+        metin5: this.genelGiderler.terminalTart.toString(),
+        metin6: this.genelGiderler.ardiyeAktarma.toString(),
+        metin7: this.genelGiderler.tamTespit.toString(),
+        metin8: this.genelGiderler.gozetimDenetim.toString(),
+        metin9: this.genelGiderler.dtsMakbuzu.toString(),
+        metin10: this.genelGiderler.geciciGuvenlik.toString(),
+        queryKey: "IthalatMaliyetGenelGiderleriGuncelle"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.genelGiderPopup = false;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async vergileriGetir() {
       this.vergi.gumruk = 0;
@@ -1070,16 +1564,230 @@ export default {
       this.vergilerPopup = true;
     },
     async vergileriKaydet() {
-      this.vergilerPopup = false;
+      if (this.vergi.gumruk == null || this.vergi.gumruk == "") {
+        notify("Gümrük Alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (this.vergi.ekVergi == null || this.vergi.ekVergi == "") {
+        notify("Ek Vergi Alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (this.vergi.kdvOrani == null || this.vergi.kdvOrani == "") {
+        notify("KDV Oranı Alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.vergi.kgBasinaGozetim == null ||
+        this.vergi.kgBasinaGozetim == ""
+      ) {
+        notify("KG Başına Gözetim Alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (this.vergi.damgaVergisi == null || this.vergi.damgaVergisi == "") {
+        notify("Damga Vergisi boş olamaz..!", "error", 2000);
+        return;
+      }
+      this.kriterler1 = {
+        metin1: this.vergi.gumruk.toString(),
+        metin2: this.vergi.ekVergi.toString(),
+        metin3: this.vergi.kdvOrani.toString(),
+        metin4: this.vergi.kgBasinaGozetim.toString(),
+        metin5: this.vergi.damgaVergisi.toString(),
+        queryKey: "IthalatMaliyetMevzuatGuncelle"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.vergilerPopup = false;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async yurticiGiderleriGuncelle() {
       this.yurticiGiderlerPopup = true;
     },
     async yurticiGiderleriKaydet() {
-      this.yurticiGiderlerPopup = false;
+      if (
+        this.yurticiGiderler.depolamaGideri == null ||
+        this.yurticiGiderler.depolamaGideri == ""
+      ) {
+        notify("Depolama Gideri boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.yurticiGiderler.tahmilTahliye == null ||
+        this.yurticiGiderler.tahmilTahliye == ""
+      ) {
+        notify("Tahmil Tahliye boş olamaz..!", "error", 2000);
+        return;
+      }
+      if (
+        this.yurticiGiderler.diger == null ||
+        this.yurticiGiderler.diger == ""
+      ) {
+        notify("Diğer Alanı boş olamaz..!", "error", 2000);
+        return;
+      }
+
+      this.kriterler1 = {
+        metin1: this.yurticiGiderler.depolamaGideri.toString(),
+        metin2: this.yurticiGiderler.tahmilTahliye.toString(),
+        metin3: this.yurticiGiderler.diger.toString(),
+        queryKey: "IthalatMaliyetYurticiGiderleriGuncelle"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.yurticiGiderlerPopup = false;
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async mevzuatGetir() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        queryKey: "IthalatMaliyetGiderleriGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar != null) {
+              if (satirlar.length > 0) {
+                var cevap = satirlar[0];
+                this.genelGiderler.navlun = cevap.NAVLUN;
+                this.genelGiderler.sigorta = cevap.SIGORTA;
+                this.genelGiderler.nakliye = cevap.NAKLIYE;
+                this.genelGiderler.komisyon = cevap.KOMISYON;
+                this.genelGiderler.terminalTart = cevap.TERMINALTART;
+                this.genelGiderler.ardiyeAktarma = cevap.ARDIYEAKTARMA;
+                this.genelGiderler.tamTespit = cevap.TAMTESPIT;
+                this.genelGiderler.gozetimDenetim = cevap.GOZETIMDENETIM;
+                this.genelGiderler.dtsMakbuzu = cevap.DTSMAKBUZU;
+                this.genelGiderler.geciciGuvenlik = cevap.GECICIGUVENLIK;
+                this.vergi.damgaVergisi = cevap.DAMGAVERGISI;
+                this.vergi.ekVergi = cevap.EKVERGI;
+                this.vergi.gumruk = cevap.GUMRUK;
+                this.vergi.kdvOrani = cevap.KDVORANI;
+                this.vergi.kgBasinaGozetim = cevap.KGBASINAGOZETIM;
+                this.yurticiGiderler.depolamaGideri = cevap.DEPOLAMAGIDERI;
+                this.yurticiGiderler.diger = cevap.DIGER;
+                this.yurticiGiderler.tahmilTahliye = cevap.TAHMILTAHLIYE;
+              }
+            }
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async KayitliEvraklariGetir() {
+      //IthalatMaliyetKayitlilariGetir
+      this.ListSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.kriterler1 = {
+        queryKey: "IthalatMaliyetKayitlilariGetir"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(resX => {
+          var degerT = JSON.parse(resX.data.data.dataJson);
+
+          degerT.forEach(or => {
+            this.ListSource.store()
+              .insert(or)
+              .then(() => this.ListSource.reload());
+          });
+          this.evraklarPopup = true;
+        })
+        .catch(er => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: er.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async evrakAc(data) {
+      var satir = data;
+      this.evrakNo = satir.EVRAKNO;
+
+      this.giris.kilogw = satir.KILOGW;
+      this.giris.koliCbm = satir.KOLICBM;
+      this.giris.konteynir = satir.KONTEYNIR;
+      this.giris.urunBirimKiymeti = satir.URUNBIRIMKIYMETI;
+      this.giris.koliIcAdet = satir.KOLIICADET;
+      this.vergi.damgaVergisi = satir.DAMGAVERGISI;
+      this.vergi.ekVergi = satir.EKVERGI;
+      this.vergi.gumruk = satir.GUMRUK;
+      this.vergi.kdvOrani = satir.KDVORANI;
+      this.vergi.kgBasinaGozetim = satir.KGBASINAGOZETIM;
+      this.yurticiGiderler.depolamaGideri = satir.DEPOLAMAGIDERI;
+      this.yurticiGiderler.tahmilTahliye = satir.TAHMILTAHLIYE;
+      this.yurticiGiderler.diger = satir.DIGER;
+      this.genelGiderler.ardiyeAktarma = satir.ARDIYEAKTARMA;
+      this.genelGiderler.dtsMakbuzu = satir.DTSMAKBUZU;
+      this.genelGiderler.geciciGuvenlik = satir.GECICIGUVENLIK;
+      this.genelGiderler.gozetimDenetim = satir.GOZETIMDENETIM;
+      this.genelGiderler.komisyon = satir.KOMISYON;
+      this.genelGiderler.nakliye = satir.NAKLIYE;
+      this.genelGiderler.navlun = satir.NAVLUN;
+      this.genelGiderler.sigorta = satir.SIGORTA;
+      this.genelGiderler.tamTespit = satir.TAMTESPIT;
+      this.genelGiderler.terminalTart = satir.TERMINALTART;
+      this.doviz.kur = satir.KUR;
+      this.doviz.tip = satir.TIP;
+
+      this.evraklarPopup = false;
+    },
+    async temizle() {
+      await this.mevzuatGetir();
+      this.giris.kilogw = 0;
+      this.giris.koliCbm = 0;
+      this.giris.konteynir = 68;
+      this.giris.urunBirimKiymeti = 0;
+      this.giris.koliIcAdet = 0;
     }
   },
   created() {
+    this.mevzuatGetir();
     this.giris.konteynir = 68;
   }
 };
