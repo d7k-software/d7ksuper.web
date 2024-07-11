@@ -1,9 +1,9 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-3/12 mt-5">
+      <div class="vx-col w-full sm:w-3/12 mt-6">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full sm:w-2/12">
             <div class="vx-row">
               <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
                 <vs-button
@@ -45,52 +45,92 @@
               </div>
             </div>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <vs-button
-              color="success"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding:3px"
-              @click="ekranTemizle()"
-            >
-              <feather-icon icon="PlusCircleIcon"></feather-icon>
-              <br />Yeni Evrak
-            </vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <vs-button
-              color="warning"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding:3px"
-              @click="addProduct()"
-            >
-              <feather-icon icon="PlusIcon"></feather-icon>
-              <br />Ürün Ekle
-            </vs-button>
-          </div>
-          <div class="vx-col w-full lg:w-3/12">
-            <vs-button
-              color="danger"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding:3px"
-              @click="talepOlustur()"
-            >
-              <feather-icon icon="SaveIcon"></feather-icon>
-              <br />Kaydet
-            </vs-button>
+          <div class="vx-col w-full sm:w-10/12">
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-3/12">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px; padding:2px"
+                  @click="ekranTemizle()"
+                >
+                  <feather-icon icon="PlusCircleIcon"></feather-icon>
+                  <br />Yeni Evrak
+                </vs-button>
+              </div>
+              <div class="vx-col w-full sm:w-3/12">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px; padding:2px"
+                  @click="addProduct()"
+                >
+                  <feather-icon icon="PlusIcon"></feather-icon>
+                  <br />Ürün Ekle
+                </vs-button>
+              </div>
+              <div class="vx-col w-full sm:w-3/12">
+                <vs-button
+                  color="success"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px; padding:2px"
+                  @click="talepOlustur()"
+                >
+                  <feather-icon icon="SaveIcon"></feather-icon>
+                  <br />Kaydet
+                </vs-button>
+              </div>
+              <div class="vx-col w-full sm:w-3/12">
+                <vs-button
+                  :disabled="ZU_MALZTAL10E.EVRAKNO==''"
+                  color="danger"
+                  class="w-full"
+                  size="small"
+                  style="height: 83px; padding:3px"
+                  @click="evrakSil()"
+                >
+                  <feather-icon icon="TrashIcon"></feather-icon>
+                  <br />Sil
+                </vs-button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="vx-col w-full lg:w-8/12">
+      <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-2/12">
             <evraklari-Ac :evrakNo="ZU_MALZTAL10E.EVRAKNO" :module="'ZU_MALZTAL10E'"></evraklari-Ac>
           </div>
 
           <div class="vx-col w-full lg:w-4/12">
+            <label>İş Emri Barkodu Okut</label>
+            <vx-input-group
+              class="mb-base"
+              prependClasses="border border-solid border-grey border-r-0"
+            >
+              <template slot="prepend">
+                <div class="prepend-text">
+                  <a class="flex items-center text-sm">
+                    <feather-icon icon="CameraIcon" svgClasses="w-5 h-5" />
+                  </a>
+                </div>
+              </template>
+              <vs-input
+                placeholder="Barkod"
+                v-model="barcodeCode"
+                @input="barcodeCikis()"
+                icon-no-border
+                class="w-full"
+              />
+            </vx-input-group>
+          </div>
+
+          <div class="vx-col w-full lg:w-3/12">
             <label style="color: red">Veren Depo</label>
             <vs-select autocomplete class="w-full" v-model="ZU_MALZTAL10E.VERENDEPO">
               <vs-select-item
@@ -101,7 +141,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-4/12">
+          <div class="vx-col w-full lg:w-3/12">
             <label style="color: red">Alan Depo</label>
             <vs-select autocomplete class="w-full" v-model="ZU_MALZTAL10E.ALANDEPO">
               <vs-select-item
@@ -113,35 +153,31 @@
             </vs-select>
           </div>
         </div>
-        <div class="vx-row" style="margin-top:-20px">
+        <div class="vx-row" style="margin-top:-25px">
           <div class="vx-col w-full lg:w-2/12">
             <vs-input
               v-model="ZU_MALZTAL10E.TARIHSAAT"
               class="w-full"
               autocomplete="nope"
+              label="Tarih"
               disabled
             />
           </div>
-          <div class="vx-col w-full lg:w-10/12">
-            <vs-input v-model="ZU_MALZTAL10E.ACIKLAMA" class="w-full" autocomplete="nope" />
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full lg:w-1/12 mt-6">
-        <div class="vx-row">
-          <div class="vx-col w-full lg:w-3/12"></div>
-          <div class="vx-col w-full lg:w-9/12">
-            <vs-button
-              :disabled="ZU_MALZTAL10E.EVRAKNO==''"
-              color="danger"
+          <div class="vx-col w-full lg:w-5/12">
+            <vs-input
+              v-model="ZU_MALZTAL10E.OKUTULAN"
               class="w-full"
-              size="small"
-              style="height: 83px; padding:3px"
-              @click="evrakSil()"
-            >
-              <feather-icon icon="TrashIcon"></feather-icon>
-              <br />Sil
-            </vs-button>
+              label="Okutulan İş Emirleri"
+              disabled
+            />
+          </div>
+          <div class="vx-col w-full lg:w-5/12">
+            <vs-input
+              v-model="ZU_MALZTAL10E.ACIKLAMA"
+              class="w-full"
+              autocomplete="nope"
+              label="Açıklama"
+            />
           </div>
         </div>
       </div>
@@ -293,6 +329,7 @@ var emitter = require("tiny-emitter/instance");
 import vSelect from "vue-select";
 import contextMenu from "../ui-elements/MixingMenu";
 import evraklariAc from "../cusomview/customSelect/EvraklariAc.vue";
+import moment from "moment";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -315,7 +352,8 @@ export default {
     DatePicker,
     DxEditing,
     DxStateStoring,
-    evraklariAc
+    evraklariAc,
+    moment
   },
   data() {
     return {
@@ -339,6 +377,7 @@ export default {
       alanDepolar: [],
       secilenUrun: null,
       addPopup: false,
+      barcodeCode: "",
       ZU_MALZTAL10E: {
         EVRAKNO: "",
         ACIKLAMA: "",
@@ -348,7 +387,8 @@ export default {
         TARIH: "",
         VERENDEPO: "",
         ALANDEPO: "",
-        TARIHSAAT: ""
+        TARIHSAAT: "",
+        OKUTULAN: ""
       },
       ZU_MALZTAL10T: {
         EVRAKNO: "",
@@ -648,7 +688,10 @@ export default {
               this.ZU_MALZTAL10E.MAIL = evrak.MAIL;
               this.ZU_MALZTAL10E.EMAIL = evrak.EMAIL;
               this.ZU_MALZTAL10E.EVRAKNO = evrak.EVRAKNO;
-              this.ZU_MALZTAL10E.TARIHSAAT = evrak.TARIH + " " + evrak.SAAT;
+              this.ZU_MALZTAL10E.TARIHSAAT = moment(evrak.TARIH).format(
+                "DD/MM/YYYY"
+              );
+              this.ZU_MALZTAL10E.OKUTULAN = evrak.OKUTULAN;
 
               var kriterler1 = {
                 metin1: evrak.EVRAKNO,
@@ -711,6 +754,7 @@ export default {
       this.ZU_MALZTAL10E.VERENDEPO = "";
       this.ZU_MALZTAL10E.ALANDEPO = "";
       this.ZU_MALZTAL10E.TARIHSAAT = "";
+      this.ZU_MALZTAL10E.OKUTULAN = "";
     },
     // satır ekle
     async addProductSend() {
@@ -865,12 +909,13 @@ export default {
         notify("Malzeme talebi satırları boş olamaz..!", "error", 2000);
         return;
       }
-
+      this.$vs.loading();
       var json = {
         EVRAKNO: this.ZU_MALZTAL10E.EVRAKNO,
         ACIKLAMA: this.ZU_MALZTAL10E.ACIKLAMA,
         VERENDEPO: this.ZU_MALZTAL10E.VERENDEPO,
         ALANDEPO: this.ZU_MALZTAL10E.ALANDEPO,
+        OKUTULAN: this.ZU_MALZTAL10E.OKUTULAN,
         SATIRLAR: satirlar
       };
       var jsonconvert = JSON.stringify(json);
@@ -958,6 +1003,114 @@ export default {
           vm.urunler = JSON.parse(res.data.data.dataJson);
 
           loading(false);
+        });
+    },
+    async barcodeCikis() {
+      if (
+        this.ZU_MALZTAL10E.ALANDEPO == null ||
+        this.ZU_MALZTAL10E.ALANDEPO == ""
+      ) {
+        notify("Önce Talep Eden Bölümü seçiniz.", "error", 1000);
+        this.barcodeCode = "";
+        return;
+      }
+      if (
+        this.ZU_MALZTAL10E.VERENDEPO == null ||
+        this.ZU_MALZTAL10E.VERENDEPO == ""
+      ) {
+        notify("Önce Veren Depoyu seçiniz.", "error", 1000);
+        this.barcodeCode = "";
+        return;
+      }
+      if (this.barcodeCode != "") {
+        if (this.barcodeCode.length > 10) {
+          this.barcodeCode = "";
+          notify("Barkod Uyumsuz..!", "error", 2000);
+          return;
+        }
+        if (this.barcodeCode.length != 10) {
+          return;
+        }
+      }
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.barcodeCode,
+        queryKey: "MMPS10TSatirlariGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              if (this.ZU_MALZTAL10E.OKUTULAN.includes(this.barcodeCode)) {
+                notify("Bu İş Emri Daha Önce Okutuldu..!", "error", 2000);
+                this.barcodeCode = "";
+
+                this.$vs.loading.close();
+                return;
+              } else {
+                this.ZU_MALZTAL10E.OKUTULAN =
+                  this.ZU_MALZTAL10E.OKUTULAN + " " + this.barcodeCode + " - ";
+
+                // Barkod kodunu ekledikten sonra sıfırlama
+              }
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı.",
+                color: "success",
+                position: "top-center"
+              });
+            } else {
+              notify(
+                "Bu İş Emri Kapalıdır, Lütfen Planlama ile Görüşünüz..!",
+                "error",
+                2000
+              );
+            }
+
+            var table = this.dataSource.store()._array;
+            for (var i = 0; i < satirlar.length; i++) {
+              var satir = table.filter(s => s.SKOD == satirlar[i].SKOD);
+              if (satir.length > 0) {
+                satir[0].SF_MIKTAR =
+                  Number(satirlar[i].SF_MIKTAR) + Number(satir[0].SF_MIKTAR);
+              } else {
+                this.dataSource
+                  .store()
+                  .insert({
+                    ARTNO: "",
+                    EVRAKNO: this.ZU_MALZTAL10E.EVRAKNO,
+                    ACIKKAPALI: "A",
+                    ACIKLAMA: "",
+                    SKOD: satirlar[i].SKOD,
+                    AD: satirlar[i].AD.trim(),
+                    IUNIT: satirlar[i].IUNIT.trim(),
+                    ALANDEPO: this.ZU_MALZTAL10E.ALANDEPO,
+                    VERENDEPO: this.ZU_MALZTAL10E.VERENDEPO,
+                    SF_MIKTAR: satirlar[i].SF_MIKTAR,
+                    BK_MIKTAR: 0,
+                    KP_MIKTAR: 0,
+                    TRNUM: "",
+                    SRNUM: ""
+                  })
+                  .then(() => this.dataSource.reload());
+              }
+            }
+
+            this.barcodeCode = "";
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
         });
     }
   }
