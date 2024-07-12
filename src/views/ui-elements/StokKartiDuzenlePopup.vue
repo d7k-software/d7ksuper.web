@@ -84,7 +84,17 @@
                               />
                             </vs-select>
                           </div>
-                          <div class="vx-col w-full sm:w-3/6"></div>
+                          <div class="vx-col w-full sm:w-1/6">
+                            <vs-select autocomplete class="w-full" label="SKT" v-model="stoklar.SON_KUL">
+                              <vs-select-item
+                                :key="index"
+                                :value="item.KOD"
+                                :text="item.KOD +' - '+ item.AD"
+                                v-for="(item, index) in sktBilgileri"
+                              />
+                            </vs-select>
+                          </div>
+                          <div class="vx-col w-full sm:w-2/6"></div>
                        </div>
                         <div class="vx-row mt-6">
                           <div class="vx-col sm:w-1/5 w-full">
@@ -343,6 +353,7 @@ import {
 } from "devextreme-vue/data-grid";
 import DxToolbar, { DxItem } from "devextreme-vue/toolbar";
 import { DxButton } from "devextreme-vue/button";
+import notify from "devextreme/ui/notify";
 import "devextreme/dist/css/dx.light.css";
 var emitter = require("tiny-emitter/instance");
 import _color from "../../components/color.js";
@@ -368,6 +379,7 @@ function checkImage(element) {
 }
 export default {
   components: {
+    notify,
     DxDataGrid,
     DxColumn,
     DxPaging,
@@ -419,7 +431,8 @@ export default {
         AD: "",
         AD2: "",
         IUNIT: "",
-        KARTTIPI: ""
+        KARTTIPI: "",
+        SON_KUL: 0
       },
       grupKOD: {
         GK_1: "",
@@ -436,7 +449,8 @@ export default {
       codetypelar: null,
       Iunit: null,
       cardTypes: null,
-      image: ""
+      image: "",
+      sktBilgileri: []
     };
   },
   name: "StokKoduDetay",
@@ -532,9 +546,28 @@ export default {
   },
   created() {},
   methods: {
+    async getSktBilgileri() {
+      this.kriterler1 = {
+        queryKey: "SKTBilgileriGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.sktBilgileri = JSON.parse(response.data.data.dataJson);
+    },
+
     async dataGetir() {
       this.seciliSatirDatasi = self.seciliSatirDatasi;
-      this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "", KARTTIPI: "" };
+      this.stoklar = {
+        CODETYPE: "",
+        KOD: "",
+        AD: "",
+        IUNIT: "",
+        KARTTIPI: "",
+        SON_KUL: 0
+      };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
         en: 0,
@@ -557,6 +590,7 @@ export default {
       this.getGrupkod3();
       this.getGrupkod4();
       this.getGrupkod5();
+      this.getSktBilgileri();
     },
     async Listele(kod) {
       this.kriterler1 = {
@@ -581,6 +615,7 @@ export default {
                 this.stoklar.AD = satir[0].AD;
                 this.stoklar.AD2 = satir[0].AD2;
                 this.stoklar.KARTTIPI = satir[0].KARTTIPI;
+                this.stoklar.SON_KUL = satir[0].SON_KUL;
                 this.stoklar.CODETYPE = satir[0].CODETYPE;
                 this.stoklar.IUNIT = satir[0].IUNIT;
 
@@ -649,6 +684,11 @@ export default {
         notify("Kart Tiği Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
+      if (this.stoklar.SON_KUL == "" || this.stoklar.SON_KUL == null) {
+        notify("Son Kullanma Tarihi Seçiniz..!", "error", 2000);
+        return;
+      }
+
       if (this.stokEkstra.boy == null) {
         notify("Boy Bilgisi Girmelisiniz.!", "error", 2000);
         return;
@@ -730,6 +770,7 @@ export default {
         IUNIT: this.stoklar.IUNIT,
         AD2: this.stoklar.AD2,
         KARTTIPI: this.stoklar.KARTTIPI,
+        SON_KUL: this.stoklar.SON_KUL,
         GK_1: this.grupKOD.GK_1,
         GK_2: this.grupKOD.GK_2,
         GK_3: this.grupKOD.GK_3,

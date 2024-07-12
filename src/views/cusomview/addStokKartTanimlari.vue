@@ -644,6 +644,8 @@ export default {
       /* */
       kriterler1: {},
       option: [],
+
+      sktBilgileri: [],
       /* */
       aktifPopupBaslik: "",
       aktifPopupTablo: "",
