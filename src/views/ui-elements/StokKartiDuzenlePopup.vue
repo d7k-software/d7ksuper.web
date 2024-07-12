@@ -29,285 +29,291 @@
           :style="styleContent"
           :class="classContent"
           class="vs-popup--content"
-        >         
-          <div class="vs-row">
-            <div class="vs-col w-full mt-3">
- <div class="vx-row">
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            :options="codetypelar"
-            width="100%"
-            autocomplete
-            label="A/D"
-            v-model="stoklar.CODETYPE"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD"
-              v-for="(item, index) in codetypelar"
-            />
-          </vs-select>
-        </div>
+        >
+              <div class="vx-row">    
+                  <div class="vx-col sm:w-3/5 w-full mt-6">     
+                    <div class="vs-row">
+                      <div class="vs-col w-full mt-3">
+                        <div class="vx-row">
+                          <div class="vx-col w-full sm:w-1/6">
+                            <vs-select
+                              class="w-full"
+                              :options="codetypelar"
+                              width="100%"
+                              autocomplete
+                              label="A/D"
+                              v-model="stoklar.CODETYPE"
+                            >
+                              <vs-select-item
+                                :key="index"
+                                :value="item.KOD"
+                                :text="item.KOD"
+                                v-for="(item, index) in codetypelar"
+                              />
+                            </vs-select>
+                          </div>
+                          <div class="vx-col w-full sm:w-1/6">
+                            <vs-select
+                              class="w-full"
+                              autocomplete
+                              label="Birim"
+                              v-model="stoklar.IUNIT"
+                              :options="Iunit"
+                            >
+                              <vs-select-item
+                                :key="index"
+                                :value="item.KOD"
+                                :text="item.KOD"
+                                v-for="(item, index) in Iunit"
+                              />
+                            </vs-select>
+                          </div>
+                          <div class="vx-col w-full sm:w-1/6">
+                            <vs-select
+                              class="w-full"
+                              autocomplete
+                              label="Kart Tipi"
+                              v-model="stoklar.KARTTIPI"
+                              :options="cardTypes"
+                            >
+                              <vs-select-item
+                                :key="index"
+                                :value="item.KOD"
+                                :text="item.KOD +' - '+ item.AD"
+                                v-for="(item, index) in cardTypes"
+                              />
+                            </vs-select>
+                          </div>
+                          <div class="vx-col w-full sm:w-3/6"></div>
+                       </div>
+                        <div class="vx-row mt-6">
+                          <div class="vx-col sm:w-1/5 w-full">
+                            <vs-input
+                              class="w-full"
+                              placeholder="KOD"
+                              label="Stok Kodu"      
+                              disabled       
+                              v-model="stoklar.KOD"
+                            />
+                          </div>
+                          <div class="vx-col sm:w-2/5 w-full">
+                            <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
+                          </div>
+                          <div class="vx-col sm:w-2/5 w-full">
+                            <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
+                          </div>
+                        </div> 
+                     </div>
+                   </div>
+                  </div>
+                  <div class="vx-col sm:w-2/5 w-full flex justify-center">  
+                     <img :src="image" style="max-height:200px"  />
+                  </div>
+              </div> 
+               <!-- grup kodları -->
+              <div class="vx-row mt-6">
+                <!--grup kodu 1 -->
+                <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                  <div class="w-full">
+                    <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
+                  </div>
+                  <div class="w-full">
+                  
+                      <vs-select
+                        :options="grup1ler"
+                        autocomplete
+                        class="selectExample"
+                        label
+                        v-model="grupKOD.GK_1"
+                        width="100%"
+                      >
+                        <vs-select-item
+                          :key="index"
+                          :value="item.KOD"
+                          :text="item.KOD +' - '+ item.AD"
+                          v-for="(item, index) in grup1ler"
+                        />
+                      </vs-select>
+                  
+                  </div>
+                </div>
 
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            autocomplete
-            label="Birim"
-            v-model="stoklar.IUNIT"
-            :options="Iunit"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD"
-              v-for="(item, index) in Iunit"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            autocomplete
-            label="Kart Tipi"
-            v-model="stoklar.KARTTIPI"
-            :options="cardTypes"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD +' - '+ item.AD"
-              v-for="(item, index) in cardTypes"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col w-full sm:w-3/6"></div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col sm:w-1/5 w-full">
-          <vs-input
-            class="w-full"
-            placeholder="KOD"
-            label="Stok Kodu"      
-            disabled       
-            v-model="stoklar.KOD"
-          />
-        </div>
-        <div class="vx-col sm:w-2/5 w-full">
-          <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
-        </div>
-        <div class="vx-col sm:w-2/5 w-full">
-          <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
-        </div>
-      </div>
-      <!-- grup kodları -->
-      <div class="vx-row mt-6">
-        <!--grup kodu 1 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
-          </div>
-          <div class="w-full">
-           
-              <vs-select
-                :options="grup1ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_1"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup1ler"
-                />
-              </vs-select>
-           
-          </div>
-        </div>
+                <!--grup kodu 2 -->
+                <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                  <div class="w-full">
+                    <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_2</span>
+                  </div>
+                  <div class="w-full">
+                  
+                  
+                      <vs-select
+                        :options="grup2ler"
+                        autocomplete
+                        class="selectExample"
+                        label
+                        v-model="grupKOD.GK_2"
+                        width="100%"
+                      >
+                        <vs-select-item
+                          :key="index"
+                          :value="item.KOD"
+                          :text="item.KOD +' - '+ item.AD"
+                          v-for="(item, index) in grup2ler"
+                        />
+                      </vs-select>
+                
+                  </div>
+                </div>
+                <!-- grup kodu 3 -->
+                <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                  <div class="w-full">
+                    <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_3</span>
+                  </div>
+                  <div class="w-full">
+                
+                      <vs-select
+                        :options="grup3ler"
+                        autocomplete
+                        class="selectExample"
+                        label
+                        v-model="grupKOD.GK_3"
+                        width="100%"
+                      >
+                        <vs-select-item
+                          :key="index"
+                          :value="item.KOD"
+                          :text="item.KOD +' - '+ item.AD"
+                          v-for="(item, index) in grup3ler"
+                        />
+                      </vs-select>
+              
+                  </div>
+                </div>
+                <!-- grup kodu 4 -->
+                <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                  <div class="w-full">
+                    <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_4</span>
+                  </div>
+                  <div class="w-full">
+                  
+                      <vs-select
+                        :options="grup4ler"
+                        autocomplete
+                        class="selectExample"
+                        label
+                        v-model="grupKOD.GK_4"
+                        width="100%"
+                      >
+                        <vs-select-item
+                          :key="index"
+                          :value="item.KOD"
+                          :text="item.KOD +' - '+ item.AD"
+                          v-for="(item, index) in grup4ler"
+                        />
+                      </vs-select>
+                
+                  </div>
+                </div>
 
-        <!--grup kodu 2 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_2</span>
-          </div>
-          <div class="w-full">
-          
-          
-              <vs-select
-                :options="grup2ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_2"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup2ler"
-                />
-              </vs-select>
-         
-          </div>
-        </div>
-        <!-- grup kodu 3 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_3</span>
-          </div>
-          <div class="w-full">
-        
-              <vs-select
-                :options="grup3ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_3"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup3ler"
-                />
-              </vs-select>
-       
-          </div>
-        </div>
-        <!-- grup kodu 4 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_4</span>
-          </div>
-          <div class="w-full">
-           
-              <vs-select
-                :options="grup4ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_4"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup4ler"
-                />
-              </vs-select>
-         
-          </div>
-        </div>
+                <!-- grup kodu 5 -->
+                <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                  <div class="w-full">
+                    <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_5</span>
+                  </div>
+                  <div class="w-full"> 
+                      <vs-select
+                        :options="grup5ler"
+                        autocomplete
+                        class="selectExample"
+                        label
+                        v-model="grupKOD.GK_5"
+                        width="100%"
+                      >
+                        <vs-select-item
+                          :key="index"
+                          :value="item.KOD"
+                          :text="item.KOD +' - '+ item.AD"
+                          v-for="(item, index) in grup5ler"
+                        />
+                      </vs-select>
+                  
+                  </div>
+                </div>
+              </div>
+              <div class="vx-row mt-6">
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
+                </div>
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
+                </div>
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input label="Yükseklik" type="number" v-model="stokEkstra.yukseklik" class="w-full" />
+                </div>
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
+                </div>
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
+                </div>
+                <div class="vx-col w-full sm:w-1/6">
+                  <vs-input
+                    label="Adet\Miktar"
+                    type="number"
+                    v-model="stokEkstra.adetMiktar"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+              <div class="vx-row mt-6">
+                <div class="vx-col sm:w-1/4">
+                  <vs-input
+                    label="Masraf Dağıtım Katsayısı"
+                    type="number"
+                    v-model="stokEkstra.masrafDagitim"
+                    class="w-full"
+                  />
+                </div>
+                <div class="vx-col sm:w-1/4">
+                  <vs-input
+                    label="Güvenlik Stoğu"
+                    type="number"
+                    v-model="stokEkstra.guvenlikStogu"
+                    class="w-full"
+                  />
+                </div>
+                <div class="vx-col sm:w-1/4">
+                  <vs-input
+                    label="Minimum Sipariş Miktarı"
+                    type="number"
+                    v-model="stokEkstra.minimumSipMiktari"
+                    class="w-full"
+                  />
+                </div>
+                <div class="vx-col sm:w-1/4">
+                  <vs-input
+                    label="Ortalama Temin Süresi"
+                    type="number"
+                    v-model="stokEkstra.ortTeminSuresi"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+              <div class="vx-row mt-6">
+                <div class="vx-col sm:w-3/4"></div>
 
-        <!-- grup kodu 5 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_5</span>
-          </div>
-          <div class="w-full">
-           
-          
-              <vs-select
-                :options="grup5ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_5"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup5ler"
-                />
-              </vs-select>
-           
-          </div>
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Yükseklik" type="number" v-model="stokEkstra.yukseklik" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input
-            label="Adet\Miktar"
-            type="number"
-            v-model="stokEkstra.adetMiktar"
-            class="w-full"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Masraf Dağıtım Katsayısı"
-            type="number"
-            v-model="stokEkstra.masrafDagitim"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Güvenlik Stoğu"
-            type="number"
-            v-model="stokEkstra.guvenlikStogu"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Minimum Sipariş Miktarı"
-            type="number"
-            v-model="stokEkstra.minimumSipMiktari"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Ortalama Temin Süresi"
-            type="number"
-            v-model="stokEkstra.ortTeminSuresi"
-            class="w-full"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col sm:w-3/4"></div>
-
-        <div class="vx-col sm:w-1/4">
-          <vs-button
-            color="success"
-            style="float right !important"
-            icon-pack="feather"
-            icon="icon-plus"
-            class="lg:w-full mt-6"
-            @click="yeniStokekleKaydet()"
-          >Kaydet</vs-button>
-        </div>
-      </div>
-            
+                <div class="vx-col sm:w-1/4">
+                  <vs-button
+                    color="success"
+                    style="float right !important"
+                    icon-pack="feather"
+                    icon="icon-plus"
+                    class="lg:w-full mt-6"
+                    @click="yeniStokekleKaydet()"
+                  >Kaydet</vs-button>
+                </div>
+              </div>
+                 
             </div>           
           </div>
         </div>
@@ -344,6 +350,22 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import { DxToast } from "devextreme-vue/toast";
 import moment from "moment";
+function checkImage(element) {
+  return new Promise((resolve, reject) => {
+    let img = new Image();
+    img.src = element.PICTURE;
+
+    img.onload = function() {
+      // Resim varsa
+      resolve(true);
+    };
+
+    img.onerror = function() {
+      // Resim yoksa
+      reject(false);
+    };
+  });
+}
 export default {
   components: {
     DxDataGrid,
@@ -413,7 +435,8 @@ export default {
       grup5ler: null,
       codetypelar: null,
       Iunit: null,
-      cardTypes: null
+      cardTypes: null,
+      image: ""
     };
   },
   name: "StokKoduDetay",
@@ -560,6 +583,7 @@ export default {
                 this.stoklar.KARTTIPI = satir[0].KARTTIPI;
                 this.stoklar.CODETYPE = satir[0].CODETYPE;
                 this.stoklar.IUNIT = satir[0].IUNIT;
+
                 this.stokEkstra.adetMiktar = satir[0].ADETMIKTAR;
                 this.stokEkstra.yukseklik = satir[0].YUKSEKLIK;
                 this.stokEkstra.agirlik = satir[0].AGIRLIK;
@@ -576,6 +600,18 @@ export default {
                 this.grupKOD.GK_3 = satir[0].GK_3;
                 this.grupKOD.GK_4 = satir[0].GK_4;
                 this.grupKOD.GK_5 = satir[0].GK_5;
+
+                if (satir[0].PICTURE != undefined) {
+                  try {
+                    await checkImage(satir[0]);
+                    this.image = satir[0].PICTURE;
+                  } catch (error) {
+                    // Resim yoksa Alternatif resmi alır o da firma logosu
+                    this.image = satir[0].ALTERNATIVEPICTURE;
+                  }
+                } else {
+                  this.image = satir[0].ALTERNATIVEPICTURE;
+                }
               }
             }
 

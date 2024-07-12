@@ -654,6 +654,7 @@
       v-if="type == 0 && comp.key == 'IthalatMaliyetHesaplama'"
       :comp="comp"
     />
+    <gida-satis-siparisi v-if="type == 0 && comp.key == 'GidaSatisSiparisi'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -774,6 +775,11 @@ export default {
 
     // D7K Sayfaları
     //
+
+    "gida-satis-siparisi": () =>
+      import(
+        /*webpackChunkName:"GidaSatisSiparisi"*/ "../cusomview/GidaSatisSiparisi.vue"
+      ),
 
     "ithalat-maliyet-hesaplama": () =>
       import(

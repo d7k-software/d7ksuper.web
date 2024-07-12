@@ -64,13 +64,34 @@
           <DxGrouping :auto-expand-all="false" />
 
           <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn
+            :width="80"
+            data-field="PICTURE"
+            caption="Resim"
+            :allow-editing="false"
+            cellTemplate="pictureTemplate"
+            :visible="true"
+          ></DxColumn>
+          <template #pictureTemplate="{ data }">
+            <div class="row">
+              <div class="vx-col w-full">
+                <img
+                  :src="data.data.PICTURE"
+                  style="height:50px;float:center"
+                  @click="viewImage(data.data.PICTURE)"
+                />
+              </div>
+            </div>
+          </template>
           <DxColumn data-field="CODETYPE" caption="A/D" alignment="left" />
+
           <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
 
           <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
           <DxColumn data-field="AD2" caption="Stok Adı2" :width="160" :allow-editing="false" />
           <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
           <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
+          <DxColumn data-field="SON_KUL" caption="SKT" />
           <DxColumn width="160px" data-field="GK_1" caption="Grup Kodu 1" alignment="left" />
           <DxColumn width="160px" data-field="GK_2" caption="Grup Kodu 2" alignment="left" />
           <DxColumn width="160px" data-field="GK_3" caption="Grup Kodu 3" alignment="left" />
@@ -209,7 +230,16 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col w-full sm:w-3/6"></div>
+        <div class="vx-col w-full sm:w-1/6">
+          <vs-select autocomplete class="w-full" label="SKT" v-model="stoklar.SON_KUL">
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD +' - '+ item.AD"
+              v-for="(item, index) in sktBilgileri"
+            />
+          </vs-select>
+        </div>
       </div>
       <div class="vx-row mt-6">
         <div class="vx-col sm:w-1/5 w-full">
@@ -529,10 +559,35 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="Ürün Resmi" height="auto" :active.sync="popupImage">
+      <div class="vx-row">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full flex justify-center">
+          <img :src="Image" style="height:auto;max-height:600px" />
+        </div>
+        <div class="vx-col sm:w-3/12 w-full"></div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
 <script>
+function checkImage(element) {
+  return new Promise((resolve, reject) => {
+    let img = new Image();
+    img.src = element.PICTURE;
+
+    img.onload = function() {
+      // Resim varsa
+      resolve(true);
+    };
+
+    img.onerror = function() {
+      // Resim yoksa
+      reject(false);
+    };
+  });
+}
 import {
   DxDataGrid,
   DxColumn,
@@ -617,7 +672,8 @@ export default {
         AD: "",
         AD2: "",
         IUNIT: "",
-        KARTTIPI: ""
+        KARTTIPI: "",
+        SON_KUL: 0
       },
       silStok: "",
       codetypelar: null,
@@ -641,11 +697,17 @@ export default {
       selectedItemKeys: [],
       selectionChanged: data => {
         this.selectedItemKeys = data.selectedRowKeys;
-      }
+      },
+      Image: "",
+      popupImage: false
     };
   },
 
   methods: {
+    async viewImage(image) {
+      this.popupImage = true;
+      this.Image = image;
+    },
     async closePopup() {
       this.silPopup = false;
     },
@@ -675,7 +737,18 @@ export default {
             });
             // SATİRLARA BASMA İÇİN dataSource
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach(or => {
+            satirlar.forEach(async or => {
+              if (or.PICTURE != undefined) {
+                try {
+                  await checkImage(or);
+                } catch (error) {
+                  // Resim yoksa Alternatif resmi alır o da firma logosu
+                  or.PICTURE = or.ALTERNATIVEPICTURE;
+                }
+              } else {
+                or.PICTURE = or.ALTERNATIVEPICTURE;
+              }
+
               this.dataSource
                 .store()
                 .insert(or)
@@ -700,7 +773,14 @@ export default {
       this.popupOpen = true;
       /* stok kodu yeni stok eklerken açılsın diye */
       this.stokKoduDisable = false;
-      this.stoklar = { CODETYPE: "", KOD: "", AD: "", IUNIT: "", KARTTIPI: "" };
+      this.stoklar = {
+        CODETYPE: "",
+        KOD: "",
+        AD: "",
+        IUNIT: "",
+        KARTTIPI: "",
+        SON_KUL: 0
+      };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
         en: 0,
@@ -900,6 +980,14 @@ export default {
         notify("Kart Tiği Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
+      if (
+        this.stoklar.SON_KUL == "" ||
+        this.stoklar.SON_KUL == null ||
+        this.stoklar.SON_KUL == 0
+      ) {
+        notify("SKT bilgisi girmelisiniz...!", "error", 2000);
+        return;
+      }
       if (this.stokEkstra.boy == null) {
         notify("Boy Bilgisi Girmelisiniz.!", "error", 2000);
         return;
@@ -981,6 +1069,7 @@ export default {
         IUNIT: this.stoklar.IUNIT,
         AD2: this.stoklar.AD2,
         KARTTIPI: this.stoklar.KARTTIPI,
+        SON_KUL: this.stoklar.SON_KUL,
         GK_1: this.grupKOD.GK_1,
         GK_2: this.grupKOD.GK_2,
         GK_3: this.grupKOD.GK_3,
@@ -1032,6 +1121,7 @@ export default {
                   IUNIT: this.stoklar.IUNIT,
                   AD2: this.stoklar.AD2,
                   KARTTIPI: this.stoklar.KARTTIPI,
+                  SON_KUL: this.stoklar.SON_KUL,
                   GK_1: this.grupKOD.GK_1,
                   GK_2: this.grupKOD.GK_2,
                   GK_3: this.grupKOD.GK_3,
@@ -1061,6 +1151,7 @@ export default {
                 satir[0].AD = this.stoklar.AD;
                 satir[0].AD2 = this.stoklar.AD2;
                 satir[0].KARTTIPI = this.stoklar.KARTTIPI;
+                satir[0].SON_KUL = this.stoklar.SON_KUL;
                 satir[0].IUNIT = this.stoklar.IUNIT;
                 satir[0].GK_1 = this.grupKOD.GK_1;
                 satir[0].GK_2 = this.grupKOD.GK_2;
@@ -1114,6 +1205,7 @@ export default {
       this.stoklar.AD2 = deger.data.AD2;
 
       this.stoklar.KARTTIPI = deger.data.KARTTIPI;
+      this.stoklar.SON_KUL = deger.data.SON_KUL;
       this.stoklar.CODETYPE = deger.data.CODETYPE;
       this.stoklar.IUNIT = deger.data.IUNIT;
       this.stokEkstra.adetMiktar = deger.data.ADETMIKTAR;
@@ -1248,6 +1340,17 @@ export default {
         this.kriterler1
       );
       this.cardTypes = JSON.parse(response.data.data.dataJson);
+    },
+    async getSktBilgileri() {
+      this.kriterler1 = {
+        queryKey: "SKTBilgileriGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.sktBilgileri = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
@@ -1260,6 +1363,7 @@ export default {
     this.getGrupkod3(null);
     this.getGrupkod4(null);
     this.getGrupkod5(null);
+    this.getSktBilgileri();
   }
 };
 </script>
