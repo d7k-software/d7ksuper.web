@@ -117,7 +117,7 @@
                    </div>
                   </div>
                   <div class="vx-col sm:w-2/5 w-full flex justify-center">  
-                     <img :src="image" style="max-height:200px"  />
+                     <img  :src="getImageUrl(image)"  style="max-height:200px" @error="setDefaultIcon"  />
                   </div>
               </div> 
                <!-- grup kodları -->
@@ -538,14 +538,21 @@ export default {
     }
   },
   mounted() {
-    this.insertBody();
     emitter.on("UrunAgaciniGosterDuzenle", function(componentKey, satirDatasi) {
       self.component = componentKey;
       self.seciliSatirDatasi = satirDatasi;
     });
+    this.insertBody();
   },
   created() {},
   methods: {
+    getImageUrl(imagePath) {
+      const timestamp = new Date().getTime(); // Zaman damgası
+      return `${imagePath}?t=${timestamp}`;
+    },
+    setDefaultIcon(event) {
+      event.target.src = "https://link.d7ksuper.com/linkal/noimage.png"; // Varsayılan ikon yolu burada
+    },
     async getSktBilgileri() {
       this.kriterler1 = {
         queryKey: "SKTBilgileriGetir"
@@ -581,6 +588,7 @@ export default {
         minimumSipMiktari: 0,
         ortTeminSuresi: 0
       };
+      this.image = "";
       this.Listele(this.seciliSatirDatasi.KOD);
       this.kartTipleriniGetir();
       this.getCodetype();
@@ -637,13 +645,7 @@ export default {
                 this.grupKOD.GK_5 = satir[0].GK_5;
 
                 if (satir[0].PICTURE != undefined) {
-                  try {
-                    await checkImage(satir[0]);
-                    this.image = satir[0].PICTURE;
-                  } catch (error) {
-                    // Resim yoksa Alternatif resmi alır o da firma logosu
-                    this.image = satir[0].ALTERNATIVEPICTURE;
-                  }
+                  this.image = satir[0].PICTURE;
                 } else {
                   this.image = satir[0].ALTERNATIVEPICTURE;
                 }

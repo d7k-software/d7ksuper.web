@@ -75,9 +75,11 @@
           <template #pictureTemplate="{ data }">
             <div class="row">
               <div class="vx-col w-full">
+                <!-- :src="data.data.PICTURE" -->
                 <img
-                  :src="data.data.PICTURE"
+                  :src="getImageUrl(data.data.PICTURE)"
                   style="height:50px;float:center"
+                  @error="setDefaultIcon"
                   @click="viewImage(data.data.PICTURE)"
                 />
               </div>
@@ -706,6 +708,13 @@ export default {
   },
 
   methods: {
+    getImageUrl(imagePath) {
+      const timestamp = new Date().getTime(); // Zaman damgası
+      return `${imagePath}?t=${timestamp}`;
+    },
+    setDefaultIcon(event) {
+      event.target.src = "https://link.d7ksuper.com/linkal/noimage.png"; // Varsayılan ikon yolu burada
+    },
     async viewImage(image) {
       this.popupImage = true;
       this.Image = image;
@@ -739,23 +748,12 @@ export default {
             });
             // SATİRLARA BASMA İÇİN dataSource
             var satirlar = JSON.parse(response.data.data.dataJson);
-            satirlar.forEach(async or => {
-              if (or.PICTURE != undefined) {
-                try {
-                  await checkImage(or);
-                } catch (error) {
-                  // Resim yoksa Alternatif resmi alır o da firma logosu
-                  or.PICTURE = or.ALTERNATIVEPICTURE;
-                }
-              } else {
-                or.PICTURE = or.ALTERNATIVEPICTURE;
-              }
-
+            for (var i = 0; i < satirlar.length; i++) {
               this.dataSource
                 .store()
-                .insert(or)
+                .insert(satirlar[i])
                 .then(() => this.dataSource.reload());
-            });
+            }
 
             this.$vs.loading.close();
           }
