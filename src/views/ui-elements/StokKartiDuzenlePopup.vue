@@ -547,8 +547,10 @@ export default {
   created() {},
   methods: {
     getImageUrl(imagePath) {
-      const timestamp = new Date().getTime(); // Zaman damgası
-      return `${imagePath}?t=${timestamp}`;
+      const randomValue = Math.random()
+        .toString(36)
+        .substring(7); // Rastgele değer
+      return `${imagePath}?r=${randomValue}`;
     },
     setDefaultIcon(event) {
       event.target.src = "https://link.d7ksuper.com/linkal/noimage.png"; // Varsayılan ikon yolu burada
