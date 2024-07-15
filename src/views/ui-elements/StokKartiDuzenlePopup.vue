@@ -689,8 +689,7 @@ export default {
         return;
       }
       if (this.stoklar.SON_KUL == "" || this.stoklar.SON_KUL == null) {
-        notify("Son Kullanma Tarihi Seçiniz..!", "error", 2000);
-        return;
+        this.stoklar.SON_KUL = 0;
       }
 
       if (this.stokEkstra.boy == null) {

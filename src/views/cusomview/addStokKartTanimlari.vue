@@ -980,13 +980,8 @@ export default {
         notify("Kart Tiği Seçimi Yapmalısınız.!", "error", 2000);
         return;
       }
-      if (
-        this.stoklar.SON_KUL == "" ||
-        this.stoklar.SON_KUL == null ||
-        this.stoklar.SON_KUL == 0
-      ) {
-        notify("SKT bilgisi girmelisiniz...!", "error", 2000);
-        return;
+      if (this.stoklar.SON_KUL == "" || this.stoklar.SON_KUL == null) {
+        this.stoklar.SON_KUL = 0;
       }
       if (this.stokEkstra.boy == null) {
         notify("Boy Bilgisi Girmelisiniz.!", "error", 2000);
