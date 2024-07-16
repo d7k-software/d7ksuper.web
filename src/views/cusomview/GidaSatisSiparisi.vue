@@ -537,22 +537,8 @@
 
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-row mt-3">
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            v-if="okutmaAktif==true"
-            color="warning"
-            icon-pack="feather"
-            class="w-full"
-            @click="okutulanlarGoster()"
-          >Seçilen Ürünler - {{rowCount}}</vs-button>
-          <vs-button
-            v-if="okutmaAktif==false"
-            color="warning"
-            icon-pack="feather"
-            class="w-full"
-            @click="listeyeDon()"
-          >Ürün Ara</vs-button>
-        </div>
+        <div class="vx-col w-full lg:w-6/12"></div>
+
         <div class="vx-col w-full lg:w-6/12">
           <vs-button
             color="success"
@@ -564,12 +550,7 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            label="Ürün Ara"
-            v-model="urunsearchInput"
-            :disabled="okutmaAktif==false"
-          />
+          <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -636,17 +617,13 @@
             ></DxColumn>
 
             <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
-
-            <DxColumn
-              :width="80"
-              data-field="SON_KUL"
-              alignment="right"
-              data-type="number"
-              caption="SKT"
-              :allow-editing="false"
-            />
-
+            <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
             <DxColumn :width="90" data-field="IUNIT" :allow-editing="false" caption="Birim"></DxColumn>
+
+            <DxColumn :width="90" data-field="GK_4_AD" :allow-editing="false" caption="GK4"></DxColumn>
+            <DxColumn :width="90" data-field="GK_1_AD" :allow-editing="false" caption="GK1"></DxColumn>
+            <DxColumn :width="90" data-field="GK_2_AD" :allow-editing="false" caption="GK2"></DxColumn>
+            <DxColumn :width="90" data-field="GK_3_AD" :allow-editing="false" caption="GK3"></DxColumn>
           </DxDataGrid>
         </div>
       </div>
@@ -878,8 +855,7 @@ export default {
       selectedItemKeys: [],
       urunsearchInput: "",
       rowCount: 0,
-      selectedRows: [],
-      okutmaAktif: true
+      selectedRows: []
     };
   },
   watch: {
@@ -903,7 +879,6 @@ export default {
       this.rowCount = this.selectedRows.length;
     },
     async listeyeDon() {
-      this.okutmaAktif = true;
       this.urunsearchInput = "";
       this.urunler = new DataSource({
         store: new ArrayStore({
@@ -913,7 +888,6 @@ export default {
       });
     },
     async okutulanlarGoster() {
-      this.okutmaAktif = false;
       this.urunler = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -947,35 +921,33 @@ export default {
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-        var satir = this.dataSource.store()._array.filter(s => s.KOD == or.KOD);
-        if (satir.length == 0) {
-          this.dataSource.store().insert({
-            ACIKKAPALI: "A",
-            KOD: or.KOD,
-            AD: or.AD,
-            SF_MIKTAR: 0,
-            SF_SF_UNIT: or.IUNIT,
-            OR_FIYAT: 0,
-            KUR: this.STOK40E.KUR,
-            PRICEUNIT: this.STOK40E.PRICEUNIT,
-            RTESTARIH: this.formatDate(new Date()),
-            TALEPARTNO: "",
-            EVRAKNO: this.STOK40E.EVRAKNO,
-            OR_TUTAR: 0,
-            TL_TUTAR: 0,
-            NOTE0: "",
-            TRNUM: "",
-            SRNUM: "",
-            KAPANAN: 0,
-            SON_KUL: or.SON_KUL,
-            BRM_ETK: false,
-            KUT_ETK: false,
-            KOL_ETK: false,
-            TOPLAMKL: 0,
-            TOPLAMKG: 0,
-            TOPLAMADET: 0
-          });
-        }
+
+        this.dataSource.store().insert({
+          ACIKKAPALI: "A",
+          KOD: or.KOD,
+          AD: or.AD,
+          SF_MIKTAR: 0,
+          SF_SF_UNIT: or.IUNIT,
+          OR_FIYAT: 0,
+          KUR: this.STOK40E.KUR,
+          PRICEUNIT: this.STOK40E.PRICEUNIT,
+          RTESTARIH: this.formatDate(new Date()),
+          TALEPARTNO: "",
+          EVRAKNO: this.STOK40E.EVRAKNO,
+          OR_TUTAR: 0,
+          TL_TUTAR: 0,
+          NOTE0: "",
+          TRNUM: "",
+          SRNUM: "",
+          KAPANAN: 0,
+          SON_KUL: or.SON_KUL,
+          BRM_ETK: false,
+          KUT_ETK: false,
+          KOL_ETK: false,
+          TOPLAMKL: 0,
+          TOPLAMKG: 0,
+          TOPLAMADET: 0
+        });
       }
 
       this.dataSource.reload();
@@ -1005,8 +977,14 @@ export default {
                 PICTURE: satirlar[i].PICTURE,
                 KOD2: satirlar[i].KOD2,
                 AD: satirlar[i].AD,
+                AD2: satirlar[i].AD2,
                 SON_KUL: satirlar[i].SON_KUL,
-                IUNIT: satirlar[i].IUNIT
+                IUNIT: satirlar[i].IUNIT,
+                GK_1_AD: satirlar[i].GK_1_AD,
+                GK_2_AD: satirlar[i].GK_2_AD,
+                GK_3_AD: satirlar[i].GK_3_AD,
+                GK_4_AD: satirlar[i].GK_4_AD,
+                GK_5_AD: satirlar[i].GK_5_AD
               })
               .then(() => this.urunler.reload());
           }

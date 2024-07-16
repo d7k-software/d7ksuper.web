@@ -94,11 +94,11 @@
           <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
           <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
           <DxColumn data-field="SON_KUL" caption="SKT" />
-          <DxColumn width="160px" data-field="GK_1" caption="Grup Kodu 1" alignment="left" />
-          <DxColumn width="160px" data-field="GK_2" caption="Grup Kodu 2" alignment="left" />
-          <DxColumn width="160px" data-field="GK_3" caption="Grup Kodu 3" alignment="left" />
-          <DxColumn width="160px" data-field="GK_4" caption="Grup Kodu 4" alignment="left" />
-          <DxColumn width="160px" data-field="GK_5" caption="Grup Kodu 5" alignment="left" />
+          <DxColumn width="160px" data-field="GK_1_AD" caption="Grup Kodu 1" alignment="left" />
+          <DxColumn width="160px" data-field="GK_2_AD" caption="Grup Kodu 2" alignment="left" />
+          <DxColumn width="160px" data-field="GK_3_AD" caption="Grup Kodu 3" alignment="left" />
+          <DxColumn width="160px" data-field="GK_4_AD" caption="Grup Kodu 4" alignment="left" />
+          <DxColumn width="160px" data-field="GK_5_AD" caption="Grup Kodu 5" alignment="left" />
           <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
           <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
 
@@ -565,7 +565,11 @@
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full flex justify-center">
-          <img :src="Image" style="height:auto;max-height:600px" />
+          <img
+            :src="getImageUrl(Image)"
+            @error="setDefaultIcon"
+            style="height:auto;max-height:600px"
+          />
         </div>
         <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
@@ -574,22 +578,6 @@
 </template>
 
 <script>
-function checkImage(element) {
-  return new Promise((resolve, reject) => {
-    let img = new Image();
-    img.src = element.PICTURE;
-
-    img.onload = function() {
-      // Resim varsa
-      resolve(true);
-    };
-
-    img.onerror = function() {
-      // Resim yoksa
-      reject(false);
-    };
-  });
-}
 import {
   DxDataGrid,
   DxColumn,
