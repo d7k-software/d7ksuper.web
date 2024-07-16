@@ -4041,7 +4041,14 @@ export default {
 
     //Üretim emirleri listele
     async listele(tip) {
+      console.log(tip);
       this.tabActive = false;
+
+      if (tip == "BARKOD") {
+        if (this.barcodeCode.length != 18) {
+          return;
+        }
+      }
 
       if (
         (this.barcodeCode == "" || this.barcodeCode == null) &&
