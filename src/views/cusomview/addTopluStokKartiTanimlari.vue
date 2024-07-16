@@ -177,6 +177,7 @@
           <vs-th>Stok Kodu</vs-th>
           <vs-th>Stok Adı</vs-th>
           <vs-th>Stok Açıklaması</vs-th>
+          <vs-th>Sil</vs-th>
         </template>
 
         <template slot-scope="{ data }">
@@ -208,6 +209,9 @@
                   v-model="tr.aciklama"
                 />
               </template>
+            </vs-td>
+            <vs-td :data="tr.username">
+              <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-trash-2" @click="deleteCode(tr.kod)"></vs-button>
             </vs-td>
           </vs-tr>
         </template>
@@ -289,6 +293,11 @@ export default {
     };
   },
   methods: {
+    deleteCode(codes) {
+        this.localeCodeList = this.localeCodeList.filter((code) => {
+            return code.kod !== codes;
+        });
+    },
     async checkAuthor() {
       await this.$http
         .get(
@@ -317,7 +326,6 @@ export default {
         selectedCustomer: this.selectedCustomer,
         checkAuth: this.checkAuth,
       });
-      console.log(this.codeList);
       this.buttonIsDisabled = false;
     },
     async sendData() {
