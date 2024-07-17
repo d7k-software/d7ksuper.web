@@ -602,7 +602,6 @@
                     :src="getImageUrl(data.data.PICTURE)"
                     style="height:50px;float:center"
                     @error="setDefaultIcon"
-                    @click="viewImage(data.data.PICTURE)"
                   />
                 </div>
               </div>
