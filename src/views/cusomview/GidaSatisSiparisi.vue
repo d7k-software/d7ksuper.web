@@ -301,15 +301,16 @@
           </template>
 
           <DxColumn
-            :width="120"
+            :width="95"
             data-field="KOD"
             caption="Stok Kodu"
             :allow-editing="false"
             :visible="true"
           ></DxColumn>
 
-          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn data-field="AD" :width="250" caption="Stok Adı" :allow-editing="false" />
           <DxColumn
+            :width="250"
             cssClass="ColumnsColor"
             data-field="NOTE0"
             caption="Açıklama"
@@ -326,6 +327,24 @@
           ></DxColumn>
 
           <DxColumn :width="55" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="70"
+            data-field="KDV_ORANI"
+            alignment="right"
+            data-type="number"
+            caption="KDV Oranı %"
+          />
+          <DxColumn
+            :width="70"
+            data-field="OR_KDVTUT_EFEKTIF"
+            alignment="right"
+            data-type="number"
+            format="#,##0.####"
+            :allow-editing="false"
+            caption="KDV Tutar"
+            :calculate-cell-value="kdvHesapla"
+          />
 
           <DxColumn
             cssClass="ColumnsColor"
@@ -346,7 +365,16 @@
             :allow-editing="false"
             :calculate-cell-value="orTutarHesapla"
           />
-
+          <DxColumn
+            :width="85"
+            data-field="OR_KDVDAHILTUTAR"
+            alignment="right"
+            data-type="number"
+            format="#,##0.####"
+            :allow-editing="false"
+            caption="KDV Dahil Tutar"
+            :calculate-cell-value="kdvDahilHesap"
+          />
           <DxColumn
             :width="80"
             data-field="KUR"
@@ -510,6 +538,14 @@
               alignment="right"
             />
             <DxTotalItem
+              column="OR_KDVDAHILTUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+
+            <DxTotalItem
               column="TOPLAMKG"
               value-format="#,##0.##"
               summary-type="sum"
@@ -602,7 +638,6 @@
                     :src="getImageUrl(data.data.PICTURE)"
                     style="height:50px;float:center"
                     @error="setDefaultIcon"
-                    @click="viewImage(data.data.PICTURE)"
                   />
                 </div>
               </div>
@@ -946,7 +981,10 @@ export default {
           KOL_ETK: false,
           TOPLAMKL: 0,
           TOPLAMKG: 0,
-          TOPLAMADET: 0
+          TOPLAMADET: 0,
+          KDV_ORANI: 10,
+          OR_KDVTUT_EFEKTIF: 0,
+          OR_KDVDAHILTUTAR: 0
         });
       }
 
@@ -1054,6 +1092,12 @@ export default {
       this.dataSource.store()._array.forEach(s => {
         s.KUR = this.STOK40E.KUR;
       });
+    },
+    kdvHesapla(row) {
+      return (row.KDV_ORANI * row.OR_TUTAR) / 100;
+    },
+    kdvDahilHesap(row) {
+      return (row.KDV_ORANI * row.OR_TUTAR) / 100 + row.OR_TUTAR;
     },
 
     orTutarHesapla(row) {
@@ -1223,7 +1267,10 @@ export default {
           BRM_ETK: or.BRM_ETK2,
           KUT_ETK: or.KUT_ETK2,
           KOL_ETK: or.KOL_ETK2,
-          SON_KUL: parseInt(or.SON_KUL)
+          SON_KUL: parseInt(or.SON_KUL),
+          KDV_ORANI: or.KDV_ORANI,
+          OR_KDVTUT_EFEKTIF: (or.KDV_ORANI * or.OR_TUTAR) / 100,
+          OR_KDVDAHILTUTAR: (or.KDV_ORANI * or.OR_TUTAR) / 100 + or.OR_TUTAR
         };
         req.push(reqItem);
       });

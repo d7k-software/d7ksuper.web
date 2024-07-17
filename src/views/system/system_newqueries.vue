@@ -232,7 +232,7 @@
             </template>
 
             <DxColumn
-              :width="120"
+              :width="145"
               data-field="erpDbType"
               caption="Erp DB Tipi"
               cell-template="dbType"
@@ -245,7 +245,7 @@
                 <span v-if="data.data.erpDbType == 41">MUSTERI POSTGRE</span>
                 <span v-if="data.data.erpDbType == 5">ALTERNATİF MSSQL2</span>
                 <span v-if="data.data.erpDbType == 6">EXCEL</span>
-                <span v-if="data.data.erpDbType == 5">ALTERNATİF MSSQL3</span>
+                <span v-if="data.data.erpDbType == 7">ALTERNATİF MSSQL3</span>
               </div>
             </template>
 
