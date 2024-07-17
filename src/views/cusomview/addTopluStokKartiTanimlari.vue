@@ -177,6 +177,7 @@
           <vs-th>Stok Kodu</vs-th>
           <vs-th>Stok Adı</vs-th>
           <vs-th>Stok Açıklaması</vs-th>
+          <vs-th>İngilizce Adı</vs-th>
           <vs-th>Sil</vs-th>
         </template>
 
@@ -206,7 +207,14 @@
                  class="w-full"
                   v-model="tr.aciklama"
                 />
-              </template> -->
+              </template> --> </vs-td
+            ><vs-td :data="tr.aciklama" class="aciklama">
+              <input
+                type="text"
+                placeholder="İngilizce Ad"
+                v-model="tr.reftext01"
+                class="tableInput"
+              />
             </vs-td>
             <vs-td>
               <vs-button
