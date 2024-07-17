@@ -163,7 +163,7 @@
           selectedUnitType &&
           ((checkAuth && selectedCustomer) || checkAuth == false)
         "
-        >Stok Kodu Oluştur : {{ stokKodu !== null ? stokKodu : "" }}</vs-button
+        >Stok Kodu Oluştur</vs-button
       >
     </transition>
     <vx-card
@@ -182,36 +182,41 @@
 
         <template slot-scope="{ data }">
           <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-            <vs-td :data="tr.username">
+            <vs-td :data="tr.kod">
               {{ tr.kod }}
             </vs-td>
             <vs-td :data="tr.ad">
-              {{ tr.ad }}
-
-              <template slot="edit">
-                <vs-row>
-                  <vs-col>
-                    <vs-input
-                    class="w-full"
-                      v-model="tr.ad"
-                      placeholder="Stok Adı"
-                    />
-                  </vs-col>
-                </vs-row>
-              </template>
+              <input
+                type="text"
+                placeholder="Ad Giriniz"
+                v-model="tr.ad"
+                class="tableInput"
+              />
             </vs-td>
             <vs-td :data="tr.aciklama" class="aciklama">
+              <input
+                type="text"
+                placeholder="Açıklama Giriniz"
+                v-model="tr.aciklama"
+                class="tableInput"
+              />
 
-              {{ tr.aciklama ? tr.aciklama : "Açıklama Giriniz" }}
-              <template slot="edit">
+              <!-- <template slot="edit">
                 <vs-input
                  class="w-full"
                   v-model="tr.aciklama"
                 />
-              </template>
+              </template> -->
             </vs-td>
-            <vs-td :data="tr.username">
-              <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-trash-2" @click="deleteCode(tr.kod)"></vs-button>
+            <vs-td>
+              <vs-button
+                radius
+                color="danger"
+                type="gradient"
+                icon-pack="feather"
+                icon="icon-trash-2"
+                @click="deleteCode(tr.kod)"
+              ></vs-button>
             </vs-td>
           </vs-tr>
         </template>
@@ -232,6 +237,15 @@
 </template>
 
 <style >
+.tableInput {
+  padding: 6px;
+  width: 100%;
+  border: none;
+}
+.tableInput:focus {
+  border: 1px solid rgba(12, 218, 12, 0.485);
+  border-radius: 7px;
+}
 .aciklama .empty {
   display: none !important;
 }
@@ -256,8 +270,8 @@
 .dropdown-button-container {
   display: flex;
   align-items: center;
-
-}.btn-drop {
+}
+.btn-drop {
   border-radius: 0px 5px 5px 0px;
   border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -294,9 +308,9 @@ export default {
   },
   methods: {
     deleteCode(codes) {
-        this.localeCodeList = this.localeCodeList.filter((code) => {
-            return code.kod !== codes;
-        });
+      this.localeCodeList = this.localeCodeList.filter((code) => {
+        return code.kod !== codes;
+      });
     },
     async checkAuthor() {
       await this.$http
