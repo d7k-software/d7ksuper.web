@@ -192,6 +192,8 @@
                 placeholder="Ad Giriniz"
                 v-model="tr.ad"
                 class="tableInput"
+                :ref="'ad' + indextr"
+                @keyup.enter="pressEnter('ad' + indextr)"
               />
             </vs-td>
             <vs-td :data="tr.aciklama" class="aciklama">
@@ -200,6 +202,8 @@
                 placeholder="Açıklama Giriniz"
                 v-model="tr.aciklama"
                 class="tableInput"
+                :ref="'aciklama' + indextr"
+                @keyup.enter="pressEnter('aciklama' + indextr)"
               />
 
               <!-- <template slot="edit">
@@ -214,6 +218,8 @@
                 placeholder="İngilizce Ad"
                 v-model="tr.reftext01"
                 class="tableInput"
+                :ref="'ingilizce' + indextr"
+                @keyup.enter="pressEnter('ingilizce' + indextr)"
               />
             </vs-td>
             <vs-td>
@@ -315,6 +321,10 @@ export default {
     };
   },
   methods: {
+    pressEnter(refName) {
+      console.log(this.$refs[refName][0]);
+      this.$refs[refName][0].blur();
+    },
     deleteCode(codes) {
       this.localeCodeList = this.localeCodeList.filter((code) => {
         return code.kod !== codes;
