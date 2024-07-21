@@ -81,11 +81,7 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <!-- <DxColumn
-              caption="İşlem"
-              cell-template="cariKartTemplate"
-              :width="120"
-          />-->
+
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
               <vs-button
@@ -391,34 +387,6 @@
                   />
                 </div>
               </div>
-              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-                <!--Nakliye Şekli -->
-                <div class="vx-col w-full">
-                  <span>Nakliye Şekli</span>
-                </div>
-                <div class="vx-col w-full">
-                  <vs-select
-                    :options="nakliyeSekilleri"
-                    autocomplete
-                    class="selectExample"
-                    label
-                    v-model="requestKartAdd.nakliyeSekli"
-                    width="100%"
-                  >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.AD"
-                      v-for="(item, index) in nakliyeSekilleri"
-                    />
-                  </vs-select>
-                  <div
-                    class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-                  >
-                    <span class="span-text-validation">.</span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
           <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
@@ -432,6 +400,20 @@
                     v-model="requestKartAdd.muhasebeCode"
                     label
                     class="w-full"
+                    autocomplete="nope"
+                  />
+                </div>
+              </div>
+              <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+                <div class="w-full">
+                  <span>Vade Gün</span>
+                </div>
+                <div class="w-full">
+                  <vs-input
+                    v-model="requestKartAdd.vade"
+                    label
+                    class="w-full"
+                    type="number"
                     autocomplete="nope"
                   />
                 </div>
@@ -467,7 +449,7 @@
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <!--Para Birimi -->
                 <div class="vx-col w-full">
-                  <span>Para Birimi</span>
+                  <span>Varsayılan İşlem Para Birimi</span>
                 </div>
                 <div class="vx-col w-full">
                   <vs-select
@@ -544,9 +526,6 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
 export default {
   props: ["url", "comp"],
   components: {
@@ -680,14 +659,7 @@ export default {
           visible: true,
           width: "100px"
         },
-        {
-          visibleIndex: 13,
-          caption: "Nakliye Şekli",
-          dataField: "NAKLIYESEKLI",
-          dataType: "string",
-          visible: true,
-          width: "100px"
-        },
+
         {
           visibleIndex: 14,
           caption: "Ödeme Türü",
@@ -764,11 +736,12 @@ export default {
         ceptelefon: "",
         fax: "",
         firmaYetkilisi: "",
-        nakliyeSekli: {},
+
         muhasebeCode: "",
         odemeTuru: {},
         paraBirimi: {},
-        veritipi: ""
+        veritipi: "",
+        vade: 0
       },
       popupActivo: false,
       popupAdd: false,
@@ -876,13 +849,12 @@ export default {
       this.requestKartAdd.fax = deger.data.FAX;
       this.requestKartAdd.firmaYetkilisi = deger.data.FIRMAYETKILISI;
       this.requestKartAdd.muhasebeCode = deger.data.MUHASEBECODE;
+      this.requestKartAdd.vade = deger.data.VADE;
 
       this.getUlkeler(deger.data.ULKEKOD !== "" ? deger.data.ULKEKOD : null);
       this.getSehirler(deger.data.SEHIRKOD !== "" ? deger.data.SEHIRKOD : null);
       this.getIlceler(deger.data.ILCEKOD !== "" ? deger.data.ILCEKOD : null);
-      this.getNakliyeSekilleri(
-        deger.data.NAKLIYESEKLIKOD !== "" ? deger.data.NAKLIYESEKLIKOD : null
-      );
+
       this.getOdemeTurleri(
         deger.data.ODEMETURUKOD !== "" ? deger.data.ODEMETURUKOD : null
       );
@@ -915,7 +887,7 @@ export default {
         this.getUlkeler(null);
         this.getSehirler(null);
         this.getIlceler(null);
-        this.getNakliyeSekilleri(null);
+
         this.getOdemeTurleri(null);
         this.getParaBirimleri(null);
         this.requestKartAdd.veritipi = "create";
@@ -956,24 +928,7 @@ export default {
           .KOD.trim();
       }
     },
-    async getNakliyeSekilleri(x) {
-      if (this.nakliyeSekli == null) {
-        this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariNakliyeSekliGetir"
-        };
-        var response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
 
-        this.nakliyeSekilleri = JSON.parse(response.data.data.dataJson);
-      }
-      if (x !== null) {
-        this.requestKartAdd.nakliyeSekli = this.nakliyeSekilleri.filter(
-          s => s.KOD == x
-        )[0].KOD;
-      }
-    },
     async getOdemeTurleri(x) {
       if (this.odemeTuru == null) {
         this.kriterler1 = {
@@ -1106,7 +1061,6 @@ export default {
         })
       });
 
-      // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
       this.$vs.loading.close();
     },
     async popupTemizle() {
@@ -1121,10 +1075,11 @@ export default {
       this.requestKartAdd.ceptelefon = "";
       this.requestKartAdd.fax = "";
       this.requestKartAdd.firmaYetkilisi = "";
-      this.requestKartAdd.nakliyeSekli = "";
+
       this.requestKartAdd.muhasebeCode = "";
       this.requestKartAdd.odemeTuru = "";
       this.requestKartAdd.paraBirimi = "";
+      this.requestKartAdd.vade = 0;
     },
     async addCariKart() {
       if (
@@ -1149,8 +1104,8 @@ export default {
         ceptelefon: this.requestKartAdd.ceptelefon,
         fax: this.requestKartAdd.fax,
         firmaYetkilisi: this.requestKartAdd.firmaYetkilisi,
-        nakliyeSekli: this.requestKartAdd.nakliyeSekli,
         muhasebeCode: this.requestKartAdd.muhasebeCode,
+        vade: this.requestKartAdd.vade,
         odemeTuru: this.requestKartAdd.odemeTuru,
         paraBirimi: this.requestKartAdd.paraBirimi,
         veritipi: this.requestKartAdd.veritipi
@@ -1185,20 +1140,8 @@ export default {
         CEPTELEFON: this.requestKartAdd.ceptelefon,
         FAX: this.requestKartAdd.fax,
         FIRMAYETKILISI: this.requestKartAdd.firmaYetkilisi,
-        NAKLIYESEKLI:
-          this.requestKartAdd.nakliyeSekli !== ""
-            ? this.nakliyeSekilleri.filter(
-                s => s.KOD == this.requestKartAdd.nakliyeSekli
-              )[0].AD
-            : "",
-        NAKLIYESEKLIKOD: this.requestKartAdd.nakliyeSekli,
         MUHASEBECODE: this.requestKartAdd.muhasebeCode,
-        ODEMETURU:
-          this.requestKartAdd.odemeTuru !== ""
-            ? this.odemeTurleri.filter(
-                s => s.KOD == this.requestKartAdd.odemeTuru
-              )[0].AD
-            : "",
+        VADE: this.requestKartAdd.vade,
         ODEMETURUKOD: this.requestKartAdd.odemeTuru,
         PARABIRIMI:
           this.requestKartAdd.paraBirimi !== ""

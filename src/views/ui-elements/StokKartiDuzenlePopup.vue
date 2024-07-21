@@ -30,8 +30,9 @@
           :class="classContent"
           class="vs-popup--content"
         >
+            <vs-card>
               <div class="vx-row">    
-                  <div class="vx-col sm:w-3/5 w-full mt-6">     
+                  <div class="vx-col w-full lg:w-9/12 mt-6">     
                     <div class="vs-row">
                       <div class="vs-col w-full mt-3">
                         <div class="vx-row">
@@ -94,10 +95,18 @@
                               />
                             </vs-select>
                           </div>
-                          <div class="vx-col w-full sm:w-2/6"></div>
+                          <div class="vx-col w-full sm:w-1/6">
+                            <vs-input
+                                label="Ortalama Gün"
+                                type="number"
+                                v-model="stoklar.ORT_GUN"
+                                class="w-full"
+                              />
+                          </div>
+                           <div class="vx-col w-full sm:w-1/6"></div>
                        </div>
                         <div class="vx-row mt-6">
-                          <div class="vx-col sm:w-1/5 w-full">
+                          <div class="vx-col w-full lg:w-2/12">
                             <vs-input
                               class="w-full"
                               placeholder="KOD"
@@ -106,21 +115,26 @@
                               v-model="stoklar.KOD"
                             />
                           </div>
-                          <div class="vx-col sm:w-2/5 w-full">
+                          <div class="vx-col w-full lg:w-4/12">
                             <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
                           </div>
-                          <div class="vx-col sm:w-2/5 w-full">
+                          <div class="vx-col w-full lg:w-3/12">
                             <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
+                          </div>
+                            <div class="vx-col w-full lg:w-3/12">
+                            <vs-input class="w-full" label="İngilizce Ad" v-model="stoklar.REFTEXT01" />
                           </div>
                         </div> 
                      </div>
                    </div>
                   </div>
-                  <div class="vx-col sm:w-2/5 w-full flex justify-center">  
+                  <div class="vx-col w-full lg:w-3/12 flex justify-center">  
                      <img  :src="getImageUrl(image)"  style="max-height:200px" @error="setDefaultIcon"  />
                   </div>
               </div> 
+            </vs-card>
                <!-- grup kodları -->
+             <vs-card>   
               <div class="vx-row mt-6">
                 <!--grup kodu 1 -->
                 <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -250,6 +264,8 @@
                   </div>
                 </div>
               </div>
+              </vs-card>
+              <vs-card> 
               <div class="vx-row mt-6">
                 <div class="vx-col w-full sm:w-1/6">
                   <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
@@ -275,6 +291,8 @@
                   />
                 </div>
               </div>
+              </vs-card>
+              <vs-card> 
               <div class="vx-row mt-6">
                 <div class="vx-col sm:w-1/4">
                   <vs-input
@@ -309,6 +327,7 @@
                   />
                 </div>
               </div>
+              </vs-card>
               <div class="vx-row mt-6">
                 <div class="vx-col sm:w-3/4"></div>
 
@@ -432,7 +451,9 @@ export default {
         AD2: "",
         IUNIT: "",
         KARTTIPI: "",
-        SON_KUL: 0
+        SON_KUL: 0,
+        ORT_GUN: 0,
+        REFTEXT01: ""
       },
       grupKOD: {
         GK_1: "",
@@ -575,7 +596,9 @@ export default {
         AD: "",
         IUNIT: "",
         KARTTIPI: "",
-        SON_KUL: 0
+        SON_KUL: 0,
+        ORT_GUN: 0,
+        REFTEXT01: ""
       };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
@@ -626,6 +649,9 @@ export default {
                 this.stoklar.AD2 = satir[0].AD2;
                 this.stoklar.KARTTIPI = satir[0].KARTTIPI;
                 this.stoklar.SON_KUL = satir[0].SON_KUL;
+                this.stoklar.ORT_GUN = satir[0].ORT_GUN;
+                this.stoklar.REFTEXT01 = satir[0].REFTEXT01;
+
                 this.stoklar.CODETYPE = satir[0].CODETYPE;
                 this.stoklar.IUNIT = satir[0].IUNIT;
 
@@ -690,6 +716,12 @@ export default {
       }
       if (this.stoklar.SON_KUL == "" || this.stoklar.SON_KUL == null) {
         this.stoklar.SON_KUL = 0;
+      }
+      if (this.stoklar.ORT_GUN == "" || this.stoklar.ORT_GUN == null) {
+        this.stoklar.ORT_GUN = 0;
+      }
+      if (this.stoklar.REFTEXT01 == "" || this.stoklar.REFTEXT01 == null) {
+        this.stoklar.REFTEXT01 = "";
       }
 
       if (this.stokEkstra.boy == null) {
@@ -774,6 +806,8 @@ export default {
         AD2: this.stoklar.AD2,
         KARTTIPI: this.stoklar.KARTTIPI,
         SON_KUL: this.stoklar.SON_KUL,
+        ORT_GUN: this.stoklar.ORT_GUN,
+        REFTEXT01: this.stoklar.REFTEXT01,
         GK_1: this.grupKOD.GK_1,
         GK_2: this.grupKOD.GK_2,
         GK_3: this.grupKOD.GK_3,

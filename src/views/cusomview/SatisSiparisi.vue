@@ -1,5 +1,5 @@
 <template>
-  <div class>
+  <div>
     <div class="vx-row" style="margin: 0">
       <div class="vx-col w-full sm:w-1/12">
         <div class="vx-row">
@@ -170,7 +170,7 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="margin-top: 5px">
+    <div class="vx-row mt-1">
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
           <vs-input
@@ -222,188 +222,190 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 10px !important">
-      <DxDataGrid
-        id="gridContainer"
-        :data-source="dataSource"
-        :show-borders="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-        :row-alternation-enabled="false"
-        :allow-column-reordering="true"
-        :allow-column-resizing="true"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-        @context-menu-preparing="onContextMenuPreparing"
-        height="80vh"
-      >
-        <DxEditing
-          :allow-updating="true"
-          :allow-adding="false"
-          :allow-deleting="false"
-          mode="cell"
-        />
-        <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
+    <div class="vx-row mt-3">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="false"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
+          height="80vh"
+        >
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+          />
+          <DxPaging :enabled="false" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-        <DxColumnFixing :enabled="true" />
-        <DxColumn
-          caption=" A/K"
-          :fixed="true"
-          cell-template="settingTemplate"
-          :width="80"
-          id="statu"
-          cssClass="ColumnsColor"
-        />
-        <template #settingTemplate="{ data }">
-          <div class="vx-row w-full" style="padding: 0px; margin: 0px">
-            <div class="w-full" style="padding: 0px; margin: 0px">
-              <vs-select
-                style="padding: 0px; margin: 0px"
-                autocomplete
-                class="w-full"
-                v-model="data.data.ACIKKAPALI"
-                @change="satirstatuSec(data.data)"
-              >
-                <vs-select-item :value="'A'" text="A" />
-                <vs-select-item :value="'K'" text="K" />
-              </vs-select>
+          <DxColumnFixing :enabled="true" />
+          <DxColumn
+            caption=" A/K"
+            :fixed="true"
+            cell-template="settingTemplate"
+            :width="80"
+            id="statu"
+            cssClass="ColumnsColor"
+          />
+          <template #settingTemplate="{ data }">
+            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
+              <div class="w-full" style="padding: 0px; margin: 0px">
+                <vs-select
+                  style="padding: 0px; margin: 0px"
+                  autocomplete
+                  class="w-full"
+                  v-model="data.data.ACIKKAPALI"
+                  @change="satirstatuSec(data.data)"
+                >
+                  <vs-select-item :value="'A'" text="A" />
+                  <vs-select-item :value="'K'" text="K" />
+                </vs-select>
+              </div>
             </div>
-          </div>
-        </template>
+          </template>
 
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="true"
-        ></DxColumn>
+          <DxColumn
+            :width="120"
+            data-field="KOD"
+            caption="Stok Kodu"
+            :allow-editing="false"
+            :visible="true"
+          ></DxColumn>
 
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          cssClass="ColumnsColor"
-          data-field="NOTE0"
-          caption="Açıklama"
-          :allow-editing="true"
-        />
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn
+            cssClass="ColumnsColor"
+            data-field="NOTE0"
+            caption="Açıklama"
+            :allow-editing="true"
+          />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="120"
+            data-field="SF_MIKTAR"
+            caption="Miktar"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+          ></DxColumn>
 
-        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="90"
-          data-field="OR_FIYAT"
-          format="#,##0.####"
-          alignment="right"
-          data-type="number"
-          caption="Birim Fiyat"
-        />
-        <DxColumn
-          :width="80"
-          data-field="OR_TUTAR"
-          format="#,##0.##"
-          alignment="right"
-          data-type="number"
-          caption="Tutar"
-          :allow-editing="false"
-          :calculate-cell-value="orTutarHesapla"
-        />
+          <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="90"
+            data-field="OR_FIYAT"
+            format="#,##0.####"
+            alignment="right"
+            data-type="number"
+            caption="Birim Fiyat"
+          />
+          <DxColumn
+            :width="80"
+            data-field="OR_TUTAR"
+            format="#,##0.##"
+            alignment="right"
+            data-type="number"
+            caption="Tutar"
+            :allow-editing="false"
+            :calculate-cell-value="orTutarHesapla"
+          />
 
-        <DxColumn
-          :width="80"
-          data-field="KUR"
-          format="#,##0.####"
-          alignment="right"
-          data-type="number"
-          caption="Kur"
-          :allow-editing="false"
-        />
+          <DxColumn
+            :width="80"
+            data-field="KUR"
+            format="#,##0.####"
+            alignment="right"
+            data-type="number"
+            caption="Kur"
+            :allow-editing="false"
+          />
 
-        <DxColumn :width="90" data-field="PRICEUNIT" :allow-editing="false" caption="Para Birimi"></DxColumn>
+          <DxColumn :width="90" data-field="PRICEUNIT" :allow-editing="false" caption="Para Birimi"></DxColumn>
 
-        <DxColumn
-          :width="90"
-          data-field="TL_TUTAR"
-          format="#,##0.##"
-          alignment="right"
-          data-type="number"
-          caption="TL Tutar"
-          :allow-editing="false"
-          :calculate-cell-value="tlTutarHesapla"
-        />
+          <DxColumn
+            :width="90"
+            data-field="TL_TUTAR"
+            format="#,##0.##"
+            alignment="right"
+            data-type="number"
+            caption="TL Tutar"
+            :allow-editing="false"
+            :calculate-cell-value="tlTutarHesapla"
+          />
 
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="110"
-          data-field="RTESTARIH"
-          data-type="date"
-          caption="Teslim Tarihi"
-        />
-        <DxColumn
-          :width="120"
-          data-field="KAPANAN"
-          caption="İrsaliye Girişi"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxColumn
-          :width="80"
-          :fixed="true"
-          caption="İşlemler"
-          fixedPosition="right"
-          cellTemplate="KartTemplate"
-        ></DxColumn>
-        <template #KartTemplate="{ data }">
-          <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
-            <vs-button
-              color="danger"
-              @click="removeTip(data)"
-              style="
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="110"
+            data-field="RTESTARIH"
+            data-type="date"
+            caption="Teslim Tarihi"
+          />
+          <DxColumn
+            :width="120"
+            data-field="KAPANAN"
+            caption="İrsaliye Girişi"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+            :allow-editing="false"
+          ></DxColumn>
+          <DxColumn
+            :width="80"
+            :fixed="true"
+            caption="İşlemler"
+            fixedPosition="right"
+            cellTemplate="KartTemplate"
+          ></DxColumn>
+          <template #KartTemplate="{ data }">
+            <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
+              <vs-button
+                color="danger"
+                @click="removeTip(data)"
+                style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
                 width: 40px;
               "
-            >
-              <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
-            </vs-button>
-          </div>
-        </template>
-        <DxSummary>
-          <DxTotalItem
-            column="SF_MIKTAR"
-            value-format="#,##0.###"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
-          />
-          <DxTotalItem
-            column="OR_TUTAR"
-            value-format="#,##0.##"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
-          />
-          <DxTotalItem
-            column="TL_TUTAR"
-            value-format="#,##0.##"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
-          />
-        </DxSummary>
-      </DxDataGrid>
+              >
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+              </vs-button>
+            </div>
+          </template>
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
+        </DxDataGrid>
+      </div>
     </div>
 
     <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">

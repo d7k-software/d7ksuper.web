@@ -1,6 +1,6 @@
 <template>
   <div class>
-    <div class="vx-row" style="margin: 0">
+    <div class="vx-row">
       <div class="vx-col w-full sm:w-1/12">
         <div class="vx-row">
           <div class="vx-col w-full sm:w-6/12">
@@ -116,17 +116,30 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full sm:w-9/12">
-        <div class="vx-row" style="margin: 0 !important">
+      <div class="vx-col w-full sm:w-9/12" style="margin-top:-15px">
+        <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Sipariş No" class="w-full" v-model="STOK46E.EVRAKNO" />
+            <vs-input
+              id="vsinputMethod"
+              disabled
+              label="Sipariş No"
+              class="w-full"
+              v-model="STOK46E.EVRAKNO"
+            />
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Tarih" class="w-full" v-model="STOK46E.TARIHG" />
+            <vs-input
+              id="vsinputMethod"
+              disabled
+              label="Tarih"
+              class="w-full"
+              v-model="STOK46E.TARIHG"
+            />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <label style="color: red">Tedarikçi Seçiniz</label>
+            <label style="color: red;fontSize: 12px">Tedarikçi Seçiniz</label>
             <v-select
+              :style="{ fontSize: '11px', padding:'0px' }"
               @input="musteriCikis()"
               :filterable="false"
               :options="musteriler"
@@ -145,17 +158,24 @@
           </div>
 
           <div class="vx-col w-full lg:w-1/12">
-            <label style="color: red">Kur</label>
-            <vs-input class="w-full" @input="kurCikis()" type="number" v-model="STOK46E.KUR" />
+            <label style="color: red;fontSize: 12px">Kur</label>
+            <vs-input
+              id="vsinputMethod"
+              class="w-full"
+              @input="kurCikis()"
+              type="number"
+              v-model="STOK46E.KUR"
+            />
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <div class="vx-col w-full">
-              <label style="color: red">Para Birimi</label>
+              <label style="color: red;fontSize: 12px">Para Birimi</label>
               <vs-select
+                id="vsselectMethod"
                 autocomplete
                 class="w-full"
                 v-model="STOK46E.PRICEUNIT"
-                @change="parabirimDegis()"
+                @input="parabirimDegis()"
               >
                 <vs-select-item
                   :key="index"
@@ -167,13 +187,43 @@
             </div>
           </div>
         </div>
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-input
+              id="vsinputMethod"
+              label="Nakliye Koşulları"
+              class="w-full"
+              v-model="STOK46E.NAKLIYEKOSULLARI"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-input id="vsinputMethod" label="Vade Gün" class="w-full" v-model="STOK46E.VADE" />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <label style="color: red;fontSize: 12px">Ödeme Türü</label>
+            <vs-select
+              id="vsselectMethod"
+              autocomplete
+              v-model="STOK46E.ODEMETURUKOD"
+              class="w-full"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.AD"
+                v-for="(item, index) in odemeTurleri"
+              />
+            </vs-select>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="vx-row w-full" style="margin-top: 5px">
+    <div class="vx-row mt-0">
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
           <vs-input
+            id="vsinputMethod"
             v-model="STOK46E.SIPLEILGILINOTLAR_1"
             label="Not 1"
             class="w-full"
@@ -184,6 +234,7 @@
       <div class="vx-col sm:w-4/12 w-full">
         <div class="w-full">
           <vs-input
+            id="vsinputMethod"
             v-model="STOK46E.SIPLEILGILINOTLAR_2"
             label="Not 2"
             class="w-full"
@@ -194,6 +245,7 @@
       <div class="vx-col sm:w-2/12 w-full">
         <div class="w-full">
           <vs-input
+            id="vsinputMethod"
             v-model="STOK46E.SIPIALAN"
             label="Siparişi Alan"
             class="w-full"
@@ -202,204 +254,241 @@
         </div>
       </div>
       <div class="vx-col sm:w-2/12 w-full">
-        <label style="color: red">Siparişi Veren</label>
-        <v-select
-          @input="sipVerenCikis()"
-          :filterable="false"
-          :options="sipialanlar"
-          v-model="secilenSipiVeren"
-          :getOptionLabel="(sipialanlar) => sipialanlar.AD"
-          @search="sipialanonSearch"
-        >
-          <template slot="no-options">Ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["AD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["AD"] }}</div>
-          </template>
-        </v-select>
+        <label style="color: red;fontSize: 12px">Siparişi Veren</label>
+
+        <vs-select autocomplete class="w-full" v-model="STOK46E.SIPIVEREN" id="vsselectMethod">
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in sipiverenler"
+          />
+        </vs-select>
       </div>
     </div>
 
-    <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 10px !important">
-      <DxDataGrid
-        id="gridContainer"
-        :data-source="dataSource"
-        :show-borders="true"
-        :remote-operations="false"
-        column-resizing-mode="widget"
-        :column-min-width="50"
-        :row-alternation-enabled="false"
-        :allow-column-reordering="true"
-        :allow-column-resizing="true"
-        :selected-row-keys="selectedItemKeys"
-        @selection-changed="selectionChanged"
-        @context-menu-preparing="onContextMenuPreparing"
-        height="75vh"
-      >
-        <DxEditing
-          :allow-updating="true"
-          :allow-adding="false"
-          :allow-deleting="false"
-          mode="cell"
-        />
-        <DxPaging :enabled="false" />
-        <DxColumn data-field="ID" caption="ID" :visible="false" />
+    <div class="vx-row mt-2">
+      <div class="vx-col w-full">
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :show-borders="true"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :row-alternation-enabled="false"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :word-wrap-enabled="true"
+          height="75vh"
+          @row-updated="editRecord"
+        >
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+          />
+          <DxPaging :enabled="false" />
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
 
-        <DxColumnFixing :enabled="true" />
-        <DxColumn
-          caption=" A/K"
-          :fixed="true"
-          cell-template="settingTemplate"
-          :width="80"
-          id="statu"
-          cssClass="ColumnsColor"
-        />
-        <template #settingTemplate="{ data }">
-          <div class="vx-row w-full" style="padding: 0px; margin: 0px">
-            <div class="w-full" style="padding: 0px; margin: 0px">
-              <vs-select
-                style="padding: 0px; margin: 0px"
-                autocomplete
-                class="w-full"
-                v-model="data.data.ACIKKAPALI"
-                @change="satirstatuSec(data.data)"
-              >
-                <vs-select-item :value="'A'" text="A" />
-                <vs-select-item :value="'K'" text="K" />
-              </vs-select>
+          <DxColumnFixing :enabled="true" />
+          <DxColumn
+            caption=" A/K"
+            :fixed="true"
+            cell-template="settingTemplate"
+            :width="80"
+            id="statu"
+            cssClass="ColumnsColor"
+          />
+          <template #settingTemplate="{ data }">
+            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
+              <div class="w-full" style="padding: 0px; margin: 0px">
+                <vs-select
+                  style="padding: 0px; margin: 0px"
+                  autocomplete
+                  class="w-full"
+                  v-model="data.data.ACIKKAPALI"
+                  @change="satirstatuSec(data.data)"
+                >
+                  <vs-select-item :value="'A'" text="A" />
+                  <vs-select-item :value="'K'" text="K" />
+                </vs-select>
+              </div>
             </div>
-          </div>
-        </template>
+          </template>
 
-        <DxColumn
-          :width="120"
-          data-field="KOD"
-          caption="Stok Kodu"
-          :allow-editing="false"
-          :visible="true"
-        ></DxColumn>
+          <DxColumn
+            :width="120"
+            data-field="KOD"
+            caption="Stok Kodu"
+            :allow-editing="false"
+            :visible="true"
+          ></DxColumn>
 
-        <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn
-          cssClass="ColumnsColor"
-          data-field="NOTE0"
-          caption="Açıklama"
-          :allow-editing="true"
-        />
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="120"
-          data-field="SF_MIKTAR"
-          caption="Miktar"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-        ></DxColumn>
+          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
+          <DxColumn
+            cssClass="ColumnsColor"
+            data-field="NOTE0"
+            caption="Açıklama"
+            :allow-editing="true"
+          />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="120"
+            data-field="SF_MIKTAR"
+            caption="Miktar"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+          ></DxColumn>
 
-        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="90"
-          data-field="OR_FIYAT"
-          format="#,##0.####"
-          alignment="right"
-          data-type="number"
-          caption="Birim Fiyat"
-        />
-        <DxColumn
-          :width="80"
-          data-field="OR_TUTAR"
-          format="#,##0.##"
-          alignment="right"
-          data-type="number"
-          caption="Tutar"
-          :allow-editing="false"
-          :calculate-cell-value="orTutarHesapla"
-        />
+          <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="90"
+            data-field="OR_FIYAT"
+            format="#,##0.####"
+            alignment="right"
+            data-type="number"
+            caption="Birim Fiyat"
+          />
+          <DxColumn
+            :width="80"
+            data-field="OR_TUTAR"
+            format="#,##0.##"
+            alignment="right"
+            data-type="number"
+            caption="Orj Tutar"
+            :allow-editing="false"
+          />
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="70"
+            data-field="KDV_ORANI"
+            alignment="right"
+            data-type="number"
+            caption="KDV Oranı %"
+          />
+          <DxColumn
+            :width="70"
+            data-field="OR_KDVTUT_EFEKTIF"
+            alignment="right"
+            data-type="number"
+            format="#,##0.####"
+            :allow-editing="false"
+            caption="KDV Tutar"
+          />
+          <DxColumn
+            :width="85"
+            data-field="OR_KDVDAHILTUTAR"
+            alignment="right"
+            data-type="number"
+            format="#,##0.####"
+            :allow-editing="false"
+            caption="KDV Dahil Tutar"
+          />
 
-        <DxColumn
-          :width="80"
-          data-field="KUR"
-          format="#,##0.####"
-          alignment="right"
-          data-type="number"
-          caption="Kur"
-          :allow-editing="false"
-        />
+          <DxColumn
+            :width="90"
+            data-field="TL_TUTAR"
+            format="#,##0.##"
+            alignment="right"
+            data-type="number"
+            caption="TL Tutar"
+            :allow-editing="false"
+          />
 
-        <DxColumn :width="90" data-field="PRICEUNIT" :allow-editing="false" caption="Para Birimi"></DxColumn>
+          <DxColumn
+            :width="80"
+            data-field="KUR"
+            format="#,##0.####"
+            alignment="right"
+            data-type="number"
+            caption="Kur"
+            :allow-editing="false"
+          />
 
-        <DxColumn
-          :width="90"
-          data-field="TL_TUTAR"
-          format="#,##0.##"
-          alignment="right"
-          data-type="number"
-          caption="TL Tutar"
-          :allow-editing="false"
-          :calculate-cell-value="tlTutarHesapla"
-        />
+          <DxColumn :width="90" data-field="PRICEUNIT" :allow-editing="false" caption="Para Birimi"></DxColumn>
 
-        <DxColumn
-          cssClass="ColumnsColor"
-          :width="110"
-          data-field="RTESTARIH"
-          data-type="date"
-          caption="Teslim Tarihi"
-        />
-        <DxColumn
-          :width="120"
-          data-field="KAPANAN"
-          caption="İrsaliye Girişi"
-          alignment="right"
-          format="#,##0.###"
-          data-type="number"
-          :allow-editing="false"
-        ></DxColumn>
-        <DxColumn
-          :width="80"
-          :fixed="true"
-          caption="İşlemler"
-          fixedPosition="right"
-          cellTemplate="KartTemplate"
-        ></DxColumn>
-        <template #KartTemplate="{ data }">
-          <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
-            <vs-button
-              color="danger"
-              @click="removeTip(data)"
-              style="
+          <DxColumn
+            cssClass="ColumnsColor"
+            :width="110"
+            data-field="RTESTARIH"
+            data-type="date"
+            caption="Teslim Tarihi"
+          />
+          <DxColumn
+            :width="120"
+            data-field="KAPANAN"
+            caption="İrsaliye Girişi"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+            :allow-editing="false"
+          ></DxColumn>
+          <DxColumn
+            :width="80"
+            :fixed="true"
+            caption="İşlemler"
+            fixedPosition="right"
+            cellTemplate="KartTemplate"
+          ></DxColumn>
+          <template #KartTemplate="{ data }">
+            <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
+              <vs-button
+                color="danger"
+                @click="removeTip(data)"
+                style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
                 width: 40px;
               "
-            >
-              <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
-            </vs-button>
-          </div>
-        </template>
-        <DxSummary>
-          <DxTotalItem
-            column="OR_TUTAR"
-            value-format="#,##0.##"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
-          />
-          <DxTotalItem
-            column="TL_TUTAR"
-            value-format="#,##0.##"
-            summary-type="sum"
-            display-format="{0}"
-            alignment="right"
-          />
-        </DxSummary>
-      </DxDataGrid>
+              >
+                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+              </vs-button>
+            </div>
+          </template>
+          <DxSummary>
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_KDVDAHILTUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+          </DxSummary>
+        </DxDataGrid>
+      </div>
     </div>
 
-    <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
+    <vs-popup
+      style="z-index:10 !important"
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
       <div class="vx-row mt-3">
         <div class="vx-col w-full lg:w-6/12"></div>
 
@@ -492,7 +581,12 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="fullscreen" title="Talepler" :active.sync="talepPopup">
+    <vs-popup
+      style="z-index:10 !important"
+      class="fullscreen"
+      title="Talepler"
+      :active.sync="talepPopup"
+    >
       <div class="vx-row">
         <div class="vx-col w-full lg:w-10/12"></div>
         <div class="vx-col w-full lg:w-2/12">
@@ -616,6 +710,25 @@
         <div class="vx-col sm:w-1/2 w-full">
           <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      style="z-index:100 !important"
+      class="holamundo"
+      title="Ürün Resmi"
+      height="auto"
+      :active.sync="popupImage"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full flex justify-center">
+          <img
+            :src="getImageUrl(Image)"
+            @error="setDefaultIcon"
+            style="height:auto;max-height:600px"
+          />
+        </div>
+        <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
     </vs-popup>
   </div>
@@ -763,6 +876,7 @@ export default {
       talepPopup: false,
       popupAdd: false,
       silPopup: false,
+      odemeTurleri: [],
       STOK46E: {
         EVRAKNO: "",
         TARIH: "",
@@ -773,8 +887,11 @@ export default {
         SIPLEILGILINOTLAR_2: "",
         SIPIALAN: "",
         SIPIVEREN: "",
-        PRICEUNIT: "",
-        KUR: 0
+        PRICEUNIT: "TL",
+        KUR: 1,
+        NAKLIYEKOSULLARI: "",
+        VADE: 0,
+        ODEMETURUKOD: ""
       },
       STOK46T: [
         {
@@ -801,7 +918,7 @@ export default {
       oncekievrakno: "",
       musteriler: [],
       urunler: [],
-      sipialanlar: [],
+      sipiverenler: [],
       selected: "",
       kriterler: {
         barkod: "",
@@ -812,10 +929,7 @@ export default {
       secilenMusteri: null,
       secilenUrun: null,
       secilenSipiVeren: null,
-      selectedItemKeys: [],
-      selectionChanged: data => {
-        this.selectedItemKeys = data.selectedRowKeys;
-      },
+
       urunsearchInput: "",
       rowCount: 0,
       selectedRows: [],
@@ -824,18 +938,34 @@ export default {
           data: null,
           key: "ID"
         })
-      })
+      }),
+      Image: "",
+      popupImage: false
     };
   },
   watch: {
     urunsearchInput(newVal) {
-      if (newVal.length > 4) {
+      if (newVal.length > 3) {
         this.urunsearch(newVal);
         //this.urunsearchInput = "";
       }
     }
   },
   methods: {
+    async viewImage(image) {
+      this.popupImage = true;
+      this.Image = image;
+    },
+    async editRecord(e) {
+      var satir = e.data;
+      satir.OR_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT;
+
+      satir.OR_KDVTUT_EFEKTIF = (satir.KDV_ORANI * satir.OR_TUTAR) / 100;
+      satir.OR_KDVDAHILTUTAR =
+        (satir.KDV_ORANI * satir.OR_TUTAR) / 100 + satir.OR_TUTAR;
+
+      satir.TL_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT * satir.KUR;
+    },
     async SelectProduct(e) {
       var satirlar = e.selectedRowsData;
       for (var i = 0; i < satirlar.length; i++) {
@@ -941,34 +1071,6 @@ export default {
         this.dataSource.reload();
       }
     },
-    async musteriCikis() {
-      this.STOK46E.CH_KODU = this.secilenMusteri.KOD;
-      this.STOK46E.CH_KODU_AD = this.secilenMusteri.AD;
-      this.STOK46E.PRICEUNIT = this.secilenMusteri.PRICEUNIT;
-      var tarih =
-        this.STOK46E.TARIH == ""
-          ? moment(new Date()).format("YYYY/MM/DD")
-          : this.STOK46E.TARIH;
-
-      this.kuruBul(tarih, this.STOK46E.PRICEUNIT);
-    },
-    async kuruBul(tarih, parabirimi) {
-      //console.log(tarih, parabirimi);
-      var kriterler1 = {
-        metin1: tarih,
-        metin2: parabirimi,
-        queryKey: "BuGununKurunuGetir"
-      };
-      await this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
-        .then(response => {
-          var degerT = JSON.parse(response.data.data.dataJson);
-          this.STOK46E.KUR = degerT[0].KUR;
-        });
-    },
-    async sipVerenCikis() {
-      this.STOK46E.SIPIVEREN = this.secilenSipiVeren.AD;
-    },
 
     async talepler() {
       this.$vs.loading();
@@ -1016,7 +1118,10 @@ export default {
           NOTE0: "",
           TRNUM: "",
           SRNUM: "",
-          KAPANAN: 0
+          KAPANAN: 0,
+          KDV_ORANI: 10,
+          OR_KDVTUT_EFEKTIF: 0,
+          OR_KDVDAHILTUTAR: 0
         });
       });
       this.dataSource.reload();
@@ -1028,36 +1133,51 @@ export default {
     onSelectionChanged({ selectedRowKeys, selectedRowsData }) {
       this.seciliTalepler = selectedRowsData;
     },
-    parabirimDegis() {
-      this.dataSource.store()._array.forEach(s => {
-        s.PRICEUNIT = this.STOK46E.PRICEUNIT;
-      });
+    async parabirimDegis() {
+      var tarih =
+        this.STOK46E.TARIH == ""
+          ? moment(new Date()).format("YYYY/MM/DD")
+          : this.STOK46E.TARIH;
+      var kriterler1 = {
+        metin1: tarih,
+        metin2: this.STOK46E.PRICEUNIT,
+        queryKey: "BuGununKurunuGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(response => {
+          var degerT = JSON.parse(response.data.data.dataJson);
+          this.STOK46E.KUR = degerT[0].KUR;
+          var satirlar = this.dataSource.store()._array;
+          for (var i = 0; i < satirlar.length; i++) {
+            var satir = satirlar[i];
+            satir.PRICEUNIT = this.STOK46E.PRICEUNIT;
+            satir.KUR = degerT[0].KUR;
+            satir.OR_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT;
+            satir.OR_KDVTUT_EFEKTIF = (satir.KDV_ORANI * satir.OR_TUTAR) / 100;
+            satir.OR_KDVDAHILTUTAR =
+              (satir.KDV_ORANI * satir.OR_TUTAR) / 100 + satir.OR_TUTAR;
+            satir.TL_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT * satir.KUR;
+          }
+        });
     },
     kurCikis() {
-      this.dataSource.store()._array.forEach(s => {
-        s.KUR = this.STOK46E.KUR;
-      });
-    },
-
-    orTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT;
-    },
-    tlTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT * row.KUR;
-    },
-    iskontoluTutarHesapla(row) {
-      return row.SF_MIKTAR * row.OR_FIYAT - row.OR_TISKONTO_1;
-    },
-    bakiyeHesapla(row) {
-      return row.SF_MIKTAR - row.SEVK_MIKTAR;
+      var satirlar = this.dataSource.store()._array;
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        satir.KUR = this.STOK46E.KUR;
+        satir.OR_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT;
+        satir.OR_KDVTUT_EFEKTIF = (satir.KDV_ORANI * satir.OR_TUTAR) / 100;
+        satir.OR_KDVDAHILTUTAR =
+          (satir.KDV_ORANI * satir.OR_TUTAR) / 100 + satir.OR_TUTAR;
+        satir.TL_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT * satir.KUR;
+      }
     },
 
     async getParaBirimleri() {
       if (this.parabirimleri == null) {
         this.kriterler1 = {
-          metin1: "GECOUST",
-          metin2: "*PUNIT",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "ParaBirimleriniGetir"
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1078,7 +1198,7 @@ export default {
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSourceIcSatinAlma"
+        queryKey: "CarikodAdSource"
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -1087,24 +1207,70 @@ export default {
           loading(false);
         });
     },
-
-    sipialanonSearch(search, loading) {
-      if (search.length >= 4) {
-        loading(true);
-        this.sipialansearch(loading, search, this);
+    async musteriCikis() {
+      this.STOK46E.CH_KODU = this.secilenMusteri.KOD;
+      this.STOK46E.CH_KODU_AD = this.secilenMusteri.AD;
+      this.STOK46E.PRICEUNIT = this.secilenMusteri.PRICEUNIT;
+      await this.ekBilgileriGetir(this.STOK46E.CH_KODU);
+      await this.kuruBul(this.STOK46E.PRICEUNIT);
+    },
+    async kuruBul(parabirimi) {
+      var tarih =
+        this.STOK46E.TARIH == ""
+          ? moment(new Date()).format("YYYY/MM/DD")
+          : this.STOK46E.TARIH;
+      if (parabirimi == "TL") {
+        this.STOK46E.KUR = 1;
+      } else {
+        if (this.STOK46E.KUR == 1 || this.STOK46E.KUR == 0) {
+          var kriterler1 = {
+            metin1: tarih,
+            metin2: parabirimi,
+            queryKey: "BuGununKurunuGetir"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+            .then(response => {
+              var degerT = JSON.parse(response.data.data.dataJson);
+              this.STOK46E.KUR = degerT[0].KUR;
+            });
+        }
       }
     },
-    sipialansearch(loading, search, vm) {
+    async ekBilgileriGetir(tedarikci) {
+      var kriterler1 = {
+        metin1: tedarikci,
+        queryKey: "CariEkBilgileriGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then(response => {
+          var degerT = JSON.parse(response.data.data.dataJson);
+
+          if (degerT.length > 0) {
+            this.STOK46E.VADE = degerT[0].VADE;
+            this.STOK46E.PRICEUNIT = degerT[0].PRICEUNIT;
+            this.STOK46E.ODEMETURUKOD = degerT[0].ODEMETURUKOD;
+          } else {
+            notify(
+              "Tedarikçiye ait ödeme türü ve para birimi bulunamadı..!",
+              "warning",
+              4000
+            );
+          }
+        });
+    },
+
+    async getPersoneller() {
       this.kriterler1 = {
-        metin1: search,
         queryKey: "Pers00AdSource"
       };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
-          vm.sipialanlar = JSON.parse(res.data.data.dataJson);
-          loading(false);
-        });
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.sipiverenler = JSON.parse(response.data.data.dataJson);
     },
     async yeniSiparis() {
       this.EkranTemizle();
@@ -1150,6 +1316,12 @@ export default {
         );
         return;
       }
+      if (
+        this.STOK46E.NAKLIYEKOSULLARI == "" ||
+        this.STOK46E.NAKLIYEKOSULLARI == null
+      ) {
+        this.STOK46E.NAKLIYEKOSULLARI = "";
+      }
 
       var satirdata = this.dataSource.store()._array;
       for (let i = 0; i < satirdata.length; i++) {
@@ -1188,6 +1360,9 @@ export default {
           TRNUM: or.TRNUM,
           SRNUM: or.SRNUM,
           NOTE0: or.NOTE0,
+          OR_KDVDAHILTUTAR: or.OR_KDVDAHILTUTAR,
+          KDV_ORANI: or.KDV_ORANI,
+          OR_KDVTUT_EFEKTIF: or.OR_KDVTUT_EFEKTIF,
           ID: or.ID
         };
         req.push(reqItem);
@@ -1215,11 +1390,14 @@ export default {
             : this.STOK46E.SIPLEILGILINOTLAR_2,
         SIPIALAN: this.STOK46E.SIPIALAN == "" ? " " : this.STOK46E.SIPIALAN,
         SIPIVEREN: this.STOK46E.SIPIVEREN,
+        NAKLIYEKOSULLARI: this.STOK46E.NAKLIYEKOSULLARI,
         TARIH: this.STOK46E.TARIH,
         CH_KODU: this.STOK46E.CH_KODU,
         CH_KODU_AD: this.STOK46E.CH_KODU_AD,
         PRICEUNIT: this.STOK46E.PRICEUNIT,
         KUR: this.STOK46E.KUR,
+        ODEMETURUKOD: this.STOK46E.ODEMETURUKOD,
+        VADE: this.STOK46E.VADE,
         data: req
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1331,10 +1509,14 @@ export default {
         KOD: ""
       };
       this.STOK46E.SIPIVEREN = "";
+      this.STOK46E.NAKLIYEKOSULLARI = "";
+
+      this.STOK46E.VADE = 0;
+      this.STOK46E.ODEMETURUKOD = "";
       this.STOK46E.TARIH = "";
       this.STOK46E.TARIHG = "";
-      this.STOK46E.KUR = 0;
-      this.STOK46E.PRICEUNIT = null;
+      this.STOK46E.KUR = 1;
+      this.STOK46E.PRICEUNIT = "TL";
       this.STOK46E.CH_KODU = "";
       this.STOK46E.CH_KODU_AD = "";
       this.STOK46E.SIPIALAN = "";
@@ -1466,6 +1648,7 @@ export default {
                 AD: evrak[0].SIPIVEREN,
                 KOD: evrak[0].SIPIVEREN
               };
+              this.STOK46E.NAKLIYEKOSULLARI = evrak[0].NAKLIYEKOSULLARI;
               this.STOK46E.SIPIALAN = evrak[0].SIPIALAN;
               this.STOK46E.SIPIVEREN = evrak[0].SIPIVEREN;
               // console.log(evrak[0]);
@@ -1477,6 +1660,9 @@ export default {
               this.STOK46E.SIPLEILGILINOTLAR_2 = evrak[0].SIPLEILGILINOTLAR_2;
               this.STOK46E.CH_KODU = evrak[0].CH_KODU;
               this.STOK46E.CH_KODU_AD = evrak[0].CH_KODU_AD;
+
+              this.STOK46E.ODEMETURUKOD = evrak[0].ODEMETURUKOD;
+              this.STOK46E.VADE = evrak[0].VADE;
 
               //  console.log(evrak);
               var kriterler1 = {
@@ -1521,7 +1707,6 @@ export default {
 
     // yeni satır ürün eklediği yer
     async popupUrunGoster() {
-      console.log(this.selectedRows);
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
@@ -1543,7 +1728,10 @@ export default {
           NOTE0: "",
           TRNUM: "",
           SRNUM: "",
-          KAPANAN: 0
+          KAPANAN: 0,
+          KDV_ORANI: 10,
+          OR_KDVTUT_EFEKTIF: 0,
+          OR_KDVDAHILTUTAR: 0
         });
       }
 
@@ -1557,10 +1745,23 @@ export default {
     async evrakYazdir() {
       // console.log(this.STOK46E);
       // console.log(this.dataSource.store()._array);
+    },
+    async getOdemeTurleri() {
+      this.kriterler1 = {
+        queryKey: "TexCariKartTanimlariOdemeTuruGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.odemeTurleri = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
+    this.getOdemeTurleri();
     this.getParaBirimleri();
+    this.getPersoneller();
     var self = this;
     emitter.on("EvragiYukleSTOK46", function(evrakno) {
       self.EvrakYukle(evrakno, "");
@@ -1582,4 +1783,17 @@ export default {
 }
 </style>
 
- 
+<style  >
+#selectMethod {
+  font-size: 11px;
+  padding: 0px;
+  margin: 0px;
+}
+#vsselectMethod {
+  font-size: 11px;
+}
+#vsinputMethod {
+  font-size: 14px !important;
+  padding: 7px !important;
+}
+</style>

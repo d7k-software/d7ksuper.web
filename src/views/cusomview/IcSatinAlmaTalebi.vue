@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full lg:w-2/12">
+    <div class="vx-row">
+      <div class="vx-col w-full lg:w-1/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
@@ -43,12 +43,12 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row" style>
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="success"
-              class="lg:w-full"
+              class="w-full"
               style="height: 83px; padding: 0"
               @click="yeniSiparis"
             >
@@ -59,7 +59,7 @@
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="orange"
-              class="lg:w-full"
+              class="w-full"
               style="height: 83px; padding: 0"
               @click="satirEkle('')"
             >
@@ -70,7 +70,7 @@
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="success"
-              class="lg:w-full"
+              class="w-full"
               style="height: 83px; padding: 0"
               @click="kaydet"
             >
@@ -81,7 +81,7 @@
           <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
             <vs-button
               color="danger"
-              class="lg:w-full"
+              class="w-full"
               style="height: 83px !important; padding: 0"
               @click="EvrakSil"
             >
@@ -91,10 +91,11 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-7/12" style="padding: 0 !important">
-        <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
+      <div class="vx-col w-full lg:w-9/12" style="margin-top:-10px">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-3/12">
             <vs-input
+              id="vsinputMethod"
               disabled
               label="Talep No"
               class="w-full"
@@ -103,15 +104,12 @@
             />
           </div>
 
-          <div class="vx-col w-full lg:w-3/12" style="margin-left: 1% !important">
+          <div class="vx-col w-full lg:w-4/12">
             <div class="w-full">
               <span style="font-size: 12px; margin-left: 3px" class="text-danger">Talep Eden Bölüm</span>
             </div>
             <div class="w-full">
-              <vx-input-group
-                class="mb-base"
-                prependClasses="border border-solid border-grey border-r-0"
-              >
+              <vx-input-group prependClasses="border border-solid border-grey border-r-0">
                 <template slot="prepend">
                   <div class="prepend-text">
                     <a
@@ -131,6 +129,7 @@
                   </div>
                 </template>
                 <vs-select
+                  id="vsselectMethod"
                   :options="talepEdenBolum"
                   autocomplete
                   class="selectExample"
@@ -149,151 +148,110 @@
             </div>
           </div>
 
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-5/12">
             <div class="vx-col w-full">
-              <h5
-                style="font-size: 12px; margin-top: 7px; margin-left: 5px"
-                class="text-danger"
-              >Talep Eden Personel</h5>
+              <label style="color: red;fontSize: 12px">Talep Eden Personel</label>
             </div>
             <v-select
-              label="AD"
+              id="selectMethod"
               :filterable="false"
               :options="personeller"
               v-model="secilenPersonel"
               :getOptionLabel="(personeller) => personeller.AD"
               @search="personelonSearch"
             >
-              <!-- secilenMusteri  -->
               <template slot="no-options">Personel ara..</template>
               <template slot="option" slot-scope="option">
-                <div class="d-center">{{ option["AD"] }}</div>
+                <div class="d-center m-0">{{option["KOD"]+' - '+ option["AD"] }}</div>
               </template>
               <template slot="selected-option" slot-scope="option">
-                <div class="selected d-center">{{ option["AD"] }}</div>
+                <div class="selected d-center m-0">{{ option["KOD"]+' - '+ option["AD"]}}</div>
               </template>
             </v-select>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="vx-row sm:w-12/12 w-full" style="margin-top: 15px">
-      <div class="vx-col sm:w-3/12 w-full" style="margin: 0px">
-        <div class="vx-col w-full">
-          <span>Not 1</span>
-        </div>
-        <div class="w-full">
-          <vs-input v-model="STOK47E.SIPLEILGILINOTLAR_1" label class="w-full" autocomplete="nope" />
-        </div>
-      </div>
-      <div class="vx-col sm:w-3/12 w-full" style="margin: 0px">
-        <div class="vx-col w-full">
-          <span>Not 2</span>
-        </div>
-        <div class="w-full">
-          <vs-input v-model="STOK47E.SIPLEILGILINOTLAR_2" label class="w-full" autocomplete="nope" />
-        </div>
-      </div>
-      <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
-        <div class="w-full">
-          <span style="font-size: 12px; margin-left: 3px">Grup Kodu 1</span>
-        </div>
-        <div class="w-full">
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-          >
-            <template slot="prepend">
-              <div class="prepend-text">
-                <a
-                  href="#"
-                  @click="
+        <div class="vx-row">
+          <div class="vx-col sm:w-4/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 1</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group prependClasses="border border-solid border-grey border-r-0">
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                     popupAc('GRUP KODLARI 1', 'GECOUST', 'S47GK1', talepCinsi)
                   "
-                  class="flex items-center text-sm"
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  id="vsselectMethod"
+                  :options="talepCinsi"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKodlar.GK_1"
+                  width="100%"
                 >
-                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                </a>
-              </div>
-            </template>
-            <vs-select
-              :options="talepCinsi"
-              autocomplete
-              class="selectExample"
-              label
-              v-model="grupKodlar.GK_1"
-              width="100%"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.AD"
-                v-for="(item, index) in talepCinsi"
-              />
-            </vs-select>
-          </vx-input-group>
-        </div>
-      </div>
-      <div class="vx-col sm:w-2/12 w-full">
-        <div class="w-full">
-          <span style="font-size: 12px; margin-left: 3px">Grup Kodu 2</span>
-        </div>
-        <div class="w-full">
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-          >
-            <template slot="prepend">
-              <div class="prepend-text">
-                <a
-                  href="#"
-                  @click="
-                    popupAc(
-                      'GRUP KODLARI 2',
-                      'GECOUST',
-                      'S47GK2',
-                      satinAlmaSorumlu
-                    )
-                  "
-                  class="flex items-center text-sm"
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.AD"
+                    v-for="(item, index) in talepCinsi"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+          <div class="vx-col sm:w-4/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px">Grup Kodu 2</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group prependClasses="border border-solid border-grey border-r-0">
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a href="#" class="flex items-center text-sm">
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  id="vsselectMethod"
+                  :options="satinAlmaSorumlu"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKodlar.GK_2"
+                  width="100%"
                 >
-                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                </a>
-              </div>
-            </template>
-            <vs-select
-              :options="satinAlmaSorumlu"
-              autocomplete
-              class="selectExample"
-              label
-              v-model="grupKodlar.GK_2"
-              width="100%"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD"
-                v-for="(item, index) in satinAlmaSorumlu"
-              />
-            </vs-select>
-          </vx-input-group>
-        </div>
-      </div>
-      <div class="vx-col sm:w-2/12 w-full">
-        <div class="w-full">
-          <span style="font-size: 12px; margin-left: 3px" class>Grup Kodu 3</span>
-        </div>
-        <div class="w-full">
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-          >
-            <template slot="prepend">
-              <div class="prepend-text">
-                <a
-                  href="#"
-                  @click="
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in satinAlmaSorumlu"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+          <div class="vx-col sm:w-4/12 w-full">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class>Grup Kodu 3</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group prependClasses="border border-solid border-grey border-r-0">
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                     popupAc(
                       'GRUP KODLARI 3',
                       'GECOUST',
@@ -301,32 +259,66 @@
                       satinAlmaTalebi
                     )
                   "
-                  class="flex items-center text-sm"
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  id="vsselectMethod"
+                  :options="satinAlmaTalebi"
+                  autocomplete
+                  class="selectExample"
+                  v-model="grupKodlar.GK_3"
+                  width="100%"
                 >
-                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                </a>
-              </div>
-            </template>
-            <vs-select
-              :options="satinAlmaTalebi"
-              autocomplete
-              class="selectExample"
-              v-model="grupKodlar.GK_3"
-              width="100%"
-            >
-              <vs-select-item
-                :key="index"
-                :value="item.KOD"
-                :text="item.KOD"
-                v-for="(item, index) in satinAlmaTalebi"
-              />
-            </vs-select>
-          </vx-input-group>
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in satinAlmaTalebi"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="vx-row">
+    <div class="vx-row mt-0">
+      <div class="vx-col sm:w-6/12 w-full">
+        <div class="vx-col w-full">
+          <span style="font-size: 12px; margin-left: 3px">Not 1</span>
+        </div>
+        <div class="w-full">
+          <vs-input
+            id="vsinputMethod"
+            v-model="STOK47E.SIPLEILGILINOTLAR_1"
+            label
+            class="w-full"
+            autocomplete="nope"
+          />
+        </div>
+      </div>
+      <div class="vx-col sm:w-6/12 w-full">
+        <div class="vx-col w-full">
+          <span style="font-size: 12px; margin-left: 3px">Not 2</span>
+        </div>
+        <div class="w-full">
+          <vs-input
+            id="vsinputMethod"
+            v-model="STOK47E.SIPLEILGILINOTLAR_2"
+            label
+            class="w-full"
+            autocomplete="nope"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="vx-row mt-2">
       <div class="vx-col w-full">
         <DxDataGrid
           id="gridContainer"
@@ -430,7 +422,12 @@
       @veridegisimiemit="veridegisimi"
     />
 
-    <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
+    <vs-popup
+      style="z-index:10 !important"
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
       <div class="vx-row mt-3">
         <div class="vx-col w-full lg:w-6/12"></div>
 
@@ -521,6 +518,25 @@
             <DxColumn :width="90" data-field="GK_3_AD" :allow-editing="false" caption="GK3"></DxColumn>
           </DxDataGrid>
         </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      style="z-index:100 !important"
+      class="holamundo"
+      title="Ürün Resmi"
+      height="auto"
+      :active.sync="popupImage"
+    >
+      <div class="vx-row">
+        <div class="vx-col sm:w-3/12 w-full"></div>
+        <div class="vx-col sm:w-6/12 w-full flex justify-center">
+          <img
+            :src="getImageUrl(Image)"
+            @error="setDefaultIcon"
+            style="height:auto;max-height:600px"
+          />
+        </div>
+        <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
     </vs-popup>
   </div>
@@ -709,6 +725,7 @@ export default {
         kodAdSource: {}
       },
       options: [],
+      teslimatYerleri: [],
       languages: lang,
       secilenPersonel: null,
       secilenUrun: null,
@@ -722,18 +739,24 @@ export default {
           data: null,
           key: "ID"
         })
-      })
+      }),
+      Image: "",
+      popupImage: false
     };
   },
   watch: {
     urunsearchInput(newVal) {
-      if (newVal.length > 4) {
+      if (newVal.length > 3) {
         this.urunsearch(newVal);
         //this.urunsearchInput = "";
       }
     }
   },
   methods: {
+    async viewImage(image) {
+      this.popupImage = true;
+      this.Image = image;
+    },
     async onSelectionChanged(e) {
       var satirlar = e.selectedRowsData;
       for (var i = 0; i < satirlar.length; i++) {
@@ -948,6 +971,7 @@ export default {
                 AD: satirlar[i].AD,
                 AD2: satirlar[i].AD2,
                 SON_KUL: satirlar[i].SON_KUL,
+                ORT_GUN: satirlar[i].ORT_GUN,
                 IUNIT: satirlar[i].IUNIT,
                 GK_1_AD: satirlar[i].GK_1_AD,
                 GK_2_AD: satirlar[i].GK_2_AD,
@@ -1340,14 +1364,17 @@ export default {
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-
+        if (or.ORT_GUN == 0) {
+          or.ORT_GUN = 3;
+        }
+        const newDate = this.addDays(new Date(), or.ORT_GUN);
         this.dataSource.store().insert({
           EVRAKNO: "",
           ACIKKAPALI: "A",
           KOD: or.KOD,
           KOD_STOK00_AD: or.AD,
           SF_MIKTAR: 0,
-          RTALEPEDILENTESTARIH: this.formatDate(new Date()),
+          RTALEPEDILENTESTARIH: this.formatDate(newDate),
           SF_SF_UNIT: or.IUNIT,
           NOTE0: ""
         });
@@ -1359,6 +1386,11 @@ export default {
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
+    },
+    addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
     }
   },
   created() {
@@ -1378,5 +1410,19 @@ export default {
 }
 .ColumnsAutomatic2 {
   color: #303030;
+}
+</style>
+<style  >
+#selectMethod {
+  font-size: 11px;
+  padding: 0px;
+  margin: 0px;
+}
+#vsselectMethod {
+  font-size: 11px;
+}
+#vsinputMethod {
+  font-size: 14px !important;
+  padding: 7px !important;
 }
 </style>

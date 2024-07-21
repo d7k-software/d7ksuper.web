@@ -520,8 +520,8 @@
               <vs-input
                 class="w-full"
                 type="number"
-                v-model="genelGiderler.dtsMakbuzu"
-                label="DTS Makbuzu TL"
+                v-model="genelGiderler.geciciGuvenlik"
+                label="Geçici Kabul Güvenlik Bedeli TL"
               ></vs-input>
             </div>
           </div>
@@ -530,8 +530,8 @@
               <vs-input
                 class="w-full"
                 type="number"
-                v-model="genelGiderler.geciciGuvenlik"
-                label="Geçici Kabul Güvenlik Bedeli TL"
+                v-model="genelGiderler.dtsMakbuzu"
+                label="Diğer"
               ></vs-input>
             </div>
           </div>
@@ -917,7 +917,7 @@ export default {
         ardiyeAktarma: 0,
         tamTespit: 0,
         gozetimDenetim: 0,
-        dtsMakbuzu: 0,
+        dtsMakbuzu: 0, // önceden dts makbuzu diye geçiyordu artık sadece toplam diger giderler
         geciciGuvenlik: 0
       },
       yurticiGiderler: {

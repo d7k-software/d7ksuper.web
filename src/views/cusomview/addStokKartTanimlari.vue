@@ -91,6 +91,7 @@
 
           <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
           <DxColumn data-field="AD2" caption="Stok Adı2" :width="160" :allow-editing="false" />
+          <DxColumn data-field="REFTEXT01" caption="Ing Ad" :width="160" :allow-editing="false" />
           <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
           <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
           <DxColumn data-field="SON_KUL" caption="SKT" />
@@ -99,6 +100,7 @@
           <DxColumn width="160px" data-field="GK_3_AD" caption="Grup Kodu 3" alignment="left" />
           <DxColumn width="160px" data-field="GK_4_AD" caption="Grup Kodu 4" alignment="left" />
           <DxColumn width="160px" data-field="GK_5_AD" caption="Grup Kodu 5" alignment="left" />
+          <DxColumn data-field="ORT_GUN" caption="Ort Gün" alignment="left" />
           <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
           <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
 
@@ -181,354 +183,376 @@
     />
 
     <vs-popup fullscreen title="Stok Kartı Düzenle" :active.sync="popupOpen" height="auto">
-      <div class="vx-row">
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            :options="codetypelar"
-            width="100%"
-            autocomplete
-            label="A/D"
-            v-model="stoklar.CODETYPE"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD"
-              v-for="(item, index) in codetypelar"
-            />
-          </vs-select>
-        </div>
-
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            autocomplete
-            label="Birim"
-            v-model="stoklar.IUNIT"
-            :options="Iunit"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD"
-              v-for="(item, index) in Iunit"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select
-            class="w-full"
-            autocomplete
-            label="Kart Tipi"
-            v-model="stoklar.KARTTIPI"
-            :options="cardTypes"
-          >
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD +' - '+ item.AD"
-              v-for="(item, index) in cardTypes"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-select autocomplete class="w-full" label="SKT" v-model="stoklar.SON_KUL">
-            <vs-select-item
-              :key="index"
-              :value="item.KOD"
-              :text="item.KOD +' - '+ item.AD"
-              v-for="(item, index) in sktBilgileri"
-            />
-          </vs-select>
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col sm:w-1/5 w-full">
-          <vs-input
-            class="w-full"
-            placeholder="KOD"
-            label="Stok Kodu"
-            :disabled="stokKoduDisable == true"
-            v-model="stoklar.KOD"
-          />
-        </div>
-        <div class="vx-col sm:w-2/5 w-full">
-          <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
-        </div>
-        <div class="vx-col sm:w-2/5 w-full">
-          <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
-        </div>
-      </div>
-      <!-- grup kodları -->
-      <div class="vx-row mt-6">
-        <!--grup kodu 1 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
-          </div>
-          <div class="w-full">
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
+      <vs-card>
+        <div class="vx-row">
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-select
+              class="w-full"
+              :options="codetypelar"
+              width="100%"
+              autocomplete
+              label="A/D"
+              v-model="stoklar.CODETYPE"
             >
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in codetypelar"
+              />
+            </vs-select>
+          </div>
+
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-select
+              class="w-full"
+              autocomplete
+              label="Birim"
+              v-model="stoklar.IUNIT"
+              :options="Iunit"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in Iunit"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-select
+              class="w-full"
+              autocomplete
+              label="Kart Tipi"
+              v-model="stoklar.KARTTIPI"
+              :options="cardTypes"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD +' - '+ item.AD"
+                v-for="(item, index) in cardTypes"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-select autocomplete class="w-full" label="SKT" v-model="stoklar.SON_KUL">
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD +' - '+ item.AD"
+                v-for="(item, index) in sktBilgileri"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input class="w-full" label="Ortalama Gün" v-model="stoklar.ORT_GUN" type="number" />
+          </div>
+        </div>
+      </vs-card>
+      <vs-card>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-input
+              class="w-full"
+              placeholder="KOD"
+              label="Stok Kodu"
+              :disabled="stokKoduDisable == true"
+              v-model="stoklar.KOD"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <vs-input class="w-full" label="İngilizce Ad" v-model="stoklar.REFTEXT01" />
+          </div>
+        </div>
+      </vs-card>
+      <!-- grup kodları -->
+      <vs-card>
+        <div class="vx-row mt-3">
+          <!--grup kodu 1 -->
+          <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                       popupAc('GRUP KODLARI 1', 'GECOUST', 'STKGK1', grup1ler)
                     "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-              <vs-select
-                :options="grup1ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_1"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup1ler"
-                />
-              </vs-select>
-            </vx-input-group>
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="grup1ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_1"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD +' - '+ item.AD"
+                    v-for="(item, index) in grup1ler"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
           </div>
-        </div>
 
-        <!--grup kodu 2 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_2</span>
-          </div>
-          <div class="w-full">
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
+          <!--grup kodu 2 -->
+          <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_2</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                       popupAc('GRUP KODLARI 2', 'GECOUST', 'STKGK2', grup2ler)
                     "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-              <vs-select
-                :options="grup2ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_2"
-                width="100%"
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="grup2ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_2"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD +' - '+ item.AD"
+                    v-for="(item, index) in grup2ler"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+          <!-- grup kodu 3 -->
+          <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_3</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
               >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup2ler"
-                />
-              </vs-select>
-            </vx-input-group>
-          </div>
-        </div>
-        <!-- grup kodu 3 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_3</span>
-          </div>
-          <div class="w-full">
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                       popupAc('GRUP KODLARI 3', 'GECOUST', 'STKGK3', grup3ler)
                     "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-              <vs-select
-                :options="grup3ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_3"
-                width="100%"
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="grup3ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_3"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD +' - '+ item.AD"
+                    v-for="(item, index) in grup3ler"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
+          </div>
+          <!-- grup kodu 4 -->
+          <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_4</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
               >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup3ler"
-                />
-              </vs-select>
-            </vx-input-group>
-          </div>
-        </div>
-        <!-- grup kodu 4 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_4</span>
-          </div>
-          <div class="w-full">
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                       popupAc('GRUP KODLARI 4', 'GECOUST', 'STKGK4', grup4ler)
                     "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-              <vs-select
-                :options="grup4ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_4"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup4ler"
-                />
-              </vs-select>
-            </vx-input-group>
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="grup4ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_4"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD +' - '+ item.AD"
+                    v-for="(item, index) in grup4ler"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
           </div>
-        </div>
 
-        <!-- grup kodu 5 -->
-        <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
-          <div class="w-full">
-            <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_5</span>
-          </div>
-          <div class="w-full">
-            <vx-input-group
-              class="mb-base"
-              prependClasses="border border-solid border-grey border-r-0"
-            >
-              <template slot="prepend">
-                <div class="prepend-text">
-                  <a
-                    href="#"
-                    @click="
+          <!-- grup kodu 5 -->
+          <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
+            <div class="w-full">
+              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_5</span>
+            </div>
+            <div class="w-full">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text">
+                    <a
+                      href="#"
+                      @click="
                       popupAc('GRUP KODLARI 5', 'GECOUST', 'STKGK5', grup5ler)
                     "
-                    class="flex items-center text-sm"
-                  >
-                    <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                  </a>
-                </div>
-              </template>
-              <vs-select
-                :options="grup5ler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="grupKOD.GK_5"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in grup5ler"
-                />
-              </vs-select>
-            </vx-input-group>
+                      class="flex items-center text-sm"
+                    >
+                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-select
+                  :options="grup5ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_5"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD +' - '+ item.AD"
+                    v-for="(item, index) in grup5ler"
+                  />
+                </vs-select>
+              </vx-input-group>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
+      </vs-card>
+      <vs-card>
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input
+              label="Yükseklik"
+              type="number"
+              v-model="stokEkstra.yukseklik"
+              class="w-full"
+            />
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
+          </div>
+          <div class="vx-col w-full sm:w-1/6">
+            <vs-input
+              label="Adet\Miktar"
+              type="number"
+              v-model="stokEkstra.adetMiktar"
+              class="w-full"
+            />
+          </div>
         </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
+      </vs-card>
+      <vs-card>
+        <div class="vx-row mt-3">
+          <div class="vx-col sm:w-1/4">
+            <vs-input
+              label="Masraf Dağıtım Katsayısı"
+              type="number"
+              v-model="stokEkstra.masrafDagitim"
+              class="w-full"
+            />
+          </div>
+          <div class="vx-col sm:w-1/4">
+            <vs-input
+              label="Güvenlik Stoğu"
+              type="number"
+              v-model="stokEkstra.guvenlikStogu"
+              class="w-full"
+            />
+          </div>
+          <div class="vx-col sm:w-1/4">
+            <vs-input
+              label="Minimum Sipariş Miktarı"
+              type="number"
+              v-model="stokEkstra.minimumSipMiktari"
+              class="w-full"
+            />
+          </div>
+          <div class="vx-col sm:w-1/4">
+            <vs-input
+              label="Ortalama Temin Süresi"
+              type="number"
+              v-model="stokEkstra.ortTeminSuresi"
+              class="w-full"
+            />
+          </div>
         </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Yükseklik" type="number" v-model="stokEkstra.yukseklik" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
-        </div>
-        <div class="vx-col w-full sm:w-1/6">
-          <vs-input
-            label="Adet\Miktar"
-            type="number"
-            v-model="stokEkstra.adetMiktar"
-            class="w-full"
-          />
-        </div>
-      </div>
-      <div class="vx-row mt-6">
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Masraf Dağıtım Katsayısı"
-            type="number"
-            v-model="stokEkstra.masrafDagitim"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Güvenlik Stoğu"
-            type="number"
-            v-model="stokEkstra.guvenlikStogu"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Minimum Sipariş Miktarı"
-            type="number"
-            v-model="stokEkstra.minimumSipMiktari"
-            class="w-full"
-          />
-        </div>
-        <div class="vx-col sm:w-1/4">
-          <vs-input
-            label="Ortalama Temin Süresi"
-            type="number"
-            v-model="stokEkstra.ortTeminSuresi"
-            class="w-full"
-          />
-        </div>
-      </div>
+      </vs-card>
+
       <div class="vx-row mt-6">
         <div class="vx-col sm:w-3/4"></div>
 
@@ -665,7 +689,9 @@ export default {
         AD2: "",
         IUNIT: "",
         KARTTIPI: "",
-        SON_KUL: 0
+        SON_KUL: 0,
+        ORT_GUN: 0,
+        REFTEXT01: ""
       },
       silStok: "",
       codetypelar: null,
@@ -767,7 +793,9 @@ export default {
         AD: "",
         IUNIT: "",
         KARTTIPI: "",
-        SON_KUL: 0
+        SON_KUL: 0,
+        ORT_GUN: 0,
+        REFTEXT01: ""
       };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
@@ -971,6 +999,13 @@ export default {
       if (this.stoklar.SON_KUL == "" || this.stoklar.SON_KUL == null) {
         this.stoklar.SON_KUL = 0;
       }
+      if (this.stoklar.ORT_GUN == "" || this.stoklar.ORT_GUN == null) {
+        this.stoklar.ORT_GUN = 0;
+      }
+      if (this.stoklar.REFTEXT01 == "" || this.stoklar.REFTEXT01 == null) {
+        this.stoklar.REFTEXT01 = "";
+      }
+
       if (this.stokEkstra.boy == null) {
         notify("Boy Bilgisi Girmelisiniz.!", "error", 2000);
         return;
@@ -1053,6 +1088,8 @@ export default {
         AD2: this.stoklar.AD2,
         KARTTIPI: this.stoklar.KARTTIPI,
         SON_KUL: this.stoklar.SON_KUL,
+        ORT_GUN: this.stoklar.ORT_GUN,
+        REFTEXT01: this.stoklar.REFTEXT01,
         GK_1: this.grupKOD.GK_1,
         GK_2: this.grupKOD.GK_2,
         GK_3: this.grupKOD.GK_3,
@@ -1105,6 +1142,8 @@ export default {
                   AD2: this.stoklar.AD2,
                   KARTTIPI: this.stoklar.KARTTIPI,
                   SON_KUL: this.stoklar.SON_KUL,
+                  ORT_GUN: this.stoklar.ORT_GUN,
+                  REFTEXT01: this.stoklar.REFTEXT01,
                   GK_1: this.grupKOD.GK_1,
                   GK_2: this.grupKOD.GK_2,
                   GK_3: this.grupKOD.GK_3,
@@ -1135,6 +1174,8 @@ export default {
                 satir[0].AD2 = this.stoklar.AD2;
                 satir[0].KARTTIPI = this.stoklar.KARTTIPI;
                 satir[0].SON_KUL = this.stoklar.SON_KUL;
+                satir[0].ORT_GUN = this.stoklar.ORT_GUN;
+                satir[0].REFTEXT01 = this.stoklar.REFTEXT01;
                 satir[0].IUNIT = this.stoklar.IUNIT;
                 satir[0].GK_1 = this.grupKOD.GK_1;
                 satir[0].GK_2 = this.grupKOD.GK_2;
@@ -1189,6 +1230,8 @@ export default {
 
       this.stoklar.KARTTIPI = deger.data.KARTTIPI;
       this.stoklar.SON_KUL = deger.data.SON_KUL;
+      this.stoklar.ORT_GUN = deger.data.ORT_GUN;
+      this.stoklar.REFTEXT01 = deger.data.REFTEXT01;
       this.stoklar.CODETYPE = deger.data.CODETYPE;
       this.stoklar.IUNIT = deger.data.IUNIT;
       this.stokEkstra.adetMiktar = deger.data.ADETMIKTAR;
