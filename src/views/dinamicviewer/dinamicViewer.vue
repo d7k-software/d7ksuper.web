@@ -656,6 +656,11 @@
     />
     <gida-satis-siparisi v-if="type == 0 && comp.key == 'GidaSatisSiparisi'" :comp="comp" />
 
+    <plastik-maliyet-hesaplama
+      v-if="type == 0 && comp.key == 'PlastikMaliyetHesaplama'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
   </div>
@@ -775,6 +780,11 @@ export default {
 
     // D7K Sayfaları
     //
+
+    "plastik-maliyet-hesaplama": () =>
+      import(
+        /*webpackChunkName:"PlastikMaliyetHesaplama"*/ "../cusomview/PlastikMaliyetHesaplama.vue"
+      ),
 
     "gida-satis-siparisi": () =>
       import(

@@ -428,6 +428,15 @@
             :allow-editing="false"
           ></DxColumn>
           <DxColumn
+            :width="120"
+            data-field="SF_IADEALINANMIKTAR"
+            caption="İade Miktarı"
+            alignment="right"
+            format="#,##0.###"
+            data-type="number"
+            :allow-editing="false"
+          ></DxColumn>
+          <DxColumn
             :width="80"
             :fixed="true"
             caption="İşlemler"
