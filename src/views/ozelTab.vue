@@ -45,7 +45,7 @@
                   <vs-dropdown-menu style="width: 220px">
                     <vs-dropdown-item @click="EvrakGoruntule('')">Önceki Evrakları Görüntüle</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
-                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Evrak Yazdır</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Form ve Komutlar</vs-dropdown-item>
                     <vs-divider style="margin: 0; padding: 0" />
 
                     <vs-dropdown-item

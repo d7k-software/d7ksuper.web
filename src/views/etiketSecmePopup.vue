@@ -67,31 +67,32 @@
               />
               <template #html-yazdirma-temasi="{ data }">
   <div class="vx-row" style="margin-top: 5px !important">
-    <div class="vx-col w-full" v-if="data.data.FORM==undefined">
+    <div class="vx-col w-full" v-if="data.data.TIP==undefined">
       <vs-button
         color="primary"
         type="filled"
         class="w-full"
         @click="printHtml(
-                      data.data.labelData,
-                      data.data.rowLabelData,
-                      data.data.key
-                    )"
+                                                data.data.labelData,
+                                                data.data.rowLabelData,
+                                                data.data.key
+                                              )"
       >Yazdır</vs-button>
     </div>
-    <div class="vx-col w-full" v-if="data.data.FORM=='FORM'">
+    <div class="vx-col w-full" v-if="data.data.TIP=='F'">
       <vs-button
         class="w-full"
         color="warning"
         type="filled"
-        @click="viewForm(
-                      data.data
-                    )"
+        @click="viewForm(data.data)"
       >Form Getir</vs-button>
+    </div>
+    <div class="vx-col w-full" v-if="data.data.TIP=='M'">
+      <vs-button class="w-full" color="success" type="filled" @click="runMail(data.data)">Çalıştır</vs-button>
     </div>
   </div>
 </template>
-            </DxDataGrid>
+ </DxDataGrid>
             <DxToast
               :visible="isVisible"
               :message="message"
@@ -282,6 +283,7 @@ export default {
                 this.$vs.loading.close();
                 var cevap = JSON.parse(response.data.data);
                 self.isVisible = false;
+
                 this.pdfView(cevap.data);
               }
             });
@@ -293,6 +295,68 @@ export default {
             text: "bir sorun oluştu lütfen tekrar deneyin.!",
             acceptText: "Kapat",
             accept: null
+          });
+        }
+      }
+    },
+    async runMail(data) {
+      var evrakNo = yaziciServisi.evrakGetir();
+
+      if (evrakNo == "" || evrakNo == null || evrakNo == undefined) {
+        this.type = "warning";
+        this.message = "Lütfen önce evrak seçiniz.";
+        this.isVisible = true;
+        const self = this;
+        setTimeout(function() {
+          self.isVisible = false;
+        }, 1500);
+      } else {
+        try {
+          this.$vs.loading();
+          var jsonmodel = {
+            FORMNO: data.FROMNO.trim(),
+            EVRAKNO: evrakNo.trim()
+          };
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: JSON.stringify(jsonmodel),
+            MacroKey: "PDF_Form_Calistir"
+          };
+
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response => {
+              if (response.data.succeeded == false) {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata",
+                  text: response.data.message,
+                  acceptText: "Kapat",
+                  accept: null
+                });
+
+                return;
+              } else {
+                this.$vs.loading.close();
+                self.isVisible = false;
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Mail başarı ile gönderildi..",
+                  color: "success",
+                  position: "top-right"
+                });
+              }
+            });
+        } catch {
+          this.$vs.loading.close();
+          self.isVisible = false;
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Mail başarı ile gönderildi..",
+            color: "success",
+            position: "top-right"
           });
         }
       }

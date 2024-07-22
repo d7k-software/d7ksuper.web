@@ -593,7 +593,8 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { DxDropDownOptions } from "devextreme-vue/lookup";
-
+var emitter = require("tiny-emitter/instance");
+import yaziciServisi from "../../yaziciServisi";
 import {
   DxValidator,
   DxRequiredRule,
@@ -1358,6 +1359,7 @@ export default {
       }
 
       this.$vs.loading.close();
+      yaziciServisi.evrakSec(this.STOK47E.EVRAKNO, this.comp.key, this.$http);
     },
 
     async popupUrunGoster() {
@@ -1398,6 +1400,10 @@ export default {
     this.getGrupkod2(null);
     this.getGrupkod3(null);
     this.getGrupkod4(null);
+    var self = this;
+    emitter.on("EvragiYukleSTOK47", function(evrakno) {
+      self.EvrakYukle(evrakno, "");
+    });
   }
 };
 </script>
