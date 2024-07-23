@@ -333,6 +333,7 @@
           :word-wrap-enabled="true"
           :show-row-lines="true"
           @context-menu-preparing="onContextMenuPreparing"
+          @editorPreparing="onEditorPreparing"
         >
           <DxEditing
             :allow-updating="true"
@@ -384,6 +385,7 @@
             :visible="true"
             cssClass="ColumnsAutomatic"
           />
+          <!-- :editor-options="dateEditorOptions" -->
           <DxColumn
             :width="120"
             :fixed="true"
@@ -669,6 +671,8 @@ export default {
     DxAsyncRule
   },
   data() {
+    const today = new Date();
+    today.setDate(today.getDate() + 3);
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -742,7 +746,10 @@ export default {
         })
       }),
       Image: "",
-      popupImage: false
+      popupImage: false,
+      dateEditorOptions: {
+        min: today
+      }
     };
   },
   watch: {
@@ -754,6 +761,25 @@ export default {
     }
   },
   methods: {
+    //Tarih önceki günleri engelleme
+    onEditorPreparing(e) {
+      if (
+        e.parentType === "dataRow" &&
+        e.dataField === "RTALEPEDILENTESTARIH"
+      ) {
+        const today = new Date();
+        const minDate = new Date(today);
+        console.log(e.row.data);
+        if (e.row.data.ORT_GUN == 0) {
+          e.row.data.ORT_GUN = 3;
+        }
+
+        minDate.setDate(today.getDate() + e.row.data.ORT_GUN);
+
+        e.editorOptions.min = minDate;
+      }
+    },
+
     async viewImage(image) {
       this.popupImage = true;
       this.Image = image;
@@ -1361,7 +1387,14 @@ export default {
       this.$vs.loading.close();
       yaziciServisi.evrakSec(this.STOK47E.EVRAKNO, this.comp.key, this.$http);
     },
+    disabledStartDate(date) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
+      return (
+        date < today || date < new Date(today.getTime() + 15 * 24 * 3600 * 1000)
+      );
+    },
     async popupUrunGoster() {
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
@@ -1369,7 +1402,9 @@ export default {
         if (or.ORT_GUN == 0) {
           or.ORT_GUN = 3;
         }
+
         const newDate = this.addDays(new Date(), or.ORT_GUN);
+        this.today = newDate;
         this.dataSource.store().insert({
           EVRAKNO: "",
           ACIKKAPALI: "A",
@@ -1378,7 +1413,8 @@ export default {
           SF_MIKTAR: 0,
           RTALEPEDILENTESTARIH: this.formatDate(newDate),
           SF_SF_UNIT: or.IUNIT,
-          NOTE0: ""
+          NOTE0: "",
+          ORT_GUN: or.ORT_GUN
         });
       }
 

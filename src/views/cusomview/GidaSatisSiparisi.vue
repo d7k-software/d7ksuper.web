@@ -1,5 +1,5 @@
 <template>
-  <div class>
+  <div>
     <div class="vx-row">
       <div class="vx-col w-full sm:w-3/12">
         <div class="vx-row">
