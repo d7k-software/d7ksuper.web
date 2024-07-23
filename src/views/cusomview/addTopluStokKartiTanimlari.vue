@@ -1,13 +1,7 @@
 <template>
   <div>
     {{ selectedCustomer }}
-    <vs-button
-      color="warning"
-      type="gradient"
-      class="w-full mb-3"
-      @click="resetAllData"
-      >Temizle</vs-button
-    >
+    <vs-button color="warning" type="gradient" class="w-full mb-3" @click="resetAllData">Temizle</vs-button>
     <vx-card
       :card-background="cardBackground"
       :content-color="contentColor"
@@ -16,11 +10,11 @@
       class="mb-5"
     >
       <div class="vx-col w-full mb-5">
+        <label>Materyal Tipi</label>
         <vs-select
           autocomplete
           v-model="materialName"
           class="w-full select-large mt-5"
-          label="Materyal Tipi"
           color="primary"
           :disabled="materialName"
           @change="(selectedValue) => selectedGroup(selectedValue)"
@@ -77,12 +71,7 @@
       >
         <div class="cardAndUnit">
           <div>
-            <vs-select
-              autocomplete
-              label="Birim Tipi"
-              v-model="selectedUnitType"
-              color="primary"
-            >
+            <vs-select autocomplete label="Birim Tipi" v-model="selectedUnitType" color="primary">
               <vs-select-item
                 :key="index"
                 :value="unit.KOD"
@@ -92,12 +81,7 @@
             </vs-select>
           </div>
           <div>
-            <vs-select
-              autocomplete
-              label="Kart Tipi"
-              v-model="selectedCardType"
-              color="primary"
-            >
+            <vs-select autocomplete label="Kart Tipi" v-model="selectedCardType" color="primary">
               <vs-select-item
                 :key="index"
                 :value="card.KOD"
@@ -118,12 +102,7 @@
       >
         <div class="cardAndUnit">
           <div class="w-full">
-            <vs-select
-              autocomplete
-              v-model="selectedCustomer"
-              color="primary w-50"
-              class="w-full"
-            >
+            <vs-select autocomplete v-model="selectedCustomer" color="primary w-50" class="w-full">
               <vs-select-item
                 :key="index"
                 :value="unit"
@@ -163,8 +142,7 @@
           selectedUnitType &&
           ((checkAuth && selectedCustomer) || checkAuth == false)
         "
-        >Stok Kodu Oluştur</vs-button
-      >
+      >Stok Kodu Oluştur</vs-button>
     </transition>
     <vx-card
       title="Stok Kodu İsimlendir"
@@ -183,9 +161,7 @@
 
         <template slot-scope="{ data }">
           <vs-tr :key="indextr" v-for="(tr, indextr) in data">
-            <vs-td :data="tr.kod">
-              {{ tr.kod }}
-            </vs-td>
+            <vs-td :data="tr.kod">{{ tr.kod }}</vs-td>
             <vs-td :data="tr.ad">
               <input
                 type="text"
@@ -211,8 +187,9 @@
                  class="w-full"
                   v-model="tr.aciklama"
                 />
-              </template> --> </vs-td
-            ><vs-td :data="tr.aciklama" class="aciklama">
+              </template>-->
+            </vs-td>
+            <vs-td :data="tr.aciklama" class="aciklama">
               <input
                 type="text"
                 placeholder="İngilizce Ad"
@@ -244,8 +221,7 @@
         class="mb-5"
         @click="saveData"
         v-if="localeCodeList.length > 0"
-        >KAYDET</vs-button
-      >
+      >KAYDET</vs-button>
     </transition>
   </div>
 </template>
@@ -317,7 +293,7 @@ export default {
       disabledSelects: [],
       selectedMaterials: [],
       materialName: null,
-      isDisabled: false,
+      isDisabled: false
     };
   },
   methods: {
@@ -326,7 +302,7 @@ export default {
       this.$refs[refName][0].blur();
     },
     deleteCode(codes) {
-      this.localeCodeList = this.localeCodeList.filter((code) => {
+      this.localeCodeList = this.localeCodeList.filter(code => {
         return code.kod !== codes;
       });
     },
@@ -336,19 +312,20 @@ export default {
           "v1/User/GetComponentSettings?Id=" +
             JSON.parse(localStorage.getItem("UserData")).companies[0].customerId
         )
-        .then((response) => {
+        .then(response => {
           this.checkAuth = response.data.data.some(
-            (item) => item.key == "MusteriSecimiYapilsin"
+            item => item.key == "MusteriSecimiYapilsin"
           );
         });
     },
     async saveData() {
       this.buttonIsDisabled = true;
+      this.$vs.loading();
       this.selectedCustomer = {
         kod: this.selectedCustomer.KOD,
         ad: this.selectedCustomer.AD,
         kodAlanNo: this.selectedCustomer.GRUPKODU_TABLO_ALAN,
-        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO,
+        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO
       };
       await this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
         selectedCardType: this.selectedCardType,
@@ -356,15 +333,16 @@ export default {
         howMany: this.howMany,
         codeList: this.localeCodeList,
         selectedCustomer: this.selectedCustomer,
-        checkAuth: this.checkAuth,
+        checkAuth: this.checkAuth
       });
+      this.$vs.loading.close();
       this.buttonIsDisabled = false;
     },
     async sendData() {
       this.$vs.loading();
       const value = {
         birlesim: this.stokKodu,
-        adet: this.howMany,
+        adet: this.howMany
       };
       await this.$store.dispatch("topluStokKartTanimlari/pushAllCode", value);
     },
@@ -372,13 +350,13 @@ export default {
       if (selectedValue !== null) {
         this.$store.dispatch("topluStokKartTanimlari/getSubKod", {
           materialTypes: selectedValue.TRNUM,
-          subEvrak: false,
+          subEvrak: false
         });
         this.$store.dispatch("topluStokKartTanimlari/pushStockCode", {
           kod: selectedValue.KOD,
           ad: selectedValue.AD,
           kodEvrakNo: selectedValue.GRUPKODU_EVRAKNO,
-          kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN,
+          kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN
         });
         this.$store.dispatch(
           "topluStokKartTanimlari/pushName",
@@ -389,13 +367,13 @@ export default {
     async handleSelectChange(selectedValue) {
       this.$store.dispatch("topluStokKartTanimlari/getSubKod", {
         materialTypes: selectedValue,
-        subEvrak: true,
+        subEvrak: true
       });
       this.$store.dispatch("topluStokKartTanimlari/pushStockCode", {
         kod: selectedValue.KOD,
         ad: selectedValue.AD,
         kodEvrakNo: selectedValue.GRUPKODU_EVRAKNO,
-        kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN,
+        kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN
       });
       this.$store.dispatch("topluStokKartTanimlari/pushName", selectedValue.AD);
     },
@@ -412,7 +390,7 @@ export default {
       await this.$store.dispatch("topluStokKartTanimlari/resetAllData");
       await this.$store.dispatch("topluStokKartTanimlari/getGrupkod");
       await this.checkAuthor();
-    },
+    }
   },
   async created() {
     this.resetAllData();
@@ -429,12 +407,12 @@ export default {
       success: "topluStokKartTanimlari/_getSuccess",
       codeList: "topluStokKartTanimlari/_getCodeList",
       isSaved: "topluStokKartTanimlari/_getIsSaved",
-      customerList: "topluStokKartTanimlari/_getCustomerList",
-    }),
+      customerList: "topluStokKartTanimlari/_getCustomerList"
+    })
   },
   components: {
     FormWizard,
-    TabContent,
+    TabContent
   },
   watch: {
     materialName(value) {
@@ -470,7 +448,7 @@ export default {
           text: error.text,
           acceptText: error.acceptText,
           accept: error.accept,
-          position: error.position,
+          position: error.position
         });
         this.$vs.loading.close();
       }
@@ -481,15 +459,15 @@ export default {
         this.isEnded === true
       ) {
         this.cardBackground = "success";
-        this.contentColor = "#fff";
+        this.contentColor = "black";
         this.isStop = true;
         this.$store.dispatch("topluStokKartTanimlari/getUnit");
         this.$store.dispatch("topluStokKartTanimlari/getCard");
       }
-    },
+    }
   },
   components: {
-    "v-select": vSelect,
-  },
+    "v-select": vSelect
+  }
 };
 </script>

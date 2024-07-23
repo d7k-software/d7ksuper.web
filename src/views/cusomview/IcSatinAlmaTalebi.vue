@@ -769,7 +769,7 @@ export default {
       ) {
         const today = new Date();
         const minDate = new Date(today);
-        console.log(e.row.data);
+
         if (e.row.data.ORT_GUN == 0) {
           e.row.data.ORT_GUN = 3;
         }

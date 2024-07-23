@@ -660,6 +660,10 @@
       v-if="type == 0 && comp.key == 'PlastikMaliyetHesaplama'"
       :comp="comp"
     />
+    <ic-satinalma-talebi-listesi
+      v-if="type == 0 && comp.key == 'IcSatinalmaSiparisiListesi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -780,6 +784,11 @@ export default {
 
     // D7K Sayfaları
     //
+
+    "ic-satinalma-talebi-listesi": () =>
+      import(
+        /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
+      ),
 
     "plastik-maliyet-hesaplama": () =>
       import(

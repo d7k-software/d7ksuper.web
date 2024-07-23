@@ -320,7 +320,7 @@ export default {
         STOKKODLARI: codeList,
       };
       checkAuth ? jsonValue.GRUPKODLARI.push(selectedCustomer) : "";
-      console.log(jsonValue);
+
       let request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -329,9 +329,11 @@ export default {
       };
 
       try {
+
         await fetchAx.post("Com/RunMacroWithAuth", request).then((response) => {
           if (response.status == 200) {
             if (response.data.succeeded == false) {
+
               let error = {
                 color: "danger",
                 title: "Api Hatası",
@@ -340,6 +342,7 @@ export default {
               };
               context.commit("setErrorStatus", error);
             } else {
+
               let success = {
                 isSuccess: true,
                 successText: "Kaydedildi..",
@@ -349,7 +352,7 @@ export default {
               context.commit("setIsSaved");
             }
           } else {
-            console.log(response);
+
             let error = {
               color: "danger",
               title: "Api Hatası",
@@ -360,7 +363,8 @@ export default {
           }
         });
       } catch (e) {
-        console.log(e);
+
+
         let error = {
           color: "danger",
           title: "Web Hatası",
@@ -379,15 +383,9 @@ export default {
         await fetchAx
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
+            console.log(response);
             commit(
-              "setCustomerList",
-              JSON.parse(
-                JSON.stringify(response.data.data.dataJson)
-                  .replace(/\\\"/g, '"')
-                  .replace(/\"\[/g, "[")
-                  .replace(/\]\"/g, "]")
-              )
-            );
+              "setCustomerList", JSON.parse(response.data.data.dataJson));
           });
       } catch (error) {
         console.log(error);

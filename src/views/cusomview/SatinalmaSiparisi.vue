@@ -652,6 +652,7 @@
               format="dd/MM/yyyy"
               :visible="true"
             />
+            <DxColumn data-field="GK_1_AD" caption="Grup Kodu 1" :allow-editing="false" />
             <DxColumn data-field="BOLUM" caption="Bölüm" :allow-editing="false" />
             <DxColumn
               data-field="TALEP_EDEN"
