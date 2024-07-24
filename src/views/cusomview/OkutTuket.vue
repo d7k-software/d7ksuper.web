@@ -4115,7 +4115,7 @@ export default {
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
-      await this.operasyonDetayYenile();
+      await this.operasyonDetayGiris();
       await this.operasyonDetayDoldur();
       await this.kazanSayGetir();
     },
@@ -4861,8 +4861,9 @@ export default {
     },
     // Operasyonu Yenilemek için kullandığım method
     async operasyonYenile() {
+      //bura
       await this.operasyonDetayDoldur();
-      await this.operasyonDetayYenile();
+      await this.operasyonDetayGiris();
       await this.kazanSayGetir();
     },
     // lot formatını seçince aktivitesi
@@ -5285,6 +5286,57 @@ export default {
     },
 
     //Seçili satırı yenilemek için kullanıyorum
+    async operasyonDetayGiris() {
+      var request = {
+        queryKey: "LogoOperasyonBildirimDetayGiris",
+        args: [
+          {
+            key: "@KRITER1",
+            value: this.seciliSatir.ISEMRI_NO
+          },
+          {
+            key: "@KRITER2",
+            value: this.seciliSatir.OPERASYON
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            this.seciliSatir = satirlar[0];
+            if (this.seciliSatir.KARSILAMA_AMBARI == "") {
+              this.tabIndex = 0;
+              this.seciliSatir = [];
+              this.tabback();
+              notify(
+                "Seçtiğiniz İş Emrinin Ambarı Boş Lütfen Logo Denışmanınız İle Görüşün !",
+                "error",
+                2000
+              );
+              return;
+            } else {
+              await this.yanUrunGetir();
+              await this.operasyonDetayDoldur();
+              await this.tukelilmesiGerekenMalzemeler();
+            }
+            notify("İşlem Başarılı", "success", 2000);
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.message,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     async operasyonDetayYenile() {
       var request = {
         queryKey: "LogoOperasyonBildirimBarkodCikis",
