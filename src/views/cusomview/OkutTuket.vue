@@ -4041,7 +4041,6 @@ export default {
 
     //Üretim emirleri listele
     async listele(tip) {
-      console.log(tip);
       this.tabActive = false;
 
       if (tip == "BARKOD") {
@@ -5269,6 +5268,20 @@ export default {
           key: "ID"
         })
       });
+      // Eğer tek iş emri var ise onu yeniliyorum eğer çok ise tabloyu boşaltıyorum..
+      var jobs = this.dataSource.store()._array;
+
+      if (jobs.length == 1) {
+        this.barcodeCode = jobs[0].JOBNO;
+        this.listele("BARKOD");
+      } else {
+        this.dataSource = new DataSource({
+          store: new ArrayStore({
+            data: null,
+            key: "ID"
+          })
+        });
+      }
     },
 
     //Seçili satırı yenilemek için kullanıyorum
