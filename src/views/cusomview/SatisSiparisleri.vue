@@ -79,7 +79,7 @@
     <vs-popup
       fullscreen
       class="holamundo"
-      title="Satınalma sipariş detayları"
+      title="Satış sipariş detayları"
       :active.sync="popupDetay"
       style="z-index: 10 !important"
     >
@@ -420,41 +420,40 @@ export default {
       ],
       columnsDetay: [
         {
-          visibleIndex: 0,
           caption: "A/K",
           dataField: "ACIKKAPALI",
           visible: true
         },
         {
-          visibleIndex: 1,
           caption: "Evrak No",
           dataField: "EVRAKNO",
           visible: true,
           width: "110px"
         },
         {
-          visibleIndex: 2,
           caption: "Art No",
           dataField: "ARTNO",
           visible: true,
           width: "110px"
         },
         {
-          visibleIndex: 3,
           caption: "Müşteri",
           dataField: "MUSTERI",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 4,
           caption: "Kod",
           dataField: "KOD",
           visible: true,
           width: "110px"
         },
         {
-          visibleIndex: 5,
+          caption: "Ad",
+          dataField: "AD",
+          visible: true
+        },
+        {
           caption: "Tolerans",
           dataField: "TOLERANS",
           visible: true,
@@ -462,7 +461,6 @@ export default {
         },
 
         {
-          visibleIndex: 6,
           caption: "Birim Fiyat",
           dataField: "BIRIMFIYAT",
           format: "#,##0.###",
@@ -471,14 +469,12 @@ export default {
           width: "100px"
         },
         {
-          visibleIndex: 7,
           caption: "Para Birimi",
           dataField: "PARABIRIMI",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 8,
           caption: "Miktar",
           dataField: "MIKTAR",
           visible: true,
@@ -487,7 +483,6 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 9,
           caption: "Tutar",
           dataField: "TUTAR",
           visible: true,
@@ -496,7 +491,6 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 10,
           caption: "R.Tes.Tarih",
           dataField: "RTESTARIH",
           dataType: "date",
@@ -505,14 +499,12 @@ export default {
           width: "110px"
         },
         {
-          visibleIndex: 11,
           caption: "Ödeme Günü",
           dataField: "ODEMEGUNU",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 12,
           caption: "Ödeme Şekli",
           dataField: "ODEMESEKLI",
           visible: true,
@@ -520,42 +512,36 @@ export default {
         },
 
         {
-          visibleIndex: 13,
           caption: "Müş.SipNO",
           dataField: "MUSTERISIPNO",
           visible: true,
           width: "110px"
         },
         {
-          visibleIndex: 14,
           caption: "Ürt.Not1",
           dataField: "URETIMNOTU1",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 15,
           caption: "Ürt.Not2",
           dataField: "URETIMNOTU2",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 16,
           caption: "Ürt.Not3",
           dataField: "URETIMNOTU3",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 17,
           caption: "İşçilik",
           dataField: "ISCILIK",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 18,
           caption: "LME_Fiyat",
           dataField: "LME_FIYAT",
           visible: true,
@@ -564,14 +550,12 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 19,
           caption: "YönetimGenelNot",
           dataField: "YONETIMGENELNOT",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 20,
           caption: "YönetimGenelNotTarih",
           dataField: "YONETIMGENELNOTTARIH",
           dataType: "date",
@@ -580,7 +564,6 @@ export default {
           width: "110px"
         },
         {
-          visibleIndex: 21,
           caption: "YönetimNotTarih",
           dataField: "YONETIMNOTTARIHI",
           dataType: "date",
@@ -589,28 +572,24 @@ export default {
           width: "110px"
         },
         {
-          visibleIndex: 22,
           caption: "YönetimSatırNotu",
           dataField: "YONETIMSATIRNOTU",
           visible: true,
           width: "150px"
         },
         {
-          visibleIndex: 23,
           caption: "Onay Durum",
           dataField: "ONAYDURUM",
           visible: true,
           width: "90px"
         },
         {
-          visibleIndex: 24,
           caption: "Sevk Edilen",
           dataField: "SEVKEDILEN",
           visible: true,
           width: "110px"
         },
         {
-          visibleIndex: 25,
           caption: "FL İşçilik",
           dataField: "FL_ISCILIK",
           visible: true,
@@ -619,7 +598,6 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 26,
           caption: "FL LME",
           dataField: "FL_LME",
           visible: true,
@@ -628,7 +606,6 @@ export default {
           width: "120px"
         },
         {
-          visibleIndex: 27,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
@@ -655,7 +632,7 @@ export default {
   },
   created() {
     this.compSetting();
-    this.initTableDetay();
+    //this.initTableDetay(); // detay kısmının temizliği yapılmadığı için
     this.ListeleClick();
     var user = JSON.parse(localStorage.getItem("UserData"));
 

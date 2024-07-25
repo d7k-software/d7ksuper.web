@@ -4,12 +4,7 @@
       <div class="vx-col w-full">
         <vx-card class="mt-base">
           <vs-row>
-            <vs-col
-              vs-type="flex"
-              vs-justify="right"
-              vs-align="right"
-              vs-w="12"
-            >
+            <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="12">
               <vs-button
                 style="margin-right: 5px; margin-bottom: 10px"
                 color="success"
@@ -17,17 +12,11 @@
                 icon-pack="feather"
                 @click="showQueryEditor()"
                 icon="icon-plus"
-                >Sorgu Oluştur</vs-button
-              >
+              >Sorgu Oluştur</vs-button>
               <br />
             </vs-col>
 
-            <vs-col
-              vs-type="flex"
-              vs-justify="center"
-              vs-align="center"
-              vs-w="12"
-            >
+            <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
               <DxDataGrid
                 :data-source="queries"
                 width="100%"
@@ -44,16 +33,14 @@
                 :column-auto-width="true"
                 @exporting="onExporting"
               >
+                <DxColumn data-field="id" caption="Sorgu Adı" />
                 <DxColumn data-field="caption" caption="Sorgu Adı" />
                 <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" />
                 <DxColumn data-field="component.caption" caption="Modül Adı" />
-                <DxColumn data-field="company.caption" caption="Şirket Adı" />
+                <DxColumn data-field="customer.caption" caption="Şirket Adı" />
+
                 <DxColumn data-field="user.fullName" caption="Kullanıcı Adı" />
-                <DxColumn
-                  data-field="queryText"
-                  caption="Sorgu Metni"
-                  width="%100"
-                />
+                <DxColumn data-field="queryText" caption="Sorgu Metni" width="%100" />
                 <DxColumn
                   data-field="id"
                   caption="İşlemler"
@@ -63,12 +50,7 @@
 
                 <template #detail-cell="{ data }">
                   <vs-row>
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="3"
-                    >
+                    <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="3">
                       <vx-tooltip text="İncele">
                         <vs-button
                           radius
@@ -82,12 +64,7 @@
                       </vx-tooltip>
                     </vs-col>
 
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="3"
-                    >
+                    <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="3">
                       <vx-tooltip text="Düzenle">
                         <vs-button
                           radius
@@ -101,12 +78,7 @@
                       </vx-tooltip>
                     </vs-col>
 
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="3"
-                    >
+                    <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="3">
                       <vx-tooltip text="Kopyala">
                         <vs-button
                           radius
@@ -120,12 +92,7 @@
                       </vx-tooltip>
                     </vs-col>
 
-                    <vs-col
-                      vs-type="flex"
-                      vs-justify="center"
-                      vs-align="center"
-                      vs-w="3"
-                    >
+                    <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="3">
                       <vx-tooltip text="Sil">
                         <vs-button
                           radius
@@ -162,15 +129,9 @@
                 <DxExport :enabled="true" :allow-export-selected-data="true" />
 
                 <DxGroupPanel :visible="true" />
-                <DxSearchPanel
-                  :visible="true"
-                  :highlight-case-sensitive="true"
-                />
+                <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
                 <DxGrouping :auto-expand-all="true" />
-                <DxPager
-                  :allowed-page-sizes="pageSizes"
-                  :show-page-size-selector="true"
-                />
+                <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
                 <DxPaging :page-size="15" />
               </DxDataGrid>
             </vs-col>
@@ -222,12 +183,7 @@
         </vs-row>
         <br />
         <vs-row>
-          <vs-col
-            vs-type="flex"
-            vs-justify="center"
-            vs-align="center"
-            vs-w="12"
-          >
+          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
             <div
               class="vs-component vs-con-textarea vs-textarea-primary"
               style="
@@ -241,7 +197,7 @@
                 class="vs-textarea"
                 style="min-height: 290px; width: %100; color: black"
                 v-model="selectedQuery.queryText"
-              ></textarea> -->
+              ></textarea>-->
               <AceEditor
                 style="font-size: 15px"
                 v-model="selectedQuery.queryText"
@@ -266,8 +222,7 @@
               @click="runQuery"
               icon-pack="feather"
               icon="icon-play"
-              >Sorguyu Çalıştır</vs-button
-            >
+            >Sorguyu Çalıştır</vs-button>
           </vs-col>
           <vs-col
             vs-type="flex"
@@ -276,21 +231,23 @@
             vs-w="8"
             style="align-items: center"
           >
-            <label style="color: black"
-              >Parametre belirtmek için <b>@</b> işareti ile başlayıp türkçe
+            <label style="color: black">
+              Parametre belirtmek için
+              <b>@</b> işareti ile başlayıp türkçe
               karakter içermeden büyük harfler ile belirtmelisiniz. &nbsp;
-              <b>@TARIH &nbsp;</b> &nbsp; <b> @PARAMETRE &nbsp;</b>&nbsp;
-              <b>@KRITER1 &nbsp;</b>&nbsp; <b>@KRITER2 &nbsp;</b>&nbsp;
-              gibi...</label
-            >
+              <b>@TARIH &nbsp;</b> &nbsp;
+              <b>@PARAMETRE &nbsp;</b>&nbsp;
+              <b>@KRITER1 &nbsp;</b>&nbsp;
+              <b>@KRITER2 &nbsp;</b>&nbsp;
+              gibi...
+            </label>
           </vs-col>
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="2">
             <vs-button
               color="primary"
               type="filled"
               @click="addCompanyNameParams"
-              >Şirket Adı Parametresi</vs-button
-            >
+            >Şirket Adı Parametresi</vs-button>
           </vs-col>
         </vs-row>
         <br />
@@ -307,29 +264,10 @@
               v-model="selectedQueryType"
               placeholder="Sorgu Tipi Seçiniz."
             >
-              <template slot="no-options"> Tip bulunamadı.. </template>
+              <template slot="no-options">Tip bulunamadı..</template>
             </v-select>
           </vs-col>
-          <!-- <vs-col
-            vs-type="flex"
-            vs-justify="center"
-            vs-align="center"
-            vs-w="4"
-            style="align-items: center"
-          >
-            <v-select
-              :options="companies"
-              label="caption"
-              class="w-full"
-              :disabled="companySelect"
-              style="margin-left: 10px; margin-right: 10px"
-              :filterable="true"
-              v-model="selectedCompany"
-              placeholder="Firma Seçiniz."
-            >
-              <template slot="no-options"> Firma bulunamadı.. </template>
-            </v-select>
-          </vs-col> -->
+
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="4">
             <v-select
               :options="users"
@@ -341,7 +279,7 @@
               v-model="selectedUser"
               placeholder="Kullanıcı Seçiniz."
             >
-              <template slot="no-options"> Kullanıcı bulunamadı.. </template>
+              <template slot="no-options">Kullanıcı bulunamadı..</template>
             </v-select>
           </vs-col>
         </vs-row>
@@ -349,12 +287,8 @@
         <vs-row>
           <vs-col vs-type="flex" vs-justify="right" vs-align="right" vs-w="12">
             <div class="btn-group">
-              <vs-button color="primary" type="border" @click="saveAndClose"
-                >Kaydet Ve Kapat</vs-button
-              >
-              <vs-button color="primary" type="border" @click="saveQuery"
-                >Kaydet</vs-button
-              >
+              <vs-button color="primary" type="border" @click="saveAndClose">Kaydet Ve Kapat</vs-button>
+              <vs-button color="primary" type="border" @click="saveQuery">Kaydet</vs-button>
             </div>
           </vs-col>
         </vs-row>
@@ -396,12 +330,7 @@
         </vs-row>
         <br />
         <vs-row>
-          <vs-col
-            vs-type="flex"
-            vs-justify="center"
-            vs-align="center"
-            vs-w="12"
-          >
+          <vs-col vs-type="flex" vs-justify="center" vs-align="center" vs-w="12">
             <div
               class="vs-component vs-con-textarea vs-textarea-primary"
               style="
@@ -416,7 +345,7 @@
                 class="vs-textarea"
                 style="min-height: 290px; width: %100; color: black"
                 v-model="selectedQuery.queryText"
-              ></textarea> -->
+              ></textarea>-->
               <AceEditor
                 style="font-size: 15px"
                 v-model="selectedQuery.queryText"
@@ -468,7 +397,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule,
+  DxAsyncRule
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -490,7 +419,7 @@ import "brace/theme/kuroir";
 import "brace/theme/xcode";
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 export default {
   props: ["url", "comp"],
@@ -533,28 +462,28 @@ export default {
     DxColumnChooser,
     DxPager,
     DxPaging,
-    AceEditor,
+    AceEditor
   },
   data() {
     return {
       selectedQuery: {
         queryText: "",
         caption: "",
-        queryKey: "",
+        queryKey: ""
       },
       selectedUser: null,
       selectedCompany: null,
       dataSourceQueryResult: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
-        }),
+          key: "ID"
+        })
       }),
       themeSelect: "xcode",
       queryTypes: [
         { key: "CUSTOMER", text: "Genel" },
         //{ key: "COMPANY", text: "Firma Özel" },
-        { key: "USER", text: "Kullanıcı Özel" },
+        { key: "USER", text: "Kullanıcı Özel" }
       ],
       selectedQueryType: null,
       queries: [],
@@ -571,13 +500,13 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 },
-      },
+        offset: { y: 10 }
+      }
     };
   },
   metaInfo() {
     return {
-      title: "Sorgular",
+      title: "Sorgular"
     };
   },
   async created() {
@@ -599,28 +528,28 @@ export default {
       this.queryResultPopupActive = true;
       this.$vs.loading();
       let queryRequestModel = {
-        queryText: this.selectedQuery.queryText,
+        queryText: this.selectedQuery.queryText
       };
 
       this.$http
         .post("Dynamic/TestQuery", queryRequestModel)
-        .then((response) => {
+        .then(response => {
           this.dataSourceQueryResult = new DataSource({
             store: new ArrayStore({
               data: JSON.parse(response.data.data),
-              key: "ID",
-            }),
+              key: "ID"
+            })
           });
 
           this.$vs.loading.close();
         })
-        .catch((error) => {
+        .catch(error => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         });
     },
@@ -630,13 +559,13 @@ export default {
       if (data.userId != null) {
         this.userSelect = false;
         this.companySelect = true;
-        this.selectedUser = this.users.filter((s) => s.id == data.userId)[0];
+        this.selectedUser = this.users.filter(s => s.id == data.userId)[0];
         this.selectedQueryType = { key: "USER", text: "Kullanıcı Özel" };
       } else if (data.companyId != null) {
         this.userSelect = true;
         this.companySelect = false;
         this.selectedCompany = this.companies.filter(
-          (s) => s.id == data.companyId
+          s => s.id == data.companyId
         )[0];
         this.selectedQueryType = { key: "COMPANY", text: "Firma Özel" };
       } else {
@@ -647,13 +576,14 @@ export default {
     showQueryEditor(data) {
       this.showQueryEditorPopupActive = true;
       if (data == null) {
+        this.selectedUser == "";
         this.saveType = "insert";
         this.selectedQuery = {
           queryText: "",
           caption: "",
-          queryKey: "",
+          queryKey: ""
         };
-        this.userSelect = true;
+
         this.companySelect = true;
         this.selectedQueryType = { key: "CUSTOMER", text: "Genel" };
       } else {
@@ -662,13 +592,13 @@ export default {
         if (data.userId != null) {
           this.userSelect = false;
           this.companySelect = true;
-          this.selectedUser = this.users.filter((s) => s.id == data.userId)[0];
+          this.selectedUser = this.users.filter(s => s.id == data.userId)[0];
           this.selectedQueryType = { key: "USER", text: "Kullanıcı Özel" };
         } else if (data.companyId != null) {
           this.userSelect = true;
           this.companySelect = false;
           this.selectedCompany = this.companies.filter(
-            (s) => s.id == data.companyId
+            s => s.id == data.companyId
           )[0];
           this.selectedQueryType = { key: "COMPANY", text: "Firma Özel" };
         } else {
@@ -692,7 +622,7 @@ export default {
           title: "Uyarı",
           text: "Lütfen önce sorgu tipi seçiniz.",
           color: "warning",
-          position: "top-center",
+          position: "top-center"
         });
         return;
       }
@@ -702,7 +632,7 @@ export default {
           title: "Uyarı",
           text: "Lütfen önce gerekli alanları doldurunuz.",
           color: "warning",
-          position: "top-center",
+          position: "top-center"
         });
         return;
       }
@@ -715,7 +645,7 @@ export default {
           title: "Uyarı",
           text: "Lütfen önce gerekli alanları doldurunuz.",
           color: "warning",
-          position: "top-center",
+          position: "top-center"
         });
         return;
       }
@@ -728,7 +658,7 @@ export default {
           title: "Uyarı",
           text: "Lütfen önce gerekli alanları doldurunuz.",
           color: "warning",
-          position: "top-center",
+          position: "top-center"
         });
         return;
       }
@@ -742,7 +672,7 @@ export default {
             title: "Uyarı",
             text: "Lütfen kullanıcı seçiniz.",
             color: "warning",
-            position: "top-center",
+            position: "top-center"
           });
           return;
         }
@@ -757,7 +687,7 @@ export default {
             title: "Uyarı",
             text: "Litfen firma seçiniz.",
             color: "warning",
-            position: "top-center",
+            position: "top-center"
           });
           return;
         }
@@ -768,46 +698,46 @@ export default {
         //insert
         this.$http
           .post("Management/AddQuery", this.selectedQuery)
-          .then((response) => {
+          .then(response => {
             this.$vs.notify({
               title: "Uyarı",
               text: "Sorgu kaydı başarılı",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             this.InitQueries();
 
             this.$vs.loading.close();
           })
-          .catch((error) => {
+          .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center",
+              position: "top-center"
             });
           });
       } else {
         this.$http
           .post("Management/EditQuery", this.selectedQuery)
-          .then((response) => {
+          .then(response => {
             this.$vs.notify({
               title: "Uyarı",
               text: "Sorgu güncelleme başarılı",
               color: "success",
-              position: "top-center",
+              position: "top-center"
             });
             this.InitQueries();
             this.$vs.loading.close();
           })
-          .catch((error) => {
+          .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center",
+              position: "top-center"
             });
           });
       }
@@ -817,7 +747,7 @@ export default {
         title: "Uyarı",
         text: "Silme işlemleri için platform yöneticinizle iletişime geçiniz.",
         color: "warning",
-        position: "top-center",
+        position: "top-center"
       });
     },
     addCompanyNameParams() {
@@ -834,7 +764,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -844,7 +774,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -859,7 +789,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -869,7 +799,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -884,7 +814,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center",
+            position: "top-center"
           });
         }
         this.$vs.loading.close();
@@ -894,7 +824,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center",
+          position: "top-center"
         });
       }
     },
@@ -904,19 +834,19 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true,
-      }).then(function () {
-        workbook.xlsx.writeBuffer().then(function (buffer) {
+        autoFilterEnabled: true
+      }).then(function() {
+        workbook.xlsx.writeBuffer().then(function(buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream",
+              type: "application/octet-stream"
             }),
             "DataGrid.xlsx"
           );
         });
       });
       e.cancel = true;
-    },
+    }
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -925,7 +855,7 @@ export default {
       $this.$vs.loading.close();
       return;
     }
-  },
+  }
 };
 </script>
 

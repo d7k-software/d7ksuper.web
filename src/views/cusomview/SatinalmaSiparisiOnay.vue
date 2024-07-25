@@ -606,14 +606,12 @@ export default {
       ],
       columnsDetay: [
         {
-          visibleIndex: 0,
           caption: "ID",
           dataField: "ID",
           dataType: "string",
           visible: false
         },
         {
-          visibleIndex: 1,
           caption: "ArtNo",
           dataField: "ARTNO",
           dataType: "string",
@@ -621,7 +619,6 @@ export default {
           width: "100px"
         },
         {
-          visibleIndex: 1,
           caption: "Durum",
           dataField: "STATUS",
           dataType: "string",
@@ -638,14 +635,12 @@ export default {
           width: "150px"
         },
         {
-          visibleIndex: 3,
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
           visible: true
         },
         {
-          visibleIndex: 4,
           caption: "Miktar",
           dataField: "SF_MIKTAR",
           format: "#,##0.###",
@@ -654,7 +649,6 @@ export default {
           width: "150px"
         },
         {
-          visibleIndex: 5,
           caption: "Birim",
           dataField: "SF_SF_UNIT",
           dataType: "string",
@@ -662,7 +656,6 @@ export default {
           width: "80px"
         },
         {
-          visibleIndex: 6,
           caption: "Birim Fiyat",
           dataField: "OR_FIYAT",
           format: "#,##0.00",
@@ -672,7 +665,6 @@ export default {
         },
 
         {
-          visibleIndex: 7,
           caption: "Tutar",
           dataField: "OR_TUTAR",
           format: "#,##0.00",
@@ -680,8 +672,8 @@ export default {
           visible: true,
           width: "150px"
         },
+
         {
-          visibleIndex: 8,
           caption: "Para Birimi",
           dataField: "PRICEUNIT",
           dataType: "string",
@@ -689,7 +681,14 @@ export default {
           width: "60px"
         },
         {
-          visibleIndex: 8,
+          caption: "Depo Adet",
+          dataField: "DEPOADET",
+          format: "#,##0.##",
+          dataType: "number",
+          visible: true,
+          width: "100px"
+        },
+        {
           caption: "Ödeme Günü",
           dataField: "ODEMEGUNU",
           dataType: "string",
@@ -698,7 +697,6 @@ export default {
         },
 
         {
-          visibleIndex: 9,
           caption: "Teslim Tarihi",
           dataField: "RTESTARIH",
           dataType: "date",
@@ -707,7 +705,6 @@ export default {
           visible: true
         },
         {
-          visibleIndex: 10,
           caption: "Açıklama",
           dataField: "REFTEXT02",
           dataType: "string",
@@ -715,7 +712,6 @@ export default {
           width: "150px"
         },
         {
-          visibleIndex: 11,
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
@@ -1075,7 +1071,7 @@ export default {
   },
   created() {
     this.initTable();
-    this.initTableDetay();
+    //this.initTableDetay();
     this.ListeleClick();
   }
 };
