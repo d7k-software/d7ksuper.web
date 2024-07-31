@@ -168,6 +168,8 @@ import notify from "devextreme/ui/notify";
 import axios from "axios";
 import etiketServisi from "../etiketServisi.js";
 import moment from "moment";
+import { Base64 } from "js-base64";
+
 export default {
   components: {
     DxDataGrid,
@@ -355,47 +357,19 @@ export default {
       //etiketLabel = etiketLabel.replaceAll(" ", "");
 
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
-        var zplimageLink = await this.zplGetir(etiketLabel);
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        this.zplGetir(etiketLabel);
       } else if (
         etiket.etiketBoyut != null &&
         etiket.etiketBoyut == "100X100"
       ) {
-        var zplimageLink = await this.zplGetir100X100(etiketLabel);
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        this.zplGetir100X100(etiketLabel);
       } else if (
         etiket.etiketBoyut != null &&
         etiket.etiketBoyut == "100X120"
       ) {
-        var zplimageLink = await this.zplGetir100X120(etiketLabel);
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:120mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:120mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:120mm}}</style></html>";
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        this.zplGetir100X120(etiketLabel);
       } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
-        var zplimageLink = await this.zplGetir100X80(etiketLabel);
-        var htmlticket =
-          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
-        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-      }
-
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      var myWindow = window.open("", "", disp_setting);
-      myWindow.document.open();
-
-      myWindow.document.write(htmlticket);
-      myWindow.document.close();
-
-      if (this.otomatikYazdirma == "Evet") {
-        myWindow.focus();
-        setTimeout(function() {
-          myWindow.print();
-          myWindow.close();
-        }, 2000);
+        this.zplGetir100X80(etiketLabel);
       }
     },
     async topluYazdir() {
@@ -452,43 +426,149 @@ export default {
 
       myWindow.document.open();
       myWindow.document.write(htmlContent);
-      // myWindow.document.close();
-
-      // myWindow.document.open();
-      // setTimeout(function() {
-      //   myWindow.document.write(topluHtml.join(""));
-      // }, 1000);
-
-      // myWindow.document.close();
-      // myWindow.focus();
-      // setTimeout(function() {
-      //   myWindow.print();
-      //   myWindow.close();
-      // }, 500);
     },
     async zplGetir(etiketLabel) {
-      return (
-        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x3.55/0/" +
-        etiketLabel
-      );
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 70
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then(response => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          //
+          var disp_setting =
+            "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+          var myWindow = window.open("", "", disp_setting);
+          myWindow.document.open();
+
+          myWindow.document.write(htmlticket);
+          myWindow.document.close();
+
+          if (this.otomatikYazdirma == "Evet") {
+            myWindow.focus();
+            setTimeout(function() {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
+          // Gelen yanıtı işleyin
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
     },
     async zplGetir100X100(etiketLabel) {
-      return (
-        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x5.3/0/" +
-        etiketLabel
-      );
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 100
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then(response => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          //
+          var disp_setting =
+            "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+          var myWindow = window.open("", "", disp_setting);
+          myWindow.document.open();
+
+          myWindow.document.write(htmlticket);
+          myWindow.document.close();
+
+          if (this.otomatikYazdirma == "Evet") {
+            myWindow.focus();
+            setTimeout(function() {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
+          // Gelen yanıtı işleyin
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
     },
     async zplGetir100X120(etiketLabel) {
-      return (
-        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x6.36/0/" +
-        etiketLabel
-      );
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 120
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then(response => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:120mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:120mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:120mm}}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          //
+          var disp_setting =
+            "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+          var myWindow = window.open("", "", disp_setting);
+          myWindow.document.open();
+
+          myWindow.document.write(htmlticket);
+          myWindow.document.close();
+
+          if (this.otomatikYazdirma == "Evet") {
+            myWindow.focus();
+            setTimeout(function() {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
+          // Gelen yanıtı işleyin
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
     },
     async zplGetir100X80(etiketLabel) {
-      return (
-        "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x4.24/0/" +
-        etiketLabel
-      );
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 80
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then(response => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          //
+          var disp_setting =
+            "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+          var myWindow = window.open("", "", disp_setting);
+          myWindow.document.open();
+
+          myWindow.document.write(htmlticket);
+          myWindow.document.close();
+
+          if (this.otomatikYazdirma == "Evet") {
+            myWindow.focus();
+            setTimeout(function() {
+              myWindow.print();
+              myWindow.close();
+            }, 2000);
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
     },
     async goruntule(data) {
       this.seciliSatir = data;
