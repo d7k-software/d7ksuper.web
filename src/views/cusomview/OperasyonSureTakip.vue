@@ -52,6 +52,18 @@
                   <DxColumn data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
                   <DxColumn data-field="VARDIYA" caption="Vardiya Bilgisi" :allow-editing="false" />
                   <DxColumn
+                    :width="140"
+                    data-field="TEZGAH"
+                    caption="Tezgah"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    :width="140"
+                    data-field="OPERASYON"
+                    caption="Operasyon"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
                     data-field="BASLANGICTARIH"
                     caption="Başlangıç Tarihi"
                     data-type="datetime"
@@ -109,7 +121,16 @@
                   v-model="zamanDilimiBitis"
                 />
               </div>
-              <div class="vx-col w-full lg:w-4/12"></div>
+              <div class="vx-col w-full lg:w-2/12"></div>
+              <div class="vx-col w-full lg:w-2/12 mt-6">
+                <vs-button
+                  color="warning"
+                  icon="icon-user"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="calisanlar()"
+                >Çalışanları Gör</vs-button>
+              </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
                   color="black"
@@ -452,6 +473,97 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="İş Emrinde Çalışan Personeller"
+      height="auto"
+      :active.sync="personelGorPopup"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="personelDataSource"
+            height="65vh"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="false"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
+            <DxPaging :enabled="true" />
+
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="false" />
+            <DxColumnChooser :enabled="false" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxExport :enabled="false" :allow-export-selected-data="false" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              :allow-editing="false"
+              mode="cell"
+            />
+            <DxColumn data-field="JOBNO" caption="İş Emrinde" :allow-editing="false" />
+            <DxColumn data-field="PERSONELKOD" caption="Personel Kodu" :allow-editing="false" />
+            <DxColumn data-field="PERSONELAD" caption="Personel Adı" :allow-editing="false" />
+            <DxColumn
+              data-field="BASLANGICTARIH"
+              caption="Başlangıç Tarihi"
+              data-type="datetime"
+              format="dd/MM/yyyy HH:MM"
+              :width="180"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="BITISTARIH"
+              caption="Bitiş Tarihi"
+              data-type="datetime"
+              format="dd/MM/yyyy HH:MM"
+              :width="180"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="SURE"
+              caption="Süre (dk)"
+              :allow-editing="false"
+              data-type="number"
+              :visible="true"
+            />
+            <!-- <DxColumn
+              caption="İşlem"
+              :width="80"
+              alignment="right"
+              :fixed="true"
+              fixedPosition="right"
+              cell-template="setTemplate"
+            />
+            <template #setTemplate="{ data }">
+              <div class="vx-row">
+                <div class="vx-col w-full">
+              
+                </div>
+              </div>
+            </template>-->
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -592,7 +704,15 @@ export default {
       zamanDilimiBaslangic: "",
       zamanDilimiBitis: "",
       operasyonKodu: "",
-      companyId: 0
+      companyId: 0,
+      //
+      personeller: [],
+      personelDataSource: new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      }),
+      personelGorPopup: false
     };
   },
   created() {
@@ -600,10 +720,78 @@ export default {
     this.duruslariGetir();
     var companies = JSON.parse(localStorage.getItem("UserData")).companies;
     var compKey = localStorage.getItem("secilenFirmaKeyi");
-
     this.companyId = companies.filter(s => s.companyKey == compKey)[0].id;
   },
   methods: {
+    async calisanlariAktar() {
+      console.log(this.personeller);
+      return;
+      this.kriterler1 = {
+        metin1: data.JOBNO,
+        queryKey: "xxx"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.personeller = satirlar;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    //
+    async calisanlar() {
+      var satirlar = this.personeller;
+      this.personelDataSource = new DataSource({
+        store: new ArrayStore({
+          data: null
+        })
+      });
+
+      satirlar.forEach(or => {
+        this.personelDataSource
+          .store()
+          .insert(or)
+          .then(() => this.personelDataSource.reload());
+      });
+      this.personelGorPopup = true;
+    },
+    async calisanlariGetir(data) {
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: data.JOBNO,
+        queryKey: "OperasyonCalisanlarKriterliGetir"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.personeller = satirlar;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    //
     async logoyaAktar() {
       this.$vs.dialog({
         type: "confirm",
@@ -815,6 +1003,7 @@ export default {
 
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
+      this.personeller = [];
       this.selectedRow = data.data;
       this.selectedJobNo = this.selectedRow.JOBNO;
 
@@ -830,18 +1019,14 @@ export default {
             var satirlar = JSON.parse(response.data.data.dataJson);
 
             this.operasyonKodu = satirlar[0].OPERASYON;
-
             var dakika = 60;
-
             var sure_farki = 0;
             var groupid = 0;
             var firstTime = 0;
             var groupType = 0;
             const req = [];
-
             for (var i = 0; i < satirlar.length; i++) {
               //Son satır için Bitiş süresi var mı yok mu Kontrolu
-
               if (
                 satirlar[i].BITISTARIH == "" ||
                 satirlar[i].BITISTARIH == null ||
@@ -928,6 +1113,7 @@ export default {
             }
 
             await this.getVardiyaSure(this.selectedRow.VARDIYA);
+            await this.calisanlariGetir(this.selectedRow);
 
             this.$vs.notify({
               title: "Başarılı",

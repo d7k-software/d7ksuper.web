@@ -107,7 +107,8 @@
           />
           <DxColumn data-field="EVRAKNO" caption="Evrak No" :allow-editing="false" />
           <DxColumn :width="150" data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
-
+          <DxColumn :width="100" data-field="TEZGAH" caption="Tezgah" :allow-editing="false" />
+          <DxColumn :width="100" data-field="OPERASYON" caption="Operasyon" :allow-editing="false" />
           <DxColumn
             data-field="ISKARTA_MIKTARI"
             alignment="right"
