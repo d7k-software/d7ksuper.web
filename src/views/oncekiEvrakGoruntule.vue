@@ -351,7 +351,6 @@ export default {
 
       // console.log(etiket, "Burada Kontrollu Olması Lazım");
       //etiketLabel = etiketLabel.replace(/\//g, "\\/");
-      etiketLabel = etiketLabel.replace(/\//g, "/2F");
 
       //Etikette boşluk hatası olduğu zaman düzeltmiştim ZPL apisi boşluk olunca bazen hata veriyordu..
       //etiketLabel = etiketLabel.replaceAll(" ", "");
@@ -381,7 +380,7 @@ export default {
           etiket.labelData,
           satirlar[i]
         );
-        etiketLabel = etiketLabel.replace(/\//g, "/2F");
+
         // etiketLabel = etiketLabel.replaceAll(" ", "");
 
         if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
