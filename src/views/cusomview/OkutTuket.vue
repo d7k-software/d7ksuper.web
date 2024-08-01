@@ -100,6 +100,12 @@
                 data-type="number"
               />
               <DxColumn
+                data-field="PERSONELSAYISI"
+                caption="Çalışan Personel Sayısı"
+                :width="120"
+                data-type="number"
+              />
+              <DxColumn
                 :width="90"
                 data-field="UE_TARIH"
                 :visible="true"
