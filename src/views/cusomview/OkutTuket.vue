@@ -3220,8 +3220,10 @@ export default {
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
           .then(response => {
+            this.$vs.loading.close();
             if (response.status == 200) {
             } else {
+              this.$vs.loading.close();
               hata = "var";
               this.$vs.notify({
                 title: "Hata",
@@ -3233,19 +3235,18 @@ export default {
             }
           })
           .catch(error => {
+            this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
               position: "top-center"
             });
-            this.$vs.loading.close();
           });
       }
-
+      this.$vs.loading.close();
       if (hata == "yok") {
         this.calisanSecPopup = false;
-        this.$vs.loading.close();
         this.vardiyaSec();
       }
     },
@@ -3289,9 +3290,11 @@ export default {
     //Vardiya sec Üretim Başlatırken
     // ÜretimBaşlatma 2. adım
     async vardiyaSec() {
+      this.$vs.loading.close();
       var cevap = await this.baslatGuncelmi(this.seciliSatir);
 
       if (cevap.length > 0) {
+        this.$vs.loading.close();
         this.$vs.notify({
           title: "Hata",
           text: "Sayfa Güncellenmesi Gerekli Sayfayı Yenileyin..!!",
@@ -3814,6 +3817,7 @@ export default {
       return cevap;
     },
     async baslatGuncelmi(data) {
+      this.$vs.loading.close();
       var request = {
         queryKey: "LogoOperasyonBildirimCiftlemeBaslangic",
         args: [
