@@ -121,12 +121,12 @@
       </div>
 
       <div class="vx-col w-full sm:w-9/12">
-        <div class="vx-row" style="margin: 0 !important">
+        <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
             <vs-input disabled label="Evrak No" class="w-full" v-model="MMPS10E.EVRAKNO" />
           </div>
 
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-5/12">
             <label style="color: red;  ">Ürün Seçiniz</label>
             <v-select
               label="AD"
@@ -158,9 +158,9 @@
               />
             </div>
           </div>
-          <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-col w-full lg:w-3/12">
             <div class="vx-row">
-              <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full lg:w-7/12">
                 <label style="color: red; margin-left: 5px; font-size: 13px">Miktar</label>
                 <vs-input
                   v-model="MMPS10E.MIKTAR"
@@ -170,7 +170,7 @@
                   type="number"
                 />
               </div>
-              <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-col w-full lg:w-5/12">
                 <label style="color: red; margin-left: 5px; font-size: 13px">A/K</label>
                 <vs-select
                   style="padding: 0px; margin: 0px"
@@ -181,26 +181,6 @@
                   <vs-select-item :value="'A'" text="A" />
                   <vs-select-item :value="'K'" text="K" />
                 </vs-select>
-
-                <!--
-
- <vs-select
-                  :options="aktifpasif"
-                  width="100%"
-                  autocomplete
-                  label="A/P"
-                  class="w-full"
-                  v-model="BOMU01E.AKTIF_PASIF"
-                >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.KOD + ' ' + item.AD"
-                    v-for="(item, index) in aktifpasif"
-                  />
-                </vs-select>
-
-                -->
               </div>
             </div>
           </div>
@@ -209,12 +189,12 @@
     </div>
 
     <div class="vx-row mt-3">
-      <div class="vx-col w-full lg:w-10/12">
+      <div class="vx-col w-full lg:w-9/12">
         <div class="w-full">
           <vs-input v-model="MMPS10E.NOTLAR_1" label="Açıklama" class="w-full" autocomplete="nope" />
         </div>
       </div>
-      <div class="vx-col w-full lg:w-2/12 mt-6" style="float: right !important">
+      <div class="vx-col w-full lg:w-3/12 mt-6" style="float: right !important">
         <vs-button
           color="success"
           class="w-full"
@@ -765,8 +745,7 @@ export default {
         data: req
       };
       var jsonconvert = JSON.stringify(jsonmodel);
-      console.log("geldim");
-      console.log(jsonconvert);
+
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -1137,8 +1116,10 @@ export default {
             });
 
             var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
             satirlar.forEach(or => {
-              or.R_MIKTAR0 = or.R_MIKTAR0 * this.MMPS10E.MIKTAR;
+              or.R_MIKTAR0 =
+                (or.R_MIKTAR0 / or.MAMULMIKTAR) * this.MMPS10E.MIKTAR;
               this.dataSource
                 .store()
                 .insert(or)
