@@ -290,9 +290,13 @@
           />
         </div>
       </div>
-
-      <div class="vx-row" style="margin: auto">
-        <div class="vx-col w-full" style="margin: 0px">
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
+          <hr />
+        </div>
+      </div>
+      <div class="vx-row mt-6">
+        <div class="vx-col w-full">
           <DxDataGrid
             :data-source="dataSourceDetay"
             width="100%"
@@ -323,13 +327,13 @@
               :show-info="true"
             />
             <DxColumnFixing :enabled="true" />
-            <DxStateStoring
+            <!-- <DxStateStoring
               :enabled="true"
               type="custom"
               storage-key="storage"
               :customSave="saveLayoutDetay"
-            />
-
+            />-->
+            <DxColumnChooser :enabled="true" />
             <DxGroupPanel :visible="true" />
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="false" style="z-index: 11 !important" />
@@ -390,6 +394,20 @@
                     <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-x" />
                   </vs-button>
                 </vx-tooltip>
+                <vx-tooltip text="Açıklama" style="text-align: center; margin: auto">
+                  <vs-button
+                    color="warning"
+                    @click="soru(data)"
+                    style="
+                      padding: 0.15rem 2rem !important;
+                      margin-left: 10px;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-search" />
+                  </vs-button>
+                </vx-tooltip>
               </div>
             </template>
             <template #detailTemplate="{ data }">
@@ -410,7 +428,33 @@
         </div>
       </div>
     </vs-popup>
-
+    <vs-popup
+      class="holamundo"
+      title="Satınalma sipariş detayları Açıklama"
+      :active.sync="aciklamaPopup"
+      style="z-index: 11 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-textarea label="Satır Notlar 1" v-model="notAlanlari.STRNOT1" disabled />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-textarea label="Satır Notlar 2" v-model="notAlanlari.STRNOT2" disabled />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-textarea label="Satır Notlar 3" v-model="notAlanlari.STRNOT3" disabled />
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-textarea label="Satır Notlar 4" v-model="notAlanlari.STRNOT4" disabled />
+        </div>
+      </div>
+    </vs-popup>
     <vs-prompt
       @cancel="clearValMultiple"
       @accept="acceptAlert"
@@ -423,7 +467,7 @@
     >
       <div class="con-exemple-prompt">
         <b>Red</b> için bir açıklama girebilirsiniz.
-        <vs-input placeholder="Açıklama" v-model="valMultipe.value1" class="mt-4 mb-2 w-full" />
+        <vs-textarea placeholder="Açıklama" v-model="valMultipe.value1" />
       </div>
     </vs-prompt>
 
@@ -439,7 +483,7 @@
     >
       <div class="con-exemple-prompt">
         <b>Onay</b> için bir açıklama girebilirsiniz.
-        <vs-input placeholder="Açıklama" v-model="valMultipe.value1" class="mt-4 mb-2 w-full" />
+        <vs-textarea placeholder="Açıklama" v-model="valMultipe.value1" />
       </div>
     </vs-prompt>
   </div>
@@ -715,7 +759,7 @@ export default {
           dataField: "ACTION_CARIKART",
           caption: "İşlem",
           dataType: "string",
-          width: 107,
+          width: 157,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -766,10 +810,18 @@ export default {
         value1: ""
       },
       odaklansatirdataid: "",
-      detayId: []
+      detayId: [],
+      aciklamaPopup: false,
+      notAlanlari: ""
     };
   },
   methods: {
+    async soru(data) {
+      this.notAlanlari = "";
+      this.notAlanlari = data.data;
+      this.aciklamaPopup = true;
+      console.log(data);
+    },
     formatDate(newDate) {
       return moment(newDate).format("DD/MM/YYYY");
     },
@@ -1030,6 +1082,7 @@ export default {
         this.columns = eval(columsData);
       }
     },
+    //pasif grid ayarı temizle kısmında sorun oluyor
     async saveLayoutDetay(state) {
       state.columns.forEach(element => {
         var column_custom_ref = this.columnsDetay.filter(
