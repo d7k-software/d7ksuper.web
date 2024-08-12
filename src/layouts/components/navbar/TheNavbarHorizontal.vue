@@ -36,9 +36,16 @@
         <label style="margin-left: 20px; font-size: large">
           <b>{{ customer.description }}</b>
         </label>
-        <router-link tag="div" to="/" class="vx-logo cursor-pointer mx-auto flex items-center">
+        <router-link
+          tag="div"
+          to="/"
+          class="vx-logo cursor-pointer mx-auto flex items-center"
+        >
           <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
-          <img src="@/assets/images/logo.png" class="w-24 mr-4 fill-current text-primary" />
+          <img
+            src="@/assets/images/logo.png"
+            class="w-24 mr-4 fill-current text-primary"
+          />
         </router-link>
         <vs-dropdown
           v-if="paraBirimiGoster"
@@ -50,9 +57,7 @@
           <span class="cursor-pointer flex items-center i18n-locale">
             <img class="h-4 w-5" :src="i18n_locale_img" />
             <span class="hidden sm:block ml-2">
-              {{
-              getCurrentLocaleData.lang
-              }}
+              {{ getCurrentLocaleData.lang }}
             </span>
           </span>
           <vs-dropdown-menu class="w-48 i18n-dropdown vx-navbar-dropdown">
@@ -79,6 +84,7 @@
             </vs-dropdown-item>
           </vs-dropdown-menu>
         </vs-dropdown>
+        <CustomerSupportNavBar />
         <asked-questions />
         <nav-contact-us />
         <!-- <search-bar class="mr-4" /> -->
@@ -101,6 +107,7 @@ import NavContactUs from "./components/NavContactUs.vue";
 import ProfileDropDown from "./components/ProfileDropDown.vue";
 import Logo from "../Logo.vue";
 import AskedQuestions from "./components/askedQuestions.vue";
+import CustomerSupportNavBar from "./components/CustomerSupportNavbar.vue";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -109,28 +116,28 @@ export default {
     logo: { type: String },
     navbarType: {
       type: String,
-      required: true
-    }
+      required: true,
+    },
   },
   data() {
     return {
       customer: {
-        logoUrl: ""
+        logoUrl: "",
       },
       locale: "$",
-      paraBirimiGoster: false
+      paraBirimiGoster: false,
     };
   },
   components: {
     Logo,
     Bookmarks,
     SearchBar,
-
+    CustomerSupportNavBar,
     NotificationDropDown,
     ProfileDropDown,
     CompanySelectDropDown,
     NavContactUs,
-    AskedQuestions
+    AskedQuestions,
   },
   computed: {
     navbarColor() {
@@ -186,7 +193,7 @@ export default {
       if (this.locale === "$") return { flag: "$", lang: "Dolar" };
       else if (this.locale === "€") return { flag: "€", lang: "Euro" };
       else return { flag: "₺", lang: "Türk Lirası" };
-    }
+    },
   },
   async created() {
     var customerJson = await this.$http.get("v1/User/GetUserInfo");
@@ -200,7 +207,7 @@ export default {
   mounted() {
     var self = this;
     this.locale = localStorage.getItem("seciliPara");
-    emitter.on("ParaBirimiGoster", function(goster) {
+    emitter.on("ParaBirimiGoster", function (goster) {
       self.paraBirimiGoster = goster;
     });
   },
@@ -212,7 +219,7 @@ export default {
       this.locale = l;
       localStorage.setItem("seciliPara", l);
       emitter.emit("ParaBirimiDegisti", l);
-    }
-  }
+    },
+  },
 };
 </script>

@@ -1,7 +1,12 @@
 <template>
   <div>
-    {{ selectedCustomer }}
-    <vs-button color="warning" type="gradient" class="w-full mb-3" @click="resetAllData">Temizle</vs-button>
+    <vs-button
+      color="warning"
+      type="gradient"
+      class="w-full mb-3"
+      @click="resetAllData"
+      >Temizle</vs-button
+    >
     <vx-card
       :card-background="cardBackground"
       :content-color="contentColor"
@@ -71,7 +76,12 @@
       >
         <div class="cardAndUnit">
           <div>
-            <vs-select autocomplete label="Birim Tipi" v-model="selectedUnitType" color="primary">
+            <vs-select
+              autocomplete
+              label="Birim Tipi"
+              v-model="selectedUnitType"
+              color="primary"
+            >
               <vs-select-item
                 :key="index"
                 :value="unit.KOD"
@@ -81,7 +91,12 @@
             </vs-select>
           </div>
           <div>
-            <vs-select autocomplete label="Kart Tipi" v-model="selectedCardType" color="primary">
+            <vs-select
+              autocomplete
+              label="Kart Tipi"
+              v-model="selectedCardType"
+              color="primary"
+            >
               <vs-select-item
                 :key="index"
                 :value="card.KOD"
@@ -102,7 +117,12 @@
       >
         <div class="cardAndUnit">
           <div class="w-full">
-            <vs-select autocomplete v-model="selectedCustomer" color="primary w-50" class="w-full">
+            <vs-select
+              autocomplete
+              v-model="selectedCustomer"
+              color="primary w-50"
+              class="w-full"
+            >
               <vs-select-item
                 :key="index"
                 :value="unit"
@@ -142,7 +162,8 @@
           selectedUnitType &&
           ((checkAuth && selectedCustomer) || checkAuth == false)
         "
-      >Stok Kodu Oluştur</vs-button>
+        >Stok Kodu Oluştur</vs-button
+      >
     </transition>
     <vx-card
       title="Stok Kodu İsimlendir"
@@ -221,7 +242,8 @@
         class="mb-5"
         @click="saveData"
         v-if="localeCodeList.length > 0"
-      >KAYDET</vs-button>
+        >KAYDET</vs-button
+      >
     </transition>
   </div>
 </template>
@@ -293,7 +315,7 @@ export default {
       disabledSelects: [],
       selectedMaterials: [],
       materialName: null,
-      isDisabled: false
+      isDisabled: false,
     };
   },
   methods: {
@@ -302,7 +324,7 @@ export default {
       this.$refs[refName][0].blur();
     },
     deleteCode(codes) {
-      this.localeCodeList = this.localeCodeList.filter(code => {
+      this.localeCodeList = this.localeCodeList.filter((code) => {
         return code.kod !== codes;
       });
     },
@@ -312,9 +334,9 @@ export default {
           "v1/User/GetComponentSettings?Id=" +
             JSON.parse(localStorage.getItem("UserData")).companies[0].customerId
         )
-        .then(response => {
+        .then((response) => {
           this.checkAuth = response.data.data.some(
-            item => item.key == "MusteriSecimiYapilsin"
+            (item) => item.key == "MusteriSecimiYapilsin"
           );
         });
     },
@@ -325,7 +347,7 @@ export default {
         kod: this.selectedCustomer.KOD,
         ad: this.selectedCustomer.AD,
         kodAlanNo: this.selectedCustomer.GRUPKODU_TABLO_ALAN,
-        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO
+        kodEvrakNo: this.selectedCustomer.GRUPKODU_EVRAKNO,
       };
       await this.$store.dispatch("topluStokKartTanimlari/pushSaveData", {
         selectedCardType: this.selectedCardType,
@@ -333,7 +355,7 @@ export default {
         howMany: this.howMany,
         codeList: this.localeCodeList,
         selectedCustomer: this.selectedCustomer,
-        checkAuth: this.checkAuth
+        checkAuth: this.checkAuth,
       });
       this.$vs.loading.close();
       this.buttonIsDisabled = false;
@@ -342,7 +364,7 @@ export default {
       this.$vs.loading();
       const value = {
         birlesim: this.stokKodu,
-        adet: this.howMany
+        adet: this.howMany,
       };
       await this.$store.dispatch("topluStokKartTanimlari/pushAllCode", value);
     },
@@ -350,13 +372,13 @@ export default {
       if (selectedValue !== null) {
         this.$store.dispatch("topluStokKartTanimlari/getSubKod", {
           materialTypes: selectedValue.TRNUM,
-          subEvrak: false
+          subEvrak: false,
         });
         this.$store.dispatch("topluStokKartTanimlari/pushStockCode", {
           kod: selectedValue.KOD,
           ad: selectedValue.AD,
           kodEvrakNo: selectedValue.GRUPKODU_EVRAKNO,
-          kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN
+          kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN,
         });
         this.$store.dispatch(
           "topluStokKartTanimlari/pushName",
@@ -367,13 +389,13 @@ export default {
     async handleSelectChange(selectedValue) {
       this.$store.dispatch("topluStokKartTanimlari/getSubKod", {
         materialTypes: selectedValue,
-        subEvrak: true
+        subEvrak: true,
       });
       this.$store.dispatch("topluStokKartTanimlari/pushStockCode", {
         kod: selectedValue.KOD,
         ad: selectedValue.AD,
         kodEvrakNo: selectedValue.GRUPKODU_EVRAKNO,
-        kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN
+        kodAlanNo: selectedValue.GRUPKODU_TABLO_ALAN,
       });
       this.$store.dispatch("topluStokKartTanimlari/pushName", selectedValue.AD);
     },
@@ -390,7 +412,7 @@ export default {
       await this.$store.dispatch("topluStokKartTanimlari/resetAllData");
       await this.$store.dispatch("topluStokKartTanimlari/getGrupkod");
       await this.checkAuthor();
-    }
+    },
   },
   async created() {
     this.resetAllData();
@@ -407,12 +429,12 @@ export default {
       success: "topluStokKartTanimlari/_getSuccess",
       codeList: "topluStokKartTanimlari/_getCodeList",
       isSaved: "topluStokKartTanimlari/_getIsSaved",
-      customerList: "topluStokKartTanimlari/_getCustomerList"
-    })
+      customerList: "topluStokKartTanimlari/_getCustomerList",
+    }),
   },
   components: {
     FormWizard,
-    TabContent
+    TabContent,
   },
   watch: {
     materialName(value) {
@@ -448,7 +470,7 @@ export default {
           text: error.text,
           acceptText: error.acceptText,
           accept: error.accept,
-          position: error.position
+          position: error.position,
         });
         this.$vs.loading.close();
       }
@@ -464,10 +486,10 @@ export default {
         this.$store.dispatch("topluStokKartTanimlari/getUnit");
         this.$store.dispatch("topluStokKartTanimlari/getCard");
       }
-    }
+    },
   },
   components: {
-    "v-select": vSelect
-  }
+    "v-select": vSelect,
+  },
 };
 </script>

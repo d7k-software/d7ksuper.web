@@ -22,17 +22,18 @@ import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
 import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
+import { userTracker, customerSupport } from "@/utils/signalR";
 
 export default {
   metaInfo: {
     changed(metaInfo) {
       firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
-    }
+    },
   },
   data() {
     return {
       vueAppClasses: [],
-      messaging: firebase.messaging()
+      messaging: firebase.messaging(),
     };
   },
   watch: {
@@ -41,7 +42,10 @@ export default {
     },
     "$vs.rtl"(val) {
       document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
-    }
+    },
+    $route(to) {
+      this.$store.dispatch("signalRStore/updateCurrentLocation", to.fullPath);
+    },
   },
   methods: {
     receiveMessage() {
@@ -89,9 +93,13 @@ export default {
     },
     handleScroll() {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
-    }
+    },
   },
   mounted() {
+    this.$store.dispatch(
+      "signalRStore/updateCurrentLocation",
+      this.$route.fullPath
+    );
     this.toggleClassInBody(themeConfig.theme);
     this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
 
@@ -113,6 +121,11 @@ export default {
     }
   },
   async created() {
+    if (!customerSupport || !userTracker) {
+      await this.$store.dispatch("signalRStore/hubStarts");
+    }
+    await this.$store.dispatch("signalRStore/getAllAgents");
+
     const dir = this.$vs.rtl ? "rtl" : "ltr";
     document.documentElement.setAttribute("dir", dir);
 
@@ -128,7 +141,7 @@ export default {
         return firebase
           .messaging()
           .getToken()
-          .then(token => {
+          .then((token) => {
             localStorage.setItem("NotifiToken", token);
 
             var userData = localStorage.getItem("UserData");
@@ -143,23 +156,25 @@ export default {
                 method: "POST",
                 headers: new Headers({
                   Authorization:
-                    "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo"
-                })
+                    "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
+                }),
               }
             )
-              .then(response => {
+              .then((response) => {
                 if (response.status < 200 || response.status >= 400) {
-                  throw "Error subscribing to topic: " +
+                  throw (
+                    "Error subscribing to topic: " +
                     response.status +
                     " - " +
-                    response.text();
+                    response.text()
+                  );
                 }
               })
-              .catch(error => {
+              .catch((error) => {
                 console.error(error);
               });
           })
-          .catch(err => {
+          .catch((err) => {
             console.log("Error", err);
           });
       });
@@ -169,6 +184,6 @@ export default {
   destroyed() {
     window.removeEventListener("resize", this.handleWindowResize);
     window.removeEventListener("scroll", this.handleScroll);
-  }
+  },
 };
 </script>

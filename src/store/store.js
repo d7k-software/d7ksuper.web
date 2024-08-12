@@ -7,25 +7,29 @@
   Author URL: http://www.themeforest.net/user/pixinvent
 ==========================================================================================*/
 
+import Vue from "vue";
+import Vuex from "vuex";
+import state from "./state";
+import getters from "./getters";
+import mutations from "./mutations";
+import actions from "./actions";
+import topluStokKartTanimlari from "./TopluStokKartTanimlari/topluStokKartTanimlari";
+import signalRStore from "./signalR/signalRStore";
+import musteriYonetimiStore from "./MusteriYonetimi/musteriYonetimiStore";
+import temsilciDegerlendirmeStore from "./TemsilciDegerlendirme/temsilciDegerlendirmeStore";
 
-import Vue from 'vue'
-import Vuex from 'vuex'
-
-import state from "./state"
-import getters from "./getters"
-import mutations from "./mutations"
-import actions from "./actions"
-import topluStokKartTanimlari from './TopluStokKartTanimlari/topluStokKartTanimlari'
-
-Vue.use(Vuex)
+Vue.use(Vuex);
 
 export default new Vuex.Store({
-    getters,
-    mutations,
-    state,
-    actions,
-    modules: {
-    topluStokKartTanimlari
-      },
-    strict: process.env.NODE_ENV !== 'production'
-})
+  getters,
+  mutations,
+  state,
+  actions,
+  modules: {
+    topluStokKartTanimlari,
+    signalRStore,
+    musteriYonetimiStore,
+    temsilciDegerlendirmeStore,
+  },
+  strict: process.env.NODE_ENV !== "production",
+});

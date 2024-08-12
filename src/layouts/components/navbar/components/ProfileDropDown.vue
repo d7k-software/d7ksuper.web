@@ -66,13 +66,13 @@
 export default {
   data() {
     return {
-      logoutResponse: {}
+      logoutResponse: {},
     };
   },
   computed: {
     activeUserInfo() {
       return JSON.parse(localStorage.getItem("UserData"));
-    }
+    },
   },
   methods: {
     async logout() {
@@ -81,11 +81,18 @@ export default {
       );
       this.logoutResponse = responseLogout.data.succeeded;
       localStorage.removeItem("UserToken");
+      localStorage.removeItem("SignalRToken");
+      localStorage.removeItem("UserData");
+      localStorage.removeItem("UserMenu");
+      localStorage.removeItem("RoleSetting");
+      localStorage.removeItem("secilenFirmaKeyi");
+      localStorage.removeItem("isAgent");
       this.$router.push("/pages/login").catch(() => {});
+      this.$store.dispatch("signalRStore/resetState");
     },
     profileView() {
       this.$router.push("/system/system_profile").catch(() => {});
-    }
-  }
+    },
+  },
 };
 </script>

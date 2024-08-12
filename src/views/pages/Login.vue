@@ -8,7 +8,11 @@
         <div slot="no-body" class="full-page-bg-color">
           <div class="vx-row no-gutter justify-center items-center">
             <div class="vx-col hidden lg:block lg:w-1/2">
-              <img src="@/assets/images/pages/login.png" alt="login" class="mx-auto" />
+              <img
+                src="@/assets/images/pages/login.png"
+                alt="login"
+                class="mx-auto"
+              />
             </div>
 
             <div class="vx-col sm:w-full md:w-full lg:w-1/2 d-theme-dark-bg">
@@ -40,13 +44,17 @@
                     @keydown="handleKeyDown"
                   />
                   <div class="flex flex-wrap justify-between my-5">
-                    <router-link to="/pages/forgotpassword">Şifremi Unuttum</router-link>
+                    <router-link to="/pages/forgotpassword"
+                      >Şifremi Unuttum</router-link
+                    >
                   </div>
                   <div class="flex flex-wrap justify-between mb-3">
                     <!-- <vs-button type="border">Register</vs-button> -->
                     <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
                   </div>
-                  <div class="social-login-buttons flex flex-wrap items-center mt-4"></div>
+                  <div
+                    class="social-login-buttons flex flex-wrap items-center mt-4"
+                  ></div>
                 </div>
               </div>
             </div>
@@ -56,7 +64,11 @@
     </div>
     <vs-popup class="holamundo" title="Firma Seçimi" :active.sync="popupActive">
       <div class="items-grid-view vx-row match-height">
-        <div class="vx-col lg:w-1/3 sm:w-1/2 w-full" v-for="item in companies" :key="item.id">
+        <div
+          class="vx-col lg:w-1/3 sm:w-1/2 w-full"
+          v-for="item in companies"
+          :key="item.id"
+        >
           <item-grid-view :item="item">
             <template slot="action-buttons">
               <div class="flex flex-wrap">
@@ -66,9 +78,7 @@
                 >
                   <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
                   <span class="text-sm font-semibold ml-2">
-                    {{
-                    item.caption
-                    }}
+                    {{ item.caption }}
                   </span>
                 </div>
               </div>
@@ -77,54 +87,70 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Sms Doğrulama" :active.sync="popupActiveSms">
+    <vs-popup
+      class="holamundo"
+      title="Sms Doğrulama"
+      :active.sync="popupActiveSms"
+    >
       <div class="vx-row" style="margin: 0">
         <div class="vx-col w-full">
-          <div class="vx-row" style="margin-top:10px">
+          <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full">
-              <span class="flex justify-center">Lütfen Sms ile gelen doğrulama kodunu giriniz.</span>
+              <span class="flex justify-center"
+                >Lütfen Sms ile gelen doğrulama kodunu giriniz.</span
+              >
             </div>
           </div>
-          <div class="vx-row" style="margin-top:10px">
+          <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full sm:w-4/12"></div>
             <div class="vx-col w-full sm:w-4/12">
               <vs-button
                 class="w-full"
-                style="margin-top: 10px;"
+                style="margin-top: 10px"
                 color="primary"
                 type="border"
                 disabled
-              >{{ screenCount }}</vs-button>
+                >{{ screenCount }}</vs-button
+              >
             </div>
             <div class="vx-col w-full sm:w-4/12"></div>
           </div>
 
-          <div class="vx-row" style="margin-top:10px">
+          <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full sm:w-4/12"></div>
             <div class="vx-col w-full sm:w-4/12">
-              <vs-input class="w-full" placeholder="Gelen sms kodu" v-model="smsCode" />
+              <vs-input
+                class="w-full"
+                placeholder="Gelen sms kodu"
+                v-model="smsCode"
+              />
             </div>
             <div class="vx-col w-full sm:w-4/12"></div>
           </div>
-          <div class="vx-row" style="margin-top:30px">
+          <div class="vx-row" style="margin-top: 30px">
             <div class="vx-col w-full sm:w-3/12"></div>
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="danger" @click="cancelSms()">İptal</vs-button>
+              <vs-button class="w-full" color="danger" @click="cancelSms()"
+                >İptal</vs-button
+              >
             </div>
 
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="success" @click="okSms()">Tamam</vs-button>
+              <vs-button class="w-full" color="success" @click="okSms()"
+                >Tamam</vs-button
+              >
             </div>
             <div class="vx-col w-full sm:w-3/12"></div>
           </div>
-          <div class="vx-row" style="margin-top:40px">
+          <div class="vx-row" style="margin-top: 40px">
             <div class="vx-col w-full">
               <vs-button
                 type="line"
                 style="width: 100%; margin-top: 10px"
                 @click="TryCode()"
                 class="flex justify-center"
-              >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button>
+                >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
+              >
             </div>
           </div>
         </div>
@@ -139,9 +165,9 @@ import notify from "devextreme/ui/notify";
 import { baseURL } from "../../productionStatus";
 export default {
   components: {
-    ItemGridView: () => import("./components/ItemGridView.vue")
+    ItemGridView: () => import("./components/ItemGridView.vue"),
   },
-  onEnter: function() {},
+  onEnter: function () {},
   data() {
     return {
       email: "",
@@ -156,12 +182,12 @@ export default {
       okSmsValue: false,
       smsCode: "",
       tempEmail: "",
-      tempPassword: ""
+      tempPassword: "",
     };
   },
   metaInfo() {
     return {
-      title: "Giriş Yap"
+      title: "Giriş Yap",
     };
   },
   methods: {
@@ -175,9 +201,9 @@ export default {
       this.$http
         .post("v1/Account/Authenticate", {
           email: this.email.trim(),
-          password: this.password.trim()
+          password: this.password.trim(),
         })
-        .then(data => {
+        .then((data) => {
           if (
             (data.data.data.smsVerification === true ||
               data.data.data.isAdmin === true) &&
@@ -190,10 +216,7 @@ export default {
             this.tempEmail = this.email;
             this.tempPassword = this.password;
           } else {
-            if (
-              this.email == "becoca_25@hotmail.com" ||
-              this.email == "d7ksuper@shaesk.com"
-            ) {
+            if (this.email == "becoca_25@hotmail.com") {
               localStorage.setItem("UserToken", data.data.data.jwToken);
               localStorage.removeItem("UserMenu");
               var userData = {
@@ -210,7 +233,7 @@ export default {
                 companies: this.companies,
                 isAdmin: data.data.data.isAdmin,
                 isDemo: data.data.data.isDemo,
-                isUser: data.data.data.isUser
+                isUser: data.data.data.isUser,
               };
 
               localStorage.setItem("UserData", JSON.stringify(userData));
@@ -218,7 +241,7 @@ export default {
               this.$vs.loading.close();
 
               this.$router.push({
-                name: "home"
+                name: "home",
               });
             } else {
               this.companies = data.data.data.companies;
@@ -228,7 +251,7 @@ export default {
             }
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           notify(error.response.data.Message, "error", 1500);
         });
@@ -241,9 +264,9 @@ export default {
         .post("v1/Account/Authenticate", {
           email: this.email.trim(),
           password: this.password,
-          smsCode: this.smsCode
+          smsCode: this.smsCode,
         })
-        .then(data => {
+        .then((data) => {
           if (data.data.data.isActive === false) {
             this.$vs.loading.close();
             this.popupActiveSms = false;
@@ -258,10 +281,7 @@ export default {
               this.cancelSms();
               this.$vs.loading.close();
 
-              if (
-                data.data.data.email == "becoca_25@hotmail.com" ||
-                data.data.data.email == "d7ksuper@shaesk.com"
-              ) {
+              if (data.data.data.email == "becoca_25@hotmail.com") {
                 localStorage.setItem("UserToken", data.data.data.jwToken);
                 localStorage.removeItem("UserMenu");
                 var userData = {
@@ -279,7 +299,7 @@ export default {
                   companies: this.companies,
                   isAdmin: data.data.data.isAdmin,
                   isDemo: data.data.data.isDemo,
-                  isUser: data.data.data.isUser
+                  isUser: data.data.data.isUser,
                 };
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
@@ -304,7 +324,7 @@ export default {
             }
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           notify(error.response.data.Message, "error", 1500);
         });
@@ -323,20 +343,20 @@ export default {
     TryCode() {
       this.$http.post("v1/Account/Authenticate", {
         email: this.tempEmail,
-        password: this.tempPassword
+        password: this.tempPassword,
       });
       notify("Kodunuz gönderildi.", "success", 1500);
     },
     getAuthentication() {
       return {
         headers: {
-          Authorization: "Bearer " + this.token
-        }
+          Authorization: "Bearer " + this.token,
+        },
       };
     },
     selectedFirm(firmId, firmName) {
       const req = {
-        companyId: firmId
+        companyId: firmId,
       };
       this.popupActive = false;
 
@@ -344,11 +364,16 @@ export default {
 
       axios
         .post(apiUr, req, this.getAuthentication())
-        .then(async response => {
+        .then(async (response) => {
           localStorage.setItem("UserToken", response.data.data.jwToken);
+          this.$store.dispatch(
+            "signalRStore/addUserToken",
+            response.data.data.jwToken
+          );
+          this.$store.dispatch("signalRStore/getAllAgents");
           localStorage.setItem(
             "secilenFirmaKeyi",
-            this.companies.filter(s => s.id == firmId)[0].companyKey
+            this.companies.filter((s) => s.id == firmId)[0].companyKey
           );
           // console.log(response.data.data);
           var userData = {
@@ -366,8 +391,9 @@ export default {
             companies: this.companies,
             isAdmin: response.data.data.isAdmin,
             isDemo: response.data.data.isDemo,
-            isUser: response.data.data.isUser
+            isUser: response.data.data.isUser,
           };
+          this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
             `v1/User/GetUserCompanyByRole?Id=` +
               userData.id +
@@ -400,7 +426,7 @@ export default {
             this.$store.dispatch("updateTheme", themeData.themeMode);
             this.$store.commit("UPDATE_PRIMARY_COLOR", themeData.themeColor);
             this.$vs.theme({
-              primary: themeData.themeColor
+              primary: themeData.themeColor,
             });
           }
 
@@ -430,33 +456,33 @@ export default {
 
           if (response.data.length > 0) {
             var ozelanasayfa = response.data.filter(
-              x => x.key == "WebOzelAnasayfa"
+              (x) => x.key == "WebOzelAnasayfa"
             );
 
             if (ozelanasayfa.length > 0) {
               localStorage.setItem("WebOzelAnasayfa", ozelanasayfa[0].value);
               this.$router.push({
-                name: ozelanasayfa[0].value
+                name: ozelanasayfa[0].value,
               });
             } else {
               localStorage.setItem("WebOzelAnasayfa", "");
               this.$router.push({
-                name: "home"
+                name: "home",
               });
             }
           } else {
             localStorage.setItem("WebOzelAnasayfa", "");
             this.$router.push({
-              name: "home"
+              name: "home",
             });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.errorMessage = error.message;
           notify(error, "error", 1500);
         });
-    }
-  }
+    },
+  },
 };
 </script>
 
