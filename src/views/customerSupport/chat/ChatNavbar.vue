@@ -244,9 +244,7 @@ export default {
             .then(() => {
               this.$emit("toggleIsChatPinned", val);
             })
-            .catch((err) => {
-              console.error(err);
-            });
+            .catch((err) => {});
         } else {
           this.$emit("toggleIsChatPinned", val);
         }
@@ -284,7 +282,6 @@ export default {
   },
   methods: {
     getStatus() {
-      console.log(this.getSelectedTicket.status);
       return this.getSelectedTicket.status == 4 ? false : true;
     },
     addObserver() {
@@ -294,7 +291,6 @@ export default {
       });
     },
     addAgent() {
-      console.log(this.selectedAgent);
       this.$store.dispatch("signalRStore/addCusAgent", {
         ticketId: this.ticketId,
         selectedAgent: this.selectedAgent,

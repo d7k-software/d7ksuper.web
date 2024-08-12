@@ -512,7 +512,6 @@ export default {
   },
   methods: {
     getStatus() {
-      console.log(this.getSelectedTicket.status);
       return this.getSelectedTicket.status == 4 ? false : true;
     },
     openCreated() {
@@ -635,7 +634,6 @@ export default {
       clearTimeout(this.typingTimeout);
       this.typingTimeout = setTimeout(() => {
         this.typing = false;
-        console.log(false);
       }, 1000);
     },
     typing(newVal, oldVal) {

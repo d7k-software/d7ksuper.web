@@ -181,7 +181,7 @@ export default {
         const user = this.getUserList.find(
           (user) => user.userIdentifier == senderId.toString()
         );
-        console.log(user);
+
         return user && user.profileImgUrl ? user.profileImgUrl : "";
       }
     },

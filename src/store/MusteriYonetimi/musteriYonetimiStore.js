@@ -10,7 +10,6 @@ export default {
       state.users = payload;
     },
     addCustomerSupInList(state, payload) {
-      console.log(payload);
       payload.forEach((element) => {
         state.users.forEach((user) => {
           if (Number(user.d7K_ID) === Number(element.d7K_Id)) {
@@ -25,27 +24,20 @@ export default {
   },
   actions: {
     async getAllUsers({ commit }) {
-      console.log("girdi");
       await comAxiosWithToken()
         .get(`/api/Agent`)
         .then((response) => {
           commit("setUsers", response.data);
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async addCustomerSupport({ commit }, payload) {
       try {
         await comAxiosWithToken()
           .post("/api/Agent", payload)
-          .then((response) => {
-            console.log(response);
-          });
+          .then((response) => {});
         commit("addCustomerSupInList", payload);
-      } catch (error) {
-        console.error(error);
-      }
+      } catch (error) {}
     },
     async deleteCustomer({ commit, dispatch }, list) {
       const idList = [];
@@ -57,16 +49,12 @@ export default {
         .then((response) => {
           dispatch("getAllUsers");
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async updateDefaultAgent({}, id) {
       await comAxiosWithToken()
         .put("api/Agent/updateisdefaultagent?id=" + id)
-        .then((response) => {
-          console.log(response);
-        });
+        .then((response) => {});
     },
   },
 };

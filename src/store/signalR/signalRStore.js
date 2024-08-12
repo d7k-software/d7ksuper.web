@@ -91,7 +91,7 @@ export default {
             }
           });
         }
-        console.log(ticket);
+
         if (!state.userIdList.find((id) => id == ticket.userId.toString())) {
           state.userIdList.push(ticket.userId.toString());
         }
@@ -375,9 +375,7 @@ export default {
           localStorage.setItem("SignalRToken", response.data);
           dispatch("hubStarts");
         })
-        .catch((error) => {
-          console.error(error);
-        });
+        .catch((error) => {});
     },
     async hubStarts({ state, dispatch }) {
       await userTrackerHub(state.signalRToken);
@@ -391,7 +389,6 @@ export default {
       } catch (error) {
         if (state.count <= 5) {
           setTimeout(async () => {
-            console.log(state.count);
             await dispatch("addUserToken", localStorage.getItem("UserToken"));
           }, 5000);
         }
@@ -404,9 +401,7 @@ export default {
         .then((response) => {
           commit("setTicketList", response.data);
         })
-        .catch((error) => {
-          console.error(error);
-        });
+        .catch((error) => {});
       await commit("setUserIdList");
       await dispatch("getUserDatas");
     },
@@ -417,9 +412,7 @@ export default {
           .then((response) => {
             commit("setUserList", response.data);
           })
-          .catch((error) => {
-            console.error(error);
-          });
+          .catch((error) => {});
       }
     },
     async addUser({ commit }, user) {
@@ -431,9 +424,7 @@ export default {
         .then((response) => {
           commit("setMessageList", { id: ticketId, messages: response.data });
         })
-        .catch((error) => {
-          console.error(error);
-        });
+        .catch((error) => {});
     },
     async listenMessage({ commit, state }) {
       customerSupport.on(state.key.NewMessage, (data) => {
@@ -466,7 +457,6 @@ export default {
     },
     async listenCreatedTicket({ commit, state, dispatch }) {
       customerSupport.on(state.key.TicketCreated, async (data) => {
-        console.log(data);
         commit("addTicket", data);
         commit("setUserIdList");
         await dispatch("getUserDatas");

@@ -30,7 +30,6 @@ async function startHub(hub) {
   if (hub) {
     try {
       await hub.start();
-      console.log("Hub connection started");
     } catch (error) {
       console.error("Error starting hub connection:", error);
       throw error;

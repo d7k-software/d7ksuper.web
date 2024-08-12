@@ -25,12 +25,9 @@ export default {
         .then((response) => {
           commit("setRatingTemplates", response.data);
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async addRatingTemplates({ dispatch }, myId) {
-      console.log("girdi2");
       await comAxiosWithToken()
         .post(`/api/RatingTemplate`, {
           caption: "Ticket",
@@ -41,9 +38,7 @@ export default {
         .then((response) => {
           dispatch("getAllRatingTemplates");
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async addQuestion({ commit, state, dispatch }, payload) {
       const { question, description } = payload;
@@ -62,9 +57,7 @@ export default {
         .then((response) => {
           dispatch("getRatingQuestions");
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async getRatingQuestions({ commit, state }) {
       const rating = state.ratingTemplates.find(
@@ -75,9 +68,7 @@ export default {
         .then((response) => {
           commit("setTicketRatingQuestion", response.data);
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async getRating({}, id) {
       return new Promise(async (resolve, reject) => {
@@ -87,7 +78,6 @@ export default {
             resolve(response.data);
           })
           .catch((error) => {
-            console.error("Error fetching data:", error);
             reject(error);
           });
       });
@@ -108,9 +98,7 @@ export default {
         .then((response) => {
           dispatch("getRatingQuestions");
         })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+        .catch((error) => {});
     },
     async deleteQuestion({ dispatch }, id) {
       return new Promise(async (resolve, reject) => {
@@ -121,7 +109,6 @@ export default {
             resolve(200);
           })
           .catch((error) => {
-            console.error("Error fetching data:", error);
             reject(error);
           });
       });
