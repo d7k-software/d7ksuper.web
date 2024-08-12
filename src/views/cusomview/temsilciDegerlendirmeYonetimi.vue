@@ -127,35 +127,39 @@ export default {
       this.popupActive = true;
     },
     async popUpAction() {
-      if (this.popUpActionType == "add") {
-        try {
-          this.$store.dispatch("temsilciDegerlendirmeStore/addQuestion", {
-            question: this.question,
-            description: this.description,
-          });
-          this.question = "";
-          this.description = "";
-          notify("Başarıyla Eklendi", "success", 1000);
-        } catch (error) {
-          console.error(error);
-          notify("Bir Hata Oluştu", "error", 1000);
+      if (this.question !== null && this.description) {
+        if (this.popUpActionType == "add") {
+          try {
+            this.$store.dispatch("temsilciDegerlendirmeStore/addQuestion", {
+              question: this.question,
+              description: this.description,
+            });
+            this.question = "";
+            this.description = "";
+            notify("Başarıyla Eklendi", "success", 1000);
+          } catch (error) {
+            console.error(error);
+            notify("Bir Hata Oluştu", "error", 1000);
+          }
+        } else if (this.popUpActionType == "edit") {
+          try {
+            this.$store.dispatch("temsilciDegerlendirmeStore/updateQuestion", {
+              editId: this.editId,
+              question: this.question,
+              description: this.description,
+            });
+            this.editId = null;
+            this.question = "";
+            this.description = "";
+            this.popupActive = false;
+            notify("Başarıyla Güncellendi", "success", 1000);
+          } catch (error) {
+            console.error(error);
+            notify("Bir Hata Oluştu", "error", 1000);
+          }
         }
-      } else if (this.popUpActionType == "edit") {
-        try {
-          this.$store.dispatch("temsilciDegerlendirmeStore/updateQuestion", {
-            editId: this.editId,
-            question: this.question,
-            description: this.description,
-          });
-          this.editId = null;
-          this.question = "";
-          this.description = "";
-          this.popupActive = false;
-          notify("Başarıyla Güncellendi", "success", 1000);
-        } catch (error) {
-          console.error(error);
-          notify("Bir Hata Oluştu", "error", 1000);
-        }
+      } else {
+        notify("Lütfen Gerekli Alanları Doldurunuz.", "error", 1000);
       }
     },
   },

@@ -1,7 +1,9 @@
 <template>
   <div
     class="chat__contact flex items-center px-2 pt-4 pb-2"
-    :class="{ 'bg-primary-gradient text-white shadow-lg': isActiveChatUser }"
+    :class="{
+      'bg-primary-gradient text-white shadow-lg': isActiveChat(contact.id),
+    }"
   >
     <div class="contact__avatar mr-1">
       <vs-avatar
@@ -21,7 +23,7 @@
         <div
           style="font-size: 12px; display: flex; justify-content: space-between"
         >
-          <span class="ticketIdClass"> ID: {{ contact.readableID }} </span>
+          <span class="ticketIdClass">{{ contact.readableID }} </span>
         </div>
         <h6 class="font-semibold" :class="{ 'text-white': isActiveChatUser }">
           {{ getUserName(contact.userId) }}
@@ -235,7 +237,14 @@ export default {
     },
   },
   computed: {
-    ...mapGetters("signalRStore", ["getMyUser", "getUserList"]),
+    isActiveChat() {
+      return (id) => (id == this.getActiveTicket ? true : false);
+    },
+    ...mapGetters("signalRStore", [
+      "getMyUser",
+      "getUserList",
+      "getActiveTicket",
+    ]),
     getChats() {
       return this.messages;
     },

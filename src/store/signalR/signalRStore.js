@@ -342,30 +342,26 @@ export default {
     async findAllHandlers({ commit }, id) {
       commit("setAllHandlers", id);
     },
-    async addObserver({ state }, payload) {
-      const { ticketId, observerList } = payload;
-
+    async addObserverAndAgent({ commit, state, dispatch }, payload) {
+      const { ticketId, selectedAgent, observerList } = payload;
       const findTicket = state.ticketList.find(
         (ticket) => ticket.id == ticketId
       );
-
+      let responderIDs = "";
+      if (Array.isArray(selectedAgent)) {
+        responderIDs = selectedAgent;
+      } else {
+        responderIDs = [selectedAgent];
+      }
       const handlerIds = observerList;
-
-      const ticket = { ...findTicket, handlerIds: handlerIds };
-
+      const ticket = {
+        ...findTicket,
+        responderIDs: responderIDs,
+        handlerIds: handlerIds,
+      };
       customerSupport.invoke(state.key.UpdateTicket, ticket, findTicket);
     },
-    async addCusAgent({ commit, state }, payload) {
-      const { ticketId, selectedAgent } = payload;
-      const findTicket = state.ticketList.find(
-        (ticket) => ticket.id == ticketId
-      );
-      // const responderIDs = [...findTicket.responderIDs];
-      const responderIDs = [selectedAgent];
-      const ticket = { ...findTicket, responderIDs: responderIDs };
 
-      customerSupport.invoke(state.key.UpdateTicket, ticket, findTicket);
-    },
     async addUserToken({ commit, dispatch, state }, token) {
       commit("setUserToken", token);
       await comAxiosWithToken(state.userToken)
@@ -502,9 +498,19 @@ export default {
       commit("setCloseTicket", id);
       customerSupport.invoke(state.key.UpdateTicket, ticket, findTicket);
     },
-    async listenTicketUpdate({ state, commit }) {
-      customerSupport.on(state.key.TicketUpdated, (data) => {
+    async listenTicketUpdate({ state, commit, dispatch }) {
+      customerSupport.on(state.key.TicketUpdated, async (data) => {
         commit("setUpdateTicket", data);
+        await commit("setUserIdList");
+        await dispatch("getUserDatas");
+        if (
+          data.handlerIds.find((id) => id == Number(state.myUser.id)) ||
+          data.responderIDs.find((id) => id == Number(state.myUser.id))
+        ) {
+          if (state.currentRoute !== "/customer_support") {
+            commit("setNewTicket");
+          }
+        }
       });
     },
   },

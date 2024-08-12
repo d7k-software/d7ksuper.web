@@ -1,6 +1,7 @@
 <template>
   <div id="component-chat-log" class="m-8" v-if="true">
     <div class="ticketAboutDiv">
+      <div>{{ getSelectedTicket.readableID }}</div>
       <div><span>Konu</span>: &nbsp;{{ getSelectedTicket.subject }}</div>
       <div>
         <span>Açıklama</span>: &nbsp;{{ getSelectedTicket.description }}

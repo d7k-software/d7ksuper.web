@@ -99,14 +99,6 @@
                       />
                     </vs-select>
                   </div>
-                  <div style="display: flex; align-items: end">
-                    <vs-button
-                      color="danger"
-                      type="gradient"
-                      icon="person_add"
-                      @click="addAgent"
-                    ></vs-button>
-                  </div>
                 </div>
                 <div style="display: flex">
                   <div>
@@ -127,14 +119,17 @@
                       />
                     </vs-select>
                   </div>
-                  <div style="display: flex; align-items: end">
-                    <vs-button
-                      color="danger"
-                      type="gradient"
-                      icon="person_add"
-                      @click="addObserver"
-                    ></vs-button>
-                  </div>
+                </div>
+                <div
+                  style="display: flex; width: 100%; justify-content: center"
+                >
+                  <vs-button
+                    color="danger"
+                    type="gradient"
+                    icon="person_add"
+                    @click="addAgentAndObserver()"
+                    >Kaydet</vs-button
+                  >
                 </div>
               </div>
             </transition>
@@ -284,18 +279,15 @@ export default {
     getStatus() {
       return this.getSelectedTicket.status == 4 ? false : true;
     },
-    addObserver() {
-      this.$store.dispatch("signalRStore/addObserver", {
+    async addAgentAndObserver() {
+      this.showExpand = false;
+      this.$store.dispatch("signalRStore/addObserverAndAgent", {
         ticketId: this.ticketId,
         observerList: this.observerList,
-      });
-    },
-    addAgent() {
-      this.$store.dispatch("signalRStore/addCusAgent", {
-        ticketId: this.ticketId,
         selectedAgent: this.selectedAgent,
       });
     },
+
     closeTicket() {
       this.$store.dispatch("signalRStore/closeTicket", this.ticketId);
     },
