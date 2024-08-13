@@ -20,7 +20,7 @@ export default {
     },
   },
   getters: {
-    getUsers: (state) => state.users,
+    getUsers: (state) => state.users.sort((a, b) => b.isAgent - a.isAgent),
   },
   actions: {
     async getAllUsers({ commit }) {

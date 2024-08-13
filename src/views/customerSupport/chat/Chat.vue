@@ -646,9 +646,9 @@ export default {
     },
   },
   mounted() {
-    setTimeout(() => {
-      this.$refs.myTicket.toggleContent();
-    }, 300);
+    // setTimeout(() => {
+    //   this.$refs.myTicket.toggleContent();
+    // }, 300);
   },
 };
 </script>

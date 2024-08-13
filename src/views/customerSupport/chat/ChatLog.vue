@@ -36,14 +36,15 @@
         :class="[{ 'flex-row-reverse': isSent(msg.senderId) }]"
       >
         <template v-if="getChats()[index - 1]">
-          <template
+          <!-- <template
             v-if="
               !hasSentPreviousMsg(
                 isSent(getChats()[index - 1].senderId),
                 isSent(msg.senderId)
               ) || !isSameDay(msg.sentDate, getChats()[index - 1].sentDate)
             "
-          >
+          > -->
+          <template>
             <vs-avatar
               size="40px"
               class="border-2 shadow border-solid border-white m-0 flex-shrink-0"
@@ -62,7 +63,7 @@
           ></vs-avatar>
         </template>
 
-        <template v-if="getChats()[index - 1]">
+        <!-- <template v-if="getChats()[index - 1]">
           <div
             class="mr-16"
             v-if="
@@ -74,7 +75,7 @@
               )
             "
           ></div>
-        </template>
+        </template> -->
         <div
           class="msg break-words relative shadow-md rounded py-3 px-4 mb-2 rounded-lg max-w-sm"
           :class="{
@@ -86,6 +87,8 @@
         >
           <div style="display: flex; position: relative; height: auto">
             <span style="width: 90%">
+              <b>{{ getFullName(msg.senderId) }}</b
+              ><br /><br />
               {{ msg.message }}
             </span>
             <div style="visibility: hidden">
@@ -149,6 +152,7 @@ export default {
       "getMyUser",
       "getUserList",
       "getSelectedTicket",
+      "getUserIdList",
     ]),
     chatData() {
       return this.getChats();
@@ -158,6 +162,19 @@ export default {
     },
   },
   methods: {
+    getFullName(id) {
+      const user = this.getUserIdList.find((user) => user == id.toString());
+      if (user) {
+        const user = this.getUserList.find(
+          (user) => user.userIdentifier == id.toString()
+        );
+        if (user) {
+          return `${user.firstName} ${user.lastName}`;
+        }
+      } else {
+        this.$store.dispatch("signalRStore/addUserId", id);
+      }
+    },
     getTime(time) {
       if (time) {
         const utcDate = new Date(time);

@@ -218,7 +218,6 @@ export default {
         return "";
       }
     },
-
     getUserPhoto(userId) {
       const img = this.getUserList.find(
         (user) => user.userIdentifier == userId

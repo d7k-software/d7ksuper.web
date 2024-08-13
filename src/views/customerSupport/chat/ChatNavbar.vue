@@ -127,7 +127,7 @@
                     color="danger"
                     type="gradient"
                     icon="person_add"
-                    @click="addAgentAndObserver()"
+                    @click.stop="addAgentAndObserver()"
                     >Kaydet</vs-button
                   >
                 </div>
@@ -186,6 +186,7 @@
 
 <script>
 import { mapGetters } from "vuex";
+import notify from "devextreme/ui/notify";
 export default {
   data() {
     return {
@@ -285,6 +286,13 @@ export default {
         ticketId: this.ticketId,
         observerList: this.observerList,
         selectedAgent: this.selectedAgent,
+      });
+      this.$vs.notify({
+        time: 1000,
+        title: "İşlem Başarılı",
+        text: "Destek Talebi Başarıyla Güncellendi",
+        color: "success",
+        position: "top-right",
       });
     },
 

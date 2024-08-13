@@ -91,6 +91,17 @@ export default {
             }
           });
         }
+        if (ticket.responderIDs.length > 0) {
+          ticket.responderIDs.forEach((responder) => {
+            if (state.userIdList.length > 0) {
+              !state.userIdList.find((id) => id == responder.toString())
+                ? state.userIdList.push(responder.toString())
+                : "";
+            } else {
+              state.userIdList.push(responder.toString());
+            }
+          });
+        }
 
         if (!state.userIdList.find((id) => id == ticket.userId.toString())) {
           state.userIdList.push(ticket.userId.toString());
@@ -190,6 +201,9 @@ export default {
         state.isAgent = false;
         localStorage.setItem("isAgent", false);
       }
+    },
+    addOneUserId(state, payload) {
+      state.userIdList.push(payload.toString());
     },
   },
   getters: {
@@ -337,6 +351,7 @@ export default {
       return state.ticketList.find((ticket) => ticket.id == state.activeTicket);
     },
     getIsAgent: (state) => state.isAgent,
+    getUserIdList: (state) => state.userIdList,
   },
   actions: {
     async findAllHandlers({ commit }, id) {
@@ -512,6 +527,11 @@ export default {
           }
         }
       });
+    },
+    async addUserId({ state, commit, dispatch }, payload) {
+      console.log(payload);
+      commit("addOneUserId", payload);
+      dispatch("getUserDatas");
     },
   },
 };
