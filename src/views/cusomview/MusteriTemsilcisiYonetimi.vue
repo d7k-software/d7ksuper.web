@@ -270,8 +270,6 @@ export default {
         "musteriYonetimiStore/updateDefaultAgent",
         tr.d7K_ID
       );
-
-      console.log(this.selected);
     },
     deleteCustomer() {
       if (this.selected.length > 0) {
@@ -296,7 +294,6 @@ export default {
               defaultAssigmentPriority: 0,
             };
           });
-          console.log(payload);
           this.$store.dispatch(
             "musteriYonetimiStore/addCustomerSupport",
             payload

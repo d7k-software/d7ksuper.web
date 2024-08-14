@@ -320,7 +320,6 @@ export default {
   },
   methods: {
     pressEnter(refName) {
-      console.log(this.$refs[refName][0]);
       this.$refs[refName][0].blur();
     },
     deleteCode(codes) {

@@ -102,7 +102,6 @@ export default {
       this.$store
         .dispatch("temsilciDegerlendirmeStore/getRating", id)
         .then((response) => {
-          console.log(response);
           this.description = response.description;
           this.question = response.question;
           this.editId = response.id;

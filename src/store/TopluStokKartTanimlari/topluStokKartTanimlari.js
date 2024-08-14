@@ -279,7 +279,6 @@ export default {
               commit("setCodeList", response);
             }
           } else {
-            console.log(response);
             let error = {
               color: "danger",
               title: "Api Hatası",
@@ -329,11 +328,9 @@ export default {
       };
 
       try {
-
         await fetchAx.post("Com/RunMacroWithAuth", request).then((response) => {
           if (response.status == 200) {
             if (response.data.succeeded == false) {
-
               let error = {
                 color: "danger",
                 title: "Api Hatası",
@@ -342,7 +339,6 @@ export default {
               };
               context.commit("setErrorStatus", error);
             } else {
-
               let success = {
                 isSuccess: true,
                 successText: "Kaydedildi..",
@@ -352,7 +348,6 @@ export default {
               context.commit("setIsSaved");
             }
           } else {
-
             let error = {
               color: "danger",
               title: "Api Hatası",
@@ -363,8 +358,6 @@ export default {
           }
         });
       } catch (e) {
-
-
         let error = {
           color: "danger",
           title: "Web Hatası",
@@ -383,9 +376,7 @@ export default {
         await fetchAx
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
-            console.log(response);
-            commit(
-              "setCustomerList", JSON.parse(response.data.data.dataJson));
+            commit("setCustomerList", JSON.parse(response.data.data.dataJson));
           });
       } catch (error) {
         console.log(error);

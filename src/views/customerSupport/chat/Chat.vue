@@ -595,7 +595,6 @@ export default {
   created() {
     this.$store.dispatch("signalRStore/getAllTickets");
     this.$store.dispatch("signalRStore/getAllAgents");
-    console.log(this.$refs);
   },
   computed: {
     canRespond() {
@@ -657,12 +656,6 @@ export default {
       };
       this.$store.dispatch("signalRStore/sendTyping", isTyping);
     },
-  },
-  mounted() {
-    // setTimeout(() => {
-    //   this.$refs.myTicket.toggleContent();
-    // }, 300);
-    console.log();
   },
 };
 </script>
