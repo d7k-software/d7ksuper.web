@@ -6,7 +6,7 @@
       v-model="selected"
       :data="getUsers"
       ref=table
-      search
+
       pagination
       :max-items="itemsPerPage"
     >
@@ -54,7 +54,7 @@
           </vs-dropdown>
 
         </div>
-
+        <div>
         <!-- ITEMS PER PAGE -->
         <vs-dropdown
           vs-trigger-click
@@ -89,14 +89,87 @@
             </vs-dropdown-item>
           </vs-dropdown-menu>
         </vs-dropdown>
+
+          <input v-model="searchQuery" type="text" name="Search" placeholder="Ara.." style="box-sizing: border-box;padding: 0px 19px;height: 40px;border-radius: 20px;border: 1px solid #dfe5ea;">
+        </div>
       </div>
 
       <template slot="thead">
-        <vs-th>İsim Soyisim</vs-th>
-        <vs-th>E-mail</vs-th>
-        <vs-th>Pozisyon</vs-th>
-        <vs-th>Supervisor</vs-th>
-        <vs-th>Temsilci Durumu</vs-th>
+        <vs-th >
+          <span @click="sorting==1?sorting=11:sorting=1">
+            İsim Soyisim
+          </span>
+          <feather-icon
+            icon="ChevronsDownIcon"
+            class="ml-1"
+            v-if="sorting==1"
+          />
+          <feather-icon
+            icon="ChevronsUpIcon"
+            class="ml-1"
+            v-if="sorting==11"
+          />
+        </vs-th>
+        <vs-th >
+          <span @click="sorting==2?sorting=22:sorting=2">
+            E-mail
+          </span>
+          <feather-icon
+            icon="ChevronsDownIcon"
+            class="ml-1"
+            v-if="sorting==2"
+          />
+          <feather-icon
+            icon="ChevronsUpIcon"
+            class="ml-1"
+            v-if="sorting==22"
+          />
+        </vs-th>
+        <vs-th >
+          <span @click="sorting==3?sorting=33:sorting=3">
+            Pozisyon
+          </span>
+          <feather-icon
+            icon="ChevronsDownIcon"
+            class="ml-1"
+            v-if="sorting==3"
+          />
+          <feather-icon
+            icon="ChevronsUpIcon"
+            class="ml-1"
+            v-if="sorting==33"
+          />
+        </vs-th>
+        <vs-th >
+          <span @click="sorting==4?sorting=44:sorting=4">
+            Supervisor
+          </span>
+          <feather-icon
+            icon="ChevronsDownIcon"
+            class="ml-1"
+            v-if="sorting==4"
+          />
+          <feather-icon
+            icon="ChevronsUpIcon"
+            class="ml-1"
+            v-if="sorting==44"
+          />
+        </vs-th>
+        <vs-th >
+          <span @click="sorting==5?sorting=55:sorting=5">
+            Temsilci Durumu
+          </span>
+          <feather-icon
+            icon="ChevronsDownIcon"
+            class="ml-1"
+            v-if="sorting==5"
+          />
+          <feather-icon
+            icon="ChevronsUpIcon"
+            class="ml-1"
+            v-if="sorting==55"
+          />
+        </vs-th>
       </template>
       <template slot-scope="{ data }">
   <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
@@ -152,7 +225,27 @@ export default {
     isMounted: false,
   }),
   computed: {
-    ...mapGetters("musteriYonetimiStore", ["getUsers"]),
+    sorting: {
+      get() {
+        return this.getSorting;
+      },
+      set(newValue) {
+        this.$store.commit("musteriYonetimiStore/setSorting", newValue);
+      },
+    },
+    searchQuery: {
+      get() {
+        return this.getSearchQuery;
+      },
+      set(newValue) {
+        this.$store.commit("musteriYonetimiStore/setSearchQuery", newValue);
+      },
+    },
+    ...mapGetters("musteriYonetimiStore", [
+      "getUsers",
+      "getSearchQuery",
+      "getSorting",
+    ]),
     ...mapGetters("signalRStore", ["getMyUser"]),
     currentPage() {
       if (this.isMounted) {

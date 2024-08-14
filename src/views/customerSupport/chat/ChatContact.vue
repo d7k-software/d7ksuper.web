@@ -7,7 +7,7 @@
   >
     <div class="contact__avatar mr-1">
       <vs-avatar
-        class="border-2 border-solid border-white"
+        :style="getPriorityStyle(contact.priority)"
         :src="getUserPhoto(contact.userId)"
         size="42px"
       />
@@ -236,6 +236,22 @@ export default {
     },
   },
   computed: {
+    getPriorityStyle() {
+      return (priority) => {
+        switch (priority) {
+          case 1:
+            return "border:4px solid #A9A9A9";
+          case 2:
+            return "border:4px solid #F0E68C";
+          case 3:
+            return "border:4px solid #FFA500";
+          case 4:
+            return "border:4px solid #FF4D4D";
+          default:
+            return "";
+        }
+      };
+    },
     isActiveChat() {
       return (id) => (id == this.getActiveTicket ? true : false);
     },

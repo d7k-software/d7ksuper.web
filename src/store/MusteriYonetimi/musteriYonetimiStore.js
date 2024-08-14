@@ -4,6 +4,8 @@ export default {
   namespaced: true,
   state: {
     users: [],
+    searchQuery: "",
+    sorting: 1,
   },
   mutations: {
     setUsers(state, payload) {
@@ -18,9 +20,49 @@ export default {
         });
       });
     },
+    setSearchQuery(state, payload) {
+      state.searchQuery = payload;
+    },
+    setSorting(state, payload) {
+      state.sorting = payload;
+    },
   },
   getters: {
-    getUsers: (state) => state.users.sort((a, b) => b.isAgent - a.isAgent),
+    getUsers(state) {
+      return state.users
+        .filter((user) => {
+          return (
+            user.fullName.toLowerCase().includes(state.searchQuery) ||
+            user.email.toLowerCase().includes(state.searchQuery) ||
+            user.title.toLowerCase().includes(state.searchQuery)
+          );
+        })
+        .sort((a, b) => {
+          if (state.sorting == 1) {
+            return a.fullName.localeCompare(b.fullName);
+          } else if (state.sorting == 2) {
+            return a.email.localeCompare(b.email);
+          } else if (state.sorting == 3) {
+            return a.title.localeCompare(b.title);
+          } else if (state.sorting == 4) {
+            return a.isDefaultAgent - b.isDefaultAgent;
+          } else if (state.sorting == 5) {
+            return a.isAgent - b.isAgent;
+          } else if (state.sorting == 11) {
+            return b.fullName.localeCompare(a.fullName);
+          } else if (state.sorting == 22) {
+            return b.email.localeCompare(a.email);
+          } else if (state.sorting == 33) {
+            return b.title.localeCompare(a.title);
+          } else if (state.sorting == 44) {
+            return b.isDefaultAgent - a.isDefaultAgent;
+          } else if (state.sorting == 55) {
+            return b.isAgent - a.isAgent;
+          }
+        });
+    },
+    getSearchQuery: (state) => state.searchQuery,
+    getSorting: (state) => state.sorting,
   },
   actions: {
     async getAllUsers({ commit }) {

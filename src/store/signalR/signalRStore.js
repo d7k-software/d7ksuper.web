@@ -182,11 +182,6 @@ export default {
         }
       });
     },
-    setAllHandlers(state, id) {
-      const findTicket = state.ticketList.find((ticket) => ticket.id == id);
-      state.handlerIds = [...findTicket.handlerIds];
-      state.responderIDs = [...findTicket.responderIDs];
-    },
     setIsAgent(state, payload) {
       if (payload !== false) {
         const findUser = payload.find((user) => user.d7K_ID == state.myUser.id);
@@ -345,8 +340,26 @@ export default {
     getNewTicket: (state) => state.newTicket,
     getSearchQuery: (state) => state.searchQuery,
     getActiveTicket: (state) => state.activeTicket,
-    getHandlerIds: (state) => state.handlerIds,
-    getResponderIDs: (state) => state.responderIDs,
+    getHandlerIds(state) {
+      if (state.activeTicket !== null) {
+        const findTicket = state.ticketList.find(
+          (ticket) => ticket.id == state.activeTicket
+        );
+        return findTicket.handlerIds;
+      } else {
+        return [];
+      }
+    },
+    getResponderIDs(state) {
+      if (state.activeTicket !== null) {
+        const findTicket = state.ticketList.find(
+          (ticket) => ticket.id == state.activeTicket
+        );
+        return findTicket.responderIDs;
+      } else {
+        return [];
+      }
+    },
     getSelectedTicket(state) {
       return state.ticketList.find((ticket) => ticket.id == state.activeTicket);
     },
@@ -354,9 +367,6 @@ export default {
     getUserIdList: (state) => state.userIdList,
   },
   actions: {
-    async findAllHandlers({ commit }, id) {
-      commit("setAllHandlers", id);
-    },
     async addObserverAndAgent({ commit, state, dispatch }, payload) {
       const { ticketId, selectedAgent, observerList } = payload;
       const findTicket = state.ticketList.find(
@@ -376,7 +386,6 @@ export default {
       };
       customerSupport.invoke(state.key.UpdateTicket, ticket, findTicket);
     },
-
     async addUserToken({ commit, dispatch, state }, token) {
       commit("setUserToken", token);
       await comAxiosWithToken(state.userToken)
@@ -529,7 +538,6 @@ export default {
       });
     },
     async addUserId({ state, commit, dispatch }, payload) {
-      console.log(payload);
       commit("addOneUserId", payload);
       dispatch("getUserDatas");
     },

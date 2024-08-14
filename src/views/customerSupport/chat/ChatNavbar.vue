@@ -306,23 +306,15 @@ export default {
     },
   },
   created() {
-    this.observerList = this.getHandlerIds;
-    this.selectedAgent = this.getResponderIDs;
+    this.observerList = [...this.getHandlerIds];
+    this.selectedAgent = [...this.getResponderIDs];
   },
   watch: {
-    getHandlerIds(val) {
-      if (val.length > 0) {
-        this.observerList = val;
-      } else {
-        this.observerList = [];
-      }
+    getHandlerIds(value) {
+      this.observerList = [...value];
     },
-    getResponderIDs(val) {
-      if (val.length > 0) {
-        this.selectedAgent = val[0];
-      } else {
-        this.selectedAgent = [];
-      }
+    getResponderIDs(value) {
+      this.selectedAgent = [...value];
     },
   },
 };

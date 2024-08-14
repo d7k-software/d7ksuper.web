@@ -88,7 +88,7 @@
             </div>
           </vs-collapse-item>
 
-          <vs-collapse-item>
+          <vs-collapse-item ref="responderTicket">
             <div slot="header" class="acordionHead">
               <h3 class="text-primary">Takibimde ki Talepler</h3>
               <feather-icon
@@ -119,7 +119,7 @@
           </vs-collapse-item>
 
           <!-- ACTIVE CHATS LIST -->
-          <vs-collapse-item>
+          <vs-collapse-item ref="waitedTicket">
             <div slot="header" class="acordionHead">
               <h3 class="text-primary">Atama Bekleyen Destek Talepleri</h3>
               <feather-icon
@@ -150,7 +150,7 @@
           </vs-collapse-item>
 
           <!-- CONTACTS LIST -->
-          <vs-collapse-item>
+          <vs-collapse-item ref="closedTicket">
             <div slot="header" class="acordionHead">
               <h3 class="text-primary">Kapalı Destek Talepleri</h3>
               <feather-icon
@@ -571,7 +571,7 @@ export default {
     async updateActiveChatUser(contact) {
       await this.$store.dispatch("signalRStore/getMessageList", contact.id);
       this.activeTicketId = contact.id;
-      this.$store.dispatch("signalRStore/findAllHandlers", this.activeTicketId);
+
       await this.$store.dispatch(
         "signalRStore/addActiveTicket",
         this.activeTicketId
@@ -595,6 +595,7 @@ export default {
   created() {
     this.$store.dispatch("signalRStore/getAllTickets");
     this.$store.dispatch("signalRStore/getAllAgents");
+    console.log(this.$refs);
   },
   computed: {
     canRespond() {
@@ -627,6 +628,18 @@ export default {
     },
   },
   watch: {
+    getMyTicket() {
+      this.$refs.myTicket.changeHeight();
+    },
+    getResponderTicket() {
+      this.$refs.responderTicket.changeHeight();
+    },
+    getClosedTickets() {
+      this.$refs.closedTicket.changeHeight();
+    },
+    getTicketList() {
+      this.$refs.waitedTicket.changeHeight();
+    },
     typedMessage(value) {
       if (!this.typing) {
         this.typing = true;
@@ -649,6 +662,7 @@ export default {
     // setTimeout(() => {
     //   this.$refs.myTicket.toggleContent();
     // }, 300);
+    console.log();
   },
 };
 </script>
