@@ -3,7 +3,7 @@ import axios from "axios";
 const dev = "https://communication.d7ksuper.com/dev-sgnl";
 const stage = "https://communication.d7ksuper.com/stage-sgnl";
 const prod = "https://communication.d7ksuper.com/sgnl";
-let defaultUrl = prod;
+let defaultUrl = dev;
 
 // comAxios.interceptors.request.use(
 //   (config) => {
