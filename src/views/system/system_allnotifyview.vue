@@ -1,6 +1,6 @@
 <template>
   <div>
-    <vs-card style="background-color:#e5e5e5">
+    <vs-card style="background-color: #e5e5e5">
       <div class="vx-row">
         <div class="vx-col w-full lg:w-2/12">
           <vs-button
@@ -9,28 +9,37 @@
             icon-pack="feather"
             class="w-full"
             @click="readNotification()"
-          >Tümü Okundu Yap</vs-button>
+            >Tümü Okundu Yap</vs-button
+          >
         </div>
         <div class="vx-col w-full lg:w-10/12">
           <vs-card :key="indextr" v-for="(tr, indextr) in unreadNotifications">
             <div class="vx-row" @click="update(tr.id)">
               <div class="vx-col w-full lg:w-1/12">
-                <span v-if="tr.isRead==true">{{ tr.id }}</span>
-                <span style="font-weight: bold;" v-if="tr.isRead==false">{{ tr.id }}</span>
+                <span v-if="tr.isRead == true">{{ tr.id }}</span>
+                <span style="font-weight: bold" v-if="tr.isRead == false">{{
+                  tr.id
+                }}</span>
               </div>
               <div class="vx-col w-full lg:w-3/12">
-                <span v-if="tr.isRead==true">{{ tr.title }}</span>
-                <span style="font-weight: bold;" v-if="tr.isRead==false">{{ tr.title }}</span>
+                <span v-if="tr.isRead == true">{{ tr.title }}</span>
+                <span style="font-weight: bold" v-if="tr.isRead == false">{{
+                  tr.title
+                }}</span>
               </div>
 
               <div class="vx-col w-full lg:w-7/12">
-                <span v-if="tr.isRead==true">{{ tr.description }}</span>
-                <span style="font-weight: bold;" v-if="tr.isRead==false">{{ tr.description }}</span>
+                <span v-if="tr.isRead == true">{{ tr.description }}</span>
+                <span style="font-weight: bold" v-if="tr.isRead == false">{{
+                  tr.description
+                }}</span>
               </div>
 
               <div class="vx-col w-full lg:w-1/12">
-                <span v-if="tr.isRead==true">{{ elapsedTime(tr.time) }}</span>
-                <span style="font-weight: bold;" v-if="tr.isRead==false">{{ elapsedTime(tr.time) }}</span>
+                <span v-if="tr.isRead == true">{{ elapsedTime(tr.time) }}</span>
+                <span style="font-weight: bold" v-if="tr.isRead == false">{{
+                  elapsedTime(tr.time)
+                }}</span>
               </div>
             </div>
           </vs-card>
@@ -42,35 +51,33 @@
 
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
-import * as firebase from "firebase/app";
-import "firebase/messaging";
+
 export default {
   components: {
-    VuePerfectScrollbar
+    VuePerfectScrollbar,
   },
   data() {
     return {
-      messaging: firebase.messaging(),
       unreadNotifications: [],
       settings: {
         maxScrollbarLength: 60,
-        wheelSpeed: 0.6
+        wheelSpeed: 0.6,
       },
-      notifyCount: 0
+      notifyCount: 0,
     };
   },
   computed: {},
   methods: {
     async readNotification() {
-      this.$http.post("v1/Notify/ReadAllUserNotification").then(x => {
+      this.$http.post("v1/Notify/ReadAllUserNotification").then((x) => {
         this.notifyCount = 0;
         this.$vs.notify({
           title: "Başarılı",
           text: x.data.message,
           color: "success",
-          position: "top-center"
+          position: "top-center",
         });
-        this.unreadNotifications.forEach(s => {
+        this.unreadNotifications.forEach((s) => {
           s.isRead = true;
         });
       });
@@ -121,9 +128,9 @@ export default {
     },
     getNotification() {
       this.unreadNotifications = [];
-      this.$http.get("v1/Notify/GetNotifications").then(x => {
+      this.$http.get("v1/Notify/GetNotifications").then((x) => {
         this.unreadNotifications = x.data.data;
-        this.unreadNotifications.forEach(a => {
+        this.unreadNotifications.forEach((a) => {
           a.time = a.created;
         });
       });
@@ -133,15 +140,15 @@ export default {
 
       this.$http
         .post("v1/Notify/UpdateReadNotification/" + notificationId)
-        .then(x => {
+        .then((x) => {
           this.$vs.notify({
             title: "Başarılı",
             text: x.data.message,
             color: "success",
-            position: "bottom-right"
+            position: "bottom-right",
           });
 
-          this.unreadNotifications.forEach(s => {
+          this.unreadNotifications.forEach((s) => {
             if (s.id == id) {
               if (s.isRead == false) {
                 s.isRead = true;
@@ -151,10 +158,10 @@ export default {
             }
           });
         });
-    }
+    },
   },
   created() {
     this.getNotification();
-  }
+  },
 };
 </script>

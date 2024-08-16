@@ -89,7 +89,6 @@ const router = new Router({
         },
         {
           path: "/modules/:paramsId",
-          name: "home",
           props: true,
           component: () =>
             import(

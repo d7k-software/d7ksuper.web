@@ -1,26 +1,33 @@
 <template>
   <!-- NOTIFICATIONS -->
   <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
-    <feather-icon icon="BellIcon" class="cursor-pointer mt-1 sm:mr-6 mr-2" :badge="notifyCount" />
+    <feather-icon
+      icon="BellIcon"
+      class="cursor-pointer mt-1 sm:mr-6 mr-2"
+      :badge="notifyCount"
+    />
 
     <vs-dropdown-menu
       class="notification-dropdown dropdown-custom vx-navbar-dropdown"
-      style="width:450px !important"
+      style="width: 450px !important"
     >
       <div
         class="notification-top text-center p-5 bg-primary text-white"
-        style="background-color:#4AC76B !important"
-        v-if="notifyCount==0"
+        style="background-color: #4ac76b !important"
+        v-if="notifyCount == 0"
       >
         <h3 class="text-white">
-          {{notifyCount}}
+          {{ notifyCount }}
           Yeni
         </h3>
         <p class="opacity-75">Sistem Bildirimi</p>
       </div>
-      <div class="notification-top text-center p-5 bg-primary text-white" v-if="notifyCount>0">
+      <div
+        class="notification-top text-center p-5 bg-primary text-white"
+        v-if="notifyCount > 0"
+      >
         <h3 class="text-white">
-          {{notifyCount}}
+          {{ notifyCount }}
           Yeni
         </h3>
         <p class="opacity-75">Sistem Bildirimi</p>
@@ -32,47 +39,55 @@
         class="scroll-area--nofications-dropdown p-0 mb-10"
         :settings="settings"
         :key="$vs.rtl"
-        style="margin-top:15px"
+        style="margin-top: 15px"
       >
         <ul class="bordered-items">
-          <li v-for="ntf in unreadNotifications" :key="ntf.index" style="margin-top:-13px">
+          <li
+            v-for="ntf in unreadNotifications"
+            :key="ntf.index"
+            style="margin-top: -13px"
+          >
             <vs-card>
-              <div class="vx-row" @click="update(ntf.index,ntf.isVisited)">
+              <div class="vx-row" @click="update(ntf.index, ntf.isVisited)">
                 <div class="vx-col w-full">
                   <div class="vx-row">
                     <div class="vx-col w-full lg:w-1/12">
                       <feather-icon
                         :icon="ntf.icon"
-                        style="color:#efefef !important"
-                        v-if="ntf.isVisited==true"
+                        style="color: #efefef !important"
+                        v-if="ntf.isVisited == true"
                       ></feather-icon>
-                      <feather-icon :icon="ntf.icon" v-if="ntf.isVisited==false"></feather-icon>
+                      <feather-icon
+                        :icon="ntf.icon"
+                        v-if="ntf.isVisited == false"
+                      ></feather-icon>
                     </div>
                     <div class="vx-col w-full lg:w-8/12">
-                      <span v-if="ntf.isVisited==true">
-                        {{
-                        ntf.title
-                        }}
+                      <span v-if="ntf.isVisited == true">
+                        {{ ntf.title }}
                       </span>
-                      <span style="font-weight: bold;" v-if="ntf.isVisited==false">
-                        {{
-                        ntf.title
-                        }}
+                      <span
+                        style="font-weight: bold"
+                        v-if="ntf.isVisited == false"
+                      >
+                        {{ ntf.title }}
                       </span>
                     </div>
                     <div class="vx-col w-full lg:w-3/12">
-                      <span style="fontSize:9px">
-                        {{
-                        elapsedTime(ntf.time)
-                        }}
+                      <span style="fontsize: 9px">
+                        {{ elapsedTime(ntf.time) }}
                       </span>
                     </div>
                   </div>
                   <div class="vx-row">
                     <div class="vx-col w-full">
-                      <span v-if="ntf.isVisited==true">{{ ntf.msg }}</span>
+                      <span v-if="ntf.isVisited == true">{{ ntf.msg }}</span>
 
-                      <span style="font-weight: bold;" v-if="ntf.isVisited==false">{{ ntf.msg }}</span>
+                      <span
+                        style="font-weight: bold"
+                        v-if="ntf.isVisited == false"
+                        >{{ ntf.msg }}</span
+                      >
                     </div>
                   </div>
                 </div>
@@ -93,7 +108,8 @@
               icon-pack="feather"
               class="w-full"
               @click="readNotification()"
-            >Tümü Okundu</vs-button>
+              >Tümü Okundu</vs-button
+            >
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <vs-button
@@ -102,7 +118,8 @@
               icon-pack="feather"
               class="w-full"
               @click="push()"
-            >Tüm Bildirimler</vs-button>
+              >Tüm Bildirimler</vs-button
+            >
           </div>
         </div>
       </div>
@@ -112,27 +129,25 @@
 
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
-import * as firebase from "firebase/app";
-import "firebase/messaging";
+
 export default {
   components: {
-    VuePerfectScrollbar
+    VuePerfectScrollbar,
   },
   data() {
     return {
-      messaging: firebase.messaging(),
       unreadNotifications: [],
       settings: {
         maxScrollbarLength: 60,
-        wheelSpeed: 0.6
+        wheelSpeed: 0.6,
       },
-      notifyCount: 0
+      notifyCount: 0,
     };
   },
   computed: {
     scrollbarTag() {
       return this.$store.getters.scrollbarTag;
-    }
+    },
   },
   mounted() {
     setInterval(() => {
@@ -187,11 +202,11 @@ export default {
     },
     getNotification() {
       this.unreadNotifications = [];
-      this.$http.get("v1/Notify/GetNotifications20").then(x => {
+      this.$http.get("v1/Notify/GetNotifications20").then((x) => {
         var notifi = x.data.data;
         var index = 0;
 
-        notifi.forEach(noti => {
+        notifi.forEach((noti) => {
           index++;
           this.unreadNotifications.push({
             index: noti.id,
@@ -200,7 +215,7 @@ export default {
             icon: "CalendarIcon",
             time: noti.created,
             category: "info",
-            isVisited: noti.isRead
+            isVisited: noti.isRead,
           });
         });
       });
@@ -208,23 +223,25 @@ export default {
     getNotificationCount() {
       var sonBildirimSayisi = this.notifyCount;
 
-      this.$http.get("v1/Notify/GetUserNotReadedNotificationsCount").then(x => {
-        this.notifyCount = x.data.data;
-        if (sonBildirimSayisi != this.notifyCount) {
-          this.getNotification();
-        }
-      });
+      this.$http
+        .get("v1/Notify/GetUserNotReadedNotificationsCount")
+        .then((x) => {
+          this.notifyCount = x.data.data;
+          if (sonBildirimSayisi != this.notifyCount) {
+            this.getNotification();
+          }
+        });
     },
     async readNotification() {
-      this.$http.post("v1/Notify/ReadAllUserNotification").then(x => {
+      this.$http.post("v1/Notify/ReadAllUserNotification").then((x) => {
         this.notifyCount = 0;
         this.$vs.notify({
           title: "Başarılı",
           text: x.data.message,
           color: "success",
-          position: "top-center"
+          position: "top-center",
         });
-        this.unreadNotifications.forEach(s => {
+        this.unreadNotifications.forEach((s) => {
           s.isVisited = true;
         });
       });
@@ -237,15 +254,15 @@ export default {
 
       this.$http
         .post("v1/Notify/UpdateReadNotification/" + notificationId)
-        .then(x => {
+        .then((x) => {
           this.$vs.notify({
             title: "Başarılı",
             text: x.data.message,
             color: "success",
-            position: "bottom-right"
+            position: "bottom-right",
           });
           this.getNotificationCount();
-          this.unreadNotifications.forEach(s => {
+          this.unreadNotifications.forEach((s) => {
             if (s.index == id) {
               if (s.isVisited == false) {
                 s.isVisited = true;
@@ -255,13 +272,13 @@ export default {
             }
           });
         });
-    }
+    },
   },
   created() {
     this.getNotification();
     this.getNotificationCount();
     try {
-      this.messaging.onMessage(payload => {
+      this.messaging.onMessage((payload) => {
         var notification = payload.notification;
         this.$vs.notify({
           time: 4000,
@@ -269,7 +286,7 @@ export default {
           text: notification.body,
           color: "success",
           position: "top-right",
-          icon: "mail"
+          icon: "mail",
         });
         this.unreadNotifications.push({
           index: 0,
@@ -278,12 +295,12 @@ export default {
           icon: "CalendarIcon",
           time: new Date(),
           category: "info",
-          isVisited: false
+          isVisited: false,
         });
       });
     } catch (e) {
       console.log(e);
     }
-  }
+  },
 };
 </script>

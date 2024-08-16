@@ -90,8 +90,6 @@
         <!-- <search-bar class="mr-4" /> -->
         <company-select-drop-down />
 
-        <notification-drop-down />
-
         <profile-drop-down />
       </vs-navbar>
     </div>
@@ -101,7 +99,7 @@
 <script>
 import Bookmarks from "./components/Bookmarks.vue";
 import SearchBar from "./components/SearchBar.vue";
-import NotificationDropDown from "./components/NotificationDropDown.vue";
+
 import CompanySelectDropDown from "./components/CompanySelectDropDown.vue";
 import NavContactUs from "./components/NavContactUs.vue";
 import ProfileDropDown from "./components/ProfileDropDown.vue";
@@ -112,6 +110,7 @@ var emitter = require("tiny-emitter/instance");
 
 export default {
   name: "the-navbar-horizontal",
+
   props: {
     logo: { type: String },
     navbarType: {
@@ -133,7 +132,7 @@ export default {
     Bookmarks,
     SearchBar,
     CustomerSupportNavBar,
-    NotificationDropDown,
+
     ProfileDropDown,
     CompanySelectDropDown,
     NavContactUs,

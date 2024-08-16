@@ -1,14 +1,11 @@
 <template>
-  <div
-    class="relative"
-    :style="`z-index: 8 !important; margin-top: ${getAktifboy(data)}`"
-  >
+  <div class="relative" :style="`z-index: 8 !important;`">
     <div class="vx-navbar-wrapper nav-menu-wrapper">
       <vs-navbar
         class="vx-navbar navbar-custom navbar-skelton"
         :color="navbarColor"
       >
-        <div ref="box" class="w-full" v-resize="onResize">
+        <div ref="box" class="w-full">
           <ul class="menu-items flex flex-wrap w-full items-center">
             <li
               class="menu-item"
@@ -65,12 +62,13 @@
 import HNavMenuGroup from "./HorizontalNavMenuGroup.vue";
 import HNavMenuHeader from "./HorizontalNavMenuHeader.vue";
 import HNavMenuItem from "./HorizontalNavMenuItem.vue";
-import resize from "vue-resize-directive";
+// import resize from "vue-resize-directive";
+import { mapGetters } from "vuex/dist/vuex.common.js";
 
 export default {
-  directives: {
-    resize,
-  },
+  // directives: {
+  //   resize,
+  // },
   data() {
     return {
       data: "",
@@ -92,12 +90,15 @@ export default {
   },
 
   methods: {
-    onResize() {
-      const box = this.$refs.box,
-        boxSize = box.getBoundingClientRect();
-      var boy = Math.trunc(boxSize.height);
-      this.data = boy;
-    },
+    // updateNavbarHeight() {
+    //   this.$store.commit("horizontalNavStore/setNavbarHeight", {
+    //     height: this.$refs.box.clientHeight,
+    //     width: this.$refs.box.clientWidth,
+    //   });
+    // },
+    // onResize() {
+    //   this.updateNavbarHeight();
+    // },
 
     getAktifboy(data) {
       if (data >= 100) {
@@ -127,6 +128,9 @@ export default {
       return active;
     },
   },
+  // mounted() {
+  //   this.updateNavbarHeight();
+  // },
 };
 </script>
 

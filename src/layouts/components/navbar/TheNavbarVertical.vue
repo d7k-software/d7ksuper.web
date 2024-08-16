@@ -30,8 +30,6 @@
         <!-- <search-bar class="mr-4" /> -->
         <company-select-drop-down />
 
-        <notification-drop-down />
-
         <profile-drop-down />
       </vs-navbar>
     </div>
@@ -41,7 +39,7 @@
 <script>
 import Bookmarks from "./components/Bookmarks.vue";
 import SearchBar from "./components/SearchBar.vue";
-import NotificationDropDown from "./components/NotificationDropDown.vue";
+
 import CompanySelectDropDown from "./components/CompanySelectDropDown.vue";
 import ProfileDropDown from "./components/ProfileDropDown.vue";
 import CustomerSupportNavBar from "./components/CustomerSupportNavbar.vue";
@@ -57,7 +55,7 @@ export default {
   components: {
     Bookmarks,
     SearchBar,
-    NotificationDropDown,
+
     ProfileDropDown,
     CompanySelectDropDown,
     CustomerSupportNavBar,

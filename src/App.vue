@@ -8,32 +8,31 @@
 ========================================================================================== -->
 
 <template>
-  <div id="app" :class="vueAppClasses">
+  <div id="app" :class="vueAppClasses" v-resize="onResize">
     <router-view @setAppClasses="setAppClasses" />
   </div>
 </template>
 
 <script>
 import { version } from "../package.json";
-import * as firebase from "firebase/app";
-import "firebase/messaging";
+
 import themeConfig from "@/../themeConfig.js";
 import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
 import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
 import { userTracker, customerSupport } from "@/utils/signalR";
+import resize from "vue-resize-directive";
+import { firebaseApp } from "./utils/firebase";
 
 export default {
-  metaInfo: {
-    changed(metaInfo) {
-      firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
-    },
+  directives: {
+    resize,
   },
+  metaInfo: {},
   data() {
     return {
       vueAppClasses: [],
-      messaging: firebase.messaging(),
     };
   },
   watch: {
@@ -48,6 +47,13 @@ export default {
     },
   },
   methods: {
+    onResize() {
+      const element = document.querySelector(".vx-navbar");
+      if (element) {
+        const height = element.offsetHeight;
+        this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+      }
+    },
     receiveMessage() {
       // try {
       //   this.messaging.onMessage(payload => {
@@ -96,6 +102,8 @@ export default {
     },
   },
   mounted() {
+    firebaseApp;
+    this.onResize();
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
       this.$route.fullPath
@@ -106,10 +114,6 @@ export default {
     const vh = window.innerHeight * 0.01;
     // Then we set the value in the --vh custom property to the root of the document
     document.documentElement.style.setProperty("--vh", `${vh}px`);
-
-    var user = JSON.parse(localStorage.getItem("UserData"));
-    this.$analytics.setUserId(user.email);
-    this.$analytics.setUserProperties(user);
 
     if (isMobile) {
       if (isAndroid)
@@ -133,53 +137,6 @@ export default {
     window.addEventListener("scroll", this.handleScroll);
     loadMessages(deMessages);
     locale("tr");
-
-    firebase
-      .messaging()
-      .requestPermission()
-      .then(() => {
-        return firebase
-          .messaging()
-          .getToken()
-          .then((token) => {
-            localStorage.setItem("NotifiToken", token);
-
-            var userData = localStorage.getItem("UserData");
-            if (userData != null)
-              this.$http.get("v1/User/TokenRegisterWeb?regToken=" + token);
-
-            fetch(
-              "https://iid.googleapis.com/iid/v1/" +
-                token +
-                "/rel/topics/general",
-              {
-                method: "POST",
-                headers: new Headers({
-                  Authorization:
-                    "key=AAAA2RQPIqw:APA91bHmKTHP2o_IoJYBwN_XWYmgmtEQ5ESucvM7QFKPKDp675OD9Ncgo-zxiXuC5Z_c2pWcjucjWsVC4euzZzr9UbTNY_enNcPgVaZmDnF5ApQmNcKgNGWNscx7ReD1jc-WCCKL4OEo",
-                }),
-              }
-            )
-              .then((response) => {
-                if (response.status < 200 || response.status >= 400) {
-                  throw (
-                    "Error subscribing to topic: " +
-                    response.status +
-                    " - " +
-                    response.text()
-                  );
-                }
-              })
-              .catch((error) => {
-                console.error(error);
-              });
-          })
-          .catch((err) => {
-            console.log("Error", err);
-          });
-      });
-
-    this.receiveMessage();
   },
   destroyed() {
     window.removeEventListener("resize", this.handleWindowResize);

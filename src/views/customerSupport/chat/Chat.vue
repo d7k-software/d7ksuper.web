@@ -1,18 +1,20 @@
 <template>
-  <div
-    id="chat-app"
-    class="border border-solid d-theme-border-grey-light rounded relative overflow-hidden"
-  >
-    <vs-sidebar
-      class="items-no-padding"
-      parent="#chat-app"
-      :click-not-close="clickNotClose"
-      :hidden-background="clickNotClose"
-      v-model="isChatSidebarActive"
-      id="chat-list-sidebar"
+  <vs-card fixed-height>
+    <div
+      id="chat-app"
+      class="border border-solid d-theme-border-grey-light rounded relative"
+      style="height: 100%"
     >
-      <!-- USER PROFILE SIDEBAR -->
-      <!-- <user-profile
+      <vs-sidebar
+        class="items-no-padding"
+        parent="#chat-app"
+        :click-not-close="clickNotClose"
+        :hidden-background="clickNotClose"
+        v-model="isChatSidebarActive"
+        id="chat-list-sidebar"
+      >
+        <!-- USER PROFILE SIDEBAR -->
+        <!-- <user-profile
         :active="activeProfileSidebar"
         :userId="userProfileId"
         class="user-profile-container"
@@ -20,224 +22,224 @@
         @closeProfileSidebar="closeProfileSidebar"
       ></user-profile> -->
 
-      <div class="chat__profile-search flex p-4">
-        <div class="relative inline-flex">
-          <vs-avatar
-            v-if="getMyUser.profileImgUrl"
-            class="m-0 border-2 border-solid border-white"
-            :src="getMyUser.profileImgUrl"
-            size="40px"
-            @click="showProfileSidebar(Number(activeUser.uid), true)"
+        <div class="chat__profile-search flex p-4">
+          <div class="relative inline-flex">
+            <vs-avatar
+              v-if="getMyUser.profileImgUrl"
+              class="m-0 border-2 border-solid border-white"
+              :src="getMyUser.profileImgUrl"
+              size="40px"
+              @click="showProfileSidebar(Number(activeUser.uid), true)"
+            />
+            <div
+              class="h-3 w-3 border-white border border-solid rounded-full absolute right-0 bottom-0"
+              :class="'bg-success'"
+            ></div>
+          </div>
+          <vs-input
+            icon-no-border
+            icon="icon-search"
+            icon-pack="feather"
+            class="w-full mx-5 input-rounded-full"
+            placeholder="Ara"
+            v-model="searchQuery"
           />
-          <div
-            class="h-3 w-3 border-white border border-solid rounded-full absolute right-0 bottom-0"
-            :class="'bg-success'"
-          ></div>
+
+          <feather-icon
+            class="md:inline-flex lg:hidden -ml-3 cursor-pointer"
+            icon="XIcon"
+            @click="toggleChatSidebar(false)"
+          />
         </div>
-        <vs-input
-          icon-no-border
-          icon="icon-search"
-          icon-pack="feather"
-          class="w-full mx-5 input-rounded-full"
-          placeholder="Ara"
-          v-model="searchQuery"
-        />
 
-        <feather-icon
-          class="md:inline-flex lg:hidden -ml-3 cursor-pointer"
-          icon="XIcon"
-          @click="toggleChatSidebar(false)"
-        />
-      </div>
-
-      <vs-divider class="d-theme-border-grey-light m-0" />
-      <component
-        :is="scrollbarTag"
-        class="chat-scroll-area pt-4"
-        :settings="settings"
-        :key="$vs.rtl"
-      >
-        <vs-collapse>
-          <vs-collapse-item ref="myTicket">
-            <div class="acordionHead" slot="header">
-              <h3 class="text-primary">Benim Destek Taleplerim</h3>
-              <feather-icon
-                style="padding-bottom: 7px"
-                icon=""
-                class="mt-1 sm:mr-6 mr-2"
-                :badge="getMyTicket.length"
-              />
-            </div>
-            <div class="chat__contacts mb-8">
-              <ul class="chat__contacts bordered-items estimation-category">
-                <li
-                  class="cursor-pointer"
-                  v-for="(contact, index) in getMyTicket"
-                  :key="index"
-                  @click="updateActiveChatUser(contact)"
-                >
-                  <chat-contact
-                    showLastMsg
-                    :contact="contact"
-                    :lastMessaged="chatLastMessaged(contact.id).time"
-                    :unseenMsg="chatUnseenMessages(contact.id)"
-                    :isActiveChatUser="isActiveChatUser(contact.id)"
-                  ></chat-contact>
-                </li>
-              </ul>
-            </div>
-          </vs-collapse-item>
-
-          <vs-collapse-item ref="responderTicket">
-            <div slot="header" class="acordionHead">
-              <h3 class="text-primary">Takibimde ki Talepler</h3>
-              <feather-icon
-                style="padding-bottom: 7px"
-                icon=""
-                class="mt-1 sm:mr-6 mr-2"
-                :badge="getResponderTicket.length"
-              />
-            </div>
-            <div class="chat__chats-list mb-8">
-              <ul class="chat__active-chats bordered-items">
-                <li
-                  class="cursor-pointer"
-                  v-for="(contact, index) in getResponderTicket"
-                  :key="index"
-                  @click="updateActiveChatUser(contact)"
-                >
-                  <chat-contact
-                    showLastMsg
-                    :contact="contact"
-                    :lastMessaged="chatLastMessaged(contact.id).time"
-                    :unseenMsg="chatUnseenMessages(contact.id)"
-                    :isActiveChatUser="isActiveChatUser(contact.id)"
-                  ></chat-contact>
-                </li>
-              </ul>
-            </div>
-          </vs-collapse-item>
-
-          <!-- ACTIVE CHATS LIST -->
-          <vs-collapse-item ref="waitedTicket">
-            <div slot="header" class="acordionHead">
-              <h3 class="text-primary">Atama Bekleyen Destek Talepleri</h3>
-              <feather-icon
-                style="padding-bottom: 7px"
-                icon=""
-                class="mt-1 sm:mr-6 mr-2"
-                :badge="getTicketList.length"
-              />
-            </div>
-            <div class="chat__chats-list mb-8">
-              <ul class="chat__active-chats bordered-items">
-                <li
-                  class="cursor-pointer"
-                  v-for="(contact, index) in getTicketList"
-                  :key="index"
-                  @click="updateActiveChatUser(contact)"
-                >
-                  <chat-contact
-                    showLastMsg
-                    :contact="contact"
-                    :lastMessaged="chatLastMessaged(contact.id).time"
-                    :unseenMsg="chatUnseenMessages(contact.id)"
-                    :isActiveChatUser="isActiveChatUser(contact.id)"
-                  ></chat-contact>
-                </li>
-              </ul>
-            </div>
-          </vs-collapse-item>
-
-          <!-- CONTACTS LIST -->
-          <vs-collapse-item ref="closedTicket">
-            <div slot="header" class="acordionHead">
-              <h3 class="text-primary">Kapalı Destek Talepleri</h3>
-              <feather-icon
-                style="padding-bottom: 7px"
-                icon=""
-                class="mt-1 sm:mr-6 mr-2"
-                :badge="getClosedTickets.length"
-              />
-            </div>
-            <div class="chat__contacts">
-              <ul class="chat__contacts bordered-items">
-                <li
-                  class="cursor-pointer"
-                  v-for="(contact, index) in getClosedTickets"
-                  :key="index"
-                  @click="updateActiveChatUser(contact)"
-                >
-                  <chat-contact
-                    showLastMsg
-                    :contact="contact"
-                    :lastMessaged="chatLastMessaged(contact.id).time"
-                    :unseenMsg="chatUnseenMessages(contact.id)"
-                    :isActiveChatUser="isActiveChatUser(contact.id)"
-                  ></chat-contact>
-                </li>
-              </ul>
-            </div>
-          </vs-collapse-item>
-        </vs-collapse>
-      </component>
-    </vs-sidebar>
-
-    <!-- RIGHT COLUMN -->
-    <div
-      class="chat__bg no-scroll-content chat-content-area border border-solid d-theme-border-grey-light border-t-0 border-r-0 border-b-0"
-      :class="{
-        'sidebar-spacer--wide': clickNotClose,
-        'flex items-center justify-center': activeChatUser === null,
-      }"
-    >
-      <template v-if="activeChatUser">
-        <div class="chat__navbar">
-          <chat-navbar
-            :isSidebarCollapsed="!clickNotClose"
-            :user-id="activeChatUser"
-            :ticketId="activeTicketId"
-            :isPinnedProp="isChatPinned"
-            :activeTicketId="activeTicketId"
-            @openContactsSidebar="toggleChatSidebar(true)"
-            @showProfileSidebar="showProfileSidebar"
-          ></chat-navbar>
-        </div>
+        <vs-divider class="d-theme-border-grey-light m-0" />
         <component
           :is="scrollbarTag"
-          class="chat-content-scroll-area border border-solid d-theme-border-grey-light"
+          class="chat-scroll-area pt-4"
           :settings="settings"
-          ref="chatLogPS"
           :key="$vs.rtl"
         >
-          <div class="chat__log" ref="chatLog">
-            <chat-log
-              :userId="activeChatUser"
-              :ticketId="activeTicketId"
-              :messages="messages"
-            ></chat-log>
-          </div>
+          <vs-collapse>
+            <vs-collapse-item ref="myTicket">
+              <div class="acordionHead" slot="header">
+                <h3 class="text-primary">Benim Destek Taleplerim</h3>
+                <feather-icon
+                  style="padding-bottom: 7px"
+                  icon=""
+                  class="mt-1 sm:mr-6 mr-2"
+                  :badge="getMyTicket.length"
+                />
+              </div>
+              <div class="chat__contacts mb-8">
+                <ul class="chat__contacts bordered-items estimation-category">
+                  <li
+                    class="cursor-pointer"
+                    v-for="(contact, index) in getMyTicket"
+                    :key="index"
+                    @click="updateActiveChatUser(contact)"
+                  >
+                    <chat-contact
+                      showLastMsg
+                      :contact="contact"
+                      :lastMessaged="chatLastMessaged(contact.id).time"
+                      :unseenMsg="chatUnseenMessages(contact.id)"
+                      :isActiveChatUser="isActiveChatUser(contact.id)"
+                    ></chat-contact>
+                  </li>
+                </ul>
+              </div>
+            </vs-collapse-item>
+
+            <vs-collapse-item ref="responderTicket">
+              <div slot="header" class="acordionHead">
+                <h3 class="text-primary">Takibimde ki Talepler</h3>
+                <feather-icon
+                  style="padding-bottom: 7px"
+                  icon=""
+                  class="mt-1 sm:mr-6 mr-2"
+                  :badge="getResponderTicket.length"
+                />
+              </div>
+              <div class="chat__chats-list mb-8">
+                <ul class="chat__active-chats bordered-items">
+                  <li
+                    class="cursor-pointer"
+                    v-for="(contact, index) in getResponderTicket"
+                    :key="index"
+                    @click="updateActiveChatUser(contact)"
+                  >
+                    <chat-contact
+                      showLastMsg
+                      :contact="contact"
+                      :lastMessaged="chatLastMessaged(contact.id).time"
+                      :unseenMsg="chatUnseenMessages(contact.id)"
+                      :isActiveChatUser="isActiveChatUser(contact.id)"
+                    ></chat-contact>
+                  </li>
+                </ul>
+              </div>
+            </vs-collapse-item>
+
+            <!-- ACTIVE CHATS LIST -->
+            <vs-collapse-item ref="waitedTicket">
+              <div slot="header" class="acordionHead">
+                <h3 class="text-primary">Atama Bekleyen Destek Talepleri</h3>
+                <feather-icon
+                  style="padding-bottom: 7px"
+                  icon=""
+                  class="mt-1 sm:mr-6 mr-2"
+                  :badge="getTicketList.length"
+                />
+              </div>
+              <div class="chat__chats-list mb-8">
+                <ul class="chat__active-chats bordered-items">
+                  <li
+                    class="cursor-pointer"
+                    v-for="(contact, index) in getTicketList"
+                    :key="index"
+                    @click="updateActiveChatUser(contact)"
+                  >
+                    <chat-contact
+                      showLastMsg
+                      :contact="contact"
+                      :lastMessaged="chatLastMessaged(contact.id).time"
+                      :unseenMsg="chatUnseenMessages(contact.id)"
+                      :isActiveChatUser="isActiveChatUser(contact.id)"
+                    ></chat-contact>
+                  </li>
+                </ul>
+              </div>
+            </vs-collapse-item>
+
+            <!-- CONTACTS LIST -->
+            <vs-collapse-item ref="closedTicket">
+              <div slot="header" class="acordionHead">
+                <h3 class="text-primary">Kapalı Destek Talepleri</h3>
+                <feather-icon
+                  style="padding-bottom: 7px"
+                  icon=""
+                  class="mt-1 sm:mr-6 mr-2"
+                  :badge="getClosedTickets.length"
+                />
+              </div>
+              <div class="chat__contacts">
+                <ul class="chat__contacts bordered-items">
+                  <li
+                    class="cursor-pointer"
+                    v-for="(contact, index) in getClosedTickets"
+                    :key="index"
+                    @click="updateActiveChatUser(contact)"
+                  >
+                    <chat-contact
+                      showLastMsg
+                      :contact="contact"
+                      :lastMessaged="chatLastMessaged(contact.id).time"
+                      :unseenMsg="chatUnseenMessages(contact.id)"
+                      :isActiveChatUser="isActiveChatUser(contact.id)"
+                    ></chat-contact>
+                  </li>
+                </ul>
+              </div>
+            </vs-collapse-item>
+          </vs-collapse>
         </component>
-        <div
-          class="chat__input flex p-4 bg-white"
-          v-if="canRespond && getStatus()"
-          style="position: absolute; bottom: 0; width: 100%"
-        >
-          <vs-input
-            class="flex-1"
-            placeholder="Mesajınızı Yazınız"
-            v-model="typedMessage"
-            @keyup.enter="sendMsg"
-          />
-          <vs-button
-            class="bg-primary-gradient ml-4"
-            type="filled"
-            @click="sendMsg"
-            >Gönder</vs-button
+      </vs-sidebar>
+
+      <!-- RIGHT COLUMN -->
+      <div
+        class="chat__bg no-scroll-content chat-content-area border border-solid d-theme-border-grey-light border-t-0 border-r-0 border-b-0"
+        :class="{
+          'sidebar-spacer--wide': clickNotClose,
+          'flex items-center justify-center': activeChatUser === null,
+        }"
+      >
+        <template v-if="activeChatUser">
+          <div class="chat__navbar">
+            <chat-navbar
+              :isSidebarCollapsed="!clickNotClose"
+              :user-id="activeChatUser"
+              :ticketId="activeTicketId"
+              :isPinnedProp="isChatPinned"
+              :activeTicketId="activeTicketId"
+              @openContactsSidebar="toggleChatSidebar(true)"
+              @showProfileSidebar="showProfileSidebar"
+            ></chat-navbar>
+          </div>
+          <component
+            :is="scrollbarTag"
+            class="chat-content-scroll-area border border-solid d-theme-border-grey-light"
+            :settings="settings"
+            ref="chatLogPS"
+            :key="$vs.rtl"
           >
-        </div>
-      </template>
-      <!-- <template v-else>
+            <div class="chat__log" ref="chatLog">
+              <chat-log
+                :userId="activeChatUser"
+                :ticketId="activeTicketId"
+                :messages="messages"
+              ></chat-log>
+            </div>
+          </component>
+          <div
+            class="chat__input flex p-4 bg-white"
+            v-if="canRespond && getStatus()"
+            style="position: absolute; bottom: 0; width: 100%"
+          >
+            <vs-input
+              class="flex-1"
+              placeholder="Mesajınızı Yazınız"
+              v-model="typedMessage"
+              @keyup.enter="sendMsg"
+            />
+            <vs-button
+              class="bg-primary-gradient ml-4"
+              type="filled"
+              @click="sendMsg"
+              >Gönder</vs-button
+            >
+          </div>
+        </template>
+        <!-- <template v-else>
         <div class="flex flex-col items-center">
           <feather-icon
             icon="MessageSquareIcon"
@@ -252,8 +254,9 @@
           </h4>
         </div>
       </template> -->
+      </div>
     </div>
-  </div>
+  </vs-card>
 </template>
 <script>
 import VuePerfectScrollbar from "vue-perfect-scrollbar";

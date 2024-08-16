@@ -21,7 +21,6 @@ import { baseURL } from "./productionStatus";
 //import 'devextreme/dist/css/dx.dark.css';
 import VueHtmlToPaper from "vue-html-to-paper";
 
-
 const options = {
   name: "_blank",
   specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],
@@ -156,14 +155,9 @@ import "prismjs/themes/prism-tomorrow.css";
 // Feather font icon
 require("./assets/css/iconfont.css");
 
-import vueCalendar from 'vue2-simple-calendar';
+import vueCalendar from "vue2-simple-calendar";
 
 Vue.use(vueCalendar);
-
-import * as firebase from "firebase/app";
-import "firebase/messaging";
-import "firebase/firestore";
-import "firebase/analytics";
 
 import { metadata } from "core-js/fn/reflect";
 
@@ -171,42 +165,9 @@ import { metadata } from "core-js/fn/reflect";
 // Note: In latest version you have to add it separately
 // import 'vue-select/dist/vue-select.css';
 
-var firebaseConfig = {
-  apiKey: "AIzaSyD9Y52PJbzf_k2m_ZXO4gKyW4hsr-R_T58",
-  authDomain: "d7ksuper-panel-72a90.firebaseapp.com",
-  projectId: "d7ksuper-panel-72a90",
-  storageBucket: "d7ksuper-panel-72a90.appspot.com",
-  messagingSenderId: "932344439468",
-  appId: "1:932344439468:web:f933b3034a5de541aa3509",
-  measurementId: "G-VTWBPXBJWS",
-};
-
-firebase.initializeApp(firebaseConfig);
-firebase.analytics();
-
-navigator.serviceWorker
-  .register("../firebase-messaging-sw.js", {
-    scope: "../firebase-cloud-messaging-push-scope",
-  })
-  .then((register) => {
-    const messaging = firebase.messaging();
-    messaging.useServiceWorker(register);
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-Vue.config.productionTip = true;
-
 //alias
-Vue.prototype.$analytics = firebase.analytics();
 
-Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
-  var user = JSON.parse(localStorage.getItem("UserData"));
-  this.$analytics.setUserId(user.email);
-  this.$analytics.setUserProperties(user);
-  firebase.analytics().setCurrentScreen(page);
-  firebase.analytics().logEvent(propertyName, meta_data, meta_value);
-};
+Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {};
 
 new Vue({
   router,
