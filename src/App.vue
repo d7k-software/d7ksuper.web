@@ -96,7 +96,6 @@ export default {
     handleWindowResize() {
       this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
 
-      // Set --vh property
       document.documentElement.style.setProperty(
         "--vh",
         `${window.innerHeight * 0.01}px`

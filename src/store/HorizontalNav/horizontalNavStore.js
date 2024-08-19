@@ -10,7 +10,7 @@ export default {
   },
   getters: {
     getNavbarHeight(state) {
-      if (state.navbarHeight > 100) {
+      if (state.navbarHeight > 40 || state.navbarHeight == -7) {
         return `calc(10.1rem + ${state.navbarHeight}px)`;
       } else {
         return `5.1rem`;
