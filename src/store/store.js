@@ -17,6 +17,7 @@ import topluStokKartTanimlari from "./TopluStokKartTanimlari/topluStokKartTaniml
 import signalRStore from "./signalR/signalRStore";
 import musteriYonetimiStore from "./MusteriYonetimi/musteriYonetimiStore";
 import temsilciDegerlendirmeStore from "./TemsilciDegerlendirme/temsilciDegerlendirmeStore";
+import horizontalNavStore from "./HorizontalNav/horizontalNavStore";
 
 Vue.use(Vuex);
 
@@ -30,6 +31,7 @@ export default new Vuex.Store({
     signalRStore,
     musteriYonetimiStore,
     temsilciDegerlendirmeStore,
+    horizontalNavStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

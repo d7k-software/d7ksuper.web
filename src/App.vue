@@ -8,7 +8,7 @@
 ========================================================================================== -->
 
 <template>
-  <div id="app" :class="vueAppClasses">
+  <div id="app" :class="vueAppClasses" v-resize="onResize">
     <router-view @setAppClasses="setAppClasses" />
   </div>
 </template>
@@ -23,12 +23,15 @@ import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
 import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
 import { userTracker, customerSupport } from "@/utils/signalR";
+import resize from "vue-resize-directive";
 
 export default {
   metaInfo: {
     changed(metaInfo) {
       firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
     },
+  directives: {
+    resize,
   },
   data() {
     return {
@@ -48,6 +51,13 @@ export default {
     },
   },
   methods: {
+    onResize() {
+      const element = document.querySelector(".vx-navbar");
+      if (element) {
+        const height = element.offsetHeight;
+        this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+      }
+    },
     receiveMessage() {
       // try {
       //   this.messaging.onMessage(payload => {
@@ -96,6 +106,7 @@ export default {
     },
   },
   mounted() {
+    this.onResize();
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
       this.$route.fullPath
