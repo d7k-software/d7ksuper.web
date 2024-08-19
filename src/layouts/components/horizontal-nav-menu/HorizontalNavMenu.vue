@@ -62,13 +62,8 @@
 import HNavMenuGroup from "./HorizontalNavMenuGroup.vue";
 import HNavMenuHeader from "./HorizontalNavMenuHeader.vue";
 import HNavMenuItem from "./HorizontalNavMenuItem.vue";
-// import resize from "vue-resize-directive";
-import { mapGetters } from "vuex/dist/vuex.common.js";
 
 export default {
-  // directives: {
-  //   resize,
-  // },
   data() {
     return {
       data: "",
@@ -90,16 +85,6 @@ export default {
   },
 
   methods: {
-    // updateNavbarHeight() {
-    //   this.$store.commit("horizontalNavStore/setNavbarHeight", {
-    //     height: this.$refs.box.clientHeight,
-    //     width: this.$refs.box.clientWidth,
-    //   });
-    // },
-    // onResize() {
-    //   this.updateNavbarHeight();
-    // },
-
     getAktifboy(data) {
       if (data >= 100) {
         return "110px";
@@ -128,9 +113,6 @@ export default {
       return active;
     },
   },
-  // mounted() {
-  //   this.updateNavbarHeight();
-  // },
 };
 </script>
 
