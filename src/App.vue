@@ -26,8 +26,10 @@ import { userTracker, customerSupport } from "@/utils/signalR";
 import resize from "vue-resize-directive";
 
 export default {
-  changed(metaInfo) {
-    firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
+  metaInfo: {
+    changed(metaInfo) {
+      firebase.analytics().logEvent("sayfa", "sayfaAdi", metaInfo.title);
+    },
   },
   directives: {
     resize,
