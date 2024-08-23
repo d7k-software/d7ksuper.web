@@ -925,6 +925,11 @@
       :comp="comp"
     />
 
+    <musteri-sikayet-ve-oneri-yonetimi
+      v-if="type == 0 && comp.key == 'MusteriSikayetVeOneriYonetimi'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1584,6 +1589,11 @@ export default {
       import(
         /*webpackChunkName:"TemsilciDegerlendirmeYonetimi"*/
         "../cusomview/temsilciDegerlendirmeYonetimi.vue"
+      ),
+    "musteri-sikayet-ve-oneri-yonetimi": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/MusteriSikayetVeOneriYonetimi.vue"
       ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,

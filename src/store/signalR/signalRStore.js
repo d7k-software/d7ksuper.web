@@ -51,6 +51,9 @@ export default {
     isAgent: false,
   },
   mutations: {
+    addCount(state) {
+      state.count += 1;
+    },
     setUpdateTicket(state, payload) {
       state.updateTicket = payload;
       const index = state.ticketList.findIndex(
@@ -407,12 +410,13 @@ export default {
         dispatch("listenCreatedTicket");
         dispatch("listenTicketUpdate");
       } catch (error) {
+        console.error(error);
         if (state.count <= 5) {
           setTimeout(async () => {
             await dispatch("addUserToken", localStorage.getItem("UserToken"));
           }, 5000);
         }
-        state.count = state.count + 1;
+        commit("addCount");
       }
     },
     async getAllTickets({ commit, dispatch, state }) {
