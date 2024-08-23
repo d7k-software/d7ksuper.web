@@ -4,6 +4,8 @@ import {
   startHub,
   userTracker,
   customerSupport,
+  loggerHub,
+  logger,
 } from "@/utils/signalR";
 import { comAxiosWithToken } from "@/utils/communucationApi";
 
@@ -51,6 +53,9 @@ export default {
     isAgent: false,
   },
   mutations: {
+    addCount(state) {
+      state.count += 1;
+    },
     setUpdateTicket(state, payload) {
       state.updateTicket = payload;
       const index = state.ticketList.findIndex(
@@ -400,19 +405,22 @@ export default {
     async hubStarts({ state, dispatch }) {
       await userTrackerHub(state.signalRToken);
       await customerSupportHub(state.signalRToken);
+      await loggerHub(state.signalRToken);
       try {
         await startHub(userTracker);
         await startHub(customerSupport);
+        await startHub(logger);
         dispatch("listenMessage");
         dispatch("listenCreatedTicket");
         dispatch("listenTicketUpdate");
       } catch (error) {
+        console.error(error);
         if (state.count <= 5) {
           setTimeout(async () => {
             await dispatch("addUserToken", localStorage.getItem("UserToken"));
           }, 5000);
         }
-        state.count = state.count + 1;
+        commit("addCount");
       }
     },
     async getAllTickets({ commit, dispatch, state }) {
@@ -512,6 +520,13 @@ export default {
     },
     async updateCurrentLocation({ commit }, route) {
       commit("updateRoute", route);
+      const move = {
+        TraceId: localStorage.getItem("traceID"),
+        Message: route,
+      };
+      logger.invoke("LogMovement", move).then((response) => {
+        console.log(response);
+      });
     },
     async resetNewTicket({ commit }) {
       commit("resetNewTicket");
@@ -540,6 +555,11 @@ export default {
     async addUserId({ state, commit, dispatch }, payload) {
       commit("addOneUserId", payload);
       dispatch("getUserDatas");
+    },
+    async getTraceId({}) {
+      logger.invoke("CrateTrace").then((response) => {
+        localStorage.setItem("traceID", response);
+      });
     },
   },
 };

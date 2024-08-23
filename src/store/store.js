@@ -18,6 +18,8 @@ import signalRStore from "./signalR/signalRStore";
 import musteriYonetimiStore from "./MusteriYonetimi/musteriYonetimiStore";
 import temsilciDegerlendirmeStore from "./TemsilciDegerlendirme/temsilciDegerlendirmeStore";
 import horizontalNavStore from "./HorizontalNav/horizontalNavStore";
+import kullaniciTakipStore from "./D7KKullaniciTaklipSistemi/kullaniciTakipStore";
+import sikayetVeOneriStore from "./B2bSikayetVeOneri/sikayetVeOneriStore";
 
 Vue.use(Vuex);
 
@@ -32,6 +34,8 @@ export default new Vuex.Store({
     musteriYonetimiStore,
     temsilciDegerlendirmeStore,
     horizontalNavStore,
+    kullaniciTakipStore,
+    sikayetVeOneriStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

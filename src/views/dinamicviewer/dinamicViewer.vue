@@ -925,6 +925,16 @@
       :comp="comp"
     />
 
+    <d7k-kullanici-takip-sistemi
+      v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
+      :comp="comp"
+    />
+
+    <musteri-sikayet-ve-oneri-yonetimi
+      v-if="type == 0 && comp.key == 'MusteriSikayetVeOneriYonetimi'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1584,6 +1594,16 @@ export default {
       import(
         /*webpackChunkName:"TemsilciDegerlendirmeYonetimi"*/
         "../cusomview/temsilciDegerlendirmeYonetimi.vue"
+      ),
+    "d7k-kullanici-takip-sistemi": () =>
+      import(
+        /*webpackChunkName:"D7KKullaniciTakipSistemi"*/
+        "../cusomview/D7KKullaniciTakipSistemi"
+      ),
+    "musteri-sikayet-ve-oneri-yonetimi": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/MusteriSikayetVeOneriYonetimi"
       ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
