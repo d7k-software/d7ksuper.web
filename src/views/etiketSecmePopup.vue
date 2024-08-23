@@ -33,7 +33,7 @@
               id="gridContainer"
               :data-source="veriler"
               :allow-column-reordering="true"
-              :show-borders="true"              
+              :show-borders="true"
               :show-row-lines="true"
               :remote-operations="false"
               column-resizing-mode="widget"
@@ -60,7 +60,6 @@
               </template>
               <DxColumn
                 width="140"
-                data-field="labelData"
                 caption="İşlem"
                 alignment="center"
                 cell-template="html-yazdirma-temasi"

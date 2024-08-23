@@ -1690,7 +1690,29 @@ export default {
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
   },
-  props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
+  // props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
+  props: {
+    type: {
+      type: [String, Number, Boolean, Object, Array],
+      default: null,
+    },
+    url: {
+      type: [String, Number, Boolean, Object, Array],
+      default: null,
+    },
+    comp: {
+      type: [String, Number, Boolean, Object, Array],
+      default: null,
+    },
+    tasinacakveri: {
+      type: [String, Number, Boolean, Object, Array],
+      default: null,
+    },
+    BarkodTemelli: {
+      type: [String, Number, Boolean, Object, Array],
+      default: null,
+    },
+  },
   data() {
     return {
       page: null,

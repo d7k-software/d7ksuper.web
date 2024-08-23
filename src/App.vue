@@ -105,8 +105,7 @@ export default {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
     },
   },
-  mounted() {
-    this.onResize();
+  async mounted() {
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
       this.$route.fullPath
@@ -130,13 +129,13 @@ export default {
           "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
     } else {
     }
-  },
-  async created() {
     if (!customerSupport || !userTracker) {
       await this.$store.dispatch("signalRStore/hubStarts");
     }
     await this.$store.dispatch("signalRStore/getAllAgents");
-
+    this.onResize();
+  },
+  async created() {
     const dir = this.$vs.rtl ? "rtl" : "ltr";
     document.documentElement.setAttribute("dir", dir);
 
@@ -153,6 +152,7 @@ export default {
           .messaging()
           .getToken()
           .then((token) => {
+            console.log(token);
             localStorage.setItem("NotifiToken", token);
 
             var userData = localStorage.getItem("UserData");
