@@ -240,7 +240,6 @@ export default {
           this.$store
             .dispatch("sikayetVeOneriStore/updateDoc", suggestion)
             .then((response) => {
-              console.log(response);
               this.showNotification(response);
             })
             .catch((error) => {
@@ -266,7 +265,6 @@ export default {
           this.$store
             .dispatch("sikayetVeOneriStore/updateDoc", complaint)
             .then((response) => {
-              console.log(response);
               this.showNotification(response);
             })
             .catch((error) => {
