@@ -374,57 +374,78 @@ export default {
     async topluYazdir() {
       var topluHtml = [];
       var satirlar = this.detaysatirlar;
+      var axiosPromises = [];
+
       for (var i = 0; i < satirlar.length; i++) {
         var etiket = await this.etiketGetir(this.seciliSatir.satirEtiket);
         var etiketLabel = await this.etiketDuzenle(
           etiket.labelData,
           satirlar[i]
         );
+        var htmlticket = "";
+        var data = {
+          zpl: Base64.encode(etiketLabel),
+          width: 100,
+          height: 70
+        };
 
-        // etiketLabel = etiketLabel.replaceAll(" ", "");
-
-        if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
-          var zplimageLink = await this.zplGetir(etiketLabel);
-
-          var htmlticket =
-            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}</style></html>";
-          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-        } else if (
-          etiket.etiketBoyut != null &&
-          etiket.etiketBoyut == "100X100"
-        ) {
-          var zplimageLink = await this.zplGetir100X100(etiketLabel);
-          var htmlticket =
-            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}</style></html>";
-          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-        } else if (
-          etiket.etiketBoyut != null &&
-          etiket.etiketBoyut == "100X120"
-        ) {
-          var zplimageLink = await this.zplGetir100X120(etiketLabel);
-          var htmlticket =
-            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:120mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:120mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:120mm}}</style></html>";
-          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
-        } else if (
-          etiket.etiketBoyut != null &&
-          etiket.etiketBoyut == "100X80"
-        ) {
-          var zplimageLink = await this.zplGetir100X80(etiketLabel);
-          var htmlticket =
-            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}</style></html>";
-          htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        // Boyutları kontrol et
+        if (etiket.etiketBoyut == "100X100") {
+          data.width = 100;
+          data.height = 100;
+        } else if (etiket.etiketBoyut == "100X120") {
+          data.width = 100;
+          data.height = 120;
+        } else if (etiket.etiketBoyut == "100X80") {
+          data.width = 100;
+          data.height = 80;
         }
 
-        topluHtml.push(htmlticket);
-      }
-      var disp_setting =
-        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-      //var myWindow = window.open("", "", disp_setting);
-      const myWindow = window.open("", "_blank", disp_setting);
-      const htmlContent = `${topluHtml.join("")}`;
+        // Axios çağrılarını bir diziye ekleyin
+        var axiosPromise = axios
+          .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+          .then(response => {
+            htmlticket =
+              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+              (data.width - 2) +
+              "mm;min-height:" +
+              (data.height - 2) +
+              "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+              data.height +
+              "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm}}</style></html>";
+            htmlticket = htmlticket.replaceAll(
+              "@TICKET",
+              response.data.fileUrl
+            );
+            topluHtml.push(htmlticket);
+          })
+          .catch(error => {
+            console.error("Error:", error);
+          });
 
-      myWindow.document.open();
-      myWindow.document.write(htmlContent);
+        axiosPromises.push(axiosPromise);
+      }
+
+      // Tüm axios çağrılarının tamamlanmasını bekleyin
+      await Promise.all(axiosPromises);
+
+      if (satirlar.length == topluHtml.length) {
+        var disp_setting =
+          "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
+        const myWindow = window.open("", "_blank", disp_setting);
+        const htmlContent = `${topluHtml.join("")}`;
+
+        myWindow.document.open();
+        myWindow.document.write(htmlContent);
+      }
     },
     async zplGetir(etiketLabel) {
       const data = {
