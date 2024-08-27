@@ -730,8 +730,8 @@ export default {
     urunBasinaBoyaMaliyeti() {
       var total = 0;
 
-      total = Number(this.tanimlar.birimGramaj) * (3 / 1000);
-      total = Number(total) / Number(this.tanimlar.boyaFiyati);
+      total = Number(this.tanimlar.birimGramaj) * (2 / 100);
+      total = Number(total) * (Number(this.tanimlar.boyaFiyati) / 1000);
 
       var formatter = new Intl.NumberFormat("tr-TR", {
         style: "decimal",
