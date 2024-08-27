@@ -9,8 +9,8 @@
       @click="yeniSorguEkle"
     >Yeni Aksiyon Ekle</vs-button>
     <vx-card style="margin-top: -7px; float: right">
-      <div class="vx-row w-full">
-        <div class="vx-col lg:w-1/12">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-input
             label="Adı ile Arama"
             placeholder="Adı ile Arama"
@@ -19,7 +19,7 @@
             class="w-full"
           />
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-input
             label="Key ile Arama"
             placeholder="Key ile Arama"
@@ -28,10 +28,10 @@
             class="w-full"
           />
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-select
             autocomplete
-            class="selectExample w-full"
+            class="w-full"
             label="Veritabanı Tipi"
             v-model="searchQueryModel.selectQueryErpDb"
           >
@@ -43,10 +43,10 @@
             <vs-select-item :value="6" text="EXCEL" />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-select
             autocomplete
-            class="selectExample w-full"
+            class="w-full"
             label="ERP Tipi"
             v-model="searchQueryModel.selectQueryErpType"
           >
@@ -56,12 +56,8 @@
             <vs-select-item :value="3" text="LOGO ERP" />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-1/12">
-          <vs-select
-            class="selectExample w-full"
-            label="Firma"
-            v-model="searchQueryModel.selectQueryCompany"
-          >
+        <div class="vx-col w-full lg:w-1/12">
+          <vs-select class="w-full" label="Firma" v-model="searchQueryModel.selectQueryCompany">
             <vs-select-item
               :value="customer.id"
               :text="customer.caption"
@@ -70,10 +66,10 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-2/12">
+        <div class="vx-col w-full lg:w-2/12">
           <vs-select
             autocomplete
-            class="selectExample w-full"
+            class="w-full"
             label="Bağlı Komponent"
             v-model="searchQueryModel.selectQueryComponent"
           >
@@ -85,44 +81,54 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-2/12">
+        <div class="vx-col w-full lg:w-2/12">
           <vs-input
+            class="w-full"
             label="Sorgu İçinde Arama"
             placeholder="Sorgu İçinde Arama"
             v-model="searchQueryModel.selectQueryInSearch"
             icon-no-border
-            class="w-full"
           />
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-button
             color="warning"
+            style="margin-top: 15px; width: 100%; padding: 11px"
             icon="icon-print"
             icon-pack="feather"
-            style="margin-top: 15px; width: 100%; padding: 11px"
+            class="w-full"
             @click="kriterTemizle"
           >Kriter Temizle</vs-button>
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-button
             color="primary"
+            style="margin-top: 15px; width: 100%; padding: 11px"
             icon="icon-print"
             icon-pack="feather"
-            style="margin-top: 15px; width: 100%"
+            class="w-full"
             @click="listeleAra"
           >Ara Listele</vs-button>
         </div>
-        <div class="vx-col lg:w-1/12">
+        <div class="vx-col w-full lg:w-1/12">
           <vs-button
+            class="w-full"
+            style="margin-top: 15px; width: 100%; padding: 11px"
             color="danger"
             icon="icon-print"
             icon-pack="feather"
-            style="margin-top: 15px; width: 100%; padding: 11px"
             @click="listeleFull"
           >Tümünü Listele</vs-button>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top: 2%">
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full">
+          <span style="color:red">
+            <b>NOT:</b> Bu kısımda ekleme yaparken 2 tip aksiyon oluşturuluyor. Eba ve Soap için ayrı şekilde kullanım amacı mevcut. Farklılık sadece istek atarken belli oluyor. Burada Soap için hedef url girilmesi gereklidir. Ebanın url si sabit. Eba için 'api/SoapAction/Post' Soap için 'api/SoapAction/Soappost'
+          </span>
+        </div>
+      </div>
+      <div class="vx-row mt-6">
         <div class="vx-col w-full">
           <DxDataGrid
             :data-source="tempQuerys"
