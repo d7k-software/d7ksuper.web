@@ -143,12 +143,7 @@
             <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
             <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" :width="300" />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
-            <DxColumn
-              data-field="neredeCalissin"
-              caption="Nerede Çalışsın"
-              align="center"
-              :width="100"
-            />
+            <DxColumn data-field="reftexT01" caption="Hedef URL" align="center" :width="100" />
 
             <DxColumn data-field="customer.caption" cell-template="caption" caption="Müşteri" />
             <template #caption="{ data }">
@@ -162,19 +157,7 @@
               </div>
             </template>
             <DxColumn data-field="company.companyKey" caption="Firma" :width="120" />
-            <!-- <DxColumn
-              data-field="user.firstName"
-              cell-template="userName"
-              caption="Kullanıcı Adı"
-            />
-            <template #userName="{ data }">
-              <div>
-                <span v-if="data.data.user == null"> </span>
-                <span v-if="data.data.user != null">{{
-                  data.data.user.firstName + " " + data.data.user.lastName
-                }}</span>
-              </div>
-            </template>-->
+
             <DxColumn
               :width="150"
               data-field="user.email"
@@ -313,6 +296,19 @@
               icon-no-border
               class="w-full"
               icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+        </div>
+        <div class="vx-row w-full mt-1">
+          <div class="vx-col w-full">
+            <vs-input
+              label="Hedef URL"
+              placeholder="Hedef URL"
+              v-model="requestQueryAdd.reftexT01"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-edit"
               icon-pack="feather"
             />
           </div>
@@ -521,9 +517,6 @@
         </div>
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="requestQueryAdd.reftexT01" label="Açıklama Alanı" height="100px" />
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
             <vs-textarea v-model="requestQueryAdd.reftexT02" label="Yedek Alanı" height="100px" />
           </div>
         </div>
@@ -567,6 +560,19 @@
               icon-no-border
               class="w-full"
               icon="icon icon-user"
+              icon-pack="feather"
+            />
+          </div>
+        </div>
+        <div class="vx-row w-full mt-1">
+          <div class="vx-col w-full">
+            <vs-input
+              label="Hedef URL"
+              placeholder="Hedef URL"
+              v-model="selectedQuery.reftexT01"
+              icon-no-border
+              class="w-full"
+              icon="icon icon-edit"
               icon-pack="feather"
             />
           </div>
@@ -704,9 +710,6 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 20px">
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="selectedQuery.reftexT01" label="Açıklama Alanı" height="100px" />
-          </div>
           <div class="vx-col w-full lg:w-6/12">
             <vs-textarea v-model="selectedQuery.reftexT02" label="Yedek Alanı" height="100px" />
           </div>
@@ -1057,7 +1060,7 @@ export default {
       this.$vs.loading();
       this.querys = await services.get("SoapAction/GetActions", this);
       this.tempQuerys = this.querys;
-      //console.log(this.tempQuerys);
+      console.log(this.tempQuerys);
 
       setTimeout(() => {
         this.$vs.loading.close();
