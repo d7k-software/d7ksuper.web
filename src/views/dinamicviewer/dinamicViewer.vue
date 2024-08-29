@@ -940,6 +940,19 @@
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
       :comp="comp"
     />
+
+    <ongoru-listele-olustur
+      v-if="type == 0 && comp.key == 'OngoruListeleOlustur'"
+      :comp="comp"
+    />
+    <kombine-satis-siparisi
+      v-if="type == 0 && comp.key == 'KombineSatisSiparisi'"
+      :comp="comp"
+    />
+    <logo-d7k-evrak-kontrol
+      v-if="type == 0 && comp.key == 'LogoD7KEvrakKontrol'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -1604,6 +1617,21 @@ export default {
       import(
         /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
         "../cusomview/MusteriSikayetVeOneriYonetimi"
+      ),
+    "ongoru-listele-olustur": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/OngoruListeleOlustur.vue"
+      ),
+    "kombine-satis-siparisi": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/KombineSatisSiparisi.vue"
+      ),
+    "logo-d7k-evrak-kontrol": () =>
+      import(
+        /*webpackChunkName:"LogoD7KEvrakKontrol"*/
+        "../cusomview/LogoD7KEvrakKontrol.vue"
       ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
