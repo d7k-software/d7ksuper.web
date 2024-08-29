@@ -935,6 +935,15 @@
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
       :comp="comp"
     />
+
+    <ongoru-listele-olustur
+      v-if="type == 0 && comp.key == 'OngoruListeleOlustur'"
+      :comp="comp"
+    />
+    <kombine-satis-siparisi
+      v-if="type == 0 && comp.key == 'KombineSatisSiparisi'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -1594,6 +1603,16 @@ export default {
       import(
         /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
         "../cusomview/MusteriSikayetVeOneriYonetimi.vue"
+      ),
+    "ongoru-listele-olustur": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/OngoruListeleOlustur.vue"
+      ),
+    "kombine-satis-siparisi": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/KombineSatisSiparisi.vue"
       ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
