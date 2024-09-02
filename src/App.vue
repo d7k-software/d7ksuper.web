@@ -152,7 +152,6 @@ export default {
           .messaging()
           .getToken()
           .then((token) => {
-            console.log(token);
             localStorage.setItem("NotifiToken", token);
 
             var userData = localStorage.getItem("UserData");
