@@ -1,8 +1,7 @@
 import { HubConnectionBuilder, HttpTransportType } from "@microsoft/signalr";
-const dev = "https://communication.d7ksuper.com/dev-sgnl/";
-const stage = "https://communication.d7ksuper.com/stage-sgnl/";
-const prod = "https://communication.d7ksuper.com/sgnl/";
-let defaultUrl = dev;
+import { signalRUrl } from "../productionStatus";
+
+let defaultUrl = signalRUrl;
 
 let userTracker = null;
 let customerSupport = null;

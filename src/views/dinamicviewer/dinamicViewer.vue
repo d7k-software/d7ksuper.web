@@ -949,8 +949,13 @@
       v-if="type == 0 && comp.key == 'KombineSatisSiparisi'"
       :comp="comp"
     />
+
     <logo-d7k-evrak-kontrol
       v-if="type == 0 && comp.key == 'LogoD7KEvrakKontrol'"
+    />
+
+    <scada-bildirim
+      v-if="type == 0 && comp.key == 'ScadaBildirim'"
       :comp="comp"
     />
   </div>
@@ -1628,10 +1633,16 @@ export default {
         /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
         "../cusomview/KombineSatisSiparisi.vue"
       ),
+
     "logo-d7k-evrak-kontrol": () =>
       import(
         /*webpackChunkName:"LogoD7KEvrakKontrol"*/
         "../cusomview/LogoD7KEvrakKontrol.vue"
+      ),
+    "scada-bildirim": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/ScadaBildirim.vue"
       ),
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,

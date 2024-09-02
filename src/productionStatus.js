@@ -1,2 +1,20 @@
 //export const baseURL = "https://api.d7ksuper.com/api/"; //CANLI panel.d7k
-export const baseURL = 'https://dev-api.d7ksuper.com/api/' //TEST dev-panel.d7k
+
+export const baseURL = "https://dev-api.d7ksuper.com/api/"; //TEST dev-panel.d7k
+
+let signalRUrl;
+
+switch (window.location.hostname) {
+  case "dev-panel.d7ksuper.com":
+    signalRUrl = "https://communication.d7ksuper.com/stage-sgnl/";
+
+    break;
+  case "panel.d7ksuper.com":
+    signalRUrl = "https://communication.d7ksuper.com/prod-sgnl/"; // Prod URL eklenebilir
+    console.log("API'ye gittim");
+    break;
+  default:
+    signalRUrl = "https://communication.d7ksuper.com/dev-sgnl/"; // Varsayılan bir URL belirleyin
+}
+
+export { signalRUrl };

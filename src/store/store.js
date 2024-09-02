@@ -20,6 +20,7 @@ import temsilciDegerlendirmeStore from "./TemsilciDegerlendirme/temsilciDegerlen
 import horizontalNavStore from "./HorizontalNav/horizontalNavStore";
 import kullaniciTakipStore from "./D7KKullaniciTaklipSistemi/kullaniciTakipStore";
 import sikayetVeOneriStore from "./B2bSikayetVeOneri/sikayetVeOneriStore";
+import scadaBildirimStore from "./ScadaBildirim/scadaBildirimStore";
 
 Vue.use(Vuex);
 
@@ -36,6 +37,7 @@ export default new Vuex.Store({
     horizontalNavStore,
     kullaniciTakipStore,
     sikayetVeOneriStore,
+    scadaBildirimStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });
