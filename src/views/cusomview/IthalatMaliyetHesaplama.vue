@@ -1,806 +1,839 @@
 <template>
   <div>
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-input class="w-full" v-model="evrakNo" label="Evrak No" disabled></vs-input>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          color="warning"
-          class="w-full mt-6"
-          style="float: right !important"
-          @click="KayitliEvraklariGetir()"
-        >Kaydedilenler</vs-button>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          color="danger"
-          class="w-full mt-6"
-          style="float: right !important"
-          @click="temizle()"
-        >Temizle</vs-button>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          color="success"
-          class="w-full mt-6"
-          style="float: right !important"
-          @click="() => {aciklamaPopup = true;}"
-        >Kaydet</vs-button>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-input class="w-full" type="number" v-model="doviz.kur" label="Kur Bilgisi TL"></vs-input>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-select autocomplete class="w-full" v-model="doviz.tip" label="Kur Tip">
-          <vs-select-item value="USD" text="USD" />
-          <vs-select-item value="EUR" text="EUR" />
-        </vs-select>
-      </div>
-    </div>
-    <hr class="mt-3" />
-    <div class="vx-row mt-2">
-      <!-- Maliyet Hesaplama -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full" style="text-align:center">
-            <h6>Maliyet Hesabı</h6>
+    <vs-tabs>
+      <vs-tab label="Maliyet Hesabı" alignment="fixed">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-input class="w-full" v-model="evrakNo" label="Evrak No" disabled></vs-input>
           </div>
-        </div>
-        <hr class="mt-2" />
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-select
-              autocomplete
-              class="w-full"
-              v-model="giris.konteynir"
-              label="Konteynır Seçimi"
-            >
-              <vs-select-item :value="20" text="20" />
-              <vs-select-item :value="28" text="28" />
-              <vs-select-item :value="68" text="68" />
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="warning"
+              class="w-full mt-6"
+              style="float: right !important"
+              @click="KayitliEvraklariGetir()"
+            >Kaydedilenler</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="danger"
+              class="w-full mt-6"
+              style="float: right !important"
+              @click="temizle()"
+            >Temizle</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              color="success"
+              class="w-full mt-6"
+              style="float: right !important"
+              @click="() => {aciklamaPopup = true;}"
+            >Kaydet</vs-button>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-input class="w-full" type="number" v-model="doviz.kur" label="Kur Bilgisi TL"></vs-input>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-select autocomplete class="w-full" v-model="doviz.tip" label="Kur Tip">
+              <vs-select-item value="USD" text="USD" />
+              <vs-select-item value="EUR" text="EUR" />
             </vs-select>
           </div>
         </div>
+        <hr class="mt-3" />
+        <div class="vx-row mt-2">
+          <!-- Maliyet Hesaplama -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full" style="text-align:center">
+                <h6>Maliyet Hesabı</h6>
+              </div>
+            </div>
+            <hr class="mt-2" />
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-select
+                  autocomplete
+                  class="w-full"
+                  v-model="giris.konteynir"
+                  label="Konteynır Seçimi"
+                >
+                  <vs-select-item :value="20" text="20" />
+                  <vs-select-item :value="28" text="28" />
+                  <vs-select-item :value="68" text="68" />
+                </vs-select>
+              </div>
+            </div>
 
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input class="w-full" type="number" v-model="giris.kilogw" label="Kilo G.W."></vs-input>
-          </div>
-        </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input class="w-full" type="number" v-model="giris.kilogw" label="Kilo G.W."></vs-input>
+              </div>
+            </div>
 
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              type="number"
-              v-model="giris.urunBirimKiymeti"
-              label="Ürün Birim Kıymeti USD"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              type="number"
-              v-model="giris.koliIcAdet"
-              label="Ürün Koli İçi Adet"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input class="w-full" type="number" v-model="giris.koliCbm" label="Koli CBM"></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              type="number"
-              v-model="koliAdeti"
-              disabled
-              style="color:red"
-              label="Koli Adeti"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              type="number"
-              disabled
-              v-model="urunAdeti"
-              style="color:red"
-              label="Ürün Adeti"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              type="number"
-              v-model="urunKilosu"
-              disabled
-              style="color:red"
-              label="Ürün Kilosu"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              disabled
-              v-model="faturaBedeli"
-              style="color:red"
-              :label="`Fatura Bedeli (${doviz.tip})`"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              disabled
-              v-model="cifDeger"
-              style="color:red"
-              :label="`CIF Değer (${doviz.tip})`"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              disabled
-              v-model="gozetimKıymeti"
-              style="color:red"
-              :label="`Gözetim Kıymeti (${doviz.tip})`"
-            ></vs-input>
-          </div>
-        </div>
-
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              disabled
-              v-model="secilecekKıymet"
-              style="color:red"
-              label="Seçilecek Kıymet TL"
-            ></vs-input>
-          </div>
-        </div>
-
-        <div class="vx-row mt-4">
-          <div class="vx-col w-full lg:w-6/12"></div>
-          <div class="vx-col w-full lg:w-6/12"></div>
-        </div>
-      </div>
-      <!-- Vergi Hesaplama -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full" style="text-align:center">
-            <h6>Vergi Hesabı</h6>
-          </div>
-        </div>
-        <hr class="mt-2" />
-
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="gumrukVergisi"
-              label="Gümrük Vergisi TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="ilaveGumrukVergisi"
-              label="İlave Gümrük Vergisi TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input class="w-full" v-model="kdvHesabi" label="KDV TL" disabled style="color:red"></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="vergiToplam"
-              label="Vergiler Toplamı TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-      </div>
-      <!-- Hesap Sonucu -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full" style="text-align:center">
-            <h6>Sonuç Alanı</h6>
-          </div>
-        </div>
-        <hr class="mt-2" />
-
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="giderlerToplami"
-              label="Giderler Toplamı TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input class="w-full" v-model="katsayi" label="Katsayi %" disabled style="color:red"></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="turkiyeMaliyeti"
-              label="Türkiye Maliyeti TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-      </div>
-      <!-- Mevzuat Vergiler -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-6/12" style="text-align:center">
-            <h6>Mevzuat</h6>
-          </div>
-          <div class="vx-col w-full lg:w-6/12">
-            <vs-button
-              color="warning"
-              size="small"
-              class="w-full"
-              style="float: right !important"
-              @click="vergileriGuncelle()"
-            >Güncelle</vs-button>
-          </div>
-        </div>
-        <hr class="mt-2" />
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <div class="vx-row">
+            <div class="vx-row mt-2">
               <div class="vx-col w-full">
                 <vs-input
                   class="w-full"
                   type="number"
-                  v-model="vergi.gumruk"
-                  label="Gümrük Vergisi %"
+                  v-model="giris.urunBirimKiymeti"
+                  label="Ürün Birim Kıymeti USD"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  type="number"
+                  v-model="giris.koliIcAdet"
+                  label="Ürün Koli İçi Adet"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input class="w-full" type="number" v-model="giris.koliCbm" label="Koli CBM"></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  type="number"
+                  v-model="koliAdeti"
+                  disabled
+                  style="color:red"
+                  label="Koli Adeti"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  type="number"
+                  disabled
+                  v-model="urunAdeti"
+                  style="color:red"
+                  label="Ürün Adeti"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  type="number"
+                  v-model="urunKilosu"
+                  disabled
+                  style="color:red"
+                  label="Ürün Kilosu"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  disabled
+                  v-model="faturaBedeli"
+                  style="color:red"
+                  :label="`Fatura Bedeli (${doviz.tip})`"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  disabled
+                  v-model="cifDeger"
+                  style="color:red"
+                  :label="`CIF Değer (${doviz.tip})`"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  disabled
+                  v-model="gozetimKıymeti"
+                  style="color:red"
+                  :label="`Gözetim Kıymeti (${doviz.tip})`"
+                ></vs-input>
+              </div>
+            </div>
+
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  disabled
+                  v-model="secilecekKıymet"
+                  style="color:red"
+                  label="Seçilecek Kıymet TL"
+                ></vs-input>
+              </div>
+            </div>
+
+            <div class="vx-row mt-4">
+              <div class="vx-col w-full lg:w-6/12"></div>
+              <div class="vx-col w-full lg:w-6/12"></div>
+            </div>
+          </div>
+          <!-- Vergi Hesaplama -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full" style="text-align:center">
+                <h6>Vergi Hesabı</h6>
+              </div>
+            </div>
+            <hr class="mt-2" />
+
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="gumrukVergisi"
+                  label="Gümrük Vergisi TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="ilaveGumrukVergisi"
+                  label="İlave Gümrük Vergisi TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="kdvHesabi"
+                  label="KDV TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="vergiToplam"
+                  label="Vergiler Toplamı TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+          </div>
+          <!-- Hesap Sonucu -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full" style="text-align:center">
+                <h6>Sonuç Alanı</h6>
+              </div>
+            </div>
+            <hr class="mt-2" />
+
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="giderlerToplami"
+                  label="Giderler Toplamı TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="katsayi"
+                  label="Katsayi %"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="turkiyeMaliyeti"
+                  label="Türkiye Maliyeti TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+          </div>
+          <!-- Mevzuat Vergiler -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full lg:w-6/12" style="text-align:center">
+                <h6>Mevzuat</h6>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <vs-button
+                  color="warning"
+                  size="small"
+                  class="w-full"
+                  style="float: right !important"
+                  @click="vergileriGuncelle()"
+                >Güncelle</vs-button>
+              </div>
+            </div>
+            <hr class="mt-2" />
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      class="w-full"
+                      type="number"
+                      v-model="vergi.gumruk"
+                      label="Gümrük Vergisi %"
+                      disabled
+                    ></vs-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      class="w-full"
+                      type="number"
+                      v-model="vergi.ekVergi"
+                      label="Ek Vergi %"
+                      disabled
+                    ></vs-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      class="w-full"
+                      type="number"
+                      v-model="vergi.kdvOrani"
+                      label="KDV Oranı %"
+                      disabled
+                    ></vs-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      class="w-full"
+                      type="number"
+                      v-model="vergi.kgBasinaGozetim"
+                      label="KG Başına Gözetim"
+                      disabled
+                    ></vs-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="vergi.damgaVergisi"
+                  label="Damga Vergisi"
                   disabled
                 ></vs-input>
               </div>
             </div>
           </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
+          <!-- Yurtici Giderler -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full lg:w-6/12" style="text-align:center">
+                <h6>Yurtiçi Giderleri</h6>
+              </div>
+              <div class="vx-col w-full lg:w-6/12" style="text-align:center">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  style="float: right !important"
+                  size="small"
+                  @click="yurticiGiderleriGuncelle()"
+                >Güncelle</vs-button>
+              </div>
+            </div>
+            <hr class="mt-2" />
             <div class="vx-row">
               <div class="vx-col w-full">
                 <vs-input
                   class="w-full"
-                  type="number"
-                  v-model="vergi.ekVergi"
-                  label="Ek Vergi %"
+                  v-model="yurticiGiderler.depolamaGideri"
+                  label="Depolama Giderleri TL"
                   disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="yurticiGiderler.tahmilTahliye"
+                  label="Tahmil Tahliye TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="yurticiGiderler.diger"
+                  label="Diğer TL"
+                  disabled
+                  style="color:red"
+                ></vs-input>
+              </div>
+            </div>
+          </div>
+          <!-- Genel Giderler -->
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full lg:w-6/12" style="text-align:center">
+                <h6>Genel Giderleri</h6>
+              </div>
+              <div class="vx-col w-full lg:w-6/12" style="text-align:center">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  style="float: right !important"
+                  size="small"
+                  @click="genelGiderlerGuncelle()"
+                >Güncelle</vs-button>
+              </div>
+            </div>
+            <hr class="mt-2" />
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-input
+                  class="w-full"
+                  v-model="genelGiderToplam"
+                  label="Genel Giderler Toplamı TL"
+                  disabled
+                  style="color:red"
                 ></vs-input>
               </div>
             </div>
           </div>
         </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <div class="vx-row">
-              <div class="vx-col w-full">
-                <vs-input
-                  class="w-full"
-                  type="number"
-                  v-model="vergi.kdvOrani"
-                  label="KDV Oranı %"
-                  disabled
-                ></vs-input>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <div class="vx-row">
-              <div class="vx-col w-full">
-                <vs-input
-                  class="w-full"
-                  type="number"
-                  v-model="vergi.kgBasinaGozetim"
-                  label="KG Başına Gözetim"
-                  disabled
-                ></vs-input>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input class="w-full" v-model="vergi.damgaVergisi" label="Damga Vergisi" disabled></vs-input>
-          </div>
-        </div>
-      </div>
-      <!-- Yurtici Giderler -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-6/12" style="text-align:center">
-            <h6>Yurtiçi Giderleri</h6>
-          </div>
-          <div class="vx-col w-full lg:w-6/12" style="text-align:center">
-            <vs-button
-              color="warning"
-              class="w-full"
-              style="float: right !important"
-              size="small"
-              @click="yurticiGiderleriGuncelle()"
-            >Güncelle</vs-button>
-          </div>
-        </div>
-        <hr class="mt-2" />
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="yurticiGiderler.depolamaGideri"
-              label="Depolama Giderleri TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="yurticiGiderler.tahmilTahliye"
-              label="Tahmil Tahliye TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="yurticiGiderler.diger"
-              label="Diğer TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-      </div>
-      <!-- Genel Giderler -->
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full lg:w-6/12" style="text-align:center">
-            <h6>Genel Giderleri</h6>
-          </div>
-          <div class="vx-col w-full lg:w-6/12" style="text-align:center">
-            <vs-button
-              color="warning"
-              class="w-full"
-              style="float: right !important"
-              size="small"
-              @click="genelGiderlerGuncelle()"
-            >Güncelle</vs-button>
-          </div>
-        </div>
-        <hr class="mt-2" />
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <vs-input
-              class="w-full"
-              v-model="genelGiderToplam"
-              label="Genel Giderler Toplamı TL"
-              disabled
-              style="color:red"
-            ></vs-input>
-          </div>
-        </div>
-      </div>
-    </div>
-    <vs-popup class="holamundo" title="Genel Giderleri Güncelle" :active.sync="genelGiderPopup">
-      <div class="vx-row mt-2">
-        <div class="vx-col w-full lg:w-6/12">
+        <vs-popup class="holamundo" title="Genel Giderleri Güncelle" :active.sync="genelGiderPopup">
           <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.navlun"
-                label="Navlun TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.sigorta"
-                label="Sigorta TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.nakliye"
-                label="Nakliye TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.komisyon"
-                label="Komisyon TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.terminalTart"
-                label="Terminal Tartı TL"
-              ></vs-input>
-            </div>
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.ardiyeAktarma"
-                label="Ardiye Liman içi aktarma TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.tamTespit"
-                label="Tam Tespit TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.gozetimDenetim"
-                label="Gözetim Denetim TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.geciciGuvenlik"
-                label="Geçici Kabul Güvenlik Bedeli TL"
-              ></vs-input>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-input
-                class="w-full"
-                type="number"
-                v-model="genelGiderler.dtsMakbuzu"
-                label="Diğer"
-              ></vs-input>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="vx-row mt-5">
-        <div class="vx-col w-full lg:w-3/12"></div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            color="success"
-            class="w-full"
-            style="float: right !important"
-            @click="genelGiderlerKaydet()"
-          >Kaydet</vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-3/12"></div>
-      </div>
-    </vs-popup>
-    <vs-popup class="holamundo" title="Vergileri Güncelle" :active.sync="vergilerPopup">
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <div class="vx-row">
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-row mt-2">
                 <div class="vx-col w-full">
                   <vs-input
                     class="w-full"
                     type="number"
-                    v-model="vergi.gumruk"
-                    label="Gümrük Vergisi %"
-                  ></vs-input>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" v-model="vergi.ekVergi" label="Ek Vergi %"></vs-input>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-input
-                    class="w-full"
-                    type="number"
-                    v-model="vergi.kdvOrani"
-                    label="KDV Oranı %"
-                  ></vs-input>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-input
-                    class="w-full"
-                    type="number"
-                    v-model="vergi.kgBasinaGozetim"
-                    label="KG Başına Gözetim"
+                    v-model="genelGiderler.navlun"
+                    label="Navlun TL"
                   ></vs-input>
                 </div>
               </div>
               <div class="vx-row mt-2">
                 <div class="vx-col w-full">
-                  <vs-input class="w-full" v-model="vergi.damgaVergisi" label="Damga Vergisi TL"></vs-input>
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.sigorta"
+                    label="Sigorta TL"
+                  ></vs-input>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="vx-row mt-5">
-        <div class="vx-col w-full lg:w-3/12"></div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            color="success"
-            class="w-full"
-            style="float: right !important"
-            @click="vergileriKaydet()"
-          >Kaydet</vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-3/12"></div>
-      </div>
-    </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Yurtiçi Giderleri Güncelle"
-      :active.sync="yurticiGiderlerPopup"
-    >
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-6/12">
-          <div class="vx-row">
-            <div class="vx-col w-full">
-              <div class="vx-row">
+              <div class="vx-row mt-2">
                 <div class="vx-col w-full">
                   <vs-input
                     class="w-full"
                     type="number"
-                    v-model="yurticiGiderler.depolamaGideri"
-                    label="Depolama Giderleri TL"
+                    v-model="genelGiderler.nakliye"
+                    label="Nakliye TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.komisyon"
+                    label="Komisyon TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.terminalTart"
+                    label="Terminal Tartı TL"
+                  ></vs-input>
+                </div>
+              </div>
+            </div>
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.ardiyeAktarma"
+                    label="Ardiye Liman içi aktarma TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.tamTespit"
+                    label="Tam Tespit TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.gozetimDenetim"
+                    label="Gözetim Denetim TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.geciciGuvenlik"
+                    label="Geçici Kabul Güvenlik Bedeli TL"
+                  ></vs-input>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <vs-input
+                    class="w-full"
+                    type="number"
+                    v-model="genelGiderler.dtsMakbuzu"
+                    label="Diğer"
                   ></vs-input>
                 </div>
               </div>
             </div>
           </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-input
-                    class="w-full"
-                    type="number"
-                    v-model="yurticiGiderler.tahmilTahliye"
-                    label="Tahmil Tahliye TL"
-                  ></vs-input>
-                </div>
-              </div>
+          <div class="vx-row mt-5">
+            <div class="vx-col w-full lg:w-3/12"></div>
+            <div class="vx-col w-full lg:w-6/12">
+              <vs-button
+                color="success"
+                class="w-full"
+                style="float: right !important"
+                @click="genelGiderlerKaydet()"
+              >Kaydet</vs-button>
             </div>
+            <div class="vx-col w-full lg:w-3/12"></div>
           </div>
-        </div>
-        <div class="vx-col w-full lg:w-6/12">
+        </vs-popup>
+        <vs-popup class="holamundo" title="Vergileri Güncelle" :active.sync="vergilerPopup">
           <div class="vx-row">
-            <div class="vx-col w-full">
+            <div class="vx-col w-full lg:w-6/12">
               <div class="vx-row">
                 <div class="vx-col w-full">
-                  <vs-input class="w-full" v-model="yurticiGiderler.diger" label="Diğer TL"></vs-input>
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="vergi.gumruk"
+                        label="Gümrük Vergisi %"
+                      ></vs-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="vergi.ekVergi"
+                        label="Ek Vergi %"
+                      ></vs-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-row">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="vergi.kdvOrani"
+                        label="KDV Oranı %"
+                      ></vs-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="vergi.kgBasinaGozetim"
+                        label="KG Başına Gözetim"
+                      ></vs-input>
+                    </div>
+                  </div>
+                  <div class="vx-row mt-2">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        v-model="vergi.damgaVergisi"
+                        label="Damga Vergisi TL"
+                      ></vs-input>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="vx-row mt-5">
-        <div class="vx-col w-full lg:w-3/12"></div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            color="success"
-            class="w-full"
-            style="float: right !important"
-            @click="yurticiGiderleriKaydet()"
-          >Kaydet</vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-3/12"></div>
-      </div>
-    </vs-popup>
-    <vs-popup class="holamundo" title="Hesabı Kaydet" :active.sync="aciklamaPopup">
-      <div class="vx-row">
-        <div class="vx-col w-full lg:w-3/12"></div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-textarea label="Açıklama" class="vs-textarea" v-model="evrakAciklama"></vs-textarea>
-        </div>
-        <div class="vx-col w-full lg:w-3/12"></div>
-      </div>
-      <div class="vx-row mt-5">
-        <div class="vx-col w-full lg:w-3/12"></div>
-        <div class="vx-col w-full lg:w-6/12">
-          <vs-button
-            color="success"
-            class="w-full"
-            style="float: right !important"
-            @click="evrakKaydet()"
-          >Kaydet</vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-3/12"></div>
-      </div>
-    </vs-popup>
-    <vs-popup class="holamundo" title="Kayıtlı Hesaplar" :active.sync="evraklarPopup">
-      <div class="vx-row" style="z-index: 9 !important">
-        <div class="vx-col w-full" style="z-index: 9 !important">
-          <DxDataGrid
-            id="gridContainer"
-            :data-source="ListSource"
-            :show-borders="true"
-            :remote-operations="false"
-            :column-min-width="100"
-            :show-row-lines="true"
-            :word-wrap-enabled="true"
-          >
-            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
-
-            <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
-            <DxHeaderFilter :visible="false" style="z-index: 11 !important" />
-            <DxFilterRow :visible="true" style="z-index: 11 !important" />
-            <DxFilterPanel :visible="false" style="z-index: 11 !important" />
-            <DxColumn data-field="ID" caption="ID" :visible="false" />
-            <DxColumn
-              :width="120"
-              data-field="TARIH"
-              caption="Tarih"
-              data-type="date"
-              format="dd/MM/yyyy"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              :width="120"
-              data-field="EVRAKNO"
-              caption="Evrak Numarası"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              data-field="ACIKLAMA"
-              caption="Açıklama"
-              :allow-editing="false"
-              :visible="true"
-            />
-            <DxColumn
-              :width="120"
-              data-field="KUR"
-              caption="Kur Bilgisi"
-              :allow-editing="false"
-              :visible="true"
-              data-type="number"
-            />
-            <DxColumn
-              :width="120"
-              data-field="TIP"
-              caption="Tip"
-              :allow-editing="false"
-              :visible="true"
-            />
-
-            <DxColumn :width="120" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
-
-            <template #template="{ data }">
+          <div class="vx-row mt-5">
+            <div class="vx-col w-full lg:w-3/12"></div>
+            <div class="vx-col w-full lg:w-6/12">
+              <vs-button
+                color="success"
+                class="w-full"
+                style="float: right !important"
+                @click="vergileriKaydet()"
+              >Kaydet</vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-3/12"></div>
+          </div>
+        </vs-popup>
+        <vs-popup
+          class="holamundo"
+          title="Yurtiçi Giderleri Güncelle"
+          :active.sync="yurticiGiderlerPopup"
+        >
+          <div class="vx-row">
+            <div class="vx-col w-full lg:w-6/12">
               <div class="vx-row">
-                <div class="vx-col lg:w-6/12">
-                  <vs-button
-                    style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-                    color="success"
-                    @click="evrakAc(data.data)"
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
-                  </vs-button>
-                </div>
-                <div class="vx-col lg:w-6/12">
-                  <vs-button
-                    style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  width: 40px;
-                "
-                    color="danger"
-                    @click="EvrakSil(data.data)"
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
-                  </vs-button>
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="yurticiGiderler.depolamaGideri"
+                        label="Depolama Giderleri TL"
+                      ></vs-input>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </template>
-          </DxDataGrid>
-        </div>
-      </div>
-    </vs-popup>
+              <div class="vx-row mt-2">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="yurticiGiderler.tahmilTahliye"
+                        label="Tahmil Tahliye TL"
+                      ></vs-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-col w-full lg:w-6/12">
+              <div class="vx-row">
+                <div class="vx-col w-full">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <vs-input class="w-full" v-model="yurticiGiderler.diger" label="Diğer TL"></vs-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-row mt-5">
+            <div class="vx-col w-full lg:w-3/12"></div>
+            <div class="vx-col w-full lg:w-6/12">
+              <vs-button
+                color="success"
+                class="w-full"
+                style="float: right !important"
+                @click="yurticiGiderleriKaydet()"
+              >Kaydet</vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-3/12"></div>
+          </div>
+        </vs-popup>
+        <vs-popup class="holamundo" title="Hesabı Kaydet" :active.sync="aciklamaPopup">
+          <div class="vx-row">
+            <div class="vx-col w-full lg:w-3/12"></div>
+            <div class="vx-col w-full lg:w-6/12">
+              <vs-textarea label="Açıklama" class="vs-textarea" v-model="evrakAciklama"></vs-textarea>
+            </div>
+            <div class="vx-col w-full lg:w-3/12"></div>
+          </div>
+          <div class="vx-row mt-5">
+            <div class="vx-col w-full lg:w-3/12"></div>
+            <div class="vx-col w-full lg:w-6/12">
+              <vs-button
+                color="success"
+                class="w-full"
+                style="float: right !important"
+                @click="evrakKaydet()"
+              >Kaydet</vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-3/12"></div>
+          </div>
+        </vs-popup>
+        <vs-popup class="holamundo" title="Kayıtlı Hesaplar" :active.sync="evraklarPopup">
+          <div class="vx-row" style="z-index: 9 !important">
+            <div class="vx-col w-full" style="z-index: 9 !important">
+              <DxDataGrid
+                id="gridContainer"
+                :data-source="ListSource"
+                :show-borders="true"
+                :remote-operations="false"
+                :column-min-width="100"
+                :show-row-lines="true"
+                :word-wrap-enabled="true"
+              >
+                <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+
+                <DxPager :show-page-size-selector="true" allowed-page-sizes="20" :show-info="true" />
+                <DxHeaderFilter :visible="false" style="z-index: 11 !important" />
+                <DxFilterRow :visible="true" style="z-index: 11 !important" />
+                <DxFilterPanel :visible="false" style="z-index: 11 !important" />
+                <DxColumn data-field="ID" caption="ID" :visible="false" />
+                <DxColumn
+                  :width="120"
+                  data-field="TARIH"
+                  caption="Tarih"
+                  data-type="date"
+                  format="dd/MM/yyyy"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="120"
+                  data-field="EVRAKNO"
+                  caption="Evrak Numarası"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  data-field="ACIKLAMA"
+                  caption="Açıklama"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="120"
+                  data-field="KUR"
+                  caption="Kur Bilgisi"
+                  :allow-editing="false"
+                  :visible="true"
+                  data-type="number"
+                />
+                <DxColumn
+                  :width="120"
+                  data-field="TIP"
+                  caption="Tip"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+
+                <DxColumn :width="120" :fixed="true" fixedPosition="right" cellTemplate="template"></DxColumn>
+
+                <template #template="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col lg:w-6/12">
+                      <vs-button
+                        style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                        color="success"
+                        @click="evrakAc(data.data)"
+                      >
+                        <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
+                      </vs-button>
+                    </div>
+                    <div class="vx-col lg:w-6/12">
+                      <vs-button
+                        style="
+                  padding: 0.15rem 2rem !important;
+                  padding-left: 0px !important;
+                  width: 40px;
+                "
+                        color="danger"
+                        @click="EvrakSil(data.data)"
+                      >
+                        <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+                      </vs-button>
+                    </div>
+                  </div>
+                </template>
+              </DxDataGrid>
+            </div>
+          </div>
+        </vs-popup>
+      </vs-tab>
+      <vs-tab label="Konteynır Maliyet Hesabı" alignment="fixed">
+        <konteynirHesabi />
+      </vs-tab>
+    </vs-tabs>
   </div>
 </template>
 
@@ -845,9 +878,11 @@ import moment from "moment";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
+import konteynirHesabi from "./IthalatMaliyetHesaplamaKonteynirHesabi.vue";
 export default {
   props: ["url", "comp"],
   components: {
+    konteynirHesabi,
     moment,
     notify,
     DxDataGrid,
