@@ -123,7 +123,8 @@
       <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Evrak No" class="w-full" v-model="MMPS10E.EVRAKNO" />
+            <evraklari-Ac :evrakNo="MMPS10E.EVRAKNO" :module="'MMPS10E'"></evraklari-Ac>
+            <!-- <vs-input disabled label="Evrak No" class="w-full" v-model="MMPS10E.EVRAKNO" /> -->
           </div>
 
           <div class="vx-col w-full lg:w-5/12">
@@ -445,6 +446,7 @@ import yaziciServisi from "../../yaziciServisi";
 import vSelect from "vue-select";
 var emitter = require("tiny-emitter/instance");
 import contextMenu from "../ui-elements/MixingMenu";
+import evraklariAc from "../cusomview/customSelect/EvraklariAc.vue";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
@@ -466,7 +468,8 @@ export default {
     DxPaging,
     DatePicker,
     DxEditing,
-    DxStateStoring
+    DxStateStoring,
+    evraklariAc
   },
   data() {
     return {
@@ -597,8 +600,80 @@ export default {
       ]
     };
   },
+  created() {
+    this.initTable();
+    var self = this;
+    emitter.on("EvragiYukleMMPS10E", function(evrakno) {
+      self.evrakYukle(evrakno, "");
+    });
+  },
 
   methods: {
+    async evraklar() {},
+    async evrakAc(satir) {
+      var evrakNo = satir.EVRAKNO;
+      this.kriterler1 = {
+        metin1: evrakNo,
+        queryKey: "MMPS10EEvrakGetir" /* MMPS10E DEĞİŞECEK */
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var evrak = JSON.parse(response.data.data.dataJson);
+            var gelenData = {
+              AD: evrak[0].AD,
+              KOD: evrak[0].MAMULSTOKKODU
+            };
+            this.dissecilenUrun = gelenData;
+
+            this.MMPS10E.NOTLAR_1 = evrak[0].NOTLAR_1;
+            this.MMPS10E.MIKTAR = evrak[0].MIKTAR;
+            this.MMPS10E.URETIMDENTESTARIH = evrak[0].URETIMDENTESTARIH;
+            this.MMPS10E.IUNIT = evrak[0].IUNIT;
+            this.MMPS10E.ACIK_KAPALI = evrak[0].ACIK_KAPALI;
+
+            var kriterler1 = {
+              metin1: this.MMPS10E.EVRAKNO,
+              queryKey: "MMPS10TSatirlariGetir"
+            };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+              .then(resX => {
+                var degerT = JSON.parse(resX.data.data.dataJson);
+
+                degerT.forEach(or => {
+                  this.dataSource
+                    .store()
+                    .insert(or)
+                    .then(() => this.dataSource.reload());
+                  this.$vs.loading.close();
+                });
+              })
+              .catch(er => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: er.response.data.Message,
+                  color: "red",
+                  position: "top-center"
+                });
+              });
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+
     async initTable() {
       try {
         var settings = await this.$http.get(
@@ -1223,9 +1298,6 @@ export default {
           loading(false);
         });
     }
-  },
-  created() {
-    this.initTable();
   }
 };
 </script>

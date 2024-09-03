@@ -106,7 +106,7 @@
 
     <vs-popup class="holamundo" title="MÜŞTERİ SEÇ" :active.sync="openCustomer">
       <div id="data-list-list-view" class="data-list-container">
-        <div class="vx-row mb-6">
+        <!-- <div class="vx-row mb-6">
           <div class="vx-col sm:w-2/3 w-full">
             <vs-input
               class="w-full"
@@ -117,7 +117,7 @@
           <div class="vx-col sm:w-1/3 w-full">
             <vs-button class="mr-3 mb-2" width="100%" @click="saveSpecialCustomer()">Özel Seç</vs-button>
           </div>
-        </div>
+        </div>-->
         <vs-table
           ref="table"
           width="100%"

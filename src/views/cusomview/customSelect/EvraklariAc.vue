@@ -25,6 +25,7 @@
             :allow-column-resizing="true"
             :remote-operations="false"
             height="75vh"
+            :column-min-width="100"
           >
             <DxPager
               :show-page-size-selector="true"
@@ -83,6 +84,7 @@
               caption="işlemler"
               :allow-editing="false"
               cell-template="islem"
+              :fixed="true"
               fixedPosition="right"
             />
 
@@ -222,6 +224,10 @@ export default {
       if (this.module == "GECOUSE") {
         emitter.emit("EvragiYukleGECOUSE", evrakno);
       }
+      if (this.module == "MMPS10E") {
+        emitter.emit("EvragiYukleMMPS10E", evrakno);
+      }
+
       this.evraklarPopup = false;
     }
   }
