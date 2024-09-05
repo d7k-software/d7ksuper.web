@@ -4,8 +4,13 @@ import {
   startHub,
   userTracker,
   customerSupport,
+  loggerHub,
+  logger,
+  plc,
+  plcHub,
 } from "@/utils/signalR";
 import { comAxiosWithToken } from "@/utils/communucationApi";
+import fetchAx from "@/axios.js";
 
 export default {
   namespaced: true,
@@ -31,6 +36,7 @@ export default {
       joinCompany: "JoinMyCompanyGroup",
     },
     userToken: localStorage.getItem("UserToken") || null,
+    miniAuth: localStorage.getItem("miniAuth") || null,
     signalRToken: localStorage.getItem("SignalRToken") || null,
     userIdList: [],
     ticketList: [],
@@ -51,6 +57,9 @@ export default {
     isAgent: false,
   },
   mutations: {
+    setMiniAuth(state, payload) {
+      state.miniAuth = payload;
+    },
     addCount(state) {
       state.count += 1;
     },
@@ -403,9 +412,11 @@ export default {
     async hubStarts({ state, dispatch }) {
       await userTrackerHub(state.signalRToken);
       await customerSupportHub(state.signalRToken);
+      await loggerHub(state.signalRToken);
       try {
         await startHub(userTracker);
         await startHub(customerSupport);
+        await startHub(logger);
         dispatch("listenMessage");
         dispatch("listenCreatedTicket");
         dispatch("listenTicketUpdate");
@@ -516,6 +527,14 @@ export default {
     },
     async updateCurrentLocation({ commit }, route) {
       commit("updateRoute", route);
+      const move = {
+        TraceId: localStorage.getItem("traceID"),
+        Message: route,
+      };
+
+      if (logger && logger.state === "Connected") {
+        logger.invoke("LogMovement", move).then((response) => {});
+      }
     },
     async resetNewTicket({ commit }) {
       commit("resetNewTicket");
@@ -544,6 +563,50 @@ export default {
     async addUserId({ state, commit, dispatch }, payload) {
       commit("addOneUserId", payload);
       dispatch("getUserDatas");
+    },
+    async getTraceId({}) {
+      logger.invoke("CrateTrace").then((response) => {
+        localStorage.setItem("traceID", response);
+      });
+    },
+    async fetchPlcToken({ commit, dispatch }, payload) {
+      console.log("payload :>> ", payload);
+      await fetchAx
+        .post("v1/Account/MiniAuth", payload)
+        .then((response) => {
+          commit("setMiniAuth", response.data.data.jwToken);
+          localStorage.setItem("miniAuth", response.data.data.jwToken);
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async startPlcHub({ state, dispatch }) {
+      if (!plc) {
+        await plcHub(state.miniAuth);
+        await startHub(plc);
+        await dispatch("listenPlc");
+      }
+    },
+    async fetchPlcData({ state, commit }) {
+      plc
+        .invoke("ConnectedUsers")
+        .then((connectedUsers) => {
+          commit("scadaBildirimStore/setSectionConnectStatus", connectedUsers, {
+            root: true,
+          });
+        })
+        .catch((err) => {
+          console.error("Error fetching connected users:", err);
+        });
+    },
+    async listenPlc({ commit }) {
+      plc.on("CONNECTION_CHANGED", (data) => {
+        console.log(data);
+        commit("scadaBildirimStore/setSectionConnectStatus", data, {
+          root: true,
+        });
+      });
     },
   },
 };

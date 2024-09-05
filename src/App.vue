@@ -22,7 +22,7 @@ import deMessages from "devextreme/localization/messages/tr.json";
 import ruMessages from "devextreme/localization/messages/en.json";
 import { locale, loadMessages } from "devextreme/localization";
 import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
-import { userTracker, customerSupport } from "@/utils/signalR";
+import { userTracker, customerSupport, logger } from "@/utils/signalR";
 import resize from "vue-resize-directive";
 
 export default {
@@ -48,10 +48,20 @@ export default {
       document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
     },
     $route(to) {
-      this.$store.dispatch("signalRStore/updateCurrentLocation", to.fullPath);
+      if (logger) {
+        this.$store.dispatch("signalRStore/updateCurrentLocation", to.fullPath);
+      }
     },
   },
   methods: {
+    async manageTraceID() {
+      if (logger) {
+        await this.$store.dispatch("signalRStore/getTraceId");
+        let traceID = localStorage.getItem("traceID");
+
+        console.log("Current Trace ID:", traceID);
+      }
+    },
     onResize() {
       const element = document.querySelector(".vx-navbar");
       if (element) {
@@ -106,12 +116,21 @@ export default {
     },
   },
   async mounted() {
+    this.onResize();
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
       this.$route.fullPath
     );
     this.toggleClassInBody(themeConfig.theme);
     this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+
+    if (!customerSupport || !userTracker) {
+      await this.$store.dispatch("signalRStore/hubStarts");
+    }
+    if (localStorage.getItem("UserData")) {
+      await this.manageTraceID();
+    }
+    await this.$store.dispatch("signalRStore/getAllAgents");
 
     const vh = window.innerHeight * 0.01;
     // Then we set the value in the --vh custom property to the root of the document
@@ -129,11 +148,6 @@ export default {
           "https://apps.apple.com/tr/app/d7ksuper/id1528409473?l=tr";
     } else {
     }
-    if (!customerSupport || !userTracker) {
-      await this.$store.dispatch("signalRStore/hubStarts");
-    }
-    await this.$store.dispatch("signalRStore/getAllAgents");
-    this.onResize();
   },
   async created() {
     const dir = this.$vs.rtl ? "rtl" : "ltr";

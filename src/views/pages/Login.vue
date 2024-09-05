@@ -198,6 +198,10 @@ export default {
     },
     LoginUser() {
       this.$vs.loading();
+      this.$store.dispatch("signalRStore/fetchPlcToken", {
+        email: this.email.trim(),
+        password: this.password.trim(),
+      });
       this.$http
         .post("v1/Account/Authenticate", {
           email: this.email.trim(),

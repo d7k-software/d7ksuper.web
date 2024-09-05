@@ -1,9 +1,13 @@
 import { HubConnectionBuilder, HttpTransportType } from "@microsoft/signalr";
 import { signalRUrl } from "../productionStatus";
+
 let defaultUrl = signalRUrl;
 
 let userTracker = null;
 let customerSupport = null;
+let logger = null;
+let plc = null;
+
 function userTrackerHub(token) {
   userTracker = new HubConnectionBuilder()
     .withUrl(defaultUrl + "usertrackerhub", {
@@ -24,6 +28,27 @@ function customerSupportHub(token) {
     .build();
   return customerSupport;
 }
+function loggerHub(token) {
+  logger = new HubConnectionBuilder()
+    .withUrl(defaultUrl + "d7kloggerhub", {
+      accessTokenFactory: () => token,
+      transport: HttpTransportType.WebSockets,
+    })
+    .withAutomaticReconnect()
+    .build();
+  return logger;
+}
+
+function plcHub(token) {
+  plc = new HubConnectionBuilder()
+    .withUrl("https://plcreaderapi.d7ksuper.com/plchub", {
+      accessTokenFactory: () => token,
+      transport: HttpTransportType.WebSockets,
+    })
+    .withAutomaticReconnect()
+    .build();
+  return logger;
+}
 async function startHub(hub) {
   if (hub) {
     try {
@@ -43,4 +68,8 @@ export {
   startHub,
   userTracker,
   customerSupport,
+  loggerHub,
+  logger,
+  plc,
+  plcHub,
 };
