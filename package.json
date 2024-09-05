@@ -5,7 +5,8 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@chenfengyuan/vue-barcode": "1",
@@ -32,8 +33,10 @@
     "less-loader": "^11.1.0",
     "material-icons": "^0.3.1",
     "mobile-device-detect": "^0.4.3",
+    "patch-package": "^8.0.0",
     "perfect-scrollbar": "^1.4.0",
     "postcss-rtl": "^1.5.0",
+    "postinstall-postinstall": "^2.1.0",
     "prismjs": "^1.16.0",
     "v-autocomplete": "^1.8.2",
     "v-img": "^0.2.0",
