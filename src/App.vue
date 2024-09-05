@@ -49,55 +49,19 @@ export default {
     },
     $route(to) {
       if (logger) {
-        console.log(logger);
         this.$store.dispatch("signalRStore/updateCurrentLocation", to.fullPath);
       }
     },
   },
   methods: {
-    // async manageTraceID() {
-    //   if (logger) {
-    //     let isTabReloaded = sessionStorage.getItem("isTabReloaded");
-    //     //Sayfanın yenilendiğini mi yoksa henüz yeni mi açıldığını anlamak için bayrak ekliyorum
-    //     console.log(isTabReloaded);
-    //     if (!isTabReloaded) {
-    //       //yenilenmemişse
-    //       // Sekme sayacını al
-    //       let tabCount = parseInt(localStorage.getItem("tabCount")) || 0;
-    //       localStorage.setItem("tabCount", ++tabCount);
-    //       sessionStorage.setItem("isTabReloaded", "true");
-    //     }
+    async manageTraceID() {
+      if (logger) {
+        await this.$store.dispatch("signalRStore/getTraceId");
+        let traceID = localStorage.getItem("traceID");
 
-    //     // Mevcut bir tracer ID'yi kontrol et
-    //     let traceID = localStorage.getItem("traceID");
-    //     if (!traceID) {
-    //       // Tracer ID yoksa yeni bir ID oluştur
-    //       await this.$store.dispatch("signalRStore/getTraceId");
-    //     }
-    //     console.log("Current Trace ID:", traceID);
-
-    //     // Sekme kapatılırken sayaç ve tracer ID yönetimi
-    //     window.addEventListener("beforeunload", (event) => {
-    //       // Öncelikle isTabReloaded'ı kontrol etmiyoruz
-    //       let tabCount = parseInt(localStorage.getItem("tabCount")) || 0;
-    //       tabCount--;
-
-    //       if (tabCount <= 0) {
-    //         // Son sekme kapatıldığında tracer ID'yi sil
-    //         localStorage.removeItem("traceID");
-    //         localStorage.removeItem("tabCount");
-    //       } else {
-    //         localStorage.setItem("tabCount", tabCount);
-    //       }
-
-    //       // Yeniden yüklenmişse, işlemi durdur
-    //       if (sessionStorage.getItem("isTabReloaded")) {
-    //         sessionStorage.removeItem("isTabReloaded");
-    //         event.preventDefault(); // Sayfa yenileniyorsa işlemi durdur
-    //       }
-    //     });
-    //   }
-    // },
+        console.log("Current Trace ID:", traceID);
+      }
+    },
     onResize() {
       const element = document.querySelector(".vx-navbar");
       if (element) {
@@ -151,7 +115,7 @@ export default {
       this.$store.commit("UPDATE_WINDOW_SCROLL_Y", window.scrollY);
     },
   },
-  mounted() {
+  async mounted() {
     this.onResize();
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
@@ -159,6 +123,14 @@ export default {
     );
     this.toggleClassInBody(themeConfig.theme);
     this.$store.commit("UPDATE_WINDOW_WIDTH", window.innerWidth);
+
+    if (!customerSupport || !userTracker) {
+      await this.$store.dispatch("signalRStore/hubStarts");
+    }
+    if (localStorage.getItem("UserData")) {
+      await this.manageTraceID();
+    }
+    await this.$store.dispatch("signalRStore/getAllAgents");
 
     const vh = window.innerHeight * 0.01;
     // Then we set the value in the --vh custom property to the root of the document
@@ -178,14 +150,6 @@ export default {
     }
   },
   async created() {
-    if (!customerSupport || !userTracker) {
-      await this.$store.dispatch("signalRStore/hubStarts");
-    }
-    if (localStorage.getItem("UserData")) {
-      // await this.manageTraceID();
-    }
-    await this.$store.dispatch("signalRStore/getAllAgents");
-
     const dir = this.$vs.rtl ? "rtl" : "ltr";
     document.documentElement.setAttribute("dir", dir);
 

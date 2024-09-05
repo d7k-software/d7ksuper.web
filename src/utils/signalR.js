@@ -6,6 +6,7 @@ let defaultUrl = signalRUrl;
 let userTracker = null;
 let customerSupport = null;
 let logger = null;
+let plc = null;
 
 function userTrackerHub(token) {
   userTracker = new HubConnectionBuilder()
@@ -37,6 +38,17 @@ function loggerHub(token) {
     .build();
   return logger;
 }
+
+function plcHub(token) {
+  plc = new HubConnectionBuilder()
+    .withUrl("https://plcreaderapi.d7ksuper.com/plchub", {
+      accessTokenFactory: () => token,
+      transport: HttpTransportType.WebSockets,
+    })
+    .withAutomaticReconnect()
+    .build();
+  return logger;
+}
 async function startHub(hub) {
   if (hub) {
     try {
@@ -58,4 +70,6 @@ export {
   customerSupport,
   loggerHub,
   logger,
+  plc,
+  plcHub,
 };
