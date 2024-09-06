@@ -83,7 +83,7 @@
                   class="w-full"
                   size="small"
                   style="height: 83px; padding: 0"
-                  @click="hammaddeEkle(''), (popupAdd = true)"
+                  @click="satirEkle()"
                 >
                   <feather-icon icon="PlusCircleIcon"></feather-icon>
                   <br />Hammadde Ekle
@@ -458,44 +458,6 @@
         </div>
       </vs-tab>
     </vs-tabs>
-    <!-- hammadde popup -->
-    <vs-popup class="holamundo" title="Hammadde Seçme Ekranı" :active.sync="popupAdd">
-      <div class="vx-col w-full">
-        <div class="vx-col w-full">
-          <div class="vx-row full">
-            <div class="vx-col lg:w-5/12">
-              <h5 style="font-size: 15px">Ürün Seçiniz</h5>
-            </div>
-            <div class="vx-col lg:w-7/12">
-              <vs-button
-                color="success"
-                style="margin-bottom: 10px"
-                icon-pack="feather"
-                class="lg:w-full"
-                @click="popupUrunGoster"
-              >Ekle</vs-button>
-            </div>
-          </div>
-        </div>
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="urunler"
-          v-model="secilenUrun"
-          :getOptionLabel="(urunler) => urunler.AD"
-          @search="urunonSearch"
-        >
-          <template slot="no-options">Ürün ara..</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["KOD"] }} - {{ option["AD"] }}</div>
-          </template>
-        </v-select>
-      </div>
-      <div class="wx-row" style="height: 300px"></div>
-    </vs-popup>
 
     <!-- tezgah ekle popup  -->
     <vs-popup class="holamundo" title="Tezgah Seçme Ekranı" :active.sync="popup2Add">
@@ -578,6 +540,99 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup
+      style="z-index:10 !important"
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full lg:w-6/12"></div>
+
+        <div class="vx-col w-full lg:w-6/12">
+          <vs-button
+            color="success"
+            icon-pack="feather"
+            class="w-full"
+            @click="popupUrunGoster"
+          >Ekle</vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
+        </div>
+      </div>
+      <div class="vx-row mt-3">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="urunlerPop"
+            :show-borders="true"
+            :show-row-lines="true"
+            :remote-operations="false"
+            :column-min-width="50"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="false"
+            :allow-column-resizing="false"
+            @selection-changed="SelectProduct"
+            height="65vh"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
+            <DxPaging :enabled="true" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="true" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+
+            <DxColumnFixing :enabled="true" />
+            <DxColumn
+              :width="80"
+              data-field="PICTURE"
+              caption="Resim"
+              :allow-editing="false"
+              cellTemplate="pictureTemplate"
+              :visible="true"
+            ></DxColumn>
+            <template #pictureTemplate="{ data }">
+              <div class="row">
+                <div class="vx-col w-full">
+                  <!-- :src="data.data.PICTURE" -->
+                  <img
+                    :src="getImageUrl(data.data.PICTURE)"
+                    style="height:50px;float:center"
+                    @error="setDefaultIcon"
+                    @click="viewImage(data.data.PICTURE)"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="110"
+              data-field="KOD"
+              caption="Kod"
+              alignment="right"
+            ></DxColumn>
+
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
+            <DxColumn :width="90" data-field="IUNIT" :allow-editing="false" caption="Birim"></DxColumn>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 <script>
@@ -596,7 +651,8 @@ import {
   DxPager,
   DxPaging,
   DxEditing,
-  DxStateStoring
+  DxStateStoring,
+  DxSelection
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
@@ -632,7 +688,8 @@ export default {
     DatePicker,
     DxEditing,
     DxStateStoring,
-    evraklariAc
+    evraklariAc,
+    DxSelection
   },
   data() {
     return {
@@ -755,7 +812,19 @@ export default {
           allowEditing: false,
           cellTemplate: "duzenleSatir"
         }
-      ]
+      ],
+      // yeni model searc
+      urunsearchInput: "",
+      rowCount: 0,
+      selectedRows: [],
+      urunlerPop: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      }),
+      Image: "",
+      popupImage: false
     };
   },
   created() {
@@ -793,8 +862,110 @@ export default {
       }
     }
   },
-
+  watch: {
+    urunsearchInput(newVal) {
+      if (newVal.length > 3) {
+        this.urunsearchlist(newVal);
+      }
+    }
+  },
   methods: {
+    async SelectProduct(e) {
+      var satirlar = e.selectedRowsData;
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = this.selectedRows.filter(s => s.ID == satirlar[i].ID);
+        if (satir.length == 0) {
+          this.selectedRows.push(satirlar[i]);
+        }
+      }
+      this.rowCount = this.selectedRows.length;
+    },
+    async viewImage(image) {
+      this.popupImage = true;
+      this.Image = image;
+    },
+    async satirEkle() {
+      this.urunlerPop = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.urunsearchInput = "";
+      this.selectedRows = [];
+      this.popupAdd = true;
+    },
+    getImageUrl(imagePath) {
+      const timestamp = new Date().getTime(); // Zaman damgası
+      return `${imagePath}?t=${timestamp}`;
+    },
+    setDefaultIcon(event) {
+      event.target.src = "https://link.d7ksuper.com/linkal/noimage.png"; // Varsayılan ikon yolu burada
+    },
+    urunsearchlist(search) {
+      this.urunlerPop = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID"
+        })
+      });
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Bomu01UrunkodAdSource"
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(res => {
+          var satirlar = JSON.parse(res.data.data.dataJson);
+          for (var i = 0; i < satirlar.length; i++) {
+            this.urunlerPop
+              .store()
+              .insert({
+                KOD: satirlar[i].KOD,
+                PICTURE: satirlar[i].PICTURE,
+                KOD2: satirlar[i].KOD2,
+                AD: satirlar[i].AD,
+                AD2: satirlar[i].AD2,
+                SON_KUL: satirlar[i].SON_KUL,
+                IUNIT: satirlar[i].IUNIT,
+                GK_1_AD: satirlar[i].GK_1_AD,
+                GK_2_AD: satirlar[i].GK_2_AD,
+                GK_3_AD: satirlar[i].GK_3_AD,
+                GK_4_AD: satirlar[i].GK_4_AD,
+                GK_5_AD: satirlar[i].GK_5_AD
+              })
+              .then(() => this.urunlerPop.reload());
+          }
+        });
+    },
+    async popupUrunGoster() {
+      var satirlar = this.selectedRows;
+      for (var i = 0; i < satirlar.length; i++) {
+        var or = satirlar[i];
+
+        this.dataSource.store().insert({
+          EVRAKNO: this.BOMU01E.EVRAKNO,
+          BOMREC_INPUTTYPE: "H",
+          BOMREC_KAYNAKCODE: or.KOD,
+          KOD: or.KOD,
+          AD: or.AD,
+          IUNIT: or.IUNIT,
+          BOMREC_KAYNAK0: "",
+          BOMREC_OPERASYON: "",
+          IMLAD: ""
+        });
+      }
+
+      this.dataSource.reload();
+      this.selectedRows = [];
+      this.popupAdd = false;
+    },
+
+    //
+    //
+    //
+    //
+    //
     async cokSeviyeli() {
       if (this.dissecilenUrun == null) {
         notify("Ürün Seçimi Yapınız!", "error", 2000);
@@ -956,28 +1127,7 @@ export default {
     closePopup() {
       this.silPopup = false;
     },
-    async popupUrunGoster() {
-      if (this.secilenUrun.AD == "") {
-        notify("Ürün Seçimi Yapınız!", "error", 2000);
-        return;
-      }
 
-      this.dataSource
-        .store()
-        .insert({
-          EVRAKNO: this.BOMU01E.EVRAKNO,
-          BOMREC_INPUTTYPE: "H",
-          BOMREC_KAYNAKCODE: this.secilenUrun.KOD,
-          KOD: this.secilenUrun.KOD,
-          AD: this.secilenUrun.AD,
-          IUNIT: this.secilenUrun.IUNIT,
-          BOMREC_KAYNAK0: "",
-          BOMREC_OPERASYON: "",
-          IMLAD: ""
-        })
-        .then(() => this.dataSource.reload());
-      this.popupAdd = false;
-    },
     async popupTezgahGoster() {
       if (this.secilenTezgah.AD == "") {
         notify("Tezgah Seçimi Yapınız!", "error", 2000);
