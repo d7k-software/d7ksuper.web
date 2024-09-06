@@ -82,19 +82,18 @@
                   </div>
                   <div class="w-full">
                     <v-select
-                      label="AD"
                       @input="kodAdSourceCikis"
                       :filterable="false"
-                      :options="options"
-                      :getOptionLabel="(options) => options.AD"
+                      :options="products"
                       @search="onSearch"
                       v-model="kriterler.kodAdSource"
+                      :getOptionLabel="(musteriler) => musteriler.FOKOD"
                       style="width: 100%; height: 30px"
                     >
                       <template slot="no-options">Ürün ara..</template>
                       <template slot="option" slot-scope="option">
                         <div class="d-center">
-                          {{ option["AD"] }}
+                          {{ option["ID"] }}. {{ option["AD"] }}
                           <b>- Stok Miktarı: {{ option["STOKMIKTAR"] }}</b>
                           -
                           {{ option["FOKOD_ACIKLAMA"] }}
@@ -495,7 +494,7 @@ export default {
         barkod: "",
         kodAdSource: {}
       },
-      options: [],
+      products: [],
       popupActivo: false,
       kriterler1: {},
       popupAdd: false,
@@ -811,12 +810,7 @@ export default {
     formatDate(newDate) {
       return moment(newDate).format("YYYY-MM-DD");
     },
-    onSearch(search, loading) {
-      if (search.length >= 4) {
-        loading(true);
-        this.search(loading, search, this);
-      }
-    },
+
     musterionSearch(search, loading) {
       if (search.length >= 4) {
         loading(true);
@@ -835,18 +829,28 @@ export default {
           loading(false);
         });
     },
-    search(loading, search, vm) {
-      this.kriterler1 = {
-        metin1: search,
-        queryKey: "MagazakodAdSource"
-      };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
-          vm.options = JSON.parse(res.data.data.dataJson);
-          loading(false);
-        });
+    onSearch(search, loading) {
+      if (search.length >= 4) {
+        this.kriterler1 = {
+          metin1: search,
+          queryKey: "MagazakodAdSource"
+        };
+        this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+          .then(res => {
+            var satirlar = JSON.parse(res.data.data.dataJson);
+            var ID = 0;
+            this.products = [];
+            satirlar.forEach(s => {
+              s.ID = ID;
+              this.products.push(s);
+              ID = ID + 1;
+            });
+            loading(false);
+          });
+      }
     },
+
     async ListeleClick() {
       this.$vs.loading();
 
