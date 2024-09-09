@@ -11,7 +11,7 @@ switch (window.location.hostname) {
 
     break;
   case "panel.d7ksuper.com":
-    signalRUrl = "https://communication.d7ksuper.com/prod-sgnl/"; // Prod URL eklenebilir
+    signalRUrl = "https://communication.d7ksuper.com/sgnl/"; // Prod URL eklenebilir
     console.log("API'ye gittim");
     break;
   default:

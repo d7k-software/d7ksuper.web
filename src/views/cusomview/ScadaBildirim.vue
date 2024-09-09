@@ -323,6 +323,7 @@ export default {
     await this.$store.dispatch("signalRStore/startPlcHub");
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");
+    this.$store.dispatch("scadaBildirimStore/fetchJobOrders");
   },
   computed: {
     isOnline() {
@@ -394,7 +395,13 @@ export default {
       this.$store.commit("scadaBildirimStore/setStand", selected);
     },
     selectStand(selected) {
+      console.log(selected.TEZGAH_KOD);
+
       this.$store.commit("scadaBildirimStore/setPlc", selected);
+      this.$store.dispatch(
+        "scadaBildirimStore/fetchJobOrders",
+        selected.TEZGAH_KOD
+      );
     },
   },
 };

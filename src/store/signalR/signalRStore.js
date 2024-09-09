@@ -420,6 +420,7 @@ export default {
         dispatch("listenMessage");
         dispatch("listenCreatedTicket");
         dispatch("listenTicketUpdate");
+        dispatch("joingLogViewer");
       } catch (error) {
         console.error(error);
         if (state.count <= 5) {
@@ -526,10 +527,11 @@ export default {
         });
     },
     async updateCurrentLocation({ commit }, route) {
+      const { message, path } = route;
       commit("updateRoute", route);
       const move = {
         TraceId: localStorage.getItem("traceID"),
-        Message: route,
+        Message: message + " " + path,
       };
 
       if (logger && logger.state === "Connected") {
@@ -606,6 +608,20 @@ export default {
         commit("scadaBildirimStore/setSectionConnectStatus", data, {
           root: true,
         });
+      });
+    },
+    async joingLogViewer({ state, dispatch }) {
+      await logger
+        .invoke(state.key.joinGroup, "LogViewers")
+        .then()
+        .catch((err) => {
+          console.log("err :>> ", err);
+        });
+      dispatch("listenLog");
+    },
+    async listenLog({ commit }) {
+      logger.on("Logged", (data) => {
+        console.log(data);
       });
     },
   },
