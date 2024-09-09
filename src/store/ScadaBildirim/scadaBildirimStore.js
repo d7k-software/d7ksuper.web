@@ -67,12 +67,16 @@ export default {
       });
       state.sectionConnectStatus = scada;
     },
+    setStandCode(state, payload) {
+      state.standCode = paylaod;
+    },
   },
   getters: {
     getSectionConnectStatus: (state) => state.sectionConnectStatus,
     getStand: (state) => state.stand,
     getSection: (state) => state.section,
     getType: (state) => state.type,
+    getStandCode: (state) => state.standCode,
   },
   actions: {
     async fetchScada({ commit }) {
@@ -85,6 +89,20 @@ export default {
           console.log(JSON.parse(response.data.data.dataJson));
           commit("setScadaData", JSON.parse(response.data.data.dataJson));
           commit("setSection");
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async fetchJobOrders({ state }, standCode) {
+      const kriterler = {
+        queryKey: "LogoUretimEmirleriniGetir",
+        metin1: standCode,
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          console.log(JSON.parse(response.data.data.dataJson));
         })
         .catch((error) => {
           console.error("Error fetching data:", error);

@@ -1,4 +1,5 @@
 //export const baseURL = "https://api.d7ksuper.com/api/"; //CANLI panel.d7k
+
 export const baseURL = "https://dev-api.d7ksuper.com/api/"; //TEST dev-panel.d7k
 export const plcHubUrl = "https://plcreaderapi.d7ksuper.com/plchub";
 
@@ -11,6 +12,7 @@ switch (window.location.hostname) {
     break;
   case "panel.d7ksuper.com":
     signalRUrl = "https://communication.d7ksuper.com/sgnl/"; // Prod URL eklenebilir
+    console.log("API'ye gittim");
     break;
   default:
     signalRUrl = "https://communication.d7ksuper.com/dev-sgnl/"; // Varsayılan bir URL belirleyin

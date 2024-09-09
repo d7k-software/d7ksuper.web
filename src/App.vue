@@ -47,13 +47,48 @@ export default {
     "$vs.rtl"(val) {
       document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
     },
-    $route(to) {
+    $route(to, from) {
+      console.log(from);
       if (logger) {
-        this.$store.dispatch("signalRStore/updateCurrentLocation", to.fullPath);
+        from.params.paramsId
+          ? (from = from.params.paramsId)
+          : (from = from.name);
+        const fromRoute = {
+          message: "Sayfa Kapandı",
+          path: from,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", fromRoute);
+
+        to.params.paramsId ? (to = to.params.paramsId) : (to = to.name);
+        const toRoute = {
+          message: "Sayfa Açıldı",
+          path: to,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", toRoute);
       }
     },
   },
   methods: {
+    handleVisibilityChange() {
+      if (document.hidden) {
+        const route = {
+          message: "Sayfa Kapandı",
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
+      } else {
+        // console.log("Sekme veya pencere ön planda.");
+        const route = {
+          message: "Sayfa Açıldı",
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
+      }
+    },
     async manageTraceID() {
       if (logger) {
         await this.$store.dispatch("signalRStore/getTraceId");
@@ -116,6 +151,7 @@ export default {
     },
   },
   async mounted() {
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
     this.onResize();
     this.$store.dispatch(
       "signalRStore/updateCurrentLocation",
@@ -208,6 +244,11 @@ export default {
   destroyed() {
     window.removeEventListener("resize", this.handleWindowResize);
     window.removeEventListener("scroll", this.handleScroll);
+
+    document.removeEventListener(
+      "visibilitychange",
+      this.handleVisibilityChange
+    );
   },
 };
 </script>

@@ -1,0 +1,127 @@
+<template>
+  <div>
+    <vs-table max-items="25" pagination :data="getLogs">
+      <template slot="header">
+        <div class="flex w-full items-end justify-space-around mb-8">
+          <div>
+            <datepicker
+              placeholder="Tarih Aralığı Seçini"
+              v-model="date"
+              format="DD/MM/YYYY"
+              monday-first
+              range
+              :disabled-date="isDisabledDate"
+              valueType="YYYY-MM-DDTHH:mm:ss.SSSZ"
+              clearable
+            ></datepicker>
+          </div>
+          <div class="centerx labelx">
+            <vs-input
+              label="Trace ID"
+              placeholder="Trace ID Seçiniz"
+              v-model="traceID"
+            />
+          </div>
+          <div>
+            <vs-select
+              autocomplete
+              label="Kullanıcı Seç"
+              v-model="selectedUser"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.id"
+                :text="item.fullName"
+                v-for="(item, index) in getMyCompanyUsers"
+              />
+            </vs-select>
+          </div>
+          <div>
+            <vs-button @click="fetchFilterLog"> Filtrele </vs-button>
+          </div>
+        </div>
+      </template>
+      <template slot="thead">
+        <vs-th> Tarih </vs-th>
+        <vs-th> Saat </vs-th>
+        <vs-th> Konum </vs-th>
+        <vs-th> TraceId </vs-th>
+      </template>
+
+      <template slot-scope="{ data }">
+        <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+          <vs-td :data="data[indextr].date">
+            {{
+              new Date(data[indextr].date).toLocaleDateString("tr-TR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })
+            }}
+          </vs-td>
+          <vs-td :data="data[indextr].date">
+            {{
+              new Date(
+                new Date(data[indextr].date).getTime() - 3 * 60 * 60 * 1000
+              ).toLocaleTimeString("tr-TR")
+            }}
+          </vs-td>
+
+          <vs-td :data="data[indextr].username">
+            {{ data[indextr].message }}
+          </vs-td>
+
+          <vs-td :data="data[indextr].id">
+            {{ data[indextr].traceId }}
+          </vs-td>
+        </vs-tr>
+      </template>
+    </vs-table>
+  </div>
+</template>
+<script>
+import { mapGetters } from "vuex";
+import * as lang from "vuejs-datepicker/src/locale";
+import "vue2-datepicker/locale/tr";
+import Datepicker from "vue2-datepicker";
+export default {
+  data() {
+    return {
+      languages: lang,
+      date: null,
+      traceID: "",
+      selectedUser: "",
+    };
+  },
+  components: {
+    Datepicker,
+  },
+  mounted() {
+    this.$store.dispatch("kullaniciTakipStore/getAllLog");
+    this.$store.dispatch("kullaniciTakipStore/getCompanyUsers");
+  },
+  computed: {
+    ...mapGetters("kullaniciTakipStore", ["getLogs", "getMyCompanyUsers"]),
+  },
+  methods: {
+    isDisabledDate(date) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return date > today;
+    },
+    fetchFilterLog() {
+      // const [startDate, endDate] = this.date.split(",");
+      console.log(typeof this.date);
+      console.log(this.date);
+      console.log("this.selectedUser :>> ", this.selectedUser);
+      const payload = {
+        firstDate: this.date ? this.date[0] : null,
+        secondDate: this.date ? this.date[1] : null,
+        traceID: this.traceID || null,
+        userID: this.selectedUser || null,
+      };
+      this.$store.dispatch("kullaniciTakipStore/getFilteredLog", payload);
+    },
+  },
+};
+</script>
