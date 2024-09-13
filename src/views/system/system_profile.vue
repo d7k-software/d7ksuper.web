@@ -544,9 +544,9 @@ export default {
           } else {
             // console.log(response);
             this.$vs.notify({
-              title: "Hata",
+              title: "Başarılı",
               text: response.data.message,
-              color: "danger",
+              color: "success",
               position: "top-center"
             });
             this.getUserEkstras();

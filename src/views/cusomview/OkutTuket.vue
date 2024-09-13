@@ -297,9 +297,10 @@
                   <div class="vx-col w-full lg:w-4/12">
                     <vs-button
                       class="w-full"
+                      v-if="seciliSatir.LINESTATUS==0&&seciliSatir.STATU=='U'||seciliSatir.LINESTATUS==1&&seciliSatir.STATU=='U'||seciliSatir.LINESTATUS==2&&seciliSatir.STATU=='U'"
                       color="warning"
                       @click="calisanlariGetir()"
-                    >Personel Ekle/Çıkar</vs-button>
+                    >Personel Güncelle</vs-button>
                   </div>
                   <div class="vx-col w-full lg:w-6/12" style="text-align: center !important">
                     <h2 v-if="seciliSatir.VARDIYA_STATU == ''">
@@ -494,7 +495,7 @@
                   <div class="vx-col w-full" v-if="seciliSatir.LINESTATUS != 4">
                     <div class="vx-row" style="margin-top: 10px">
                       <div class="vx-col w-full sm:w-6/12">
-                        <vs-button
+                        <!-- <vs-button
                           size="large"
                           color="warning"
                           class="w-full"
@@ -508,7 +509,7 @@
                           popupAyar = true;
                         }
                       "
-                        >Hazırlık Başlat</vs-button>
+                        >Hazırlık Başlat</vs-button>-->
                         <vs-button
                           color="warning"
                           size="large"
@@ -1439,9 +1440,11 @@
         </div>
       </div>
       <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="danger" class="w-full" @click="durusBitirSend()">Duruş Bitir</vs-button>
+          <vs-input class="w-full" type="number" label="Personel Sayısı" v-model="calisanSayisi"></vs-input>
+        </div>
+        <div class="vx-col sm:w-1/2 w-full">
+          <vs-button color="danger" class="w-full mt-5" @click="durusBitirSend()">Duruş Bitir</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -1463,155 +1466,33 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupVardiyaBasla">
-      <div class="text" style="margin: 5% !important">
-        <p style="text-align: center !important">
-          <b>Vardiya Başlatmak İstediğinize Emin Misiniz?</b>
-        </p>
-      </div>
 
-      <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="vardiyaBaslaEdit()">Evet</vs-button>
-        </div>
-        <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
-        </div>
-      </div>
-    </vs-popup>
-    <!-- vardiya sec Üretim Secerken -->
-    <vs-popup class="holamundo" title="Vardiya Seç" height="auto" :active.sync="popupVardiyaSec">
-      <div class="text" style="margin: 5% !important">
-        <p style="text-align: center !important">
-          <b>Lütfen Vardiya Seçiniz</b>
-        </p>
-      </div>
-
-      <div class="vx-row" style="margin: 5% !important">
-        <div class="vx-col sm:w-1/3 w-full"></div>
-        <div class="vx-col sm:w-1/3 w-full">
-          <table v-for="vardiya in vardiyalar">
-            <tr>
-              <th class="header" style="border: none !important">
-                <vs-button
-                  class="w-full"
-                  @click="uretimBasla(vardiya)"
-                >{{ vardiya.KOD + " - " + vardiya.AD }}</vs-button>
-              </th>
-            </tr>
-          </table>
-        </div>
-        <div class="vx-col sm:w-1/3 w-full"></div>
-      </div>
-    </vs-popup>
     <!-- vardiya sec Vardiya Baslarken Secerken -->
     <vs-popup
       class="holamundo"
-      title="Vardiya Seç"
+      title="Vardiya Personel Sayısı"
       height="auto"
       :active.sync="popupVardiyaSecbasla"
     >
       <div class="vx-row">
-        <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="vardiyaPersonelDataSource"
-            height="65vh"
-            :word-wrap-enabled="true"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="false"
-            :allow-column-reordering="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            @selection-changed="vardiyaSelectionChanged"
-          >
-            <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxPaging :enabled="true" />
-
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="false" />
-            <DxColumnChooser :enabled="false" />
-            <DxGroupPanel :visible="false" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="false" />
-            <DxGrouping :auto-expand-all="false" />
-            <DxExport :enabled="false" :allow-export-selected-data="false" />
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              :allow-deleting="false"
-              :allow-editing="false"
-              mode="cell"
-            />
-            <DxColumn data-field="PERSONELKOD" caption="Personel Kodu" :allow-editing="false" />
-            <DxColumn data-field="PERSONELAD" caption="Personel Adı" :allow-editing="false" />
-            <DxColumn
-              sort-order="asc"
-              data-field="JOBNO"
-              caption="İş Emrinde"
-              :allow-editing="false"
-            />
-            <DxColumn
-              caption="İşlem"
-              :width="80"
-              alignment="right"
-              :fixed="true"
-              fixedPosition="right"
-              cell-template="setTemplate"
-            />
-            <template #setTemplate="{ data }">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-button
-                    v-if="data.data.JOBNO!=''"
-                    color="danger"
-                    style="
-                        margin-left: 10px;
-                        padding: 0.15rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-user-x" />
-                  </vs-button>
-                  <vs-button
-                    v-if="data.data.JOBNO==''"
-                    color="success"
-                    style="
-                        margin-left: 10px;
-                        padding: 0.15rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-user-check" />
-                  </vs-button>
-                </div>
-              </div>
-            </template>
-          </DxDataGrid>
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Personel Sayısı" v-model="calisanSayisi"></vs-input>
         </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
       </div>
       <div class="vx-row mt-4">
-        <div class="vx-col w-full lg:w-2/12"></div>
         <div class="vx-col w-full lg:w-4/12"></div>
-        <div class="vx-col w-full lg:w-2/12"></div>
+
         <div class="vx-col w-full lg:w-4/12 mt-6">
           <vs-button
             class="w-full"
             color="success"
             width="120px"
-            @click="calisanVardiyaBaslat()"
+            @click="vardiyaBaslaEdit()"
           >Vardiya Başlat</vs-button>
         </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
       </div>
     </vs-popup>
     <!-- Üretime Ara ver popup Alan 6 -->
@@ -2470,206 +2351,80 @@
 
     <vs-popup
       class="holamundo"
-      title="Personel Seçimi"
+      title="Personel Sayısı"
       height="auto"
-      :active.sync="calisanSecPopup"
+      :active.sync="calisanBaslatPopup"
       style="z-index: 90 !important"
     >
       <div class="vx-row">
-        <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="personelDataSource"
-            height="65vh"
-            :word-wrap-enabled="true"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="false"
-            :allow-column-reordering="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            @selection-changed="onSelectionChanged"
-          >
-            <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxPaging :enabled="true" />
-
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="false" />
-            <DxColumnChooser :enabled="false" />
-            <DxGroupPanel :visible="false" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="false" />
-            <DxGrouping :auto-expand-all="false" />
-            <DxExport :enabled="false" :allow-export-selected-data="false" />
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              :allow-deleting="false"
-              :allow-editing="false"
-              mode="cell"
-            />
-            <DxColumn data-field="PERSONELKOD" caption="Personel Kodu" :allow-editing="false" />
-            <DxColumn data-field="PERSONELAD" caption="Personel Adı" :allow-editing="false" />
-            <DxColumn
-              sort-order="asc"
-              data-field="JOBNO"
-              caption="İş Emrinde"
-              :allow-editing="false"
-            />
-            <DxColumn
-              caption="İşlem"
-              :width="80"
-              alignment="right"
-              :fixed="true"
-              fixedPosition="right"
-              cell-template="setTemplate"
-            />
-            <template #setTemplate="{ data }">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-button
-                    v-if="data.data.JOBNO!=''"
-                    color="danger"
-                    style="
-                        margin-left: 10px;
-                        padding: 0.15rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-user-x" />
-                  </vs-button>
-                  <vs-button
-                    v-if="data.data.JOBNO==''"
-                    color="success"
-                    style="
-                        margin-left: 10px;
-                        padding: 0.15rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                  >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-user-check" />
-                  </vs-button>
-                </div>
-              </div>
-            </template>
-          </DxDataGrid>
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Personel Sayısı" v-model="calisanSayisi"></vs-input>
         </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
       </div>
       <div class="vx-row mt-4">
-        <div class="vx-col w-full lg:w-2/12"></div>
         <div class="vx-col w-full lg:w-4/12"></div>
-        <div class="vx-col w-full lg:w-2/12"></div>
+
         <div class="vx-col w-full lg:w-4/12 mt-6">
-          <vs-button class="w-full" color="success" width="120px" @click="calisanBildir()">Başlat</vs-button>
+          <vs-button class="w-full" color="success" width="120px" @click="calisanBildir()">Gönder</vs-button>
         </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
       </div>
     </vs-popup>
     <vs-popup
       class="holamundo"
-      title="Personel Seçimi"
+      title="Personel Sayısı"
       height="auto"
-      :active.sync="calisanCikarEklePopup"
+      :active.sync="calisanBaslatPopup2"
       style="z-index: 90 !important"
     >
       <div class="vx-row">
-        <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="personelEkleSource"
-            height="65vh"
-            :word-wrap-enabled="true"
-            :show-borders="true"
-            :show-row-lines="true"
-            :row-alternation-enabled="false"
-            :allow-column-reordering="true"
-            :allow-column-resizing="true"
-            :column-auto-width="true"
-            :remote-operations="false"
-            column-resizing-mode="widget"
-            :column-min-width="50"
-            @selection-changed="newAddSelection"
-          >
-            <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
-            <DxPaging :enabled="true" />
-
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
-            <DxColumnFixing :enabled="false" />
-            <DxColumnChooser :enabled="false" />
-            <DxGroupPanel :visible="false" />
-            <DxHeaderFilter :visible="true" />
-            <DxFilterRow :visible="true" />
-            <DxFilterPanel :visible="false" />
-            <DxGrouping :auto-expand-all="false" />
-            <DxExport :enabled="false" :allow-export-selected-data="false" />
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              :allow-deleting="false"
-              :allow-editing="false"
-              mode="cell"
-            />
-            <DxColumn data-field="PERSONELKOD" caption="Personel Kodu" :allow-editing="false" />
-            <DxColumn data-field="PERSONELAD" caption="Personel Adı" :allow-editing="false" />
-            <DxColumn
-              sort-order="asc"
-              data-field="JOBNO"
-              caption="İş Emrinde"
-              :allow-editing="false"
-            />
-            <DxColumn
-              caption="İşlem"
-              :width="155"
-              alignment="right"
-              :fixed="true"
-              fixedPosition="right"
-              cell-template="setTemplate"
-            />
-            <template #setTemplate="{ data }">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <vs-button
-                    v-if="data.data.DURUM=='FALSE'"
-                    size="small"
-                    class="w-full"
-                    color="success"
-                    @click="yeniPersonelEkle(data.data)"
-                  >Ekle</vs-button>
-                  <vs-button
-                    v-if="data.data.DURUM=='TRUE' && data.data.JOBNO==seciliSatir.JOBNO"
-                    size="small"
-                    class="w-full"
-                    color="danger"
-                    @click="calisanPersonelCikar(data.data)"
-                  >Çıkar</vs-button>
-                </div>
-              </div>
-            </template>
-          </DxDataGrid>
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Personel Sayısı" v-model="calisanSayisi"></vs-input>
         </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
       </div>
       <div class="vx-row mt-4">
-        <div class="vx-col w-full lg:w-2/12"></div>
-        <div class="vx-col w-full lg:w-2/12"></div>
+        <div class="vx-col w-full lg:w-4/12"></div>
 
         <div class="vx-col w-full lg:w-4/12 mt-6">
           <vs-button
             class="w-full"
             color="success"
             width="120px"
-            @click="topluPersonelGuncelle()"
-          >Toplu Ekle/Çıkar</vs-button>
+            @click="calisanBildirFirst()"
+          >Gönder</vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Personel Sayısı"
+      height="auto"
+      :active.sync="calisanGuncellePopup"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-input class="w-full" type="number" label="Personel Sayısı" v-model="calisanSayisi"></vs-input>
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full lg:w-4/12"></div>
+
+        <div class="vx-col w-full lg:w-4/12 mt-6">
+          <vs-button
+            class="w-full"
+            color="success"
+            width="120px"
+            @click="calisanSayisiGuncelle()"
+          >Güncelle</vs-button>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
       </div>
@@ -2939,7 +2694,7 @@ export default {
       popupVardiyaBitir: false,
       popupVardiyaBasla: false,
       popupUretimBildir: false,
-      popupVardiyaSec: false,
+
       popupVardiyaSecbasla: false,
       pageSizes: [50, 100, 200, 500],
       duruslar: [],
@@ -3057,9 +2812,11 @@ export default {
       aravermeNedenleri: [],
       seciliAravermeSebep: null,
       //
-      calisanSecPopup: false,
-      calisanCikarEklePopup: false,
-
+      calisanBaslatPopup: false,
+      calisanBaslatPopup2: false,
+      calisanGuncellePopup: false,
+      calisanSayisi: 0,
+      calisanId: 0,
       //
 
       personeller: [],
@@ -3086,7 +2843,6 @@ export default {
   },
 
   mounted() {
-    this.personelleriGetir();
     this.vardiyalariGetir();
     this.duruslariGetir();
     this.butonbasmaYetkisi();
@@ -3171,145 +2927,9 @@ export default {
           this.$vs.loading.close();
         });
     },
-    async topluPersonelGuncelle() {
-      var satirlar = this.newSelectedRows;
-      this.$vs.loading();
-      for (var i = 0; i < satirlar.length; i++) {
-        if (satirlar[i].ID == 0) {
-          await this.yeniPersonelEkle(satirlar[i]);
-        } else {
-          await this.calisanPersonelCikar(satirlar[i]);
-        }
-      }
-      this.calisanCikarEklePopup = false;
-      this.$vs.loading.close();
-    },
-    async calisanPersonelCikar(data) {
-      this.$vs.loading();
-      var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
-      this.kriterler1 = {
-        metin1: data.ID.toString(),
-        metin2: tarih,
-        queryKey: "OperasyonCalisanPersonelCikar"
-      };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            this.calisanCikarEklePopup = false;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
-    },
-    async yeniPersonelEkle(data) {
-      this.$vs.loading();
-      var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
-
-      var request = {
-        queryKey: "OperasyonCalisanlarSureBaslat",
-        args: [
-          {
-            key: "@EVRAKNO",
-            value: this.seciliSatir.UE_NO
-          },
-          {
-            key: "@JOBNO",
-            value: this.seciliSatir.JOBNO
-          },
-          {
-            key: "@PERSONELKOD",
-            value: data.PERSONELKOD.toString()
-          },
-          {
-            key: "@PERSONELAD",
-            value: data.PERSONELAD
-          },
-          {
-            key: "@BASLANGICTARIH",
-            value: tarih
-          }
-        ]
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", request)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            this.calisanCikarEklePopup = false;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
-    },
-    async newAddSelection(e) {
-      const selectedRows = e.selectedRowsData.filter(
-        row => row.JOBNO == "" || row.JOBNO == this.seciliSatir.JOBNO
-      );
-      e.component.selectRows(selectedRows, false);
-      this.newSelectedRows = selectedRows;
-    },
-    async calisanlariGetir() {
-      this.$vs.loading();
-      this.personelEkleSource = new DataSource({
-        store: new ArrayStore({
-          data: null
-        })
-      });
-
-      this.kriterler1 = {
-        metin1: this.seciliSatir.JOBNO,
-        queryKey: "OperasyonCalisanPersonelleriGetir"
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            this.newSelectedRows = [];
-            this.calisanPersoneller = satirlar;
-
-            satirlar.forEach(or => {
-              this.personelEkleSource
-                .store()
-                .insert(or)
-                .then(() => this.personelEkleSource.reload());
-            });
-
-            this.calisanCikarEklePopup = true;
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
-    },
     // eski ekran mı kontrolü sonrası iş emri çalışabilecekleri listeleyip açıyor
     async vardiyaBaslatYeniden() {
-      await this.personelleriGetir();
+      // await this.personelleriGetir();
       //
       this.seciliSatir.VARDIYA = this.seciliSatir.LOGO_VARDIYA;
       this.seciliVardiya = this.seciliSatir.LOGO_VARDIYA;
@@ -3323,39 +2943,75 @@ export default {
           position: "top-center"
         });
       } else {
-        this.vardiyaSelectedRows = [];
-        var satirlar = this.personeller;
-        this.vardiyaPersonelDataSource = new DataSource({
-          store: new ArrayStore({
-            data: null
-          })
-        });
-
-        satirlar.forEach(or => {
-          this.vardiyaPersonelDataSource
-            .store()
-            .insert(or)
-            .then(() => this.vardiyaPersonelDataSource.reload());
-        });
         this.popupVardiyaSecbasla = true;
+        this.calisanSayisi = 0;
       }
     },
-    //vardiya başlatırken iş emrindeki çalışanları seçip başlat kısmına gidiyor
-    async calisanVardiyaBaslat() {
-      if (this.vardiyaSelectedRows.length == 0) {
-        notify("Kişi Seçme Zorunludur..!", "error", 3000);
-        return;
-      }
-      var satirlar = this.vardiyaSelectedRows;
-      for (var i = 0; i < satirlar.length; i++) {
-        await this.yeniPersonelEkle(satirlar[i]);
-      }
-      this.popupVardiyaSecbasla = false;
-      await this.vardiyaBaslaEdit();
-    },
+
     // bütün aşama sonrası vardiya yı başlatıyor
     async vardiyaBaslaEdit() {
+      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Sayısı 0 Olamaz..!!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
       this.$vs.loading();
+      var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+
+      var req = {
+        queryKey: "OperasyonPersonelSureBaslat",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@PERSONELSAYISI",
+            value: this.calisanSayisi.toString()
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: tarih
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", req)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.popupVardiyaSecbasla = false;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: "Bir Hata Oluştur..!",
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.popupVardiyaSecbasla = false;
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+
       var request = {
         queryKey: "LogoOperasyonBildirimVardiyaBasla",
         args: [
@@ -3473,112 +3129,264 @@ export default {
           this.popupVardiyaBasla = false;
         });
     },
-    async vardiyaSelectionChanged(e) {
-      const selectedRows = e.selectedRowsData.filter(row => row.JOBNO == "");
-      e.component.selectRows(selectedRows, false);
-      this.vardiyaSelectedRows = selectedRows;
+
+    async calisanKontrol(jobno) {
+      var request = {
+        queryKey: "OperasyonPersonelVarmiKontrol",
+        args: [
+          {
+            key: "@JOBNO",
+            value: jobno //"2468"
+          }
+        ]
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetAllWithParams",
+        request
+      );
+      var cevap = JSON.parse(response.data.data.dataJson);
+      return cevap;
     },
-    //
-    async calisanBildir() {
+
+    //Eğer iş emrinde personel yoksa ilk giriş yapmak için bu iş emirleri yarım olduğu için olmak zorunda...
+    async calisanBildirFirst() {
+      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Sayısı 0 Olamaz..!!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
       var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
       this.$vs.loading();
       var satirlar = this.selectedRows;
-      var hata = "yok";
-      for (var i = 0; i < satirlar.length; i++) {
-        var request = {
-          queryKey: "OperasyonCalisanlarSureBaslat",
-          args: [
-            {
-              key: "@EVRAKNO",
-              value: this.seciliSatir.UE_NO
-            },
-            {
-              key: "@JOBNO",
-              value: this.seciliSatir.JOBNO
-            },
-            {
-              key: "@PERSONELKOD",
-              value: satirlar[i].PERSONELKOD.toString()
-            },
-            {
-              key: "@PERSONELAD",
-              value: satirlar[i].PERSONELAD
-            },
-            {
-              key: "@BASLANGICTARIH",
-              value: tarih
-            }
-          ]
-        };
+      var request = {
+        queryKey: "OperasyonPersonelSureBaslat",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@PERSONELSAYISI",
+            value: this.calisanSayisi.toString()
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: tarih
+          }
+        ]
+      };
 
-        this.$http
-          .post("v1/Dynamic/GetAllWithParams", request)
-          .then(response => {
-            this.$vs.loading.close();
-            if (response.status == 200) {
-            } else {
-              this.$vs.loading.close();
-              hata = "var";
-              this.$vs.notify({
-                title: "Hata",
-                text: "Bir hata Oluştur..!",
-                color: "danger",
-                position: "top-center"
-              });
-              return;
-            }
-          })
-          .catch(error => {
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.calisanBaslatPopup2 = false;
+          } else {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data,
+              text: "Bir Hata Oluştur..!",
               color: "danger",
               position: "top-center"
             });
+            return;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
           });
-      }
-      this.$vs.loading.close();
-      if (hata == "yok") {
-        this.calisanSecPopup = false;
-        this.vardiyaSec();
-      }
+        });
     },
-    async onSelectionChanged(e) {
-      const selectedRows = e.selectedRowsData.filter(row => row.JOBNO == "");
-      e.component.selectRows(selectedRows, false);
-      this.selectedRows = selectedRows;
-      // this.selectedRows = e.selectedRowsData;
-    },
-    async personelleriGetir() {
-      this.kriterler1 = {
-        queryKey: "OperasyonPersonelleriGetir"
+    // Eğer çalışan sayısı hali hazırda var ise kullanıyoruz güncellemek için kullanıyor..
+    async calisanSayisiGuncelle() {
+      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Sayısı 0 Olamaz..!!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+      var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+      this.$vs.loading();
+      var satirlar = this.selectedRows;
+      var request = {
+        queryKey: "OperasyonPersonelSayisiGuncelle",
+        args: [
+          {
+            key: "@ID",
+            value: this.calisanId.toString()
+          },
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@PERSONELSAYISI",
+            value: this.calisanSayisi.toString()
+          },
+          {
+            key: "@BITISTARIH",
+            value: tarih
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: tarih
+          }
+        ]
       };
-      var response = await this.$http.post(
-        "v1/Dynamic/GetQueryReplaceData",
-        this.kriterler1
-      );
-      this.personeller = JSON.parse(response.data.data.dataJson);
-    },
 
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.calisanGuncellePopup = false;
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: "Bir Hata Oluştur..!",
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    // İş emri başlatırken kullanılıyor..
+    async calisanBildir() {
+      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Sayısı 0 Olamaz..!!",
+          color: "danger",
+          position: "top-center"
+        });
+        return;
+      }
+      var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+      this.$vs.loading();
+      var satirlar = this.selectedRows;
+      var request = {
+        queryKey: "OperasyonPersonelSureBaslat",
+        args: [
+          {
+            key: "@EVRAKNO",
+            value: this.seciliSatir.UE_NO
+          },
+          {
+            key: "@JOBNO",
+            value: this.seciliSatir.JOBNO
+          },
+          {
+            key: "@PERSONELSAYISI",
+            value: this.calisanSayisi.toString()
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: tarih
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.calisanBaslatPopup = false;
+            this.vardiyaSec();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: "Bir Hata Oluştur..!",
+              color: "danger",
+              position: "top-center"
+            });
+            return;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
+    // Çalışan var mı kontrol ediyor ?? varsa güncelleme açıyor yoksa ilk giriş alanı açıyor.
+    async calisanlariGetir() {
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO,
+        queryKey: "OperasyonPersonelSayisiGetir"
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            //  console.log(satirlar);
+            if (satirlar.length == 0) {
+              this.calisanSayisi = 0;
+              this.calisanBaslatPopup2 = true;
+            } else {
+              var satir = satirlar[0];
+              this.calisanSayisi = satir.PERSONELSAYISI;
+              this.calisanId = satir.ID;
+              this.calisanGuncellePopup = true;
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+          this.$vs.loading.close();
+        });
+    },
     // Operasyona başlarken çalışan seçtiriyorum.. Personel sayısı girme kaldırıldı.
     async calisanSec(data) {
-      await this.personelleriGetir();
-      this.selectedRows = [];
-      var satirlar = this.personeller;
-      this.personelDataSource = new DataSource({
-        store: new ArrayStore({
-          data: null
-        })
-      });
-
-      satirlar.forEach(or => {
-        this.personelDataSource
-          .store()
-          .insert(or)
-          .then(() => this.personelDataSource.reload());
-      });
-      this.calisanSecPopup = true;
+      this.calisanBaslatPopup = true;
+      this.calisanSayisi = 0;
       this.seciliSatir = data;
     },
     //Vardiya sec Üretim Başlatırken
@@ -3626,7 +3434,9 @@ export default {
         this.detayGor.evrakNo = this.seciliSatir.JOBNO;
         this.detayGor.vardiya = this.seciliSatir.VARDIYA;
         this.detayGor.bakiyeMiktar =
-          this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+          this.seciliSatir.BAKIYE_MIKTAR.toFixed(2) +
+          " " +
+          this.seciliSatir.BIRIM;
         this.detayGor.uretilenMiktar =
           this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
         this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
@@ -4381,7 +4191,9 @@ export default {
       this.detayGor.evrakNo = this.seciliSatir.JOBNO;
       this.detayGor.vardiya = this.seciliSatir.VARDIYA;
       this.detayGor.bakiyeMiktar =
-        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+        this.seciliSatir.BAKIYE_MIKTAR.toFixed(2) +
+        " " +
+        this.seciliSatir.BIRIM;
       this.detayGor.uretilenMiktar =
         this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
 
@@ -4969,7 +4781,7 @@ export default {
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
-
+      //  console.log(this.seciliSatir);
       this.koliPaletBarcode = data.data.KOLI_BARKODU;
       this.PaletMusteriKod = data.data.MUSTERIURUNKODU;
 
@@ -6250,7 +6062,9 @@ export default {
       this.detayGor.evrakNo = this.seciliSatir.JOBNO;
       this.detayGor.vardiya = this.seciliSatir.VARDIYA;
       this.detayGor.bakiyeMiktar =
-        this.seciliSatir.BAKIYE_MIKTAR + " " + this.seciliSatir.BIRIM;
+        this.seciliSatir.BAKIYE_MIKTAR.toFixed(2) +
+        " " +
+        this.seciliSatir.BIRIM;
       this.detayGor.uretilenMiktar =
         this.seciliSatir.URETIM_MIKTARI + " " + this.seciliSatir.BIRIM;
       this.detayGor.kalanSure = this.seciliSatir.KALAN_SURE;
@@ -6367,58 +6181,146 @@ export default {
           position: "top-center"
         });
       } else {
-        var request = {
-          queryKey: "LogoOperasyonBildirimVardiyaBitti",
-          args: [
-            {
-              key: "@ID",
-              value: this.seciliSatir.SATIRID.toString()
-            },
-            {
-              key: "@ISEMRINO",
-              value: this.seciliSatir.JOBNO
-            },
-            {
-              key: "@UE_NO",
-              value: this.seciliSatir.UE_NO
-            },
-            {
-              key: "@VARDIYA_STATU",
-              value: "BITTI"
-            },
-            {
-              key: "@BITISTARIH",
-              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-            }
-          ]
-        };
-        this.$vs.loading();
-        this.$http
-          .post("v1/Dynamic/GetAllWithParams", request)
-          .then(async response => {
-            this.popupVardiyaBitir = false;
-            if (response.status == 200) {
-              await this.operasyonDetayYenile();
-              this.dataSource.store()._array.forEach(a => {
-                if (a.SATIRID == this.seciliSatir.SATIRID) {
-                  a.VARDIYA_STATU = "BITTI";
-                  a.BITISTARIH = moment(new Date()).format(
-                    "DD/MM/YYYY - HH:mm:ss"
-                  );
-                }
+        var kontrol = await this.calisanKontrol(this.seciliSatir.JOBNO);
+
+        if (kontrol.length > 0) {
+          var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+          var req = {
+            queryKey: "OperasyonPersonelSureBitir",
+            args: [
+              {
+                key: "@ID",
+                value: kontrol[0].ID.toString()
+              },
+              {
+                key: "@BITISTARIH",
+                value: tarih
+              }
+            ]
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then(async res => {
+              if (res.status == 200) {
+                this.$vs.loading();
+                var request = {
+                  queryKey: "LogoOperasyonBildirimVardiyaBitti",
+                  args: [
+                    {
+                      key: "@ID",
+                      value: this.seciliSatir.SATIRID.toString()
+                    },
+                    {
+                      key: "@ISEMRINO",
+                      value: this.seciliSatir.JOBNO
+                    },
+                    {
+                      key: "@UE_NO",
+                      value: this.seciliSatir.UE_NO
+                    },
+                    {
+                      key: "@VARDIYA_STATU",
+                      value: "BITTI"
+                    },
+                    {
+                      key: "@BITISTARIH",
+                      value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+                    }
+                  ]
+                };
+                this.$vs.loading();
+                this.$http
+                  .post("v1/Dynamic/GetAllWithParams", request)
+                  .then(async response => {
+                    this.popupVardiyaBitir = false;
+                    if (response.status == 200) {
+                      await this.operasyonDetayYenile();
+                      this.dataSource.store()._array.forEach(a => {
+                        if (a.SATIRID == this.seciliSatir.SATIRID) {
+                          a.VARDIYA_STATU = "BITTI";
+                          a.BITISTARIH = moment(new Date()).format(
+                            "DD/MM/YYYY - HH:mm:ss"
+                          );
+                        }
+                      });
+                    }
+                    this.$vs.loading.close();
+                  })
+                  .catch(error => {
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: error.response.data,
+                      color: "danger",
+                      position: "top-center"
+                    });
+                    this.$vs.loading.close();
+                  });
+              }
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
               });
-            }
-            this.$vs.loading.close();
-          })
-          .catch(error => {
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data,
-              color: "danger",
-              position: "top-center"
+              this.$vs.loading.close();
             });
-            this.$vs.loading.close();
-          });
+        } else {
+          var request = {
+            queryKey: "LogoOperasyonBildirimVardiyaBitti",
+            args: [
+              {
+                key: "@ID",
+                value: this.seciliSatir.SATIRID.toString()
+              },
+              {
+                key: "@ISEMRINO",
+                value: this.seciliSatir.JOBNO
+              },
+              {
+                key: "@UE_NO",
+                value: this.seciliSatir.UE_NO
+              },
+              {
+                key: "@VARDIYA_STATU",
+                value: "BITTI"
+              },
+              {
+                key: "@BITISTARIH",
+                value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+              }
+            ]
+          };
+          this.$vs.loading();
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then(async response => {
+              this.popupVardiyaBitir = false;
+              if (response.status == 200) {
+                await this.operasyonDetayYenile();
+                this.dataSource.store()._array.forEach(a => {
+                  if (a.SATIRID == this.seciliSatir.SATIRID) {
+                    a.VARDIYA_STATU = "BITTI";
+                    a.BITISTARIH = moment(new Date()).format(
+                      "DD/MM/YYYY - HH:mm:ss"
+                    );
+                  }
+                });
+              }
+              this.$vs.loading.close();
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+            });
+        }
+        //
       }
     },
 
@@ -6698,49 +6600,127 @@ export default {
         });
       } else {
         this.uretimBitirPopup = false;
-        this.$vs.loading();
-        var request = {
-          queryKey: "OperasyonBildirimUretimBitir",
-          args: [
-            {
-              key: "@ID",
-              value: this.seciliSatir.SATIRID.toString()
-            },
-            {
-              key: "@ISEMRINO",
-              value: this.seciliSatir.JOBNO
-            },
-            {
-              key: "@UE_NO",
-              value: this.seciliSatir.UE_NO
-            }
-          ]
-        };
-        this.$http
-          .post("v1/Dynamic/GetAllWithParams", request)
-          .then(async response => {
-            this.$vs.loading.close();
+        var kontrol = await this.calisanKontrol(this.seciliSatir.JOBNO);
 
-            if (response.status == 200) {
+        if (kontrol.length > 0) {
+          var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+          var req = {
+            queryKey: "OperasyonPersonelSureBitir",
+            args: [
+              {
+                key: "@ID",
+                value: kontrol[0].ID.toString()
+              },
+              {
+                key: "@BITISTARIH",
+                value: tarih
+              }
+            ]
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then(async res => {
+              if (res.status == 200) {
+                this.$vs.loading();
+                this.$vs.loading();
+                var request = {
+                  queryKey: "OperasyonBildirimUretimBitir",
+                  args: [
+                    {
+                      key: "@ID",
+                      value: this.seciliSatir.SATIRID.toString()
+                    },
+                    {
+                      key: "@ISEMRINO",
+                      value: this.seciliSatir.JOBNO
+                    },
+                    {
+                      key: "@UE_NO",
+                      value: this.seciliSatir.UE_NO
+                    }
+                  ]
+                };
+                this.$http
+                  .post("v1/Dynamic/GetAllWithParams", request)
+                  .then(async response => {
+                    this.$vs.loading.close();
+
+                    if (response.status == 200) {
+                      this.$vs.notify({
+                        title: "Başarılı",
+                        text: "İşlem Başarılı.",
+                        color: "success",
+                        position: "top-center"
+                      });
+                      this.tabIndex = 0;
+                      this.tabback();
+                    }
+                  })
+                  .catch(error => {
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: error.response.data,
+                      color: "danger",
+                      position: "top-center"
+                    });
+                    this.$vs.loading.close();
+                  });
+              }
+            })
+            .catch(error => {
               this.$vs.notify({
-                title: "Başarılı",
-                text: "İşlem Başarılı.",
-                color: "success",
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
                 position: "top-center"
               });
-              this.tabIndex = 0;
-              this.tabback();
-            }
-          })
-          .catch(error => {
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data,
-              color: "danger",
-              position: "top-center"
+              this.$vs.loading.close();
             });
-            this.$vs.loading.close();
-          });
+        } else {
+          this.$vs.loading();
+          var request = {
+            queryKey: "OperasyonBildirimUretimBitir",
+            args: [
+              {
+                key: "@ID",
+                value: this.seciliSatir.SATIRID.toString()
+              },
+              {
+                key: "@ISEMRINO",
+                value: this.seciliSatir.JOBNO
+              },
+              {
+                key: "@UE_NO",
+                value: this.seciliSatir.UE_NO
+              }
+            ]
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then(async response => {
+              this.$vs.loading.close();
+
+              if (response.status == 200) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.tabIndex = 0;
+                this.tabback();
+              }
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+            });
+        }
       }
     },
     //Ayar Bitir kısmına kadar tamam
@@ -6756,128 +6736,280 @@ export default {
         });
       } else {
         this.seciliDurusTip = null;
-        this.$vs.loading();
-        var request = {
-          queryKey: "LogoOperasyonDurusBaslat",
-          args: [
-            {
-              key: "@ID",
-              value: this.seciliSatir.SATIRID.toString()
-            },
-            {
-              key: "@ISEMRINO",
-              value: this.seciliSatir.JOBNO
-            },
-            {
-              key: "@BITISTARIH",
-              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-            },
-            {
-              key: "@EVRAKNO",
-              value: this.seciliSatir.EVRAKNO
-            },
-            {
-              key: "@JOBNO",
-              value: this.seciliSatir.JOBNO
-            },
-            {
-              key: "@URETIM_MIKTARI",
-              value: "0"
-            },
-            {
-              key: "@ISKARTA_MIKTARI",
-              value: "0"
-            },
-            {
-              key: "@FIRE_MIKTARI",
-              value: "0"
-            },
-            {
-              key: "@VARDIYA_STATU",
-              value: ""
-            },
-            {
-              key: "@BASLANGICTARIH",
-              value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
-            },
-            {
-              key: "@BITISTARIH",
-              value: ""
-            },
-            {
-              key: "@STATU",
-              value: "D"
-            },
-            {
-              key: "@VARDIYA",
-              value: this.seciliSatir.VARDIYA
-            },
-            {
-              key: "@OPERATOR",
-              value: this.seciliSatir.CALISAN_AD
-            },
-            {
-              key: "@DURSEBEPKOD",
-              value: "D7K"
-            },
-            {
-              key: "@DURSEBEPAD",
-              value: "DURUS"
-            },
-            {
-              key: "@UE_NO",
-              value: this.seciliSatir.UE_NO
-            },
-            {
-              key: "@TEZGAH",
-              value: this.seciliSatir.IS_ISTASYONU
-            },
-            {
-              key: "@OPERASYON",
-              value: this.seciliSatir.OPERASYON
-            }
-          ]
-        };
+        var kontrol = await this.calisanKontrol(this.seciliSatir.JOBNO);
 
-        this.$http
-          .post("v1/Dynamic/GetAllWithParams", request)
-          .then(async response => {
-            if (response.status == 200) {
-              this.popupDurusSec = false;
-              var cevap = JSON.parse(response.data.data.dataJson);
-              await this.operasyonDetayYenile();
-              this.dataSource.store()._array.forEach(a => {
-                if (a.SATIRID == this.seciliSatir.SATIRID) {
-                  a.SATIRID = cevap[0].ID;
-                  a.STATU = "D";
-                  a.DURSEBEPKOD = durus.DURSEBEPKOD;
-                  a.DURSEBEPAD = durus.DURSEBEPAD;
-                  a.BASLANGICTARIH = moment(new Date()).format(
-                    "DD/MM/YYYY - HH:mm:ss"
-                  );
-                  this.seciliSatir.SATIRID = cevap[0].ID;
-                  this.seciliSatir.STATU = "D";
-                  this.seciliSatir.DURSEBEPKOD = "D7K";
-                  this.seciliSatir.DURSEBEPAD = "DURUS";
-                }
+        if (kontrol.length > 0) {
+          var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+          var req = {
+            queryKey: "OperasyonPersonelSureBitir",
+            args: [
+              {
+                key: "@ID",
+                value: kontrol[0].ID.toString()
+              },
+              {
+                key: "@BITISTARIH",
+                value: tarih
+              }
+            ]
+          };
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then(async res => {
+              if (res.status == 200) {
+                this.$vs.loading();
+                var request = {
+                  queryKey: "LogoOperasyonDurusBaslat",
+                  args: [
+                    {
+                      key: "@ID",
+                      value: this.seciliSatir.SATIRID.toString()
+                    },
+                    {
+                      key: "@ISEMRINO",
+                      value: this.seciliSatir.JOBNO
+                    },
+                    {
+                      key: "@BITISTARIH",
+                      value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+                    },
+                    {
+                      key: "@EVRAKNO",
+                      value: this.seciliSatir.EVRAKNO
+                    },
+                    {
+                      key: "@JOBNO",
+                      value: this.seciliSatir.JOBNO
+                    },
+                    {
+                      key: "@URETIM_MIKTARI",
+                      value: "0"
+                    },
+                    {
+                      key: "@ISKARTA_MIKTARI",
+                      value: "0"
+                    },
+                    {
+                      key: "@FIRE_MIKTARI",
+                      value: "0"
+                    },
+                    {
+                      key: "@VARDIYA_STATU",
+                      value: ""
+                    },
+                    {
+                      key: "@BASLANGICTARIH",
+                      value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+                    },
+                    {
+                      key: "@BITISTARIH",
+                      value: ""
+                    },
+                    {
+                      key: "@STATU",
+                      value: "D"
+                    },
+                    {
+                      key: "@VARDIYA",
+                      value: this.seciliSatir.VARDIYA
+                    },
+                    {
+                      key: "@OPERATOR",
+                      value: this.seciliSatir.CALISAN_AD
+                    },
+                    {
+                      key: "@DURSEBEPKOD",
+                      value: "D7K"
+                    },
+                    {
+                      key: "@DURSEBEPAD",
+                      value: "DURUS"
+                    },
+                    {
+                      key: "@UE_NO",
+                      value: this.seciliSatir.UE_NO
+                    },
+                    {
+                      key: "@TEZGAH",
+                      value: this.seciliSatir.IS_ISTASYONU
+                    },
+                    {
+                      key: "@OPERASYON",
+                      value: this.seciliSatir.OPERASYON
+                    }
+                  ]
+                };
+
+                this.$http
+                  .post("v1/Dynamic/GetAllWithParams", request)
+                  .then(async response => {
+                    if (response.status == 200) {
+                      this.popupDurusSec = false;
+                      var cevap = JSON.parse(response.data.data.dataJson);
+                      await this.operasyonDetayYenile();
+                      this.dataSource.store()._array.forEach(a => {
+                        if (a.SATIRID == this.seciliSatir.SATIRID) {
+                          a.SATIRID = cevap[0].ID;
+                          a.STATU = "D";
+                          a.DURSEBEPKOD = durus.DURSEBEPKOD;
+                          a.DURSEBEPAD = durus.DURSEBEPAD;
+                          a.BASLANGICTARIH = moment(new Date()).format(
+                            "DD/MM/YYYY - HH:mm:ss"
+                          );
+                          this.seciliSatir.SATIRID = cevap[0].ID;
+                          this.seciliSatir.STATU = "D";
+                          this.seciliSatir.DURSEBEPKOD = "D7K";
+                          this.seciliSatir.DURSEBEPAD = "DURUS";
+                        }
+                      });
+                      this.$vs.loading.close();
+                    }
+                  })
+                  .catch(error => {
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: error.response.data,
+                      color: "danger",
+                      position: "top-center"
+                    });
+                    this.$vs.loading.close();
+                  });
+              }
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
               });
               this.$vs.loading.close();
-            }
-          })
-          .catch(error => {
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data,
-              color: "danger",
-              position: "top-center"
             });
-            this.$vs.loading.close();
-          });
+        } else {
+          this.$vs.loading();
+          var request = {
+            queryKey: "LogoOperasyonDurusBaslat",
+            args: [
+              {
+                key: "@ID",
+                value: this.seciliSatir.SATIRID.toString()
+              },
+              {
+                key: "@ISEMRINO",
+                value: this.seciliSatir.JOBNO
+              },
+              {
+                key: "@BITISTARIH",
+                value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+              },
+              {
+                key: "@EVRAKNO",
+                value: this.seciliSatir.EVRAKNO
+              },
+              {
+                key: "@JOBNO",
+                value: this.seciliSatir.JOBNO
+              },
+              {
+                key: "@URETIM_MIKTARI",
+                value: "0"
+              },
+              {
+                key: "@ISKARTA_MIKTARI",
+                value: "0"
+              },
+              {
+                key: "@FIRE_MIKTARI",
+                value: "0"
+              },
+              {
+                key: "@VARDIYA_STATU",
+                value: ""
+              },
+              {
+                key: "@BASLANGICTARIH",
+                value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+              },
+              {
+                key: "@BITISTARIH",
+                value: ""
+              },
+              {
+                key: "@STATU",
+                value: "D"
+              },
+              {
+                key: "@VARDIYA",
+                value: this.seciliSatir.VARDIYA
+              },
+              {
+                key: "@OPERATOR",
+                value: this.seciliSatir.CALISAN_AD
+              },
+              {
+                key: "@DURSEBEPKOD",
+                value: "D7K"
+              },
+              {
+                key: "@DURSEBEPAD",
+                value: "DURUS"
+              },
+              {
+                key: "@UE_NO",
+                value: this.seciliSatir.UE_NO
+              },
+              {
+                key: "@TEZGAH",
+                value: this.seciliSatir.IS_ISTASYONU
+              },
+              {
+                key: "@OPERASYON",
+                value: this.seciliSatir.OPERASYON
+              }
+            ]
+          };
+
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then(async response => {
+              if (response.status == 200) {
+                this.popupDurusSec = false;
+                var cevap = JSON.parse(response.data.data.dataJson);
+                await this.operasyonDetayYenile();
+                this.dataSource.store()._array.forEach(a => {
+                  if (a.SATIRID == this.seciliSatir.SATIRID) {
+                    a.SATIRID = cevap[0].ID;
+                    a.STATU = "D";
+                    a.DURSEBEPKOD = durus.DURSEBEPKOD;
+                    a.DURSEBEPAD = durus.DURSEBEPAD;
+                    a.BASLANGICTARIH = moment(new Date()).format(
+                      "DD/MM/YYYY - HH:mm:ss"
+                    );
+                    this.seciliSatir.SATIRID = cevap[0].ID;
+                    this.seciliSatir.STATU = "D";
+                    this.seciliSatir.DURSEBEPKOD = "D7K";
+                    this.seciliSatir.DURSEBEPAD = "DURUS";
+                  }
+                });
+                this.$vs.loading.close();
+              }
+            })
+            .catch(error => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center"
+              });
+              this.$vs.loading.close();
+            });
+        }
       }
     },
     async durusBitir() {
       this.popupDurusSec = true;
       this.seciliDurusTip = null;
+      this.calisanSayisi = 0;
     },
     async durusBitirSend() {
       var cevap = await this.aralikGuncelmi(this.seciliSatir);
@@ -6893,6 +7025,68 @@ export default {
           notify("Duruş Nedeni Seçili Değil", "error", 2000);
           return;
         }
+        if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "Personel Sayısı 0 Olamaz..!!",
+            color: "danger",
+            position: "top-center"
+          });
+          return;
+        }
+
+        this.$vs.loading();
+        var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+
+        var req = {
+          queryKey: "OperasyonPersonelSureBaslat",
+          args: [
+            {
+              key: "@EVRAKNO",
+              value: this.seciliSatir.UE_NO
+            },
+            {
+              key: "@JOBNO",
+              value: this.seciliSatir.JOBNO
+            },
+            {
+              key: "@PERSONELSAYISI",
+              value: this.calisanSayisi.toString()
+            },
+            {
+              key: "@BASLANGICTARIH",
+              value: tarih
+            }
+          ]
+        };
+
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", req)
+          .then(response => {
+            this.$vs.loading.close();
+            if (response.status == 200) {
+            } else {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: "Bir Hata Oluştur..!",
+                color: "danger",
+                position: "top-center"
+              });
+              return;
+            }
+          })
+          .catch(error => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: error.response.data,
+              color: "danger",
+              position: "top-center"
+            });
+          });
+
+        // calisan Sayisi
         this.$vs.loading();
         var request = {
           queryKey: "LogoOperasyonDurusBitir",
