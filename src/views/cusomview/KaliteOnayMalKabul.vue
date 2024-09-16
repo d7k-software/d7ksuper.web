@@ -482,6 +482,8 @@ export default {
         "@ANALIZNO",
         data.UCTLOTNUMARASI == null ? "" : data.UCTLOTNUMARASI
       );
+      etiket = etiket.replaceAll("@DEPO", data.DEPO == null ? "" : data.DEPO);
+      console.log(data);
 
       etiket = etiket.replaceAll("@ACIKLAMA", "");
 
