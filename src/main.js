@@ -21,7 +21,6 @@ import { baseURL } from "./productionStatus";
 //import 'devextreme/dist/css/dx.dark.css';
 import VueHtmlToPaper from "vue-html-to-paper";
 
-
 const options = {
   name: "_blank",
   specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],
@@ -156,7 +155,7 @@ import "prismjs/themes/prism-tomorrow.css";
 // Feather font icon
 require("./assets/css/iconfont.css");
 
-import vueCalendar from 'vue2-simple-calendar';
+import vueCalendar from "vue2-simple-calendar";
 
 Vue.use(vueCalendar);
 

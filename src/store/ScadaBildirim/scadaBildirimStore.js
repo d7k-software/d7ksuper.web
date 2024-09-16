@@ -8,10 +8,52 @@ export default {
     plc: [],
     type: "",
     sectionConnectStatus: [],
+    jobOrder: [],
+    selectedStand: null,
+    cycleTime: 0,
+    selectedBarcode: "",
+    productionQuantity: 0,
+    unitsProduced: 0,
+    selectedSection: null,
+    plcStatus: "D",
+    momentaryStopTime: 0,
+    stopTime: 0,
+    dynamicCycleTime: 0,
+    totalCycleTime: 0,
+    lastTime: 0,
   },
   mutations: {
+    setLastTime(state, payload) {
+      state.lastTime = payload;
+    },
+    resetSelectedBarcode(state, payload) {
+      state.selectedBarcode = 0;
+    },
+    setTotalCycleTime(state, payload) {
+      state.totalCycleTime = payload;
+    },
+    setMomentaryStopTime(state, payload) {
+      state.momentaryStopTime = payload;
+    },
+    setStopTime(state, payload) {
+      state.stopTime = payload;
+    },
+    setPlcStatus(state, payload) {
+      state.plcStatus = payload;
+    },
+    setDynamicCycleTime(state, payload) {
+      state.dynamicCycleTime = payload;
+    },
+    resetUnitsProduced(state) {
+      state.unitsProduced = 0;
+    },
+    setSelectedSection(state, payload) {
+      state.selectedSection = payload;
+    },
+    setUnitsProduced(state, payload) {
+      state.unitsProduced = payload;
+    },
     setPlc(state, payload) {
-      console.log(payload);
       state.type = "plc";
     },
     getBack(state) {
@@ -25,7 +67,6 @@ export default {
       }
     },
     setStand(state, payload) {
-      console.log(payload);
       state.type = "stand";
       state.stand = state.scadaData.filter((sec) => {
         return sec.PLC_KOD == payload.PLC_KOD;
@@ -45,13 +86,12 @@ export default {
       state.section = section;
     },
     setSectionConnectStatus(state, payload) {
-      console.log("payload :>> ", payload);
       const scada = [];
-      payload.forEach((element) => {
+      payload.forEach((data) => {
+        const element = data.user;
         const matchedScada = state.scadaData.find((scada) => {
           return scada.PLC_KOD == element.erpStaffNo;
         });
-        console.log("matchedScada :>> ", matchedScada);
         if (
           matchedScada &&
           !scada.find((scada) => {
@@ -63,12 +103,26 @@ export default {
             PLC_KOD: matchedScada.PLC_KOD,
           });
         }
-        console.log(scada);
       });
       state.sectionConnectStatus = scada;
     },
     setStandCode(state, payload) {
       state.standCode = paylaod;
+    },
+    setJobOrder(state, payload) {
+      state.jobOrder = payload;
+    },
+    setSelectedStand(state, payload) {
+      state.selectedStand = payload;
+    },
+    setSelectedBarcode(state, payload) {
+      state.selectedBarcode = payload;
+    },
+    setCycleTime(state, payload) {
+      state.cycleTime = payload;
+    },
+    setProductionQuantity(state, payload) {
+      state.productionQuantity = payload;
     },
   },
   getters: {
@@ -77,6 +131,18 @@ export default {
     getSection: (state) => state.section,
     getType: (state) => state.type,
     getStandCode: (state) => state.standCode,
+    getJobOrder: (state) => state.jobOrder,
+    getSelectedStand: (state) => state.selectedStand,
+    getSelectedBarcode: (state) => state.selectedBarcode,
+    getCycleTime: (state) => state.cycleTime,
+    getProductionQuantity: (state) => state.productionQuantity,
+    getUnitsProduced: (state) => state.unitsProduced,
+    getPlcStatus: (state) => state.plcStatus,
+    getMomentaryStopTime: (state) => state.momentaryStopTime,
+    getStopTime: (state) => state.stopTime,
+    getDynamicCycleTime: (state) => state.dynamicCycleTime,
+    getTotalCycleTime: (state) => state.totalCycleTime,
+    getLastTime: (state) => state.lastTime,
   },
   actions: {
     async fetchScada({ commit }) {
@@ -86,7 +152,6 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log(JSON.parse(response.data.data.dataJson));
           commit("setScadaData", JSON.parse(response.data.data.dataJson));
           commit("setSection");
         })
@@ -94,19 +159,38 @@ export default {
           console.error("Error fetching data:", error);
         });
     },
-    async fetchJobOrders({ state }, standCode) {
+    async fetchJobOrders({ state, commit, dispatch }, barcode) {
       const kriterler = {
         queryKey: "LogoUretimEmirleriniGetir",
-        metin1: standCode,
+        metin1: state.selectedStand,
+        metin2: barcode,
       };
-      await fetchAx
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-        .then((response) => {
-          console.log(JSON.parse(response.data.data.dataJson));
-        })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            if (JSON.parse(response.data.data.dataJson).length > 0) {
+              resolve({
+                status: 200,
+                cycleTime: JSON.parse(response.data.data.dataJson)[0]
+                  .CEVRIM_SURE,
+                jobOrder: JSON.parse(response.data.data.dataJson)[0]
+                  .IS_EMRI_MIKTARI,
+                productCode: JSON.parse(response.data.data.dataJson)[0]
+                  .ANA_URUN_KODU,
+                product: JSON.parse(response.data.data.dataJson)[0]
+                  .ANA_URUN_ACIK,
+              });
+              commit("setJobOrder", JSON.parse(response.data.data.dataJson));
+            } else {
+              resolve({ status: 204 });
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching data:", error);
+            reject({ status: 400 });
+          });
+      });
     },
   },
 };

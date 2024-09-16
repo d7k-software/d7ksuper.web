@@ -11,6 +11,7 @@
   "dependencies": {
     "@chenfengyuan/vue-barcode": "1",
     "@microsoft/signalr": "^8.0.7",
+    "@pqina/flip": "^1.8.3",
     "@replytechnologies/zpl-image-convert": "^0.0.2",
     "algoliasearch": "^4.14.3",
     "apexcharts": "^3.6.12",

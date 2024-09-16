@@ -33,7 +33,6 @@ export default {
         .catch((error) => {});
     },
     async getFilteredLog({ commit }, payload) {
-      console.log(payload);
       const { firstDate, secondDate, traceID, userID } = payload;
       const url = "";
       firstDate ? (url = url + "StartDate=" + firstDate) : "";
