@@ -48,7 +48,6 @@ export default {
       document.documentElement.setAttribute("dir", val ? "rtl" : "ltr");
     },
     $route(to, from) {
-      console.log(from);
       if (logger) {
         from.params.paramsId
           ? (from = from.params.paramsId)

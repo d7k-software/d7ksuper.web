@@ -41,6 +41,9 @@ function loggerHub(token) {
 
 function plcHub(token) {
   plc = new HubConnectionBuilder()
+    // https://g0tz51q2-7029.euw.devtunnels.ms/plchub
+    // https://plcreaderapi.d7ksuper.com/plchub
+
     .withUrl("https://plcreaderapi.d7ksuper.com/plchub", {
       accessTokenFactory: () => token,
       transport: HttpTransportType.WebSockets,

@@ -572,7 +572,6 @@ export default {
       });
     },
     async fetchPlcToken({ commit, dispatch }, payload) {
-      console.log("payload :>> ", payload);
       await fetchAx
         .post("v1/Account/MiniAuth", payload)
         .then((response) => {
@@ -604,7 +603,7 @@ export default {
     },
     async listenPlc({ commit }) {
       plc.on("CONNECTION_CHANGED", (data) => {
-        console.log(data);
+        console.log("data :>> ", data);
         commit("scadaBildirimStore/setSectionConnectStatus", data, {
           root: true,
         });
@@ -620,9 +619,129 @@ export default {
       dispatch("listenLog");
     },
     async listenLog({ commit }) {
-      logger.on("Logged", (data) => {
-        console.log(data);
-      });
+      logger.on("Logged", (data) => {});
+    },
+
+    async sendCycleTime({ rootState }, payload) {
+      const { plcCode, cycleTime } = payload;
+      const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
+      console.log("cycleTime :>> ", cycleTime);
+      await plc
+        .invoke("UpdateCevrimSuresi", Number(cycleTime), plcCode, sectionCode)
+        .then((res) => console.log("res :>> ", res))
+        .catch((err) => console.log("err :>> ", err));
+    },
+
+    async listenPlcOrder({ rootState, commit, dispatch }, payload) {
+      plc.on(
+        `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
+        (data) => {
+          console.log("data :>> ", data);
+          const veri = {
+            IS_EMRI: data.iS_EMRI_NO,
+            CEVRIM_SURESI: data.cevriM_SUREI,
+            IS_EMRI_MIKTAR: data.iS_EMRI_MIKTAR,
+            ADET: data.adet,
+            DINAMIK_CEVRIM_SURESI: data.dinamiK_CEVRIM_SUREI,
+            ANLIK_DURUS: data.anliK_DURUS,
+            DUR_ZAMAN: data.duR_ZAMAN,
+            STATU: data.statu,
+            URETIM_ZAMAN: data.urT_ZAMAN,
+            ZAMAN: data.zaman,
+          };
+          if (rootState.scadaBildirimStore.lastTime !== veri.ZAMAN) {
+            commit("scadaBildirimStore/setLastTime", veri.ZAMAN, {
+              root: true,
+            });
+          }
+          if (
+            rootState.scadaBildirimStore.totalCycleTime !== veri.URETIM_ZAMAN
+          ) {
+            commit("scadaBildirimStore/setTotalCycleTime", veri.URETIM_ZAMAN, {
+              root: true,
+            });
+          }
+          if (rootState.scadaBildirimStore.plcStatus !== veri.STATU) {
+            commit("scadaBildirimStore/setPlcStatus", veri.STATU, {
+              root: true,
+            });
+          }
+          if (rootState.scadaBildirimStore.stopTime !== veri.DUR_ZAMAN) {
+            commit("scadaBildirimStore/setStopTime", veri.DUR_ZAMAN, {
+              root: true,
+            });
+          }
+          if (
+            rootState.scadaBildirimStore.momentaryStopTime !== veri.ANLIK_DURUS
+          ) {
+            commit(
+              "scadaBildirimStore/setMomentaryStopTime",
+              veri.ANLIK_DURUS,
+              {
+                root: true,
+              }
+            );
+          }
+          if (
+            rootState.scadaBildirimStore.dynamicCycleTime !==
+            veri.DINAMIK_CEVRIM_SURESI
+          ) {
+            commit(
+              "scadaBildirimStore/setDynamicCycleTime",
+              veri.DINAMIK_CEVRIM_SURESI,
+              {
+                root: true,
+              }
+            );
+          }
+          if (rootState.scadaBildirimStore.unitsProduced !== veri.ADET) {
+            commit("scadaBildirimStore/setUnitsProduced", veri.ADET, {
+              root: true,
+            });
+          }
+          if (rootState.scadaBildirimStore.selectedBarcode !== veri.IS_EMRI) {
+            commit("scadaBildirimStore/setSelectedBarcode", veri.IS_EMRI, {
+              root: true,
+            });
+          }
+          if (rootState.scadaBildirimStore.cycleTime !== veri.CEVRIM_SURESI) {
+            commit("scadaBildirimStore/setCycleTime", veri.CEVRIM_SURESI, {
+              root: true,
+            });
+          }
+          if (
+            rootState.scadaBildirimStore.productionQuantity !==
+            veri.IS_EMRI_MIKTAR
+          ) {
+            commit(
+              "scadaBildirimStore/setProductionQuantity",
+              veri.IS_EMRI_MIKTAR,
+              { root: true }
+            );
+          }
+        }
+      );
+    },
+    async stopListeningPlc({ rootState }) {
+      plc.off(
+        `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${rootState.scadaBildirimStore.selectedStand}_PLC_DATA`
+      );
+    },
+    async sendProductionQuantity({ rootState }, payload) {
+      const { barcode, productionQuantity, plcCode } = payload;
+      const jobOrder = {
+        ID: barcode,
+        MIKTAR: Number(productionQuantity),
+      };
+      const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
+      console.log("plcCode :>> ", plcCode);
+      console.log("sectionCode :>> ", sectionCode);
+      await plc
+        .invoke("UpdateJob", jobOrder, plcCode, sectionCode)
+        .then((response) => {})
+        .catch((err) => {
+          console.error("Error fetching connected users:", err);
+        });
     },
   },
 };
