@@ -2,7 +2,7 @@
   <div>
     <div class="vx-row" style="margin-top:20px">
       <div class="vx-col w-full lg:w-1/2">
-        <vs-button color="dark" @click="listele('TP.OYN.01')" class="w-full mt-6">Duruşları Düzenle</vs-button>
+        <vs-button color="dark" @click="listele()" class="w-full mt-6">Duruşları Düzenle</vs-button>
       </div>
       <div class="vx-col w-full lg:w-1/2">
         <vs-button color="danger" @click="iptal()" class="w-full mt-6">İptal</vs-button>
@@ -10,7 +10,7 @@
     </div>
     <div class="vx-row" style="margin-top:20px">
       <div class="vx-col w-full">
-        <durus-duzenle :tezgahKod="tezgahKod" :style="{ display: showDurusDuzenle }"></durus-duzenle>
+        <uretim-hareketleri :tezgahObject="tezgahObject" :style="{ display: showDurusDuzenle }"></uretim-hareketleri>
       </div>
     </div>
   </div>
@@ -52,7 +52,7 @@ import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
-import DurusDuzenle from "./pageComponent/DuruslariDuzenle.vue";
+import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
 export default {
   components: {
     DxDataGrid,
@@ -88,23 +88,26 @@ export default {
     DataSource,
     ArrayStore,
     vSelect,
-    DurusDuzenle
+    UretimHareketleri
   },
   data() {
     return {
-      tezgahKod: "",
+      tezgahObject: null,
       showDurusDuzenle: "none"
     };
   },
 
   methods: {
     async iptal() {
-      this.tezgahKod = "";
+      this.tezgahObject = null;
       this.showDurusDuzenle = "none";
     },
     // Test makrosu
-    async listele(tezgah) {
-      this.tezgahKod = tezgah;
+    async listele() {
+      this.tezgahObject = {
+        TezgahKod: "TP.OYN.01",
+        Mps: "U.40414.145 - 0001"
+      };
       this.showDurusDuzenle = "block";
     }
   }
