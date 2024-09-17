@@ -5,23 +5,35 @@
         <div class="vx-row">
           <div class="vx-col w-full sm:w-6/12">
             <label>Başlangıç Tarihi</label>
-            <DxDateBox type="datetime" v-model="request.tarih1" :format="kriterDateFormat" />
+            <DxDateBox
+              type="datetime"
+              v-model="request.tarih1"
+              :format="kriterDateFormat"
+            />
           </div>
           <div class="vx-col w-full sm:w-6/12">
             <label>Bitiş Tarihi</label>
-            <DxDateBox type="datetime" v-model="request.tarih2" :format="kriterDateFormat" />
+            <DxDateBox
+              type="datetime"
+              v-model="request.tarih2"
+              :format="kriterDateFormat"
+            />
           </div>
         </div>
       </div>
       <div class="vx-col w-full sm:w-1/12 mt-3">
         <div class="vx-row">
           <div class="vx-col w-full">
-            <vs-radio color="success" v-model="Aralik" vs-value="tumu">Tümünü Getir</vs-radio>
+            <vs-radio color="success" v-model="Aralik" vs-value="tumu"
+              >Tümünü Getir</vs-radio
+            >
           </div>
         </div>
         <div class="vx-row">
           <div class="vx-col w-full mt-1">
-            <vs-radio color="dark" v-model="Aralik" vs-value="arasi">Aralık Getir</vs-radio>
+            <vs-radio color="dark" v-model="Aralik" vs-value="arasi"
+              >Aralık Getir</vs-radio
+            >
           </div>
         </div>
       </div>
@@ -29,21 +41,25 @@
       <div class="vx-col w-full sm:w-3/12">
         <div class="vx-row">
           <div class="vx-col w-full sm:w-5/12 mt-4">
-            <vs-switch v-model="Type" class="w-full mt-4" v-if="Aralik=='arasi'">
-              <h6 slot="on" style="color:white">X Adete Kadar</h6>
+            <vs-switch
+              v-model="Type"
+              class="w-full mt-4"
+              v-if="Aralik == 'arasi'"
+            >
+              <h6 slot="on" style="color: white">X Adete Kadar</h6>
               <h6 slot="off">X Adet Sonraki</h6>
             </vs-switch>
           </div>
           <div class="vx-col w-full sm:w-7/12">
             <vs-input
-              v-if="Type==true&&Aralik=='arasi'"
+              v-if="Type == true && Aralik == 'arasi'"
               class="w-full"
               label="X Adete Kadar Üretimi Getir"
               v-model="request.aziniGetir"
               type="number"
             />
             <vs-input
-              v-if="Type==false&&Aralik=='arasi'"
+              v-if="Type == false && Aralik == 'arasi'"
               class="w-full"
               label="X Adetten Sonraki Üretimi Getir"
               v-model="request.fazlasiniGetir"
@@ -56,13 +72,27 @@
       <div class="vx-col w-full sm:w-5/12">
         <div class="vx-row">
           <div class="vx-col w-full sm:w-4/12">
-            <vs-input class="w-full" label="İş Emri No" v-model="request.isEmriNo" />
+            <vs-input
+              class="w-full"
+              label="İş Emri No"
+              v-model="request.isEmriNo"
+            />
           </div>
           <div class="vx-col w-full sm:w-4/12">
-            <vs-button color="danger" class="w-full mt-6" @click="isEmriDuzenle()">İş Emrini Düzenle</vs-button>
+            <vs-button
+              color="danger"
+              class="w-full mt-6"
+              @click="isEmriDuzenle()"
+              >İş Emrini Düzenle</vs-button
+            >
           </div>
           <div class="vx-col w-full sm:w-4/12">
-            <vs-button color="success" class="w-full mt-6" @click="tezgahKodListele()">Listele</vs-button>
+            <vs-button
+              color="success"
+              class="w-full mt-6"
+              @click="tezgahKodListele()"
+              >Listele</vs-button
+            >
           </div>
         </div>
       </div>
@@ -102,10 +132,23 @@
 
           <DxColumnFixing :enabled="true" />
 
-          <DxColumn data-field="TEZGAH" caption="Tezgah" :allow-editing="false" />
-          <DxColumn data-field="IS_EMRI_NO" caption="İş Emri" :allow-editing="false" />
+          <DxColumn
+            data-field="TEZGAH"
+            caption="Tezgah"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="IS_EMRI_NO"
+            caption="İş Emri"
+            :allow-editing="false"
+          />
 
-          <DxColumn :width="120" data-field="STATU" caption="Durum" :allow-editing="false" />
+          <DxColumn
+            :width="120"
+            data-field="STATU"
+            caption="Durum"
+            :allow-editing="false"
+          />
           <DxColumn
             :width="180"
             data-field="ZAMAN"
@@ -139,7 +182,12 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="İş Emir Değiştir" height="auto" :active.sync="duzenlePopup">
+    <vs-popup
+      class="holamundo"
+      title="İş Emir Değiştir"
+      height="auto"
+      :active.sync="duzenlePopup"
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-1/3 w-full"></div>
         <div class="vx-col sm:w-1/3 w-full"></div>
@@ -173,10 +221,20 @@
               :allowed-page-sizes="pageSizes"
               :show-info="true"
             />
-            <DxColumn :width="40" data-field="ID" caption="ID" :visible="false" />
+            <DxColumn
+              :width="40"
+              data-field="ID"
+              caption="ID"
+              :visible="false"
+            />
 
             <DxColumnFixing :enabled="true" />
-            <DxColumn :width="150" data-field="JOBNO" caption="İş Emri" :allow-editing="false" />
+            <DxColumn
+              :width="150"
+              data-field="JOBNO"
+              caption="İş Emri"
+              :allow-editing="false"
+            />
             <DxColumn
               :width="90"
               data-field="ANA_URUN_KODU"
@@ -213,7 +271,8 @@
                     color="danger"
                     size="small"
                     @click="isEmriniDegis(data.data)"
-                  >İş Emrine Bağla</vs-button>
+                    >İş Emrine Bağla</vs-button
+                  >
                 </div>
               </div>
             </template>
@@ -239,7 +298,7 @@ import {
   DxPager,
   DxPaging,
   DxEditing,
-  DxSelection
+  DxSelection,
 } from "devextreme-vue/data-grid";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
 import "flatpickr/dist/flatpickr.css";
@@ -269,12 +328,12 @@ export default {
     DxPaging,
     DxEditing,
     ArrayStore,
-    DataSource
+    DataSource,
   },
   props: {
     tezgahObject: {
-      type: Object
-    }
+      type: Object,
+    },
   },
   data() {
     return {
@@ -282,14 +341,14 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       detaySource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       selectedRows: [],
       uretimEmirleri: [],
@@ -304,13 +363,15 @@ export default {
         fazlasiniGetir: 0,
         tezgahKod: "",
         isEmriNo: "",
-        sendMiktar: ""
+        sendMiktar: "",
       },
       Type: true,
-      Aralik: "tumu"
+      Aralik: "tumu",
     };
   },
-  created() {},
+  created() {
+    console.log("this.tezgahObject :>> ", this.tezgahObject);
+  },
   watch: {
     tezgahObject() {
       if (this.tezgahObject != null) {
@@ -319,13 +380,13 @@ export default {
           this.dataSource = new DataSource({
             store: new ArrayStore({
               data: null,
-              key: "ID"
-            })
+              key: "ID",
+            }),
           });
           this.selectedRows = [];
         }
       }
-    }
+    },
   },
   methods: {
     async isEmriniDegis(data) {
@@ -359,15 +420,17 @@ export default {
           this.kriterler1 = {
             metin1: kriterID.toString(),
             metin2: this.seciliJobno,
-            queryKey: "TezgahinHareketlerineIsemriGir"
+            queryKey: "TezgahinHareketlerineIsemriGir",
           };
           this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then(response => {
+            .then((response) => {
               if (response.status == 200) {
                 var satirlar = this.dataSource.store()._array;
-                this.selectedRows.forEach(selectedRow => {
-                  let row = satirlar.find(satir => satir.ID === selectedRow.ID);
+                this.selectedRows.forEach((selectedRow) => {
+                  let row = satirlar.find(
+                    (satir) => satir.ID === selectedRow.ID
+                  );
                   if (row) {
                     row.IS_EMRI_NO = this.seciliJobno;
                   }
@@ -381,22 +444,22 @@ export default {
                   title: "Hata",
                   text: "Kayıt Sırasında Bir Hata Oluştu..",
                   color: "danger",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 return;
               }
             })
-            .catch(error => {
+            .catch((error) => {
               console.log(error);
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
               this.$vs.loading.close();
             });
-        }
+        },
       });
     },
     async isEmriDuzenle() {
@@ -415,8 +478,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       if (this.tezgahObject == null || this.tezgahObject == "") {
         notify("Tezgah Kodu Boş Olamaz..!", "error", 3000);
@@ -442,12 +505,12 @@ export default {
         metin3: this.tezgahObject.TezgahKod,
         metin4: this.request.isEmriNo,
         metin5: this.request.sendMiktar,
-        queryKey: "TezgahinUretimHareketleriniGetir"
+        queryKey: "TezgahinUretimHareketleriniGetir",
       };
 
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -458,7 +521,7 @@ export default {
                 5000
               );
             } else {
-              satirlar.forEach(or => {
+              satirlar.forEach((or) => {
                 this.dataSource
                   .store()
                   .insert(or)
@@ -467,12 +530,12 @@ export default {
             }
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.$vs.loading.close();
         });
@@ -480,7 +543,7 @@ export default {
     async uretimEmirleriGetir() {
       this.kriterler1 = {
         metin1: this.tezgahObject.TezgahKod,
-        queryKey: "LogoHareketTezgahIsemirleri"
+        queryKey: "LogoHareketTezgahIsemirleri",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -488,15 +551,14 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
-      satirlar.forEach(or => {
+      satirlar.forEach((or) => {
         this.detaySource
           .store()
           .insert(or)
           .then(() => this.detaySource.reload());
       });
-    }
-  }
+    },
+  },
 };
 </script>
 
- 

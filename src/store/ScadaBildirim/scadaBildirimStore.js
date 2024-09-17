@@ -66,8 +66,8 @@ export default {
     setPlc(state, payload) {
       state.type = "plc";
     },
-    setDurus(state) {
-      state.type = "stop";
+    setType(state, payload) {
+      state.type = payload;
     },
     getBack(state) {
       if (state.type == "stand") {
@@ -77,7 +77,7 @@ export default {
       } else if (state.type == "plc") {
         state.plc = [];
         state.type = "stand";
-      } else if (state.type == "stop") {
+      } else if (state.type == "stop" || state.type == "productionMove") {
         state.type = "plc";
       }
     },

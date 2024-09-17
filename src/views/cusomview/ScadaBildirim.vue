@@ -11,6 +11,8 @@
             ? "Tezgah Detayları"
             : getType == "stop"
             ? "Duruşları Düzenle"
+            : getType == "productionMove"
+            ? "Ürün Hareketleri"
             : ""
         }}
       </h2>
@@ -39,7 +41,7 @@
               ? "Bölümler"
               : getType == "plc"
               ? "Tezgahlar"
-              : getType == "stop"
+              : getType == "stop" || getType == "productionMove"
               ? "Tezgah Detayları"
               : ""
           }}
@@ -125,7 +127,12 @@
       <!-- Tezgahlar -->
       <div
         class="vx-row justify-center px-5"
-        v-if="getStand.length > 0 && getType !== 'plc' && getType !== 'stop'"
+        v-if="
+          getStand.length > 0 &&
+          getType !== 'plc' &&
+          getType !== 'stop' &&
+          getType !== 'productionMove'
+        "
         :key="'stand'"
       >
         <div
@@ -422,7 +429,7 @@
               </div>
               <div
                 class="flex square h-full flex-col p-4 cursor-pointer"
-                @click="barcodePopup = true"
+                @click="setType('productionMove')"
               >
                 <div
                   class="flex mt-4 text-center justify-center font-bold mb-2"
@@ -764,9 +771,18 @@
       </div>
 
       <!-- Tezgah Detayları -->
+
+      <!-- Duruşları Getir -->
       <div class="p-8" v-if="getType == 'stop'" :key="'durus'">
         <duruslari-duzenle :tezgahKod="getSelectedStand" />
       </div>
+      <!-- Duruşları Getir -->
+
+      <!-- Üretim Hareketleri -->
+      <div class="p-8" :key="'uretim'" v-if="getType == 'productionMove'">
+        <uretim-hareketleri :tezgahObject="tezgahObject" />
+      </div>
+      <!-- Üretim Hareketleri -->
     </TransitionGroup>
     <vs-popup
       class="holamundo"
@@ -880,6 +896,7 @@ import miktar from "@/assets/images/miktar.svg";
 import nedendurdu from "@/assets/images/nedendurdu.png";
 import uretimh from "@/assets/images/uretim_hareketleri.svg";
 import DuruslariDuzenle from "./pageComponent/DuruslariDuzenle.vue";
+import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
 
 export default {
   components: {
@@ -889,6 +906,7 @@ export default {
     ChangeTimeDurationDropdown,
     BarcodeCamera,
     DuruslariDuzenle,
+    UretimHareketleri,
   },
   filters: {
     k_formatter(value) {
@@ -1100,6 +1118,12 @@ export default {
   },
 
   computed: {
+    tezgahObject() {
+      return {
+        TezgahKod: this.getSelectedStand,
+        Mps: this.getSelectedBarcode,
+      };
+    },
     productionQuantity: {
       get() {
         return this.getProductionQuantity;
@@ -1150,8 +1174,12 @@ export default {
     }),
   },
   methods: {
-    setType() {
-      this.$store.commit("scadaBildirimStore/setDurus");
+    setType(move = null) {
+      if (!move) {
+        this.$store.commit("scadaBildirimStore/setType", "stop");
+      } else {
+        this.$store.commit("scadaBildirimStore/setType", move);
+      }
     },
     formatDate(date) {
       if (date) {
