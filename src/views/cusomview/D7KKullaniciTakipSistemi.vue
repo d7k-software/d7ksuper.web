@@ -27,6 +27,8 @@
               autocomplete
               label="Kullanıcı Seç"
               v-model="selectedUser"
+              max-selected="1"
+              multiple
             >
               <vs-select-item
                 :key="index"
