@@ -567,7 +567,7 @@ export default {
       dispatch("getUserDatas");
     },
     async getTraceId({}) {
-      logger.invoke("CrateTrace").then((response) => {
+      logger.invoke("CrateTrace", "Web").then((response) => {
         localStorage.setItem("traceID", response);
       });
     },
@@ -603,7 +603,6 @@ export default {
     },
     async listenPlc({ commit }) {
       plc.on("CONNECTION_CHANGED", (data) => {
-        console.log("data :>> ", data);
         commit("scadaBildirimStore/setSectionConnectStatus", data, {
           root: true,
         });

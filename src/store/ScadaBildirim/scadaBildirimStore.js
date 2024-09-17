@@ -23,6 +23,16 @@ export default {
     lastTime: 0,
   },
   mutations: {
+    resetData(state) {
+      state.plcStatus = "D";
+      state.stopTime = 0;
+      state.momentaryStopTime = 0;
+      state.totalCycleTime = 0;
+      state.lastTime = 0;
+      state.dynamicCycleTime = 0;
+      state.unitsProduced = 0;
+      state.productionQuantity = 0;
+    },
     setLastTime(state, payload) {
       state.lastTime = payload;
     },
@@ -56,6 +66,9 @@ export default {
     setPlc(state, payload) {
       state.type = "plc";
     },
+    setDurus(state) {
+      state.type = "stop";
+    },
     getBack(state) {
       if (state.type == "stand") {
         state.stand = [];
@@ -64,6 +77,8 @@ export default {
       } else if (state.type == "plc") {
         state.plc = [];
         state.type = "stand";
+      } else if (state.type == "stop") {
+        state.type = "plc";
       }
     },
     setStand(state, payload) {
@@ -160,37 +175,39 @@ export default {
         });
     },
     async fetchJobOrders({ state, commit, dispatch }, barcode) {
-      const kriterler = {
-        queryKey: "LogoUretimEmirleriniGetir",
-        metin1: state.selectedStand,
-        metin2: barcode,
-      };
-      return new Promise(async (resolve, reject) => {
-        await fetchAx
-          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-          .then((response) => {
-            if (JSON.parse(response.data.data.dataJson).length > 0) {
-              resolve({
-                status: 200,
-                cycleTime: JSON.parse(response.data.data.dataJson)[0]
-                  .CEVRIM_SURE,
-                jobOrder: JSON.parse(response.data.data.dataJson)[0]
-                  .IS_EMRI_MIKTARI,
-                productCode: JSON.parse(response.data.data.dataJson)[0]
-                  .ANA_URUN_KODU,
-                product: JSON.parse(response.data.data.dataJson)[0]
-                  .ANA_URUN_ACIK,
-              });
-              commit("setJobOrder", JSON.parse(response.data.data.dataJson));
-            } else {
-              resolve({ status: 204 });
-            }
-          })
-          .catch((error) => {
-            console.error("Error fetching data:", error);
-            reject({ status: 400 });
-          });
-      });
+      if (barcode !== 0) {
+        const kriterler = {
+          queryKey: "LogoUretimEmirleriniGetir",
+          metin1: state.selectedStand,
+          metin2: barcode,
+        };
+        return new Promise(async (resolve, reject) => {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (JSON.parse(response.data.data.dataJson).length > 0) {
+                resolve({
+                  status: 200,
+                  cycleTime: JSON.parse(response.data.data.dataJson)[0]
+                    .CEVRIM_SURE,
+                  jobOrder: JSON.parse(response.data.data.dataJson)[0]
+                    .IS_EMRI_MIKTARI,
+                  productCode: JSON.parse(response.data.data.dataJson)[0]
+                    .ANA_URUN_KODU,
+                  product: JSON.parse(response.data.data.dataJson)[0]
+                    .ANA_URUN_ACIK,
+                });
+                commit("setJobOrder", JSON.parse(response.data.data.dataJson));
+              } else {
+                resolve({ status: 204 });
+              }
+            })
+            .catch((error) => {
+              console.error("Error fetching data:", error);
+              reject({ status: 400 });
+            });
+        });
+      }
     },
   },
 };

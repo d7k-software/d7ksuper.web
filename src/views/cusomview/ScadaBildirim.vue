@@ -9,6 +9,8 @@
             ? "Tezgahlar"
             : getType == "plc"
             ? "Tezgah Detayları"
+            : getType == "stop"
+            ? "Duruşları Düzenle"
             : ""
         }}
       </h2>
@@ -37,6 +39,8 @@
               ? "Bölümler"
               : getType == "plc"
               ? "Tezgahlar"
+              : getType == "stop"
+              ? "Tezgah Detayları"
               : ""
           }}
         </div>
@@ -46,7 +50,12 @@
       <!-- Bölümler -->
       <div
         class="vx-row justify-center p-5"
-        v-if="getSection && getStand.length < 1 && getType !== 'plc'"
+        v-if="
+          getSection &&
+          getStand.length < 1 &&
+          getType !== 'plc' &&
+          getType !== 'stop'
+        "
         :key="'section'"
       >
         <div
@@ -116,7 +125,7 @@
       <!-- Tezgahlar -->
       <div
         class="vx-row justify-center px-5"
-        v-if="getStand.length > 0 && getType !== 'plc'"
+        v-if="getStand.length > 0 && getType !== 'plc' && getType !== 'stop'"
         :key="'stand'"
       >
         <div
@@ -288,7 +297,7 @@
                 </tr>
 
                 <tr>
-                  <td>ÜRETİLEN ADET</td>
+                  <td>ÜRETİLEN MİKTAR</td>
                   <td>:&nbsp;</td>
                   <td>{{ getUnitsProduced }}</td>
                 </tr>
@@ -305,14 +314,18 @@
 
           <!-- Adet Sayacı -->
           <div class="flex justify-center h-2/6 countContainer box-border">
-            <div class="flex flex-col items-center mb-8 w-full">
+            <div
+              class="flex flex-col items-center mb-8 w-full justify-center"
+              style="min-width: 300px"
+            >
               <div
                 class="flex justify-center font-bold mb-5 text-3xl py-2"
                 style="
-                  width: 300px;
+                  width: 50%;
                   background: #333232;
                   border-radius: 5px;
                   color: white;
+                  font-size: calc(1vw + 10px) !important;
                 "
               >
                 <span> Adet </span>
@@ -392,7 +405,7 @@
               </div>
               <div
                 class="flex square h-full flex-col p-4 cursor-pointer"
-                @click="barcodePopup = true"
+                @click="setType"
               >
                 <div
                   class="flex mt-4 text-center justify-center font-bold mb-2"
@@ -504,6 +517,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(momentaryStopTime).first == '00' &&
                           formatTime(momentaryStopTime).second == '00'
                             ? 'color: #3d3b3b;'
                             : ''
@@ -513,6 +527,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(momentaryStopTime).first == '00' &&
                           formatTime(momentaryStopTime).second == '00'
                             ? 'color: #3d3b3b;'
                             : ''
@@ -577,6 +592,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(stopTime).first == '00' &&
                           formatTime(stopTime).second == '00'
                             ? 'color: rgb(61, 59, 59);'
                             : ''
@@ -586,6 +602,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(stopTime).first == '00' &&
                           formatTime(stopTime).second == '00'
                             ? 'color: rgb(61, 59, 59);'
                             : ''
@@ -649,6 +666,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(totalCycleTime).first == '00' &&
                           formatTime(totalCycleTime).second == '00'
                             ? 'color: #3d3b3b;'
                             : ''
@@ -658,6 +676,7 @@
                       </div>
                       <div
                         :style="
+                          formatTime(totalCycleTime).first == '00' &&
                           formatTime(totalCycleTime).second == '00'
                             ? 'color: #3d3b3b;'
                             : ''
@@ -743,7 +762,11 @@
           </div>
         </div>
       </div>
+
       <!-- Tezgah Detayları -->
+      <div class="p-8" v-if="getType == 'stop'" :key="'durus'">
+        <duruslari-duzenle :tezgahKod="getSelectedStand" />
+      </div>
     </TransitionGroup>
     <vs-popup
       class="holamundo"
@@ -856,6 +879,7 @@ import cycleTimer from "@/assets/images/cycletimer.svg";
 import miktar from "@/assets/images/miktar.svg";
 import nedendurdu from "@/assets/images/nedendurdu.png";
 import uretimh from "@/assets/images/uretim_hareketleri.svg";
+import DuruslariDuzenle from "./pageComponent/DuruslariDuzenle.vue";
 
 export default {
   components: {
@@ -864,6 +888,7 @@ export default {
     VuePerfectScrollbar,
     ChangeTimeDurationDropdown,
     BarcodeCamera,
+    DuruslariDuzenle,
   },
   filters: {
     k_formatter(value) {
@@ -1125,6 +1150,9 @@ export default {
     }),
   },
   methods: {
+    setType() {
+      this.$store.commit("scadaBildirimStore/setDurus");
+    },
     formatDate(date) {
       if (date) {
         let tarihString = date.toString();
@@ -1152,6 +1180,18 @@ export default {
     formatTime(ms) {
       let totalSeconds = Math.trunc(ms); // Milisaniyeyi saniyeye çevir ve noktadan öncesini al
 
+      if (ms < 1 && ms > 0) {
+        let formattedNum = ms.toFixed(1);
+        const resolveTime = {
+          first: "00",
+          firstText: "SAAT",
+          second: String(minutes).padStart(2, "0"),
+          secondText: "DAKİKA",
+          third: formattedNum,
+          thirdText: "SANİYE",
+        };
+        return resolveTime;
+      }
       if (totalSeconds < 60) {
         const resolveTime = {
           first: "00",
@@ -1308,7 +1348,8 @@ export default {
   },
   watch: {
     getType(newValue) {
-      if (newValue == "plc") {
+      if (newValue == "stop") {
+      } else if (newValue == "plc") {
         this.$store.commit("scadaBildirimStore/resetUnitsProduced");
         this.$nextTick(() => {
           if (this.$refs.tick) {
@@ -1324,6 +1365,7 @@ export default {
         this.productName = "";
         this.productCode = 0;
         Tick.DOM.destroy(this.$refs.tick);
+        this.$store.commit("scadaBildirimStore/resetData");
         this.$store.commit("scadaBildirimStore/resetSelectedBarcode");
         this.$store.dispatch("signalRStore/stopListeningPlc");
       }
@@ -1334,15 +1376,18 @@ export default {
       }
     },
     getSelectedBarcode(newValue, oldValue) {
-      if (newValue !== oldValue && newValue !== "") {
+      console.log("newValue :>> ", newValue);
+      if (newValue !== oldValue && newValue !== "0") {
         this.$store
           .dispatch(
             "scadaBildirimStore/fetchJobOrders",
             this.getSelectedBarcode
           )
           .then((res) => {
-            this.productCode = res.productCode;
-            this.productName = res.product;
+            if (res) {
+              this.productCode = res.productCode;
+              this.productName = res.product;
+            }
           })
           .catch((err) => {
             console.log("err :>> ", err);
@@ -1475,7 +1520,7 @@ tr td:last-child {
 }
 .tick {
   /* font-size: 100px; */
-  font-size: calc(2vw + 60px);
+  font-size: calc(4vw + 15px);
 }
 
 .list-enter-active,
