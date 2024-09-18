@@ -267,12 +267,11 @@ export default {
         ErpStaffNo: "",
         ErpUserName: e.data.erpUserName,
         Gender: 0,
-        IsActive: e.data.isActive,
+        IsActive: true,
         IsVerification: true,
         Title: e.data.title,
         RoleId: e.data.role.id,
-        ProfileImgUrl:
-          "https://png.pngtree.com/png-vector/20190909/ourmid/pngtree-outline-user-icon-png-image_1727916.jpg",
+        ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
         Password: e.data.password
       };
@@ -308,12 +307,11 @@ export default {
         ErpStaffNo: "",
         ErpUserName: e.data.erpUserName,
         Gender: 0,
-        IsActive: e.data.isActive,
+        IsActive: true,
         IsVerification: true,
         Title: e.data.title,
         RoleId: e.data.role.id,
-        ProfileImgUrl:
-          "https://png.pngtree.com/png-vector/20190909/ourmid/pngtree-outline-user-icon-png-image_1727916.jpg",
+        ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
         Password: e.data.password
       };

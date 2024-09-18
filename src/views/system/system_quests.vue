@@ -523,7 +523,8 @@ export default {
           text: "Sorgu Calistir Data Varsa Datadaki Maile Bildirim Gönder"
         },
         { id: 17, text: "Sorgu Calistir Makroya Gonder" },
-        { id: 18, text: "İçerde Uygulama Çalıştır" }
+        { id: 18, text: "İçerde Uygulama Çalıştır" },
+        { id: 19, text: "Sorgu Çek Sonucunu Apiye Gonder" }
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
