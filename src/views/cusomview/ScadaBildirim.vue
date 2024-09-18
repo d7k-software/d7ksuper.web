@@ -1,5 +1,5 @@
 <template>
-  <div id="div-with-loading" class="vs-con-loading__container">
+  <div id="div-with-loading" class="vs-con-loading__container h-2/3">
     <div class="flex w-full justify-center mb-8">
       <h2 class="text-primary">
         {{
@@ -126,7 +126,7 @@
 
       <!-- Tezgahlar -->
       <div
-        class="vx-row justify-center px-5"
+        class="vx-row justify-center px-5 gap-4"
         v-if="
           getStand.length > 0 &&
           getType !== 'plc' &&
@@ -136,19 +136,41 @@
         :key="'stand'"
       >
         <div
-          class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base"
+          class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base items-center justify-center onCard cursor-pointer flex"
           v-for="(stand, index) in getStand"
           :key="index"
           @click="selectStand(stand)"
+          :style="{
+            minHeight: '250px',
+            boxShadow: '0px 0px 5px 1px #88888887',
+            borderRadius: '10px',
+            transition: 'all ease 0.3s',
+            position: 'relative',
+          }"
         >
-          <statistics-card-line
+          <div>
+            <table>
+              <tr>
+                <td
+                  class="text-center font-bold mb-1"
+                  style="color: black; font-size: 20px"
+                >
+                  {{ stand.TEZGAH_KOD }}
+                </td>
+              </tr>
+              <tr>
+                <td class="text-primary">{{ stand.TEZGAH_AD }}</td>
+              </tr>
+            </table>
+          </div>
+          <!-- <statistics-card-line
             class="cursor-pointer onCard"
             :statistic="generateRandomValue() | k_formatter"
             :statisticTitle="stand.TEZGAH_AD"
             :chartData="generateIncreasingArray()"
             type="area"
             :color="'primary'"
-          />
+          /> -->
         </div>
       </div>
       <!-- Tezgahlar -->
@@ -1115,8 +1137,42 @@ export default {
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");
     this.$store.dispatch("scadaBildirimStore/fetchJobOrders");
+    if (this.getType == "plc") {
+      this.$store.commit("scadaBildirimStore/resetUnitsProduced");
+      this.$nextTick(() => {
+        if (this.$refs.tick) {
+          this._tick = Tick.DOM.create(this.$refs.tick, {
+            value: this.getUnitsProduced,
+          });
+        } else {
+          console.error("this.$refs.tick bulunamadı.");
+        }
+      });
+      this.$store.commit(
+        "scadaBildirimStore/setSelectedStand",
+        this.getSelectedStand
+      );
+      this.$store.dispatch(
+        "signalRStore/listenPlcOrder",
+        this.getSelectedStand
+      );
+      this.$store
+        .dispatch("scadaBildirimStore/fetchJobOrders", this.getSelectedBarcode)
+        .then((res) => {
+          if (res) {
+            this.productCode = res.productCode;
+            this.productName = res.product;
+          }
+        })
+        .catch((err) => {
+          console.log("err :>> ", err);
+        });
+    }
   },
-
+  destroyed() {
+    console.log("girdi :>> ");
+    this.$store.dispatch("signalRStore/stopListeningPlc");
+  },
   computed: {
     tezgahObject() {
       return {
@@ -1366,6 +1422,7 @@ export default {
       this.$store.commit("scadaBildirimStore/setSelectedSection", selected);
     },
     selectStand(selected) {
+      console.log("selected :>> ", selected);
       this.$store.commit("scadaBildirimStore/setPlc", selected);
       this.$store.commit(
         "scadaBildirimStore/setSelectedStand",
@@ -1376,7 +1433,7 @@ export default {
   },
   watch: {
     getType(newValue) {
-      if (newValue == "stop") {
+      if (newValue == "stop" || newValue == "productionMove") {
       } else if (newValue == "plc") {
         this.$store.commit("scadaBildirimStore/resetUnitsProduced");
         this.$nextTick(() => {
@@ -1389,7 +1446,6 @@ export default {
           }
         });
       } else {
-        console.log("girdi  ");
         this.productName = "";
         this.productCode = 0;
         Tick.DOM.destroy(this.$refs.tick);
@@ -1399,7 +1455,7 @@ export default {
       }
     },
     getUnitsProduced(newValue, oldValue) {
-      if (this.$refs.tick) {
+      if (this._tick) {
         this._tick.value = newValue;
       }
     },
