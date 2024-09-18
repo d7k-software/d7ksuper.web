@@ -1133,6 +1133,7 @@ export default {
     };
   },
   async mounted() {
+    console.log("girdi");
     await this.$store.dispatch("signalRStore/startPlcHub");
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");

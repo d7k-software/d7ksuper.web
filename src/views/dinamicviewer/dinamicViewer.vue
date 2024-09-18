@@ -944,6 +944,10 @@
       v-if="type == 0 && comp.key == 'KombineSatisSiparisi'"
       :comp="comp"
     />
+    <scada-bildirim
+      v-if="type == 0 && comp.key == 'ScadaBildirim'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -1061,7 +1065,10 @@ export default {
 
     // D7K Sayfaları
     //
-
+    "scada-bildirim": () =>
+      import(
+        /*webpackChunkName:"ScadaBildirim"*/ "../cusomview/ScadaBildirim.vue"
+      ),
     "ic-satinalma-talebi-listesi": () =>
       import(
         /*webpackChunkName:"IcSatinalmaSiparisiListesi"*/ "../cusomview/IcSatinalmaSiparisiListesi.vue"
