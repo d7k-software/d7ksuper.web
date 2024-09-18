@@ -355,18 +355,27 @@
                   border-radius: 5px;
                   color: white;
                   font-size: calc(1vw + 10px) !important;
+                  text-shadow: 0 2px 10px #000000;
                 "
               >
                 <span> Adet </span>
               </div>
-              <div ref="tick" class="tick w-full flex justify-center">
-                <div
-                  data-repeat="true"
-                  data-transform="arrive(9, .001) -> round -> pad('') -> split -> delay(rtl, 200, 250)"
-                  aria-hidden="true"
-                >
+              <!-- <div ref="tick" class="tick w-full flex justify-center">
+                <div data-repeat="true" aria-hidden="true">
                   <span data-view="flip"></span>
                 </div>
+              </div> -->
+              <div
+                class="w-full flex justify-center tick font-bold"
+                style="
+                  text-shadow: 0 2px 10px #000000;
+                  letter-spacing: 1vw;
+                  background: #333232;
+                  border-radius: 5px;
+                  color: white;
+                "
+              >
+                {{ getUnitsProduced }}
               </div>
             </div>
           </div>

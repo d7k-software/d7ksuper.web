@@ -535,7 +535,7 @@ export default {
       };
 
       if (logger && logger.state === "Connected") {
-        logger.invoke("LogMovement", move).then((response) => {});
+        logger.invoke("LogMovement", move, "Web").then((response) => {});
       }
     },
     async resetNewTicket({ commit }) {
