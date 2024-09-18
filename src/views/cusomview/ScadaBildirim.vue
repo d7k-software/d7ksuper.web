@@ -412,7 +412,7 @@
               </div>
               <div
                 class="flex square h-full flex-col p-4 cursor-pointer"
-                @click="setType"
+                @click="setType('stop')"
               >
                 <div
                   class="flex mt-4 text-center justify-center font-bold mb-2"
@@ -773,7 +773,7 @@
       <!-- Tezgah Detayları -->
 
       <!-- Duruşları Getir -->
-      <div class="p-8" v-if="getType == 'stop'" :key="'durus'">
+      <div class="p-8" v-if="getType == 'stop'" :key="'uus'">
         <duruslari-duzenle :tezgahKod="getSelectedStand" />
       </div>
       <!-- Duruşları Getir -->
