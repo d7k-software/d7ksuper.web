@@ -369,9 +369,7 @@ export default {
       Aralik: "tumu",
     };
   },
-  created() {
-    console.log("this.tezgahObject :>> ", this.tezgahObject);
-  },
+  created() {},
   watch: {
     tezgahObject() {
       if (this.tezgahObject != null) {

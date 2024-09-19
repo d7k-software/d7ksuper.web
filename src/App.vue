@@ -53,14 +53,14 @@ export default {
           ? (from = from.params.paramsId)
           : (from = from.name);
         const fromRoute = {
-          message: "Sayfa Kapandı",
+          event: 2,
           path: from,
         };
         this.$store.dispatch("signalRStore/updateCurrentLocation", fromRoute);
 
         to.params.paramsId ? (to = to.params.paramsId) : (to = to.name);
         const toRoute = {
-          message: "Sayfa Açıldı",
+          event: 1,
           path: to,
         };
         this.$store.dispatch("signalRStore/updateCurrentLocation", toRoute);
@@ -71,7 +71,7 @@ export default {
     handleVisibilityChange() {
       if (document.hidden) {
         const route = {
-          message: "Sayfa Kapandı",
+          event: 2,
           path: this.$route.params.paramsId
             ? this.$route.params.paramsId
             : this.$route.name,
@@ -80,7 +80,7 @@ export default {
       } else {
         // console.log("Sekme veya pencere ön planda.");
         const route = {
-          message: "Sayfa Açıldı",
+          event: 1,
           path: this.$route.params.paramsId
             ? this.$route.params.paramsId
             : this.$route.name,
@@ -92,8 +92,6 @@ export default {
       if (logger) {
         await this.$store.dispatch("signalRStore/getTraceId");
         let traceID = localStorage.getItem("traceID");
-
-        console.log("Current Trace ID:", traceID);
       }
     },
     onResize() {

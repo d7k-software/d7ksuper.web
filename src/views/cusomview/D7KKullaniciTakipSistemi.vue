@@ -46,6 +46,7 @@
       <template slot="thead">
         <vs-th> Tarih </vs-th>
         <vs-th> Saat </vs-th>
+        <vs-th> Hareket </vs-th>
         <vs-th> Konum </vs-th>
         <vs-th> TraceId </vs-th>
       </template>
@@ -68,12 +69,14 @@
               ).toLocaleTimeString("tr-TR")
             }}
           </vs-td>
-
-          <vs-td :data="data[indextr].username">
-            {{ data[indextr].message }}
+          <vs-td :data="data[indextr].event">
+            {{ data[indextr].event == "1" ? "Sayfa Açıldı" : "Sayfa Kapandı" }}
+          </vs-td>
+          <vs-td :data="data[indextr].pageName">
+            {{ data[indextr].pageName }}
           </vs-td>
 
-          <vs-td :data="data[indextr].id">
+          <vs-td :data="data[indextr].traceId">
             {{ data[indextr].traceId }}
           </vs-td>
         </vs-tr>
@@ -98,9 +101,10 @@ export default {
   components: {
     Datepicker,
   },
-  mounted() {
-    this.$store.dispatch("kullaniciTakipStore/getAllLog");
-    this.$store.dispatch("kullaniciTakipStore/getCompanyUsers");
+  async mounted() {
+    await this.$store.dispatch("kullaniciTakipStore/getAllLog");
+    await this.$store.dispatch("kullaniciTakipStore/getCompanyUsers");
+    await this.$store.dispatch("signalRStore/listenLog");
   },
   computed: {
     ...mapGetters("kullaniciTakipStore", ["getLogs", "getMyCompanyUsers"]),

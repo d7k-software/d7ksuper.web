@@ -948,6 +948,10 @@
       v-if="type == 0 && comp.key == 'ScadaBildirim'"
       :comp="comp"
     />
+    <kullanici-takip-sistemi
+      v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -1065,6 +1069,11 @@ export default {
 
     // D7K Sayfaları
     //
+    "kullanici-takip-sistemi": () =>
+      import(
+        /*webpackChunkName:"D7KKullaniciTakipSistemi"*/ "../cusomview/D7KKullaniciTakipSistemi.vue"
+      ),
+
     "scada-bildirim": () =>
       import(
         /*webpackChunkName:"ScadaBildirim"*/ "../cusomview/ScadaBildirim.vue"

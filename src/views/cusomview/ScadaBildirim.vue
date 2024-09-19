@@ -375,7 +375,7 @@
                   color: white;
                 "
               >
-                {{ getUnitsProduced }}
+                {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }}
               </div>
             </div>
           </div>
@@ -914,7 +914,7 @@ import apexChatData from "../dinamicviewer/apexChartData";
 import BarcodeCamera from "./camera/cameraComponent.vue";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
-import Tick from "@pqina/flip";
+// import Tick from "@pqina/flip";
 import "@pqina/flip/dist/flip.min.css";
 import durationSvg from "@/assets/images/duration_time.svg";
 import stopSvg from "@/assets/images/stoptime.svg";
@@ -1142,22 +1142,21 @@ export default {
     };
   },
   async mounted() {
-    console.log("girdi");
     await this.$store.dispatch("signalRStore/startPlcHub");
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");
     this.$store.dispatch("scadaBildirimStore/fetchJobOrders");
     if (this.getType == "plc") {
       this.$store.commit("scadaBildirimStore/resetUnitsProduced");
-      this.$nextTick(() => {
-        if (this.$refs.tick) {
-          this._tick = Tick.DOM.create(this.$refs.tick, {
-            value: this.getUnitsProduced,
-          });
-        } else {
-          console.error("this.$refs.tick bulunamadı.");
-        }
-      });
+      // this.$nextTick(() => {
+      //   if (this.$refs.tick) {
+      //     this._tick = Tick.DOM.create(this.$refs.tick, {
+      //       value: this.getUnitsProduced,
+      //     });
+      //   } else {
+      //     console.error("this.$refs.tick bulunamadı.");
+      //   }
+      // });
       this.$store.commit(
         "scadaBildirimStore/setSelectedStand",
         this.getSelectedStand
@@ -1180,7 +1179,6 @@ export default {
     }
   },
   destroyed() {
-    console.log("girdi :>> ");
     this.$store.dispatch("signalRStore/stopListeningPlc");
   },
   computed: {
@@ -1427,12 +1425,10 @@ export default {
       }
     },
     selectSection(selected) {
-      console.log("selected :>> ", selected);
       this.$store.commit("scadaBildirimStore/setStand", selected);
       this.$store.commit("scadaBildirimStore/setSelectedSection", selected);
     },
     selectStand(selected) {
-      console.log("selected :>> ", selected);
       this.$store.commit("scadaBildirimStore/setPlc", selected);
       this.$store.commit(
         "scadaBildirimStore/setSelectedStand",
@@ -1446,31 +1442,30 @@ export default {
       if (newValue == "stop" || newValue == "productionMove") {
       } else if (newValue == "plc") {
         this.$store.commit("scadaBildirimStore/resetUnitsProduced");
-        this.$nextTick(() => {
-          if (this.$refs.tick) {
-            this._tick = Tick.DOM.create(this.$refs.tick, {
-              value: this.getUnitsProduced,
-            });
-          } else {
-            console.error("this.$refs.tick bulunamadı.");
-          }
-        });
+        // this.$nextTick(() => {
+        //   if (this.$refs.tick) {
+        //     this._tick = Tick.DOM.create(this.$refs.tick, {
+        //       value: this.getUnitsProduced,
+        //     });
+        //   } else {
+        //     console.error("this.$refs.tick bulunamadı.");
+        //   }
+        // });
       } else {
         this.productName = "";
         this.productCode = 0;
-        Tick.DOM.destroy(this.$refs.tick);
+        // Tick.DOM.destroy(this.$refs.tick);
         this.$store.commit("scadaBildirimStore/resetData");
         this.$store.commit("scadaBildirimStore/resetSelectedBarcode");
         this.$store.dispatch("signalRStore/stopListeningPlc");
       }
     },
     getUnitsProduced(newValue, oldValue) {
-      if (this._tick) {
-        this._tick.value = newValue;
-      }
+      // if (this._tick) {
+      //   this._tick.value = newValue;
+      // }
     },
     getSelectedBarcode(newValue, oldValue) {
-      console.log("newValue :>> ", newValue);
       if (newValue !== oldValue && newValue !== "0") {
         this.$store
           .dispatch(

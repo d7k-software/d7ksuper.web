@@ -13,6 +13,9 @@ export default {
     setMyCompanyUsers(state, payload) {
       state.myCompanyUsers = payload;
     },
+    addLogs(state, payload) {
+      state.logs.push(payload);
+    },
   },
   getters: {
     getLogs(state) {

@@ -527,11 +527,12 @@ export default {
         });
     },
     async updateCurrentLocation({ commit }, route) {
-      const { message, path } = route;
+      const { event, path } = route;
       commit("updateRoute", route);
       const move = {
         TraceId: localStorage.getItem("traceID"),
-        Message: message + " " + path,
+        PageName: path,
+        Event: event,
       };
 
       if (logger && logger.state === "Connected") {
@@ -615,10 +616,22 @@ export default {
         .catch((err) => {
           console.log("err :>> ", err);
         });
-      dispatch("listenLog");
     },
     async listenLog({ commit }) {
-      logger.on("Logged", (data) => {});
+      console.log("logged");
+      logger.on("Logged", (data) => {
+        const payload = {
+          date: data.log.createdAt,
+          event: data.log.event,
+          message: null,
+          pageName: data.log.pageName,
+          platform: data.platform,
+          traceId: data.traceId,
+          user: data.user,
+        };
+        commit("kullaniciTakipStore/addLogs", payload, { root: true });
+        console.log("data :>> ", data);
+      });
     },
 
     async sendCycleTime({ rootState }, payload) {
@@ -635,7 +648,6 @@ export default {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
         (data) => {
-          console.log("data :>> ", data);
           const veri = {
             IS_EMRI: data.iS_EMRI_NO,
             CEVRIM_SURESI: data.cevriM_SUREI,
@@ -722,9 +734,11 @@ export default {
       );
     },
     async stopListeningPlc({ rootState }) {
-      plc.off(
-        `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${rootState.scadaBildirimStore.selectedStand}_PLC_DATA`
-      );
+      if (rootState.scadaBildirimStore.selectedSection.PLC_KOD) {
+        plc.off(
+          `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${rootState.scadaBildirimStore.selectedStand}_PLC_DATA`
+        );
+      }
     },
     async sendProductionQuantity({ rootState }, payload) {
       const { barcode, productionQuantity, plcCode } = payload;
