@@ -648,6 +648,7 @@ export default {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
         (data) => {
+          console.log("data :>> ", data);
           const veri = {
             IS_EMRI: data.iS_EMRI_NO,
             CEVRIM_SURESI: data.cevriM_SUREI,
