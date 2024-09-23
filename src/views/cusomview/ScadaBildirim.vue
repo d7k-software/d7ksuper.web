@@ -1277,7 +1277,7 @@ export default {
         const resolveTime = {
           first: "00",
           firstText: "SAAT",
-          second: String(minutes).padStart(2, "0"),
+          second: "00",
           secondText: "DAKİKA",
           third: formattedNum,
           thirdText: "SANİYE",
