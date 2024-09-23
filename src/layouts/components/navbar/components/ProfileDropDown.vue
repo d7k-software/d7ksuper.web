@@ -87,6 +87,7 @@ export default {
       localStorage.removeItem("RoleSetting");
       localStorage.removeItem("secilenFirmaKeyi");
       localStorage.removeItem("isAgent");
+      localStorage.removeItem("D7kB2bMenus");
       this.$router.push("/pages/login").catch(() => {});
       this.$store.dispatch("signalRStore/resetState");
     },

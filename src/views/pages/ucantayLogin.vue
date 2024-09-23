@@ -446,8 +446,13 @@ export default {
           localStorage.setItem("RoleSetting", response.data);
 
           var menuResponse = await this.$http.get(
-            "v1/User/NewGetMyMenus?platformId=1&roleId=" + uData.roleId
+            "v1/User/NewGetMyMenus?platformId=3&roleId=" + uData.roleId
           );
+          this.$store.dispatch(
+            "b2bMenuStore/setB2bMenus",
+            menuResponse.data.data
+          );
+          console.log("menuResponse :>> ", menuResponse);
           var menu = menuResponse.data.data;
 
           localStorage.setItem("UserMenu", JSON.stringify(menu));
