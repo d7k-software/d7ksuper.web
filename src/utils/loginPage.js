@@ -1,6 +1,6 @@
 const b2bList = [
   {
-    name: "UçantayB2b",
+    name: "UcantayB2b",
     path: "b2b.ucantay.com",
     localPath: "/b2bUcantayLogin",
     loginPage: "/pages/ucantayLogin",

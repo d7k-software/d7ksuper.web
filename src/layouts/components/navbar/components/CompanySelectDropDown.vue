@@ -216,7 +216,7 @@ export default {
 
           const uData = JSON.parse(localStorage.getItem("UserData"));
           var menuResponse = await this.$http.get(
-            "v1/User/NewGetMyMenus?platformId=3&roleId=" + uData.roleId
+            "v1/User/NewGetMyMenus?platformId=1&roleId=" + uData.roleId
           );
           var menu = menuResponse.data.data;
 

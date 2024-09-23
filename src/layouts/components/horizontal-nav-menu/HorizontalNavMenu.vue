@@ -7,13 +7,24 @@
       >
         <div ref="box" class="w-full">
           <ul class="menu-items flex flex-wrap w-full items-center">
+            <li>
+              <div class="menu-link">
+                <h-nav-menu-item
+                  class="relative py-4 cursor-pointer"
+                  :to="{ name: 'home' }"
+                  :icon="'HomeIcon'"
+                >
+                  <span class="truncate">ANASAYFA</span>
+                  <!-- <vs-chip v-if="item.tag">{{ item.tag }}</vs-chip> -->
+                </h-nav-menu-item>
+              </div>
+            </li>
             <li
               class="menu-item"
               v-for="(item, index) in navMenuItems"
               :key="index"
               :class="{ 'mr-2': !(navMenuItems.length === index + 1) }"
             >
-              <!-- If header -->
               <template v-if="item.header">
                 <h-nav-menu-header
                   :header="item"
@@ -21,7 +32,6 @@
                 />
               </template>
 
-              <!-- If it's group -->
               <template v-else-if="item.submenu">
                 <h-nav-menu-group
                   class="menu-group relative py-4"
@@ -33,7 +43,6 @@
                 />
               </template>
 
-              <!-- If it's link -->
               <div v-else-if="item.url" class="menu-link">
                 <h-nav-menu-item
                   class="relative py-4 cursor-pointer"
@@ -51,6 +60,24 @@
                 </h-nav-menu-item>
               </div>
             </li>
+            <li v-for="(item, index) in getB2bMenus" :key="index + 'b2bMenus'">
+              <div class="menu-link">
+                <h-nav-menu-item
+                  class="relative py-4 cursor-pointer"
+                  :to="item.slug !== 'external' ? '/Modules/' + item.key : null"
+                  :href="
+                    item.slug !== 'external' ? '/Modules/' + item.key : null
+                  "
+                  :icon="item.icon || 'HomeIcon'"
+                  :target="item.target"
+                  :isDisabled="item.isDisabled"
+                  :slug="item.slug"
+                >
+                  <span class="truncate">{{ item.name.toUpperCase() }}</span>
+                  <!-- <vs-chip v-if="item.tag">{{ item.tag }}</vs-chip> -->
+                </h-nav-menu-item>
+              </div>
+            </li>
           </ul>
         </div>
       </vs-navbar>
@@ -62,6 +89,7 @@
 import HNavMenuGroup from "./HorizontalNavMenuGroup.vue";
 import HNavMenuHeader from "./HorizontalNavMenuHeader.vue";
 import HNavMenuItem from "./HorizontalNavMenuItem.vue";
+import { mapGetters } from "vuex";
 
 export default {
   data() {
@@ -82,6 +110,7 @@ export default {
     navbarColor() {
       return this.$store.state.theme === "dark" ? "#10163a" : "#fff";
     },
+    ...mapGetters("b2bMenuStore", ["getB2bMenus"]),
   },
 
   methods: {
