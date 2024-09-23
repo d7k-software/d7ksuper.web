@@ -4,8 +4,12 @@
 
 import Vue from "vue";
 import Router from "vue-router";
+import b2bList from "./utils/loginPage";
 
 Vue.use(Router);
+const currentDomain = window.location.hostname;
+const currentPath = window.location.pathname;
+const isLocalhost = currentDomain === "localhost";
 
 const router = new Router({
   mode: "history",
@@ -512,6 +516,18 @@ const router = new Router({
   ],
 });
 
+const newPath = b2bList.find(
+  (b2b) => b2b.path == currentDomain || b2b.localPath == currentPath
+);
+console.log("newPath :>> ", newPath);
+if (newPath) {
+  router.addRoute({
+    path: isLocalhost ? newPath.localPath : newPath.loginPage, // Dinamik olarak path ekleniyor
+    component: newPath.component, // İlgili component
+    name: newPath.name, // Rota ismi
+  });
+}
+
 router.afterEach(() => {
   // Remove initial loading
 
@@ -529,13 +545,18 @@ router.beforeEach((to, from, next) => {
       to.name == "page-login" ||
       to.name == "page-forgot-password" ||
       to.name == "page-register" ||
-      to.name == "page-reset-password"
+      to.name == "page-reset-password" ||
+      (newPath && to.name == newPath.name)
     ) {
       if (userToken == null) next();
       else next("/");
     } else {
       if (userToken == null) {
-        next("/pages/login");
+        if (newPath) {
+          next({ name: newPath.name });
+        } else {
+          next("/pages/login");
+        }
       } else {
         if (to.name === "customer_support") {
           var isAgent = localStorage.getItem("isAgent");

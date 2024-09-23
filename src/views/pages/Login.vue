@@ -446,7 +446,7 @@ export default {
           localStorage.setItem("RoleSetting", response.data);
 
           var menuResponse = await this.$http.get(
-            "v1/User/GetMyMenus?roleId=" + uData.roleId
+            "v1/User/NewGetMyMenus?platformId=1&roleId=" + uData.roleId
           );
           var menu = menuResponse.data.data;
 
