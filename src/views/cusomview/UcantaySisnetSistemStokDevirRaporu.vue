@@ -79,9 +79,9 @@
           alignment="center"
           data-field="PIYASAOZEL"
           :allow-editing="false"
-          cell-template="writerowcell"
         />
-        <template #writerowcell="{ data }">
+        <!-- <template #writerowcell="{ data }">
+          cell-template="writerowcell"
           <div>
             {{
             data.data.KOD2 +
@@ -93,7 +93,7 @@
             data.data.KOD5
             }}
           </div>
-        </template>
+        </template>-->
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
 
         <DxColumn caption="Stoklar" alignment="center">
@@ -177,7 +177,7 @@
           alignment="center"
           data-type="number"
           data-field="NOKTASAYISI"
-          caption="Satış Nokta Sayısı"
+          caption="S.S. Nokta Sayısı 90 Gün"
           :allow-editing="false"
           :visible="true"
           :allow-filtering="false"
@@ -931,6 +931,10 @@ export default {
         or.NOKTASAYISI = rekrarReq.length;
       });
       ozelLoading.close();
+      satirlar.forEach(
+        s =>
+          (s.PIYASAOZEL = s.KOD2 + " " + s.KOD3 + " " + s.KOD4 + " " + s.KOD5)
+      );
 
       this.dataSource = satirlar;
 
