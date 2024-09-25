@@ -4,12 +4,13 @@
 
 import Vue from "vue";
 import Router from "vue-router";
-import b2bList from "./utils/loginPage";
+import domainList from "./utils/loginPage";
 
 Vue.use(Router);
 const currentDomain = window.location.hostname;
 const currentPath = window.location.pathname;
 const isLocalhost = currentDomain === "localhost";
+console.log("currentDomain :>> ", currentDomain);
 
 const router = new Router({
   mode: "history",
@@ -99,6 +100,17 @@ const router = new Router({
               /*webpackChunkName:"CustomComponentPage"*/ "./views/CustomComponentPage.vue"
             ),
         },
+        // {
+        //   path: "/B2b/:paramsId",
+        //   props: (route) => ({
+        //     paramsId: route.params.paramsId,
+        //     secondParams: "b2b",
+        //   }),
+        //   component: () =>
+        //     import(
+        //       /*webpackChunkName:"CustomComponentPage2"*/ "./views/CustomComponentPage.vue"
+        //     ),
+        // },
         //system logs
         {
           path: "/system/logs",
@@ -516,11 +528,12 @@ const router = new Router({
   ],
 });
 
-const newPath = b2bList.find(
-  (b2b) => b2b.path == currentDomain || b2b.localPath == currentPath
+const newPath = domainList.find(
+  (domain) => domain.path == currentDomain || domain.localPath == currentPath
 );
-console.log("newPath :>> ", newPath);
+
 if (newPath) {
+  console.log(newPath);
   router.addRoute({
     path: isLocalhost ? newPath.localPath : newPath.loginPage, // Dinamik olarak path ekleniyor
     component: newPath.component, // İlgili component
@@ -540,16 +553,18 @@ router.afterEach(() => {
 router.beforeEach((to, from, next) => {
   if (to.name != "m-stock") {
     var userToken = localStorage.getItem("UserToken");
-
-    if (
+    if (newPath && to.name == "page-login") {
+      next({ name: newPath.name });
+    } else if (
       to.name == "page-login" ||
       to.name == "page-forgot-password" ||
       to.name == "page-register" ||
       to.name == "page-reset-password" ||
       (newPath && to.name == newPath.name)
     ) {
-      if (userToken == null) next();
-      else next("/");
+      if (userToken == null) {
+        next();
+      } else next("/");
     } else {
       if (userToken == null) {
         if (newPath) {

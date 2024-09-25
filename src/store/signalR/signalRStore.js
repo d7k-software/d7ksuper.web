@@ -409,7 +409,7 @@ export default {
         })
         .catch((error) => {});
     },
-    async hubStarts({ state, dispatch }) {
+    async hubStarts({ commit, state, dispatch }) {
       await userTrackerHub(state.signalRToken);
       await customerSupportHub(state.signalRToken);
       await loggerHub(state.signalRToken);

@@ -5,10 +5,13 @@
         title-color="primary"
         style="z-index: 6 !important; background-color: white !important"
       >
-        <fullscreen :fullscreen.sync="fullscreen" style="background-color: white !important">
+        <fullscreen
+          :fullscreen.sync="fullscreen"
+          style="background-color: white !important"
+        >
           <vs-button
             type="flat"
-            style="margin-bottom: -30px !important;padding:0px !important"
+            style="margin-bottom: -30px !important; padding: 0px !important"
             color="primary"
             icon="fullscreen"
             @click="toggleFullscreen"
@@ -37,9 +40,7 @@
 
             <tab-content
               :title="component.name"
-              v-for="component in active_pages.components.filter(
-            (x) => x.componentType != 8 && x.componentType != 9
-          )"
+              v-for="component in getActivePages()"
               :key="component.key"
               :icon="component.key"
               class="mb-5"
@@ -79,25 +80,25 @@ export default {
     FormWizard,
     TabContent,
     OzelTab,
-    OzelSihirbaz
+    OzelSihirbaz,
   },
   data() {
     return {
       reRender: true,
       active_pages: {
         caption: "",
-        components: []
+        components: [],
       },
       components: [],
       fullscreen: false,
       isFullscreen: true,
-      classFull: ""
+      classFull: "",
     };
   },
   metaInfo() {
     return {
       title: this.active_pages.caption,
-      subTitle: this.active_pages.caption
+      subTitle: this.active_pages.caption,
     };
   },
   methods: {
@@ -119,17 +120,33 @@ export default {
     },
     getData() {
       var menus = JSON.parse(localStorage.getItem("UserMenu"));
-      var mapped = [];
-      menus.forEach(menu => {
-        mapped.push(...menu.pages);
+      var extractMenus = JSON.parse(localStorage.getItem("D7kExtractMenus"));
+
+      extractMenus.forEach((extractMenu) => {
+        menus.push(extractMenu);
       });
+      console.log("menus :>> ", menus);
+
+      var mapped = [];
+      menus.forEach((menu) => {
+        if (menu.pages) {
+          mapped.push(...menu.pages);
+        } else {
+          mapped.push(menu);
+        }
+      });
+      console.log("mapped :>> ", mapped);
 
       var params_id = this.$route.params.paramsId;
-      this.active_pages = mapped.filter(x => x.key == params_id)[0];
+      console.log("params_id :>> ", params_id);
+
+      this.active_pages = mapped.filter((x) => {
+        return x.key == params_id;
+      })[0];
 
       if (this.active_pages == null) {
         this.$router.push({
-          name: "page-error-403"
+          name: "page-error-403",
         });
       }
       //this.metaInfo(this.active_pages.caption);
@@ -145,7 +162,7 @@ export default {
     navigateToTabHard(index) {
       var wizard = this.$refs.sihirbaz;
       wizard.changeTab(wizard.activeTabIndex, index);
-    }
+    },
   },
   mounted() {
     var wizard = this.$refs.sihirbaz;
@@ -155,7 +172,7 @@ export default {
     this.getData();
     var self = this;
     //emitter.emit("SayfaDegis",1)
-    emitter.on("SayfaDegis", function(index) {
+    emitter.on("SayfaDegis", function (index) {
       self.navigateToTabHard(index);
     });
   },
@@ -166,8 +183,23 @@ export default {
       this.$nextTick(() => {
         this.reRender = true;
       });
-    }
-  }
+    },
+  },
+  computed: {
+    getActivePages() {
+      return () => {
+        if (this.active_pages.components) {
+          console.log("burada");
+          return this.active_pages.components.filter(
+            (x) => x.componentType != 8 && x.componentType != 9
+          );
+        } else {
+          console.log("this.active_pages :>> ", this.active_pages);
+          return [this.active_pages];
+        }
+      };
+    },
+  },
 };
 </script>
 <style>

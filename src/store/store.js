@@ -22,6 +22,7 @@ import kullaniciTakipStore from "./D7KKullaniciTaklipSistemi/kullaniciTakipStore
 import sikayetVeOneriStore from "./B2bSikayetVeOneri/sikayetVeOneriStore";
 import scadaBildirimStore from "./ScadaBildirim/scadaBildirimStore";
 import b2bMenuStore from "./B2bMenuStore/b2bMenuStore";
+import checkPlatformStore from "./CheckPlatform/checkPlatformStore";
 
 Vue.use(Vuex);
 
@@ -40,6 +41,7 @@ export default new Vuex.Store({
     sikayetVeOneriStore,
     scadaBildirimStore,
     b2bMenuStore,
+    checkPlatformStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

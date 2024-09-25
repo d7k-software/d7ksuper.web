@@ -28,14 +28,12 @@
     >
       <vs-icon v-if="!featherIcon" :icon-pack="iconPack" :icon="icon" />
       <feather-icon v-else :class="iconClasses" :icon="icon" />
-
       <slot />
     </router-link>
 
     <a v-else :target="target" :href="href" class="nav-link flex items-center">
       <vs-icon v-if="!featherIcon" :icon-pack="iconPack" :icon="icon" />
       <feather-icon v-else :class="iconClasses" :icon="icon" />
-
       <slot />
     </a>
   </div>

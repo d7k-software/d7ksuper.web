@@ -148,7 +148,6 @@ export default {
     },
   },
   async mounted() {
-    console.log("object :>> ", window.location.href);
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
     this.onResize();
     this.$store.dispatch(

@@ -201,11 +201,13 @@ export default {
       this.$store.dispatch("signalRStore/fetchPlcToken", {
         email: this.email.trim(),
         password: this.password.trim(),
+        platformId: 11,
       });
       this.$http
-        .post("v1/Account/Authenticate", {
+        .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
           password: this.password.trim(),
+          platformId: 11,
         })
         .then((data) => {
           if (
@@ -248,10 +250,21 @@ export default {
                 name: "home",
               });
             } else {
-              this.companies = data.data.data.companies;
-              this.$vs.loading.close();
-              this.token = data.data.data.jwToken;
-              this.popupActive = true;
+              if (data.data.data.companies.length > 1) {
+                this.companies = data.data.data.companies;
+                this.$vs.loading.close();
+                this.token = data.data.data.jwToken;
+                this.popupActive = true;
+              } else {
+                this.$vs.loading.close();
+                this.companies = data.data.data.companies;
+                this.token = data.data.data.jwToken;
+
+                this.selectedFirm(
+                  data.data.data.companies[0].id,
+                  data.data.data.companies[0].caption
+                );
+              }
             }
           }
         })
@@ -265,9 +278,10 @@ export default {
     },
     okSms() {
       this.$http
-        .post("v1/Account/Authenticate", {
+        .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
           password: this.password,
+          platformId: 11,
           smsCode: this.smsCode,
         })
         .then((data) => {
@@ -345,9 +359,10 @@ export default {
       }
     },
     TryCode() {
-      this.$http.post("v1/Account/Authenticate", {
+      this.$http.post("v1/Account/NewAuthenticate", {
         email: this.tempEmail,
         password: this.tempPassword,
+        platformId: 11,
       });
       notify("Kodunuz gönderildi.", "success", 1500);
     },
@@ -446,16 +461,41 @@ export default {
           localStorage.setItem("RoleSetting", response.data);
 
           var menuResponse = await this.$http.get(
-            "v1/User/NewGetMyMenus?platformId=3&roleId=" + uData.roleId
+            "v1/User/NewGetMyMenus?platformId=11&roleId=" + uData.roleId
           );
           this.$store.dispatch(
             "b2bMenuStore/setB2bMenus",
             menuResponse.data.data
           );
-          console.log("menuResponse :>> ", menuResponse);
           var menu = menuResponse.data.data;
+          var extractMenus = [];
 
+          menu = menu.filter((item) => {
+            item.pages = item.pages.filter((pages) => {
+              pages.components = pages.components.filter((components) => {
+                if (components.isMenu == true) {
+                  console.log(components);
+                  extractMenus.push({
+                    url: "/Modules/" + components.key,
+                    name: components.name.toUpperCase(),
+                    slug: components.key,
+                    icon: "HomeIcon",
+                    key: components.key,
+                    caption: components.name.toUpperCase(),
+                    componentType: components.componentType,
+                    endPoint: components.endPoint,
+                  });
+                  return false;
+                }
+                return true;
+              });
+
+              return pages.components.length > 0 ? true : false;
+            });
+            return item.pages.length > 0 ? true : false;
+          });
           localStorage.setItem("UserMenu", JSON.stringify(menu));
+          localStorage.setItem("D7kExtractMenus", JSON.stringify(extractMenus));
 
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +

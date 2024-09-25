@@ -1,0 +1,38 @@
+function checkPlatform(store) {
+  const currentDomain = window.location.hostname;
+  const currentPath = window.location.pathname;
+  var payload = {
+    currentDomain: currentDomain,
+    currentPath: currentPath,
+  };
+
+  store.dispatch("checkPlatformStore/checkPlatform", payload);
+  const platform = store.getters["checkPlatformStore/getPlatformId"];
+
+  return { platform: platform };
+}
+
+const isLocalhost = window.location.hostname === "localhost";
+const allPlatforms = [
+  {
+    name: "B2B Uçantay",
+    domain: "b2b.ucantay.com",
+  },
+  {
+    name: "D7K Panel",
+    domain: "panel.d7ksuper.com",
+  },
+  {
+    name: "Dev D7K Panel",
+    domain: "dev-panel.d7ksuper.com",
+  },
+];
+function getSelectedPlatform() {
+  if (isLocalhost) {
+    return localStorage.getItem("selectedPlatform");
+  } else {
+    return null;
+  }
+}
+
+export { checkPlatform, allPlatforms, isLocalhost, getSelectedPlatform };

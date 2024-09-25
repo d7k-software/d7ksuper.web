@@ -48,10 +48,25 @@
                       >Şifremi Unuttum</router-link
                     >
                   </div>
+                  <div
+                    class="flex flex-wrap justify-between mb-3"
+                    v-if="isLocalhost"
+                  >
+                    <!-- <vs-button type="border">Register</vs-button> -->
+                    <vs-select label="Platform Seç" v-model="selectedPlatform">
+                      <vs-select-item
+                        :key="index"
+                        :value="item.domain"
+                        :text="item.name"
+                        v-for="(item, index) in allPlatforms"
+                      />
+                    </vs-select>
+                  </div>
                   <div class="flex flex-wrap justify-between mb-3">
                     <!-- <vs-button type="border">Register</vs-button> -->
                     <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
                   </div>
+
                   <div
                     class="social-login-buttons flex flex-wrap items-center mt-4"
                   ></div>
@@ -163,6 +178,12 @@
 import axios from "axios";
 import notify from "devextreme/ui/notify";
 import { baseURL } from "../../productionStatus";
+import { mapGetters } from "vuex";
+import {
+  checkPlatform,
+  isLocalhost,
+  allPlatforms,
+} from "../../utils/checkPlatform";
 export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
@@ -183,6 +204,10 @@ export default {
       smsCode: "",
       tempEmail: "",
       tempPassword: "",
+
+      platformId: checkPlatform(this.$store).platform,
+      allPlatforms: allPlatforms,
+      isLocalhost: isLocalhost,
     };
   },
   metaInfo() {
@@ -203,9 +228,10 @@ export default {
         password: this.password.trim(),
       });
       this.$http
-        .post("v1/Account/Authenticate", {
+        .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
           password: this.password.trim(),
+          PlatformId: this.platformId,
         })
         .then((data) => {
           if (
@@ -248,10 +274,21 @@ export default {
                 name: "home",
               });
             } else {
-              this.companies = data.data.data.companies;
-              this.$vs.loading.close();
-              this.token = data.data.data.jwToken;
-              this.popupActive = true;
+              if (data.data.data.companies.length > 1) {
+                this.companies = data.data.data.companies;
+                this.$vs.loading.close();
+                this.token = data.data.data.jwToken;
+                this.popupActive = true;
+              } else {
+                this.$vs.loading.close();
+                this.companies = data.data.data.companies;
+                this.token = data.data.data.jwToken;
+
+                this.selectedFirm(
+                  data.data.data.companies[0].id,
+                  data.data.data.companies[0].caption
+                );
+              }
             }
           }
         })
@@ -265,10 +302,11 @@ export default {
     },
     okSms() {
       this.$http
-        .post("v1/Account/Authenticate", {
+        .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
           password: this.password,
           smsCode: this.smsCode,
+          PlatformId: this.platformId,
         })
         .then((data) => {
           if (data.data.data.isActive === false) {
@@ -345,9 +383,10 @@ export default {
       }
     },
     TryCode() {
-      this.$http.post("v1/Account/Authenticate", {
+      this.$http.post("v1/Account/NewAuthenticate", {
         email: this.tempEmail,
         password: this.tempPassword,
+        PlatformId: this.platformId,
       });
       notify("Kodunuz gönderildi.", "success", 1500);
     },
@@ -375,6 +414,7 @@ export default {
             response.data.data.jwToken
           );
           this.$store.dispatch("signalRStore/getAllAgents");
+
           localStorage.setItem(
             "secilenFirmaKeyi",
             this.companies.filter((s) => s.id == firmId)[0].companyKey
@@ -446,11 +486,39 @@ export default {
           localStorage.setItem("RoleSetting", response.data);
 
           var menuResponse = await this.$http.get(
-            "v1/User/NewGetMyMenus?platformId=1&roleId=" + uData.roleId
+            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
+              uData.roleId
           );
           var menu = menuResponse.data.data;
 
+          var extractMenus = [];
+
+          menu = menu.filter((item) => {
+            item.pages = item.pages.filter((pages) => {
+              pages.components = pages.components.filter((components) => {
+                if (components.isMenu == true) {
+                  console.log(components);
+                  extractMenus.push({
+                    url: "/Modules/" + components.key,
+                    name: components.name.toUpperCase(),
+                    slug: components.key,
+                    icon: "HomeIcon",
+                    key: components.key,
+                    caption: components.name.toUpperCase(),
+                    componentType: components.componentType,
+                    endPoint: components.endPoint,
+                  });
+                  return false;
+                }
+                return true;
+              });
+
+              return pages.components.length > 0 ? true : false;
+            });
+            return item.pages.length > 0 ? true : false;
+          });
           localStorage.setItem("UserMenu", JSON.stringify(menu));
+          localStorage.setItem("D7kExtractMenus", JSON.stringify(extractMenus));
 
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +
@@ -485,6 +553,24 @@ export default {
           this.errorMessage = error.message;
           notify(error, "error", 1500);
         });
+    },
+  },
+  mounted() {},
+  watch: {
+    selectedPlatform(value) {
+      console.log("object :>> ", checkPlatform(this.$store, value).platform);
+      this.platformId = checkPlatform(this.$store).platform;
+    },
+  },
+  computed: {
+    ...mapGetters("checkPlatformStore", ["getSelectedPlatform"]),
+    selectedPlatform: {
+      get() {
+        return this.getSelectedPlatform;
+      },
+      set(value) {
+        this.$store.commit("checkPlatformStore/setselectedPlatform", value);
+      },
     },
   },
 };

@@ -216,11 +216,37 @@ export default {
 
           const uData = JSON.parse(localStorage.getItem("UserData"));
           var menuResponse = await this.$http.get(
-            "v1/User/NewGetMyMenus?platformId=1&roleId=" + uData.roleId
+            `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
+              uData.roleId
           );
           var menu = menuResponse.data.data;
+          var extractMenus = [];
 
+          menu = menu.filter((item) => {
+            item.pages = item.pages.filter((pages) => {
+              pages.components = pages.components.filter((components) => {
+                if (components.isMenu == true) {
+                  extractMenus.push({
+                    url: "/Modules/" + components.key,
+                    name: components.name.toUpperCase(),
+                    slug: components.key,
+                    icon: "HomeIcon",
+                    key: components.key,
+                    caption: components.name.toUpperCase(),
+                    componentType: components.componentType,
+                    endPoint: components.endPoint,
+                  });
+                  return false;
+                }
+                return true;
+              });
+
+              return pages.components.length > 0 ? true : false;
+            });
+            return item.pages.length > 0 ? true : false;
+          });
           localStorage.setItem("UserMenu", JSON.stringify(menu));
+          localStorage.setItem("D7kExtractMenus", JSON.stringify(extractMenus));
 
           this.$vs.loading.close();
           location.reload();
