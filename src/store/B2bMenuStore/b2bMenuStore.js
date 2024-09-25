@@ -14,20 +14,22 @@ export default {
   },
   actions: {
     setB2bMenus({ commit }, data) {
-      if (!localStorage.getItem("D7kB2bMenus")) {
-        console.log("girdi");
-        let setMenus = [];
-        data.forEach((topMenu) => {
-          topMenu.pages.forEach((pages) => {
-            const menus = pages.components.filter((menu) => {
-              return menu.isMenu == true;
-            });
-            menus.forEach((item) => setMenus.push(item));
-          });
-        });
-        localStorage.setItem("D7kB2bMenus", JSON.stringify(setMenus));
-        setMenus.forEach((menus) => commit("filterB2bMenus", menus));
-      }
+      // if (!localStorage.getItem("D7kB2bMenus")) {
+      //   console.log("girdi");
+      //   let setMenus = [];
+      //   data.forEach((topMenu) => {
+      //     topMenu.pages.forEach((pages) => {
+      //       const menus = pages.components.filter((menu) => {
+      //         return menu.isMenu == true;
+      //       });
+      //       menus.forEach((item) => setMenus.push(item));
+      //     });
+      //   });
+      //   setMenus.forEach((menus, index) => {
+      //     menus.pageId = index;
+      //     commit("filterB2bMenus", menus);
+      //   });
+      // }
     },
   },
 };

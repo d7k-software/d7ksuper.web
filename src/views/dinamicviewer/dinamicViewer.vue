@@ -1,9 +1,5 @@
 <template>
   <div>
-    <crm-added
-      v-if="type == 0 && page != null && page.includes('GetSalesActivities')"
-    />
-
     <grp-added
       v-if="type == 0 && page != null && page.includes('GetGraphics')"
     ></grp-added>
@@ -31,6 +27,7 @@
       :url="url"
       :comp="comp"
     ></dinamic-table>
+    {{ tasinacakveri }}
     <dinamic-master-table
       v-if="type == 6"
       :tasinacakveri="tasinacakveri"
@@ -88,6 +85,7 @@
     ></iadeUygunsuzluklari-List>
 
     <!-- YELDA TEKSTİL -->
+
     <tex-cariKartTanimlari
       :tasinacakveri="tasinacakveri"
       v-if="type == 0 && comp.key == 'TexCariKartTanimlari'"
@@ -930,12 +928,6 @@
       :comp="comp"
     />
 
-    <!-- B2B Sayfaları  -->
-    <b2b-kullanici-duzenle
-      v-if="type == 0 && comp.key == 'B2BKullanicilar'"
-      :comp="comp"
-    />
-
     <ongoru-listele-olustur
       v-if="type == 0 && comp.key == 'OngoruListeleOlustur'"
       :comp="comp"
@@ -950,6 +942,18 @@
     />
     <kullanici-takip-sistemi
       v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
+      :comp="comp"
+    />
+    <!-- B2B Sayfaları  -->
+    <b2b-kullanici-duzenle
+      v-if="type == 0 && comp.key == 'B2BKullanicilar'"
+      :comp="comp"
+    />
+    <b2b-urunler v-if="type == 0 && comp.key == 'urunler'" :comp="comp" />
+    <b2b-cari-hesap v-if="type == 0 && comp.key == 'cariHesap'" :comp="comp" />
+
+    <crm-added
+      v-if="type == 0 && comp.key == 'AddSalesActivity'"
       :comp="comp"
     />
   </div>
@@ -1061,12 +1065,6 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 
 export default {
   components: {
-    // B2B Sayfaları
-    "b2b-kullanici-duzenle": () =>
-      import(
-        /*webpackChunkName:"B2BKullanicilar"*/ "../b2bpages/B2BKullanicilar.vue"
-      ),
-
     // D7K Sayfaları
     //
     "kullanici-takip-sistemi": () =>
@@ -1630,6 +1628,25 @@ export default {
         /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
         "../cusomview/KombineSatisSiparisi.vue"
       ),
+
+    // b2b Sayfaları
+
+    "b2b-kullanici-duzenle": () =>
+      import(
+        /*webpackChunkName:"B2BKullanicilar"*/ "../b2bpages/B2BKullanicilar.vue"
+      ),
+
+    "b2b-urunler": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/urunler.vue"
+      ),
+    "b2b-cari-hesap": () =>
+      import(
+        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
+        "../cusomview/cariHesap.vue"
+      ),
+
     //Barkod temelli ekleme yapmıyoruz ki
     "barkod-temelli": BarkodTemelli,
 
@@ -1754,6 +1771,7 @@ export default {
     };
   },
   created() {
+
     this.page = this.$route.params.paramsId;
     var uData = JSON.parse(localStorage.getItem("UserData"));
     //sadece menü bazında

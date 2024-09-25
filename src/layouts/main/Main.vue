@@ -196,6 +196,7 @@ import themeConfig from "@/../themeConfig.js";
 import VNavMenu from "@/layouts/components/vertical-nav-menu/VerticalNavMenu.vue";
 import VueResizeObserver from "vue-resize-observer";
 import { mapGetters } from "vuex/dist/vuex.common.js";
+import { checkPlatform } from "../../utils/checkPlatform";
 export default {
   components: {
     BackToTop,
@@ -333,7 +334,9 @@ export default {
       }
     },
   },
-
+  mounted() {
+    checkPlatform(this.$store);
+  },
   async created() {
     const color =
       this.navbarColor === "#fff" && this.isThemeDark
@@ -343,7 +346,9 @@ export default {
     this.setNavMenuVisibility(this.$store.state.mainLayoutType);
     var user = JSON.parse(localStorage.getItem("UserData"));
     var menu = JSON.parse(localStorage.getItem("UserMenu"));
+    var extractMenus = JSON.parse(localStorage.getItem("D7kExtractMenus"));
     var returnedMenu = [];
+
     var menu_home = {
       url: "/",
       name: "ANA SAYFA",
@@ -351,7 +356,11 @@ export default {
       icon: "HomeIcon",
     };
     returnedMenu.push(menu_home);
+
     if (menu != null) {
+      extractMenus.forEach((extractMenu) => {
+        returnedMenu.push(extractMenu);
+      });
       menu.forEach((x) => {
         var menu_added = {
           header: x.caption,

@@ -7,18 +7,6 @@
       >
         <div ref="box" class="w-full">
           <ul class="menu-items flex flex-wrap w-full items-center">
-            <li>
-              <div class="menu-link">
-                <h-nav-menu-item
-                  class="relative py-4 cursor-pointer"
-                  :to="{ name: 'home' }"
-                  :icon="'HomeIcon'"
-                >
-                  <span class="truncate">ANASAYFA</span>
-                  <!-- <vs-chip v-if="item.tag">{{ item.tag }}</vs-chip> -->
-                </h-nav-menu-item>
-              </div>
-            </li>
             <li
               class="menu-item"
               v-for="(item, index) in navMenuItems"
@@ -47,7 +35,6 @@
                 <h-nav-menu-item
                   class="relative py-4 cursor-pointer"
                   :to="item.slug !== 'external' ? item.url : null"
-                  :href="item.slug === 'external' ? item.url : null"
                   :icon="item.icon"
                   :target="item.target"
                   :isDisabled="item.isDisabled"
@@ -57,24 +44,6 @@
                   <vs-chip :color="item.tagColor" v-if="item.tag">{{
                     item.tag
                   }}</vs-chip>
-                </h-nav-menu-item>
-              </div>
-            </li>
-            <li v-for="(item, index) in getB2bMenus" :key="index + 'b2bMenus'">
-              <div class="menu-link">
-                <h-nav-menu-item
-                  class="relative py-4 cursor-pointer"
-                  :to="item.slug !== 'external' ? '/Modules/' + item.key : null"
-                  :href="
-                    item.slug !== 'external' ? '/Modules/' + item.key : null
-                  "
-                  :icon="item.icon || 'HomeIcon'"
-                  :target="item.target"
-                  :isDisabled="item.isDisabled"
-                  :slug="item.slug"
-                >
-                  <span class="truncate">{{ item.name.toUpperCase() }}</span>
-                  <!-- <vs-chip v-if="item.tag">{{ item.tag }}</vs-chip> -->
                 </h-nav-menu-item>
               </div>
             </li>
