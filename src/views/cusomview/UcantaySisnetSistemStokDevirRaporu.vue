@@ -210,7 +210,7 @@
           :fixed="true"
           fixedPosition="right"
           cellTemplate="popupTemp"
-          :visible="false"
+          :visible="true"
         ></DxColumn>
 
         <template #popupTemp="{ data }">
@@ -222,9 +222,9 @@
                 width: 40px;
               "
               color="success"
-              @click="detaySec(data), (detaySecPopup = true)"
+              @click="aylikNoktaSayilari(data.data)"
             >
-              <vx-tooltip text="Satır Kopyala" style="text-align: center; margin: auto">
+              <vx-tooltip text="Aylık Nokta Sayısı" style="text-align: center; margin: auto">
                 <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
               </vx-tooltip>
             </vs-button>
@@ -326,26 +326,46 @@
       </DxDataGrid>
     </div>
     <!--  -->
-    <vs-popup fullscreen title="Detay Görüntüle" :active.sync="detaySecPopup">
+    <vs-popup
+      fullscreen
+      title="Detay Görüntüle"
+      :active.sync="detaySecPopup"
+      style="z-index: 9 !important"
+    >
       <div class="vx-row w-full" style="width: 100%; margin: 0px">
         <DxDataGrid
           id="gridContainer"
-          :data-source="sisnetSatislardetay"
+          :data-source="noktaSayisi"
           :show-borders="true"
           :remote-operations="false"
           :column-min-width="100"
           :show-row-lines="true"
           :word-wrap-enabled="true"
+          height="65vh"
         >
           <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
-          <DxPaging :enabled="false" />
-          <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
+          <DxHeaderFilter :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxGrouping :auto-expand-all="true" />
+          <DxGroupPanel :visible="true" />
 
+          <DxExport :enabled="true" style="z-index: 10 !important" />
+          <DxPaging :enabled="false" />
+
+          <DxColumnChooser :enabled="true" />
+
+          <DxColumn data-field="ID" caption="ID" :visible="false" />
+          <DxColumn data-field="AY" caption="Ay" :allow-editing="false" :visible="true" />
+          <!-- :group-index="0" -->
           <DxColumn data-field="DS_BAYI" caption="Bayi Adı" :allow-editing="false" :visible="true" />
+          <DxColumn
+            data-field="ID_FATURA"
+            caption="Fatura No"
+            :allow-editing="false"
+            :visible="true"
+          />
           <DxColumn
             data-field="DS_GEOCODE"
             caption="GeoCode"
@@ -372,19 +392,14 @@
             :allow-editing="false"
             :visible="true"
           />
-          <DxColumn
-            data-field="ID_SIRKET"
-            caption="Bayi No"
-            :allow-editing="false"
-            :visible="true"
-          />
+
           <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
 
           <DxColumn
             data-field="FATURA_TARIHI"
             caption="Fatura Tarihi"
-            data-type="date"
-            format="dd/MM/yyyy"
+            data-type="datetime"
+            format="dd.MM.yyyy HH:mm:ss"
             :allow-editing="false"
             :visible="true"
           />
@@ -465,10 +480,6 @@ import ozelLoading from "../../components/ozelLoading";
 var convert = require("xml-js");
 var emitter = require("tiny-emitter/instance");
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 export default {
   props: ["url", "comp"],
   components: {
@@ -526,6 +537,7 @@ export default {
   },
   data() {
     return {
+      noktaSayisi: null,
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
@@ -544,6 +556,60 @@ export default {
   },
 
   methods: {
+    async aylikNoktaSayilari(satir) {
+      this.noktaSayisi = null;
+      var uzakKaynakCalistirmaIstegi2 = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30_DetayTarihli"
+      });
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER1",
+        Value:
+          "'" +
+          satir.KOD +
+          "','" +
+          satir.KOD2 +
+          "','" +
+          satir.KOD3 +
+          "','" +
+          satir.KOD4 +
+          "','" +
+          satir.KOD5 +
+          "'"
+      });
+      //31.01.2024 23:59:59
+
+      const firstSecondOfYear = moment(
+        new Date(new Date().getFullYear(), 0, 1, 0, 0, 0)
+      ).format("DD.MM.YYYY HH:mm:ss");
+      const lastSecondOfYear = moment(
+        new Date(new Date().getFullYear(), 11, 31, 23, 59, 59)
+      ).format("DD.MM.YYYY HH:mm:ss");
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER2",
+        Value: firstSecondOfYear
+      });
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER3",
+        Value: lastSecondOfYear
+      });
+      uzakKaynakCalistirmaIstegi2;
+
+      var sqlResult2 = await this.$http.post(
+        "Resource/Rc",
+        uzakKaynakCalistirmaIstegi2
+      );
+      this.noktaSayisi = sqlResult2.data;
+      this.detaySecPopup = true;
+      console.log(sqlResult2.data);
+    },
     async excelAl() {
       if (this.dataSource != null) {
         if (this.dataSource.length > 0) {
@@ -757,6 +823,7 @@ export default {
           data.data.KOD5 +
           "'"
       });
+      uzakKaynakCalistirmaIstegi2;
 
       var sqlResult2 = await this.$http.post(
         "Resource/Rc",
@@ -902,33 +969,35 @@ export default {
           )
           .forEach(item => (or.SISNETHIZ += item.KOLI));
 
-        const rekrarReq = [];
-        this.sisnetSatislar
-          .filter(
-            s =>
-              s.MAMUL_NO == or.KOD ||
-              s.MAMUL_NO == or.KOD2 ||
-              s.MAMUL_NO == or.KOD3 ||
-              s.MAMUL_NO == or.KOD4 ||
-              s.MAMUL_NO == or.KOD5
-          )
-          .forEach(item => {
-            var datacc = rekrarReq.filter(
-              z =>
-                z.MAMUL_NO == item.MAMUL_NO && z.ID_CARIKOD == item.ID_CARIKOD
-            );
-            // var datacc = rekrarReq.filter(z => z.ID_CARIKOD == item.ID_CARIKOD);
+        // const rekrarReq = [];
+        // this.sisnetSatislar
+        //   .filter(
+        //     s =>
+        //       s.MAMUL_NO == or.KOD ||
+        //       s.MAMUL_NO == or.KOD2 ||
+        //       s.MAMUL_NO == or.KOD3 ||
+        //       s.MAMUL_NO == or.KOD4 ||
+        //       s.MAMUL_NO == or.KOD5
+        //   )
+        //   .forEach(item => {
+        //     var datacc = rekrarReq.filter(
+        //       z =>
+        //         z.MAMUL_NO == item.MAMUL_NO &&
+        //         z.ID_CARIKOD_SUBE == item.ID_CARIKOD_SUBE
+        //     );
+        //     //
+        //     // var datacc = rekrarReq.filter(z => z.ID_CARIKOD == item.ID_CARIKOD);ID_CARIKOD_SUBE
 
-            if (datacc.length == 0) {
-              const reqItem = {
-                MAMUL_NO: item.MAMUL_NO,
-                ID_CARIKOD: item.ID_CARIKOD
-              };
-              rekrarReq.push(reqItem);
-            }
-          });
+        //     if (datacc.length == 0) {
+        //       const reqItem = {
+        //         MAMUL_NO: item.MAMUL_NO,
+        //         ID_CARIKOD: item.ID_CARIKOD
+        //       };
+        //       rekrarReq.push(reqItem);
+        //     }
+        //   });
 
-        or.NOKTASAYISI = rekrarReq.length;
+        or.NOKTASAYISI = 0;
       });
       ozelLoading.close();
       satirlar.forEach(

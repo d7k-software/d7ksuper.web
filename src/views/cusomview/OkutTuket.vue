@@ -2258,6 +2258,7 @@
             :show-row-lines="true"
             :show-column-lines="true"
             :show-borders="true"
+            height="60vh"
           >
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
@@ -3518,7 +3519,7 @@ export default {
       }
     },
 
-    // Üretim Başlat
+    // Üretim Başlat Alanı
     async uretimBasla() {
       this.seciliSatir.VARDIYA = this.seciliSatir.LOGO_VARDIYA;
       this.seciliVardiya = this.seciliSatir.LOGO_VARDIYA;
@@ -3532,6 +3533,7 @@ export default {
         });
         return;
       }
+      var baslangicTarihi = new Date();
 
       this.$vs.loading();
 
@@ -3568,7 +3570,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: moment(baslangicTarihi).format("DD/MM/YYYY - HH:mm:ss")
           },
           {
             key: "@BITISTARIH",
@@ -3621,6 +3623,14 @@ export default {
               position: "top-center"
             });
 
+            if (this.seciliSatir.IS_ISTASYONU != undefined) {
+              if (this.seciliSatir.IS_ISTASYONU != null) {
+                if (this.seciliSatir.IS_ISTASYONU.trim() == "FASON") {
+                  this.fasonBaslat(baslangicTarihi);
+                }
+              }
+            }
+
             var cevap = JSON.parse(response.data.data.dataJson);
             this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach(a => {
@@ -3648,6 +3658,47 @@ export default {
             position: "top-center"
           });
           this.$vs.loading.close();
+        });
+    },
+
+    //Fason Başlangıç Süresi Aktarıldı
+    async fasonBaslat(baslangicTarihi) {
+      const sqlDatetime = moment(baslangicTarihi).format("YYYY-MM-DD HH:mm:ss");
+      const sqlDatetimeLast = moment(baslangicTarihi)
+        .add(1, "hours")
+        .format("YYYY-MM-DD HH:mm:ss");
+      const duration = 60; /// 1 saat aralık veriyorum bunun bir önemi yok fason da 1 saat aralık verdik yeter dediler
+      this.kriterler1 = {
+        metin1: this.seciliSatir.JOBNO.toString(),
+        metin2: sqlDatetime,
+        metin3: sqlDatetimeLast,
+        metin4: duration.toString(),
+
+        queryKey: "FasonLogoIsEmriBaslangıcTarihGuncelle"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Fason Başlangıç Süresi aktarıldı...",
+              color: "success",
+              position: "top-center"
+            });
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
         });
     },
     async durusTipSec() {
@@ -3894,7 +3945,7 @@ export default {
         });
         return;
       }
-
+      var baslangicTarihi = new Date();
       this.$vs.loading();
 
       var request = {
@@ -3930,7 +3981,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: moment(baslangicTarihi).format("DD/MM/YYYY - HH:mm:ss")
           },
           {
             key: "@BITISTARIH",
@@ -3985,6 +4036,13 @@ export default {
 
             var cevap = JSON.parse(response.data.data.dataJson);
             this.operasyonDetayYenile();
+            if (this.seciliSatir.IS_ISTASYONU != undefined) {
+              if (this.seciliSatir.IS_ISTASYONU != null) {
+                if (this.seciliSatir.IS_ISTASYONU.trim() == "FASON") {
+                  this.fasonBaslat(baslangicTarihi);
+                }
+              }
+            }
             this.dataSource.store()._array.forEach(a => {
               if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
                 a.SATIRID = cevap[0].ID;
@@ -4054,7 +4112,7 @@ export default {
         });
         return;
       }
-
+      var baslangicTarihi = new Date();
       this.$vs.loading();
 
       var request = {
@@ -4090,7 +4148,7 @@ export default {
           },
           {
             key: "@BASLANGICTARIH",
-            value: moment(new Date()).format("DD/MM/YYYY - HH:mm:ss")
+            value: moment(baslangicTarihi).format("DD/MM/YYYY - HH:mm:ss")
           },
           {
             key: "@BITISTARIH",
@@ -4144,6 +4202,13 @@ export default {
             });
 
             var cevap = JSON.parse(response.data.data.dataJson);
+            if (this.seciliSatir.IS_ISTASYONU != undefined) {
+              if (this.seciliSatir.IS_ISTASYONU != null) {
+                if (this.seciliSatir.IS_ISTASYONU.trim() == "FASON") {
+                  this.fasonBaslat(baslangicTarihi);
+                }
+              }
+            }
             this.operasyonDetayYenile();
             this.dataSource.store()._array.forEach(a => {
               if (a.ISEMRI_NO == this.seciliSatir.ISEMRI_NO) {
