@@ -127,8 +127,8 @@
                   icon="icon-user"
                   icon-pack="feather"
                   class="w-full"
-                  @click="calisanlariAktar()"
-                >Çalışanları Aktar</vs-button>-->
+                  @click="tezgahSureAktar()"
+                >Tezgah Aktar</vs-button>-->
               </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
@@ -728,6 +728,83 @@ export default {
     this.companyId = companies.filter(s => s.companyKey == compKey)[0].id;
   },
   methods: {
+    async isEmriAktarildiSil() {
+      this.dataSource.store().remove(this.selectedRow.ID);
+      this.dataSource.reload();
+      this.tabIndex = 0;
+    },
+    async tezgahSureAktar() {
+      var veriler = this.detaySource;
+      let ilkTarih = veriler[0].BTARIH;
+      let sonTarih = veriler[0].BITTARIH;
+      var toplamDk = 0;
+      var toplamMik = 0;
+
+      for (let i = 0; i < veriler.length; i++) {
+        if (veriler[i].STATU == "U") {
+          toplamMik = veriler[i].URETIM_MIKTARI + toplamMik;
+        }
+        if (new Date(veriler[i].BTARIH) < new Date(ilkTarih)) {
+          ilkTarih = veriler[i].BTARIH;
+        }
+        if (new Date(veriler[i].BITTARIH) > new Date(sonTarih)) {
+          sonTarih = veriler[i].BITTARIH;
+        }
+        if (veriler[i].STATU != "D") {
+          toplamDk = Number(veriler[i].FARK) + toplamDk;
+        }
+      }
+
+      var request = {
+        queryKey: "OperasyonTezgahSureAktar",
+        args: [
+          {
+            key: "@PRODORDREF",
+            value: this.selectedRow.PRODORDREF.toString()
+          },
+          {
+            key: "@DISPLINEREF",
+            value: this.selectedRow.DISPLINEREF.toString()
+          },
+          {
+            key: "@EMPREF",
+            value: this.selectedRow.EMPREF.toString()
+          },
+          {
+            key: "@BASLANGICTARIH",
+            value: ilkTarih
+          },
+          {
+            key: "@BITISTARIH", // Burada yanlışlıkla yine @BASLANGICTARIH yazılmış
+            value: sonTarih
+          },
+          {
+            key: "@SURE",
+            value: toplamDk.toString()
+          },
+          {
+            key: "@OPAMOUNT",
+            value: toplamMik.toString()
+          }
+        ]
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", request)
+        .then(response => {
+          if (response.status == 200) {
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center"
+          });
+        });
+    },
     async logoAktarimYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
@@ -951,14 +1028,15 @@ export default {
           const sonTarihformatted = sonTarih.slice(0, 10).replace(/-/g, "");
 
           this.kriterler1 = {
-            metin1: ilkTarihformatted,
-            metin2: sonTarihformatted,
+            metin1: ilkTarih,
+            metin2: sonTarih,
             metin3: ilkTarih,
             metin4: sonTarih,
             metin5: veriler[0].JOBNO,
             metin6: toplamDk.toString(),
             queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle"
           };
+
           await this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
             .then(async response => {
@@ -970,10 +1048,12 @@ export default {
                   position: "top-center"
                 });
                 await this.duruslariGir();
+                await this.tezgahSureAktar();
                 if (this.personelSendList.length > 0) {
                   await this.calisanlariAktar();
                 }
                 await this.isEmriBitir();
+                await this.isEmriAktarildiSil();
                 this.$vs.loading.close();
               }
             })
@@ -1051,6 +1131,7 @@ export default {
     async isEmriBitir() {
       this.kriterler1 = {
         metin1: this.detaySource[0].JOBNO.trim(),
+        metin2: this.selectedRow.UE_NO.trim(),
         queryKey: "LogoIsEmriTamamlandı"
       };
 
@@ -1091,7 +1172,8 @@ export default {
     async getJobs() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
-          data: null
+          data: null,
+          key: "ID"
         })
       });
       this.detaySource = [];
