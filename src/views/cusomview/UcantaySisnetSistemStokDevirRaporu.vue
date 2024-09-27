@@ -222,7 +222,7 @@
                 width: 40px;
               "
               color="success"
-              @click="aylikNoktaSayilari(data.data)"
+              @click="detayliNoktaSayilari(data.data)"
             >
               <vx-tooltip text="Aylık Nokta Sayısı" style="text-align: center; margin: auto">
                 <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-eye" />
@@ -332,78 +332,128 @@
       :active.sync="detaySecPopup"
       style="z-index: 9 !important"
     >
-      <div class="vx-row w-full" style="width: 100%; margin: 0px">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="noktaSayisi"
-          :show-borders="true"
-          :remote-operations="false"
-          :column-min-width="100"
-          :show-row-lines="true"
-          :word-wrap-enabled="true"
-          height="65vh"
-        >
-          <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-input
+            label="Toplam Fatura Sayısı"
+            v-model="noktaSayisi"
+            disabled
+            type="number"
+            class="w-full"
+          ></vs-input>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <label>Başlangıç Tarihi</label>
+          <DxDateBox type="datetime" v-model="firstTarih" :format="kriterDateFormat" />
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <label>Bitiş Tarihi</label>
+          <DxDateBox type="datetime" v-model="bugunTarih" :format="kriterDateFormat" />
+        </div>
 
-          <DxFilterRow :visible="true" />
-          <DxHeaderFilter :visible="true" />
-          <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
-          <DxGroupPanel :visible="true" />
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button color="success" @click="NoktaSayisiGuncelle()" class="w-full">Listele</vs-button>
+        </div>
+      </div>
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="noktaSayisiSource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="100"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+            height="65vh"
+          >
+            <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
-          <DxExport :enabled="true" style="z-index: 10 !important" />
-          <DxPaging :enabled="false" />
+            <DxFilterRow :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="true" />
+            <DxGroupPanel :visible="true" />
 
-          <DxColumnChooser :enabled="true" />
+            <DxExport :enabled="true" style="z-index: 10 !important" />
+            <DxPaging :enabled="false" />
 
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn data-field="AY" caption="Ay" :allow-editing="false" :visible="true" />
-          <!-- :group-index="0" -->
-          <DxColumn data-field="DS_BAYI" caption="Bayi Adı" :allow-editing="false" :visible="true" />
-          <DxColumn
-            data-field="ID_FATURA"
-            caption="Fatura No"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="DS_GEOCODE"
-            caption="GeoCode"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="DS_MAMUL"
-            caption="Ürün Adı"
-            :allow-editing="false"
-            :visible="true"
-          />
-          <DxColumn
-            data-field="MAMUL_NO"
-            caption="Ürün Kod"
-            :allow-editing="false"
-            :visible="true"
-          />
+            <DxColumnChooser :enabled="true" />
 
-          <DxColumn data-field="ID_BAYI" caption="Bayi No" :allow-editing="false" :visible="true" />
-          <DxColumn
-            data-field="ID_CARIKOD"
-            caption="Cari No"
-            :allow-editing="false"
-            :visible="true"
-          />
+            <DxColumn data-field="ID" caption="ID" :visible="false" />
+            <DxColumn
+              data-field="AY"
+              caption="Ay"
+              :allow-editing="false"
+              :visible="true"
+              :group-index="0"
+            />
 
-          <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
+            <!-- :group-index="0" -->
+            <DxColumn
+              data-field="DS_BAYI"
+              caption="Bayi Adı"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="ID_FATURA"
+              caption="Fatura No"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="DS_GEOCODE"
+              caption="GeoCode"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="DS_MAMUL"
+              caption="Ürün Adı"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="MAMUL_NO"
+              caption="Ürün Kod"
+              :allow-editing="false"
+              :visible="true"
+            />
 
-          <DxColumn
-            data-field="FATURA_TARIHI"
-            caption="Fatura Tarihi"
-            data-type="datetime"
-            format="dd.MM.yyyy HH:mm:ss"
-            :allow-editing="false"
-            :visible="true"
-          />
-        </DxDataGrid>
+            <DxColumn
+              data-field="ID_BAYI"
+              caption="Bayi No"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="ID_CARIKOD_SUBE"
+              caption="Şube Kodu"
+              :allow-editing="false"
+              :visible="true"
+            />
+
+            <DxColumn
+              data-field="ID_CARIKOD"
+              caption="Cari No"
+              :allow-editing="false"
+              :visible="true"
+            />
+
+            <DxColumn data-field="KOLI" caption="Koli" :allow-editing="false" :visible="true" />
+
+            <DxColumn
+              data-field="FATURA_TARIHI"
+              caption="Fatura Tarihi"
+              data-type="datetime"
+              format="dd.MM.yyyy HH:mm:ss"
+              :allow-editing="false"
+              :visible="true"
+            />
+          </DxDataGrid>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -537,7 +587,9 @@ export default {
   },
   data() {
     return {
-      noktaSayisi: null,
+      languages: lang,
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      noktaSayisiSource: null,
       sistemStoklar: null,
       sistemSatislar: null,
       sisnetBayiStoklari: null,
@@ -551,13 +603,85 @@ export default {
       sendType: "Update",
       updateId: 0,
       events: "",
-      filterValue: ["KANAL", "=", "SİSTEM PAZ."]
+      filterValue: ["KANAL", "=", "SİSTEM PAZ."],
+      noktaSayilari: [],
+      noktaSayisi: 0,
+      bugunTarih: new Date(),
+      firstTarih: new Date(new Date().setDate(new Date().getDate() - 90))
     };
   },
 
   methods: {
-    async aylikNoktaSayilari(satir) {
-      this.noktaSayisi = null;
+    async NoktaSayisiGuncelle() {
+      this.$vs.loading();
+      var uzakKaynakCalistirmaIstegi2 = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30_DetayTarihli"
+      });
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER1",
+        Value:
+          "'" +
+          this.seciliSatir.KOD +
+          "','" +
+          this.seciliSatir.KOD2 +
+          "','" +
+          this.seciliSatir.KOD3 +
+          "','" +
+          this.seciliSatir.KOD4 +
+          "','" +
+          this.seciliSatir.KOD5 +
+          "'"
+      });
+      //31.01.2024 23:59:59
+
+      // Şu anki tarih ve saat
+      const todayDate = moment(this.bugunTarih).format("DD.MM.YYYY HH:mm:ss");
+      const firstDate = moment(this.firstTarih).format("DD.MM.YYYY HH:mm:ss");
+      // Şuandan önceki 90 günün başlangıcı
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER2",
+        Value: firstDate
+      });
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER3",
+        Value: todayDate
+      });
+      uzakKaynakCalistirmaIstegi2;
+
+      await this.$http
+        .post("Resource/Rc", uzakKaynakCalistirmaIstegi2)
+        .then(response => {
+          if (response.status == 200) {
+            this.noktaSayisiSource = null;
+            this.noktaSayisiSource = response.data;
+            this.$vs.loading.close();
+            this.noktaSayisi = response.data.length;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async satirData(data) {
+      console.log(data);
+    },
+    async detayliNoktaSayilari(satir) {
+      this.seciliSatir = satir;
+      this.$vs.loading();
       var uzakKaynakCalistirmaIstegi2 = {
         ApiRequestType: 1, //0 POST //1 GET
         ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
@@ -585,30 +709,94 @@ export default {
       });
       //31.01.2024 23:59:59
 
-      const firstSecondOfYear = moment(
-        new Date(new Date().getFullYear(), 0, 1, 0, 0, 0)
-      ).format("DD.MM.YYYY HH:mm:ss");
-      const lastSecondOfYear = moment(
-        new Date(new Date().getFullYear(), 11, 31, 23, 59, 59)
-      ).format("DD.MM.YYYY HH:mm:ss");
+      const todayDate = moment(this.bugunTarih).format("DD.MM.YYYY HH:mm:ss");
+      const firstDate = moment(this.firstTarih).format("DD.MM.YYYY HH:mm:ss");
 
       uzakKaynakCalistirmaIstegi2.DataList.push({
         Key: "@KRITER2",
-        Value: firstSecondOfYear
+        Value: firstDate
       });
       uzakKaynakCalistirmaIstegi2.DataList.push({
         Key: "@KRITER3",
-        Value: lastSecondOfYear
+        Value: todayDate
       });
       uzakKaynakCalistirmaIstegi2;
 
-      var sqlResult2 = await this.$http.post(
-        "Resource/Rc",
-        uzakKaynakCalistirmaIstegi2
-      );
-      this.noktaSayisi = sqlResult2.data;
-      this.detaySecPopup = true;
-      console.log(sqlResult2.data);
+      await this.$http
+        .post("Resource/Rc", uzakKaynakCalistirmaIstegi2)
+        .then(response => {
+          if (response.status == 200) {
+            this.noktaSayisiSource = null;
+            this.noktaSayisiSource = response.data;
+            this.noktaSayisi = response.data.length;
+            this.$vs.loading.close();
+
+            this.detaySecPopup = true;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async aylikNoktaSayilari(satirlar) {
+      var uzakKaynakCalistirmaIstegi2 = {
+        ApiRequestType: 1, //0 POST //1 GET
+        ResourceKey: "CozbiOracle", //Talep Gönderen Firmanın Hangi Kaynağı
+        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+      };
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "QueryKey",
+        Value: "UcantaySisnetSistem30_NoktaSayisi"
+      });
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER1",
+        Value: satirlar
+      });
+      //31.01.2024 23:59:59
+
+      // Şu anki tarih ve saat
+      const currentDateTime = moment().format("DD.MM.YYYY HH:mm:ss");
+
+      // Şuandan önceki 90 günün başlangıcı
+      const startOf90DaysAgo = moment()
+        .subtract(90, "days")
+        .startOf("day")
+        .format("DD.MM.YYYY HH:mm:ss");
+
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER2",
+        Value: startOf90DaysAgo
+      });
+      uzakKaynakCalistirmaIstegi2.DataList.push({
+        Key: "@KRITER3",
+        Value: currentDateTime
+      });
+      uzakKaynakCalistirmaIstegi2;
+
+      await this.$http
+        .post("Resource/Rc", uzakKaynakCalistirmaIstegi2)
+        .then(response => {
+          if (response.status == 200) {
+            this.noktaSayilari = [];
+            this.noktaSayilari = response.data;
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async excelAl() {
       if (this.dataSource != null) {
@@ -999,13 +1187,38 @@ export default {
 
         or.NOKTASAYISI = 0;
       });
-      ozelLoading.close();
-      satirlar.forEach(
-        s =>
-          (s.PIYASAOZEL = s.KOD2 + " " + s.KOD3 + " " + s.KOD4 + " " + s.KOD5)
-      );
 
-      this.dataSource = satirlar;
+      var tumKodlariAl = "";
+      for (var i = 0; i < satirlar.length; i++) {
+        satirlar[i].PIYASAOZEL =
+          satirlar[i].KOD2 +
+          " " +
+          satirlar[i].KOD3 +
+          " " +
+          satirlar[i].KOD4 +
+          " " +
+          satirlar[i].KOD5;
+
+        tumKodlariAl +=
+          "'" +
+          satirlar[i].KOD +
+          "','" +
+          satirlar[i].KOD2 +
+          "','" +
+          satirlar[i].KOD3 +
+          "','" +
+          satirlar[i].KOD4 +
+          "','" +
+          satirlar[i].KOD5 +
+          "'";
+
+        // Son satır hariç, araya virgül ekle
+        if (i < satirlar.length - 1) {
+          tumKodlariAl += ",";
+        }
+      }
+
+      await this.aylikNoktaSayilari(tumKodlariAl);
 
       for (var x = 0; x < satirlar.length; x++) {
         satirlar[x].UCANTAYHIZ3AY = Number(
@@ -1036,6 +1249,26 @@ export default {
           satirlar[x].YETERLISTOKSISNETPAZ = 0;
         }
       }
+      if (this.noktaSayilari.length > 0) {
+        var degerler = this.noktaSayilari;
+
+        for (var i = 0; i < degerler.length; i++) {
+          for (var a = 0; a < satirlar.length; a++) {
+            if (
+              satirlar[a].KOD == degerler[i].KOD ||
+              satirlar[a].KOD2 == degerler[i].KOD ||
+              satirlar[a].KOD3 == degerler[i].KOD ||
+              satirlar[a].KOD4 == degerler[i].KOD ||
+              satirlar[a].KOD5 == degerler[i].KOD
+            ) {
+              satirlar[a].NOKTASAYISI = degerler[i].SAYI;
+            }
+          }
+        }
+      }
+
+      this.dataSource = satirlar;
+      ozelLoading.close();
 
       this.raporGuncelle();
     },
