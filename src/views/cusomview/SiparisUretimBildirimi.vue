@@ -171,11 +171,26 @@
           <template #stokTemplate="{ data }">
             <div class="flex flex-wrap">
               <div class="vx-row">
-                <div class="vx-col w-full">
+                <div class="vx-col w-full" v-if="butonyetkiBilgisi=='yok'">
                   <vx-tooltip text="Üretim Bildir" position="top">
                     <vs-button
                       color="danger"
                       @click="urtBildir(data.data)"
+                      style="
+                padding: 0.2rem 2rem !important;
+                padding-left: 0px !important;
+                width: 40px;
+              "
+                    >
+                      <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-plus" />
+                    </vs-button>
+                  </vx-tooltip>
+                </div>
+                <div class="vx-col w-full" v-if="butonyetkiBilgisi=='var'">
+                  <vx-tooltip text="Üretim Bildir" position="top">
+                    <vs-button
+                      color="success"
+                      @click="urtBildirYeni(data.data)"
                       style="
                 padding: 0.2rem 2rem !important;
                 padding-left: 0px !important;
@@ -454,7 +469,7 @@
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxColumn
-              :width="150"
+              :width="180"
               data-field="KOD"
               caption="Stok Kodu"
               :allow-editing="false"
@@ -533,6 +548,100 @@
             class="w-full mt-5"
             @click="htmlAyarla()"
           >Yazdır</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup class="holamundo" title="Üretim Bildirim Ekranı" :active.sync="popupAddNew">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-6/12">
+          <label>Ürün Deposu</label>
+          <vs-select autocomplete class="selectExample" v-model="urunDepo" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in urundepolar"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-6/12">
+          <label>İmalat Depolar</label>
+          <vs-select autocomplete class="selectExample" v-model="imalatDepo" width="100%">
+            <vs-select-item
+              :key="index"
+              :value="item"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in imalatdepolar"
+            />
+          </vs-select>
+        </div>
+      </div>
+      <div class="vx-row" style="margin-top:10px">
+        <div class="vx-col w-full lg:w-12/12">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <vs-select autocomplete label="Ürün Kod Ad" class="w-full" v-model="alternatifKod">
+                <vs-select-item
+                  :key="index"
+                  :value="item "
+                  :text="item.KOD+' | '+item.AD+' - '+' | Sip Miktarı: '+item.SF_MIKTAR+' | Urt Miktari: '+item.URTMIKTAR+' | Urt Bakiye: '+item.URETIMBAKIYE+' | Birim: '+item.IUNIT"
+                  v-for="(item, index) in alternatifKodlar"
+                />
+              </vs-select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top: 10px">
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            type="number"
+            :disabled="masaustu==true||musteriBazliKontrol==true"
+            v-model="request.paketMiktar"
+            label="Paket Miktarı"
+          />
+        </div>
+        <div class="vx-col lg:w-3/12">
+          <vs-input type="number" v-model="request.paketIcerikMiktar" label="Paket İçerik Miktarı" />
+        </div>
+        <div class="vx-col lg:w-3/12">
+          <vs-input type="number" v-model="toplamMik" disabled label="Toplam Miktar" />
+        </div>
+        <div class="vx-col lg:w-3/12">
+          <vs-input v-model="selectedRow.SF_SF_UNIT" disabled label="Birim" />
+        </div>
+      </div>
+
+      <div class="vx-row" style="margin-top: 30px">
+        <div class="vx-col lg:w-4/12">
+          <vs-select
+            autocomplete
+            label="Vardiya"
+            class="w-full"
+            v-model="seciliVardiya"
+            :options="vardiyalar"
+            v-if="vardiyaZorunlu == 'EVET'"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.AD"
+              :text="item.AD"
+              v-for="(item, index) in vardiyalar"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-4/12">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            icon="icon-plus"
+            class="w-full mt-5"
+            @click="urtKaydetNew()"
+          >Kaydet</vs-button>
         </div>
       </div>
     </vs-popup>
@@ -809,6 +918,7 @@ export default {
       detayPopup: false,
       talepPopup: false,
       popupAdd: false,
+      popupAddNew: false,
       silPopup: false,
       STOK40E: {
         EVRAKNO: "",
@@ -895,7 +1005,10 @@ export default {
       yazdırmaSayisi: 1,
       htmlEtiketi: "",
       sayfaSayisiPopup: false,
-      images: ""
+      images: "",
+      butonyetkiBilgisi: "yok",
+      alternatifKodlar: [],
+      alternatifKod: ""
     };
   },
   computed: {
@@ -921,6 +1034,7 @@ export default {
     this.vardiyalariGetir();
     this.vardiyaSecimvarmi();
     this.autoYazdirVarmi();
+    this.butonGormeYetkisi();
     var self = this;
     var evrakNo = "";
     emitter.on("EvragiYukleSTOK46", function(evrakNo) {
@@ -947,6 +1061,32 @@ export default {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);
   },
   methods: {
+    async butonGormeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          //console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach(or => {
+            if (or.key == "UretimBildirimButonDegis") {
+              if (or.value == "") {
+                this.butonyetkiBilgisi = "var";
+              } else {
+                if (or.value.includes(userData.email)) {
+                  this.butonyetkiBilgisi = "var";
+                }
+                if (or.value == userData.email) {
+                  this.butonyetkiBilgisi = "var";
+                }
+              }
+            }
+          });
+        });
+
+      return;
+    },
     // devextreme row color satır rengi değiştirme alternate olması zor
     onCellPrepared(e) {
       if (e.rowType === "data") {
@@ -1378,129 +1518,294 @@ export default {
       return JSON.parse(response.data.data.dataJson);
     },
     async urtKaydetYazdir(evrakNo) {
-      var satir = await this.basariliSiparisGetir(evrakNo);
-      if (satir == null || satir.length == 0) {
+      var satirlar = await this.basariliSiparisGetir(evrakNo);
+      if (satirlar == null || satirlar.length == 0) {
         notify("Satır bulunamadı..!", "error", 2000);
         return;
       }
-      var etiket = await this.etiketGetir("GetStok20T");
-      var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
-      var htmlticket = "";
-      if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
-        const data = {
-          zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+      var topluHtml = [];
+
+      var axiosPromises = [];
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var etiket = await this.etiketGetir("GetStok20T");
+        var etiketLabel = await this.etiketiDuzenle(
+          etiket.labelData,
+          satirlar[i]
+        );
+        var htmlticket = "";
+        var data = {
+          zpl: Base64.encode(etiketLabel),
           width: 100,
           height: 70
         };
-        axios
+
+        // Boyutları kontrol et
+        if (etiket.etiketBoyut == "100X100") {
+          data.width = 100;
+          data.height = 100;
+        } else if (etiket.etiketBoyut == "100X120") {
+          data.width = 100;
+          data.height = 120;
+        } else if (etiket.etiketBoyut == "100X80") {
+          data.width = 100;
+          data.height = 80;
+        }
+
+        // Axios çağrılarını bir diziye ekleyin
+        var axiosPromise = axios
           .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
           .then(response => {
             htmlticket =
-              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+              (data.width - 2) +
+              "mm;min-height:" +
+              (data.height - 2) +
+              "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+              data.height +
+              "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+              data.width +
+              "mm;height:" +
+              data.height +
+              "mm}}</style></html>";
             htmlticket = htmlticket.replaceAll(
               "@TICKET",
               response.data.fileUrl
             );
-            var disp_setting =
-              "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-            var myWindow = window.open("", "", disp_setting);
-            myWindow.document.open();
-            myWindow.document.write(htmlticket);
-            myWindow.document.close();
-            myWindow.focus();
-            if (this.otomatikYazdirma == "Evet") {
-              myWindow.focus();
-              setTimeout(function() {
-                myWindow.print();
-                myWindow.close();
-              }, 2000);
-            }
-
-            this.$vs.loading.close();
-          })
-          .catch(error => {
-            console.error("Error:", error);
-            // Hata durumunu işleyin
-          });
-      } else if (
-        etiket.etiketBoyut != null &&
-        etiket.etiketBoyut == "100X100"
-      ) {
-        const data = {
-          zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
-          width: 100,
-          height: 100
-        };
-        axios
-          .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
-          .then(response => {
-            htmlticket =
-              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
-            htmlticket = htmlticket.replaceAll(
-              "@TICKET",
-              response.data.fileUrl
-            );
-            var disp_setting =
-              "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-            var myWindow = window.open("", "", disp_setting);
-            myWindow.document.open();
-            myWindow.document.write(htmlticket);
-            myWindow.document.close();
-            myWindow.focus();
-            if (this.otomatikYazdirma == "Evet") {
-              myWindow.focus();
-              setTimeout(function() {
-                myWindow.print();
-                myWindow.close();
-              }, 2000);
-            }
-
-            this.$vs.loading.close();
+            topluHtml.push(htmlticket);
           })
           .catch(error => {
             console.error("Error:", error);
           });
-      } else if (etiket.etiketBoyut != null && etiket.etiketBoyut == "100X80") {
-        const data = {
-          zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
-          width: 100,
-          height: 80
-        };
 
-        axios
-          .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
-          .then(response => {
-            htmlticket =
-              "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
-            htmlticket = htmlticket.replaceAll(
-              "@TICKET",
-              response.data.fileUrl
-            );
-            var disp_setting =
-              "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
-            var myWindow = window.open("", "", disp_setting);
-            myWindow.document.open();
-            myWindow.document.write(htmlticket);
-            myWindow.document.close();
-            myWindow.focus();
-            if (this.otomatikYazdirma == "Evet") {
-              myWindow.focus();
-              setTimeout(function() {
-                myWindow.print();
-                myWindow.close();
-              }, 2000);
-            }
+        axiosPromises.push(axiosPromise);
+      }
+      // Tüm axios çağrılarının tamamlanmasını bekleyin
+      await Promise.all(axiosPromises);
 
-            this.$vs.loading.close();
-          })
-          .catch(error => {
-            console.error("Error:", error);
-            // Hata durumunu işleyin
-          });
+      if (satirlar.length == topluHtml.length) {
+        var disp_setting =
+          "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
+        const myWindow = window.open("", "_blank", disp_setting);
+        const htmlContent = `${topluHtml.join("")}`;
+
+        myWindow.document.open();
+        myWindow.document.write(htmlContent);
       }
     },
     async urunDeger() {
       console.log(this.selectedRow);
+    },
+    async urtKaydetNew() {
+      if (this.vardiyaZorunlu == "EVET") {
+        if (this.seciliVardiya == "") {
+          notify("Lütfen vardiya seçiniz..!", "error", 2000);
+          return;
+        }
+      }
+      if (this.urunDepo == "" || this.urunDepo == null) {
+        notify("Depo Seçimi Boş Olamaz..", "error", 2000);
+        return;
+      }
+      if (this.imalatDepo == "" || this.imalatDepo == null) {
+        notify("Depo Seçimi Boş Olamaz..", "error", 2000);
+        return;
+      }
+      if (
+        this.request.paketMiktar == 0 ||
+        this.request.paketMiktar == null ||
+        this.request.paketMiktar == ""
+      ) {
+        notify("Paket Miktar Kontrol Ediniz..", "error", 2000);
+        return;
+      }
+      if (
+        this.request.paketIcerikMiktar == 0 ||
+        this.request.paketIcerikMiktar == null ||
+        this.request.paketIcerikMiktar == ""
+      ) {
+        notify("Paket İçerik Miktar Kontrol Ediniz..", "error", 2000);
+        return;
+      }
+      if (
+        this.request.toplamMiktar == 0 ||
+        this.request.toplamMiktar == null ||
+        this.request.toplamMiktar == ""
+      ) {
+        notify("Toplam Miktar Kontrol Ediniz..", "error", 2000);
+        return;
+      }
+      if (this.alternatifKod == "" || this.alternatifKod == null) {
+        notify("Ürün Seçimi Boş Olamaz..!", "error", 2000);
+        return;
+      }
+
+      var jsonmodel = {
+        EVRAKNO: this.selectedRow.EVRAKNO,
+        AD: this.alternatifKod.AD,
+        KOD: this.alternatifKod.KOD,
+        PAKETMIKTAR: this.request.paketMiktar,
+        PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
+        TOPLAMMIKTAR: this.toplamMik,
+        IUNIT: this.alternatifKod.IUNIT,
+        AMBCODE: this.urunDepo.KOD,
+        IMALATAMBCODE: this.imalatDepo.KOD,
+        ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+        VARDIYA: this.seciliVardiya
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SiparisUretimBildirimOlustur"
+      };
+
+      this.$vs.loading();
+      var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+      this.$vs.loading.close();
+      var response = JSON.parse(response0.data.data);
+      this.$vs.loading.close();
+      if (response == null) {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "Evrak İşlenirken Hata Oluştu.!",
+          acceptText: "Kapat",
+          accept: null
+        });
+        return;
+      }
+
+      if (response.result == false) {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: response.message,
+          acceptText: "Kapat",
+          accept: null
+        });
+      } else {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "success",
+          title: "Başarılı",
+          text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
+          acceptText: "Kapat",
+          accept: null
+        });
+        this.tartimSonucu = "";
+        var kriterler1 = {
+          metin1: this.selectedRow.EVRAKNO,
+          queryKey: "SiparisUretimBildirimiSatirlar"
+        };
+        await this.$http
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+          .then(resX => {
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: null,
+                key: "ID"
+              })
+            });
+            var degerT = JSON.parse(resX.data.data.dataJson);
+            degerT.forEach(or => {
+              this.dataSource
+                .store()
+                .insert(or)
+                .then(() => this.dataSource.reload());
+            });
+            this.urtKaydetYazdir(response.data);
+            this.popupAddNew = false;
+          })
+          .catch(er => {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text: er.response.data.Message,
+              color: "red",
+              position: "top-center"
+            });
+          });
+      }
+    },
+    async urtBildirYeni(data) {
+      this.selectedRow = data;
+      //AlternatifUrunKodGetir
+      this.alternatifKod = "";
+
+      this.kriterler1 = {
+        metin1: this.selectedRow.KOD.trim(),
+        metin2: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+        metin3: this.selectedRow.SF_MIKTAR.toString(),
+        queryKey: "AlternatifUrunKodGetir"
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            var satir = {
+              KOD: this.selectedRow.KOD,
+              AD: this.selectedRow.AD,
+              IUNIT: this.selectedRow.SF_SF_UNIT,
+              URETIMBAKIYE: this.selectedRow.URETIMBAKIYE,
+              SF_MIKTAR: this.selectedRow.SF_MIKTAR,
+              URTMIKTAR: this.selectedRow.URTMIKTAR
+            };
+
+            this.alternatifKodlar = [];
+            this.alternatifKodlar.push(satir);
+            satirlar.forEach(s => {
+              this.alternatifKodlar.push(s);
+            });
+            if (this.alternatifKodlar.length == 1) {
+              this.alternatifKod = this.alternatifKodlar[0];
+            }
+
+            if (this.masaustu == true) {
+              this.request.paketMiktar = 1;
+              if (this.tartimSonucu == "" || this.tartimSonucu == null) {
+                notify("Önce Tartım Yapmalısınız!!!", "error", 2000);
+                return;
+              }
+              this.request.paketIcerikMiktar = this.tartimSonucu;
+              this.seciliVardiya = "";
+              this.popupAddNew = true;
+            } else {
+              this.selectedRow = data;
+              this.popupAddNew = true;
+
+              if (this.musteriBazliKontrol == true) {
+                this.request.paketMiktar = this.zorunluPaketMiktari;
+              } else {
+                this.request.paketMiktar = 0;
+              }
+              this.request.paketIcerikMiktar = 0;
+              this.seciliVardiya = "";
+            }
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
     },
     async urtBildir(data) {
       this.selectedRow = data;
