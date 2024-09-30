@@ -1,6 +1,10 @@
 import Vue from "vue";
 import App from "./App.vue";
+import i18n from "@/utils/i18n/index.js";
+import { BootstrapVue, IconsPlugin } from "bootstrap-vue";
 import { version } from "../package.json";
+import "@/utils/platformSettings.js";
+
 // Vuesax Component Framework
 import Vuesax from "vuesax";
 import notification from "vue-notification-ui";
@@ -50,6 +54,11 @@ import Autocomplete from "v-autocomplete";
 import "v-autocomplete/dist/v-autocomplete.css";
 
 Vue.use(Autocomplete);
+
+// Make BootstrapVue available throughout your project
+Vue.use(BootstrapVue);
+// Optionally install the BootstrapVue icon components plugin
+Vue.use(IconsPlugin);
 
 Vue.use(require("vue-moment"));
 
@@ -208,6 +217,7 @@ Vue.prototype.$logWrite = function (propertyName, meta_data, meta_value) {
 };
 
 new Vue({
+  i18n,
   router,
   store,
   render: (h) => h(App),

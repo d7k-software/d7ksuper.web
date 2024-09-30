@@ -222,20 +222,28 @@ export default {
           var menu = menuResponse.data.data;
           var extractMenus = [];
 
+          var mainPage =
+            this.$store.getters[
+              "platformSettingsStore/getPlatformSettingByKey"
+            ]("ANASAYFA");
+          console.log("mainPage :>> ", mainPage);
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
-                  extractMenus.push({
-                    url: "/Modules/" + components.key,
-                    name: components.name.toUpperCase(),
-                    slug: components.key,
-                    icon: "HomeIcon",
-                    key: components.key,
-                    caption: components.name.toUpperCase(),
-                    componentType: components.componentType,
-                    endPoint: components.endPoint,
-                  });
+                  if (!mainPage || components.key !== mainPage.caption) {
+                    console.log("girdi2 :>> ");
+                    extractMenus.push({
+                      url: "/Modules/" + components.key,
+                      name: components.name.toUpperCase(),
+                      slug: components.key,
+                      icon: "HomeIcon",
+                      key: components.key,
+                      caption: components.name.toUpperCase(),
+                      componentType: components.componentType,
+                      endPoint: components.endPoint,
+                    });
+                  }
                   return false;
                 }
                 return true;

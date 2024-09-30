@@ -204,6 +204,9 @@ export default {
       smsCode: "",
       tempEmail: "",
       tempPassword: "",
+      cariCode: null,
+      kanal: null,
+      cariName: null,
 
       platformId: checkPlatform(this.$store).platform,
       allPlatforms: allPlatforms,
@@ -234,6 +237,9 @@ export default {
           PlatformId: this.platformId,
         })
         .then((data) => {
+          this.cariCode = data.data.data.b2BCariCode || null;
+          this.kanal = data.data.data.kanal || null;
+          this.cariName = data.data.data.b2BCariName || null;
           if (
             (data.data.data.smsVerification === true ||
               data.data.data.isAdmin === true) &&
@@ -264,8 +270,12 @@ export default {
                 isAdmin: data.data.data.isAdmin,
                 isDemo: data.data.data.isDemo,
                 isUser: data.data.data.isUser,
+                b2BCariName: data.data.data.b2BCariName || null,
+                b2BCariCode: data.data.data.b2BCariCode || null,
+                kanal: data.data.data.kanal || null,
               };
 
+              console.log("userData :>> ", userData);
               localStorage.setItem("UserData", JSON.stringify(userData));
 
               this.$vs.loading.close();
@@ -342,6 +352,9 @@ export default {
                   isAdmin: data.data.data.isAdmin,
                   isDemo: data.data.data.isDemo,
                   isUser: data.data.data.isUser,
+                  b2BCariCode: data.data.data.b2BCariCode || null,
+                  b2BCariName: data.data.data.b2BCariName || null,
+                  kanal: data.data.data.kanal || null,
                 };
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
@@ -436,7 +449,11 @@ export default {
             isAdmin: response.data.data.isAdmin,
             isDemo: response.data.data.isDemo,
             isUser: response.data.data.isUser,
+            b2BCariCode: this.cariCode,
+            b2BCariName: this.cariName,
+            kanal: this.kanal,
           };
+          console.log(userData);
           this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
             `v1/User/GetUserCompanyByRole?Id=` +
@@ -489,25 +506,34 @@ export default {
             `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
               uData.roleId
           );
+          console.log(
+            "menuResponse :>> ",
+            JSON.parse(JSON.stringify(menuResponse))
+          );
           var menu = menuResponse.data.data;
 
           var extractMenus = [];
+          var mainPage =
+            this.$store.getters[
+              "platformSettingsStore/getPlatformSettingByKey"
+            ]("ANASAYFA");
 
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
-                  console.log(components);
-                  extractMenus.push({
-                    url: "/Modules/" + components.key,
-                    name: components.name.toUpperCase(),
-                    slug: components.key,
-                    icon: "HomeIcon",
-                    key: components.key,
-                    caption: components.name.toUpperCase(),
-                    componentType: components.componentType,
-                    endPoint: components.endPoint,
-                  });
+                  if (!mainPage || components.key !== mainPage.caption) {
+                    extractMenus.push({
+                      url: "/Modules/" + components.key,
+                      name: components.name.toUpperCase(),
+                      slug: components.key,
+                      icon: "HomeIcon",
+                      key: components.key,
+                      caption: components.name.toUpperCase(),
+                      componentType: components.componentType,
+                      endPoint: components.endPoint,
+                    });
+                  }
                   return false;
                 }
                 return true;

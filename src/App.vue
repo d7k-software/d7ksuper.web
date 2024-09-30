@@ -24,6 +24,8 @@ import { locale, loadMessages } from "devextreme/localization";
 import { isMobile, isAndroid, isIOS } from "mobile-device-detect";
 import { userTracker, customerSupport, logger } from "@/utils/signalR";
 import resize from "vue-resize-directive";
+import "bootstrap/dist/css/bootstrap.css";
+import "bootstrap-vue/dist/bootstrap-vue.css";
 
 export default {
   metaInfo: {

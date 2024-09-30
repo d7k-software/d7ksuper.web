@@ -30,20 +30,32 @@
             class="cursor-pointer block"
             style="border-radius: 10px !important"
             @error="setDefaultIcon"
+            :style="{
+              display: !$platformSettings('COMPANYLOGO')
+                ? ''
+                : 'none!important',
+            }"
           />
         </div>
 
-        <label style="margin-left: 20px; font-size: large">
+        <label
+          style="margin-left: 20px; font-size: large"
+          v-if="!$platformSettings('COMPANYLOGO')"
+        >
           <b>{{ customer.description }}</b>
         </label>
         <router-link
           tag="div"
           to="/"
           class="vx-logo cursor-pointer mx-auto flex items-center"
+          v-if="$platformSettings('LOGO')"
         >
           <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
+
           <img
-            src="@/assets/images/logo.png"
+            :src="
+              !$platformSettings('LOGO') || $platformSettings('LOGO').caption
+            "
             class="w-24 mr-4 fill-current text-primary"
           />
         </router-link>
@@ -84,11 +96,12 @@
             </vs-dropdown-item>
           </vs-dropdown-menu>
         </vs-dropdown>
+        <Language v-if="$platformSettings('LANGUAGE')" />
         <CustomerSupportNavBar />
-        <asked-questions />
+        <asked-questions v-if="!$platformSettings('SSS')" />
         <nav-contact-us />
         <!-- <search-bar class="mr-4" /> -->
-        <company-select-drop-down />
+        <company-select-drop-down v-if="!$platformSettings('COMPANYSELECT')" />
 
         <notification-drop-down />
 
@@ -108,6 +121,7 @@ import ProfileDropDown from "./components/ProfileDropDown.vue";
 import Logo from "../Logo.vue";
 import AskedQuestions from "./components/askedQuestions.vue";
 import CustomerSupportNavBar from "./components/CustomerSupportNavbar.vue";
+import Language from "./components/Locale.vue";
 var emitter = require("tiny-emitter/instance");
 
 export default {
@@ -138,6 +152,7 @@ export default {
     CompanySelectDropDown,
     NavContactUs,
     AskedQuestions,
+    Language,
   },
   computed: {
     navbarColor() {

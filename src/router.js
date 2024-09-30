@@ -5,6 +5,7 @@
 import Vue from "vue";
 import Router from "vue-router";
 import domainList from "./utils/loginPage";
+import store from "@/store/store.js";
 
 Vue.use(Router);
 const currentDomain = window.location.hostname;
@@ -36,8 +37,25 @@ const router = new Router({
         {
           path: "/",
           name: "home",
-          component: () =>
-            import(/*webpackChunkName:"Home"*/ "./views/Home.vue"),
+          component: async () => {
+            // Vuex'ten veriyi al
+            const checkMainPage =
+              store.getters["platformSettingsStore/getPlatformSettingByKey"](
+                "ANASAYFA"
+              );
+
+            // Eğer veri varsa, Home bileşenini yükle
+            if (!checkMainPage) {
+              return import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
+            } else {
+              // Veri yoksa, Alternative bileşenini yükle
+              return import(
+                /*webpackChunkName:"Alternative"*/ "./views/cusomview/" +
+                  checkMainPage.caption +
+                  ".vue"
+              );
+            }
+          },
         },
         {
           path: "/finansHome",
@@ -531,6 +549,9 @@ const router = new Router({
 const newPath = domainList.find(
   (domain) => domain.path == currentDomain || domain.localPath == currentPath
 );
+
+const checkMainPage =
+  store.getters["platformSettingsStore/getPlatformSettingByKey"]("ANASAYFA");
 
 if (newPath) {
   console.log(newPath);

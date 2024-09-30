@@ -1,15 +1,14 @@
 <template>
   <div
-    class="
-      vue-form-wizard
-      con-vs-tabs
-      vs-tabs vs-tabs-primary vs-tabs-position-top
-    "
+    class="vue-form-wizard con-vs-tabs vs-tabs vs-tabs-primary vs-tabs-position-top"
     :class="[stepSize, { vertical: isVertical }]"
     @keyup.right="focusNextTab"
     @keyup.left="focusPrevTab"
   >
-    <div class="wizard-navigation con-ul-tabs">
+    <div
+      class="wizard-navigation con-ul-tabs"
+      v-if="!$platformSettings('COMPONENTTAB')"
+    >
       <ul
         class="wizard-nav wizard-nav-pills ul-tabs vs-tabs--ul ul-tabs-fixed"
         role="tablist"

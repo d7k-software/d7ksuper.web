@@ -950,8 +950,16 @@
       :comp="comp"
     />
     <b2b-urunler v-if="type == 0 && comp.key == 'urunler'" :comp="comp" />
-    <b2b-cari-hesap v-if="type == 0 && comp.key == 'cariHesap'" :comp="comp" />
+    <b2b-siparislerim
+      v-if="type == 0 && comp.key == 'siparislerim'"
+      :comp="comp"
+    />
 
+    <b2b-teklif-topla
+      v-if="type == 0 && comp.key == 'tekliftopla'"
+      :comp="comp"
+    />
+    <b2b-cari-hesap v-if="type == 0 && comp.key == 'cariHesap'" :comp="comp" />
     <crm-added
       v-if="type == 0 && comp.key == 'AddSalesActivity'"
       :comp="comp"
@@ -1637,14 +1645,17 @@ export default {
       ),
 
     "b2b-urunler": () =>
+      import(/*webpackChunkName:"Urunler"*/ "../cusomview/Urunler.vue"),
+
+    "b2b-siparislerim": () =>
       import(
-        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
-        "../cusomview/urunler.vue"
+        /*webpackChunkName:"Siparislerim"*/ "../cusomview/Siparislerim.vue"
       ),
     "b2b-cari-hesap": () =>
+      import(/*webpackChunkName:"CariHesap"*/ "../cusomview/CariHesap.vue"),
+    "b2b-teklif-topla": () =>
       import(
-        /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
-        "../cusomview/cariHesap.vue"
+        /*webpackChunkName:"B2BKullanicilar"*/ "../cusomview/tekliftopla.vue"
       ),
 
     //Barkod temelli ekleme yapmıyoruz ki
@@ -1771,7 +1782,6 @@ export default {
     };
   },
   created() {
-
     this.page = this.$route.params.paramsId;
     var uData = JSON.parse(localStorage.getItem("UserData"));
     //sadece menü bazında

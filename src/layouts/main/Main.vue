@@ -182,6 +182,7 @@
 
       <the-footer />
     </div>
+    <B2bCustomerSupport />
   </div>
 </template>
 
@@ -197,8 +198,10 @@ import VNavMenu from "@/layouts/components/vertical-nav-menu/VerticalNavMenu.vue
 import VueResizeObserver from "vue-resize-observer";
 import { mapGetters } from "vuex/dist/vuex.common.js";
 import { checkPlatform } from "../../utils/checkPlatform";
+import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSupport.vue";
 export default {
   components: {
+    B2bCustomerSupport,
     BackToTop,
     HNavMenu,
     TheFooter,
@@ -335,6 +338,7 @@ export default {
     },
   },
   mounted() {
+    this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
     checkPlatform(this.$store);
   },
   async created() {
