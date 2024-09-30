@@ -54,7 +54,7 @@
                             </vs-button>
                         </div>
                         <div>
-                            <vs-input v-model="searchQuery" placeholder="Anahtar kelime" class="text-left w-full" />
+                            <vs-input v-model="searchQuery" placeholder="Arama..." class="text-left w-full" />
                         </div>
                     </div>
                 </div>
