@@ -220,39 +220,6 @@ export default {
         oncelik: ' ',
     }),
     computed: {
-        sorting: {
-            get() {
-                return this.getSorting;
-            },
-            set(newValue) {
-                this.$store.commit("musteriYonetimiStore/setSorting", newValue);
-            },
-        },
-        /* ...mapGetters("signalRStore", {
-            companyAgents: "getCompanyAgents",
-        }),
-        sorting: {
-            get() {
-                return this.getSorting;
-            },
-            set(newValue) {
-                this.$store.commit("musteriYonetimiStore/setSorting", newValue);
-            },
-        }, */
-        /* searchQuery: {
-            get() {
-                return this.getSearchQuery;
-            },
-            set(newValue) {
-                this.$store.commit("musteriYonetimiStore/setSearchQuery", newValue);
-            },
-        }, */
-        ...mapGetters("musteriYonetimiStore", [
-            "getUsers",
-            "getSearchQuery",
-            "getSorting",
-        ]),
-        ...mapGetters("signalRStore", ["getMyUser"]),
         currentPage() {
             if (this.isMounted) {
                 return this.$refs.table.currentx;
@@ -267,11 +234,6 @@ export default {
                 return this.customers.filter((customer) => {
                     return (
                         customer.AD.toLowerCase().includes(searchLowerCase)
-                        /* customer.TEMSILCI_AD.toLowerCase().includes(searchLowerCase) ||
-                        customer.ONCELIK_AD.toLowerCase().includes(searchLowerCase) ||
-                        customer.DURUM_AD.toLowerCase().includes(searchLowerCase) ||
-                        customer.ULKE_AD.toLowerCase().includes(searchLowerCase) ||
-                        customer.RAKIP_AD.toLowerCase().includes(searchLowerCase) */
                     );
                 });
             }
@@ -379,7 +341,6 @@ export default {
         },
         handleCheckboxChange(event, tr) {
             event.stopPropagation();
-            //  tr.d7K_ID
             this.$store.dispatch(
                 "musteriYonetimiStore/updateDefaultAgent",
                 tr.d7K_ID
@@ -468,9 +429,6 @@ export default {
         listeleHandle() {
             this.listele();
         }
-    },
-    created() {
-        this.$store.dispatch("musteriYonetimiStore/getAllUsers");
     },
     mounted() {
         this.isMounted = true;
