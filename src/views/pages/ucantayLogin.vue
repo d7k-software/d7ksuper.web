@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <div
     class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center"
     id="page-login"
@@ -49,7 +49,7 @@
                     >
                   </div>
                   <div class="flex flex-wrap justify-between mb-3">
-                    <!-- <vs-button type="border">Register</vs-button> -->
+
                     <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
                   </div>
                   <div
@@ -157,19 +157,233 @@
       </div>
     </vs-popup>
   </div>
+</template> -->
+
+<template>
+  <div class="auth-wrapper auth-v2">
+    <b-row class="auth-inner m-0">
+      <b-col
+        lg="8"
+        class="d-none d-lg-flex align-items-center p-5"
+        style="background-color: #f4ae9e"
+      >
+        <div
+          class="w-100 d-lg-flex align-items-center justify-content-center px-5"
+        >
+          <b-img fluid :src="sideImg" alt="Login V2" />
+        </div>
+      </b-col>
+
+      <!-- Login-->
+      <b-col lg="4" class="d-flex align-items-center auth-bg px-2 p-lg-5">
+        <div
+          class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center"
+          id="page-login"
+        >
+          <div slot="no-body" class="full-page-bg-color w-11/12">
+            <div class="flex flex-col">
+              <div class="vx-col">
+                <img
+                  src="https://b2b.ucantay.com/img/logo.9f730e26.png"
+                  alt="login"
+                  class="mx-auto"
+                />
+              </div>
+
+              <div class="vx-col d-theme-dark-bg">
+                <div class="login-tabs-container">
+                  <div class="vx-card__title mb-4 pt-8">
+                    <h4 class="mb-4">Welcome to B2B👋</h4>
+                  </div>
+
+                  <div>
+                    <vs-input
+                      name="email"
+                      icon-no-border
+                      icon="icon icon-user"
+                      icon-pack="feather"
+                      label-placeholder="Email Adresin"
+                      v-model="email"
+                      class="w-full"
+                      @keydown="handleKeyDown"
+                    />
+                    <vs-input
+                      type="password"
+                      name="password"
+                      icon-no-border
+                      icon="icon icon-lock"
+                      icon-pack="feather"
+                      label-placeholder="Şifren"
+                      v-model="password"
+                      class="w-full"
+                      @keydown="handleKeyDown"
+                    />
+                    <div class="flex flex-wrap justify-between my-5">
+                      <router-link to="/pages/forgotpassword"
+                        >Şifremi Unuttum</router-link
+                      >
+                    </div>
+                    <div class="flex flex-wrap justify-between mb-3">
+                      <vs-button class="w-full" @click="LoginUser()"
+                        >GİRİŞ YAP</vs-button
+                      >
+                    </div>
+                    <div
+                      class="social-login-buttons flex flex-wrap items-center mt-4"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <vs-popup
+            class="holamundo"
+            title="Firma Seçimi"
+            :active.sync="popupActive"
+          >
+            <div class="items-grid-view vx-row match-height">
+              <div
+                class="vx-col lg:w-1/3 sm:w-1/2 w-full"
+                v-for="item in companies"
+                :key="item.id"
+              >
+                <item-grid-view :item="item">
+                  <template slot="action-buttons">
+                    <div class="flex flex-wrap">
+                      <div
+                        @click="selectedFirm(item.id, item.caption)"
+                        class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer"
+                      >
+                        <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
+                        <span class="text-sm font-semibold ml-2">
+                          {{ item.caption }}
+                        </span>
+                      </div>
+                    </div>
+                  </template>
+                </item-grid-view>
+              </div>
+            </div>
+          </vs-popup>
+          <vs-popup
+            class="holamundo"
+            title="Sms Doğrulama"
+            :active.sync="popupActiveSms"
+          >
+            <div class="vx-row" style="margin: 0">
+              <div class="vx-col w-full">
+                <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col w-full">
+                    <span class="flex justify-center"
+                      >Lütfen Sms ile gelen doğrulama kodunu giriniz.</span
+                    >
+                  </div>
+                </div>
+                <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col w-full sm:w-4/12"></div>
+                  <div class="vx-col w-full sm:w-4/12">
+                    <vs-button
+                      class="w-full"
+                      style="margin-top: 10px"
+                      color="primary"
+                      type="border"
+                      disabled
+                      >{{ screenCount }}</vs-button
+                    >
+                  </div>
+                  <div class="vx-col w-full sm:w-4/12"></div>
+                </div>
+
+                <div class="vx-row" style="margin-top: 10px">
+                  <div class="vx-col w-full sm:w-4/12"></div>
+                  <div class="vx-col w-full sm:w-4/12">
+                    <vs-input
+                      class="w-full"
+                      placeholder="Gelen sms kodu"
+                      v-model="smsCode"
+                    />
+                  </div>
+                  <div class="vx-col w-full sm:w-4/12"></div>
+                </div>
+                <div class="vx-row" style="margin-top: 30px">
+                  <div class="vx-col w-full sm:w-3/12"></div>
+                  <div class="vx-col w-full sm:w-3/12">
+                    <vs-button
+                      class="w-full"
+                      color="danger"
+                      @click="cancelSms()"
+                      >İptal</vs-button
+                    >
+                  </div>
+
+                  <div class="vx-col w-full sm:w-3/12">
+                    <vs-button class="w-full" color="success" @click="okSms()"
+                      >Tamam</vs-button
+                    >
+                  </div>
+                  <div class="vx-col w-full sm:w-3/12"></div>
+                </div>
+                <div class="vx-row" style="margin-top: 40px">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      type="line"
+                      style="width: 100%; margin-top: 10px"
+                      @click="TryCode()"
+                      class="flex justify-center"
+                      >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </vs-popup>
+        </div>
+      </b-col>
+    </b-row>
+  </div>
 </template>
 
 <script>
+import {
+  BRow,
+  BCol,
+  BLink,
+  BFormGroup,
+  BFormInput,
+  BInputGroupAppend,
+  BInputGroup,
+  BFormCheckbox,
+  BCardText,
+  BCardTitle,
+  BImg,
+  BForm,
+  BButton,
+} from "bootstrap-vue";
 import axios from "axios";
 import notify from "devextreme/ui/notify";
 import { baseURL } from "../../productionStatus";
 export default {
   components: {
+    BRow,
+    BCol,
+    BLink,
+    BFormGroup,
+    BFormInput,
+    BInputGroupAppend,
+    BInputGroup,
+    BFormCheckbox,
+    BCardText,
+    BCardTitle,
+    BImg,
+    BForm,
+    BButton,
     ItemGridView: () => import("./components/ItemGridView.vue"),
   },
   onEnter: function () {},
   data() {
     return {
+      sideImg: require("@/assets/images/b2bucantay/login.png"),
       email: "",
       password: "",
       countDown: 120,
@@ -240,6 +454,9 @@ export default {
                 isAdmin: data.data.data.isAdmin,
                 isDemo: data.data.data.isDemo,
                 isUser: data.data.data.isUser,
+                b2BCariName: data.data.data.b2BCariCode || null,
+                b2BCariCode: data.data.data.b2BCariName || null,
+                kanal: data.data.data.kanal || null,
               };
 
               localStorage.setItem("UserData", JSON.stringify(userData));
@@ -318,6 +535,9 @@ export default {
                   isAdmin: data.data.data.isAdmin,
                   isDemo: data.data.data.isDemo,
                   isUser: data.data.data.isUser,
+                  b2BCariName: data.data.data.b2BCariCode || null,
+                  b2BCariCode: data.data.data.b2BCariName || null,
+                  kanal: data.data.data.kanal || null,
                 };
 
                 localStorage.setItem("UserData", JSON.stringify(userData));
@@ -411,6 +631,9 @@ export default {
             isAdmin: response.data.data.isAdmin,
             isDemo: response.data.data.isDemo,
             isUser: response.data.data.isUser,
+            b2BCariName: response.data.data.b2BCariCode || null,
+            b2BCariCode: response.data.data.b2BCariName || null,
+            kanal: response.data.data.kanal || null,
           };
           this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
@@ -470,21 +693,27 @@ export default {
           var menu = menuResponse.data.data;
           var extractMenus = [];
 
+          var mainPage =
+            this.$store.getters[
+              "platformSettingsStore/getPlatformSettingByKey"
+            ]("ANASAYFA");
+
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
-                  console.log(components);
-                  extractMenus.push({
-                    url: "/Modules/" + components.key,
-                    name: components.name.toUpperCase(),
-                    slug: components.key,
-                    icon: "HomeIcon",
-                    key: components.key,
-                    caption: components.name.toUpperCase(),
-                    componentType: components.componentType,
-                    endPoint: components.endPoint,
-                  });
+                  if (!mainPage || components.key !== mainPage.caption) {
+                    extractMenus.push({
+                      url: "/Modules/" + components.key,
+                      name: components.name.toUpperCase(),
+                      slug: components.key,
+                      icon: "HomeIcon",
+                      key: components.key,
+                      caption: components.name.toUpperCase(),
+                      componentType: components.componentType,
+                      endPoint: components.endPoint,
+                    });
+                  }
                   return false;
                 }
                 return true;

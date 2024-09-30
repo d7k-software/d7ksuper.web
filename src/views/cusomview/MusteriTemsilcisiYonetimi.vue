@@ -6,7 +6,6 @@
       v-model="selected"
       :data="getUsers"
       ref=table
-
       pagination
       :max-items="itemsPerPage"
     >

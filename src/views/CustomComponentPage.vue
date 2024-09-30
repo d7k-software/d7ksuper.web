@@ -15,6 +15,10 @@
             color="primary"
             icon="fullscreen"
             @click="toggleFullscreen"
+            v-if="
+              !$platformSettings('COMPONENTTAB') ||
+              $platformSettings('COMPONENTTAB').statu
+            "
           ></vs-button>
 
           <ozel-sihirbaz
