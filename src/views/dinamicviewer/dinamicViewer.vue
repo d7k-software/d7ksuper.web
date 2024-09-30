@@ -952,6 +952,10 @@
       v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
       :comp="comp"
     />
+    <musteri-analizi
+      v-if="type == 0 && comp.key == 'MusteriAnalizi'"
+      :comp="comp"
+    />
   </div>
 </template>
 
@@ -1072,6 +1076,10 @@ export default {
     "kullanici-takip-sistemi": () =>
       import(
         /*webpackChunkName:"D7KKullaniciTakipSistemi"*/ "../cusomview/D7KKullaniciTakipSistemi.vue"
+      ),
+    "musteri-analizi": () =>
+      import(
+        /*webpackChunkName:"MusteriAnalizi"*/ "../cusomview/MusteriAnalizi.vue"
       ),
 
     "scada-bildirim": () =>
