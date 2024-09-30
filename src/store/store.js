@@ -23,7 +23,7 @@ import sikayetVeOneriStore from "./B2bSikayetVeOneri/sikayetVeOneriStore";
 import scadaBildirimStore from "./ScadaBildirim/scadaBildirimStore";
 import checkPlatformStore from "./CheckPlatform/checkPlatformStore";
 import platformSettingsStore from "./PlatformSettings/platformSettingsStore";
-import customerSupportStore from "./B2bCustomerSupport/customerSupportStore";
+import customerSupportStore from "./B2bStore/CustomerSupport/customerSupportStore";
 
 Vue.use(Vuex);
 
