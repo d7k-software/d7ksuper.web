@@ -64,29 +64,21 @@
                     <span @click="sorting == 2 ? sorting = 22 : sorting = 2">
                         Müşteri Adı
                     </span>
-                    <feather-icon icon="ChevronsDownIcon" class="ml-1" v-if="sorting == 2" />
-                    <feather-icon icon="ChevronsUpIcon" class="ml-1" v-if="sorting == 22" />
                 </vs-th>
                 <vs-th>
                     <span @click="sorting == 1 ? sorting = 11 : sorting = 1">
                         Müşteri Temsilcisi
                     </span>
-                    <feather-icon icon="ChevronsDownIcon" class="ml-1" v-if="sorting == 1" />
-                    <feather-icon icon="ChevronsUpIcon" class="ml-1" v-if="sorting == 11" />
                 </vs-th>
                 <vs-th>
                     <span @click="sorting == 3 ? sorting = 33 : sorting = 3">
                         Öncelik
                     </span>
-                    <feather-icon icon="ChevronsDownIcon" class="ml-1" v-if="sorting == 3" />
-                    <feather-icon icon="ChevronsUpIcon" class="ml-1" v-if="sorting == 33" />
                 </vs-th>
                 <vs-th>
                     <span @click="sorting == 5 ? sorting = 55 : sorting = 5">
                         Durumu
                     </span>
-                    <feather-icon icon="ChevronsDownIcon" class="ml-1" v-if="sorting == 5" />
-                    <feather-icon icon="ChevronsUpIcon" class="ml-1" v-if="sorting == 55" />
                 </vs-th>
                 <vs-th>
                     Ülke
