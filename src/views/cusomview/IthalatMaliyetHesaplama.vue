@@ -833,6 +833,9 @@
       <vs-tab label="Konteynır Maliyet Hesabı" alignment="fixed">
         <konteynirHesabi />
       </vs-tab>
+      <vs-tab label="Diib Maliyet Hesabı" alignment="fixed">
+        <diibHesabi />
+      </vs-tab>
     </vs-tabs>
   </div>
 </template>
@@ -879,10 +882,12 @@ import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import konteynirHesabi from "./IthalatMaliyetHesaplamaKonteynirHesabi.vue";
+import diibHesabi from "./IthalatMaliyetDiibHesabi.vue";
 export default {
   props: ["url", "comp"],
   components: {
     konteynirHesabi,
+    diibHesabi,
     moment,
     notify,
     DxDataGrid,

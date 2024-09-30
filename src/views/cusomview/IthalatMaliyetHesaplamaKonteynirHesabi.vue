@@ -699,11 +699,9 @@ import moment from "moment";
 import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-import konteynirHesabi from "./IthalatMaliyetHesaplamaKonteynirHesabi.vue";
 export default {
   props: ["url", "comp"],
   components: {
-    konteynirHesabi,
     moment,
     notify,
     DxDataGrid,
