@@ -40,10 +40,15 @@
                                 {{ option.AD }}
                             </template>
                             <template v-slot:option="option">
-                                <span class="w-3 h-3 rounded-full mr-2"
-                                    :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(option.KOD) }"></span>
-                                {{ option.AD }}
-                            </template>
+  <span
+    class="w-3 h-3 rounded-full mr-2"
+    :style="{
+      display: 'inline-block',
+      backgroundColor: oncelikRenkler(option.KOD),
+    }"
+  ></span>
+  {{ option.AD }}
+</template>
                         </v-select>
                     </div>
 
@@ -227,7 +232,7 @@ export default {
             return 0;
         },
         filteredCustomers() {
-            console.log(1)
+
             const searchLowerCase = this.searchQuery ? this.searchQuery.toLowerCase() : '';
 
             if (searchLowerCase) {
