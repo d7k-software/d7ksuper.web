@@ -292,6 +292,7 @@
                   size="small"
                   class="w-full"
                   style="float: right !important"
+                  v-if="guncellemeyetkiBilgisi=='var'"
                   @click="vergileriGuncelle()"
                 >Güncelle</vs-button>
               </div>
@@ -380,6 +381,7 @@
                   class="w-full"
                   style="float: right !important"
                   size="small"
+                  v-if="guncellemeyetkiBilgisi=='var'"
                   @click="yurticiGiderleriGuncelle()"
                 >Güncelle</vs-button>
               </div>
@@ -431,6 +433,7 @@
                   class="w-full"
                   style="float: right !important"
                   size="small"
+                  v-if="guncellemeyetkiBilgisi=='var'"
                   @click="genelGiderlerGuncelle()"
                 >Güncelle</vs-button>
               </div>
@@ -964,7 +967,8 @@ export default {
         depolamaGideri: 0,
         tahmilTahliye: 0,
         diger: 0
-      }
+      },
+      guncellemeyetkiBilgisi: "yok"
     };
   },
 
@@ -1824,9 +1828,32 @@ export default {
       this.giris.konteynir = 68;
       this.giris.urunBirimKiymeti = 0;
       this.giris.koliIcAdet = 0;
+    },
+    async guncellemeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "IthalatMaliyetHesabiButonBasmaYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.guncellemeyetkiBilgisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.guncellemeyetkiBilgisi = "var";
+              }
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
+    this.guncellemeYetkisi();
     this.mevzuatGetir();
     this.giris.konteynir = 68;
   }
