@@ -61,7 +61,7 @@
         ></datepicker>
       </div>
     </div>
-    <div class="vx-row" style="margin-top: 1%">
+    <div class="vx-row" style="margin-top:3%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Çalışma Saati</span>
       </div>
