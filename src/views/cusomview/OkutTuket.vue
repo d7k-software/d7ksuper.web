@@ -2614,6 +2614,7 @@ export default {
   data() {
     return {
       toleransMiktar: 0,
+      uretimToleransYuzdesi: 0,
       username: "",
       kazanSayisi: 0,
       kazanPopup: false,
@@ -2853,6 +2854,7 @@ export default {
     this.malzemeIndirmeYetkisi();
     this.malzemeYuklemeYetkisi();
     this.araNedenleriGetir();
+    this.fazlaUretimYuzdesi();
 
     var user = JSON.parse(localStorage.getItem("UserData"));
     this.username = user.email;
@@ -5930,6 +5932,26 @@ export default {
           return;
         }
       }
+      var isEmriMiktari = Number(this.detayGor.isEMriMik);
+
+      var toplamUretimMiktari =
+        Number(this.uretimBildir.uretilenMik) +
+        Number(this.seciliSatir.URETIM_MIKTARI);
+
+      // Tolerans limitini hesapla
+      var toleransLimiti =
+        isEmriMiktari * (1 + this.uretimToleransYuzdesi / 100);
+
+      if (toplamUretimMiktari > toleransLimiti) {
+        notify(
+          "Toplam üretim kapasitesi, tolerans yüzdesi limitini aşıyor! Maksimum  %" +
+            this.uretimToleransYuzdesi +
+            " dan fazla üretim yapabilirsiniz!",
+          "error",
+          4000
+        );
+        return;
+      }
 
       //gizli Taba Gidiyr
       this.popupUretimBildir = false;
@@ -8139,7 +8161,6 @@ export default {
           var yetkiKontrol = cevapYetkisi.data.data;
           yetkiKontrol.forEach(or => {
             if (or.key == "Uretimicinyeterlistokmiktarindanfazla") {
-              console.log(or);
               if (or.description != null) {
                 if (or.description != "") {
                   this.toleransMiktar = Number(or.description);
@@ -8242,6 +8263,23 @@ export default {
               if (or.value == userData.email) {
                 this.stokIndırme = "var";
               }
+            }
+          });
+        });
+
+      return;
+    },
+    async fazlaUretimYuzdesi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "FazlaUretimToleransMiktariYuzdesi") {
+              this.uretimToleransYuzdesi = Number(or.value);
             }
           });
         });
