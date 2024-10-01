@@ -1,6 +1,6 @@
 <template lang="html">
     <div id="data-list-list-view">
-        <vs-table multiple v-model="selected" :data="filteredCustomers" ref="table" pagination
+        <vs-table multiple2 v-model="selected" :data="filteredCustomers" ref="table" pagination
             :max-items="itemsPerPage">
             <div slot="header" class="flex flex-wrap-reverse items-center flex-grow justify-between">
                 <div class="vx-row mb-4 w-full">
@@ -89,7 +89,7 @@
             </template>
             <template slot-scope="{data}">
                 <vs-tr :data="tr" :key="indextr" v-for="(tr, indextr) in data">
-                    <vs-td :data="tr.DURUM" class="w-[100px]">
+                    <vs-td :data="tr.DURUM" class="asd w-[100px]">
                         {{ tr.AD }}
                     </vs-td>
                     <vs-td>
@@ -106,20 +106,25 @@
                     </vs-td>
                     <vs-td>
                         <div @click.stop @mousedown.stop>
-                            <v-select :options="musteriOncelikleri" v-validate="'required'" :filterable="true" label="dcs"
-                                style="width: 10rem;" :clearable="false" v-model="tr.ONCELIK"
-                                @input="updateStatus(tr.KOD, $event.KOD, 'MusteriAnalizOncelikAta')">
-                                <template slot="selected-option" slot-scope="option">
-                                    <span class="w-3 h-3 rounded-full mr-2"
-                                        :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(tr.ONCELIK) }"></span>
-                                        {{ option.AD ? option.AD : tr.ONCELIK_AD }}
+                            <toggle-input @input-hidden="handleInputHide">
+                                <template v-slot:text>{{ tr.ONCELIK_AD }}</template>
+                                <template v-slot:input>
+                                    <v-select :options="musteriOncelikleri" v-validate="'required'" :filterable="true" label="dcs"
+                                        style="width: 10rem;" :clearable="false" v-model="tr.ONCELIK"
+                                        @input="updateStatus(tr.KOD, $event.KOD, 'MusteriAnalizOncelikAta')">
+                                        <template slot="selected-option" slot-scope="option">
+                                            <span class="w-3 h-3 rounded-full mr-2"
+                                                :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(tr.ONCELIK) }"></span>
+                                                {{ option.AD ? option.AD : tr.ONCELIK_AD }}
+                                        </template>
+                                        <template v-slot:option="option">
+                                            <span class="w-3 h-3 rounded-full mr-2"
+                                                :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(option.KOD) }"></span>
+                                            {{ option.AD }}
+                                        </template>
+                                    </v-select>
                                 </template>
-                                <template v-slot:option="option">
-                                    <span class="w-3 h-3 rounded-full mr-2"
-                                        :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(option.KOD) }"></span>
-                                    {{ option.AD }}
-                                </template>
-                            </v-select>
+                            </toggle-input>
                         </div>
                     </vs-td>
                     <vs-td>
@@ -158,6 +163,66 @@
                             </v-select>
                         </div>
                     </vs-td>
+
+                    <!-- row detail -->
+                    <template slot="expand" style="justify-content: start;">
+                        <div class="w-full">
+                            <div class="grid lg:grid-cols-12 gap-4">
+                                <div class="col-span-6 gap-4">
+                                    <div class="grid lg:grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="vs-select--label">Müşteri Hakkında Genel Bilgi</p>
+                                            <vs-textarea  class="w-full" />
+                                        </div>
+                                        <div>
+                                            <p class="vs-select--label">Müşteri ile Son Durumunuz</p>
+                                            <vs-textarea  class="w-full" />
+                                        </div>
+                                        <div>
+                                            <p class="vs-select--label">Yillık Alım Hacmi</p>
+                                            <div class="grid grid-cols-3 gap-4">
+                                                <vs-input v-model="tr.ALIMHACMI" class="w-full col-span-2" />
+                                                <vs-select autocomplete class="w-full col-span-1" v-model="tr.DEFAULTKUR">
+                                                    <vs-select-item value="USD" text="USD" />
+                                                    <vs-select-item value="EUR" text="EUR" />
+                                                </vs-select>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="vs-select--label">Açık Sipariş Tutarı</p>
+                                            <div class="grid grid-cols-3 gap-4">
+                                                <vs-input v-model="tr.ALIMHACMI" disabled class="w-full col-span-2" />
+                                                <vs-select autocomplete class="w-full col-span-1" disabled v-model="tr.DEFAULTKUR">
+                                                    <vs-select-item value="USD" text="USD" />
+                                                    <vs-select-item value="EUR" text="EUR" />
+                                                </vs-select>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="vs-select--label">&nbsp;</p>
+                                            <vs-button class="mr-4" color="success">
+                                                Kaydet
+                                            </vs-button>
+                                        </div>
+                                        <div>
+                                            <p class="vs-select--label">Borç Bakiyesi</p>
+                                            <div class="grid grid-cols-3 gap-4">
+                                                <vs-input v-model="tr.ALIMHACMI" disabled class="w-full col-span-2" />
+                                                <vs-select autocomplete class="w-full col-span-1" disabled v-model="tr.DEFAULTKUR">
+                                                    <vs-select-item value="USD" text="USD" />
+                                                    <vs-select-item value="EUR" text="EUR" />
+                                                </vs-select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lg:pl-10">
+                                    <VueApexCharts width="500" type="bar" :options="chart.options" :series="chart.series"></VueApexCharts>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <!-- row detail -->
                 </vs-tr>
             </template>
         </vs-table>
@@ -198,10 +263,15 @@
 import { mapGetters } from "vuex";
 import notify from "devextreme/ui/notify";
 import vSelect from "vue-select";
+import VueApexCharts from 'vue-apexcharts'
+import ToggleInput from '@/components/ToggleInput'
 
 export default {
     components: {
         "v-select": vSelect,
+        ToggleInput,
+        VueApexCharts,
+         
     },
     data: () => ({
         selected: [],
@@ -218,6 +288,20 @@ export default {
         temsilci: ' ',
         durum: ' ',
         oncelik: ' ',
+        chart: {
+            options: {
+                chart: {
+                    id: 'vuechart-example'
+                },
+                xaxis: {
+                    categories: [2022, 2023, 2024]
+                }
+            },
+            series: [{
+                name: 'series-1',
+                data: [1260, 2170, 3391]
+            }]
+        }
     }),
     computed: {
         currentPage() {
@@ -250,6 +334,10 @@ export default {
         },
     },
     methods: {
+        handleInputHide() {
+            console.log(1)
+            this.isViewInput = false
+        },
         oncelikRenkler(value) {
 
             if (typeof value === 'object') {
@@ -278,8 +366,7 @@ export default {
             }
         },
         updateStatus(rowID, value, queryKey) {
-            console.log(value, queryKey)
-            this.$http
+            /* this.$http
                 .post("v1/Dynamic/GetQueryReplaceData", {
                     'metin1': rowID,
                     'metin2': value,
@@ -304,7 +391,8 @@ export default {
                         color: "red",
                         position: "top-center"
                     });
-                });
+                }); */
+                this.$emit('hide-input');
         },
         async listele() {
             this.kriterler1 = {
@@ -450,6 +538,11 @@ export default {
 }
 
 #data-list-list-view {
+
+    .vs-table-primary.is-selected {
+        transform: none !important
+    }
+
     .vs-con-table {
 
         /*
