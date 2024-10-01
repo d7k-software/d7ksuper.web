@@ -1,4 +1,5 @@
 import comAxios from "@/utils/communucationApi";
+import { comAxiosWithToken } from "@/utils/communucationApi";
 
 export default {
   namespaced: true,
@@ -6,6 +7,7 @@ export default {
     ratingTemplate: [],
     ratingQuestions: [],
     rateId: null,
+    signalRToken: localStorage.getItem("SignalRToken") || null,
   },
   getters: {
     getTicketTemplate(state) {
@@ -28,8 +30,8 @@ export default {
     },
   },
   actions: {
-    async fetchAllRatingTemplate({ commit, getters, dispatch }) {
-      await comAxios
+    async fetchAllRatingTemplate({ commit, getters, dispatch, state }) {
+      await comAxiosWithToken(state.userToken)
         .get("api/RatingTemplate")
         .then((response) => {
           commit("setRatingTemplate", response.data);
@@ -37,8 +39,8 @@ export default {
         })
         .catch((error) => {});
     },
-    async getQuestions({ commit }, id) {
-      await comAxios
+    async getQuestions({ commit, state }, id) {
+      await comAxiosWithToken(state.userToken)
         .get("api/RatingTemplate/templatequestions/" + id)
         .then((response) => {
           commit("setRatingQuestions", response.data);
@@ -47,13 +49,13 @@ export default {
           console.error(error);
         });
     },
-    async fetchRating({ commit }, payload) {
+    async fetchRating({ commit, state }, payload) {
       const { userId, ticketId } = payload;
       const rate = {
         userId: userId,
         context: ticketId,
       };
-      await comAxios
+      await comAxiosWithToken(state.userToken)
         .post("api/Rate", rate)
         .then((response) => {
           commit("setRateId", response.data.id);
@@ -71,7 +73,7 @@ export default {
         ratingTemplateId: getters.getTicketTemplate.id,
         userId: userId,
       };
-      await comAxios
+      await comAxiosWithToken(state.userToken)
         .post("api/Rate/questionscore", value)
         .then((response) => {})
         .catch((error) => {});

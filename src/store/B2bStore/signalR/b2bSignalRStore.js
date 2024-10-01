@@ -1,8 +1,12 @@
 import {
-  initializeUserTracker,
-  initializeCustomerSupportHub,
+  userTrackerHub,
+  customerSupportHub,
+  startHub,
+  userTracker,
+  customerSupport,
+  stopHub,
 } from "@/utils/signalR";
-import comAxios from "@/utils/communucationApi";
+import { comAxiosWithToken } from "@/utils/communucationApi";
 
 export default {
   namespaced: true,
@@ -27,20 +31,12 @@ export default {
       CustomerAgentsGroup: "CustomerAgents",
       joinCompany: "JoinMyCompanyGroup",
     },
-    userId: JSON.parse(localStorage.getItem("B2BUserData"))
-      ? JSON.parse(localStorage.getItem("B2BUserData")).id
-      : null,
-    user: JSON.parse(localStorage.getItem("B2BUserData")) || null,
-    userToken: localStorage.getItem("B2BUserToken") || null,
+    userId: JSON.parse(localStorage.getItem("UserData"))?.id || null,
+    user: JSON.parse(localStorage.getItem("UserData")) || null,
+    userToken: localStorage.getItem("UserToken") || null,
     ticket: [],
     messageList: [],
-    userTrackerConnection:
-      localStorage.getItem("userTrackerConnection") || null,
-    customerSupportHubConnection:
-      localStorage.getItem("customerSupportHubConnection") || null,
     isTyping: false,
-    userTracker: null,
-    customerSupportHub: null,
     onGroupList: [],
     signalRToken: localStorage.getItem("SignalRToken") || null,
     updateTicket: null,
@@ -60,9 +56,7 @@ export default {
       state.onGroupList = [];
       state.signalRToken = null;
     },
-    setSignalRToken(state, payload) {
-      state.signalRToken = payload;
-    },
+
     setUserId(state, payload) {
       state.userId = payload;
     },
@@ -110,25 +104,7 @@ export default {
     setTicket(state, ticket) {
       state.ticket = { data: ticket };
     },
-    createTicketOn(state, ticketValue) {
-      const ticket = {
-        description: ticketValue.textTicket,
-        priority: ticketValue.priority,
-        subject: ticketValue.textAbout,
-        userId: state.userId,
-      };
-      state.customerSupportHub
-        .invoke(state.key.CreateTicket, ticket)
-        .then((data) => {
-          state.ticket = data;
-          this.commit("signalRStore/joinGroup");
-        });
-    },
-    joinGroup(state) {
-      const ticketChat = "TicketChat_" + state.ticket.data.id;
-      state.customerSupportHub.invoke(state.key.joinGroup, ticketChat);
-      this.commit("signalRStore/listenTyping");
-    },
+
     leaveGroup(state) {
       const ticketChat = "TicketChat_" + state.ticket.data?.id || null;
       if (state.ticket.data?.id) {
@@ -166,26 +142,7 @@ export default {
         ];
       }
     },
-    sendMessage(state, messageValue) {
-      const message = {
-        Id: messageValue.id,
-        ChatId: state.ticket.data.id,
-        Message: messageValue.messageText,
-        SenderId: state.userId,
-      };
 
-      state.customerSupportHub
-        .invoke(state.key.SendMessage, message)
-        .then((data) => {})
-        .catch((err) => {});
-    },
-    listenTyping(state) {
-      state.customerSupportHub.on(state.key.Typing, (data) => {
-        if (data.userId !== this.getters["signalRStore/getUserId"]) {
-          this.commit("signalRStore/setIsTyping", data.isTyping);
-        }
-      });
-    },
     checkTicket(state, payload) {
       if (
         state.ticket.data &&
@@ -251,37 +208,70 @@ export default {
     },
   },
   actions: {
-    async ticketUpdated({ commit }, payload) {},
-    connectUseTrackerHub({ state, commit }) {
-      state.userTracker = initializeUserTracker(state.signalRToken);
-      state.userTracker
-        .start()
-        .then(() => {
-          localStorage.setItem(
-            "userTrackerConnection",
-            state.userTracker.connectionId
-          );
-        })
-        .catch((err) => {
-          console.error("Error establishing SignalR connection:", err);
-          dispatch("addToken");
-        });
+    async listenTyping({ state, commit, dispatch }) {
+      customerSupport.on(state.key.Typing, (data) => {
+        if (data.userId !== state.userId) {
+          commit("setIsTyping", data.isTyping);
+        }
+      });
     },
-    async connectCustomerSupportHub({ commit, dispatch }, ticket) {
-      await dispatch("customerSupportHubStart");
+    async joinGroup({ state, commit, dispatch }) {
+      const ticketChat = "TicketChat_" + state.ticket.data.id;
+      customerSupport.invoke(state.key.joinGroup, ticketChat);
+      dispatch("listenTyping");
     },
-    async createTicket({ commit }, ticket) {
+    async hubStarts({ commit, state, dispatch }) {
+      await userTrackerHub(state.signalRToken);
+      await customerSupportHub(state.signalRToken);
+      await loggerHub(state.signalRToken);
+      try {
+        await startHub(userTracker);
+        await startHub(customerSupport);
+        commit("listenMessage");
+        dispatch("listenTicket");
+      } catch (error) {
+        console.error(error);
+        if (state.count <= 5) {
+          setTimeout(async () => {
+            await dispatch("addUserToken", localStorage.getItem("UserToken"));
+          }, 5000);
+        }
+        commit("addCount");
+      }
+    },
+    async createTicket({ commit, dispatch }, ticketValue) {
       return new Promise((resolve, reject) => {
         try {
-          commit("createTicketOn", ticket); // Örneğin, mutation çağrısı
+          const ticket = {
+            description: ticketValue.textTicket,
+            priority: ticketValue.priority,
+            subject: ticketValue.textAbout,
+            userId: state.userId,
+          };
+          customerSupport
+            .invoke(state.key.CreateTicket, ticket)
+            .then((data) => {
+              state.ticket = data;
+              dispatch("joinGroup");
+            });
           resolve({ status: 200 });
         } catch (err) {
           reject(err);
         }
       });
     },
-    async sendMessage({ commit }, message) {
-      commit("sendMessage", message);
+    async sendMessage({ commit }, messageValue) {
+      const message = {
+        Id: messageValue.id,
+        ChatId: state.ticket.data.id,
+        Message: messageValue.messageText,
+        SenderId: state.userId,
+      };
+
+      customerSupport
+        .invoke(state.key.SendMessage, message)
+        .then((data) => {})
+        .catch((err) => {});
     },
     async connectSelectedTicket({ commit }, ticket) {
       const setTicket = {
@@ -293,33 +283,20 @@ export default {
       // commit("leaveGroup");
     },
     sendTyping({ state }, payload) {
-      state.customerSupportHub.invoke(
+      customerSupport.invoke(
         state.key.SendTypingNotification,
         payload,
         payload.ChatId
       );
     },
-    async addToken({ commit }, payload) {
-      await comAxios
-        .get("api/AccessTokens")
-        .then((response) => {
-          commit("setSignalRToken", response.data);
-          localStorage.setItem("SignalRToken", response.data);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-      if (payload) {
-        commit("setToken", payload);
-      }
-    },
     async addUserAndUserId({ commit }, payload) {
       commit("setUser", payload);
       commit("setUserId", payload.id);
     },
+
     async closeConnection({ state, dispatch }) {
-      await state.customerSupportHub.stop();
-      await state.userTracker.stop();
+      await stopHub(customerSupport);
+      await stopHub(userTracker);
       state.userId = null;
       state.user = null;
       state.userToken = null;
@@ -333,7 +310,7 @@ export default {
       dispatch("resetState");
     },
     async fetchAllMessage({ state, commit }) {
-      comAxios
+      await comAxiosWithToken(state.userToken)
         .get(`/api/Messages/${state.ticket.data.id}`)
         .then((response) => {
           commit("setOldMessages", response.data);
@@ -344,40 +321,22 @@ export default {
     },
     async resetState({ commit, dispatch }) {
       commit("resetState");
-      dispatch("customerSupportStore/resetCustomerSupport", null, {
+      dispatch("b2bCustomerSupportStore/resetCustomerSupport", null, {
         root: true,
       });
     },
     async listenTicket({ commit, state, dispatch }) {
-      state.customerSupportHub.on(state.key.TicketUpdated, (data) => {
+      customerSupport.on(state.key.TicketUpdated, (data) => {
         commit("updateTicket", data);
       });
     },
-    async customerSupportHubStart({ state, commit, dispatch }) {
-      state.customerSupportHub = initializeCustomerSupportHub(
-        state.signalRToken
-      );
-      state.customerSupportHub
-        .start()
-        .then(() => {
-          localStorage.setItem("customerSupportHubConnection", "true");
-          commit("listenMessage");
-          dispatch("listenTicket");
-        })
-        .catch((error) => {
-          dispatch("addToken");
-        });
-    },
+
     async checkSelectedTicket({ commit }, payload) {
       commit("checkTicket", payload);
     },
     async updateIsRating({ commit, state }, payload) {
       const ticket = { ...payload.data, isRated: true };
-      state.customerSupportHub.invoke(
-        state.key.UpdateTicket,
-        ticket,
-        payload.data
-      );
+      customerSupport.invoke(state.key.UpdateTicket, ticket, payload.data);
     },
   },
 };

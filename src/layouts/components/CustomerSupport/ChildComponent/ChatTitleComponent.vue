@@ -40,7 +40,7 @@ export default {
   data() {
     return {
       title: {
-        class: "d-flex justify-start font-weight-bold cursor-pointer",
+        class: "d-flex font-medium cursor-pointer",
         style:
           "padding: 10px;color: black;background: linear-gradient(51deg, #00ff01 55%, #00fffb);justify-content: space-between;border-radius: 10px 30px 0px 0px;",
       },
@@ -58,15 +58,15 @@ export default {
     };
   },
   methods: {
-    ...mapMutations("customerSupportStore", {
+    ...mapMutations("b2bCustomerSupportStore", {
       setCustomerSupportChat: "setCustomerSupportChat",
     }),
     toggleCustomerSupportChat() {
       this.setCustomerSupportChat(!this.customerSupportChat);
     },
     backChat() {
-      this.$store.commit("customerSupportStore/resetChat");
-      this.$store.commit("signalRStore/resetTicket");
+      this.$store.commit("b2bCustomerSupportStore/resetChat");
+      this.$store.commit("b2bSignalRStore/resetTicket");
     },
   },
   computed: {
@@ -86,10 +86,10 @@ export default {
         return "Canlı Desteğe Bağlan";
       }
     },
-    ...mapGetters("signalRStore", {
+    ...mapGetters("b2bSignalRStore", {
       selectedTicket: "getTicket",
     }),
-    ...mapGetters("customerSupportStore", {
+    ...mapGetters("b2bCustomerSupportStore", {
       customerSupportChat: "getCustomerSupportChat",
       connectedUser: "getCustomerConnectedUser",
       connectionStart: "getConnectionStart",

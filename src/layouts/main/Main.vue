@@ -183,6 +183,7 @@
       <the-footer />
     </div>
     <B2bCustomerSupport />
+    <BubleWidget />
   </div>
 </template>
 
@@ -199,8 +200,10 @@ import VueResizeObserver from "vue-resize-observer";
 import { mapGetters } from "vuex/dist/vuex.common.js";
 import { checkPlatform } from "../../utils/checkPlatform";
 import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSupport.vue";
+import BubleWidget from "../components/BubleWidget/BubleWidget.vue";
 export default {
   components: {
+    BubleWidget,
     B2bCustomerSupport,
     BackToTop,
     HNavMenu,

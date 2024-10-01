@@ -63,8 +63,8 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("signalRStore", ["getTicket", "getUser"]),
-    ...mapGetters("ratingStore", ["getRatingQuestions"]),
+    ...mapGetters("b2bSignalRStore", ["getTicket", "getUser"]),
+    ...mapGetters("b2bRatingStore", ["getRatingQuestions"]),
     checkRating() {
       if (this.getTicket && this.getTicket.data) {
         return this.getTicket.data.status == 4 &&
@@ -125,7 +125,7 @@ export default {
         userId: Number(this.getUser.id),
       };
 
-      this.$store.dispatch("ratingStore/addQuestion", addQuestion);
+      this.$store.dispatch("b2bRatingStore/addQuestion", addQuestion);
     },
   },
   watch: {
@@ -133,34 +133,34 @@ export default {
       this.hoverStarId = [];
       this.ratingQuestions = [];
       if (value) {
-        this.$store.dispatch("ratingStore/fetchAllRatingTemplate");
+        this.$store.dispatch("b2bRatingStore/fetchAllRatingTemplate");
         const payload = {
           userId: Number(this.getUser.id),
           ticketId: this.getTicket.data.id,
         };
-        this.$store.dispatch("ratingStore/fetchRating", payload);
+        this.$store.dispatch("b2bRatingStore/fetchRating", payload);
       }
     },
     ratingQuestions(value) {
-      this.$store.dispatch("ratingStore/fetchAllRatingTemplate");
+      this.$store.dispatch("b2bRatingStore/fetchAllRatingTemplate");
       const payload = {
         userId: Number(this.getUser.id),
         ticketId: this.getTicket.data.id,
       };
-      this.$store.dispatch("ratingStore/fetchRating", payload);
+      this.$store.dispatch("b2bRatingStore/fetchRating", payload);
       if (value.length == this.getRatingQuestions.length) {
         this.$store.dispatch("signalRStore/updateIsRating", this.getTicket);
       }
     },
   },
   created() {
-    this.$store.dispatch("ratingStore/fetchAllRatingTemplate");
+    this.$store.dispatch("b2bRatingStore/fetchAllRatingTemplate");
     try {
       const payload = {
         userId: Number(this.getUser.id),
         ticketId: this.getTicket.data.id,
       };
-      this.$store.dispatch("ratingStore/fetchRating", payload);
+      this.$store.dispatch("b2bRatingStore/fetchRating", payload);
     } catch (error) {}
   },
 };
