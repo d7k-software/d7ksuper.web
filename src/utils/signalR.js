@@ -65,6 +65,19 @@ async function startHub(hub) {
   }
 }
 
+async function stopHub(hub) {
+  if (hub) {
+    try {
+      await hub.stop();
+    } catch (error) {
+      console.error("Error starting hub connection:", error);
+      throw error;
+    }
+  } else {
+    console.error("Hub connection is not initialized.");
+  }
+}
+
 export {
   userTrackerHub,
   customerSupportHub,
@@ -75,4 +88,5 @@ export {
   logger,
   plc,
   plcHub,
+  stopHub,
 };

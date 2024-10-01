@@ -178,30 +178,32 @@ export default {
         return false;
       }
     },
-    ...mapGetters("signalRStore", [
+    ...mapGetters("b2bSignalRStore", [
       "getTicket",
       "getMessageList",
       "getUserId",
       "getUser",
       "getIsTyping",
     ]),
-    ...mapGetters("customerSupportStore", {
+    ...mapGetters("b2bCustomerSupportStore", {
       connectedUser: "getCustomerConnectedUser",
     }),
     connectionStart: {
       get() {
-        return this.$store.getters["customerSupportStore/getConnectionStart"];
+        return this.$store.getters[
+          "b2bCustomerSupportStore/getConnectionStart"
+        ];
       },
       set() {
-        this.$store.commit("customerSupportStore/setConnectionStart");
+        this.$store.commit("b2bCustomerSupportStore/setConnectionStart");
       },
     },
     messageText: {
       get() {
-        return this.$store.getters["customerSupportStore/getMessageText"];
+        return this.$store.getters["b2bCustomerSupportStore/getMessageText"];
       },
       set(newValue) {
-        this.$store.commit("customerSupportStore/setMessageText", newValue);
+        this.$store.commit("b2bCustomerSupportStore/setMessageText", newValue);
       },
     },
     userName() {
@@ -215,8 +217,8 @@ export default {
           if (user) {
             return `${user.name} ${user.lastName}`;
           } else {
-            this.$store.dispatch("customerSupportStore/addIdList", senderId);
-            this.$store.dispatch("customerSupportStore/getData");
+            this.$store.dispatch("b2bCustomerSupportStore/addIdList", senderId);
+            this.$store.dispatch("b2bCustomerSupportStore/getData");
             const user = this.connectedUser.find((user) => {
               return user.id === senderId;
             });
@@ -277,10 +279,10 @@ export default {
           messageText: this.messageText,
           id: ObjectID().toHexString(),
         };
-        await store.dispatch("signalRStore/sendMessage", messageValue);
+        await store.dispatch("b2bSignalRStore/sendMessage", messageValue);
       }
 
-      this.$store.commit("customerSupportStore/setMessageText", "");
+      this.$store.commit("b2bCustomerSupportStore/setMessageText", "");
     },
   },
   watch: {
@@ -309,7 +311,7 @@ export default {
         UserId: this.getUserId,
         IsTyping: newVal,
       };
-      this.$store.dispatch("signalRStore/sendTyping", isTyping);
+      this.$store.dispatch("b2bSignalRStore/sendTyping", isTyping);
     },
   },
 };

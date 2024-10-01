@@ -23,7 +23,9 @@ import sikayetVeOneriStore from "./B2bSikayetVeOneri/sikayetVeOneriStore";
 import scadaBildirimStore from "./ScadaBildirim/scadaBildirimStore";
 import checkPlatformStore from "./CheckPlatform/checkPlatformStore";
 import platformSettingsStore from "./PlatformSettings/platformSettingsStore";
-import customerSupportStore from "./B2bStore/CustomerSupport/customerSupportStore";
+import b2bCustomerSupportStore from "./B2bStore/CustomerSupport/customerSupportStore";
+import b2bRatingStore from "./B2bStore/rating/ratingStore";
+import b2bSignalRStore from "./B2bStore/signalR/b2bSignalRStore";
 
 Vue.use(Vuex);
 
@@ -43,7 +45,9 @@ export default new Vuex.Store({
     scadaBildirimStore,
     checkPlatformStore,
     platformSettingsStore,
-    customerSupportStore,
+    b2bCustomerSupportStore,
+    b2bRatingStore,
+    b2bSignalRStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

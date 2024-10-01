@@ -1,4 +1,4 @@
-import comAxios from "@/utils/communucationApi";
+import { comAxiosWithToken } from "@/utils/communucationApi";
 
 export default {
   namespaced: true,
@@ -27,6 +27,7 @@ export default {
     connectedUser: [],
     idList: [],
     connectedNameList: [],
+    signalRToken: localStorage.getItem("SignalRToken") || null,
   },
   getters: {
     getCustomerSupportChat: (state) => state.customerSupportChat,
@@ -34,12 +35,10 @@ export default {
       return state.connectedNameList;
     },
     getTicketList(state) {
-      // return state.ticketList.filter((ticket) => {
-      //   return ticket.status === 1;
-      // });
-      return state.ticketList.sort(
+      const ticket = [...state.ticketList].sort(
         (a, b) => new Date(b.createdDate) - new Date(a.createdDate)
       );
+      return ticket;
     },
     getConnectionStart: (state) => state.connectionStart,
     getStartNewChat: (state) => state.startNewChat,
@@ -115,8 +114,10 @@ export default {
       state.selectTicket = null;
       state.messageText = "";
       state.selectPriority = null;
-      this.dispatch("signalRStore/backChat", null, { root: true });
-      this.dispatch("customerSupportStore/getAllTickets", null, { root: true });
+      this.dispatch("b2bSignalRStore/backChat", null, { root: true });
+      this.dispatch("b2bCustomerSupportStore/getAllTickets", null, {
+        root: true,
+      });
       state.connectedUser = [];
     },
     addId(state, payload) {
@@ -176,8 +177,8 @@ export default {
         }
       });
     },
-    getAllTickets({ commit, state, dispatch }) {
-      comAxios
+    async getAllTickets({ commit, state, dispatch }) {
+      await comAxiosWithToken(state.userToken)
         .get("api/Ticket")
         .then((response) => {
           commit("setTicketList", response.data);
@@ -190,7 +191,7 @@ export default {
     },
     async getData({ state, commit }) {
       if (state.idList.length > 0) {
-        comAxios
+        await comAxiosWithToken(state.userToken)
           .post(`/api/UserData`, state.idList)
           .then((response) => {
             commit("setIdName", response.data);

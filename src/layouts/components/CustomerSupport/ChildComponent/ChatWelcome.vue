@@ -89,20 +89,20 @@ export default {
         }
       };
     },
-    ...mapGetters("customerSupportStore", {
+    ...mapGetters("b2bCustomerSupportStore", {
       ticketList: "getTicketList",
       connectionStart: "getConnectionStart",
       startNewChat: "getStartNewChat",
     }),
-    ...mapGetters("signalRStore", {
+    ...mapGetters("b2bSignalRStore", {
       ticket: "getTicket",
     }),
     selectTicket: {
       get() {
-        return store.getters["customerSupportStore/getSelectTicket"];
+        return this.$store.getters["b2bCustomerSupportStore/getSelectTicket"];
       },
       set(newValue) {
-        store.commit("customerSupportStore/setSelectTicket", newValue);
+        this.$store.commit("b2bCustomerSupportStore/setSelectTicket", newValue);
       },
     },
     checkRating() {
@@ -131,13 +131,16 @@ export default {
   },
   methods: {
     async connectSelectedTicket(ticket) {
-      await store.dispatch("signalRStore/connectSelectedTicket", ticket);
-      store.commit("customerSupportStore/setConnectionStart", true);
-      store.commit("signalRStore/joinGroup");
-      store.dispatch("signalRStore/fetchAllMessage");
+      await this.$store.dispatch(
+        "b2bSignalRStore/connectSelectedTicket",
+        ticket
+      );
+      this.$store.commit("b2bCustomerSupportStore/setConnectionStart", true);
+      this.$store.commit("b2bSignalRStore/joinGroup");
+      this.$store.dispatch("b2bSignalRStore/fetchAllMessage");
     },
     startNewChatFunc() {
-      store.commit("customerSupportStore/setStartNewChat", true);
+      this.$store.commit("b2bCustomerSupportStore/setStartNewChat", true);
     },
   },
 };

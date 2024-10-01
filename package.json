@@ -93,6 +93,7 @@
     "zpl-image": "^0.2.0"
   },
   "devDependencies": {
+    "@babel/plugin-transform-optional-chaining": "^7.24.8",
     "@fullhuman/postcss-purgecss": "^1.2.0",
     "@types/vue-barcode-reader": "^0.0.0",
     "@vue/cli-plugin-babel": "^3.7.0",
