@@ -46,7 +46,7 @@
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-row mt-2">
               <div class="vx-col w-full" style="text-align:center">
-                <h6>Maliyet Hesabı</h6>
+                <h6>Ekvergili Maliyet Hesabı</h6>
               </div>
             </div>
             <hr class="mt-2" />

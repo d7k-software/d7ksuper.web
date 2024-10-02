@@ -2613,7 +2613,6 @@ export default {
   },
   data() {
     return {
-      toleransMiktar: 0,
       uretimToleransYuzdesi: 0,
       username: "",
       kazanSayisi: 0,
@@ -5907,30 +5906,6 @@ export default {
           );
           return;
         }
-      } else {
-        let toplamMik =
-          Number(this.uretimBildir.uretilenMik) +
-          Number(this.uretimBildir.iskartaMik) +
-          Number(this.uretimBildir.fireMik);
-
-        let uretimYeterliStokMik = Number(
-          this.uretimBildir.uretimYeterliStokMik
-        );
-
-        // Tolerans limitini hesapla
-        let toleransLimiti =
-          uretimYeterliStokMik * (1 + this.toleransMiktar / 100); // tolerans Uretimicinyeterlistokmiktarindanfazla description alanından geliyor.
-
-        if (toplamMik > toleransLimiti) {
-          notify(
-            "Toplam, tolerans yüzde limitini aşıyor! Maksimum  %" +
-              this.toleransMiktar +
-              " dan fazla üretim yapabilirsiniz!",
-            "error",
-            4000
-          );
-          return;
-        }
       }
       var isEmriMiktari = Number(this.detayGor.isEMriMik);
 
@@ -8161,12 +8136,6 @@ export default {
           var yetkiKontrol = cevapYetkisi.data.data;
           yetkiKontrol.forEach(or => {
             if (or.key == "Uretimicinyeterlistokmiktarindanfazla") {
-              if (or.description != null) {
-                if (or.description != "") {
-                  this.toleransMiktar = Number(or.description);
-                  //tolerans miktar yüzdelik cinsi
-                }
-              }
               if (or.value.includes(userData.email)) {
                 this.yetkiBilgisi = "var";
               }
