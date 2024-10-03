@@ -182,8 +182,8 @@
 
       <the-footer />
     </div>
-    <B2bCustomerSupport />
-    <BubleWidget />
+    <B2bCustomerSupport v-if="$platformSettings('LIVECHAT')" />
+    <BubleWidget v-if="$platformSettings('SUGGESTION')" />
   </div>
 </template>
 
@@ -201,6 +201,7 @@ import { mapGetters } from "vuex/dist/vuex.common.js";
 import { checkPlatform } from "../../utils/checkPlatform";
 import B2bCustomerSupport from "@/layouts/components/CustomerSupport/CustomerSupport.vue";
 import BubleWidget from "../components/BubleWidget/BubleWidget.vue";
+import axios from "axios";
 export default {
   components: {
     BubleWidget,
@@ -340,9 +341,9 @@ export default {
       }
     },
   },
-  mounted() {
-    this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
-    checkPlatform(this.$store);
+  async mounted() {
+    await checkPlatform(this.$store);
+    await this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
   },
   async created() {
     const color =

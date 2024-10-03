@@ -1,26 +1,99 @@
 <template>
-  <b-overlay
-    variant="white"
-    :show="show"
-    spinner-variant="primary"
-    blur="0"
-    opacity=".75"
-    rounded="sm"
-  >
-    <b-row>
-      <b-col>
-        <b-row>
-          <b-col></b-col>
-        </b-row>
-        <b-row>
-          <b-col xl="2" xs="0">
-            <b-card>
-              <!-- Categories -->
+  <vx-card>
+    <b-overlay
+      variant="white"
+      :show="show"
+      spinner-variant="primary"
+      blur="0"
+      opacity=".75"
+      rounded="sm"
+    >
+      <b-row>
+        <b-col>
+          <b-row>
+            <b-col></b-col>
+          </b-row>
+          <b-row>
+            <b-col xl="2" xs="0">
+              <b-card>
+                <!-- Categories -->
+                <b-row>
+                  <b-col>
+                    <v-select
+                      v-model="selectedFilter"
+                      :options="filterOptions"
+                      :placeholder="this.$t('Sıralama Seçeneği')"
+                    >
+                      <template #selected-option="{ label }">
+                        <span class="text-truncate overflow-hidden">{{
+                          $t(label)
+                        }}</span>
+                      </template>
+                      <template #option="{ label }">
+                        <span>{{ $t(label) }}</span>
+                      </template>
+                    </v-select>
+                  </b-col>
+                </b-row>
+                <hr />
+                <b-row>
+                  <b-col>
+                    <h4 class="filter-title">{{ $t("Kategoriler") }}</h4>
+                    <b-row
+                      v-for="kategori in kategoriler"
+                      :key="kategori.id"
+                      style="margin-left: 5px; margin-top: 5px"
+                    >
+                      <b-col>
+                        <span
+                          class="hover-effect"
+                          @click="kategoriSec(kategori)"
+                          style="color: black"
+                          >{{ kategori }}</span
+                        >
+                      </b-col>
+                    </b-row>
+                    <b-row style="margin-top: 20px">
+                      <b-col
+                        cols="12"
+                        v-for="secililer in seciliKategoriler"
+                        :key="secililer.id"
+                        style="margin-top: 5px"
+                      >
+                        <b-button
+                          @click="kategoriBos(secililer)"
+                          variant="outline-danger"
+                          size="sm"
+                          v-if="seciliKategoriler.length != 0"
+                        >
+                          {{ secililer }}
+                          <feather-icon icon="XIcon" size="14" />
+                        </b-button>
+                      </b-col>
+                    </b-row>
+                  </b-col>
+                </b-row>
+              </b-card>
+            </b-col>
+            <b-col xl="10" xs="12">
               <b-row>
-                <b-col>
+                <b-col cols="9">
+                  <b-input-group class="input-group-merge">
+                    <b-form-input
+                      @input="performSearch"
+                      v-model="searchTerm"
+                      placeholder="Search Product"
+                      class="search-product"
+                    />
+                    <b-input-group-append is-text>
+                      <feather-icon icon="SearchIcon" class="text-muted" />
+                    </b-input-group-append>
+                  </b-input-group>
+                </b-col>
+                <b-col cols="3">
                   <v-select
-                    v-model="selectedFilter"
-                    :options="filterOptions"
+                    v-model="selectedSort"
+                    :options="sortOptions"
                     :placeholder="this.$t('Sıralama Seçeneği')"
                   >
                     <template #selected-option="{ label }">
@@ -34,277 +107,212 @@
                   </v-select>
                 </b-col>
               </b-row>
-              <hr />
+              <b-row style="overflow-y: scroll; margin-top: 20px; height: 69vh">
+                <b-col
+                  xl="3"
+                  md="4"
+                  sm="6"
+                  xs="12"
+                  v-for="product in displayedProducts"
+                  :key="product.id"
+                >
+                  <b-card no-body>
+                    <div class="item-img text-center">
+                      <b-img
+                        fluid
+                        class="card-img-top"
+                        :src="product.LINK"
+                        style="height: 300px; object-fit: contain"
+                      />
+                    </div>
+
+                    <!-- Product Details -->
+                    <b-card-body>
+                      <b-row>
+                        <b-col cols="12">
+                          <h6 class="item-name" style="height: 35px">
+                            {{ product.AD }}
+                          </h6>
+                        </b-col>
+                      </b-row>
+                      <b-row>
+                        <b-col cols="5">
+                          <h5 class="item-name" style="color: black">
+                            {{ product.KOD }}
+                          </h5>
+                        </b-col>
+                        <b-col cols="7" style="text-align: right">
+                          <h5
+                            v-if="product.ONAYLI_FIYAT_VARMI == 1"
+                            style="color: #03bdae"
+                          >
+                            <feather-icon
+                              style="color: #03bdae !important"
+                              size="16"
+                              icon="CheckIcon"
+                            />
+                            {{ $t("Listenizde Mevcut") }}
+                          </h5>
+                          <h5 v-if="product.ONAYLI_FIYAT_VARMI == 0"></h5>
+                        </b-col>
+                      </b-row>
+                    </b-card-body>
+
+                    <!-- Product Actions -->
+                    <div class="item-options text-center">
+                      <b-row>
+                        <b-col cols="4" style="margin: 0; padding-right: 0">
+                          <b-button
+                            variant="light"
+                            block
+                            @click="detay(product)"
+                          >
+                            <span>{{ $t("Detay") }}</span>
+                          </b-button>
+                        </b-col>
+                        <b-col cols="8" style="margin: 0; padding-left: 0">
+                          <b-button
+                            style="
+                              background-color: rgba(var(--vs-primary), 1);
+                              color: white;
+                              border: none;
+                            "
+                            block
+                            v-if="product.BEKLEMEDE_TEKLIF_ISTEME_VARMI == 0"
+                            v-b-modal.Tmodal
+                            @click="
+                              () => {
+                                teklifiste(product);
+                                tModal = true;
+                              }
+                            "
+                          >
+                            <span>{{ $t("Teklif İste") }}</span>
+                          </b-button>
+                          <b-button
+                            variant="warning"
+                            disabled
+                            block
+                            v-if="product.BEKLEMEDE_TEKLIF_ISTEME_VARMI == 1"
+                          >
+                            <span style="color: black">{{
+                              $t("Teklif İstendi")
+                            }}</span>
+                          </b-button>
+                        </b-col>
+                      </b-row>
+                    </div>
+                  </b-card>
+                </b-col>
+              </b-row>
+              <b-row style="margin-top: 1%">
+                <b-col>
+                  <b-pagination
+                    v-model="currentPage"
+                    :total-rows="filteredProducts.length"
+                    :per-page="productsPerPage"
+                    first-number
+                    align="center"
+                    last-number
+                    prev-class="prev-item"
+                    next-class="next-item"
+                  >
+                    <template #prev-text>
+                      <feather-icon icon="ChevronLeftIcon" size="18" />
+                    </template>
+                    <template #next-text>
+                      <feather-icon icon="ChevronRightIcon" size="18" />
+                    </template>
+                  </b-pagination>
+                </b-col>
+              </b-row>
+            </b-col>
+          </b-row>
+        </b-col>
+      </b-row>
+      <b-modal v-model="detailModal" centered :hide-footer="true" size="xl">
+        <b-row>
+          <b-col cols="5">
+            <b-img fluid class="card-img-top" :src="selectedProduct.LINK" />
+          </b-col>
+          <b-col cols="7">
+            <b-card>
               <b-row>
                 <b-col>
-                  <h4 class="filter-title">{{ $t("Kategoriler") }}</h4>
-                  <b-row
-                    v-for="kategori in kategoriler"
-                    :key="kategori.id"
-                    style="margin-left: 5px; margin-top: 5px"
+                  <span
+                    >{{ selectedProduct.AD }} ({{
+                      selectedProduct.INGACIKLAMA
+                    }})</span
                   >
-                    <b-col>
-                      <span
-                        class="hover-effect"
-                        @click="kategoriSec(kategori)"
-                        style="color: black"
-                        >{{ kategori }}</span
-                      >
-                    </b-col>
-                  </b-row>
-                  <b-row style="margin-top: 20px">
-                    <b-col
-                      cols="12"
-                      v-for="secililer in seciliKategoriler"
-                      :key="secililer.id"
-                      style="margin-top: 5px"
-                    >
-                      <b-button
-                        @click="kategoriBos(secililer)"
-                        variant="outline-danger"
-                        size="sm"
-                        v-if="seciliKategoriler.length != 0"
-                      >
-                        {{ secililer }}
-                        <feather-icon icon="XIcon" size="14" />
-                      </b-button>
-                    </b-col>
-                  </b-row>
+                </b-col>
+              </b-row>
+              <b-row style="margin-top: 5px">
+                <b-col>
+                  <span>{{ selectedProduct.KOD }}</span>
+                </b-col>
+              </b-row>
+              <b-row style="margin-top: 5px">
+                <b-col>
+                  <h5 style="color: black">
+                    {{ $t("Adet") }} : {{ selectedProduct.ADET_MIKTAR }}
+                  </h5>
+                </b-col>
+              </b-row>
+
+              <b-row style="margin-top: 5px">
+                <b-col>
+                  <h5 style="color: black">
+                    {{ $t("M3") }} : {{ selectedProduct.M3 }}
+                  </h5>
+                </b-col>
+              </b-row>
+              <b-row style="margin-top: 5px">
+                <b-col>
+                  <h5 style="color: black">
+                    {{ $t("Net") }} : {{ selectedProduct.NET }}
+                  </h5>
+                </b-col>
+              </b-row>
+              <b-row style="margin-top: 5px">
+                <b-col>
+                  <h5 style="color: black">
+                    {{ $t("Brüt") }} : {{ selectedProduct.BRUT }}
+                  </h5>
                 </b-col>
               </b-row>
             </b-card>
           </b-col>
-          <b-col xl="10" xs="12">
-            <b-row>
-              <b-col cols="9">
-                <b-input-group class="input-group-merge">
-                  <b-form-input
-                    @input="performSearch"
-                    v-model="searchTerm"
-                    placeholder="Search Product"
-                    class="search-product"
-                  />
-                  <b-input-group-append is-text>
-                    <feather-icon icon="SearchIcon" class="text-muted" />
-                  </b-input-group-append>
-                </b-input-group>
-              </b-col>
-              <b-col cols="3">
-                <v-select
-                  v-model="selectedSort"
-                  :options="sortOptions"
-                  :placeholder="this.$t('Sıralama Seçeneği')"
-                >
-                  <template #selected-option="{ label }">
-                    <span class="text-truncate overflow-hidden">{{
-                      $t(label)
-                    }}</span>
-                  </template>
-                  <template #option="{ label }">
-                    <span>{{ $t(label) }}</span>
-                  </template>
-                </v-select>
-              </b-col>
-            </b-row>
-            <b-row style="overflow-y: scroll; margin-top: 20px; height: 69vh">
-              <b-col
-                xl="3"
-                md="4"
-                sm="6"
-                xs="12"
-                v-for="product in displayedProducts"
-                :key="product.id"
-              >
-                <b-card no-body>
-                  <div class="item-img text-center">
-                    <b-img
-                      fluid
-                      class="card-img-top"
-                      :src="product.LINK"
-                      style="height: 300px; object-fit: contain"
-                    />
-                  </div>
-
-                  <!-- Product Details -->
-                  <b-card-body>
-                    <b-row>
-                      <b-col cols="12">
-                        <h6 class="item-name" style="height: 35px">
-                          {{ product.AD }}
-                        </h6>
-                      </b-col>
-                    </b-row>
-                    <b-row>
-                      <b-col cols="5">
-                        <h5 class="item-name" style="color: black">
-                          {{ product.KOD }}
-                        </h5>
-                      </b-col>
-                      <b-col cols="7" style="text-align: right">
-                        <h5
-                          v-if="product.ONAYLI_FIYAT_VARMI == 1"
-                          style="color: #03bdae"
-                        >
-                          <feather-icon
-                            style="color: #03bdae !important"
-                            size="16"
-                            icon="CheckIcon"
-                          />
-                          {{ $t("Listenizde Mevcut") }}
-                        </h5>
-                        <h5 v-if="product.ONAYLI_FIYAT_VARMI == 0"></h5>
-                      </b-col>
-                    </b-row>
-                  </b-card-body>
-
-                  <!-- Product Actions -->
-                  <div class="item-options text-center">
-                    <b-row>
-                      <b-col cols="4" style="margin: 0; padding-right: 0">
-                        <b-button variant="light" block @click="detay(product)">
-                          <span>{{ $t("Detay") }}</span>
-                        </b-button>
-                      </b-col>
-                      <b-col cols="8" style="margin: 0; padding-left: 0">
-                        <b-button
-                          variant="primary"
-                          v-if="product.BEKLEMEDE_TEKLIF_ISTEME_VARMI == 0"
-                          block
-                          v-b-modal.Tmodal
-                          @click="
-                            () => {
-                              teklifiste(product);
-                              tModal = true;
-                            }
-                          "
-                        >
-                          <span style="color: black">{{
-                            $t("Teklif İste")
-                          }}</span>
-                        </b-button>
-                        <b-button
-                          variant="warning"
-                          disabled
-                          block
-                          v-if="product.BEKLEMEDE_TEKLIF_ISTEME_VARMI == 1"
-                        >
-                          <span style="color: black">{{
-                            $t("Teklif İstendi")
-                          }}</span>
-                        </b-button>
-                      </b-col>
-                    </b-row>
-                  </div>
-                </b-card>
-              </b-col>
-            </b-row>
-            <b-row style="margin-top: 1%">
-              <b-col>
-                <b-pagination
-                  v-model="currentPage"
-                  :total-rows="filteredProducts.length"
-                  :per-page="productsPerPage"
-                  first-number
-                  align="center"
-                  last-number
-                  prev-class="prev-item"
-                  next-class="next-item"
-                >
-                  <template #prev-text>
-                    <feather-icon icon="ChevronLeftIcon" size="18" />
-                  </template>
-                  <template #next-text>
-                    <feather-icon icon="ChevronRightIcon" size="18" />
-                  </template>
-                </b-pagination>
-              </b-col>
-            </b-row>
+        </b-row>
+      </b-modal>
+      <b-modal v-model="tModal" :title="$t('Teklif İste')" hide-footer>
+        <p class="text-center mt-3">
+          {{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}
+        </p>
+        <b-row>
+          <b-col cols="6">
+            <b-button
+              class="mt-2 w-48"
+              style="float: left"
+              variant="danger"
+              block
+              @click="closePopup()"
+              >{{ $t("İptal") }}</b-button
+            >
+          </b-col>
+          <b-col cols="6">
+            <b-button
+              class="mt-2 w-48"
+              style="float: right"
+              variant="success"
+              block
+              @click="teklifSend()"
+              >{{ $t("Evet") }}</b-button
+            >
           </b-col>
         </b-row>
-      </b-col>
-    </b-row>
-    <b-modal v-model="detailModal" centered :hide-footer="true" size="xl">
-      <b-row>
-        <b-col cols="5">
-          <b-img fluid class="card-img-top" :src="selectedProduct.LINK" />
-        </b-col>
-        <b-col cols="7">
-          <b-card>
-            <b-row>
-              <b-col>
-                <span
-                  >{{ selectedProduct.AD }} ({{
-                    selectedProduct.INGACIKLAMA
-                  }})</span
-                >
-              </b-col>
-            </b-row>
-            <b-row style="margin-top: 5px">
-              <b-col>
-                <span>{{ selectedProduct.KOD }}</span>
-              </b-col>
-            </b-row>
-            <b-row style="margin-top: 5px">
-              <b-col>
-                <h5 style="color: black">
-                  {{ $t("Adet") }} : {{ selectedProduct.ADET_MIKTAR }}
-                </h5>
-              </b-col>
-            </b-row>
-
-            <b-row style="margin-top: 5px">
-              <b-col>
-                <h5 style="color: black">
-                  {{ $t("M3") }} : {{ selectedProduct.M3 }}
-                </h5>
-              </b-col>
-            </b-row>
-            <b-row style="margin-top: 5px">
-              <b-col>
-                <h5 style="color: black">
-                  {{ $t("Net") }} : {{ selectedProduct.NET }}
-                </h5>
-              </b-col>
-            </b-row>
-            <b-row style="margin-top: 5px">
-              <b-col>
-                <h5 style="color: black">
-                  {{ $t("Brüt") }} : {{ selectedProduct.BRUT }}
-                </h5>
-              </b-col>
-            </b-row>
-          </b-card>
-        </b-col>
-      </b-row>
-    </b-modal>
-    <b-modal v-model="tModal" :title="$t('Teklif İste')" hide-footer>
-      <p class="text-center mt-3">
-        {{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}
-      </p>
-      <b-row>
-        <b-col cols="6">
-          <b-button
-            class="mt-2 w-48"
-            style="float: left"
-            variant="danger"
-            block
-            @click="closePopup()"
-            >{{ $t("İptal") }}</b-button
-          >
-        </b-col>
-        <b-col cols="6">
-          <b-button
-            class="mt-2 w-48"
-            style="float: right"
-            variant="success"
-            block
-            @click="teklifSend()"
-            >{{ $t("Evet") }}</b-button
-          >
-        </b-col>
-      </b-row>
-    </b-modal>
-  </b-overlay>
+      </b-modal>
+    </b-overlay>
+  </vx-card>
 </template>
 
 <script>

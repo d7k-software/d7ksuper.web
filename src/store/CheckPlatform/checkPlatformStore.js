@@ -1,4 +1,5 @@
 import { getSelectedPlatform } from "../../utils/checkPlatform";
+import axios from "axios";
 export default {
   namespaced: true,
   state: {
@@ -23,24 +24,12 @@ export default {
     setCurrentPath(state, payload) {
       state.currentPath = payload;
     },
-    setPlatform(state) {
-      switch (state.currentDomain) {
-        case "panel.d7ksuper.com":
-          state.platformId = 9;
-          break;
-        case "dev-panel.d7ksuper.com":
-          state.platformId = 9;
-          break;
-        case "b2b.ucantay.com":
-          state.platformId = 11;
-          break;
-        default:
-          state.platformId = 9;
-      }
+    setPlatform(state, payload) {
+      state.platformId = payload;
     },
   },
   actions: {
-    checkPlatform({ commit, state }, payload) {
+    async checkPlatform({ commit, state }, payload) {
       var { currentDomain, currentPath } = payload;
       if (state.selectedPlatform) {
         currentDomain = state.selectedPlatform;
@@ -48,7 +37,19 @@ export default {
 
       commit("setCurrentDomain", currentDomain);
       commit("setCurrentPath", currentPath);
-      commit("setPlatform");
+
+      await axios
+        .post(
+          "https://api.d7ksuper.com/api/v1/Account/GetPlatformKey?platform=" +
+            currentDomain
+        )
+        .then((response) => {
+          commit("setPlatform", response.data.data);
+          console.log("object :>> ", response.data.data);
+        })
+        .catch((error) => {
+          console.error("There was an error!", error);
+        });
     },
   },
 };

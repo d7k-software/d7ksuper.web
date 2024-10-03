@@ -10,4 +10,3 @@ Object.defineProperty(Vue.prototype, "$platformSettings", {
     };
   },
 });
-console.log("girdi");

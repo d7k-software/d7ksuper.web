@@ -58,13 +58,13 @@ export default {
   watch: {
     async updateTicket(newValue) {
       if (newValue) {
-        this.$store.dispatch("signalRStore/checkSelectedTicket", newValue);
+        this.$store.dispatch("b2bSignalRStore/checkSelectedTicket", newValue);
         await this.$store.dispatch(
-          "customerSupportStore/updateTicketList",
+          "b2bCustomerSupportStore/updateTicketList",
           newValue
         );
-        await this.$store.dispatch("customerSupportStore/getUserDatas");
-        this.$store.dispatch("customerSupportStore/getData");
+        await this.$store.dispatch("b2bCustomerSupportStore/getUserDatas");
+        this.$store.dispatch("b2bCustomerSupportStore/getData");
       }
     },
   },
@@ -74,7 +74,6 @@ export default {
 <style>
 .customerSupportWidget {
   border-radius: 10px 30px 0px 0px;
-  overflow: hidden;
   display: flex;
   width: 333px;
   background-color: white;

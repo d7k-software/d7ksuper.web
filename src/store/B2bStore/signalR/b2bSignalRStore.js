@@ -78,7 +78,7 @@ export default {
           message.ChatId === element.id || message.chatId === element.id
       );
       if (!isTicketIn) {
-        this.commit("signalRStore/addTicketIdInMessageList", message);
+        this.commit("b2bSignalRStore/addTicketIdInMessageList", message);
       }
       state.messageList.forEach((element) => {
         if (element.id == message.ChatId || message.chatId === element.id) {
@@ -112,11 +112,7 @@ export default {
         this.commit("signalRStore/setBackChat");
       }
     },
-    listenMessage(state) {
-      state.customerSupportHub.on(state.key.NewMessage, (data) => {
-        this.commit("signalRStore/setMessageList", data);
-      });
-    },
+
     updateMessageSentDate(state, payload) {
       const selectedMessage = state.messageList.find((msg) => {
         return msg.id == payload.chatId;
@@ -162,7 +158,7 @@ export default {
         });
       } else {
         const message = { chatId: state.ticket.data.id, messages: [payload] };
-        this.commit("signalRStore/addTicketIdInMessageList", message);
+        this.commit("b2bSignalRStore/addTicketIdInMessageList", message);
       }
     },
     resetTicket(state) {
@@ -196,12 +192,15 @@ export default {
           return [];
         }
       });
-      foundMessage && foundMessage.messages
-        ? foundMessage.messages.sort(
-            (a, b) => new Date(a.sentDate) - new Date(b.sentDate)
-          )
-        : "";
-      return foundMessage && foundMessage.messages ? foundMessage.messages : [];
+      if (foundMessage && foundMessage.messages) {
+        // messages dizisini değiştirmeden sıralanmış yeni bir dizi oluştur
+        const sortedMessages = [...foundMessage.messages].sort(
+          (a, b) => new Date(a.sentDate) - new Date(b.sentDate)
+        );
+        return sortedMessages;
+      }
+
+      return [];
     },
     getUpdateTicket(state) {
       return state.updateTicket;
@@ -239,7 +238,8 @@ export default {
         commit("addCount");
       }
     },
-    async createTicket({ commit, dispatch }, ticketValue) {
+    async createTicket({ commit, dispatch, state }, ticketValue) {
+      console.log("ticketValue :>> ", ticketValue);
       return new Promise((resolve, reject) => {
         try {
           const ticket = {
@@ -260,7 +260,7 @@ export default {
         }
       });
     },
-    async sendMessage({ commit }, messageValue) {
+    async sendMessage({ commit, state }, messageValue) {
       const message = {
         Id: messageValue.id,
         ChatId: state.ticket.data.id,
@@ -337,6 +337,11 @@ export default {
     async updateIsRating({ commit, state }, payload) {
       const ticket = { ...payload.data, isRated: true };
       customerSupport.invoke(state.key.UpdateTicket, ticket, payload.data);
+    },
+    async listenMessage({ state, commit }) {
+      customerSupport.on(state.key.NewMessage, (data) => {
+        commit("setMessageList", data);
+      });
     },
   },
 };
