@@ -4,12 +4,11 @@
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
+    "build": "set NODE_OPTIONS=--max-old-space-size=4096 && vue-cli-service build",
     "lint": "vue-cli-service lint",
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "vue-slider-component": "3.2.11",
     "@chenfengyuan/vue-barcode": "1",
     "@microsoft/signalr": "^8.0.7",
     "@pqina/flip": "^1.8.3",
@@ -78,6 +77,7 @@
     "vue-router": "^3.0.6",
     "vue-select": "^3.18.3",
     "vue-simple-suggest": "^1.9.5",
+    "vue-slider-component": "3.2.11",
     "vue-step-progress-indicator": "^1.0.3",
     "vue-svg-map": "^1.2.0",
     "vue-tweet-embed": "^2.4.0",
@@ -93,7 +93,6 @@
     "zpl-image": "^0.2.0"
   },
   "devDependencies": {
-    "@babel/plugin-transform-optional-chaining": "^7.24.8",
     "@fullhuman/postcss-purgecss": "^1.2.0",
     "@types/vue-barcode-reader": "^0.0.0",
     "@vue/cli-plugin-babel": "^3.7.0",
