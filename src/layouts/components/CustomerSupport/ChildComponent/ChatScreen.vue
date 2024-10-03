@@ -217,7 +217,7 @@ export default {
           });
           console.log("senderId :>> ", senderId);
           console.log("user :>> ", user);
-          if (user?.name && user?.lastName) {
+          if (user) {
             return `${user.name} ${user.lastName}`;
           } else {
             this.$store.dispatch("b2bCustomerSupportStore/addIdList", senderId);

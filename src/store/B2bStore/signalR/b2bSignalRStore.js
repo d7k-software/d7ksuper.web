@@ -31,7 +31,9 @@ export default {
       CustomerAgentsGroup: "CustomerAgents",
       joinCompany: "JoinMyCompanyGroup",
     },
-    userId: JSON.parse(localStorage.getItem("UserData"))?.id || null,
+    userId: JSON.parse(localStorage.getItem("UserData"))
+      ? JSON.parse(localStorage.getItem("UserData")).id
+      : null,
     user: JSON.parse(localStorage.getItem("UserData")) || null,
     userToken: localStorage.getItem("UserToken") || null,
     ticket: [],
@@ -106,8 +108,9 @@ export default {
     },
 
     leaveGroup(state) {
-      const ticketChat = "TicketChat_" + state.ticket.data?.id || null;
-      if (state.ticket.data?.id) {
+      const ticketChat =
+        "TicketChat_" + state.ticket.data ? state.ticket.data.id : null;
+      if (state.ticket.data && state.ticket.data.id) {
         state.customerSupportHub.invoke(state.key.leaveGroup, ticketChat);
         this.commit("signalRStore/setBackChat");
       }
