@@ -238,6 +238,11 @@ export default {
 
     this.receiveMessage();
   },
+  updated: function () {
+    this.$nextTick(function () {
+      this.onResize()
+    })
+  },
   destroyed() {
     window.removeEventListener("resize", this.handleWindowResize);
     window.removeEventListener("scroll", this.handleScroll);
