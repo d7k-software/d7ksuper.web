@@ -1056,6 +1056,25 @@ export default {
     if (masaustu === "Evet") {
       this.masaustu = true;
     }
+
+    // Sağ tuş ile evrak açmak için
+
+    var evrak = urlParams.get("EVRAKNO");
+    if (evrak != undefined) {
+      if (evrak != "") {
+        this.EvrakYukle(evrak, "");
+      }
+    }
+
+    // Sayfanın tam URL'sini (protokol, host ve path) oluştur
+    const url =
+      window.location.protocol +
+      "//" +
+      window.location.host +
+      window.location.pathname;
+
+    // URL'yi güncelle, parametreleri kaldır
+    window.history.replaceState({ path: url }, "", url);
   },
   mounted() {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);

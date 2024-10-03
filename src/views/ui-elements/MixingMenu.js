@@ -298,7 +298,51 @@ export default {
                 ];
 
             }
+            if (e.row.rowType === "data" && e.column.dataField === "EVRAKNO") {
+                // araya çizgi vermek için beginGroup: true, kullanırım
 
+                e.row.data.KOD = e.row.data.MAMULCODE;
+
+                e.items = [
+                    {
+
+                        text: "Kopyala",
+                        onItemClick: () => this.kopyalaEvrakNo(e.row.data)
+                    },
+                    {
+                        beginGroup: true,
+                        text: "İlgili Belgeyi/Fişi Göster",
+                        onItemClick: () => this.ilgiliBelgeyiGoster(e.row.data)
+                    },
+
+                ];
+
+            }
+
+        },
+        ilgiliBelgeyiGoster(rowData) {
+            if (rowData.COMPKEY == undefined) {
+                this.$vs.notify({
+                    title: "Uyarı..!",
+                    text: "Bu evrak tipi tanımlı değil..! D7K yöneticiniz ile görüşün..",
+                    color: "warning",
+                    position: "top-center"
+                });
+                return;
+            } else if (rowData.COMPKEY != "") {
+
+                window.open(`/Modules/${rowData.COMPKEY}?EVRAKNO=${rowData.EVRAKNO}`, '_blank'); // ilk yapılan sayfa SiparisUretimBildirimi örnek created kısmından bakabilirsin ...
+
+            } else {
+                this.$vs.notify({
+                    title: "Uyarı..!",
+                    text: "Bu evrak tipi tanımlı değil..! D7K yöneticiniz ile görüşün..",
+                    color: "warning",
+                    position: "top-center"
+                });
+            }
+
+            console.log(rowData);
         },
         satisHareketleri(rowData) {
             // DİNLEYİCİ BULUNDUĞUMUZ SAYFA SATIRDAKI DATA
@@ -377,6 +421,17 @@ export default {
             }
 
 
+        },
+        kopyalaEvrakNo(rowData) {
+            if (rowData.EVRAKNO != null || rowData.EVRAKNO != undefined) {
+                navigator.clipboard.writeText(rowData.EVRAKNO);
+                this.$vs.notify({
+                    title: "Kopyalama Başarılı..",
+                    text: "Kopyalanan Değer: " + rowData.EVRAKNO,
+                    color: "success",
+                    position: "bottom-left"
+                });
+            }
         }
 
     }
