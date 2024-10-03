@@ -1,12 +1,19 @@
-function checkPlatform(store) {
+async function checkPlatform(store) {
   const currentDomain = window.location.hostname;
   const currentPath = window.location.pathname;
+
+  currentDomain == "dev-panel.d7ksuper.com"
+    ? (currentDomain = "panel.d7ksuper.com")
+    : "";
+  currentDomain == "dev-b2b.d7ksuper.com"
+    ? (currentDomain = "b2b.ucantay.com")
+    : "";
   var payload = {
     currentDomain: currentDomain,
     currentPath: currentPath,
   };
 
-  store.dispatch("checkPlatformStore/checkPlatform", payload);
+  await store.dispatch("checkPlatformStore/checkPlatform", payload);
   const platform = store.getters["checkPlatformStore/getPlatformId"];
 
   return { platform: platform };

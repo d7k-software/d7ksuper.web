@@ -53,7 +53,11 @@
                     v-if="isLocalhost"
                   >
                     <!-- <vs-button type="border">Register</vs-button> -->
-                    <vs-select label="Platform Seç" v-model="selectedPlatform">
+                    <vs-select
+                      label="Platform Seç"
+                      v-model="selectedPlatform"
+                      autocompleted
+                    >
                       <vs-select-item
                         :key="index"
                         :value="item.domain"
@@ -207,8 +211,6 @@ export default {
       cariCode: null,
       kanal: null,
       cariName: null,
-
-      platformId: checkPlatform(this.$store).platform,
       allPlatforms: allPlatforms,
       isLocalhost: isLocalhost,
     };
@@ -230,6 +232,7 @@ export default {
         email: this.email.trim(),
         password: this.password.trim(),
       });
+      console.log("id", this.platformId);
       this.$http
         .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
@@ -518,16 +521,18 @@ export default {
               "platformSettingsStore/getPlatformSettingByKey"
             ]("ANASAYFA");
 
+          console.log("menu :>> ", menu);
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
+                console.log("components :>> ", components);
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage.caption) {
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),
                       slug: components.key,
-                      icon: "HomeIcon",
+                      icon: components.icon || "CircleIcon",
                       key: components.key,
                       caption: components.name.toUpperCase(),
                       componentType: components.componentType,
@@ -581,15 +586,24 @@ export default {
         });
     },
   },
-  mounted() {},
+  async mounted() {
+    checkPlatform(this.$store);
+  },
   watch: {
     selectedPlatform(value) {
-      console.log("object :>> ", checkPlatform(this.$store, value).platform);
-      this.platformId = checkPlatform(this.$store).platform;
+      checkPlatform(this.$store).platform;
     },
   },
   computed: {
-    ...mapGetters("checkPlatformStore", ["getSelectedPlatform"]),
+    platformId: {
+      get() {
+        return this.getPlatformId;
+      },
+    },
+    ...mapGetters("checkPlatformStore", [
+      "getSelectedPlatform",
+      "getPlatformId",
+    ]),
     selectedPlatform: {
       get() {
         return this.getSelectedPlatform;

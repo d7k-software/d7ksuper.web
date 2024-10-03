@@ -136,7 +136,7 @@ export default {
         ticket
       );
       this.$store.commit("b2bCustomerSupportStore/setConnectionStart", true);
-      this.$store.commit("b2bSignalRStore/joinGroup");
+      this.$store.dispatch("b2bSignalRStore/joinGroup");
       this.$store.dispatch("b2bSignalRStore/fetchAllMessage");
     },
     startNewChatFunc() {

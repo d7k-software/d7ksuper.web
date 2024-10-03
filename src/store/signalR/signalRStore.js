@@ -147,7 +147,7 @@ export default {
           payload.ChatId === element.id || payload.chatId === element.id
       );
       if (!isTicketIn) {
-        this.commit("signalRStore/addTicketIdInMessageList", payload);
+        this.commit("b2bSignalRStore/addTicketIdInMessageList", payload);
       }
       state.messageList.forEach((element) => {
         if (element.id == payload.ChatId || payload.chatId === element.id) {
@@ -409,18 +409,24 @@ export default {
         })
         .catch((error) => {});
     },
-    async hubStarts({ commit, state, dispatch }) {
-      await userTrackerHub(state.signalRToken);
-      await customerSupportHub(state.signalRToken);
-      await loggerHub(state.signalRToken);
+    async hubStarts({ commit, state, dispatch, rootState }) {
+      await customerSupportHub(state.miniAuth);
+      await userTrackerHub(state.miniAuth);
+      await loggerHub(state.miniAuth);
+
       try {
         await startHub(userTracker);
         await startHub(customerSupport);
         await startHub(logger);
-        dispatch("listenMessage");
-        dispatch("listenCreatedTicket");
-        dispatch("listenTicketUpdate");
-        dispatch("joingLogViewer");
+        if (rootState.checkPlatformStore.platformId == 9) {
+          dispatch("listenMessage");
+          dispatch("listenCreatedTicket");
+          dispatch("listenTicketUpdate");
+          dispatch("joingLogViewer");
+        } else {
+          dispatch("b2bSignalRStore/listenMessage", null, { root: true });
+          dispatch("b2bSignalRStore/listenTicket", null, { root: true });
+        }
       } catch (error) {
         console.error(error);
         if (state.count <= 5) {
@@ -464,6 +470,8 @@ export default {
     },
     async listenMessage({ commit, state }) {
       customerSupport.on(state.key.NewMessage, (data) => {
+        console.log("data :>> ", data);
+
         commit("addMessage", data);
       });
     },

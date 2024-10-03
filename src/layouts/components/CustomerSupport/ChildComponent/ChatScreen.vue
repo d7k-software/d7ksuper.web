@@ -68,9 +68,9 @@
                   ? 'name alt'
                   : 'name'
               "
+              style="white-space: normal"
             >
-              <!-- {{ userName(message.SenderId || message.senderId) }} -->
-              {{ userName(message.SenderId || message.senderId) }}
+              {{ userName(message.SenderId || message.senderId, message) }}
             </p>
             <p class="message">
               {{ message.message || message.Message }}
@@ -207,14 +207,17 @@ export default {
       },
     },
     userName() {
-      return (senderId) => {
+      return (senderId, message) => {
+        console.log("message :>> ", message);
         if (senderId == this.getUserId) {
-          return this.getUser.musteriAd;
+          return this.getUser.b2BCariName;
         } else {
           const user = this.connectedUser.find((user) => {
             return user.id === senderId;
           });
-          if (user) {
+          console.log("senderId :>> ", senderId);
+          console.log("user :>> ", user);
+          if (user?.name && user?.lastName) {
             return `${user.name} ${user.lastName}`;
           } else {
             this.$store.dispatch("b2bCustomerSupportStore/addIdList", senderId);
@@ -279,7 +282,7 @@ export default {
           messageText: this.messageText,
           id: ObjectID().toHexString(),
         };
-        await store.dispatch("b2bSignalRStore/sendMessage", messageValue);
+        await this.$store.dispatch("b2bSignalRStore/sendMessage", messageValue);
       }
 
       this.$store.commit("b2bCustomerSupportStore/setMessageText", "");

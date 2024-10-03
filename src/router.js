@@ -6,12 +6,12 @@ import Vue from "vue";
 import Router from "vue-router";
 import domainList from "./utils/loginPage";
 import store from "@/store/store.js";
+import { checkPlatform } from "./utils/checkPlatform";
 
 Vue.use(Router);
 const currentDomain = window.location.hostname;
 const currentPath = window.location.pathname;
 const isLocalhost = currentDomain === "localhost";
-console.log("currentDomain :>> ", currentDomain);
 
 const router = new Router({
   mode: "history",
@@ -38,23 +38,18 @@ const router = new Router({
           path: "/",
           name: "home",
           component: async () => {
-            // Vuex'ten veriyi al
-            const checkMainPage =
-              store.getters["platformSettingsStore/getPlatformSettingByKey"](
-                "ANASAYFA"
-              );
-
-            // Eğer veri varsa, Home bileşenini yükle
-            if (!checkMainPage) {
-              return import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
-            } else {
-              // Veri yoksa, Alternative bileşenini yükle
-              return import(
-                /*webpackChunkName:"Alternative"*/ "./views/cusomview/" +
-                  checkMainPage.caption +
-                  ".vue"
-              );
-            }
+            // await checkPlatform(store);
+            // await store.dispatch("platformSettingsStore/fetchPlatformSettings");
+            // console.log(store.getters["platformSettingsStore/getMainPage"]);
+            // if (store.getters["platformSettingsStore/getMainPage"]) {
+            //   return import(
+            //     /*webpackChunkName:"graphicPrintPage"*/ "./views/cusomview/" +
+            //       store.getters["platformSettingsStore/getMainPage"] +
+            //       ".vue"
+            //   );
+            // } else {
+            return import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
+            // }
           },
         },
         {
@@ -571,7 +566,31 @@ router.afterEach(() => {
   }
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
+  console.log("path burada :>> ", to);
+  if (to.path === "/") {
+    console.log("to :>> ", to);
+    await checkPlatform(store);
+    await store.dispatch("platformSettingsStore/fetchPlatformSettings");
+
+    if (store.getters["platformSettingsStore/getMainPage"]) {
+      const currentComponent = () =>
+        import(
+          /*webpackChunkName:"NotAuthorized"*/ "./views/cusomview/" +
+            store.getters["platformSettingsStore/getMainPage"] +
+            ".vue"
+        );
+
+      to.matched.find((match) => match.path == "/").components.default =
+        currentComponent;
+    } else {
+      const currentComponent = () =>
+        import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
+      to.matched.find((match) => match.path == "/").components.default =
+        currentComponent;
+    }
+  }
+
   if (to.name != "m-stock") {
     var userToken = localStorage.getItem("UserToken");
     if (newPath && to.name == "page-login") {

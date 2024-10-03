@@ -3,48 +3,6 @@ export default {
   namespaced: true,
   state: {
     platformSettings: [],
-    platformSettingsfake: [
-      {
-        caption: "https://b2b.ucantay.com/img/logo.9f730e26.png",
-        elementKey: "LOGO",
-        id: 2,
-      },
-      {
-        caption: "",
-        elementKey: "COMPANYLOGO",
-        id: 3,
-      },
-      {
-        caption: "",
-        elementKey: "COMPANYSELECT",
-        id: 3,
-      },
-      {
-        caption: "",
-        elementKey: "SSS",
-        id: 3,
-      },
-      {
-        caption: "",
-        elementKey: "PROFILE",
-        id: 3,
-      },
-      {
-        caption: "",
-        elementKey: "COMPONENTTAB",
-        id: 3,
-      },
-      {
-        caption: "tekliftopla",
-        elementKey: "ANASAYFA",
-        id: 3,
-      },
-      {
-        caption: "",
-        elementKey: "LANGUAGE",
-        id: 3,
-      },
-    ],
   },
   mutations: {
     setPlatformSettings(state, payload) {
@@ -53,10 +11,17 @@ export default {
   },
   getters: {
     getPlatformSettingByKey: (state) => (key) => {
-      const platformSettings = state.platformSettingsfake.find((settings) => {
+      const platformSettings = state.platformSettings.find((settings) => {
         return settings.elementKey == key;
       });
       return platformSettings;
+    },
+    getMainPage: (state) => {
+      console.log("state. :>> ", state.platformSettings);
+      const mainPage = state.platformSettings.find((settings) => {
+        return settings.elementKey == "ANASAYFA";
+      });
+      return mainPage ? mainPage.caption : null;
     },
   },
   actions: {

@@ -19,93 +19,110 @@
         :color="navbarColor"
       >
         <!-- <bookmarks :navbarColor="navbarColor" v-if="windowWidth >= 99asda2" /> -->
+        <div class="flex w-full justify-between">
+          <div class="flex">
+            <div class="con-img ml-3">
+              <img
+                key="onlineImg"
+                :src="customer.logoUrl"
+                alt="logo"
+                width="200"
+                height="50"
+                class="cursor-pointer block"
+                style="border-radius: 10px !important"
+                @error="setDefaultIcon"
+                :style="{
+                  display: !$platformSettings('COMPANYLOGO')
+                    ? ''
+                    : 'none!important',
+                }"
+              />
+            </div>
+            <label
+              style="margin-left: 20px; font-size: large"
+              v-if="!$platformSettings('COMPANYLOGO')"
+            >
+              <b>{{ customer.description }}</b>
+            </label>
+          </div>
+          <div
+            class="flex justify-center"
+            :class="{ 'w-1/3 pl-32 ': $platformSettings('COMPANYLOGO') }"
+          >
+            <router-link
+              tag="div"
+              to="/"
+              class="vx-logo cursor-pointer flex items-center"
+              :class="{ 'ml-32': $platformSettings('COMPANYLOGO') }"
+              v-if="$platformSettings('LOGO')"
+            >
+              <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
 
-        <div class="con-img ml-3">
-          <img
-            key="onlineImg"
-            :src="customer.logoUrl"
-            alt="logo"
-            width="200"
-            height="50"
-            class="cursor-pointer block"
-            style="border-radius: 10px !important"
-            @error="setDefaultIcon"
-            :style="{
-              display: !$platformSettings('COMPANYLOGO')
-                ? ''
-                : 'none!important',
-            }"
-          />
+              <img
+                :src="
+                  !$platformSettings('LOGO') ||
+                  $platformSettings('LOGO').caption
+                "
+                class="fill-current text-primary"
+                :class="{
+                  'w-56': $platformSettings('COMPANYLOGO'),
+                  'w-32': !$platformSettings('COMPANYLOGO'),
+                }"
+              />
+            </router-link>
+          </div>
+          <div class="flex items-center">
+            <vs-dropdown
+              v-if="paraBirimiGoster"
+              vs-custom-content
+              vs-trigger-click
+              class="cursor-pointer"
+              style="margin-right: 10px"
+            >
+              <span class="cursor-pointer flex items-center i18n-locale">
+                <img class="h-4 w-5" :src="i18n_locale_img" />
+                <span class="hidden sm:block ml-2">
+                  {{ getCurrentLocaleData.lang }}
+                </span>
+              </span>
+              <vs-dropdown-menu class="w-48 i18n-dropdown vx-navbar-dropdown">
+                <vs-dropdown-item @click="updateLocale('$')">
+                  <img
+                    class="h-4 w-5 mr-1"
+                    src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/USDTRY.png"
+                    alt="$"
+                  />Dolar &nbsp;
+                </vs-dropdown-item>
+                <vs-dropdown-item @click="updateLocale('€')">
+                  <img
+                    class="h-4 w-5 mr-1"
+                    src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/EURTRY.png"
+                    alt="€"
+                  />Euro &nbsp;
+                </vs-dropdown-item>
+                <vs-dropdown-item @click="updateLocale('₺')">
+                  <img
+                    class="h-4 w-5 mr-1"
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/640px-Flag_of_Turkey.svg.png"
+                    alt="₺"
+                  />Türk Lirası &nbsp;
+                </vs-dropdown-item>
+              </vs-dropdown-menu>
+            </vs-dropdown>
+            <Language v-if="$platformSettings('LANGUAGE')" />
+            <CustomerSupportNavBar />
+            <asked-questions v-if="!$platformSettings('SSS')" />
+            <nav-contact-us />
+            <!-- <search-bar class="mr-4" /> -->
+            <company-select-drop-down
+              v-if="!$platformSettings('COMPANYSELECT')"
+            />
+
+            <notification-drop-down />
+
+            <profile-drop-down />
+          </div>
         </div>
-
-        <label
-          style="margin-left: 20px; font-size: large"
-          v-if="!$platformSettings('COMPANYLOGO')"
-        >
-          <b>{{ customer.description }}</b>
-        </label>
-        <router-link
-          tag="div"
-          to="/"
-          class="vx-logo cursor-pointer mx-auto flex items-center"
-          v-if="$platformSettings('LOGO')"
-        >
-          <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
-
-          <img
-            :src="
-              !$platformSettings('LOGO') || $platformSettings('LOGO').caption
-            "
-            class="w-24 mr-4 fill-current text-primary"
-          />
-        </router-link>
-        <vs-dropdown
-          v-if="paraBirimiGoster"
-          vs-custom-content
-          vs-trigger-click
-          class="cursor-pointer"
-          style="margin-right: 10px"
-        >
-          <span class="cursor-pointer flex items-center i18n-locale">
-            <img class="h-4 w-5" :src="i18n_locale_img" />
-            <span class="hidden sm:block ml-2">
-              {{ getCurrentLocaleData.lang }}
-            </span>
-          </span>
-          <vs-dropdown-menu class="w-48 i18n-dropdown vx-navbar-dropdown">
-            <vs-dropdown-item @click="updateLocale('$')">
-              <img
-                class="h-4 w-5 mr-1"
-                src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/USDTRY.png"
-                alt="$"
-              />Dolar &nbsp;
-            </vs-dropdown-item>
-            <vs-dropdown-item @click="updateLocale('€')">
-              <img
-                class="h-4 w-5 mr-1"
-                src="https://bigpara.hurriyet.com.tr/Assets/images/mini_bayrak/EURTRY.png"
-                alt="€"
-              />Euro &nbsp;
-            </vs-dropdown-item>
-            <vs-dropdown-item @click="updateLocale('₺')">
-              <img
-                class="h-4 w-5 mr-1"
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/640px-Flag_of_Turkey.svg.png"
-                alt="₺"
-              />Türk Lirası &nbsp;
-            </vs-dropdown-item>
-          </vs-dropdown-menu>
-        </vs-dropdown>
-        <Language v-if="$platformSettings('LANGUAGE')" />
-        <CustomerSupportNavBar />
-        <asked-questions v-if="!$platformSettings('SSS')" />
-        <nav-contact-us />
-        <!-- <search-bar class="mr-4" /> -->
-        <company-select-drop-down v-if="!$platformSettings('COMPANYSELECT')" />
-
-        <notification-drop-down />
-
-        <profile-drop-down />
       </vs-navbar>
     </div>
   </div>
