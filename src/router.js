@@ -5,8 +5,6 @@
 import Vue from "vue";
 import Router from "vue-router";
 import domainList from "./utils/loginPage";
-import store from "@/store/store.js";
-import { checkPlatform } from "./utils/checkPlatform";
 
 Vue.use(Router);
 const currentDomain = window.location.hostname;
@@ -38,18 +36,7 @@ const router = new Router({
           path: "/",
           name: "home",
           component: async () => {
-            // await checkPlatform(store);
-            // await store.dispatch("platformSettingsStore/fetchPlatformSettings");
-            // console.log(store.getters["platformSettingsStore/getMainPage"]);
-            // if (store.getters["platformSettingsStore/getMainPage"]) {
-            //   return import(
-            //     /*webpackChunkName:"graphicPrintPage"*/ "./views/cusomview/" +
-            //       store.getters["platformSettingsStore/getMainPage"] +
-            //       ".vue"
-            //   );
-            // } else {
             return import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
-            // }
           },
         },
         {
@@ -545,9 +532,6 @@ const newPath = domainList.find(
   (domain) => domain.path == currentDomain || domain.localPath == currentPath
 );
 
-const checkMainPage =
-  store.getters["platformSettingsStore/getPlatformSettingByKey"]("ANASAYFA");
-
 if (newPath) {
   console.log(newPath);
   router.addRoute({
@@ -567,30 +551,6 @@ router.afterEach(() => {
 });
 
 router.beforeEach(async (to, from, next) => {
-  console.log("path burada :>> ", to);
-  if (to.path === "/") {
-    console.log("to :>> ", to);
-    await checkPlatform(store);
-    await store.dispatch("platformSettingsStore/fetchPlatformSettings");
-
-    if (store.getters["platformSettingsStore/getMainPage"]) {
-      const currentComponent = () =>
-        import(
-          /*webpackChunkName:"NotAuthorized"*/ "./views/cusomview/" +
-            store.getters["platformSettingsStore/getMainPage"] +
-            ".vue"
-        );
-
-      to.matched.find((match) => match.path == "/").components.default =
-        currentComponent;
-    } else {
-      const currentComponent = () =>
-        import(/*webpackChunkName:"Home"*/ "./views/Home.vue");
-      to.matched.find((match) => match.path == "/").components.default =
-        currentComponent;
-    }
-  }
-
   if (to.name != "m-stock") {
     var userToken = localStorage.getItem("UserToken");
     if (newPath && to.name == "page-login") {
