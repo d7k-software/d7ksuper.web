@@ -1,6 +1,6 @@
-async function checkPlatform(store) {
-  const currentDomain = window.location.hostname;
-  const currentPath = window.location.pathname;
+async function checkPlatform(store, domain = null) {
+  let currentDomain = window.location.hostname;
+  let currentPath = window.location.pathname;
 
   currentDomain == "dev-panel.d7ksuper.com"
     ? (currentDomain = "panel.d7ksuper.com")
@@ -8,6 +8,11 @@ async function checkPlatform(store) {
   currentDomain == "dev-b2b.d7ksuper.com"
     ? (currentDomain = "b2b.ucantay.com")
     : "";
+  if (domain) {
+    currentDomain = domain;
+  }
+  console.log("domain :>> ", domain);
+  console.log("currentDomain :>> ", currentDomain);
   var payload = {
     currentDomain: currentDomain,
     currentPath: currentPath,

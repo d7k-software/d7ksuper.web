@@ -1,68 +1,83 @@
 <template>
-  <div id="profile-page">
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/3">
-        <vx-card
-          class="mt-base"
-          style="margin-top: 0 !important"
-          v-for="(post, index) in newsData.filter((x) => x.isCover == true)"
-          :key="index"
-        >
-          <div>
-            <div class="post-header flex justify-between mb-4">
-              <div class="flex items-center">
-                <div>
-                  <vs-avatar
-                    class="m-0"
-                    src="https://i.ibb.co/JCLZDX7/d7ksuper1024.jpg"
-                    size="45px"
-                  ></vs-avatar>
+  <div>
+    <div id="profile-page" v-if="!getMainPage">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-2/3">
+          <vx-card
+            class="mt-base"
+            style="margin-top: 0 !important"
+            v-for="(post, index) in newsData.filter((x) => x.isCover == true)"
+            :key="index"
+          >
+            <div>
+              <div class="post-header flex justify-between mb-4">
+                <div class="flex items-center">
+                  <div>
+                    <vs-avatar
+                      class="m-0"
+                      src="https://i.ibb.co/JCLZDX7/d7ksuper1024.jpg"
+                      size="45px"
+                    ></vs-avatar>
+                  </div>
+                  <div class="ml-4">
+                    <h6>D7kSuper</h6>
+                    <small>{{
+                      post.created | moment("DD.MM.YYYY hh:mm")
+                    }}</small>
+                  </div>
                 </div>
-                <div class="ml-4">
-                  <h6>D7kSuper</h6>
-                  <small>{{ post.created | moment("DD.MM.YYYY hh:mm") }}</small>
+                <div class="flex">
+                  <feather-icon
+                    class="ml-4"
+                    icon="HeartIcon"
+                    svgClasses="text-danger fill-current stroke-current"
+                  ></feather-icon>
                 </div>
               </div>
-              <div class="flex">
-                <feather-icon
-                  class="ml-4"
-                  icon="HeartIcon"
-                  svgClasses="text-danger fill-current stroke-current"
-                ></feather-icon>
+              <div class="post-content">
+                <h4>{{ post.caption }}</h4>
+                <br />
+                <p v-html="post.description"></p>
+              </div>
+              <div class="post-media-container mb-6 mt-4">
+                <ul class="flex post-media-list">
+                  <li class="post-media m-1 w-full">
+                    <img
+                      class="responsive rounded"
+                      :src="post.coverPhotoUrl"
+                      alt="user-upload"
+                    />
+                  </li>
+                </ul>
               </div>
             </div>
-            <div class="post-content">
-              <h4>{{ post.caption }}</h4>
-              <br />
-              <p v-html="post.description"></p>
+          </vx-card>
+        </div>
+        <div class="vx-col w-full lg:w-1/3">
+          <vx-card
+            title="Duyurular"
+            class="mt-base"
+            style="margin-top: 0 !important"
+          >
+            <div class="vx-row pt-2">
+              <div class="vx-col w-full">
+                <vx-timeline
+                  :data="
+                    newsData != null
+                      ? newsData
+                          .filter((x) => x.isCover == false)
+                          .filter((y) => y.isHtml == false)
+                      : null
+                  "
+                />
+              </div>
             </div>
-            <div class="post-media-container mb-6 mt-4">
-              <ul class="flex post-media-list">
-                <li class="post-media m-1 w-full">
-                  <img class="responsive rounded" :src="post.coverPhotoUrl" alt="user-upload" />
-                </li>
-              </ul>
-            </div>
-          </div>
-        </vx-card>
+          </vx-card>
+        </div>
       </div>
-      <div class="vx-col w-full lg:w-1/3">
-        <vx-card title="Duyurular" class="mt-base" style="margin-top: 0 !important">
-          <div class="vx-row pt-2">
-            <div class="vx-col w-full">
-              <vx-timeline
-                :data="
-                  newsData != null
-                    ? newsData
-                        .filter((x) => x.isCover == false)
-                        .filter((y) => y.isHtml == false)
-                    : null
-                "
-              />
-            </div>
-          </div>
-        </vx-card>
-      </div>
+    </div>
+    <div v-else>
+      <component :is="mainComponent"></component>
     </div>
   </div>
 </template>
@@ -72,6 +87,8 @@ import { Tweet, Moment, Timeline } from "vue-tweet-embed";
 import VxTimeline from "@/components/VxTimeline";
 var emitter = require("tiny-emitter/instance");
 var convert = require("xml-js");
+import b2bUcantay from "@/views/cusomview/tekliftopla";
+import { mapGetters } from "vuex";
 
 import StatisticsCardLine from "@/components/statistics-cards/StatisticsCardLine.vue";
 export default {
@@ -83,12 +100,14 @@ export default {
       currency: [],
       isTrue: false,
       profileInfo: {},
-      logoutResponse: {}
+      logoutResponse: {},
+
+      loading: true,
     };
   },
   metaInfo() {
     return {
-      title: "Ana Sayfa"
+      title: "Ana Sayfa",
     };
   },
   methods: {
@@ -112,14 +131,15 @@ export default {
           this.$router.push("/pages/login").catch(() => {});
         }
       }
-    }
+    },
   },
   components: {
     Tweet,
     Moment,
     Timeline,
     VxTimeline,
-    StatisticsCardLine
+    StatisticsCardLine,
+    b2bUcantay,
   },
   mounted() {
     this.wasSidebarOpen = this.$store.state.reduceButton;
@@ -127,6 +147,7 @@ export default {
     this.getData();
     this.getProfile();
   },
+
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
   },
@@ -139,14 +160,24 @@ export default {
         emitter.emit("ParaBirimiGoster", false);
       }
       this.$router.push({
-        name: response
+        name: response,
       });
     } else {
       // this.$router.push({
       //   name: "home",
       // });
     }
-  }
+  },
+  computed: {
+    mainComponent() {
+      // getMainPage'e göre bileşeni döndür
+      if (this.getMainPage === "tekliftopla") {
+        return "b2bUcantay"; // string olarak döndür
+      }
+      return null; // varsayılan bir değer döndürebilirsiniz
+    },
+    ...mapGetters("platformSettingsStore", ["getMainPage"]),
+  },
 };
 </script>
 

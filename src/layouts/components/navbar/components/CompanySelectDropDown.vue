@@ -221,7 +221,9 @@ export default {
           );
           var menu = menuResponse.data.data;
           var extractMenus = [];
-
+          await this.$store.dispatch(
+            "platformSettingsStore/fetchPlatformSettings"
+          );
           var mainPage =
             this.$store.getters[
               "platformSettingsStore/getPlatformSettingByKey"
@@ -231,7 +233,7 @@ export default {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
-                  if (!mainPage || components.key !== mainPage.caption) {
+                  if (!mainPage || components.key !== mainPage) {
                     console.log("girdi2 :>> ");
                     extractMenus.push({
                       url: "/Modules/" + components.key,

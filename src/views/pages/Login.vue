@@ -509,25 +509,23 @@ export default {
             `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
               uData.roleId
           );
-          console.log(
-            "menuResponse :>> ",
-            JSON.parse(JSON.stringify(menuResponse))
-          );
+
           var menu = menuResponse.data.data;
-
           var extractMenus = [];
+          await this.$store.dispatch(
+            "platformSettingsStore/fetchPlatformSettings"
+          );
           var mainPage =
-            this.$store.getters[
-              "platformSettingsStore/getPlatformSettingByKey"
-            ]("ANASAYFA");
+            this.$store.getters["platformSettingsStore/getMainPage"];
 
-          console.log("menu :>> ", menu);
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 console.log("components :>> ", components);
                 if (components.isMenu == true) {
-                  if (!mainPage || components.key !== mainPage.caption) {
+                  if (!mainPage || components.key !== mainPage) {
+                    console.log("mainPage :>> ", mainPage);
+                    console.log("components.key :>> ", components.key);
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),

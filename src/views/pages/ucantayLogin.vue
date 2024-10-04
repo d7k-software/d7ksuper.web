@@ -363,6 +363,7 @@ import {
 import axios from "axios";
 import notify from "devextreme/ui/notify";
 import { baseURL } from "../../productionStatus";
+import { checkPlatform } from "../../utils/checkPlatform";
 export default {
   components: {
     BRow,
@@ -397,6 +398,9 @@ export default {
       smsCode: "",
       tempEmail: "",
       tempPassword: "",
+      cariCode: null,
+      kanal: null,
+      cariName: null,
     };
   },
   metaInfo() {
@@ -424,6 +428,10 @@ export default {
           platformId: 11,
         })
         .then((data) => {
+          console.log("data :>> ", data);
+          this.cariCode = data.data.data.b2BCariCode || null;
+          this.kanal = data.data.data.kanal || null;
+          this.cariName = data.data.data.b2BCariName || null;
           if (
             (data.data.data.smsVerification === true ||
               data.data.data.isAdmin === true) &&
@@ -631,9 +639,9 @@ export default {
             isAdmin: response.data.data.isAdmin,
             isDemo: response.data.data.isDemo,
             isUser: response.data.data.isUser,
-            b2BCariName: response.data.data.b2BCariCode || null,
-            b2BCariCode: response.data.data.b2BCariName || null,
-            kanal: response.data.data.kanal || null,
+            b2BCariCode: this.cariCode,
+            b2BCariName: this.cariName,
+            kanal: this.kanal,
           };
           this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
@@ -686,28 +694,26 @@ export default {
           var menuResponse = await this.$http.get(
             "v1/User/NewGetMyMenus?platformId=11&roleId=" + uData.roleId
           );
-          this.$store.dispatch(
-            "b2bMenuStore/setB2bMenus",
-            menuResponse.data.data
-          );
+
           var menu = menuResponse.data.data;
           var extractMenus = [];
-
+          await this.$store.dispatch(
+            "platformSettingsStore/fetchPlatformSettings"
+          );
           var mainPage =
-            this.$store.getters[
-              "platformSettingsStore/getPlatformSettingByKey"
-            ]("ANASAYFA");
+            this.$store.getters["platformSettingsStore/getMainPage"];
 
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
+                console.log("components :>> ", components);
                 if (components.isMenu == true) {
-                  if (!mainPage || components.key !== mainPage.caption) {
+                  if (!mainPage || components.key !== mainPage) {
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),
                       slug: components.key,
-                      icon: "HomeIcon",
+                      icon: components.icon || "CircleIcon",
                       key: components.key,
                       caption: components.name.toUpperCase(),
                       componentType: components.componentType,
@@ -760,6 +766,9 @@ export default {
           notify(error, "error", 1500);
         });
     },
+  },
+  async mounted() {
+    checkPlatform(this.$store, "b2b.ucantay.com");
   },
 };
 </script>
