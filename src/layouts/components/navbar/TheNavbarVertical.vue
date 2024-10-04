@@ -27,8 +27,9 @@
 
         <vs-spacer />
         <CustomerSupportNavBar />
+        <Language v-if="$platformSettings('LANGUAGE')" />
         <!-- <search-bar class="mr-4" /> -->
-        <company-select-drop-down />
+        <company-select-drop-down v-if="!$platformSettings('COMPANYSELECT')" />
 
         <notification-drop-down />
 
@@ -45,6 +46,7 @@ import NotificationDropDown from "./components/NotificationDropDown.vue";
 import CompanySelectDropDown from "./components/CompanySelectDropDown.vue";
 import ProfileDropDown from "./components/ProfileDropDown.vue";
 import CustomerSupportNavBar from "./components/CustomerSupportNavbar.vue";
+import Language from "./components/Locale.vue";
 
 export default {
   name: "the-navbar-vertical",
@@ -55,6 +57,7 @@ export default {
     },
   },
   components: {
+    Language,
     Bookmarks,
     SearchBar,
     NotificationDropDown,

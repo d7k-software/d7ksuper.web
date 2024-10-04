@@ -225,8 +225,13 @@ export default {
             const user = this.connectedUser.find((user) => {
               return user.id === senderId;
             });
-            return `${user.name} ${user.lastName}`;
+            if (user) {
+              return `${user.name} ${user.lastName}`;
+            } else {
+              return "Bilinmeyen Kullanıcı";
+            }
           }
+          r;
         }
       };
     },
