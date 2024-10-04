@@ -234,7 +234,7 @@ export default {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
-                    console.log("girdi2 :>> ");
+                    console.log("components ", components);
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),
