@@ -182,7 +182,9 @@
 
       <the-footer />
     </div>
-    <B2bCustomerSupport v-if="$platformSettings('LIVECHAT')" />
+    <B2bCustomerSupport
+      v-if="$platformSettings('LIVECHAT') && getMyUser.b2BCariCode !== null"
+    />
     <BubleWidget v-if="$platformSettings('SUGGESTION')" />
   </div>
 </template>
@@ -254,6 +256,8 @@ export default {
   },
   computed: {
     ...mapGetters("horizontalNavStore", ["getNavbarHeight"]),
+    ...mapGetters("signalRStore", ["getMyUser"]),
+
     bodyOverlay() {
       return this.$store.state.bodyOverlay;
     },

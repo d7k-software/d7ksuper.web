@@ -348,7 +348,7 @@ export default {
     async siparisTekrarla(item) {
       var evrakSatirlar = await this.satirlariGetir(item.EVRAKNO);
       this.$router.push({
-        path: "/urunler",
+        path: "/Modules/urunler",
         query: { orders: evrakSatirlar },
       });
     },
