@@ -418,7 +418,12 @@ export default {
         await startHub(userTracker);
         await startHub(customerSupport);
         await startHub(logger);
-        if (rootState.checkPlatformStore.platformId == 9) {
+        console.log("object :>> ", rootState.checkPlatformStore.platformId);
+        console.log("state.myUser.b2BCariCode :>> ", state.myUser.b2BCariCode);
+        if (
+          rootState.checkPlatformStore.platformId == 9 ||
+          state.myUser.b2BCariCode == null
+        ) {
           dispatch("listenMessage");
           dispatch("listenCreatedTicket");
           dispatch("listenTicketUpdate");
@@ -469,6 +474,7 @@ export default {
         .catch((error) => {});
     },
     async listenMessage({ commit, state }) {
+      console.log("dinlemede");
       customerSupport.on(state.key.NewMessage, (data) => {
         console.log("data :>> ", data);
 
@@ -501,6 +507,7 @@ export default {
     },
     async listenCreatedTicket({ commit, state, dispatch }) {
       customerSupport.on(state.key.TicketCreated, async (data) => {
+        console.log("data :>> ", data);
         commit("addTicket", data);
         commit("setUserIdList");
         await dispatch("getUserDatas");
