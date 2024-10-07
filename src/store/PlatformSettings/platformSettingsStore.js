@@ -17,7 +17,6 @@ export default {
       return platformSettings;
     },
     getMainPage: (state) => {
-      console.log("state. :>> ", state.platformSettings);
       const mainPage = state.platformSettings.find((settings) => {
         return settings.elementKey == "ANASAYFA";
       });
@@ -32,7 +31,6 @@ export default {
             rootState.checkPlatformStore.platformId
         )
         .then((response) => {
-          console.log("response :>> ", response);
           commit("setPlatformSettings", response.data);
         })
         .catch((error) => {

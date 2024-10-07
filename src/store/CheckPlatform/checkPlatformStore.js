@@ -45,7 +45,6 @@ export default {
         )
         .then((response) => {
           commit("setPlatform", response.data.data);
-          console.log("object :>> ", response.data.data);
         })
         .catch((error) => {
           console.error("There was an error!", error);

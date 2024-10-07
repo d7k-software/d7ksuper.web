@@ -30,14 +30,12 @@ export default {
       await comAxiosWithToken()
         .get(`/api/Logger/GetLogsByFilter`)
         .then((response) => {
-          console.log(response);
           commit("setLogs", response.data);
         })
         .catch((error) => {});
     },
     async getFilteredLog({ commit }, payload) {
       let { firstDate, secondDate, traceID, userID } = payload;
-      console.log("firstDate :>> ", firstDate);
 
       // Ana URL'yi birleştiriyoruz
       let url = "/api/Logger/GetLogsByFilter";
@@ -66,7 +64,6 @@ export default {
       await comAxiosWithToken()
         .get(fullUrl)
         .then((response) => {
-          console.log(response);
           commit("setLogs", response.data);
         })
         .catch((error) => {

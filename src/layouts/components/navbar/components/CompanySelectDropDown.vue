@@ -228,13 +228,11 @@ export default {
             this.$store.getters[
               "platformSettingsStore/getPlatformSettingByKey"
             ]("ANASAYFA");
-          console.log("mainPage :>> ", mainPage);
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
-                    console.log("components ", components);
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),

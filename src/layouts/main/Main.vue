@@ -357,10 +357,6 @@ export default {
     var menu = JSON.parse(localStorage.getItem("UserMenu"));
     var extractMenus = JSON.parse(localStorage.getItem("D7kExtractMenus"));
     var returnedMenu = [];
-    console.log(
-      "object :>> ",
-      this.$store.getters["platformSettingsStore/getMainPage"]
-    );
     await checkPlatform(this.$store);
     await this.$store.dispatch("platformSettingsStore/fetchPlatformSettings");
     var menu_home = {

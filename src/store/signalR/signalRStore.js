@@ -418,8 +418,7 @@ export default {
         await startHub(userTracker);
         await startHub(customerSupport);
         await startHub(logger);
-        console.log("object :>> ", rootState.checkPlatformStore.platformId);
-        console.log("state.myUser.b2BCariCode :>> ", state.myUser.b2BCariCode);
+
         if (
           rootState.checkPlatformStore.platformId == 9 ||
           state.myUser.b2BCariCode == null
@@ -474,10 +473,7 @@ export default {
         .catch((error) => {});
     },
     async listenMessage({ commit, state }) {
-      console.log("dinlemede");
       customerSupport.on(state.key.NewMessage, (data) => {
-        console.log("data :>> ", data);
-
         commit("addMessage", data);
       });
     },
@@ -507,7 +503,6 @@ export default {
     },
     async listenCreatedTicket({ commit, state, dispatch }) {
       customerSupport.on(state.key.TicketCreated, async (data) => {
-        console.log("data :>> ", data);
         commit("addTicket", data);
         commit("setUserIdList");
         await dispatch("getUserDatas");
@@ -629,11 +624,10 @@ export default {
         .invoke(state.key.joinGroup, "LogViewers")
         .then()
         .catch((err) => {
-          console.log("err :>> ", err);
+          console.error("err :>> ", err);
         });
     },
     async listenLog({ commit }) {
-      console.log("logged");
       logger.on("Logged", (data) => {
         const payload = {
           date: data.log.createdAt,
@@ -645,25 +639,23 @@ export default {
           user: data.user,
         };
         commit("kullaniciTakipStore/addLogs", payload, { root: true });
-        console.log("data :>> ", data);
       });
     },
 
     async sendCycleTime({ rootState }, payload) {
       const { plcCode, cycleTime } = payload;
       const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
-      console.log("cycleTime :>> ", cycleTime);
+
       await plc
         .invoke("UpdateCevrimSuresi", Number(cycleTime), plcCode, sectionCode)
-        .then((res) => console.log("res :>> ", res))
-        .catch((err) => console.log("err :>> ", err));
+        .then()
+        .catch();
     },
 
     async listenPlcOrder({ rootState, commit, dispatch }, payload) {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
         (data) => {
-          console.log("data :>> ", data);
           const veri = {
             IS_EMRI: data.iS_EMRI_NO,
             CEVRIM_SURESI: data.cevriM_SUREI,
@@ -763,8 +755,6 @@ export default {
         MIKTAR: Number(productionQuantity),
       };
       const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
-      console.log("plcCode :>> ", plcCode);
-      console.log("sectionCode :>> ", sectionCode);
       await plc
         .invoke("UpdateJob", jobOrder, plcCode, sectionCode)
         .then((response) => {})

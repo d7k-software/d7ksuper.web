@@ -242,7 +242,6 @@ export default {
       }
     },
     async createTicket({ commit, dispatch, state }, ticketValue) {
-      console.log("ticketValue :>> ", ticketValue);
       return new Promise((resolve, reject) => {
         try {
           const ticket = {
