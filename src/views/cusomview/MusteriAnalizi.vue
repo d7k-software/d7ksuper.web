@@ -213,7 +213,7 @@
                                                                 <input
                                                                     class="normal vs-input--input vs-inputx w-full text-right"
                                                                     @blur="formatPrice($event, tr.KOD, 'ALIMHACMI')"
-                                                                    @focus="unFormatPrice($event, tr.KOD, 'ALIMHACMI')"
+                                                                    @focus="unFormatPrice($event, tr.KOD, 'ALIMHACMI_FORMATTED')"
                                                                     v-model="tr.ALIMHACMI_FORMATTED" />
                                                             </div>
                                                             <vs-select autocomplete class="w-full col-span-1"
