@@ -113,6 +113,14 @@ export default {
       return active;
     },
   },
+  mounted() {},
+  updated: function () {
+    const element = document.querySelector(".vx-navbar");
+    if (element) {
+      const height = element.offsetHeight;
+      this.$store.commit("horizontalNavStore/setNavbarHeight", height);
+    }
+  },
 };
 </script>
 

@@ -225,7 +225,7 @@
       </table>
     </div>
     <vs-popup
-      class="holamundo w-25"
+      class="holamundo w-100"
       title="Adres Seç"
       :active.sync="addressPopUp"
     >
@@ -271,7 +271,7 @@
         >
       </div>
       <div
-        class="flex flex-column w-full justify-center"
+        class="flex flex-column w-full justify-center items-center"
         v-for="(address, index) in addressList"
         :key="index"
       >
@@ -292,10 +292,7 @@
             <span class="font-bold"> Adress : </span>
 
             <span class="font-medium italic">
-              {{ address.ADRES_1 }} 1234 Elm Street, Suite 567, Industrial Park,
-              West Zone, Building 8, Floor 4, Room 402, Sector 9, District 15,
-              City of Springfield, Springfield County, State of Illinois, 62701,
-              USA
+              {{ address.ADRES_1 }}
             </span>
           </div>
           <div class="font-bold">
