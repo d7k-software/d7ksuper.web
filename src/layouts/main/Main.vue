@@ -185,7 +185,9 @@
     <B2bCustomerSupport
       v-if="$platformSettings('LIVECHAT') && getMyUser.b2BCariCode !== null"
     />
-    <BubleWidget v-if="$platformSettings('SUGGESTION')" />
+    <BubleWidget
+      v-if="$platformSettings('SUGGESTION') && getMyUser.b2BCariCode !== null"
+    />
   </div>
 </template>
 

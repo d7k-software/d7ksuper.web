@@ -78,7 +78,6 @@ export default {
   width: 333px;
   background-color: white;
   flex-direction: column;
-  border-radius: 10px 10px 0px 0px;
   box-shadow: 0px 0px 6px 0px rgb(0 0 0 / 24%) !important;
   position: fixed;
   z-index: 999;

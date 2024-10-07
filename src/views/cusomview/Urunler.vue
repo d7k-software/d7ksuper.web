@@ -804,13 +804,16 @@
                   class="w-100"
                   v-if="filter === 'Tümü'"
                   type="button"
-                  variant="primary"
+                  style="
+                    background-color: rgba(var(--vs-primary), 1);
+                    border: none;
+                  "
                   @click="onFiltered('Filtre')"
                 >
-                  <h5>
+                  <h5 class="text-white">
                     <feather-icon
                       size="15"
-                      style="color: black !important"
+                      style="color: white !important"
                       icon="ShoppingCartIcon"
                     />
                     {{ $t("Seçilen Ürünler") }} ({{ seciliurunlersay }})
