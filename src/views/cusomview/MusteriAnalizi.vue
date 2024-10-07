@@ -29,12 +29,12 @@
 
                 <div class="vx-col lg:w-2/12">
                     <div>Öncelik</div>
-                    <v-select :clearable="false" :options="musteriOncelikleri" v-validate="'required'" name="KOD"
+                    <v-select :clearable="false" :options="musteriOncelikleri" v-validate="'required'" name="KOD" 
                         value=" " :filterable="true" class="w-full" label="AD" v-model="oncelik">
                         <template slot="selected-option" slot-scope="option">
                             <span class="w-3 h-3 rounded-full mr-2"
                                 :style="{ display: 'inline-block', backgroundColor: oncelikRenkler(option.KOD) }"></span>
-                            {{ option.AD }}
+                                {{ option.AD != ' ' ? option.AD : 'Seçiniz' }}
                         </template>
                         <template v-slot:option="option">
                             <span class="w-3 h-3 rounded-full mr-2"
@@ -92,13 +92,19 @@
                             :style="expand && expand.KOD == tr.KOD ? { backgroundColor: 'white' } : ''">
                             <td :data="tr.DURUM" class="w-[100px]">
                                 <div class="flex items-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                    <svg v-if="!expand || expand.KOD != tr.KOD"  xmlns="http://www.w3.org/2000/svg"
+                                        width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                         class="lucide lucide-circle-plus mr-3 w-5 h-5 flex-shrink-0">
                                         <circle cx="12" cy="12" r="10" />
                                         <path d="M8 12h8" />
                                         <path d="M12 8v8" />
+                                    </svg>
+                                    <svg v-if="expand && expand.KOD == tr.KOD" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-circle-plus mr-3 w-5 h-5 flex-shrink-0">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M8 12h8" />
                                     </svg>
                                     {{ tr.AD }}
                                 </div>
@@ -299,7 +305,9 @@
                                                                         :options="{ ...radialBarOptions, labels: [chartData.Grubu] }"
                                                                         :series="[chartData.Yuzde.toFixed(0) > 0 || chartData.Yuzde.toFixed(0) < 100 ? chartData.Yuzde.toFixed(0) : chartData.Yuzde.toFixed(1)]" />
                                                                     <div style="transform: translateY(-1.5rem);"
-                                                                        class="text-center font-bold">{{ formattedPrice(chartData.Data) }} {{ tr.DEFAULTKUR }}</div>
+                                                                        class="text-center font-bold">{{
+                                                                        formattedPrice(chartData.Data) }} {{
+                                                                        tr.DEFAULTKUR }}</div>
                                                                 </div>
                                                             </template>
                                                         </div>
@@ -338,16 +346,16 @@
                                                     y: {
                                                         formatter: function (val) {
                                                             return `${formattedPrice(val)} ${tr.DEFAULTKUR}`
-                                                        } 
+                                                        }
                                                     }
                                                 }
                                             }" :series="[{
-                                                    name: 'Satış Tutarı',
-                                                    data: tr['chart'] ? tr['chart'].reduce((acc, item) => {
-                                                        acc.push(item['Data'])
-                                                        return acc
-                                                    }, []) : []
-                                                }]"></VueApexCharts>
+                                                name: 'Satış Tutarı',
+                                                data: tr['chart'] ? tr['chart'].reduce((acc, item) => {
+                                                    acc.push(item['Data'])
+                                                    return acc
+                                                }, []) : []
+                                            }]"></VueApexCharts>
                                         </div>
                                     </div>
                                 </div>
@@ -571,7 +579,12 @@ export default {
             }
         },
         handleExpand(row) {
-            this.expand = row
+            if (this.expand && this.expand.KOD == row.KOD) {
+                // ayni satiri expand ediyorsam
+                this.expand = null
+            } else {
+                this.expand = row
+            }
 
             // satirlar expand edildiginde chart ile ilgili seyleri sifirla
             this.selectedChartColoumn = null
@@ -664,12 +677,14 @@ export default {
                 });
         },
         async updateCustomerDetail(rowID) {
+            const customer = this.customers.find(m => m.KOD == rowID)
+
             var jsonmodel = {
                 KOD: rowID,
-                ACIKLAMA: this.customers.find(m => m.KOD == rowID)['ACIKLAMA'],
-                SONDURUM: this.customers.find(m => m.KOD == rowID)['SONDURUM'],
-                ALIMHACMI: this.customers.find(m => m.KOD == rowID)['ALIMHACMI'].replaceAll('.', ''),
-                DEFAULTKUR: this.customers.find(m => m.KOD == rowID)['DEFAULTKUR'],
+                ACIKLAMA: customer['ACIKLAMA'],
+                SONDURUM: customer['SONDURUM'],
+                ALIMHACMI: customer && customer.ALIMHACMI ? customer.ALIMHACMI.toString().replaceAll('.', '') : 0,
+                DEFAULTKUR: customer['DEFAULTKUR'],
             };
 
             var jsonconvert = JSON.stringify(jsonmodel);
