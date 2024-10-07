@@ -42,6 +42,7 @@
             <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
             <vs-select-item :value="6" text="EXCEL" />
             <vs-select-item :value="7" text="ALTERNATİF MSSQL3" />
+            <vs-select-item :value="8" text="RUN CODE" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
@@ -246,6 +247,7 @@
                 <span v-if="data.data.erpDbType == 5">ALTERNATİF MSSQL2</span>
                 <span v-if="data.data.erpDbType == 6">EXCEL</span>
                 <span v-if="data.data.erpDbType == 7">ALTERNATİF MSSQL3</span>
+                <span v-if="data.data.erpDbType == 8">RUN CODE</span>
               </div>
             </template>
 
@@ -584,6 +586,7 @@
               <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
               <vs-select-item :value="6" text="EXCEL" />
               <vs-select-item :value="7" text="ALTERNATİF MSSQL3" />
+              <vs-select-item :value="8" text="RUN CODE" />
             </vs-select>
           </div>
         </div>
@@ -765,6 +768,7 @@
               <vs-select-item :value="5" text="ALTERNATİF MSSQL2" />
               <vs-select-item :value="6" text="EXCEL" />
               <vs-select-item :value="7" text="ALTERNATİF MSSQL3" />
+              <vs-select-item :value="8" text="RUN CODE" />
             </vs-select>
           </div>
         </div>
