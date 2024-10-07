@@ -533,7 +533,6 @@ const newPath = domainList.find(
 );
 
 if (newPath) {
-  console.log(newPath);
   router.addRoute({
     path: isLocalhost ? newPath.localPath : newPath.loginPage, // Dinamik olarak path ekleniyor
     component: newPath.component, // İlgili component

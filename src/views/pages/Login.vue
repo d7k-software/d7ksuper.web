@@ -232,7 +232,7 @@ export default {
         email: this.email.trim(),
         password: this.password.trim(),
       });
-      console.log("id", this.platformId);
+
       this.$http
         .post("v1/Account/NewAuthenticate", {
           email: this.email.trim(),
@@ -278,7 +278,6 @@ export default {
                 kanal: data.data.data.kanal || null,
               };
 
-              console.log("userData :>> ", userData);
               localStorage.setItem("UserData", JSON.stringify(userData));
 
               this.$vs.loading.close();
@@ -435,7 +434,7 @@ export default {
             "secilenFirmaKeyi",
             this.companies.filter((s) => s.id == firmId)[0].companyKey
           );
-          // console.log(response.data.data);
+
           var userData = {
             email: response.data.data.email,
             roleId: response.data.data.roleId,
@@ -456,7 +455,7 @@ export default {
             b2BCariName: this.cariName,
             kanal: this.kanal,
           };
-          console.log(userData);
+
           this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
             `v1/User/GetUserCompanyByRole?Id=` +
@@ -464,7 +463,7 @@ export default {
               "&companyId=" +
               firmId
           );
-          //  console.log(cevap);
+
           if (cevap.data != null && cevap.data != "") {
             if (cevap.data.roleId != "" && cevap.data.roleId != null) {
               userData.roleId = cevap.data.roleId;
@@ -521,11 +520,8 @@ export default {
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
-                console.log("components :>> ", components);
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
-                    console.log("mainPage :>> ", mainPage);
-                    console.log("components.key :>> ", components.key);
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),

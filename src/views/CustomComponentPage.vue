@@ -129,7 +129,6 @@ export default {
       extractMenus.forEach((extractMenu) => {
         menus.push(extractMenu);
       });
-      console.log("menus :>> ", menus);
 
       var mapped = [];
       menus.forEach((menu) => {
@@ -139,10 +138,8 @@ export default {
           mapped.push(menu);
         }
       });
-      console.log("mapped :>> ", mapped);
 
       var params_id = this.$route.params.paramsId;
-      console.log("params_id :>> ", params_id);
 
       this.active_pages = mapped.filter((x) => {
         return x.key == params_id;
@@ -193,12 +190,10 @@ export default {
     getActivePages() {
       return () => {
         if (this.active_pages.components) {
-          console.log("burada");
           return this.active_pages.components.filter(
             (x) => x.componentType != 8 && x.componentType != 9
           );
         } else {
-          console.log("this.active_pages :>> ", this.active_pages);
           return [this.active_pages];
         }
       };

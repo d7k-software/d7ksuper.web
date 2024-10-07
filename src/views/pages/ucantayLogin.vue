@@ -428,7 +428,6 @@ export default {
           platformId: 11,
         })
         .then((data) => {
-          console.log("data :>> ", data);
           this.cariCode = data.data.data.b2BCariCode || null;
           this.kanal = data.data.data.kanal || null;
           this.cariName = data.data.data.b2BCariName || null;
@@ -622,7 +621,7 @@ export default {
             "secilenFirmaKeyi",
             this.companies.filter((s) => s.id == firmId)[0].companyKey
           );
-          // console.log(response.data.data);
+
           var userData = {
             email: response.data.data.email,
             roleId: response.data.data.roleId,
@@ -650,7 +649,7 @@ export default {
               "&companyId=" +
               firmId
           );
-          //  console.log(cevap);
+
           if (cevap.data != null && cevap.data != "") {
             if (cevap.data.roleId != "" && cevap.data.roleId != null) {
               userData.roleId = cevap.data.roleId;
@@ -706,7 +705,6 @@ export default {
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
-                console.log("components :>> ", components);
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
                     extractMenus.push({

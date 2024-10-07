@@ -11,8 +11,7 @@ async function checkPlatform(store, domain = null) {
   if (domain) {
     currentDomain = domain;
   }
-  console.log("domain :>> ", domain);
-  console.log("currentDomain :>> ", currentDomain);
+
   var payload = {
     currentDomain: currentDomain,
     currentPath: currentPath,

@@ -208,15 +208,13 @@ export default {
     },
     userName() {
       return (senderId, message) => {
-        console.log("message :>> ", message);
         if (senderId == this.getUserId) {
           return this.getUser.b2BCariName;
         } else {
           const user = this.connectedUser.find((user) => {
             return user.id === senderId;
           });
-          console.log("senderId :>> ", senderId);
-          console.log("user :>> ", user);
+
           if (user) {
             return `${user.name} ${user.lastName}`;
           } else {

@@ -2169,7 +2169,6 @@ export default {
       }
     },
     async getContact() {
-      console.log("this.userData :>> ", this.userData);
       var kriterler1 = {
         metin1: this.userData.b2BCariCode,
         queryKey: "B2BProformaCariBilgileriGetir",

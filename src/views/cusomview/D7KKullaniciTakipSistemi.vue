@@ -117,9 +117,7 @@ export default {
     },
     fetchFilterLog() {
       // const [startDate, endDate] = this.date.split(",");
-      console.log(typeof this.date);
-      console.log(this.date);
-      console.log("this.selectedUser :>> ", this.selectedUser);
+
       const payload = {
         firstDate: this.date ? this.date[0] : null,
         secondDate: this.date ? this.date[1] : null,

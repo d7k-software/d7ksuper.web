@@ -1173,9 +1173,7 @@ export default {
             this.productName = res.product;
           }
         })
-        .catch((err) => {
-          console.log("err :>> ", err);
-        });
+        .catch((err) => {});
     }
   },
   destroyed() {
@@ -1264,8 +1262,6 @@ export default {
             second: "2-digit",
           });
           return turkceTarih;
-        } else {
-          console.log("Geçersiz tarih formatı");
         }
       }
     },
@@ -1353,7 +1349,7 @@ export default {
     },
     openCycleTime() {
       this.cycleTimeDialog = true;
-      console.log("this.getCycleTime :>> ", this.getCycleTime);
+
       this.newCycleTime = this.getCycleTime;
     },
     sendCycleTime() {
@@ -1371,7 +1367,7 @@ export default {
 
     listener(listener) {
       this.barcodeCode = listener;
-      console.log(this.barcodeCode);
+
       this.popupCamera = false;
       this.listele();
     },
@@ -1478,9 +1474,7 @@ export default {
               this.productName = res.product;
             }
           })
-          .catch((err) => {
-            console.log("err :>> ", err);
-          });
+          .catch((err) => {});
       }
     },
     barcodeCode(value) {
