@@ -944,6 +944,10 @@
       v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'"
       :comp="comp"
     />
+    <musteri-analizi
+      v-if="type == 0 && comp.key == 'MusteriAnalizi'"
+      :comp="comp"
+    />
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1635,6 +1639,10 @@ export default {
       import(
         /*webpackChunkName:"MusteriSikayetVeOneriYonetimi"*/
         "../cusomview/KombineSatisSiparisi.vue"
+      ),
+    "musteri-analizi": () =>
+      import(
+        /*webpackChunkName:"MusteriAnalizi"*/ "../cusomview/MusteriAnalizi.vue"
       ),
 
     // b2b Sayfaları
