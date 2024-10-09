@@ -12,11 +12,7 @@
         <!-- Table Top -->
         <b-row>
           <!-- Per Page -->
-          <b-col
-            cols="12"
-            md="6"
-            class="d-flex align-items-center justify-content-start"
-          >
+          <b-col cols="12" md="6" class="d-flex align-items-center justify-content-start">
             <label>{{ $t("Satır") }}</label>
             <v-select
               v-model="perPage"
@@ -35,9 +31,7 @@
               placeholder="Select Status"
             >
               <template #selected-option="{ label }">
-                <span class="text-truncate overflow-hidden">{{
-                  $t(label)
-                }}</span>
+                <span class="text-truncate overflow-hidden">{{ $t(label) }}</span>
               </template>
               <template #option="{ label }">
                 <span>{{ $t(label) }}</span>
@@ -64,27 +58,40 @@
         class="cariTable"
       >
         <template #cell(PROFORMA)="data">
-          <b-row>
-            <b-col cols="6">
+          <b-row class="m-1">
+            <b-col cols="3">
+              <b-button
+                v-if="data.item.STATU=='taslak'"
+                size="sm"
+                class="d-flex align-items-center justify-content-start"
+                pill
+                variant="outline-success"
+                @click="siparisOnayaGonder(data.item)"
+                :id="`onayButton${data.item.EVRAKNO}`"
+              >
+                <feather-icon icon="CheckIcon" size="16" />
+              </b-button>
+              <b-tooltip :title="$t('Onayla')" :target="`onayButton${data.item.EVRAKNO}`" />
+            </b-col>
+            <b-col cols="3">
               <b-button
                 size="sm"
                 pill
+                class="d-flex align-items-center justify-content-start"
                 variant="outline-warning"
                 @click="detay(data.item)"
                 :id="`printButton${data.item.EVRAKNO}`"
               >
                 <feather-icon icon="PrinterIcon" size="16" />
               </b-button>
-              <b-tooltip
-                :title="$t('Goruntule')"
-                :target="`printButton${data.item.EVRAKNO}`"
-              />
+              <b-tooltip :title="$t('Goruntule')" :target="`printButton${data.item.EVRAKNO}`" />
             </b-col>
-            <b-col cols="6">
+            <b-col cols="3">
               <b-button
                 size="sm"
                 pill
-                variant="outline-success"
+                class="d-flex align-items-center justify-content-start"
+                variant="outline-warning"
                 @click="siparisTekrarla(data.item)"
                 :id="`sipButton${data.item.EVRAKNO}`"
               >
@@ -95,25 +102,76 @@
                 :target="`sipButton${data.item.EVRAKNO}`"
               />
             </b-col>
+            <b-col cols="3">
+              <b-button
+                v-if="data.item.STATU=='taslak'"
+                size="sm"
+                class="d-flex align-items-center justify-content-start"
+                pill
+                variant="outline-danger"
+                @click="siparisIptal(data.item)"
+                :id="`cancelButton${data.item.EVRAKNO}`"
+              >
+                <feather-icon icon="XCircleIcon" size="16" />
+              </b-button>
+              <b-tooltip
+                :title="$t('Siparisi Iptal')"
+                :target="`cancelButton${data.item.EVRAKNO}`"
+              />
+            </b-col>
           </b-row>
         </template>
         <template #cell(STATU)="data">
           <template v-if="data.item.STATU == 'bekliyor'">
-            <b-badge pill variant="light-warning">
-              <feather-icon icon="ClockIcon" size="16" />
-              {{ $t("Beklemede") }}
+            <b-badge pill variant="warning">
+              <b-row>
+                <b-col cols="4" class="d-flex align-items-center justify-content-start">
+                  <feather-icon icon="ClockIcon" />
+                </b-col>
+                <b-col
+                  cols="8"
+                  class="d-flex align-items-center justify-content-start"
+                >{{ $t("Beklemede") }}</b-col>
+              </b-row>
             </b-badge>
           </template>
           <template v-if="data.item.STATU == 'onaylandı'">
-            <b-badge pill variant="light-success">
-              <feather-icon icon="CheckCircleIcon" size="16" />
-              {{ $t("Onaylandı") }}
+            <b-badge pill variant="success">
+              <b-row>
+                <b-col cols="4" class="d-flex align-items-center justify-content-start">
+                  <feather-icon icon="CheckCircleIcon" size="16" />
+                </b-col>
+                <b-col
+                  cols="8"
+                  class="d-flex align-items-center justify-content-start"
+                >{{ $t("Onaylandı") }}</b-col>
+              </b-row>
             </b-badge>
           </template>
           <template v-if="data.item.STATU == 'iptal'">
-            <b-badge pill variant="light-danger">
-              <feather-icon icon="XCircleIcon" size="16" />
-              {{ $t("iptal Edildi") }}
+            <b-badge pill variant="danger">
+              <b-row>
+                <b-col cols="4" class="d-flex align-items-center justify-content-start">
+                  <feather-icon icon="XCircleIcon" size="16" />
+                </b-col>
+                <b-col
+                  cols="8"
+                  class="d-flex align-items-center justify-content-start"
+                >{{ $t("iptal Edildi") }}</b-col>
+              </b-row>
+            </b-badge>
+          </template>
+          <template v-if="data.item.STATU == 'taslak'">
+            <b-badge pill variant="info">
+              <b-row>
+                <b-col cols="4" class="d-flex align-items-center justify-content-start">
+                  <feather-icon icon="XCircleIcon" size="16" />
+                </b-col>
+                <b-col
+                  cols="8"
+                  class="d-flex align-items-center justify-content-start"
+                >{{ $t("Taslak") }}</b-col>
+              </b-row>
             </b-badge>
           </template>
         </template>
@@ -134,9 +192,7 @@
         </template>
         <template #cell(TOTALGRAND)="data">
           <div style="text-align: right">
-            <p style="color: black">
-              {{ data.item.TOTALGRAND + " " + data.item.PRICEUNIT2 }}
-            </p>
+            <p style="color: black">{{ data.item.TOTALGRAND + " " + data.item.PRICEUNIT2 }}</p>
           </div>
         </template>
         <template #head(CREATEDATE)>
@@ -174,6 +230,46 @@
         </b-row>
       </div>
     </b-card>
+    <b-modal v-model="tModal" :title="$t('siparis iptal')" hide-footer>
+      <b-row class="mb-6">
+        <b-col>
+          <h5 class="text-center">{{ $t("siparis iptal text") }}</h5>
+        </b-col>
+      </b-row>
+      <b-row class="m-3 mt-6 mb-6">
+        <b-col cols="2"></b-col>
+        <b-col cols="8">
+          <v-select
+            v-model="iptalNedeni"
+            :options="iptalNedenleri"
+            class="invoice-filter-select"
+            :placeholder="$t('iptal Nedenleri')"
+          >
+            <template slot="option" slot-scope="option">
+              <div class="d-center">{{ $t(option["AD"]) }}</div>
+            </template>
+            <template slot="selected-option" slot-scope="option">
+              <div class="selected d-center">{{ $t(option["AD"]) }}</div>
+            </template>
+          </v-select>
+        </b-col>
+        <b-col cols="2"></b-col>
+      </b-row>
+      <b-row class="mt-6">
+        <b-col cols="6"></b-col>
+        <b-col cols="3"></b-col>
+        <b-col cols="3"></b-col>
+      </b-row>
+      <b-row class="mt-6">
+        <b-col cols="6"></b-col>
+        <b-col cols="3"></b-col>
+        <b-col cols="3">
+          <b-button type="button" block variant="danger" @click="siparisIptalSend()">
+            <h5 style="color: white !important">{{ $t("gonder") }}</h5>
+          </b-button>
+        </b-col>
+      </b-row>
+    </b-modal>
   </b-overlay>
 </template>
 
@@ -205,19 +301,16 @@ import {
   BFormCheckbox,
   BProgress,
   BProgressBar,
-  BTooltip,
+  BTooltip
 } from "bootstrap-vue";
-
 import moment from "moment";
 import vSelect from "vue-select";
-// import ToastificationContent from "@core/components/toastification/ToastificationContent.vue";
 import { th } from "vuejs-datepicker/src/locale";
 function formatSayi(sayi, ozellestirilmisSecenekler) {
   return new Intl.NumberFormat(undefined, ozellestirilmisSecenekler).format(
     sayi
   );
 }
-
 export default {
   components: {
     BFormCheckbox,
@@ -248,28 +341,32 @@ export default {
     BProgressBar,
     moment,
     vSelect,
-    BTooltip,
+    BTooltip
   },
   computed: {
     // ceviri kısmının calisma sekli
     translatedTableColumns() {
-      return this.tableColumns.map((column) => {
+      return this.tableColumns.map(column => {
         return { ...column, label: this.$t(column.label) };
       });
     },
     rows() {
       return this.listData.length;
-    },
+    }
   },
-
   data() {
     return {
       ozellestirilmisSecenekler: {
         minimumFractionDigits: 2, // küsürat kısmının minimum hane sayısı
         maximumFractionDigits: 2, // küsürat kısmının maksimum hane sayısı
         minimumIntegerDigits: 2, // tam sayı kısmının minimum hane sayısı
-        useGrouping: true, // binlik grup ayırıcıları kullanılsın mı?
+        useGrouping: true // binlik grup ayırıcıları kullanılsın mı?
       },
+      iptalNedenleri: [],
+      iptalNedeni: "",
+      secilenSatir: "",
+      tModal: false,
+
       show: false,
       stickyHeader: true,
       userData: "",
@@ -280,7 +377,7 @@ export default {
       currentPage: 1,
       totalInvoices: 0,
       statusFilter: "Tümü",
-      statusOptions: ["Beklemede", "Onaylandı", "İptal", "Tümü"],
+      statusOptions: ["Taslak", "Beklemede", "Onaylandı", "İptal", "Tümü"],
       searchQuery: "",
       htmlTemp: "",
       tableColumns: [
@@ -290,77 +387,226 @@ export default {
           key: "CREATEDATE",
           class: "createDate",
           label: "Sipariş Tarihi",
-          sortable: true,
+          sortable: true
         },
         {
           key: "DELIVERYDATE",
           class: "DELIVERYDATE",
           label: "Teslim Tarihi",
-          sortable: true,
+          sortable: true
         },
         {
           key: "TOTALCARTONS",
           class: "TOTALCARTONS",
           label: "Toplam Koli",
-          sortable: true,
+          sortable: true
         },
         {
           key: "URUNSAYISI",
           class: "URUNSAYISI",
           label: "Ürün Sayısı",
-          sortable: true,
+          sortable: true
         },
         {
           key: "TOTALNET",
           class: "TOTALNET",
           label: "Toplam Net (M3)",
-          sortable: true,
+          sortable: true
         },
 
         {
           key: "TOTALGRAND",
           class: "TOTALGRAND",
           label: "Toplam Fiyat",
-          sortable: true,
+          sortable: true
         },
         {
           key: "PROFORMA",
           class: "proformaDetay",
-          label: "Detay",
-        },
-      ],
+          label: "Detay"
+        }
+      ]
     };
   },
-
   created() {
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.userData = uData;
     this.listele();
     this.$route.query.orders = [];
+    this.iptalNeden();
   },
   watch: {
     statusFilter(val) {
-      // console.log(val);
       this.refleksData(val);
-    },
+    }
   },
   methods: {
+    async siparisOnaySend() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: this.$t("siparis onay"),
+        text: this.$t("siparis olustur text"),
+        acceptText: this.$t("Evet"),
+        cancelText: this.$t("İptal"),
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.secilenSatir.EVRAKNO,
+            queryKey: "B2bOnaylaMusteriUpdate"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(response => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.secilenSatir.STATU = "bekliyor";
+              }
+            })
+            .catch(error => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: this.$t("Error"),
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    async otoIptal() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: this.$t("siparis iptal"),
+        text: this.$t("siparis tarihi gecmis"),
+        acceptText: this.$t("Evet"),
+        cancelText: this.$t("İptal"),
+        accept: async () => {
+          this.$vs.loading();
+          var sendtext =
+            this.userData.email + " - " + "Siparişlerin fiyat süresi doldu..";
+          this.kriterler1 = {
+            metin1: this.secilenSatir.EVRAKNO,
+            metin2: sendtext,
+            queryKey: "B2bOnayIptalEtMusteriUpdate"
+          };
+          await this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then(response => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                this.secilenSatir.STATU = "iptal";
+              }
+            })
+            .catch(error => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: this.$t("Error"),
+                text: error.response.data.Message,
+                color: "red",
+                position: "top-center"
+              });
+            });
+        }
+      });
+    },
+    async siparisOnayaGonder(item) {
+      this.secilenSatir = item;
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.secilenSatir.EVRAKNO,
+        queryKey: "B2bOnaySiparisKontrol"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              this.$vs.notify({
+                title: this.$t("Error"),
+                text: this.$t("siparis tarihi gecmis"),
+                color: "red",
+                position: "top-center"
+              });
+              await this.otoIptal();
+              return;
+            } else {
+              this.siparisOnaySend();
+            }
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: this.$t("Error"),
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async siparisIptalSend() {
+      if (this.iptalNedeni == "" || this.iptalNedeni == null) {
+        this.$vs.notify({
+          title: this.$t("Error"),
+          text: this.$t("Lütfen İptal Nedeni Seçiniz.."),
+          color: "red",
+          position: "top-center"
+        });
+        return;
+      }
+      this.$vs.loading();
+      var sendtext = this.userData.email + " - " + this.iptalNedeni.AD;
+      this.kriterler1 = {
+        metin1: this.secilenSatir.EVRAKNO,
+        metin2: sendtext,
+        queryKey: "B2bOnayIptalEtMusteriUpdate"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            this.secilenSatir.STATU = "iptal";
+            this.tModal = false;
+            this.iptalNedeni = "";
+          }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: this.$t("Error"),
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async siparisIptal(item) {
+      this.iptalNedeni = "";
+      this.tModal = true;
+      this.secilenSatir = item;
+    },
     async siparisTekrarla(item) {
       var evrakSatirlar = await this.satirlariGetir(item.EVRAKNO);
       this.$router.push({
         path: "/Modules/urunler",
-        query: { orders: evrakSatirlar },
+        query: { orders: evrakSatirlar }
       });
     },
     async listele() {
       this.show = true;
       this.kriterler1 = {
         metin1: this.userData.b2BCariCode,
-        queryKey: "B2b_d7k_Siparisleri",
+        queryKey: "B2b_d7k_Siparisleri"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(response => {
           this.show = false;
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -377,10 +623,9 @@ export default {
             }
             this.listDataAll = satirlar;
             this.listData = this.listDataAll;
-            //console.log(satirlar);
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.show = false;
           console.log(error, "Hata");
         });
@@ -396,7 +641,7 @@ export default {
     async satirlariGetir(evrakNo) {
       this.kriterler1 = {
         metin1: evrakNo,
-        queryKey: "B2b_Proforma_GetSatir",
+        queryKey: "B2b_Proforma_GetSatir"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -413,7 +658,7 @@ export default {
     async evrakGetir(evrakNo) {
       this.kriterler1 = {
         metin1: evrakNo,
-        queryKey: "B2b_Proforma_GetEvrak",
+        queryKey: "B2b_Proforma_GetEvrak"
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -580,13 +825,16 @@ export default {
     },
     refleksData(tip) {
       if (tip == "Beklemede") {
-        var satirlar = this.listDataAll.filter((s) => s.STATU == "bekliyor");
+        var satirlar = this.listDataAll.filter(s => s.STATU == "bekliyor");
         this.listData = satirlar;
       } else if (tip == "Onaylandı") {
-        var satirlar = this.listDataAll.filter((s) => s.STATU == "onaylandı");
+        var satirlar = this.listDataAll.filter(s => s.STATU == "onaylandı");
+        this.listData = satirlar;
+      } else if (tip == "Taslak") {
+        var satirlar = this.listDataAll.filter(s => s.STATU == "taslak");
         this.listData = satirlar;
       } else if (tip == "İptal") {
-        var satirlar = this.listDataAll.filter((s) => s.STATU == "iptal");
+        var satirlar = this.listDataAll.filter(s => s.STATU == "iptal");
         this.listData = satirlar;
       } else if (tip == "Tümü") {
         var satirlar = this.listDataAll;
@@ -596,19 +844,33 @@ export default {
         this.listData = satirlar;
       }
     },
-  },
+    async iptalNeden() {
+      this.show = true;
+      this.kriterler1 = {
+        queryKey: "B2bOnayIptalNedenleriMusteri"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.show = false;
+          if (response.status == 200) {
+            this.iptalNedenleri = JSON.parse(response.data.data.dataJson);
+          }
+        })
+        .catch(error => {
+          this.show = false;
+          console.log(error, "Hata");
+        });
+    }
+  }
 };
-</script>
-
-<style lang="scss">
-// @import "@core/scss/vue/libs/vue-select.scss";
-</style>
-<style >
+</script> 
+<style>
 .cariTable {
   max-height: 550px !important;
   border-radius: 5px !important;
 }
 .b-table .proformaDetay {
-  width: 140px !important;
+  width: 240px !important;
 }
 </style>

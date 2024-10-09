@@ -25,9 +25,11 @@
                       :placeholder="this.$t('Sıralama Seçeneği')"
                     >
                       <template #selected-option="{ label }">
-                        <span class="text-truncate overflow-hidden">{{
+                        <span class="text-truncate overflow-hidden">
+                          {{
                           $t(label)
-                        }}</span>
+                          }}
+                        </span>
                       </template>
                       <template #option="{ label }">
                         <span>{{ $t(label) }}</span>
@@ -49,8 +51,7 @@
                           class="hover-effect"
                           @click="kategoriSec(kategori)"
                           style="color: black"
-                          >{{ kategori }}</span
-                        >
+                        >{{ kategori }}</span>
                       </b-col>
                     </b-row>
                     <b-row style="margin-top: 20px">
@@ -97,9 +98,11 @@
                     :placeholder="this.$t('Sıralama Seçeneği')"
                   >
                     <template #selected-option="{ label }">
-                      <span class="text-truncate overflow-hidden">{{
+                      <span class="text-truncate overflow-hidden">
+                        {{
                         $t(label)
-                      }}</span>
+                        }}
+                      </span>
                     </template>
                     <template #option="{ label }">
                       <span>{{ $t(label) }}</span>
@@ -130,22 +133,15 @@
                     <b-card-body>
                       <b-row>
                         <b-col cols="12">
-                          <h6 class="item-name" style="height: 35px">
-                            {{ product.AD }}
-                          </h6>
+                          <h6 class="item-name" style="height: 35px">{{ product.AD }}</h6>
                         </b-col>
                       </b-row>
                       <b-row>
                         <b-col cols="5">
-                          <h5 class="item-name" style="color: black">
-                            {{ product.KOD }}
-                          </h5>
+                          <h5 class="item-name" style="color: black">{{ product.KOD }}</h5>
                         </b-col>
                         <b-col cols="7" style="text-align: right">
-                          <h5
-                            v-if="product.ONAYLI_FIYAT_VARMI == 1"
-                            style="color: #03bdae"
-                          >
+                          <h5 v-if="product.ONAYLI_FIYAT_VARMI == 1" style="color: #03bdae">
                             <feather-icon
                               style="color: #03bdae !important"
                               size="16"
@@ -162,11 +158,7 @@
                     <div class="item-options text-center">
                       <b-row>
                         <b-col cols="4" style="margin: 0; padding-right: 0">
-                          <b-button
-                            variant="light"
-                            block
-                            @click="detay(product)"
-                          >
+                          <b-button variant="light" block @click="detay(product)">
                             <span>{{ $t("Detay") }}</span>
                           </b-button>
                         </b-col>
@@ -195,9 +187,11 @@
                             block
                             v-if="product.BEKLEMEDE_TEKLIF_ISTEME_VARMI == 1"
                           >
-                            <span style="color: black">{{
+                            <span style="color: black">
+                              {{
                               $t("Teklif İstendi")
-                            }}</span>
+                              }}
+                            </span>
                           </b-button>
                         </b-col>
                       </b-row>
@@ -239,11 +233,11 @@
             <b-card>
               <b-row>
                 <b-col>
-                  <span
-                    >{{ selectedProduct.AD }} ({{
-                      selectedProduct.INGACIKLAMA
-                    }})</span
-                  >
+                  <span>
+                    {{ selectedProduct.AD }} ({{
+                    selectedProduct.INGACIKLAMA
+                    }})
+                  </span>
                 </b-col>
               </b-row>
               <b-row style="margin-top: 5px">
@@ -253,31 +247,23 @@
               </b-row>
               <b-row style="margin-top: 5px">
                 <b-col>
-                  <h5 style="color: black">
-                    {{ $t("Adet") }} : {{ selectedProduct.ADET_MIKTAR }}
-                  </h5>
+                  <h5 style="color: black">{{ $t("Adet") }} : {{ selectedProduct.ADET_MIKTAR }}</h5>
                 </b-col>
               </b-row>
 
               <b-row style="margin-top: 5px">
                 <b-col>
-                  <h5 style="color: black">
-                    {{ $t("M3") }} : {{ selectedProduct.M3 }}
-                  </h5>
+                  <h5 style="color: black">{{ $t("M3") }} : {{ selectedProduct.M3 }}</h5>
                 </b-col>
               </b-row>
               <b-row style="margin-top: 5px">
                 <b-col>
-                  <h5 style="color: black">
-                    {{ $t("Net") }} : {{ selectedProduct.NET }}
-                  </h5>
+                  <h5 style="color: black">{{ $t("Net") }} : {{ selectedProduct.NET }}</h5>
                 </b-col>
               </b-row>
               <b-row style="margin-top: 5px">
                 <b-col>
-                  <h5 style="color: black">
-                    {{ $t("Brüt") }} : {{ selectedProduct.BRUT }}
-                  </h5>
+                  <h5 style="color: black">{{ $t("Brüt") }} : {{ selectedProduct.BRUT }}</h5>
                 </b-col>
               </b-row>
             </b-card>
@@ -285,9 +271,7 @@
         </b-row>
       </b-modal>
       <b-modal v-model="tModal" :title="$t('Teklif İste')" hide-footer>
-        <p class="text-center mt-3">
-          {{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}
-        </p>
+        <p class="text-center mt-3">{{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}</p>
         <b-row>
           <b-col cols="6">
             <b-button
@@ -296,8 +280,7 @@
               variant="danger"
               block
               @click="closePopup()"
-              >{{ $t("İptal") }}</b-button
-            >
+            >{{ $t("İptal") }}</b-button>
           </b-col>
           <b-col cols="6">
             <b-button
@@ -306,8 +289,7 @@
               variant="success"
               block
               @click="teklifSend()"
-              >{{ $t("Evet") }}</b-button
-            >
+            >{{ $t("Evet") }}</b-button>
           </b-col>
         </b-row>
       </b-modal>
@@ -344,12 +326,11 @@ import {
   BProgress,
   BProgressBar,
   BInputGroup,
-  BInputGroupAppend,
+  BInputGroupAppend
 } from "bootstrap-vue";
 import VueSlider from "vue-slider-component";
 import vSelect from "vue-select";
 import { th } from "vuejs-datepicker/src/locale";
-// import ToastificationContent from "@core/components/toastification/ToastificationContent.vue";
 
 function formatSayi(sayi, ozellestirilmisSecenekler) {
   return new Intl.NumberFormat(undefined, ozellestirilmisSecenekler).format(
@@ -387,7 +368,7 @@ export default {
     VueSlider,
     BInputGroup,
     BInputGroupAppend,
-    vSelect,
+    vSelect
   },
 
   data() {
@@ -396,7 +377,7 @@ export default {
         minimumFractionDigits: 2, // küsürat kısmının minimum hane sayısı
         maximumFractionDigits: 2, // küsürat kısmının maksimum hane sayısı
         minimumIntegerDigits: 2, // tam sayı kısmının minimum hane sayısı
-        useGrouping: true, // binlik grup ayırıcıları kullanılsın mı?
+        useGrouping: true // binlik grup ayırıcıları kullanılsın mı?
       },
       userData: "",
       products: [],
@@ -415,17 +396,17 @@ export default {
       selectedSort: null,
       selectedFilter: "Tümü",
       kategoriler: [],
-      seciliKategoriler: [],
+      seciliKategoriler: []
     };
   },
   computed: {
     filteredProducts() {
       // Arama terimine ve seçilen sıralamaya göre ürünleri filtrele
-      let filtered = this.products.filter((product) =>
+      let filtered = this.products.filter(product =>
         product.AD.toLowerCase().includes(this.searchTerm.toLowerCase())
       );
       if (this.seciliKategoriler.length > 0) {
-        filtered = filtered.filter((product) =>
+        filtered = filtered.filter(product =>
           this.seciliKategoriler.includes(product.KATEGORI)
         );
       }
@@ -436,9 +417,9 @@ export default {
       }
       if (this.selectedFilter === "Tümü") {
       } else if (this.selectedFilter === "Listemde Mevcut") {
-        filtered = filtered.filter((s) => s.ONAYLI_FIYAT_VARMI == 1);
+        filtered = filtered.filter(s => s.ONAYLI_FIYAT_VARMI == 1);
       } else if (this.selectedFilter === "Listemde Olmayan") {
-        filtered = filtered.filter((s) => s.ONAYLI_FIYAT_VARMI != 1);
+        filtered = filtered.filter(s => s.ONAYLI_FIYAT_VARMI != 1);
       }
 
       return filtered;
@@ -456,7 +437,7 @@ export default {
     filterOptions() {
       // Sıralama seçeneklerini tanımlayın
       return ["Listemde Mevcut", "Listemde Olmayan", "Tümü"];
-    },
+    }
   },
 
   created() {
@@ -477,7 +458,7 @@ export default {
       this.seciliKategoriler = secililer;
     },
     kategoriSec(data) {
-      var satirlar = this.seciliKategoriler.filter((s) => s == data);
+      var satirlar = this.seciliKategoriler.filter(s => s == data);
       if (satirlar.length == 0) {
         this.seciliKategoriler.push(data);
       }
@@ -493,19 +474,19 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.userData.b2BCariCode,
-          },
-        ],
+            value: this.userData.b2BCariCode
+          }
+        ]
       };
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             var say = 0;
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((element) => {
+            satirlar.forEach(element => {
               element.EN = formatSayi(element.EN);
               element.BOY = formatSayi(element.BOY);
               element.YUKSEKLIK = formatSayi(element.YUKSEKLIK);
@@ -523,7 +504,7 @@ export default {
 
               if (element.KATEGORI != "") {
                 var filter = this.kategoriler.filter(
-                  (s) => s == element.KATEGORI
+                  s => s == element.KATEGORI
                 );
                 if (filter.length == 0) {
                   this.kategoriler.push(element.KATEGORI);
@@ -537,7 +518,7 @@ export default {
             //console.log(satirlar);
           }
         })
-        .catch((error) => {
+        .catch(error => {
           console.log(error);
         });
     },
@@ -569,7 +550,7 @@ export default {
         DURUM: 4,
         SF_UNIT: this.selectedProduct.SF_UNIT.trim(),
         SEVKIYATHESABI: "",
-        KANAL: this.userData.kanal,
+        KANAL: this.userData.kanal
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -579,104 +560,33 @@ export default {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
           JsonParams: jsonconvert,
-          MacroKey: "FiyatListesiOlustur",
+          MacroKey: "FiyatListesiOlustur"
         };
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == true) {
-              // this.$toast({
-              //   component: ToastificationContent,
-              //   props: {
-              //     title: this.$t("Basarili"),
-              //     icon: "BellIcon",
-              //     text: this.$t("Teklif Talebiniz İletildi."),
-              //     variant: "success",
-              //   },
-              // });
               this.$vs.notify({
-                time: 4000,
                 title: this.$t("Basarili"),
                 text: this.$t("Teklif Talebiniz İletildi."),
                 color: "success",
-                position: "top-right",
-                icon: "BellIcon",
+                position: "top-center"
               });
+
               var satir = this.products.filter(
-                (s) => s.GUID == this.selectedProduct.GUID
+                s => s.GUID == this.selectedProduct.GUID
               );
               satir[0].DURUM = 0;
               satir[0].BEKLEMEDE_TEKLIF_ISTEME_VARMI = 1;
               this.show = false;
             } else {
               var response0 = JSON.parse(response.data.data);
-              if (response0.message == "20240201165701") {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t(
-                //       "Ürün için fiyat Talebiniz onay aşamasında, süreç tamamlanana kadar, Tekrar talep geçilemez.!"
-                //     ),
-                //   },
-                // });
-                this.$vs.notify({
-                  time: 2000,
-                  title: this.$t("Hatalı"),
-                  text: this.$t(
-                    "Ürün için fiyat Talebiniz onay aşamasında, süreç tamamlanana kadar, Tekrar talep geçilemez.!"
-                  ),
-                  color: "danger",
-                  position: "bottom-right",
-                  icon: "DangerIcon",
-                });
-              } else if (response0.message == "20240201165702") {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t(
-                //       "Ürün için fiyat Talebiniz alınmıştır, Tekrar talep geçilemez.!"
-                //     ),
-                //   },
-                // });
-                this.$vs.notify({
-                  time: 2000,
-                  title: this.$t("Hatalı"),
-                  text: this.$t(
-                    "Ürün için fiyat Talebiniz alınmıştır, Tekrar talep geçilemez.!"
-                  ),
-                  color: "danger",
-                  position: "bottom-right",
-                  icon: "DangerIcon",
-                });
-              } else {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
-                //   },
-                // });
-                this.$vs.notify({
-                  time: 2000,
-                  title: this.$t("Hatalı"),
-                  text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
-                  color: "danger",
-                  position: "bottom-right",
-                  icon: "DangerIcon",
-                });
-              }
-
+              this.$vs.notify({
+                title: this.$t("Hatalı"),
+                text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
+                color: "danger",
+                position: "top-center"
+              });
               this.show = false;
             }
           });
@@ -687,14 +597,10 @@ export default {
     },
     async closePopup() {
       this.tModal = false;
-    },
-  },
+    }
+  }
 };
-</script>
-<style lang="scss">
-// @import "~@core/scss/base/pages/app-ecommerce.scss";
-// @import "@core/scss/vue/libs/vue-select.scss";
-</style>
+</script> 
 <style >
 .hover-effect {
   transition: font-size 0.3s, text-shadow 0.3s; /* Geçiş efekti eklemek için */
