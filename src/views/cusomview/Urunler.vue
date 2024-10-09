@@ -30,10 +30,7 @@
               :sticky-header="stickyHeader"
             >
               <template #cell(DOKME)="data">
-                <div
-                  class="d-flex justify-content-right"
-                  v-if="data.item.STATU == 'AKTIF'"
-                >
+                <div class="d-flex justify-content-right" v-if="data.item.STATU == 'AKTIF'">
                   <!-- <b-form-spinbutton
                     v-if="dokmePaletDisabled==false"
                     style="background-color:yellow"
@@ -59,10 +56,7 @@
                 </div>
               </template>
               <template #cell(PALLET20DC)="data">
-                <div
-                  class="d-flex justify-content-center"
-                  v-if="data.item.STATU == 'AKTIF'"
-                >
+                <div class="d-flex justify-content-center" v-if="data.item.STATU == 'AKTIF'">
                   <b-form-spinbutton
                     style="background-color: yellow"
                     :style="`background-color:${getRenkBG20DC(
@@ -81,10 +75,7 @@
                 </div>
               </template>
               <template #cell(PALLETREEFER40HQ)="data">
-                <div
-                  class="d-flex justify-content-center"
-                  v-if="data.item.STATU == 'AKTIF'"
-                >
+                <div class="d-flex justify-content-center" v-if="data.item.STATU == 'AKTIF'">
                   <b-form-spinbutton
                     v-if="palet40sogutmaDisabled == false"
                     v-model="data.item.PALLETREEFER40HQ"
@@ -102,10 +93,7 @@
                 </div>
               </template>
               <template #cell(PALLET40HQ)="data">
-                <div
-                  class="d-flex justify-content-center"
-                  v-if="data.item.STATU == 'AKTIF'"
-                >
+                <div class="d-flex justify-content-center" v-if="data.item.STATU == 'AKTIF'">
                   <b-form-spinbutton
                     v-model="data.item.PALLET40HQ"
                     v-if="palet40hqDisabled == false"
@@ -123,10 +111,7 @@
                 </div>
               </template>
               <template #cell(PALLET45HQ)="data">
-                <div
-                  class="d-flex justify-content-center"
-                  v-if="data.item.STATU == 'AKTIF'"
-                >
+                <div class="d-flex justify-content-center" v-if="data.item.STATU == 'AKTIF'">
                   <b-form-spinbutton
                     v-model="data.item.PALLET45HQ"
                     v-if="palet45Disabled == false"
@@ -157,10 +142,7 @@
                 </b-col>
               </template>
               <template #cell(imgViewer)="data">
-                <div
-                  class="d-flex justify-content-center"
-                  style="padding: 0px; margin: 0px"
-                >
+                <div class="d-flex justify-content-center" style="padding: 0px; margin: 0px">
                   <b-button
                     style="
                       background-color: white !important;
@@ -201,16 +183,13 @@
                       variant="outline-danger"
                       size="sm"
                       v-if="data.item.STATU == 'GECMIS'"
-                      >{{ $t("Yeni Fiyat İsteyiniz") }}</b-button
-                    >
+                    >{{ $t("Yeni Fiyat İsteyiniz") }}</b-button>
                     <p
                       v-if="
                         data.item.STATU == 'TALEP' || data.item.STATU == 'ONAY'
                       "
                       style="color: orange"
-                    >
-                      {{ $t("Fiyat Bekleniyor") }}..
-                    </p>
+                    >{{ $t("Fiyat Bekleniyor") }}..</p>
                     <p
                       v-if="
                         data.item.SONKACGUN <= 7 && data.item.STATU == 'AKTIF'
@@ -226,9 +205,7 @@
               <template #cell(KOD)="data">
                 <b-row>
                   <b-col>
-                    <p class="text-center" style="color: black">
-                      {{ data.item.KOD }}
-                    </p>
+                    <p class="text-center" style="color: black">{{ data.item.KOD }}</p>
                   </b-col>
                 </b-row>
                 <b-row v-if="data.item.MUSTERIURUNKOD != ''">
@@ -383,18 +360,14 @@
                     "
                   >
                     <b-col style="text-align: center; justify-content: center">
-                      <b-row
-                        style="text-align: center; justify-content: center"
-                      >
+                      <b-row style="text-align: center; justify-content: center">
                         <h6
                           style="
                             color: black;
                             margin-top: 3px;
                             text-align: center;
                           "
-                        >
-                          {{ Toppallet20dc }}/{{ pallet20dc }}
-                        </h6>
+                        >{{ Toppallet20dc }}/{{ pallet20dc }}</h6>
                       </b-row>
                       <b-row
                         style="
@@ -403,9 +376,7 @@
                           margin-top: -10px;
                         "
                       >
-                        <h6 style="color: black; margin-top: 0px">
-                          {{ $t("Palet") }}
-                        </h6>
+                        <h6 style="color: black; margin-top: 0px">{{ $t("Palet") }}</h6>
                       </b-row>
                     </b-col>
                   </b-row>
@@ -418,11 +389,7 @@
                   height="20px"
                   style="border-radius: 0px"
                 >
-                  <b-progress-bar
-                    :value="pallet20dc"
-                    variant="warning"
-                    style="border-radius: 0px"
-                  ></b-progress-bar>
+                  <b-progress-bar :value="pallet20dc" variant="warning" style="border-radius: 0px"></b-progress-bar>
                 </b-progress>
               </template>
               <template #head(PALLETREEFER40HQ)>
@@ -442,18 +409,14 @@
                     "
                   >
                     <b-col style="text-align: center; justify-content: center">
-                      <b-row
-                        style="text-align: center; justify-content: center"
-                      >
+                      <b-row style="text-align: center; justify-content: center">
                         <h6
                           style="
                             color: black;
                             margin-top: 3px;
                             text-align: center;
                           "
-                        >
-                          {{ Toppalletref40hq }}/{{ palletref40hq }}
-                        </h6>
+                        >{{ Toppalletref40hq }}/{{ palletref40hq }}</h6>
                       </b-row>
                       <b-row
                         style="
@@ -462,9 +425,7 @@
                           margin-top: -10px;
                         "
                       >
-                        <h6 style="color: black; margin-top: 0px">
-                          {{ $t("Palet") }}
-                        </h6>
+                        <h6 style="color: black; margin-top: 0px">{{ $t("Palet") }}</h6>
                       </b-row>
                     </b-col>
                   </b-row>
@@ -500,18 +461,14 @@
                     "
                   >
                     <b-col style="text-align: center; justify-content: center">
-                      <b-row
-                        style="text-align: center; justify-content: center"
-                      >
+                      <b-row style="text-align: center; justify-content: center">
                         <h6
                           style="
                             color: black;
                             margin-top: 3px;
                             text-align: center;
                           "
-                        >
-                          {{ Toppallet40hq }}/{{ pallet40hq }}
-                        </h6>
+                        >{{ Toppallet40hq }}/{{ pallet40hq }}</h6>
                       </b-row>
                       <b-row
                         style="
@@ -520,9 +477,7 @@
                           margin-top: -10px;
                         "
                       >
-                        <h6 style="color: black; margin-top: 0px">
-                          {{ $t("Palet") }}
-                        </h6>
+                        <h6 style="color: black; margin-top: 0px">{{ $t("Palet") }}</h6>
                       </b-row>
                     </b-col>
                   </b-row>
@@ -534,11 +489,7 @@
                   height="20px"
                   style="border-radius: 0px"
                 >
-                  <b-progress-bar
-                    :value="pallet40hq"
-                    variant="warning"
-                    style="border-radius: 0px"
-                  ></b-progress-bar>
+                  <b-progress-bar :value="pallet40hq" variant="warning" style="border-radius: 0px"></b-progress-bar>
                 </b-progress>
               </template>
               <template #head(PALLET45HQ)>
@@ -558,18 +509,14 @@
                     "
                   >
                     <b-col style="text-align: center; justify-content: center">
-                      <b-row
-                        style="text-align: center; justify-content: center"
-                      >
+                      <b-row style="text-align: center; justify-content: center">
                         <h6
                           style="
                             color: black;
                             margin-top: 3px;
                             text-align: center;
                           "
-                        >
-                          {{ Toppallet45hq }}/{{ pallet45hq }}
-                        </h6>
+                        >{{ Toppallet45hq }}/{{ pallet45hq }}</h6>
                       </b-row>
                       <b-row
                         style="
@@ -578,9 +525,7 @@
                           margin-top: -10px;
                         "
                       >
-                        <h6 style="color: black; margin-top: 0px">
-                          {{ $t("Palet") }}
-                        </h6>
+                        <h6 style="color: black; margin-top: 0px">{{ $t("Palet") }}</h6>
                       </b-row>
                     </b-col>
                   </b-row>
@@ -592,11 +537,7 @@
                   height="20px"
                   style="border-radius: 0px"
                 >
-                  <b-progress-bar
-                    :value="pallet45hq"
-                    variant="warning"
-                    style="border-radius: 0px"
-                  ></b-progress-bar>
+                  <b-progress-bar :value="pallet45hq" variant="warning" style="border-radius: 0px"></b-progress-bar>
                 </b-progress>
               </template>
             </b-table>
@@ -626,12 +567,7 @@
           </b-row>
         </b-modal>
 
-        <b-modal
-          v-model="createSipModal"
-          centered
-          :hide-footer="true"
-          size="lg"
-        >
+        <b-modal v-model="createSipModal" centered :hide-footer="true" size="lg">
           <b-overlay
             variant="white"
             :show="show"
@@ -653,12 +589,19 @@
                       monday-first
                       style="width: 100%"
                     ></datepicker>
-                    <p style="margin-top: 5px; text-align: left">
-                      {{ $t("Zorunlu Alan") }}
-                    </p>
+                    <p style="margin-top: 5px; text-align: left">{{ $t("Zorunlu Alan") }}</p>
                   </b-col>
                   <b-col cols="3"></b-col>
                 </b-row>
+                <b-row>
+                  <b-col cols="3"></b-col>
+                  <b-col style="text-align: center">
+                    <label>{{ $t("MusteriNot") }}</label>
+                    <vs-textarea v-model="sendMacroData.evrakBilgileri.MUSTERINOTU" />
+                  </b-col>
+                  <b-col cols="3"></b-col>
+                </b-row>
+
                 <b-row style="margin-top: 30px">
                   <b-col style="text-align: center">
                     <p>{{ $t("createOrderPopup") }}</p>
@@ -671,8 +614,7 @@
                       variant="danger"
                       style="width: 95%; color: white !important"
                       @click="cancelOrder()"
-                      >{{ $t("İptal") }}</b-button
-                    >
+                    >{{ $t("İptal") }}</b-button>
                   </b-col>
                   <b-col cols="6">
                     <b-button
@@ -680,8 +622,7 @@
                       variant="success"
                       style="width: 95%; color: white !important"
                       @click="cariSec()"
-                      >{{ $t("Evet") }}</b-button
-                    >
+                    >{{ $t("Evet") }}</b-button>
                   </b-col>
                 </b-row>
               </b-col>
@@ -689,13 +630,7 @@
           </b-overlay>
         </b-modal>
 
-        <b-modal
-          v-model="errorModal"
-          centered
-          :hide-footer="true"
-          size="lg"
-          :title="$t('Hatalı')"
-        >
+        <b-modal v-model="errorModal" centered :hide-footer="true" size="lg" :title="$t('Hatalı')">
           <b-row>
             <b-col style="text-align: center">
               <h5>{{ hataliKod }}</h5>
@@ -713,8 +648,7 @@
                 variant="danger"
                 style="width: 100%; color: white !important"
                 @click="closeModal()"
-                >{{ $t("Tamam") }}</b-button
-              >
+              >{{ $t("Tamam") }}</b-button>
             </b-col>
           </b-row>
         </b-modal>
@@ -774,9 +708,7 @@
                         </h4>
                       </b-col>
                       <b-col cols="7" style="text-align: right">
-                        <h4 style="color: black">
-                          {{ toplamTutar }} {{ tutarBirimi }}
-                        </h4>
+                        <h4 style="color: black">{{ toplamTutar }} {{ tutarBirimi }}</h4>
                       </b-col>
                     </b-row>
                   </b-col>
@@ -792,11 +724,7 @@
                   @click="onFiltered('Tümü')"
                 >
                   <h5>
-                    <feather-icon
-                      size="15"
-                      style="color: black !important"
-                      icon="ListIcon"
-                    />
+                    <feather-icon size="15" style="color: black !important" icon="ListIcon" />
                     {{ $t("Hepsi") }}
                   </h5>
                 </b-button>
@@ -829,11 +757,7 @@
                   @click="createProforma()"
                 >
                   <h5 style="color: white !important">
-                    <feather-icon
-                      size="16"
-                      style="color: white !important"
-                      icon="PrinterIcon"
-                    />
+                    <feather-icon size="16" style="color: white !important" icon="PrinterIcon" />
                     {{ $t("Proforma Oluştur") }}
                   </h5>
                 </b-button>
@@ -844,9 +768,7 @@
       </div>
     </b-card>
     <b-modal v-model="tModal" :title="$t('Teklif İste')" hide-footer>
-      <p class="text-center mt-3">
-        {{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}
-      </p>
+      <p class="text-center mt-3">{{ $t("Fiyat Teklifi Almak İstediğinize Emin misiniz") }}</p>
       <b-row>
         <b-col cols="6">
           <b-button
@@ -855,8 +777,7 @@
             variant="danger"
             block
             @click="closePopup()"
-            >{{ $t("İptal") }}</b-button
-          >
+          >{{ $t("İptal") }}</b-button>
         </b-col>
         <b-col cols="6">
           <b-button
@@ -865,8 +786,7 @@
             variant="success"
             block
             @click="teklifSend()"
-            >{{ $t("Evet") }}</b-button
-          >
+          >{{ $t("Evet") }}</b-button>
         </b-col>
       </b-row>
     </b-modal>
@@ -894,18 +814,9 @@
       <b-row class="mt-3">
         <b-col cols="9"></b-col>
         <b-col cols="3">
-          <b-button
-            type="button"
-            style="width: 95%"
-            variant="success"
-            @click="createOrder()"
-          >
+          <b-button type="button" style="width: 95%" variant="success" @click="createOrder()">
             <h5 style="color: white !important">
-              <feather-icon
-                size="16"
-                style="color: white !important"
-                icon="ArrowRightIcon"
-              />
+              <feather-icon size="16" style="color: white !important" icon="ArrowRightIcon" />
               {{ $t("ileri") }}
             </h5>
           </b-button>
@@ -913,13 +824,7 @@
       </b-row>
     </b-modal>
 
-    <b-modal
-      v-model="rafModal"
-      :title="$t('RafOmruSeç')"
-      centered
-      :hide-footer="true"
-      size="lg"
-    >
+    <b-modal v-model="rafModal" :title="$t('RafOmruSeç')" centered :hide-footer="true" size="lg">
       <b-row class="mt-1">
         <b-col>
           <b-table
@@ -936,10 +841,7 @@
             :sticky-header="stickyHeader"
           >
             <template #cell(DOKME)="data">
-              <div
-                class="d-flex justify-content-center"
-                v-if="data.item.STATU == 'AKTIF'"
-              >
+              <div class="d-flex justify-content-center" v-if="data.item.STATU == 'AKTIF'">
                 <b-form-input
                   v-if="dokmePaletDisabled == false"
                   v-model="data.item.DOKME"
@@ -982,10 +884,7 @@
             </template>
             <template #cell(RAFOMRU)="data">
               <div class="d-flex justify-content-center">
-                <b-form-select
-                  v-model="data.item.RAFOMRU"
-                  :options="rafOmurleri"
-                />
+                <b-form-select v-model="data.item.RAFOMRU" :options="rafOmurleri" />
               </div>
             </template>
           </b-table>
@@ -994,18 +893,9 @@
       <b-row class="mt-3">
         <b-col cols="5"></b-col>
         <b-col cols="2">
-          <b-button
-            type="button"
-            style="width: 95%"
-            variant="success"
-            @click="onayla()"
-          >
+          <b-button type="button" style="width: 95%" variant="success" @click="onayla()">
             <h5 style="color: white !important">
-              <feather-icon
-                size="16"
-                style="color: white !important"
-                icon="ArrowRightIcon"
-              />
+              <feather-icon size="16" style="color: white !important" icon="ArrowRightIcon" />
               {{ $t("ileri") }}
             </h5>
           </b-button>
@@ -1044,15 +934,13 @@ import {
   BAvatar,
   BFormCheckbox,
   BProgress,
-  BProgressBar,
+  BProgressBar
 } from "bootstrap-vue";
 import * as lang from "vuejs-datepicker/src/locale";
 import moment from "moment";
 import Datepicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
-// import ToastificationContent from "@core/components/toastification/ToastificationContent.vue";
 import vSelect from "vue-select";
-import { forEach } from "postcss-rtl/lib/affected-props";
 function formatSayi(sayi, ozellestirilmisSecenekler) {
   return new Intl.NumberFormat(undefined, ozellestirilmisSecenekler).format(
     sayi
@@ -1090,7 +978,7 @@ export default {
     lang,
     Datepicker,
     BProgress,
-    BProgressBar,
+    BProgressBar
   },
   computed: {
     filteredDokme() {
@@ -1145,7 +1033,6 @@ export default {
         this.palet20dcDisabled = false;
       }
     },
-
     filteredPalet45() {
       if (this.pallet45hq > 0) {
         this.dokmePaletDisabled = true;
@@ -1159,17 +1046,16 @@ export default {
         this.palet20dcDisabled = false;
       }
     },
-    // ceviri kısmının calisma sekli
     translatedTableColumns() {
-      return this.tableColumns.map((column) => {
+      return this.tableColumns.map(column => {
         return { ...column, label: this.$t(column.label) };
       });
     },
     translatedColumns() {
-      return this.tableColumns2.map((column) => {
+      return this.tableColumns2.map(column => {
         return { ...column, label: this.$t(column.label) };
       });
-    },
+    }
   },
   data() {
     return {
@@ -1179,12 +1065,11 @@ export default {
       palet40sogutmaDisabled: false,
       palet40hqDisabled: false,
       palet45Disabled: false,
-      //kolonların devredısı kalmasi
       ozellestirilmisSecenekler: {
         minimumFractionDigits: 2, // küsürat kısmının minimum hane sayısı
         maximumFractionDigits: 2, // küsürat kısmının maksimum hane sayısı
         minimumIntegerDigits: 2, // tam sayı kısmının minimum hane sayısı
-        useGrouping: true, // binlik grup ayırıcıları kullanılsın mı?
+        useGrouping: true // binlik grup ayırıcıları kullanılsın mı?
       },
       tutarBirimi: "",
       toplamTutar: 0,
@@ -1220,20 +1105,20 @@ export default {
       tableColumns2: [
         { key: "KOD", class: "productKod", label: "Kod" },
         { key: "AD", class: "productAd", label: "Ad" },
-        { key: "RAFOMRU", class: "productDay", label: "Raf Ömrü" },
+        { key: "RAFOMRU", class: "productDay", label: "Raf Ömrü" }
       ],
       tableColumns: [
         { key: "KOD", class: "productKod", label: "Kod" },
         {
           key: "imgViewer",
           class: "productButton",
-          label: "Resim",
+          label: "Resim"
         },
         { key: "AD", class: "productAd", label: "Ad" },
         {
           key: "P1",
           class: "productP1",
-          label: "PALLET (80x120) 20DC",
+          label: "PALLET (80x120) 20DC"
         },
         { key: "P2", class: "productP2", label: "PALLET (80x120) 40HQ" },
         { key: "EN", class: "productEn", label: "En" },
@@ -1246,25 +1131,25 @@ export default {
         {
           key: "PRICEDIT",
           class: "productPrice",
-          label: "Fiyatı",
+          label: "Fiyatı"
         },
         {
           key: "DOKME",
           class: "dokme",
-          label: "DOKME",
+          label: "DOKME"
         },
         {
           key: "PALLET20DC",
           class: "pallet20DC",
-          label: "PALET 20DC",
+          label: "PALET 20DC"
         },
         {
           key: "PALLETREEFER40HQ",
           class: "palletReefer40HQ",
-          label: "PALLET REEFER 40HQ",
+          label: "PALLET REEFER 40HQ"
         },
         { key: "PALLET40HQ", class: "pallet40HQ", label: "PALET 40HQ" },
-        { key: "PALLET45HQ", class: "pallet45HQ", label: "PALET 45HQ" },
+        { key: "PALLET45HQ", class: "pallet45HQ", label: "PALET 45HQ" }
       ],
       createdDate: "",
       cariKontak: "",
@@ -1289,9 +1174,10 @@ export default {
           musteriKod: "",
           deliveryDate: "",
           SHIPLOC_CODE: "",
+          MUSTERINOTU: ""
         },
         satirBilgileri: [],
-        propSatirlar: [],
+        propSatirlar: []
       },
       selectedProduct: "",
       tModal: false,
@@ -1299,10 +1185,9 @@ export default {
       sevkAdresleri: [],
       rafModal: false,
       cariModal: false,
-      seciliSevkAdresi: "",
+      seciliSevkAdresi: ""
     };
   },
-
   created() {
     var uData = JSON.parse(localStorage.getItem("UserData"));
     this.userData = uData;
@@ -1317,7 +1202,6 @@ export default {
       this.listele();
     }
   },
-
   methods: {
     async yeniTeklifiste(data) {
       this.selectedProduct = data;
@@ -1339,7 +1223,7 @@ export default {
         DURUM: 4,
         SF_UNIT: this.selectedProduct.SF_UNIT.trim(),
         SEVKIYATHESABI: "",
-        KANAL: this.userData.kanal,
+        KANAL: this.userData.kanal
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -1349,21 +1233,19 @@ export default {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
           JsonParams: jsonconvert,
-          MacroKey: "FiyatListesiOlustur",
+          MacroKey: "FiyatListesiOlustur"
         };
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == true) {
-              // this.$toast({
-              //   component: ToastificationContent,
-              //   props: {
-              //     title: this.$t("Basarili"),
-              //     icon: "BellIcon",
-              //     text: this.$t("Teklif Talebiniz İletildi."),
-              //     variant: "success",
-              //   },
-              // });
+              this.$vs.notify({
+                title: this.$t("Basarili"),
+                text: this.$t("Teklif Talebiniz İletildi."),
+                color: "success",
+                position: "top-center"
+              });
+
               this.tModal = false;
 
               this.selectedProduct.STATU = "TALEP";
@@ -1371,44 +1253,12 @@ export default {
               this.show = false;
             } else {
               var response0 = JSON.parse(response.data.data);
-              if (response0.message == "20240201165701") {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t(
-                //       "Ürün için fiyat Talebiniz onay aşamasında, süreç tamamlanana kadar, Tekrar talep geçilemez.!"
-                //     ),
-                //   },
-                // });
-              } else if (response0.message == "20240201165702") {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t(
-                //       "Ürün için fiyat Talebiniz alınmıştır, Tekrar talep geçilemez.!"
-                //     ),
-                //   },
-                // });
-              } else {
-                // this.$toast({
-                //   component: ToastificationContent,
-                //   position: "bottom-right",
-                //   props: {
-                //     title: this.$t("Hatalı"),
-                //     icon: "DangerIcon",
-                //     variant: "danger",
-                //     text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
-                //   },
-                // });
-              }
+              this.$vs.notify({
+                title: this.$t("Hatalı"),
+                text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
+                color: "danger",
+                position: "top-center"
+              });
 
               this.show = false;
             }
@@ -1426,14 +1276,14 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.userData.b2BCariCode,
-          },
-        ],
+            value: this.userData.b2BCariCode
+          }
+        ]
       };
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
 
@@ -1481,7 +1331,7 @@ export default {
             this.show = false;
           }
         })
-        .catch((error) => {
+        .catch(error => {
           console.log(error);
         });
     },
@@ -1515,6 +1365,7 @@ export default {
       this.sendMacroData.evrakBilgileri.totalNet = 0;
       this.sendMacroData.evrakBilgileri.totalPcs = 0;
       this.sendMacroData.evrakBilgileri.totalCarton = 0;
+      this.sendMacroData.evrakBilgileri.MUSTERINOTU = "";
       this.onFiltered("Tümü");
       this.listele();
 
@@ -1529,23 +1380,23 @@ export default {
     // gönderilen uç
     async createOrder() {
       if (this.seciliSevkAdresi == "" || this.seciliSevkAdresi == null) {
-        // this.$toast({
-        //   component: ToastificationContent,
-        //   position: "bottom-right",
-        //   props: {
-        //     title: this.$t("Hatalı"),
-        //     icon: "DangerIcon",
-        //     variant: "danger",
-        //     text: this.$t("Lütfen Ürün Seçiniz !"),
-        //   },
-        // });
+        this.$vs.notify({
+          title: this.$t("Hatalı"),
+          text: this.$t("Lütfen Ürün Seçiniz !"),
+          color: "danger",
+          position: "top-center"
+        });
+
         return;
       }
       this.cariModal = false;
       this.sendMacroData.evrakBilgileri.SHIPLOC_CODE = this.seciliSevkAdresi;
+
       this.sendMacroData.evrakBilgileri.deliveryDate = moment(
         this.teslimTarihi
       ).format("YYYY/MM/DD");
+
+      console.log(this.sendMacroData);
 
       this.show = true;
       try {
@@ -1553,36 +1404,29 @@ export default {
           FunctionName: "d7kRun",
           MacroName: "D7KSUP007",
           JsonParams: JSON.stringify(this.sendMacroData),
-          MacroKey: "B2bSiparisOlustur",
+          MacroKey: "B2bSiparisOlustur"
         };
 
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
+          .then(response => {
             if (response.data.succeeded == true) {
               this.clearPage();
-              // this.$toast({
-              //   component: ToastificationContent,
-              //   position: "top-right",
-              //   props: {
-              //     title: this.$t("Basarili"),
-              //     icon: "CoffeeIcon",
-              //     variant: "success",
-              //     text: this.$t("Siparis Basarili Sekilde Olusturuldu"),
-              //   },
-              // });
+              this.$vs.notify({
+                title: this.$t("Basarili"),
+                text: this.$t("Siparis Basarili Sekilde Olusturuldu"),
+                color: "success",
+                position: "top-center"
+              });
+
               this.show = false;
             } else {
-              // this.$toast({
-              //   component: ToastificationContent,
-              //   position: "bottom-right",
-              //   props: {
-              //     title: this.$t("Hatalı"),
-              //     icon: "DangerIcon",
-              //     variant: "danger",
-              //     text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
-              //   },
-              // });
+              this.$vs.notify({
+                title: this.$t("Hatalı"),
+                text: this.$t("Hatalı İşlem Lütfen Kontrol Ediniz !"),
+                color: "danger",
+                position: "top-center"
+              });
 
               this.show = false;
             }
@@ -1619,18 +1463,18 @@ export default {
         args: [
           {
             key: "@KRITER1",
-            value: this.userData.b2BCariCode,
-          },
-        ],
+            value: this.userData.b2BCariCode
+          }
+        ]
       };
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((element) => {
+            satirlar.forEach(element => {
               element.EN = formatSayi(element.EN);
               element.BOY = formatSayi(element.BOY);
               element.YUKSEKLIK = formatSayi(element.YUKSEKLIK);
@@ -1658,11 +1502,11 @@ export default {
               let element = satirlar[i];
               let img = new Image();
               img.src = element.LINK;
-              img.onload = function () {
+              img.onload = function() {
                 // Resim başarıyla yüklendi
               };
               //resim hata alırsa stok default resim gösteriyor
-              img.onerror = function () {
+              img.onerror = function() {
                 element.LINK =
                   "https://document.d7ksuper.com/Dokuman/linkal/ucantay/cosby.jpg";
               };
@@ -1675,36 +1519,33 @@ export default {
             this.show = false;
           }
         })
-        .catch((error) => {
+        .catch(error => {
           console.log(error);
         });
     },
-
+    // Raf ömrü seçtikten sonra tarih girişi yap
     async onayla() {
       this.rafModal = false;
       this.createSipModal = true;
     },
+    // Proforma olusturduktan sonra raf ömrü seç
     async rafOmruSec() {
       this.rafModal = true;
     },
     async cariSec() {
       if (this.teslimTarihi == "" || this.teslimTarihi == null) {
-        // this.$toast({
-        //   component: ToastificationContent,
-        //   position: "bottom-right",
-        //   props: {
-        //     title: this.$t("Hatalı"),
-        //     icon: "DangerIcon",
-        //     variant: "danger",
-        //     text: this.$t("Teslim Tarihi Seçili Değil"),
-        //   },
-        // });
+        this.$vs.notify({
+          title: this.$t("Hatalı"),
+          text: this.$t("Teslim Tarihi Seçili Değil"),
+          color: "danger",
+          position: "top-center"
+        });
+
         return;
       } else {
         if (this.sevkAdresleri.length > 1) {
           this.createSipModal = false;
           this.cariModal = true;
-          console.log(this.sendMacroData);
         } else {
           this.cariModal = false;
 
@@ -1720,16 +1561,13 @@ export default {
     },
     async createProforma() {
       if (this.seciliurunlersay == 0 || this.seciliurunlersay == undefined) {
-        // this.$toast({
-        //   component: ToastificationContent,
-        //   position: "bottom-right",
-        //   props: {
-        //     title: this.$t("Hatalı"),
-        //     icon: "DangerIcon",
-        //     variant: "danger",
-        //     text: this.$t("Lütfen Ürün Seçiniz !"),
-        //   },
-        // });
+        this.$vs.notify({
+          title: this.$t("Hatalı"),
+          text: this.$t("Lütfen Ürün Seçiniz !"),
+          color: "danger",
+          position: "top-center"
+        });
+
         return;
       }
       this.orderModal = true;
@@ -1743,7 +1581,7 @@ export default {
       this.hataliKod = "";
       var proformaKapat = object.rowLabelData;
       var satirlar = this.listDataAll.filter(
-        (item) =>
+        item =>
           item.PALLET40HQ > 0 ||
           item.PALLET45HQ > 0 ||
           item.PALLET20DC > 0 ||
@@ -1928,6 +1766,7 @@ export default {
         this.cariKontak.MUSTERIKODU_AD
       );
       openProforma = openProforma.replaceAll("@EMAIL", this.cariKontak.EMAIL);
+      console.log(this.cariKontak);
       openProforma = openProforma.replaceAll(
         "@TELEFON",
         this.cariKontak.TELEFON
@@ -1946,8 +1785,7 @@ export default {
       this.sendMacroData.evrakBilgileri.telefon = this.cariKontak.TELEFON;
       this.sendMacroData.evrakBilgileri.fax = this.cariKontak.FAX;
       this.sendMacroData.evrakBilgileri.email = this.cariKontak.EMAIL;
-      this.sendMacroData.evrakBilgileri.musteriAd =
-        this.cariKontak.MUSTERIKODU_AD;
+      this.sendMacroData.evrakBilgileri.musteriAd = this.cariKontak.MUSTERIKODU_AD;
       this.sendMacroData.evrakBilgileri.musteriKod = this.userData.b2BCariCode;
 
       this.etiketAc(openProforma);
@@ -2072,7 +1910,7 @@ export default {
       }
       this.listDataAll = listDatas;
       var secililer = this.listDataAll.filter(
-        (item) =>
+        item =>
           item.DOKME > 0 ||
           item.PALLET40HQ > 0 ||
           item.PALLET45HQ > 0 ||
@@ -2113,7 +1951,7 @@ export default {
       if (tip == "Filtre") {
         this.listData = this.listDataAll;
         this.listDataAll = this.listDataAll.filter(
-          (item) =>
+          item =>
             item.PALLET40HQ > 0 ||
             item.PALLET45HQ > 0 ||
             item.PALLET20DC > 0 ||
@@ -2174,40 +2012,40 @@ export default {
     async getContact() {
       var kriterler1 = {
         metin1: this.userData.b2BCariCode,
-        queryKey: "B2BProformaCariBilgileriGetir",
+        queryKey: "B2BProformaCariBilgileriGetir"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
-        .then(async (response) => {
+        .then(async response => {
           if (response.status == 200) {
             var satir = JSON.parse(response.data.data.dataJson);
             this.cariKontak = satir[0];
 
             this.kriterler2 = {
               metin1: this.userData.b2BCariCode,
-              queryKey: "B2b_Sevk_Adresleri_Getir",
+              queryKey: "B2b_Sevk_Adresleri_Getir"
             };
             await this.$http
               .post("v1/Dynamic/GetQueryReplaceData", this.kriterler2)
-              .then((response) => {
+              .then(response => {
                 this.show = false;
                 if (response.status == 200) {
                   var satirlar = JSON.parse(response.data.data.dataJson);
                   this.sevkAdresleri = satirlar;
                   var ilkCari = {
                     SEVKIYATKOD: this.cariKontak.MUSTERIKODU,
-                    SEVKIYATAD: this.cariKontak.MUSTERIKODU_AD,
+                    SEVKIYATAD: this.cariKontak.MUSTERIKODU_AD
                   };
                   this.sevkAdresleri.push(ilkCari);
                 }
               })
-              .catch((error) => {
+              .catch(error => {
                 this.show = false;
                 console.log(error, "Hata Sevk Adresleri");
               });
           }
         })
-        .catch((error) => {
+        .catch(error => {
           console.log(error);
         });
     },
@@ -2216,11 +2054,11 @@ export default {
     },
     async rafOmruGetir() {
       this.kriterler1 = {
-        queryKey: "B2b_Raf_Omru_Getir",
+        queryKey: "B2b_Raf_Omru_Getir"
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(response => {
           this.show = false;
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -2228,12 +2066,12 @@ export default {
             this.rafOmurleri = satirlar;
           }
         })
-        .catch((error) => {
+        .catch(error => {
           this.show = false;
           console.log(error, "Hata Raf");
         });
-    },
-  },
+    }
+  }
 };
 </script>
 
