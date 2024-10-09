@@ -522,6 +522,7 @@ export default {
               pages.components = pages.components.filter((components) => {
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
+                    console.log("asdasd", components);
                     extractMenus.push({
                       url: "/Modules/" + components.key,
                       name: components.name.toUpperCase(),

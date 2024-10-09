@@ -705,6 +705,7 @@ export default {
           menu = menu.filter((item) => {
             item.pages = item.pages.filter((pages) => {
               pages.components = pages.components.filter((components) => {
+                console.log("components", components);
                 if (components.isMenu == true) {
                   if (!mainPage || components.key !== mainPage) {
                     extractMenus.push({
