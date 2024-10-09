@@ -1070,7 +1070,6 @@ export default {
       });
     },
     // User bilgisi vs Period kısmı aktarımı için firma bilgisi ve company code dinamik değil
-
     async duruslariGir() {
       var veriler = this.detaySource.filter(s => s.STATU == "D");
       var orderRef = await this.jobnoLogicalGetir(this.detaySource[0].JOBNO);
@@ -1087,10 +1086,10 @@ export default {
             CompanyId: this.companyId,
             Messages: null,
             IsSuccess: false,
-            User: "LOGO",
-            Pass: "Uct2022!*$",
-            CompanyCode: "778",
-            Period: "01",
+            User: "",
+            Pass: "",
+            CompanyCode: "",
+            Period: "",
             ComApiUrl: ""
           };
 
@@ -1168,7 +1167,6 @@ export default {
       var satir = cevap[0].LOGICALREF;
       return satir;
     },
-
     async getJobs() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1213,7 +1211,6 @@ export default {
           });
         });
     },
-
     //Tab geçişi Burada Yapılıyor
     async detayGetir(data) {
       this.personeller = [];
@@ -1670,7 +1667,6 @@ export default {
         }
       });
     },
-
     async satirSil() {
       if (this.deletedRow.URETIM_MIKTARI > 0) {
         this.$vs.notify({
@@ -2038,7 +2034,6 @@ export default {
       });
       this.aktarPopup = false;
     },
-
     // başlangıç zamanı değiştirme
     async baslangicZamaniDegis(data) {
       this.baslangicZamani.ID = data.items[0].ID;
