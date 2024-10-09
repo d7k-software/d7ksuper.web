@@ -5,10 +5,7 @@
     @keyup.right="focusNextTab"
     @keyup.left="focusPrevTab"
   >
-    <div
-      class="wizard-navigation con-ul-tabs"
-      v-if="!$platformSettings('COMPONENTTAB')"
-    >
+    <div class="wizard-navigation con-ul-tabs">
       <ul
         class="wizard-nav wizard-nav-pills ul-tabs vs-tabs--ul ul-tabs-fixed"
         role="tablist"

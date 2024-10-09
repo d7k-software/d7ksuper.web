@@ -30,10 +30,16 @@
               tab.validationError ? errorStyle : {},
             ]"
           >
-            <slot name="active-step" style="background-color: transparent !important">
+            <slot
+              name="active-step"
+              style="background-color: transparent !important"
+            >
               <slot name="title">
                 <span :style="aktifSitil">{{ tab.title }}</span>
-                <vs-dropdown vs-trigger-click>
+                <vs-dropdown
+                  vs-trigger-click
+                  v-if="!$platformSettings('COMPONENTTAB')"
+                >
                   <vs-icon
                     icon-pack="feather"
                     icon="icon-align-justify"
@@ -43,19 +49,24 @@
                   ></vs-icon>
 
                   <vs-dropdown-menu style="width: 220px">
-                    <vs-dropdown-item @click="EvrakGoruntule('')">Önceki Evrakları Görüntüle</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakGoruntule('')"
+                      >Önceki Evrakları Görüntüle</vs-dropdown-item
+                    >
                     <vs-divider style="margin: 0; padding: 0" />
-                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Form ve Komutlar</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)"
+                      >Form ve Komutlar</vs-dropdown-item
+                    >
                     <vs-divider style="margin: 0; padding: 0" />
 
-                    <vs-dropdown-item
-                      @click="GridAyarlariniTemizle(tab.icon)"
-                    >Grid Ayarlarını Temizle</vs-dropdown-item>
+                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)"
+                      >Grid Ayarlarını Temizle</vs-dropdown-item
+                    >
 
                     <vs-dropdown-item
                       @click="DinamikTabloDuzenle(tab.icon)"
                       v-if="oturumSahibi.isDemo == true"
-                    >Tablo Ayarları Düzenle</vs-dropdown-item>
+                      >Tablo Ayarları Düzenle</vs-dropdown-item
+                    >
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
@@ -128,16 +139,20 @@
                 font-weight: 500;
                 margin: auto;
               "
-            >{{ tab.title }}</span>
+              >{{ tab.title }}</span
+            >
           </slot>
         </transition>
-        <vs-popup class="fullscreen" title="Evrak Satırları" :active.sync="detayPopup">
+        <vs-popup
+          class="fullscreen"
+          title="Evrak Satırları"
+          :active.sync="detayPopup"
+        >
           <div class="vx-row" style="margin-top: 20px">
             <div class="vx-col w-full lg:w-3/12">
-              <vs-button
-                @click="TumTabloAyarlariniSil()"
-                color="danger"
-              >Müşteri Tüm Ayarlarını Sıfırla</vs-button>
+              <vs-button @click="TumTabloAyarlariniSil()" color="danger"
+                >Müşteri Tüm Ayarlarını Sıfırla</vs-button
+              >
             </div>
             <div class="vx-col w-full lg:w-7/12"></div>
             <div class="vx-col w-full lg:w-2/12">
@@ -217,21 +232,21 @@ export default {
     DepoMevcutlariDetayli,
     StokHareketleriDetayli,
     GrupKodlariDuzenle,
-    StokKartiDuzenlePopup
+    StokKartiDuzenlePopup,
   },
   props: {
     tab: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     transition: {
       type: String,
-      default: ""
+      default: "",
     },
     index: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   data: () => ({
     widthx: "",
@@ -253,39 +268,39 @@ export default {
     sendComponentKey: "",
     themeSelect: "monokai",
     oturumSahibi: "",
-    dinamicModel: ""
+    dinamicModel: "",
   }),
 
   created() {
     var self = this;
-    emitter.on("EvrakGoruntuleAc", function(data) {
+    emitter.on("EvrakGoruntuleAc", function (data) {
       self.EvrakGoruntuleKontrollu(data);
     });
 
-    emitter.on("EvrakYazdirAc", function(componentKey) {
+    emitter.on("EvrakYazdirAc", function (componentKey) {
       self.EvrakYazdir(componentKey);
     });
 
-    emitter.on("StokDetayAc", function(data) {
+    emitter.on("StokDetayAc", function (data) {
       self.stokKoduDetayPopup = data;
     });
-    emitter.on("DepoMevcutlariDetayli", function(data) {
+    emitter.on("DepoMevcutlariDetayli", function (data) {
       self.depoMevcutlariPopup = data;
     });
-    emitter.on("StokHareketDetayı", function(data) {
+    emitter.on("StokHareketDetayı", function (data) {
       self.stokHareketleriPopup = data;
     });
-    emitter.on("GrupKodlariDuzenle", function(data) {
+    emitter.on("GrupKodlariDuzenle", function (data) {
       self.grupKodlariDuzenle = data;
     });
 
-    emitter.on("StokKartiAc", function(data) {
+    emitter.on("StokKartiAc", function (data) {
       self.stokKartiDuzenlePopup = data;
     });
-    emitter.on("AlisHareketleriDetayAc", function(data) {
+    emitter.on("AlisHareketleriDetayAc", function (data) {
       self.alisHareketleriPopup = data;
     });
-    emitter.on("SatisHareketleriDetayAc", function(data) {
+    emitter.on("SatisHareketleriDetayAc", function (data) {
       self.satisHareketleriPopup = data;
     });
 
@@ -300,7 +315,7 @@ export default {
     userSettingJson(newVal) {
       // model2Value değiştiğinde model1Value'yi güncelle
       this.userSettingText = JSON.stringify(newVal);
-    }
+    },
   },
 
   methods: {
@@ -312,7 +327,7 @@ export default {
         .get(
           "v1/UserSetting/GetSettingByComponentKey?componentKey=" + componentKey
         )
-        .then(response => {
+        .then((response) => {
           if (response.status == 200) {
             this.detayPopup = true;
             this.userSettingText = response.data.data.settingText;
@@ -320,13 +335,13 @@ export default {
             this.sendComponentKey = componentKey;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
 
@@ -337,8 +352,7 @@ export default {
         type: "confirm",
         color: "danger",
         title: `Ayarları Sil`,
-        text:
-          "Tüm kullanıcı grid ayarlarını silmek istediğinize emin misiniz ?",
+        text: "Tüm kullanıcı grid ayarlarını silmek istediğinize emin misiniz ?",
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
@@ -354,9 +368,9 @@ export default {
             title: "Başarılı",
             text: "Tüm Kullanıcı Grid Ayarları Temizlendi.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
-        }
+        },
       });
     },
 
@@ -366,7 +380,7 @@ export default {
       var request = {
         userId: uData.id,
         componentKey: this.sendComponentKey,
-        settingText: JSON.stringify(this.userSettingJson)
+        settingText: JSON.stringify(this.userSettingJson),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -379,31 +393,31 @@ export default {
     async EvrakYazdir(componentKey) {
       await this.$http
         .get("v1/User/GetLabelByKomps?kompKey=" + componentKey)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
 
             var satirlar = response.data.data;
             this.etiketler = satirlar;
             this.kriterler1 = {
               metin1: componentKey,
-              queryKey: "ComponentKeydenFormlariGetir"
+              queryKey: "ComponentKeydenFormlariGetir",
             };
 
             await this.$http
               .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-              .then(async response => {
+              .then(async (response) => {
                 if (response.status == 200) {
                   this.$vs.notify({
                     color: "success",
                     title: "Başarılı",
-                    text: "İşlem Başarılı"
+                    text: "İşlem Başarılı",
                   });
 
                   var rows = JSON.parse(response.data.data.dataJson);
@@ -413,24 +427,24 @@ export default {
                   this.aktifPopupAc = true;
                 }
               })
-              .catch(error => {
+              .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   title: "Hata",
                   text: error.response.data.Message,
                   color: "red",
-                  position: "top-center"
+                  position: "top-center",
                 });
               });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -494,7 +508,7 @@ export default {
         evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
         evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
       }
-      this.evraklar = evrakBilgileri.filter(s => s.DocNo == data);
+      this.evraklar = evrakBilgileri.filter((s) => s.DocNo == data);
 
       // Bu kısımda Otomatik yazdırma mı manuel mi kontrol ediyorum
       // Pasif ise popup açıp bırakıyorum
@@ -535,7 +549,7 @@ export default {
     async kriterlisorguGetir(sorguAnahtari, kriter1) {
       this.kriterler1 = {
         metin1: kriter1,
-        queryKey: sorguAnahtari
+        queryKey: sorguAnahtari,
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -546,7 +560,7 @@ export default {
     },
     async sorguGetir(sorguAnahtari) {
       this.kriterler1 = {
-        queryKey: sorguAnahtari
+        queryKey: sorguAnahtari,
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -554,7 +568,7 @@ export default {
       );
       var sorguSonucu = JSON.parse(response.data.data.dataJson);
       return sorguSonucu;
-    }
+    },
   },
   mounted() {},
   computed: {
@@ -563,23 +577,23 @@ export default {
         height: `2px`,
         transform: `scaleX(1)`,
         top: `31px`,
-        width: "-webkit-fill-available"
+        width: "-webkit-fill-available",
       };
     },
     iconActiveStyle() {
       return {
-        color: this.tab.color
+        color: this.tab.color,
       };
     },
     stepCheckedStyle() {
       return {
-        borderColor: this.tab.color
+        borderColor: this.tab.color,
       };
     },
     errorStyle() {
       return {
         borderColor: this.tab.errorColor,
-        color: this.tab.errorColor
+        color: this.tab.errorColor,
       };
     },
     aktifSitil() {
@@ -587,13 +601,13 @@ export default {
         color: this.tab.color,
         fontSize: "1rem",
         fontWeight: "500",
-        margin: "auto"
+        margin: "auto",
       };
     },
     stepTitleStyle() {
       let isError = this.tab.validationError;
       return {
-        color: isError ? this.tab.errorColor : this.tab.color
+        color: isError ? this.tab.errorColor : this.tab.color,
       };
     },
     isStepSquare() {
@@ -601,8 +615,8 @@ export default {
     },
     isTabShape() {
       return this.tab.shape === "tab";
-    }
-  }
+    },
+  },
 };
 </script>
 <style>
