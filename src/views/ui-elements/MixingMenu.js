@@ -301,7 +301,6 @@ export default {
             if (e.row.rowType === "data" && e.column.dataField === "EVRAKNO") {
                 // araya çizgi vermek için beginGroup: true, kullanırım
 
-                e.row.data.KOD = e.row.data.MAMULCODE;
 
                 e.items = [
                     {
@@ -318,7 +317,6 @@ export default {
                 ];
 
             }
-
         },
         ilgiliBelgeyiGoster(rowData) {
             if (rowData.COMPKEY == undefined) {
@@ -330,9 +328,13 @@ export default {
                 });
                 return;
             } else if (rowData.COMPKEY != "") {
-
-                window.open(`/Modules/${rowData.COMPKEY}?EVRAKNO=${rowData.EVRAKNO}`, '_blank'); // ilk yapılan sayfa SiparisUretimBildirimi örnek created kısmından bakabilirsin ...
-
+                try {
+                    emitter.emit("EvragiYukleSTOK46", rowData.EVRAKNO);
+                    emitter.emit("SayfaDegis", 0);
+                } catch (error) {
+                    console.error("Emitter çalıştırılamadı:", error);
+                    window.open(`/Modules/${rowData.COMPKEY}?EVRAKNO=${rowData.EVRAKNO}`, '_blank');
+                }
             } else {
                 this.$vs.notify({
                     title: "Uyarı..!",
