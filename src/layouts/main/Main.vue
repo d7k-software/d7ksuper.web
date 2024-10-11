@@ -581,6 +581,7 @@ export default {
         slug: "/system/system_macros",
         icon: "TargetIcon",
       };
+
       menu_addedRoles.items.push(sub_menu_itemsRole);
       menu_addedRoles.items.push(sub_menu_itemsRole4);
       menu_addedRoles.items.push(sub_menu_itemsRole2);
@@ -611,9 +612,16 @@ export default {
         slug: "/system/system_newmacros",
         icon: "AlignLeftIcon",
       };
+      var sub_menu_newMenu4 = {
+        url: "/system/system_platform_elements",
+        name: "PLATFORM ELEMENT İŞLEMLERİ",
+        slug: "/system/system_platform_elements",
+        icon: "TargetIcon",
+      };
       menu_newMenu.items.push(sub_menu_newMenu);
       menu_newMenu.items.push(sub_menu_newMenu2);
       menu_newMenu.items.push(sub_menu_newMenu3);
+      menu_newMenu.items.push(sub_menu_newMenu4);
       returnedMenu.push(menu_newMenu);
 
       var menu_newMenu = {
