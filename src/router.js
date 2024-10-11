@@ -369,6 +369,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_platform_elements",
+          name: "system_platform_elements",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_platform_elements"*/ "./views/system/system_platform_elements.vue"
+            ),
+        },
+        {
           path: "/localadmin/localadmin_kullanicilar",
           name: "localadmin_kullanicilar",
           component: () =>
