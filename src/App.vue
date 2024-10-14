@@ -8,7 +8,7 @@
 ========================================================================================== -->
 
 <template>
-  <div id="app" :class="vueAppClasses" v-resize="onResize">
+  <div id="app" :class="vueAppClasses" v-resize="onResize" style="z-index: 1;">
     <router-view @setAppClasses="setAppClasses" />
   </div>
 </template>
@@ -209,8 +209,8 @@ export default {
 
             fetch(
               "https://iid.googleapis.com/iid/v1/" +
-                token +
-                "/rel/topics/general",
+              token +
+              "/rel/topics/general",
               {
                 method: "POST",
                 headers: new Headers({

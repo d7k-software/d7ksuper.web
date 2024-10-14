@@ -656,7 +656,13 @@ export default {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
         (data) => {
+          console.log("data :>> ", data);
           const veri = {
+            VARDIYA_ADET: data.vardiyA_ADET,
+            VARDIYA_DUR_ZAMAN: data.vardiyA_DUR_ZAMAN,
+            VARDIYA_URT_ZAMAN: data.vardiyA_URT_ZAMAN,
+            VARDIYA_ZAMAN: data.vardiyA_ZAMAN,
+            VARDIYA: data.vardiya,
             IS_EMRI: data.iS_EMRI_NO,
             CEVRIM_SURESI: data.cevriM_SUREI,
             IS_EMRI_MIKTAR: data.iS_EMRI_MIKTAR,
@@ -668,6 +674,52 @@ export default {
             URETIM_ZAMAN: data.urT_ZAMAN,
             ZAMAN: data.zaman,
           };
+          if (
+            rootState.scadaBildirimStore.shiftUnitsProduced !==
+            veri.VARDIYA_ADET
+          ) {
+            commit(
+              "scadaBildirimStore/setShiftUnitsProduced",
+              veri.VARDIYA_ADET,
+              {
+                root: true,
+              }
+            );
+          }
+          if (
+            rootState.scadaBildirimStore.shiftStopTime !==
+            veri.VARDIYA_DUR_ZAMAN
+          ) {
+            commit(
+              "scadaBildirimStore/setShiftStopTime",
+              veri.VARDIYA_DUR_ZAMAN,
+              {
+                root: true,
+              }
+            );
+          }
+          if (
+            rootState.scadaBildirimStore.shiftTotalCycleTime !==
+            veri.VARDIYA_URT_ZAMAN
+          ) {
+            commit(
+              "scadaBildirimStore/setShiftTotalCycleTime",
+              veri.VARDIYA_URT_ZAMAN,
+              {
+                root: true,
+              }
+            );
+          }
+          if (rootState.scadaBildirimStore.shiftTime !== veri.VARDIYA_ZAMAN) {
+            commit("scadaBildirimStore/setShiftTime", veri.VARDIYA_ZAMAN, {
+              root: true,
+            });
+          }
+          if (rootState.scadaBildirimStore.shiftName !== veri.VARDIYA) {
+            commit("scadaBildirimStore/setShiftName", veri.VARDIYA, {
+              root: true,
+            });
+          }
           if (rootState.scadaBildirimStore.lastTime !== veri.ZAMAN) {
             commit("scadaBildirimStore/setLastTime", veri.ZAMAN, {
               root: true,

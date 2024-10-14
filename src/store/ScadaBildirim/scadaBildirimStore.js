@@ -21,6 +21,11 @@ export default {
     dynamicCycleTime: 0,
     totalCycleTime: 0,
     lastTime: 0,
+    shiftStopTime: 0,
+    shiftUnitsProduced: 0,
+    shiftTotalCycleTime: 0,
+    shiftName: "",
+    shiftTime: 0,
   },
   mutations: {
     resetData(state) {
@@ -32,6 +37,21 @@ export default {
       state.dynamicCycleTime = 0;
       state.unitsProduced = 0;
       state.productionQuantity = 0;
+    },
+    setShiftStopTime(state, payload) {
+      state.shiftStopTime = payload;
+    },
+    setShiftUnitsProduced(state, payload) {
+      state.shiftUnitsProduced = payload;
+    },
+    setShiftTotalCycleTime(state, payload) {
+      state.shiftTotalCycleTime = payload;
+    },
+    setShiftName(state, payload) {
+      state.shiftName = payload;
+    },
+    setShiftTime(state, payload) {
+      state.shiftTime = payload;
     },
     setLastTime(state, payload) {
       state.lastTime = payload;
@@ -141,6 +161,11 @@ export default {
     },
   },
   getters: {
+    getShiftTotalCycleTime: (state) => state.shiftTotalCycleTime,
+    getShiftStopTime: (state) => state.shiftStopTime,
+    getShiftTime: (state) => state.shiftTime,
+    getShiftUnitsProduced: (state) => state.shiftUnitsProduced,
+    getShiftName: (state) => state.shiftName,
     getSectionConnectStatus: (state) => state.sectionConnectStatus,
     getStand: (state) => state.stand,
     getSection: (state) => state.section,

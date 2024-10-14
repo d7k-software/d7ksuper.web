@@ -1,65 +1,28 @@
 <template>
   <div>
-    <vs-button
-      style="margin-left: 5px; float: right"
-      color="success"
-      type="filled"
-      icon-pack="feather"
-      icon="icon-plus"
-      @click="openAddPlatformModal"
-      >Platform Ekle</vs-button
-    >
-    <vs-button
-      style="margin-left: 5px; float: right"
-      color="primary"
-      type="filled"
-      icon-pack="feather"
-      icon="icon-plus"
-      @click="openAddElementModal"
-      >Element Ekle</vs-button
-    >
+    <vs-button style="margin-left: 5px; float: right" color="success" type="filled" icon-pack="feather" icon="icon-plus"
+      @click="openAddPlatformModal">Platform Ekle</vs-button>
+    <vs-button style="margin-left: 5px; float: right" color="primary" type="filled" icon-pack="feather" icon="icon-plus"
+      @click="openAddElementModal">Element Ekle</vs-button>
     <vx-card style="margin-top: -7px; float: right">
       <div class="vx-col mb-6 d-flex gap-4 justify-between items-center">
         <span class="text-muted">Platform Element İşlemleri̇</span>
         <div class="flex-shrink-0">
-          <vs-button color="danger" @click="getList()"
-            >Tümünü Listele</vs-button
-          >
+          <vs-button color="danger" @click="getList()">Tümünü Listele</vs-button>
         </div>
       </div>
 
       <!-- table -->
-      <DxDataGrid
-        :data-source="platformsList"
-        :remote-operations="false"
-        :allow-column-resizing="true"
-        :allow-column-reordering="true"
-        column-resizing-mode="widget"
-        :row-alternation-enabled="true"
-        :column-min-width="50"
-        :column-auto-width="true"
-        :show-borders="true"
-      >
-        <DxColumn
-          data-field="caption"
-          fixed="true"
-          caption="Platform Adı"
-          style="font-weight: bold"
-        />
-        <DxColumn
-          data-field="customer"
-          fixed="true"
-          :cell-template="getCellTemplate(null, 'customer')"
-          caption="Müşteri"
-        />
+      <DxDataGrid :data-source="platformsList" :remote-operations="false" :allow-column-resizing="true"
+        :allow-column-reordering="true" column-resizing-mode="widget" :row-alternation-enabled="true"
+        :column-min-width="50" :column-auto-width="true" :show-borders="true">
+        <DxColumn data-field="caption" fixed="true" caption="Platform Adı" style="font-weight: bold" />
+        <DxColumn data-field="customer" fixed="true" :cell-template="getCellTemplate(null, 'customer')"
+          caption="Müşteri" />
 
-        <template v-for="element in elementsList">
-          <DxColumn
-            :key="element.id"
-            data-field="element"
-            :cell-template="getCellTemplate(element.id, 'elements')"
-            :caption="element.elementKey"
-          />
+        <template v-for="(element, index) in elementsList">
+          <DxColumn :key="index" data-field="element" :cell-template="getCellTemplate(element.id, 'elements')"
+            :caption="element.elementKey" />
         </template>
 
         <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
@@ -67,50 +30,25 @@
       <!-- table -->
 
       <!-- add platform modal -->
-      <vs-popup
-        class="holamundo"
-        title="Yeni Platform Ekle"
-        :active.sync="addPlatformQueryPopup"
-      >
+      <vs-popup class="holamundo" title="Yeni Platform Ekle" :active.sync="addPlatformQueryPopup">
         <div class="mb-4">
-          <vs-input
-            label="Platform adı"
-            v-model="platformRequestQueryAdd.caption"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Platform adı" v-model="platformRequestQueryAdd.caption" icon-no-border class="w-full" />
         </div>
         <div class="mb-4">
-          <vs-input
-            label="Key"
-            placeholder="Key"
-            v-model="platformRequestQueryAdd.platformKey"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Key" placeholder="Key" v-model="platformRequestQueryAdd.platformKey" icon-no-border
+            class="w-full" />
         </div>
         <div class="mb-4">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Müşteri"
-            v-model="platformRequestQueryAdd.CustomerId"
-          >
-            <vs-select-item
-              :value="customer.id"
-              :text="customer.caption"
-              v-for="(customer, index) in customers"
-              :key="index"
-            />
+          <vs-select autocomplete class="selectExample w-full" label="Müşteri"
+            v-model="platformRequestQueryAdd.CustomerId">
+            <vs-select-item :value="customer.id" :text="customer.caption" v-for="(customer, index) in customers"
+              :key="index" />
           </vs-select>
         </div>
         <div class="mb-8">
           <div class="d-flex gap-3">
             <div>
-              <vs-switch
-                v-model="platformRequestQueryAdd.autoLogin"
-                style="width: 65px"
-              >
+              <vs-switch v-model="platformRequestQueryAdd.autoLogin" style="width: 65px">
                 <template #off> Kapalı </template>
                 <template #on> Açık </template>
               </vs-switch>
@@ -123,35 +61,18 @@
       <!-- add platform modal -->
 
       <!-- add element modal -->
-      <vs-popup
-        class="holamundo"
-        title="Yeni Element Ekle"
-        :active.sync="addElementQueryPopup"
-      >
+      <vs-popup class="holamundo" title="Yeni Element Ekle" :active.sync="addElementQueryPopup">
         <div class="mb-4">
-          <vs-input
-            label="Element adı"
-            v-model="elementRequestQueryAdd.caption"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Element adı" v-model="elementRequestQueryAdd.caption" icon-no-border class="w-full" />
         </div>
         <div class="mb-4">
-          <vs-input
-            label="Key"
-            placeholder="Key"
-            v-model="elementRequestQueryAdd.elementKey"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Key" placeholder="Key" v-model="elementRequestQueryAdd.elementKey" icon-no-border
+            class="w-full" />
         </div>
         <div class="mb-8">
           <div class="d-flex gap-3">
             <div>
-              <vs-switch
-                v-model="elementRequestQueryAdd.status"
-                style="width: 90px"
-              >
+              <vs-switch v-model="elementRequestQueryAdd.status" style="width: 90px">
                 <template #off> Pasif Status</template>
                 <template #on> Aktif Status</template>
               </vs-switch>
@@ -162,6 +83,12 @@
       </vs-popup>
       <!-- add element modal -->
     </vx-card>
+    <vs-prompt @cancel="val = ''" @accept="acceptAlert" @close="close" :active.sync="activePrompt">
+      <div class="con-exemple-prompt">
+        <span>Enter the security code</span>
+        <vs-input placeholder="Code" vs-placeholder="Code" v-model="val" class="mt-3 w-full" />
+      </div>
+    </vs-prompt>
   </div>
 </template>
 
@@ -252,6 +179,7 @@ export default {
       addPlatformQueryPopup: false,
       popupDeleteQueries: false,
       themeSelect: "github",
+      acceptAlert: false
     };
   },
   metaInfo() {
@@ -261,31 +189,33 @@ export default {
   },
   methods: {
     async mappgingHandle(platformId, elementId, mapId, checked) {
-      this.$vs.loading();
-      if (checked) {
-        // add mapping
-        const response = await this.$http.post(
-          "v2/Element/AddPlatformsElementsMappings",
-          { platformId: platformId, platformElementId: elementId }
-        );
-        if (response.data) {
-          notify("Kaydedildi!", "success", 2500);
-        } else {
-          notify("Hata!", "danger", 2500);
-        }
-      } else {
-        // delete mapping
-        if (mapId != 0) {
-          const response = await this.$http.get(
-            `v2/Element/PEMapRemove?mapId=${mapId}`
-          );
-          if (response.data.data) {
-            notify("Kaydedildi!", "success", 2500);
-          } else {
-            notify("Hata!", "danger", 2500);
-          }
-        }
-      }
+      this.acceptAlert = true
+
+      // this.$vs.loading();
+      // if (checked) {
+      //   // add mapping
+      //   const response = await this.$http.post(
+      //     "v2/Element/AddPlatformsElementsMappings",
+      //     { platformId: platformId, platformElementId: elementId }
+      //   );
+      //   if (response.data) {
+      //     notify("Kaydedildi!", "success", 2500);
+      //   } else {
+      //     notify("Hata!", "danger", 2500);
+      //   }
+      // } else {
+      //   // delete mapping
+      //   if (mapId != 0) {
+      //     const response = await this.$http.get(
+      //       `v2/Element/PEMapRemove?mapId=${mapId}`
+      //     );
+      //     if (response.data.data) {
+      //       notify("Kaydedildi!", "success", 2500);
+      //     } else {
+      //       notify("Hata!", "danger", 2500);
+      //     }
+      //   }
+      // }
       this.$vs.loading.close();
     },
     getCellTemplate(listElementId, type, mapId = 0) {
@@ -449,5 +379,3 @@ export default {
   font-weight: bold;
 }
 </style>
- 
- 
