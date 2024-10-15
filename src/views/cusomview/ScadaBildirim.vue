@@ -167,7 +167,7 @@
               box-shadow: none;
               color: white;
               font-size: 15px;
-            " class="flex countContainer flex-col gap-y-4 text-left box-border">
+            " class="flex countContainer flex-col text-left box-border">
             <div class="flex gap-x-4">
               <div></div>
             </div>
@@ -205,6 +205,7 @@
                         text-shadow: 0 2px 10px #000000;
                         letter-spacing: 1vw;
                         color: white;
+                        line-height: 1;
                       ">
                       <transition name="shiftFade" mode="out-in">
                         <span v-if="isShift" key="shift">
@@ -299,7 +300,7 @@
               <tbody>
                 <tr>
                   <td class="p-2">
-                    <div class="flex flex-col w-full">
+                    <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px">
                         İŞ EMRİ MİKTARI
                       </span>
@@ -310,7 +311,7 @@
                     </div>
                   </td>
                   <td class="p-2">
-                    <div class="flex flex-col w-full">
+                    <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px;">
                         ÜRETİLEN MİKTAR
                       </span>
@@ -322,7 +323,7 @@
                     </div>
                   </td>
                   <td class="p-2">
-                    <div class="flex flex-col w-full">
+                    <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px;font-weight: normal;">
                         BAKİYE MİKTARI
                       </span>
