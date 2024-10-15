@@ -12,16 +12,20 @@
                 : getType == "stop"
                   ? "Duruşları Düzenle"
                   : getType == "productionMove"
-                    ? "Ürün Hareketleri"
+                    ? "Üretim Hareketleri"
                     : ""
         }}
       </h2>
-      <div class="flex w-3/5 justify-around" v-else>
-        <h2 style="width: 300px;">
-          <b>
-            {{ getSelectedStand }}
-          </b> Tezgahı
-        </h2>
+      <div class="flex w-3/5 justify-around items-center" v-else>
+        <div class="flex flex-col text-center">
+          <h2 style="width: 300px;">
+            <b>
+              {{ getSelectedStand }}
+            </b>
+          </h2>
+          {{ getSelectedStandName }}
+        </div>
+
         <img style="width: 300px;object-fit: contain" src="https://link.d7ksuper.com/logo/d7k.png"
           class="fill-current text-primary w-32">
         <h2 style="width: 300px;text-align: right;">
@@ -152,7 +156,12 @@
 
       <!-- Tezgah Detayları -->
       <div class="flex w-full" v-if="getType == 'plc'" :key="'plc2'">
-        <div class="flex w-1/2 flex-col gap-y-2">
+
+        <div class="flex w-1/2 flex-col gap-y-2 relative">
+          <div class="flex absolute" style="top:10px;right: 10px;" @click="settings = true">
+            <img :src="settingsSvg" alt=""
+              style="filter: invert(100%);object-fit: contain;width: 50px;cursor: pointer;">
+          </div>
           <div style="
               background-color: #333232;
               box-shadow: none;
@@ -274,8 +283,8 @@
                 </tr> -->
               </tbody>
             </table>
-            <table>
-              <colgroup>
+            <table style="border-spacing: 10px;">
+              <!-- <colgroup>
                 <col style="width: 25%" />
                 <col style="width: 15px" />
                 <col style="width: 10%" />
@@ -286,28 +295,48 @@
                 <col style="width: 15px" />
                 <col style="width: auto" />
 
-              </colgroup>
+              </colgroup> -->
               <tbody>
                 <tr>
-                  <td>İŞ EMRİ MİKTARI</td>
-                  <td>:&nbsp;</td>
-                  <td>{{ productionQuantity }}</td>
-                  <td>ÜRETİLEN MİKTAR</td>
-                  <td>:</td>
-                  <td class="font-bold">
-                    {{
-                      new Intl.NumberFormat("tr-TR").format(getUnitsProduced)
-                    }}
+                  <td class="p-2">
+                    <div class="flex flex-col w-full">
+                      <span style="font-size:13px">
+                        İŞ EMRİ MİKTARI
+                      </span>
+                      <div class="font-bold w-full mt-2 p-2 text-center "
+                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        {{ new Intl.NumberFormat("tr-TR").format(productionQuantity) }}
+                      </div>
+                    </div>
                   </td>
-                  <td>BAKİYE MİKTARI</td>
-                  <td>:</td>
-                  <td>
-                    {{
-                      new Intl.NumberFormat("tr-TR").format(
-                        productionQuantity - getUnitsProduced
-                      )
-                    }}
+                  <td class="p-2">
+                    <div class="flex flex-col w-full">
+                      <span style="font-size:13px;">
+                        ÜRETİLEN MİKTAR
+                      </span>
+                      <div class="font-bold w-full mt-2 p-2 text-center "
+                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }}
+                      </div>
+
+                    </div>
                   </td>
+                  <td class="p-2">
+                    <div class="flex flex-col w-full">
+                      <span style="font-size:13px;font-weight: normal;">
+                        BAKİYE MİKTARI
+                      </span>
+                      <div class="font-bold w-full mt-2 p-2 text-center "
+                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        {{
+                          new Intl.NumberFormat("tr-TR").format(
+                            productionQuantity - getUnitsProduced
+                          )
+                        }}
+                      </div>
+                    </div>
+                  </td>
+
                 </tr>
               </tbody>
             </table>
@@ -315,7 +344,7 @@
           <div>
             <!-- Kare İkonlar -->
             <div class="flex flex-col" style="flex: 1 1 50%; min-width: min-content">
-              <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
+              <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-start mb-2">
                 <div class="flex square h-full flex-col p-4 cursor-pointer" @click="barcodePopup = true">
                   <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
                     Barkod Okutma
@@ -323,11 +352,11 @@
                   <img :src="scanBarcode" class="object-contain w-full" alt=""
                     style="filter: invert(100%); margin-top: 5px" />
                 </div>
-                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
+                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('productionMove')">
                   <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    İş Emri Miktarı
+                    Üretim Hareketleri
                   </div>
-                  <img :src="miktar" class="object-contain w-full" alt=""
+                  <img :src="uretimh" class="object-contain w-full" alt=""
                     style="filter: invert(100%); margin-top: 5px" />
                 </div>
 
@@ -338,13 +367,13 @@
                   <img :src="nedendurdu" class="object-contain w-full" alt=""
                     style="filter: invert(100%); margin-top: 5px" />
                 </div>
-                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="settings = true">
+                <!-- <div class="flex square h-full flex-col p-4 cursor-pointer" @click="settings = true">
                   <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
                     Ayarlar
                   </div>
                   <img :src="settingsSvg" class="object-contain w-full" alt=""
                     style="filter: invert(100%); margin-top: 5px" />
-                </div>
+                </div> -->
               </div>
             </div>
             <!-- Kare İkonlar -->
@@ -876,6 +905,7 @@ export default {
       "getShiftTime",
       "getShiftTotalCycleTime",
       "getShiftStopTime",
+      "getSelectedStandName"
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",

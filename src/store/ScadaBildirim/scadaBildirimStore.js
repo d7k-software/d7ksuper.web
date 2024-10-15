@@ -161,6 +161,11 @@ export default {
     },
   },
   getters: {
+    getSelectedStandName(state) {
+      return state.stand.find((stand) => {
+        return stand.TEZGAH_KOD == state.selectedStand;
+      }).TEZGAH_AD;
+    },
     getShiftTotalCycleTime: (state) => state.shiftTotalCycleTime,
     getShiftStopTime: (state) => state.shiftStopTime,
     getShiftTime: (state) => state.shiftTime,
