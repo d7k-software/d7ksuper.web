@@ -591,7 +591,7 @@ export default {
         {
           visibleIndex: 10,
           width: "180",
-          caption: "Variant1",
+          caption: "Üretim Tarih",
           dataField: "SF_VRI_NUM1",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -601,7 +601,7 @@ export default {
         {
           visibleIndex: 11,
           width: "180",
-          caption: "Variant2",
+          caption: "SKT.Tarih",
           dataField: "SF_VRI_NUM2",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -611,7 +611,7 @@ export default {
         {
           visibleIndex: 12,
           width: "180",
-          caption: "SF_VRI_VR_R1",
+          caption: "V1",
           dataField: "SF_VRI_VR_R1",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -621,7 +621,7 @@ export default {
         {
           visibleIndex: 13,
           width: "180",
-          caption: "SF_VRI_VR_R2",
+          caption: "V2",
           dataField: "SF_VRI_VR_R2",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -631,7 +631,7 @@ export default {
         {
           visibleIndex: 14,
           width: "180",
-          caption: "SF_VRI_VR_R3",
+          caption: "V3",
           dataField: "SF_VRI_VR_R3",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -641,7 +641,7 @@ export default {
         {
           visibleIndex: 15,
           width: "180",
-          caption: "FOKOD",
+          caption: "F",
           dataField: "FOKOD",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -651,7 +651,7 @@ export default {
         {
           visibleIndex: 16,
           width: "180",
-          caption: "SF_VRI_VR_C",
+          caption: "C",
           dataField: "SF_VRI_VR_C",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -662,7 +662,7 @@ export default {
         {
           visibleIndex: 17,
           width: "180",
-          caption: "SF_VRI_RECETE",
+          caption: "R",
           dataField: "SF_VRI_RECETE",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -672,7 +672,7 @@ export default {
         {
           visibleIndex: 18,
           width: "180",
-          caption: "LOCATION1",
+          caption: "L1",
           dataField: "LOCATION1",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -683,7 +683,7 @@ export default {
         {
           visibleIndex: 19,
           width: "180",
-          caption: "LOCATION2",
+          caption: "L2",
           dataField: "LOCATION2",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -694,7 +694,7 @@ export default {
         {
           visibleIndex: 20,
           width: "180",
-          caption: "LOCATION3",
+          caption: "L3",
           dataField: "LOCATION3",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -705,7 +705,7 @@ export default {
         {
           visibleIndex: 21,
           width: "180",
-          caption: "LOCATION4",
+          caption: "L4",
           dataField: "LOCATION4",
           allowEditing: true,
           cssClass: "ColumnsAutomatic",
@@ -1040,32 +1040,46 @@ export default {
       }
     },
     async EvrakSil(deger) {
-      this.oncekievrakno = this.TBLE.EVRAKNO;
-      var kriterler2 = {
-        ModulName: "STOK24",
-        DocNo: this.TBLE.EVRAKNO
-      };
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Silme`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.oncekievrakno = this.TBLE.EVRAKNO;
+          var kriterler2 = {
+            ModulName: "STOK24",
+            DocNo: this.TBLE.EVRAKNO
+          };
 
-      var request = {
-        FunctionName: "EvrakSil",
-        MacroName: "D7KSUP010",
-        JsonParams: JSON.stringify(kriterler2)
-      };
-      this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
-      this.$vs.loading.close();
-      if (response.result == false) {
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: response.message,
-          acceptText: "Kapat",
-          accept: null
-        });
-      } else {
-        this.EkranTemizle();
-      }
+          var request = {
+            FunctionName: "EvrakSil",
+            MacroName: "D7KSUP010",
+            JsonParams: JSON.stringify(kriterler2)
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/MacroRunnerWithAuth",
+            request
+          );
+          var response = JSON.parse(response0.data.data);
+          this.$vs.loading.close();
+          if (response.result == false) {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: response.message,
+              acceptText: "Kapat",
+              accept: null
+            });
+          } else {
+            this.EkranTemizle();
+          }
+        }
+      });
     },
     async EkranTemizle() {
       this.TBLE.EVRAKNO = "";

@@ -169,8 +169,14 @@ export default {
           visible: true
         },
         {
-          caption: "Talep Eden Kişi",
-          dataField: "CODEDKISIAD",
+          caption: "Kod",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true
+        },
+        {
+          caption: "Ad",
+          dataField: "AD",
           dataType: "string",
           visible: true
         },
