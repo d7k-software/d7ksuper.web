@@ -602,10 +602,11 @@
             :show-borders="true"
             :show-row-lines="true"
             :remote-operations="false"
-            :column-min-width="50"
+            :column-min-width="80"
             :row-alternation-enabled="true"
-            :allow-column-reordering="false"
-            :allow-column-resizing="false"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
             @selection-changed="onSelectionChanged"
             height="65vh"
           >
@@ -657,7 +658,7 @@
               alignment="right"
             ></DxColumn>
 
-            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn :width="200" data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
             <DxColumn :width="90" data-field="IUNIT" :allow-editing="false" caption="Birim"></DxColumn>
 
