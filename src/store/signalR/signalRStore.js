@@ -641,7 +641,6 @@ export default {
         commit("kullaniciTakipStore/addLogs", payload, { root: true });
       });
     },
-
     async sendCycleTime({ rootState }, payload) {
       const { plcCode, cycleTime } = payload;
       const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
@@ -651,7 +650,6 @@ export default {
         .then()
         .catch();
     },
-
     async listenPlcOrder({ rootState, commit, dispatch }, payload) {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
@@ -813,6 +811,11 @@ export default {
         .catch((err) => {
           console.error("Error fetching connected users:", err);
         });
+    },
+    async resetJob({}, payload) {
+      const { plcKod, tezgahKod } = payload;
+
+      await plc.invoke("ResetSystem", plcKod, tezgahKod);
     },
   },
 };

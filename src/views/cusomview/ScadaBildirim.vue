@@ -345,6 +345,14 @@
             <!-- Kare İkonlar -->
             <div class="flex flex-col" style="flex: 1 1 50%; min-width: min-content">
               <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-start mb-2">
+                <div class="flex square h-full flex-col p-4 cursor-pointer" style="background: #a21a1a!important;"
+                  @click="resetJob()">
+                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+                    Üretim Bitir
+                  </div>
+                  <img :src="resetSvg" class="object-contain w-full" alt=""
+                    style="filter: invert(100%); margin-top: 5px" />
+                </div>
                 <div class="flex square h-full flex-col p-4 cursor-pointer" @click="barcodePopup = true">
                   <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
                     Barkod Okutma
@@ -775,6 +783,7 @@ import uretimh from "@/assets/images/uretim_hareketleri.svg";
 import DuruslariDuzenle from "./pageComponent/DuruslariDuzenle.vue";
 import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
 import settingsSvg from "@/assets/images/settings.svg"
+import resetSvg from "@/assets/images/reset.svg"
 
 export default {
   components: {
@@ -823,6 +832,7 @@ export default {
       isAuto: false,
       runType: "Vardiya",
       autoInterval: null,
+      resetSvg: resetSvg
     };
   },
   async mounted() {
@@ -905,7 +915,8 @@ export default {
       "getShiftTime",
       "getShiftTotalCycleTime",
       "getShiftStopTime",
-      "getSelectedStandName"
+      "getSelectedStandName",
+      "getSelectedSection"
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",
@@ -917,6 +928,20 @@ export default {
     }),
   },
   methods: {
+    resetJob() {
+      this.$vs.dialog({
+        type: 'confirm',
+        color: 'danger',
+        title: `Üretim Verileri Sıfırlanacak`,
+        text: 'Üretim Verileri Sıfırlanacak Emin misiniz?',
+        acceptText: "Sıfırla",
+        accept: this.acceptAlert
+      })
+    },
+    acceptAlert() {
+      this.$store.dispatch("signalRStore/resetJob", { plcKod: this.getSelectedSection.PLC_KOD, tezgahKod: this.getSelectedStand })
+      notify("İşlem Başarılı", "success", 1000);
+    },
     setType(move = null) {
       if (!move) {
         this.$store.commit("scadaBildirimStore/setType", "stop");

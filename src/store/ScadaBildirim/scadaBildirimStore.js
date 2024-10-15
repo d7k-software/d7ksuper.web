@@ -188,6 +188,7 @@ export default {
     getDynamicCycleTime: (state) => state.dynamicCycleTime,
     getTotalCycleTime: (state) => state.totalCycleTime,
     getLastTime: (state) => state.lastTime,
+    getSelectedSection: (state) => state.selectedSection,
   },
   actions: {
     async fetchScada({ commit }) {
