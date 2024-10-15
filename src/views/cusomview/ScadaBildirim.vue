@@ -22,7 +22,8 @@
             {{ getSelectedStand }}
           </b> Tezgahı
         </h2>
-        <img style="width: 300px;" src="https://link.d7ksuper.com/logo/d7k.png" class="fill-current text-primary w-32">
+        <img style="width: 300px;object-fit: contain" src="https://link.d7ksuper.com/logo/d7k.png"
+          class="fill-current text-primary w-32">
         <h2 style="width: 300px;text-align: right;">
           <b>
             {{ getShiftName }}
@@ -182,9 +183,7 @@
                           text-shadow: 0 2px 10px #000000;
                         ">
                         <transition name="shiftFade" mode="out-in">
-                          <span v-if="isShift" key="shift">{{
-                            "Vardiya Adet"
-                          }}</span>
+                          <span v-if="isShift" key="shift">{{ "Vardiya Adet" }}</span>
                           <span v-else key="total">{{ "Toplam Adet" }}</span>
                         </transition>
                       </div>
