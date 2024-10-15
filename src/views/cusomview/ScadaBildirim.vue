@@ -1,7 +1,7 @@
 <template>
   <div id="div-with-loading" class="vs-con-loading__container h-2/3">
     <div class="flex w-full justify-center mb-8">
-      <h2 class="text-primary">
+      <h2 class="text-primary" v-if="getType !== 'plc'">
         {{
           getType == "section"
             ? "Bölümler"
@@ -16,6 +16,20 @@
                     : ""
         }}
       </h2>
+      <div class="flex w-3/5 justify-around" v-else>
+        <h2 style="width: 300px;">
+          <b>
+            {{ getSelectedStand }}
+          </b> Tezgahı
+        </h2>
+        <img style="width: 300px;" src="https://link.d7ksuper.com/logo/d7k.png" class="fill-current text-primary w-32">
+        <h2 style="width: 300px;text-align: right;">
+          <b>
+            {{ getShiftName }}
+          </b>
+          Vardiyası
+        </h2>
+      </div>
       <div style="
           border-radius: 20px;
           color: white;
@@ -41,7 +55,7 @@
         </div>
       </div>
     </div>
-    <div v-if="getType == 'plc'" class="flex absolute flex-col items-end" style="top:0px;right: 0px;">
+    <div v-if="getType == 'plc'" class="flex absolute flex-col items-end" style="top: 0px; right: 0px">
       <vs-switch v-model="isAuto" color="dark">
         <span slot="on">Otomatik</span>
         <span slot="off">Seçili</span>
@@ -49,7 +63,6 @@
       <div>
         <Transition name="shiftFade">
           <div v-if="!isAuto" class="flex gap-2 my-2">
-
             <vs-radio color="dark" v-model="runType" vs-value="Vardiya">Vardiya</vs-radio>
             <vs-radio color="dark" v-model="runType" vs-value="Toplam">Toplam</vs-radio>
           </div>
@@ -66,7 +79,6 @@
       " :key="'section'">
         <div class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base" v-for="(section, index) in getSection"
           :key="index" @click="selectSection(section)">
-
           <div class="items-center justify-center text-center px-2 py-8 onCard cursor-pointer text-primary flex" :style="{
             minHeight: '150px',
             boxShadow: '0px 0px 5px 1px #88888887',
@@ -133,198 +145,230 @@
               </tr>
             </table>
           </div>
-
         </div>
       </div>
       <!-- Tezgahlar -->
 
       <!-- Tezgah Detayları -->
-      <div class="flex w-full flex-col" v-if="getType == 'plc'" :key="'plc'">
-
-        <!-- Tezgah İçeriği -->
-
-        <div class="flex flex-wrap justify-between gap-2 ">
-          <!-- Ürün ve Barkod Bilgileri -->
-
-          <!-- Tezgah Adı -->
-          <div style="background-color: #333232;
-                      box-shadow: none;
-                      color: white;
-                      font-size: 20px;"
-            class="flex h-2/6 countContainer justify-around flex-col gap-y-4 text-left box-border">
+      <div class="flex w-full" v-if="getType == 'plc'" :key="'plc2'">
+        <div class="flex w-1/2 flex-col gap-y-2">
+          <div style="
+              background-color: #333232;
+              box-shadow: none;
+              color: white;
+              font-size: 15px;
+            " class="flex countContainer flex-col gap-y-4 text-left box-border">
+            <div class="flex gap-x-4">
+              <div></div>
+            </div>
             <table class="detailTable">
               <colgroup>
-                <col style="width: 30%" />
+                <col style="width: 25%" />
+                <col style="width: 15px" />
                 <col style="width: auto" />
-                <col style="width: 65%" />
+                <col style="width: 20%" />
+                <col style="width: 15px" />
+                <col style="width: auto" />
+
               </colgroup>
               <tbody>
                 <tr>
+                  <td>
+                    <div class="flex">
+                      <div class="flex justify-center font-bold" style="
+                          border-radius: 5px;
+                          color: white;
+                          font-size: calc(1vw + 10px) !important;
+                          text-shadow: 0 2px 10px #000000;
+                        ">
+                        <transition name="shiftFade" mode="out-in">
+                          <span v-if="isShift" key="shift">{{
+                            "Vardiya Adet"
+                          }}</span>
+                          <span v-else key="total">{{ "Toplam Adet" }}</span>
+                        </transition>
+                      </div>
+                    </div>
+                  </td>
+                  <td>:</td>
+
+                  <td colspan="4" class="pl-8">
+                    <div class="flex tick font-bold" style="
+                        text-shadow: 0 2px 10px #000000;
+                        letter-spacing: 1vw;
+                        color: white;
+                      ">
+                      <transition name="shiftFade" mode="out-in">
+                        <span v-if="isShift" key="shift">
+                          {{
+                            new Intl.NumberFormat("tr-TR").format(
+                              getShiftUnitsProduced
+                            )
+                          }}
+                        </span>
+                        <span v-else key="total">
+                          {{
+                            new Intl.NumberFormat("tr-TR").format(
+                              getUnitsProduced
+                            )
+                          }}
+                        </span>
+                      </transition>
+                    </div>
+                  </td>
+                </tr>
+                <!-- <tr>
                   <td>TEZGAH ADI</td>
                   <td>:</td>
                   <td>{{ getSelectedStand }}</td>
-                </tr>
+                </tr> -->
                 <tr>
                   <td>ÜRÜN ADI</td>
                   <td>:&nbsp;</td>
-                  <td>{{ productName }}</td>
+                  <td colspan="4">{{ productName }}</td>
                 </tr>
                 <tr>
                   <td>ÜRÜN KODU</td>
                   <td>:&nbsp;</td>
                   <td>{{ productCode }}</td>
+                  <td>ÇEVRİM SÜRESİ</td>
+                  <td>:</td>
+                  <td>{{ cycleTime }}</td>
                 </tr>
                 <tr>
-                  <td>MPS</td>
+                  <td>İŞ EMRİ NO</td>
                   <td>:&nbsp;</td>
                   <td>{{ getSelectedBarcode }}</td>
-                </tr>
-                <tr>
-                  <td>İŞ EMRİ MİKTARI</td>
-                  <td>:&nbsp;</td>
-                  <td>{{ productionQuantity }}</td>
+                  <td>
+                    {{
+                      isShift
+                        ? "Vardiya Zamanı"
+                        : "Son Hareket Zamanı"
+                    }}
+                  </td>
+                  <td>:</td>
+                  <td>
+                    {{
+                      isShift
+                        ? formatDate(getShiftTime)
+                        : formatDate(getLastTime)
+                    }}
+                  </td>
                 </tr>
 
-                <tr>
+                <!-- <tr>
                   <td>ÜRETİLEN MİKTAR</td>
                   <td>:&nbsp;</td>
-                  <td>{{ getUnitsProduced }}</td>
-                </tr>
-                <tr>
+                  <td colspan="4">{{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }}</td>
+                </tr> -->
+                <!-- <tr>
                   <td>BAKİYE MİKTARI</td>
                   <td>:&nbsp;</td>
-                  <td>{{ productionQuantity - getUnitsProduced }}</td>
+                  <td colspan="4">{{ new Intl.NumberFormat("tr-TR").format(productionQuantity - getUnitsProduced) }}
+                  </td>
+
                 </tr>
                 <tr>
                   <td>VARDİYA TİPİ</td>
                   <td>:&nbsp;</td>
-                  <td>{{ getShiftName }}</td>
+                  <td colspan="4">{{ getShiftName }}</td>
+                </tr> -->
+              </tbody>
+            </table>
+            <table>
+              <colgroup>
+                <col style="width: 25%" />
+                <col style="width: 15px" />
+                <col style="width: 10%" />
+                <col style="width: 17%" />
+                <col style="width: 15px" />
+                <col style="width: 10%" />
+                <col style="width: 17%" />
+                <col style="width: 15px" />
+                <col style="width: auto" />
+
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td>İŞ EMRİ MİKTARI</td>
+                  <td>:&nbsp;</td>
+                  <td>{{ productionQuantity }}</td>
+                  <td>ÜRETİLEN MİKTAR</td>
+                  <td>:</td>
+                  <td class="font-bold">
+                    {{
+                      new Intl.NumberFormat("tr-TR").format(getUnitsProduced)
+                    }}
+                  </td>
+                  <td>BAKİYE MİKTARI</td>
+                  <td>:</td>
+                  <td>
+                    {{
+                      new Intl.NumberFormat("tr-TR").format(
+                        productionQuantity - getUnitsProduced
+                      )
+                    }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <!-- Ürün ve Barkod Bilgileri -->
-
-          <!-- Adet Sayacı -->
-          <div class="flex justify-center h-2/6 countContainer box-border items-center">
-            <div class="flex flex-col items-center w-full justify-center aspect"
-              style="min-width: 300px;height:calc( 1vh + 200px)">
-              <div class="flex justify-center font-bold mb-5 text-3xl py-2" style="
-                  width: 50%;
-                  background: #333232;
-                  border-radius: 5px;
-                  color: white;
-                  font-size: calc(1vw + 10px) !important;
-                  text-shadow: 0 2px 10px #000000;
-                ">
-                <transition name="shiftFade" mode="out-in">
-                  <span v-if="isShift" key="shift">{{ "Vardiya Adet" }}</span>
-                  <span v-else key="total">{{ "Toplam Adet" }}</span>
-                </transition>
-              </div>
-              <!-- <div ref="tick" class="tick w-full flex justify-center">
-                <div data-repeat="true" aria-hidden="true">
-                  <span data-view="flip"></span>
+          <div>
+            <!-- Kare İkonlar -->
+            <div class="flex flex-col" style="flex: 1 1 50%; min-width: min-content">
+              <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
+                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="barcodePopup = true">
+                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+                    Barkod Okutma
+                  </div>
+                  <img :src="scanBarcode" class="object-contain w-full" alt=""
+                    style="filter: invert(100%); margin-top: 5px" />
                 </div>
-              </div> -->
-              <div class="w-full flex justify-center tick font-bold" style="
-                  text-shadow: 0 2px 10px #000000;
-                  letter-spacing: 1vw;
-                  background: #333232;
-                  border-radius: 5px;
-                  color: white;
+                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
+                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+                    İş Emri Miktarı
+                  </div>
+                  <img :src="miktar" class="object-contain w-full" alt=""
+                    style="filter: invert(100%); margin-top: 5px" />
+                </div>
 
-                ">
-                <transition name="shiftFade" mode="out-in">
-                  <span v-if="isShift" key="shift">
-                    {{ new Intl.NumberFormat("tr-TR").format(getShiftUnitsProduced) }}
-                  </span>
-                  <span v-else key="total">
-                    {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }}
-                  </span>
-                </transition>
+                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('stop')">
+                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+                    Duruş Süresi Bildir
+                  </div>
+                  <img :src="nedendurdu" class="object-contain w-full" alt=""
+                    style="filter: invert(100%); margin-top: 5px" />
+                </div>
+                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="settings = true">
+                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+                    Ayarlar
+                  </div>
+                  <img :src="settingsSvg" class="object-contain w-full" alt=""
+                    style="filter: invert(100%); margin-top: 5px" />
+                </div>
               </div>
             </div>
+            <!-- Kare İkonlar -->
           </div>
-          <!-- Adet Sayacı -->
         </div>
-        <div class="flex flex-row flex-wrap xw-full h-4/6">
-          <!-- Kare İkonlar -->
-          <div class="w-6/12 flex h-full flex-col mt-8 pt-2" style="flex: 1 1 50%; min-width: min-content">
-            <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
-              <div class="flex square h-full flex-col p-4 cursor-pointer" @click="barcodePopup = true">
-                <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                  Barkod Okutma
-                </div>
-                <img :src="scanBarcode" class="object-contain w-full" alt=""
-                  style="filter: invert(100%); margin-top: 5px" />
-              </div>
-              <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openCycleTime()">
-                <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                  Çevrim Süresi
-                </div>
-                <img :src="cycleTimer" class="object-contain w-full" alt=""
-                  style="filter: invert(100%); margin-top: 5px" />
-              </div>
-              <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
-                <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                  İş Emri Miktarı
-                </div>
-                <img :src="miktar" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
-              </div>
-              <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('stop')">
-                <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                  Duruş Süresi Bildir
-                </div>
-                <img :src="nedendurdu" class="object-contain w-full" alt=""
-                  style="filter: invert(100%); margin-top: 5px" />
-              </div>
-              <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('productionMove')">
-                <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                  Üretim Hareketleri
-                </div>
-                <img :src="uretimh" class="object-contain w-full" alt=""
-                  style="filter: invert(100%); margin-top: 5px" />
-              </div>
-            </div>
-            <div class="flex w-full">
-              <div class="w-full last_time" style="background-color: #333232">
-                Çevrim Süresi :
-                <span class="font-bold">
-                  {{ cycleTime }}
-                </span>
-              </div>
-            </div>
-            <div class="flex w-full">
-              <div class="w-full last_time" style="background-color: #333232">
-                {{ isShift ? "Vardiya Son Harekat Zamanı :" : "Son Hareket Zamanı :" }}
-                <span class="font-bold">
-                  {{ isShift ? formatDate(getShiftTime) : formatDate(getLastTime) }}
-                </span>
-              </div>
-            </div>
-          </div>
-          <!-- Kare İkonlar -->
 
-          <!-- Anlık Veriler -->
+        <!-- Anlık Bildirimler -->
+        <div class="flex w-1/2">
           <div class="flex w-6/12 flex-col" style="flex: 1 1 50%; min-width: min-content">
-            <div class="flex w-full p-2 items-center justify-center flex-col mb-8">
+            <div class="flex w-full px-2 items-center justify-center flex-col">
               <!-- Time iconları -->
               <div class="flex gap-x-2" style="overflow: visible">
                 <!-- Anlık Duruş Süresi -->
-                <div class="flex w-1/4 mt-8 flex-col justify-start">
-                  <div class="mb-2 flex flex-col h-full justify-between p-2" style="
+                <div class="flex w-1/4 flex-col justify-start">
+                  <div class="flex flex-col h-full justify-between p-2" style="
                       background-color: #333232;
                       box-shadow: 0px 0px 11px 2px #888888;
                       border-radius: 15px;
                     ">
                     <div class="flex mt-5 text-center justify-center font-bold flex-col items-center"
                       style="color: white">
-                      <div style="min-height: 3em;">
-
+                      <div style="min-height: 3em">
                         <span> Anlık Duruş Süresi</span>
-
                       </div>
 
                       <img :src="durationSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
@@ -368,21 +412,20 @@
                 </div>
                 <!-- Anlık Duruş Süresi -->
                 <!-- Duruş Süresi -->
-                <div class="flex w-1/4 mt-8 flex-col justify-start">
-                  <div class="mb-2 flex flex-col h-full justify-between p-2" style="
+                <div class="flex w-1/4 flex-col justify-start">
+                  <div class="flex flex-col h-full justify-between p-2" style="
                       background-color: #333232;
                       box-shadow: 0px 0px 11px 2px #888888;
                       border-radius: 15px;
                     ">
                     <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
                       style="color: white">
-                      <div style="min-height: 3em;">
+                      <div style="min-height: 3em">
                         <Transition name="shiftFade" mode="out-in">
                           <span v-if="isShift" key="shiftStopTime">Vardiya Duruş Süresi</span>
                           <span v-else key="stopTime">Duruş Süresi</span>
                         </Transition>
                       </div>
-
 
                       <img :src="stopSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
                         style="filter: invert(100%)" />
@@ -462,15 +505,15 @@
                 </div>
                 <!-- Duruş Süresi -->
                 <!-- Toplam Üretim -->
-                <div class="flex w-1/4 mt-8 flex-col justify-start">
-                  <div class="mb-2 flex flex-col h-full justify-between p-2" style="
+                <div class="flex w-1/4 flex-col justify-start">
+                  <div class="flex flex-col h-full justify-between p-2" style="
                       background-color: #333232;
                       box-shadow: 0px 0px 11px 2px #888888;
                       border-radius: 15px;
                     ">
                     <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
                       style="color: white">
-                      <div style="min-height: 3em;">
+                      <div style="min-height: 3em">
                         <Transition name="shiftFade" mode="out-in">
                           <span v-if="isShift" key="shiftTotalTime">Vardiya Üretim Süresi</span>
                           <span v-else key="totalTime">Üretim Süresi</span>
@@ -511,8 +554,12 @@
                           ">
                           {{ formatTime(getShiftTotalCycleTime).secondText }}
                         </div>
-                        <div>{{ formatTime(getShiftTotalCycleTime).third }}</div>
-                        <div>{{ formatTime(getShiftTotalCycleTime).thirdText }}</div>
+                        <div>
+                          {{ formatTime(getShiftTotalCycleTime).third }}
+                        </div>
+                        <div>
+                          {{ formatTime(getShiftTotalCycleTime).thirdText }}
+                        </div>
                       </div>
                       <div v-else key="totalTimeStats" class="flex flex-col w-full timeRow mb-4" style="line-height: 1">
                         <div v-show="formatTime(totalCycleTime).day">
@@ -552,8 +599,8 @@
                 </div>
                 <!-- Toplam Üretim -->
                 <!-- Açık kapalı Statüsü -->
-                <div class="flex w-1/4 mt-8 flex-col justify-between">
-                  <div class="mb-2 flex flex-col h-1/2 p-2" style="
+                <div class="flex w-1/4 flex-col justify-between">
+                  <div class="flex flex-col h-1/2 p-2" style="
                       background-color: #333232;
                       box-shadow: 0px 0px 11px 2px #888888;
                       border-radius: 15px;
@@ -600,8 +647,9 @@
             </div>
           </div>
         </div>
-      </div>
+        <!-- Anlık Bildirimler -->
 
+      </div>
       <!-- Tezgah Detayları -->
 
       <!-- Duruşları Getir -->
@@ -616,7 +664,7 @@
       </div>
       <!-- Üretim Hareketleri -->
     </TransitionGroup>
-    <vs-popup class="holamundo" title="Barkod Okutma" :active.sync="popupCamera">
+    <vs-popup title="Barkod Okutma" :active.sync="popupCamera">
       <div class="vx-row">
         <div class="vx-col w-full">
           <BarcodeCamera @listener="listener" v-if="this.popupCamera" />
@@ -625,6 +673,22 @@
       <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full">
           <vs-button color="orange" class="w-full" style="float: center" @click="CamClose()">Kapat</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup title="Ayarlar" :active.sync="settings">
+      <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
+        <div class="flex square flex-col p-4 cursor-pointer" @click="openCycleTime()">
+          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+            Çevrim Süresi
+          </div>
+          <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+        </div>
+        <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
+          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+            İş Emri Miktarı
+          </div>
+          <img :src="miktar" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
         </div>
       </div>
     </vs-popup>
@@ -682,6 +746,7 @@ import nedendurdu from "@/assets/images/nedendurdu.png";
 import uretimh from "@/assets/images/uretim_hareketleri.svg";
 import DuruslariDuzenle from "./pageComponent/DuruslariDuzenle.vue";
 import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
+import settingsSvg from "@/assets/images/settings.svg"
 
 export default {
   components: {
@@ -703,6 +768,7 @@ export default {
   },
   data() {
     return {
+      settings: false,
       uretimh: uretimh,
       miktar: miktar,
       cycleTimer: cycleTimer,
@@ -724,14 +790,14 @@ export default {
       totatProduct: totatProduct,
       scanBarcode: scanBarcode,
       nedendurdu: nedendurdu,
+      settingsSvg: settingsSvg,
       isShift: false,
       isAuto: false,
       runType: "Vardiya",
-      autoInterval: null
+      autoInterval: null,
     };
   },
   async mounted() {
-
     await this.$store.dispatch("signalRStore/startPlcHub");
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");
@@ -810,7 +876,7 @@ export default {
       "getShiftName",
       "getShiftTime",
       "getShiftTotalCycleTime",
-      "getShiftStopTime"
+      "getShiftStopTime",
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",
@@ -1022,9 +1088,9 @@ export default {
   watch: {
     runType(value) {
       if (value == "Vardiya") {
-        this.isShift = true
+        this.isShift = true;
       } else {
-        this.isShift = false
+        this.isShift = false;
       }
     },
     isAuto(value) {
@@ -1036,9 +1102,9 @@ export default {
         clearInterval(this.autoInterval);
         this.autoInterval = null;
         if (this.runType == "Vardiya") {
-          this.isShift = true
+          this.isShift = true;
         } else {
-          this.isShift = false
+          this.isShift = false;
         }
       }
     },
@@ -1070,7 +1136,7 @@ export default {
       // }
     },
     getSelectedBarcode(newValue, oldValue) {
-      if (newValue !== oldValue && newValue !== "0") {
+      if (newValue !== oldValue && newValue !== "0" && newValue !== "") {
         this.$store
           .dispatch(
             "scadaBildirimStore/fetchJobOrders",
@@ -1224,7 +1290,7 @@ tr td:last-child {
 
 .tick {
   /* font-size: 100px; */
-  font-size: calc(4vw + 15px);
+  font-size: calc(3vw + 15px);
 }
 
 .list-enter-active,
