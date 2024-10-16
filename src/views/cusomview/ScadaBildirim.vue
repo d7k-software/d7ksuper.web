@@ -158,7 +158,7 @@
       <div class="flex w-full" v-if="getType == 'plc'" :key="'plc2'">
 
         <div class="flex w-1/2 flex-col gap-y-2 relative">
-          <div class="flex absolute" style="top:10px;right: 10px;" @click="settings = true">
+          <div class="flex absolute" style="top:10px;right: 10px;" @click="settings = true" v-if="butonyetkiBilgisi">
             <img :src="settingsSvg" alt=""
               style="filter: invert(100%);object-fit: contain;width: 50px;cursor: pointer;">
           </div>
@@ -232,23 +232,23 @@
                   <td>{{ getSelectedStand }}</td>
                 </tr> -->
                 <tr>
-                  <td>ÜRÜN ADI</td>
+                  <td class="font-bold">Ürün Adı</td>
                   <td>:&nbsp;</td>
-                  <td colspan="4">{{ productName }}</td>
+                  <td colspan="4" class="font-normal">{{ productName }}</td>
                 </tr>
                 <tr>
-                  <td>ÜRÜN KODU</td>
+                  <td class="font-bold">Ürün Kodu</td>
                   <td>:&nbsp;</td>
                   <td>{{ productCode }}</td>
-                  <td>ÇEVRİM SÜRESİ</td>
+                  <td class="font-bold">Çevrim Süresi</td>
                   <td>:</td>
-                  <td>{{ cycleTime }}</td>
+                  <td class="font-normal">{{ cycleTime }}</td>
                 </tr>
                 <tr>
-                  <td>İŞ EMRİ NO</td>
+                  <td class="font-bold">İş Emri No</td>
                   <td>:&nbsp;</td>
                   <td>{{ getSelectedBarcode }}</td>
-                  <td>
+                  <td class="font-bold">
                     {{
                       isShift
                         ? "Vardiya Zamanı"
@@ -256,7 +256,7 @@
                     }}
                   </td>
                   <td>:</td>
-                  <td>
+                  <td class="font-normal">
                     {{
                       isShift
                         ? formatDate(getShiftTime)
@@ -302,7 +302,7 @@
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px">
-                        İŞ EMRİ MİKTARI
+                        İş Emri Miktarı
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
@@ -313,7 +313,7 @@
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px;">
-                        ÜRETİLEN MİKTAR
+                        Üretilen Miktar
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
@@ -325,7 +325,7 @@
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
                       <span style="font-size:13px;font-weight: normal;">
-                        BAKİYE MİKTARI
+                        Bakiye Miktar
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
@@ -833,10 +833,12 @@ export default {
       isAuto: false,
       runType: "Vardiya",
       autoInterval: null,
-      resetSvg: resetSvg
+      resetSvg: resetSvg,
+      butonyetkiBilgisi: null
     };
   },
   async mounted() {
+    this.butonbasmaYetkisi();
     await this.$store.dispatch("signalRStore/startPlcHub");
     await this.$store.dispatch("scadaBildirimStore/fetchScada");
     this.$store.dispatch("signalRStore/fetchPlcData");
@@ -929,6 +931,28 @@ export default {
     }),
   },
   methods: {
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach(or => {
+            if (or.key == "ScadaAyarYetkiliKullanicilar") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+              }
+            }
+          });
+        });
+
+      return;
+    },
     resetJob() {
       this.$vs.dialog({
         type: 'confirm',
@@ -940,8 +964,21 @@ export default {
       })
     },
     acceptAlert() {
-      this.$store.dispatch("signalRStore/resetJob", { plcKod: this.getSelectedSection.PLC_KOD, tezgahKod: this.getSelectedStand })
-      notify("İşlem Başarılı", "success", 1000);
+      try {
+        this.$store.dispatch("signalRStore/resetJob", { plcKod: this.getSelectedSection.PLC_KOD, tezgahKod: this.getSelectedStand })
+        const payload = {
+          barcode: "",
+          plcCode: this.getSelectedStand,
+          productionQuantity: "",
+        };
+        this.$store.dispatch("signalRStore/sendProductionQuantity", payload);
+        this.productName = "";
+        this.productCode = "";
+        notify("İşlem Başarılı", "success", 1000);
+      } catch (error) {
+        console.log('error :>> ', error);
+        notify("Bir Hata Oluştu", "danger", 1000);
+      }
     },
     setType(move = null) {
       if (!move) {
@@ -1178,7 +1215,7 @@ export default {
         // });
       } else {
         this.productName = "";
-        this.productCode = 0;
+        this.productCode = "";
         // Tick.DOM.destroy(this.$refs.tick);
         this.$store.commit("scadaBildirimStore/resetData");
         this.$store.commit("scadaBildirimStore/resetSelectedBarcode");

@@ -57,7 +57,7 @@ export default {
       state.lastTime = payload;
     },
     resetSelectedBarcode(state, payload) {
-      state.selectedBarcode = 0;
+      state.selectedBarcode = "";
     },
     setTotalCycleTime(state, payload) {
       state.totalCycleTime = payload;
