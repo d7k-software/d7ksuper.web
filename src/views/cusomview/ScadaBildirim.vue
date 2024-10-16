@@ -144,6 +144,15 @@
             transition: 'all ease 0.3s',
             position: 'relative',
           }">
+          <div :style="{
+            position: 'absolute',
+            top: '10px',
+            right: '10px',
+            width: '15px',
+            height: '15px',
+            backgroundColor: getStandStats(stand.TEZGAH_KOD).statu == 'U' ? 'rgba(10, 255, 10, 0.56)' : getStandStats(stand.TEZGAH_KOD).statu == 'D' ? 'rgba(255, 0, 0, 0.56)' : 'gray',
+            borderRadius: '50%'
+          }"></div>
           <div>
             <table>
               <tr>
@@ -153,6 +162,9 @@
               </tr>
               <tr>
                 <td class="text-primary">{{ stand.TEZGAH_AD }}</td>
+              </tr>
+              <tr>
+                <td class="text-center">Adet : {{ getStandStats(stand.TEZGAH_KOD).adet }}</td>
               </tr>
             </table>
           </div>
@@ -164,7 +176,8 @@
       <div class="flex w-full" v-if="getType == 'plc'" :key="'plc2'">
 
         <div class="flex w-1/2 flex-col gap-y-2 relative">
-          <div class="flex absolute" style="top:10px;right: 10px;" @click="settings = true" v-if="butonyetkiBilgisi">
+          <div class="flex absolute" style="top:10px;right: 10px;height:50px;width: 50px;cursor: pointer;z-index: 2;"
+            @click="settings = true" v-if="butonyetkiBilgisi">
             <img :src="settingsSvg" alt=""
               style="filter: invert(100%);object-fit: contain;width: 50px;cursor: pointer;">
           </div>
@@ -707,6 +720,16 @@
       </div>
       <!-- Üretim Hareketleri -->
     </TransitionGroup>
+    <vs-popup title="Test List" :active.sync="plcBuzzer">
+      <div class="flex flex-col">
+        <div v-for="(buzzer, index) in getPlcBuzzer" :key="index">
+          <!-- {{ buzzer }} -->
+          <!-- <span>{{ buzzer.ALAN }}</span> -->
+          <span><vs-checkbox @change="handleCheckboxChange(buzzer, $event)">{{ buzzer.ALAN }}</vs-checkbox></span>
+        </div>
+      </div>
+
+    </vs-popup>
     <vs-popup title="Barkod Okutma" :active.sync="popupCamera">
       <div class="vx-row">
         <div class="vx-col w-full">
@@ -732,6 +755,12 @@
             İş Emri Miktarı
           </div>
           <img :src="miktar" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+        </div>
+        <div class="flex square flex-col p-4 cursor-pointer" @click="plcBuzzer = true">
+          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+            Test
+          </div>
+          <!-- <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" /> -->
         </div>
       </div>
     </vs-popup>
@@ -763,6 +792,7 @@
         <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
       </vx-input-group>
     </vs-popup>
+
   </div>
 </template>
 <script>
@@ -840,7 +870,8 @@ export default {
       runType: "Vardiya",
       autoInterval: null,
       resetSvg: resetSvg,
-      butonyetkiBilgisi: null
+      butonyetkiBilgisi: null,
+      plcBuzzer: false
     };
   },
   async mounted() {
@@ -869,11 +900,13 @@ export default {
         })
         .catch((err) => { });
     }
+
   },
   destroyed() {
     this.$store.dispatch("signalRStore/stopListeningPlc");
   },
   computed: {
+
     tezgahObject() {
       return {
         TezgahKod: this.getSelectedStand,
@@ -925,7 +958,9 @@ export default {
       "getShiftTotalCycleTime",
       "getShiftStopTime",
       "getSelectedStandName",
-      "getSelectedSection"
+      "getSelectedSection",
+      "getPlcBuzzer",
+      "getAllStands"
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",
@@ -937,6 +972,15 @@ export default {
     }),
   },
   methods: {
+    getStandStats(tezgahKod) {
+
+      return this.getAllStands.find((stand) => stand.tezgahKod == tezgahKod)
+
+    },
+    handleCheckboxChange(buzzer, event) {
+      const isChecked = event.target.checked; // event, checkbox'ın true/false değerini taşır
+      this.$store.dispatch("signalRStore/plcBuzzerTest", { buzzer: buzzer, checked: isChecked })
+    },
     async butonbasmaYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
@@ -1184,6 +1228,11 @@ export default {
     },
   },
   watch: {
+    settings(value) {
+      if (value) {
+        this.$store.dispatch("scadaBildirimStore/fetchPlcBuzzer")
+      }
+    },
     runType(value) {
       if (value == "Vardiya") {
         this.isShift = true;

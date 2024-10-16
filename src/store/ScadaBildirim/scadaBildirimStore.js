@@ -26,8 +26,13 @@ export default {
     shiftTotalCycleTime: 0,
     shiftName: "",
     shiftTime: 0,
+    plcBuzzer: [],
+    allStands: [],
   },
   mutations: {
+    setPlcBuzzer(state, payload) {
+      state.plcBuzzer = payload;
+    },
     resetData(state) {
       state.plcStatus = "D";
       state.stopTime = 0;
@@ -106,6 +111,11 @@ export default {
       state.stand = state.scadaData.filter((sec) => {
         return sec.PLC_KOD == payload.PLC_KOD;
       });
+      state.allStands = state.stand.map((stand) => ({
+        tezgahKod: stand.TEZGAH_KOD,
+        adet: 0,
+        statu: "G",
+      }));
     },
     setScadaData(state, payload) {
       state.scadaData = payload;
@@ -159,8 +169,24 @@ export default {
     setProductionQuantity(state, payload) {
       state.productionQuantity = payload;
     },
+    setAllStandStats(state, payload) {
+      const { adet, kod, statu } = payload;
+      const index = state.allStands.findIndex(
+        (stand) => stand.tezgahKod == kod
+      );
+      if (index !== -1) {
+        state.allStands[index].adet = adet;
+        state.allStands[index].statu = statu;
+      }
+    },
   },
   getters: {
+    getAllStands: (state) => state.allStands,
+    getPlcBuzzer(state) {
+      return state.plcBuzzer.filter((buzzer) => {
+        return buzzer.TEZGAH == state.selectedStand;
+      });
+    },
     getSelectedStandName(state) {
       return state.stand.find((stand) => {
         return stand.TEZGAH_KOD == state.selectedStand;
@@ -239,6 +265,19 @@ export default {
             });
         });
       }
+    },
+    async fetchPlcBuzzer({ commit }) {
+      const kriterler = {
+        queryKey: "PLCBuzzerTest",
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          commit("setPlcBuzzer", JSON.parse(response.data.data.dataJson));
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
     },
   },
 };

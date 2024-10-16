@@ -379,6 +379,11 @@ export default {
     getUserIdList: (state) => state.userIdList,
   },
   actions: {
+    async listenAllStand({ commit }) {
+      plc.on("PLC_STATU", (message) => {
+        commit("scadaBildirimStore/setAllStandStats", message, { root: true });
+      });
+    },
     async addObserverAndAgent({ commit, state, dispatch }, payload) {
       const { ticketId, selectedAgent, observerList } = payload;
       const findTicket = state.ticketList.find(
@@ -598,6 +603,7 @@ export default {
         await plcHub(state.miniAuth);
         await startHub(plc);
         await dispatch("listenPlc");
+        await dispatch("listenAllStand");
       }
     },
     async fetchPlcData({ state, commit }) {
@@ -654,7 +660,6 @@ export default {
       plc.on(
         `${rootState.scadaBildirimStore.selectedSection.PLC_KOD}_${payload}_PLC_DATA`,
         (data) => {
-          console.log("data :>> ", data);
           const veri = {
             VARDIYA_ADET: data.vardiyA_ADET,
             VARDIYA_DUR_ZAMAN: data.vardiyA_DUR_ZAMAN,
@@ -816,6 +821,23 @@ export default {
       const { plcKod, tezgahKod } = payload;
 
       await plc.invoke("ResetSystem", plcKod, tezgahKod);
+    },
+    async plcBuzzerTest({ rootState }, payload) {
+      let json = {
+        Target: payload.buzzer.ADRES,
+        Value: payload.checked,
+      };
+      await plc
+        .invoke(
+          "UpdateSpot",
+          json,
+          rootState.scadaBildirimStore.selectedStand,
+          rootState.scadaBildirimStore.selectedSection.PLC_KOD
+        )
+        .then((response) => {})
+        .catch((err) => {
+          console.error("Error fetching connected users:", err);
+        });
     },
   },
 };
