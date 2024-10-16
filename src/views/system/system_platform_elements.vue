@@ -16,8 +16,8 @@
       <DxDataGrid :data-source="platformsList" :remote-operations="false" :allow-column-resizing="true"
         :allow-column-reordering="true" column-resizing-mode="widget" :row-alternation-enabled="true"
         :column-min-width="50" :column-auto-width="true" :show-borders="true">
-        <DxColumn data-field="caption" fixed="true" caption="Platform Adı" style="font-weight: bold" />
-        <DxColumn data-field="customer" fixed="true" :cell-template="getCellTemplate(null, 'customer')"
+        <DxColumn data-field="caption" :fixed="true" caption="Platform Adı" style="font-weight: bold" />
+        <DxColumn data-field="customer" :fixed="true" :cell-template="getCellTemplate(null, 'customer')"
           caption="Müşteri" />
 
         <template v-for="(element, index) in elementsList">
@@ -72,10 +72,21 @@
         <div class="mb-8">
           <div class="d-flex gap-3">
             <div>
-              <vs-switch v-model="elementRequestQueryAdd.status" style="width: 90px">
+              <vs-switch v-model="elementRequestQueryAdd.statu" style="width: 90px">
                 <template #off> Pasif Status</template>
                 <template #on> Aktif Status</template>
               </vs-switch>
+            </div>
+          </div>
+          <div class="d-flex gap-3 mt-3">
+            <div>
+              <vs-radio v-model="params" vs-value="true">Aktif Parametre</vs-radio>
+              <vs-radio class="ml-3" v-model="params" vs-value="false">Pasif Parametre</vs-radio>
+            </div>
+          </div>
+          <div class="d-flex gap-3 mt-3" v-if="params == 'true'">
+            <div>
+              <vs-input class="inputx" placeholder="Parametre Değerini Giriniz" v-model="paramsValue" />
             </div>
           </div>
         </div>
@@ -83,12 +94,12 @@
       </vs-popup>
       <!-- add element modal -->
     </vx-card>
-    <vs-prompt @cancel="val = ''" @accept="acceptAlert" @close="close" :active.sync="activePrompt">
+    <!-- <vs-prompt @cancel="val = ''" @accept="acceptAlert" @close="close" :active.sync="activePrompt">
       <div class="con-exemple-prompt">
         <span>Enter the security code</span>
         <vs-input placeholder="Code" vs-placeholder="Code" v-model="val" class="mt-3 w-full" />
       </div>
-    </vs-prompt>
+    </vs-prompt> -->
   </div>
 </template>
 
@@ -173,13 +184,15 @@ export default {
         caption: "",
         elementKey: "",
         statu: true,
-      },
+
+      }, params: "false",
       detailsQueryPopup: false,
       addElementQueryPopup: false,
       addPlatformQueryPopup: false,
       popupDeleteQueries: false,
       themeSelect: "github",
-      acceptAlert: false
+      acceptAlert: false,
+      paramsValue: ""
     };
   },
   metaInfo() {

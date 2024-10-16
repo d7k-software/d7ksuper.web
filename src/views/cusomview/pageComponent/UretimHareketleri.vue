@@ -35,20 +35,10 @@
             </vs-switch>
           </div>
           <div class="vx-col w-full sm:w-7/12">
-            <vs-input
-              v-if="Type == true && Aralik == 'arasi'"
-              class="w-full"
-              label="X Adete Kadar Üretimi Getir"
-              v-model="request.aziniGetir"
-              type="number"
-            />
-            <vs-input
-              v-if="Type == false && Aralik == 'arasi'"
-              class="w-full"
-              label="X Adetten Sonraki Üretimi Getir"
-              v-model="request.fazlasiniGetir"
-              type="number"
-            />
+            <vs-input v-if="Type == true && Aralik == 'arasi'" class="w-full" label="X Adete Kadar Üretimi Getir"
+              v-model="request.aziniGetir" type="number" />
+            <vs-input v-if="Type == false && Aralik == 'arasi'" class="w-full" label="X Adetten Sonraki Üretimi Getir"
+              v-model="request.fazlasiniGetir" type="number" />
           </div>
         </div>
       </div>
@@ -70,72 +60,32 @@
 
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="dataSource"
-          :show-borders="true"
-          :show-row-lines="true"
-          :remote-operations="false"
-          :column-min-width="50"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="false"
-          :allow-column-resizing="false"
-          @selection-changed="onSelectionChanged"
-          height="60vh"
-        >
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            mode="cell"
-            :allow-deleting="false"
-          />
+        <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :show-row-lines="true"
+          :remote-operations="false" :column-min-width="50" :row-alternation-enabled="true"
+          :allow-column-reordering="false" :allow-column-resizing="false" @selection-changed="onSelectionChanged"
+          height="60vh">
+          <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false" />
           <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
           <DxPaging :enabled="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxColumn :width="40" data-field="ID" caption="ID" :visible="true" />
 
           <DxColumnFixing :enabled="true" />
 
           <DxColumn data-field="TEZGAH" caption="Tezgah" :allow-editing="false" />
           <DxColumn data-field="IS_EMRI_NO" caption="İş Emri" :allow-editing="false" />
+          <DxColumn data-field="VARDIYA" caption="Vardiya" :allow-editing="false" />
 
           <DxColumn :width="120" data-field="STATU" caption="Durum" :allow-editing="false" />
-          <DxColumn
-            :width="180"
-            data-field="ZAMAN"
-            caption="Zaman"
-            :allow-editing="false"
-            data-type="date"
-            format="dd/MM/yyyy HH:mm:ss"
-          ></DxColumn>
-          <DxColumn
-            :width="180"
-            data-field="SURE"
-            caption="Süre (sn)"
-            :allow-editing="false"
-            format="#,##0.##"
-            data-type="number"
-          ></DxColumn>
-          <DxColumn
-            :width="180"
-            data-field="ADET"
-            caption="Adet"
-            :allow-editing="false"
-            data-type="number"
-          ></DxColumn>
-          <DxColumn
-            :width="180"
-            data-field="TOPLAMADET"
-            caption="Toplam Adet"
-            :allow-editing="false"
-            data-type="number"
-          ></DxColumn>
+          <DxColumn :width="180" data-field="ZAMAN" caption="Zaman" :allow-editing="false" data-type="date"
+            format="dd/MM/yyyy HH:mm:ss"></DxColumn>
+          <DxColumn :width="180" data-field="SURE" caption="Süre (sn)" :allow-editing="false" format="#,##0.##"
+            data-type="number"></DxColumn>
+          <DxColumn :width="180" data-field="ADET" caption="Adet" :allow-editing="false" data-type="number"></DxColumn>
+          <DxColumn :width="180" data-field="TOPLAMADET" caption="Toplam Adet" :allow-editing="false"
+            data-type="number"></DxColumn>
         </DxDataGrid>
       </div>
     </div>
@@ -147,73 +97,32 @@
       </div>
       <div class="vx-row">
         <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="detaySource"
-            :show-borders="true"
-            :show-row-lines="true"
-            :remote-operations="false"
-            :column-min-width="140"
-            :row-alternation-enabled="true"
-            :allow-column-reordering="false"
-            :allow-column-resizing="false"
-            height="60vh"
-          >
-            <DxEditing
-              :allow-updating="false"
-              :allow-adding="false"
-              mode="cell"
-              :allow-deleting="false"
-            />
+          <DxDataGrid :data-source="detaySource" :show-borders="true" :show-row-lines="true" :remote-operations="false"
+            :column-min-width="140" :row-alternation-enabled="true" :allow-column-reordering="false"
+            :allow-column-resizing="false" height="60vh">
+            <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false" />
 
             <DxPaging :enabled="true" />
             <DxHeaderFilter :visible="true" />
             <DxFilterRow :visible="true" />
-            <DxPager
-              :show-page-size-selector="true"
-              :allowed-page-sizes="pageSizes"
-              :show-info="true"
-            />
+            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
             <DxColumn :width="40" data-field="ID" caption="ID" :visible="false" />
 
             <DxColumnFixing :enabled="true" />
             <DxColumn :width="150" data-field="JOBNO" caption="İş Emri" :allow-editing="false" />
-            <DxColumn
-              :width="90"
-              data-field="ANA_URUN_KODU"
-              caption="Ürün Kod"
-              :allow-editing="false"
-            />
-            <DxColumn
-              :width="300"
-              data-field="ANA_URUN_ACIK"
-              caption="Ürün Ad"
-              :allow-editing="false"
-            />
+            <DxColumn :width="90" data-field="ANA_URUN_KODU" caption="Ürün Kod" :allow-editing="false" />
+            <DxColumn :width="300" data-field="ANA_URUN_ACIK" caption="Ürün Ad" :allow-editing="false" />
 
-            <DxColumn
-              data-field="IS_EMRI_MIKTARI"
-              caption="İş Emri Miktarı"
-              :allow-editing="false"
-              data-type="number"
-            ></DxColumn>
+            <DxColumn data-field="IS_EMRI_MIKTARI" caption="İş Emri Miktarı" :allow-editing="false" data-type="number">
+            </DxColumn>
 
-            <DxColumn
-              caption="İşlem"
-              :width="120"
-              alignment="right"
-              :fixed="true"
-              fixedPosition="right"
-              cell-template="settingTemplate"
-            />
+            <DxColumn caption="İşlem" :width="120" alignment="right" :fixed="true" fixedPosition="right"
+              cell-template="settingTemplate" />
             <template #settingTemplate="{ data }">
               <div class="vx-row">
                 <div class="vx-col w-full">
-                  <vs-button
-                    class="w-full"
-                    color="danger"
-                    size="small"
-                    @click="isEmriniDegis(data.data)"
-                  >İş Emrine Bağla</vs-button>
+                  <vs-button class="w-full" color="danger" size="small" @click="isEmriniDegis(data.data)">İş Emrine
+                    Bağla</vs-button>
                 </div>
               </div>
             </template>
@@ -311,7 +220,7 @@ export default {
       Aralik: "tumu"
     };
   },
-  created() {},
+  created() { },
   watch: {
     tezgahObject() {
       if (this.tezgahObject != null) {
@@ -449,6 +358,7 @@ export default {
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(response => {
+
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -499,4 +409,3 @@ export default {
   }
 };
 </script>
-

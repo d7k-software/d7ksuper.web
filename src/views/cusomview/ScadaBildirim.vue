@@ -1,7 +1,7 @@
 <template>
   <div id="div-with-loading" class="vs-con-loading__container h-2/3">
     <div class="flex w-full justify-center mb-8">
-      <h2 class="text-primary" v-if="getType !== 'plc'">
+      <h2 class="text-primary" v-if="getType !== 'plc' && getType !== 'stop'">
         {{
           getType == "section"
             ? "Bölümler"
@@ -16,7 +16,7 @@
                     : ""
         }}
       </h2>
-      <div class="flex w-3/5 justify-around items-center" v-else>
+      <div class="flex w-3/5 justify-around items-center" v-if="getType == 'plc'">
         <div class="flex flex-col text-center">
           <h2 style="width: 300px;">
             <b>
@@ -34,6 +34,12 @@
           </b>
           Vardiyası
         </h2>
+      </div>
+      <div v-if="getType == 'stop'">
+        <h4 class>
+          <b>Tezgah Kodu:</b>
+          {{ getSelectedStand }}
+        </h4>
       </div>
       <div style="
           border-radius: 20px;
@@ -829,7 +835,7 @@ export default {
       scanBarcode: scanBarcode,
       nedendurdu: nedendurdu,
       settingsSvg: settingsSvg,
-      isShift: false,
+      isShift: true,
       isAuto: false,
       runType: "Vardiya",
       autoInterval: null,

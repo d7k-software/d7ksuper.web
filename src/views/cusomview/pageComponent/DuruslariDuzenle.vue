@@ -4,13 +4,12 @@
       <div class="vx-col w-full sm:w-3/12">
         <vs-button color="danger" class="w-full" @click="durusBildirPopup()">Duruş Bildir</vs-button>
       </div>
-      <div class="vx-col w-full sm:w-6/12" style="text-align:center">
-        <vs-card>
-          <h4 class>
-            <b>Tezgah Kodu:</b>
-            {{ tezgahKod}}
-          </h4>
-        </vs-card>
+      <div class="vx-col w-full sm:w-6/12 items-center justify-center flex" style="text-align:center">
+
+        <vs-radio v-model="queryType" vs-value="1">Tezgahın Tüm Duruşlarını Getir</vs-radio>
+        <vs-radio class="pl-3" v-model="queryType" vs-value="2">Çalışan İş Emrinin Duruşlarını Getir</vs-radio>
+        <vs-radio class="pl-3" v-model="queryType" vs-value="3">Çalışan Vardiyanın Duruşlarını Getir</vs-radio>
+
       </div>
       <div class="vx-col w-full sm:w-3/12">
         <vs-button color="success" class="w-full" @click="tezgahKodListele()">Duruşları Getir</vs-button>
@@ -19,64 +18,32 @@
 
     <div class="vx-row">
       <div class="vx-col w-full">
-        <DxDataGrid
-          id="gridContainer"
-          :data-source="dataSource"
-          :show-borders="true"
-          :show-row-lines="true"
-          :remote-operations="false"
-          :column-min-width="50"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="false"
-          :allow-column-resizing="false"
-          @selection-changed="onSelectionChanged"
-          height="60vh"
-        >
-          <DxEditing
-            :allow-updating="false"
-            :allow-adding="false"
-            mode="cell"
-            :allow-deleting="false"
-          />
+        <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :show-row-lines="true"
+          :remote-operations="false" :column-min-width="50" :row-alternation-enabled="true"
+          :allow-column-reordering="false" :allow-column-resizing="false" @selection-changed="onSelectionChanged"
+          height="60vh">
+          <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false" />
           <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
           <DxPaging :enabled="true" />
           <DxHeaderFilter :visible="false" />
           <DxFilterRow :visible="true" />
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
           <DxColumnFixing :enabled="true" />
 
           <DxColumn data-field="TEZGAH" caption="Tezgah" :allow-editing="false" />
           <DxColumn data-field="IS_EMRI_NO" caption="İş Emri" :allow-editing="false" />
+          <DxColumn data-field="VARDIYA" caption="Vardiya" :allow-editing="false" />
 
           <DxColumn :width="120" data-field="STATU" caption="Durum" :allow-editing="false" />
-          <DxColumn
-            :width="180"
-            data-field="ZAMAN"
-            caption="Zaman"
-            :allow-editing="false"
-            data-type="date"
-            format="dd/MM/yyyy HH:mm:ss"
-          ></DxColumn>
-          <DxColumn
-            :width="180"
-            data-field="SURE"
-            caption="Süre (sn)"
-            :allow-editing="false"
-            format="#,##0.##"
-            data-type="number"
-          ></DxColumn>
-          <DxColumn
-            :width="180"
-            data-field="DURSEBEPKOD"
-            caption="Duruş Kod"
-            :allow-editing="false"
-          />
+          <DxColumn :width="180" data-field="ZAMAN" caption="Zaman" :allow-editing="false" data-type="date"
+            format="dd/MM/yyyy HH:mm:ss"></DxColumn>
+          <!-- <DxColumn :width="180" data-field="SURE" caption="Süre (sn)" :allow-editing="false" format="#,##0.##"
+            data-type="number"></DxColumn> -->
+          <DxColumn :width="180" data-field="DAKIKA" caption="Süre (dk)" :allow-editing="false" format="#,##0.##"
+            data-type="number"></DxColumn>
+          <DxColumn :width="180" data-field="DURSEBEPKOD" caption="Duruş Kod" :allow-editing="false" />
           <DxColumn :width="220" data-field="DURSEBEPAD" caption="Duruş Ad" :allow-editing="false" />
         </DxDataGrid>
       </div>
@@ -90,46 +57,23 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-select
-            label="Duruş Tipi"
-            autocomplete
-            class="selectExample w-full"
-            v-model="seciliDurusTip"
-            @change="durusTipSec()"
-          >
-            <vs-select-item
-              :value="durustip"
-              :text="durustip"
-              v-for="durustip in durusTipleri"
-              :key="durustip"
-            />
+          <vs-select label="Duruş Tipi" autocomplete class="selectExample w-full" v-model="seciliDurusTip"
+            @change="durusTipSec()">
+            <vs-select-item :value="durustip" :text="durustip" v-for="durustip in durusTipleri" :key="durustip" />
           </vs-select>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-select
-            :disabled="durusAdimlar.length==0"
-            label="Duruş Nedeni"
-            autocomplete
-            class="selectExample w-full"
-            v-model="secilidurus"
-          >
-            <vs-select-item
-              :value="adimlar"
-              :text="adimlar.DURSEBEPAD"
-              v-for="adimlar in durusAdimlar"
-              :key="adimlar.DURSEBEPKOD"
-            />
+          <vs-select :disabled="durusAdimlar.length == 0" label="Duruş Nedeni" autocomplete class="selectExample w-full"
+            v-model="secilidurus">
+            <vs-select-item :value="adimlar" :text="adimlar.DURSEBEPAD" v-for="adimlar in durusAdimlar"
+              :key="adimlar.DURSEBEPKOD" />
           </vs-select>
         </div>
       </div>
       <div class="vx-row mt-6">
         <div class="vx-col w-full sm:w-1/3"></div>
         <div class="vx-col w-full sm:w-1/3">
-          <vs-button
-            color="danger"
-            class="w-full mt-5"
-            @click="durusSecGonder()"
-          >Seçili Duruşları Kaydet</vs-button>
+          <vs-button color="danger" class="w-full mt-5" @click="durusSecGonder()">Seçili Duruşları Kaydet</vs-button>
         </div>
         <div class="vx-col w-full sm:w-1/3"></div>
       </div>
@@ -160,6 +104,7 @@ import "vue2-datepicker/index.css";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import notify from "devextreme/ui/notify";
+import { mapGetters } from "vuex";
 export default {
   components: {
     DxSelection,
@@ -194,7 +139,7 @@ export default {
         })
       }),
       selectedRows: [],
-
+      queryType: 1,
       durusTipleri: [],
       seciliDurusTip: null,
       durusAdimlar: [],
@@ -212,6 +157,15 @@ export default {
     tezgahKod() {
       this.tezgahKodListele();
     }
+  },
+  computed: {
+    ...mapGetters("scadaBildirimStore", [
+
+      "getSelectedBarcode",
+
+      "getShiftName",
+
+    ]),
   },
   methods: {
     async durusSecGonder() {
@@ -296,6 +250,9 @@ export default {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.tezgahKod,
+        metin2: this.getSelectedBarcode,
+        metin3: this.getShiftName,
+        metin4: this.queryType.toString(),
         queryKey: "TezgahinDuruslariniGetirDuzenle"
       };
 
@@ -359,5 +316,3 @@ export default {
   }
 };
 </script>
-
- 
