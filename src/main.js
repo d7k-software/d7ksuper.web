@@ -45,7 +45,6 @@ const options = {
 };
 
 Vue.use(VueHtmlToPaper, options);
-
 Vue.use(Vuesax);
 
 import Autocomplete from "v-autocomplete";

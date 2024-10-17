@@ -135,24 +135,32 @@
         getType !== 'stop' &&
         getType !== 'productionMove'
       " :key="'stand'">
+
         <div
           class="vx-col w-full sm:w-1/2 md:w-1/2 lg:w-1/4 xl:w-1/4 mb-base items-center justify-center onCard cursor-pointer flex"
           v-for="(stand, index) in getStand" :key="index" @click="selectStand(stand)" :style="{
             minHeight: '250px',
-            boxShadow: '0px 0px 5px 1px #88888887',
+            boxShadow: getShadowColor(getStandStats(stand.TEZGAH_KOD).statu),
             borderRadius: '10px',
             transition: 'all ease 0.3s',
             position: 'relative',
           }">
+
           <div :style="{
             position: 'absolute',
             top: '10px',
             right: '10px',
-            width: '15px',
-            height: '15px',
-            backgroundColor: getStandStats(stand.TEZGAH_KOD).statu == 'U' ? 'rgba(10, 255, 10, 0.56)' : getStandStats(stand.TEZGAH_KOD).statu == 'D' ? 'rgba(255, 0, 0, 0.56)' : 'gray',
+            width: '70px',
+            height: '70px',
             borderRadius: '50%'
-          }"></div>
+          }">
+            <Lottie :options="animationOptions" v-on:animCreated="handleAnimation"
+              v-if="getStandStats(stand.TEZGAH_KOD).statu == 'U'" />
+            <img v-if="getStandStats(stand.TEZGAH_KOD).statu == 'G'" :src="stopedGearSvg" alt=""
+              style="object-fit: contain;width: 70px;">
+            <img v-if="getStandStats(stand.TEZGAH_KOD).statu == 'D'" :src="stopGearSvg" alt=""
+              style="object-fit: contain;width: 70px;">
+          </div>
           <div>
             <table>
               <tr>
@@ -164,7 +172,8 @@
                 <td class="text-primary">{{ stand.TEZGAH_AD }}</td>
               </tr>
               <tr>
-                <td class="text-center">Adet : {{ getStandStats(stand.TEZGAH_KOD).adet }}</td>
+                <td class="text-center">Miktar : {{ new
+                  Intl.NumberFormat("tr-TR").format(getStandStats(stand.TEZGAH_KOD).adet) }}</td>
               </tr>
             </table>
           </div>
@@ -821,6 +830,12 @@ import DuruslariDuzenle from "./pageComponent/DuruslariDuzenle.vue";
 import UretimHareketleri from "./pageComponent/UretimHareketleri.vue";
 import settingsSvg from "@/assets/images/settings.svg"
 import resetSvg from "@/assets/images/reset.svg"
+import animationData from "@/assets/js/gear.json"
+import Lottie from 'vue-lottie/src/lottie.vue'
+import stopGearSvg from "@/assets/images/stopGear.svg"
+import stopedGearSvg from "@/assets/images/stopedGear.svg"
+
+
 
 export default {
   components: {
@@ -831,6 +846,7 @@ export default {
     BarcodeCamera,
     DuruslariDuzenle,
     UretimHareketleri,
+    Lottie
   },
   filters: {
     k_formatter(value) {
@@ -870,8 +886,13 @@ export default {
       runType: "Vardiya",
       autoInterval: null,
       resetSvg: resetSvg,
+      stopGearSvg: stopGearSvg,
       butonyetkiBilgisi: null,
-      plcBuzzer: false
+      plcBuzzer: false,
+      stopedGearSvg: stopedGearSvg,
+      animationOptions: {
+        animationData: animationData
+      }
     };
   },
   async mounted() {
@@ -906,7 +927,19 @@ export default {
     this.$store.dispatch("signalRStore/stopListeningPlc");
   },
   computed: {
-
+    getShadowColor() {
+      return (statu) => {
+        if (statu == 'U') {
+          return '0px 0px 5px 1px green'
+        }
+        else if (statu == 'D') {
+          return '0px 0px 5px 1px red'
+        }
+        else {
+          return '0px 0px 5px 1px gray'
+        }
+      }
+    },
     tezgahObject() {
       return {
         TezgahKod: this.getSelectedStand,
@@ -972,6 +1005,12 @@ export default {
     }),
   },
   methods: {
+    handleAnimation: function (anim) {
+      this.anim = anim;
+    },
+    stop: function () {
+      this.anim.stop();
+    },
     getStandStats(tezgahKod) {
 
       return this.getAllStands.find((stand) => stand.tezgahKod == tezgahKod)
