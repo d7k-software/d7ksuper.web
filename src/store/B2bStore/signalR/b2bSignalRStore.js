@@ -251,7 +251,7 @@ export default {
             userId: state.userId,
           };
           customerSupport
-            .invoke(state.key.CreateTicket, ticket)
+            .invoke(state.key.CreateTicket, ticket, false)
             .then((data) => {
               state.ticket = data;
               dispatch("joinGroup");

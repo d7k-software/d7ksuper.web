@@ -7,23 +7,14 @@
 
     <vs-dropdown vs-custom-content vs-trigger-click class="cursor-pointer">
       <div class="con-img ml-3">
-        <img
-          key="onlineImg"
-          :src="activeUserInfo.profileImgUrl"
-          alt="user-img"
-          width="40"
-          height="40"
-          class="rounded-full shadow-md cursor-pointer block"
-        />
+        <img key="onlineImg" :src="activeUserInfo.profileImgUrl" alt="user-img" width="40" height="40"
+          class="rounded-full shadow-md cursor-pointer block" />
       </div>
 
       <vs-dropdown-menu class="vx-navbar-dropdown">
         <ul style="min-width: 9rem">
-          <li
-            class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white"
-            @click="profileView()"
-            v-if="!$platformSettings('PROFILE')"
-          >
+          <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white" @click="profileView()"
+            v-if="$platformSettings('PROFILE')">
             <feather-icon icon="UserIcon" svgClasses="w-4 h-4" />
             <span class="ml-2">Profil</span>
           </li>
@@ -50,10 +41,7 @@
 
           <vs-divider class="m-1" />
 
-          <li
-            class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white"
-            @click="logout"
-          >
+          <li class="flex py-2 px-4 cursor-pointer hover:bg-primary hover:text-white" @click="logout">
             <feather-icon icon="LogOutIcon" svgClasses="w-4 h-4" />
             <span class="ml-2">Çıkış Yap</span>
           </li>
@@ -89,11 +77,11 @@ export default {
       localStorage.removeItem("secilenFirmaKeyi");
       localStorage.removeItem("isAgent");
       localStorage.removeItem("D7kB2bMenus");
-      this.$router.push("/pages/login").catch(() => {});
+      this.$router.push("/pages/login").catch(() => { });
       this.$store.dispatch("signalRStore/resetState");
     },
     profileView() {
-      this.$router.push("/system/system_profile").catch(() => {});
+      this.$router.push("/system/system_profile").catch(() => { });
     },
   },
 };

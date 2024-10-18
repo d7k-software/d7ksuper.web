@@ -21,9 +21,10 @@
           caption="Müşteri" />
 
         <template v-for="(element, index) in elementsList">
-          <DxColumn :key="index" data-field="element" :cell-template="getCellTemplate(element.id, 'elements')"
-            :caption="element.elementKey" />
+          <DxColumn :key="index" :data-field="element.key"
+            :cell-template="getCellTemplate(element.id, 'elements', element)" :caption="element.elementKey" />
         </template>
+
 
         <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
       </DxDataGrid>
@@ -80,13 +81,13 @@
           </div>
           <div class="d-flex gap-3 mt-3">
             <div>
-              <vs-radio v-model="params" vs-value="true">Aktif Parametre</vs-radio>
-              <vs-radio class="ml-3" v-model="params" vs-value="false">Pasif Parametre</vs-radio>
-            </div>
-          </div>
-          <div class="d-flex gap-3 mt-3" v-if="params == 'true'">
-            <div>
-              <vs-input class="inputx" placeholder="Parametre Değerini Giriniz" v-model="paramsValue" />
+              <!-- <vs-radio v-model="elementRequestQueryAdd.params" :vs-value="true">Aktif Parametre</vs-radio>
+              <vs-radio class="ml-3" v-model="elementRequestQueryAdd.params" :vs-value="false">Pasif
+                Parametre</vs-radio> -->
+              <vs-switch v-model="elementRequestQueryAdd.parametre" style="width: 90px">
+                <template #off> Pasif Parametre</template>
+                <template #on> Aktif Parametre</template>
+              </vs-switch>
             </div>
           </div>
         </div>
@@ -94,12 +95,13 @@
       </vs-popup>
       <!-- add element modal -->
     </vx-card>
-    <!-- <vs-prompt @cancel="val = ''" @accept="acceptAlert" @close="close" :active.sync="activePrompt">
+    <vs-prompt @cancel="val = ''" @accept="acceptAlert" @close="close" :active.sync="activePrompt" accept-text="Tamam"
+      cancel-text="Vazgeç" title="Parametre Gir">
       <div class="con-exemple-prompt">
-        <span>Enter the security code</span>
+        <span>Element Parametresini Giriniz</span>
         <vs-input placeholder="Code" vs-placeholder="Code" v-model="val" class="mt-3 w-full" />
       </div>
-    </vs-prompt> -->
+    </vs-prompt>
   </div>
 </template>
 
@@ -184,15 +186,21 @@ export default {
         caption: "",
         elementKey: "",
         statu: true,
-
-      }, params: "false",
+        parametre: false,
+      },
       detailsQueryPopup: false,
       addElementQueryPopup: false,
       addPlatformQueryPopup: false,
       popupDeleteQueries: false,
       themeSelect: "github",
-      acceptAlert: false,
-      paramsValue: ""
+      activePrompt: false,
+      activePrompt2: false,
+      val: '',
+      valMultipe: {
+        value1: '',
+      },
+      paramsValue: "",
+      platformId: null, elementId: null, mapId: 0, checked: null, parametre: null
     };
   },
   metaInfo() {
@@ -201,66 +209,115 @@ export default {
     };
   },
   methods: {
-    async mappgingHandle(platformId, elementId, mapId, checked) {
-      this.acceptAlert = true
+    async acceptAlert() {
+      if (this.checked) {
+        // add mapping
+        const response = await this.$http.post(
+          "v2/Element/AddPlatformsElementsMappings",
+          { platformId: this.platformId, platformElementId: this.elementId, param: this.val }
+        );
+        if (response.data) {
+          notify("Kaydedildi!", "success", 2500);
+          this.getList();
+        } else {
+          notify("Hata!", "danger", 2500);
+        }
+      }
 
-      // this.$vs.loading();
-      // if (checked) {
-      //   // add mapping
-      //   const response = await this.$http.post(
-      //     "v2/Element/AddPlatformsElementsMappings",
-      //     { platformId: platformId, platformElementId: elementId }
-      //   );
-      //   if (response.data) {
-      //     notify("Kaydedildi!", "success", 2500);
-      //   } else {
-      //     notify("Hata!", "danger", 2500);
-      //   }
-      // } else {
-      //   // delete mapping
-      //   if (mapId != 0) {
-      //     const response = await this.$http.get(
-      //       `v2/Element/PEMapRemove?mapId=${mapId}`
-      //     );
-      //     if (response.data.data) {
-      //       notify("Kaydedildi!", "success", 2500);
-      //     } else {
-      //       notify("Hata!", "danger", 2500);
-      //     }
-      //   }
-      // }
-      this.$vs.loading.close();
     },
-    getCellTemplate(listElementId, type, mapId = 0) {
+    close() {
+      this.$vs.notify({
+        color: 'danger',
+        title: 'Kapatıldı',
+        text: 'Element Eklenmeden kapatıldı'
+      })
+      this.getList();
+    },
+    clearValMultiple() {
+      this.valMultipe.value1 = "";
+    },
+    async mappgingHandle() {
+      if (this.parametre && this.checked) {
+        const response = await this.$http.post(
+          "v2/Element/AddPlatformsElementsMappings",
+          { platformId: this.platformId, platformElementId: this.elementId, param: this.val }
+        );
+        if (response.data) {
+          notify("Kaydedildi!", "success", 2500);
+        } else {
+          notify("Hata!", "danger", 2500);
+        }
+      } else {
+        this.$vs.loading();
+        if (this.checked) {
+          // add mapping
+          const response = await this.$http.post(
+            "v2/Element/AddPlatformsElementsMappings",
+            { platformId: this.platformId, platformElementId: this.elementId }
+          );
+          if (response.data) {
+            notify("Kaydedildi!", "success", 2500);
+            this.getList();
+          } else {
+            notify("Hata!", "danger", 2500);
+          }
+        } else {
+          // delete mapping
+          if (this.mapId != 0) {
+            const response = await this.$http.get(
+              `v2/Element/PEMapRemove?mapId=${this.mapId}`
+            );
+            if (response.data.data) {
+              notify("Kaydedildi!", "success", 2500);
+              this.getList();
+
+            } else {
+              notify("Hata!", "danger", 2500);
+            }
+          }
+        }
+        this.$vs.loading.close();
+      }
+    },
+    getCellTemplate(listElementId, type, element, mapId = 0) {
       switch (type) {
         case "elements":
           return (cellElement, cellInfo) => {
             const currentPlatformRowData = cellInfo.data;
+            if (currentPlatformRowData.id !== 0) {
+              const div = document.createElement("div");
+              div.classList.add("text-center");
 
-            const div = document.createElement("div");
-            div.classList.add("text-center");
-
-            const plaformtElementMap = this.platformsElementsMappingsCheck(
-              currentPlatformRowData.id,
-              listElementId
-            );
-
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.checked = !!plaformtElementMap;
-            checkbox.addEventListener("click", (e) => {
-              this.mappgingHandle(
+              const plaformtElementMap = this.platformsElementsMappingsCheck(
                 currentPlatformRowData.id,
-                listElementId,
-                plaformtElementMap ? plaformtElementMap.id : 0,
-                e.target.checked
+                listElementId
               );
-            });
 
-            div.appendChild(checkbox);
+              const checkbox = document.createElement("input");
+              checkbox.type = "checkbox";
+              checkbox.checked = !!plaformtElementMap;
+              checkbox.addEventListener("click", (e) => {
+                this.platformId = currentPlatformRowData.id;
+                this.elementId = listElementId;
+                this.mapId = plaformtElementMap ? plaformtElementMap.id : 0;
+                this.checked = e.target.checked;
+                this.parametre = element.parametre
+                if (!element.parametre || this.checked == false) {
+                  this.mappgingHandle();
+                } else {
+                  this.val = '';
+                  this.activePrompt = true;
+                }
+              });
 
-            cellElement.innerHTML = "";
-            cellElement.appendChild(div);
+              div.appendChild(checkbox);
+
+              cellElement.innerHTML = "";
+              cellElement.appendChild(div);
+            }
+            else {
+              cellElement.innerHTML = element.caption;
+            }
           };
 
         case "customer":
@@ -298,7 +355,16 @@ export default {
       this.elementsList = data2;
 
       const { data: data3 } = await this.$http.get("v2/Element/GetPlatforms");
+
       this.platformsList = data3;
+      this.platformsList.unshift({
+        autoLogin: false,
+        caption: "",
+        customer: null,
+        customerId: null,
+        id: 0,
+        platformKey: "panel.d7ksuper.com"
+      });
 
       this.$vs.loading.close();
     },

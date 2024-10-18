@@ -20,7 +20,7 @@ export default {
       const mainPage = state.platformSettings.find((settings) => {
         return settings.elementKey == "ANASAYFA";
       });
-      return mainPage ? mainPage.caption : null;
+      return mainPage ? mainPage.param : null;
     },
   },
   actions: {
