@@ -310,10 +310,12 @@ export default {
         codeList,
         checkAuth,
         selectedCustomer,
+        selectedKdv,
       } = payload;
       const jsonValue = {
         KARTTIPI: selectedCardType,
         BIRIMTIPI: selectedUnitType,
+        KDV: selectedKdv,
         ADET: howMany,
         GRUPKODLARI: context.state.groupList,
         STOKKODLARI: codeList,

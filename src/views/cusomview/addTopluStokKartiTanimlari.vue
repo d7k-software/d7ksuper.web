@@ -1,134 +1,59 @@
 <template>
   <div>
-    <vs-button
-      color="warning"
-      type="gradient"
-      class="w-full mb-3"
-      @click="resetAllData"
-      >Temizle</vs-button
-    >
-    <vx-card
-      :card-background="cardBackground"
-      :content-color="contentColor"
-      title="Toplu Stok Kartı Oluştur"
-      title-color="primary"
-      class="mb-5"
-    >
+    <vs-button color="warning" type="gradient" class="w-full mb-3" @click="resetAllData">Temizle</vs-button>
+    <vx-card :card-background="cardBackground" :content-color="contentColor" title="Toplu Stok Kartı Oluştur"
+      title-color="primary" class="mb-5">
       <div class="vx-col w-full mb-5">
         <label>Materyal Tipi</label>
-        <vs-select
-          autocomplete
-          v-model="materialName"
-          class="w-full select-large mt-5"
-          color="primary"
-          :disabled="materialName"
-          @change="(selectedValue) => selectedGroup(selectedValue)"
-        >
-          <vs-select-item
-            :key="stokKart.TRNUM"
-            :value="stokKart"
-            :text="stokKart.KOD + ' - ' + stokKart.AD"
-            v-for="stokKart in materialList"
-            class="w-full"
-          />
+        <vs-select autocomplete v-model="materialName" class="w-full select-large mt-5" color="primary"
+          :disabled="materialName" @change="(selectedValue) => selectedGroup(selectedValue)">
+          <vs-select-item :key="stokKart.TRNUM" :value="stokKart" :text="stokKart.KOD + ' - ' + stokKart.AD"
+            v-for="stokKart in materialList" class="w-full" />
         </vs-select>
       </div>
     </vx-card>
     <transition name="slide-fade">
       <transition-group name="slide-fade" v-if="childMaterialList.length > 0">
-        <vx-card
-          :content-color="contentColor"
-          :card-background="cardBackground"
-          title-color="primary"
-          class="mb-5"
-          v-for="(childMaterial, index) in childMaterialList"
-          :key="'childTest' + index"
-        >
+        <vx-card :content-color="contentColor" :card-background="cardBackground" title-color="primary" class="mb-5"
+          v-for="(childMaterial, index) in childMaterialList" :key="'childTest' + index">
           <div class="vx-col w-full mb-5">
-            <vs-select
-              autocomplete
-              v-model="selectedMaterials[index]"
-              :class="['w-full', 'select-large', 'mt-5']"
-              color="primary"
-              @change="
-                (selectedValue) => handleSelectChange(selectedValue, index)
-              "
-              :disabled="selectedMaterials[index]"
-            >
-              <vs-select-item
-                :key="index"
-                :value="material"
-                :text="material.KOD + ' - ' + material.AD"
-                v-for="(material, index) in childMaterial"
-                class="w-full"
-              />
+            <vs-select autocomplete v-model="selectedMaterials[index]" :class="['w-full', 'select-large', 'mt-5']"
+              color="primary" @change="(selectedValue) => handleSelectChange(selectedValue, index)
+                " :disabled="selectedMaterials[index]">
+              <vs-select-item :key="index" :value="material" :text="material.KOD + ' - ' + material.AD"
+                v-for="(material, index) in childMaterial" class="w-full" />
             </vs-select>
           </div>
         </vx-card>
       </transition-group>
     </transition>
     <transition name="slide-fade">
-      <vx-card
-        title-color="primary"
-        class="mb-5"
-        title="Birim Ve Kart Tipi Seç"
-        v-if="unitType.length > 0"
-      >
+      <vx-card title-color="primary" class="mb-5" title="Birim Ve Kart Tipi Seç" v-if="unitType.length > 0">
         <div class="cardAndUnit">
           <div>
-            <vs-select
-              autocomplete
-              label="Birim Tipi"
-              v-model="selectedUnitType"
-              color="primary"
-            >
-              <vs-select-item
-                :key="index"
-                :value="unit.KOD"
-                :text="unit.AD"
-                v-for="(unit, index) in unitType"
-              />
+            <vs-select autocomplete label="Birim Tipi" v-model="selectedUnitType" color="primary">
+              <vs-select-item :key="index" :value="unit.KOD" :text="unit.AD" v-for="(unit, index) in unitType" />
             </vs-select>
           </div>
           <div>
-            <vs-select
-              autocomplete
-              label="Kart Tipi"
-              v-model="selectedCardType"
-              color="primary"
-            >
-              <vs-select-item
-                :key="index"
-                :value="card.KOD"
-                :text="card.AD"
-                v-for="(card, index) in cardType"
-              />
+            <vs-select autocomplete label="Kart Tipi" v-model="selectedCardType" color="primary">
+              <vs-select-item :key="index" :value="card.KOD" :text="card.AD" v-for="(card, index) in cardType" />
             </vs-select>
+          </div>
+          <div>
+            <vs-input type="number" label="KDV Oranı" v-model="selectedKdv" />
           </div>
         </div>
       </vx-card>
     </transition>
     <transition name="slide-fade">
-      <vx-card
-        title-color="primary"
-        class="mb-5"
-        title="Müşteri Seç"
-        v-if="checkAuth && isStop && selectedCardType && selectedUnitType"
-      >
+      <vx-card title-color="primary" class="mb-5" title="Müşteri Seç"
+        v-if="checkAuth && isStop && selectedCardType && selectedUnitType">
         <div class="cardAndUnit">
           <div class="w-full">
-            <vs-select
-              autocomplete
-              v-model="selectedCustomer"
-              color="primary w-50"
-              class="w-full"
-            >
-              <vs-select-item
-                :key="index"
-                :value="unit"
-                :text="unit.KOD + ' - ' + unit.AD"
-                v-for="(unit, index) in customerList"
-              />
+            <vs-select autocomplete v-model="selectedCustomer" color="primary w-50" class="w-full">
+              <vs-select-item :key="index" :value="unit" :text="unit.KOD + ' - ' + unit.AD"
+                v-for="(unit, index) in customerList" />
             </vs-select>
           </div>
         </div>
@@ -136,41 +61,23 @@
     </transition>
     <transition name="slide-fade">
       <div>
-        <vs-input-number
-          v-model="howMany"
-          :min="1"
-          v-if="
-            isStop &&
-            selectedCardType &&
-            selectedUnitType &&
-            ((checkAuth && selectedCustomer) || checkAuth == false)
-          "
-          label="Üretilecek Stok Kodu adedi:"
-          style="justify-content: flex-start; margin: 2vw 0px"
-        />
-      </div>
-    </transition>
-    <transition name="slide-fade">
-      <vs-button
-        color="primary"
-        type="filled"
-        class="mb-5"
-        @click="sendData"
-        v-if="
+        <vs-input-number v-model="howMany" :min="1" v-if="
           isStop &&
           selectedCardType &&
           selectedUnitType &&
           ((checkAuth && selectedCustomer) || checkAuth == false)
-        "
-        >Stok Kodu Oluştur</vs-button
-      >
+        " label="Üretilecek Stok Kodu adedi:" style="justify-content: flex-start; margin: 2vw 0px" />
+      </div>
     </transition>
-    <vx-card
-      title="Stok Kodu İsimlendir"
-      title-color="primary"
-      class="mb-5"
-      v-if="localeCodeList.length > 0"
-    >
+    <transition name="slide-fade">
+      <vs-button color="primary" type="filled" class="mb-5" @click="sendData" v-if="
+        isStop &&
+        selectedCardType &&
+        selectedUnitType &&
+        ((checkAuth && selectedCustomer) || checkAuth == false)
+      ">Stok Kodu Oluştur</vs-button>
+    </transition>
+    <vx-card title="Stok Kodu İsimlendir" title-color="primary" class="mb-5" v-if="localeCodeList.length > 0">
       <vs-table :data="localeCodeList">
         <template slot="thead">
           <vs-th>Stok Kodu</vs-th>
@@ -184,24 +91,12 @@
           <vs-tr :key="indextr" v-for="(tr, indextr) in data">
             <vs-td :data="tr.kod">{{ tr.kod }}</vs-td>
             <vs-td :data="tr.ad">
-              <input
-                type="text"
-                placeholder="Ad Giriniz"
-                v-model="tr.ad"
-                class="tableInput"
-                :ref="'ad' + indextr"
-                @keyup.enter="pressEnter('ad' + indextr)"
-              />
+              <input type="text" placeholder="Ad Giriniz" v-model="tr.ad" class="tableInput" :ref="'ad' + indextr"
+                @keyup.enter="pressEnter('ad' + indextr)" />
             </vs-td>
             <vs-td :data="tr.aciklama" class="aciklama">
-              <input
-                type="text"
-                placeholder="Açıklama Giriniz"
-                v-model="tr.aciklama"
-                class="tableInput"
-                :ref="'aciklama' + indextr"
-                @keyup.enter="pressEnter('aciklama' + indextr)"
-              />
+              <input type="text" placeholder="Açıklama Giriniz" v-model="tr.aciklama" class="tableInput"
+                :ref="'aciklama' + indextr" @keyup.enter="pressEnter('aciklama' + indextr)" />
 
               <!-- <template slot="edit">
                 <vs-input
@@ -211,53 +106,36 @@
               </template>-->
             </vs-td>
             <vs-td :data="tr.aciklama" class="aciklama">
-              <input
-                type="text"
-                placeholder="İngilizce Ad"
-                v-model="tr.reftext01"
-                class="tableInput"
-                :ref="'ingilizce' + indextr"
-                @keyup.enter="pressEnter('ingilizce' + indextr)"
-              />
+              <input type="text" placeholder="İngilizce Ad" v-model="tr.reftext01" class="tableInput"
+                :ref="'ingilizce' + indextr" @keyup.enter="pressEnter('ingilizce' + indextr)" />
             </vs-td>
             <vs-td>
-              <vs-button
-                radius
-                color="danger"
-                type="gradient"
-                icon-pack="feather"
-                icon="icon-trash-2"
-                @click="deleteCode(tr.kod)"
-              ></vs-button>
+              <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-trash-2"
+                @click="deleteCode(tr.kod)"></vs-button>
             </vs-td>
           </vs-tr>
         </template>
       </vs-table>
     </vx-card>
     <transition name="slide-fade">
-      <vs-button
-        :disabled="buttonIsDisabled"
-        color="primary"
-        type="filled"
-        class="mb-5"
-        @click="saveData"
-        v-if="localeCodeList.length > 0"
-        >KAYDET</vs-button
-      >
+      <vs-button :disabled="buttonIsDisabled" color="primary" type="filled" class="mb-5" @click="saveData"
+        v-if="localeCodeList.length > 0">KAYDET</vs-button>
     </transition>
   </div>
 </template>
 
-<style >
+<style>
 .tableInput {
   padding: 6px;
   width: 100%;
   border: none;
 }
+
 .tableInput:focus {
   border: 1px solid rgba(12, 218, 12, 0.485);
   border-radius: 7px;
 }
+
 .aciklama .empty {
   display: none !important;
 }
@@ -272,6 +150,7 @@
   transform: translateY(-30px);
   opacity: 0;
 }
+
 .cardAndUnit {
   display: flex;
   flex-direction: row;
@@ -283,10 +162,12 @@
   display: flex;
   align-items: center;
 }
+
 .btn-drop {
   border-radius: 0px 5px 5px 0px;
   border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
+
 .btnx {
   border-radius: 5px 0px 0px 5px;
 }
@@ -316,6 +197,7 @@ export default {
       selectedMaterials: [],
       materialName: null,
       isDisabled: false,
+      selectedKdv: 0,
     };
   },
   methods: {
@@ -331,7 +213,7 @@ export default {
       await this.$http
         .get(
           "v1/User/GetComponentSettings?Id=" +
-            JSON.parse(localStorage.getItem("UserData")).companies[0].customerId
+          JSON.parse(localStorage.getItem("UserData")).companies[0].customerId
         )
         .then((response) => {
           this.checkAuth = response.data.data.some(
@@ -355,6 +237,7 @@ export default {
         codeList: this.localeCodeList,
         selectedCustomer: this.selectedCustomer,
         checkAuth: this.checkAuth,
+        selectedKdv: this.selectedKdv,
       });
       this.$vs.loading.close();
       this.buttonIsDisabled = false;
