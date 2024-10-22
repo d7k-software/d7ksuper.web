@@ -2861,74 +2861,10 @@ export default {
 
   methods: {
     async vardiyaBitirKontrol() {
-      this.$vs.loading();
-
-      this.kriterler1 = {
-        metin1: this.seciliSatir.JOBNO,
-        queryKey: "OperasyonTamamlaCalisanKontrol"
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            if (satirlar.length == 0) {
-              this.popupVardiyaBitir = true;
-            } else {
-              notify(
-                "İş Emrinde Aktif Çalışan Mevcut..Lütfen Çıkarın..",
-                "error",
-                3000
-              );
-            }
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
+      this.popupVardiyaBitir = true;
     },
     async uretimTamamlandiKontrol() {
-      this.$vs.loading();
-
-      this.kriterler1 = {
-        metin1: this.seciliSatir.JOBNO,
-        queryKey: "OperasyonTamamlaCalisanKontrol"
-      };
-
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
-          this.$vs.loading.close();
-          if (response.status == 200) {
-            var satirlar = JSON.parse(response.data.data.dataJson);
-            if (satirlar.length == 0) {
-              this.uretimBitirPopup = true;
-            } else {
-              notify(
-                "İş Emrinde Aktif Çalışan Mevcut..Lütfen Çıkarın..",
-                "error",
-                3000
-              );
-            }
-          }
-        })
-        .catch(error => {
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center"
-          });
-          this.$vs.loading.close();
-        });
+      this.uretimBitirPopup = true;
     },
     // eski ekran mı kontrolü sonrası iş emri çalışabilecekleri listeleyip açıyor
     async vardiyaBaslatYeniden() {

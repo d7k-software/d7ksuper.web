@@ -1021,7 +1021,7 @@ export default {
           TOPLAMKL: 0,
           TOPLAMKG: 0,
           TOPLAMADET: 0,
-          KDV_ORANI: 10,
+          KDV_ORANI: or.KDV,
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0
         });

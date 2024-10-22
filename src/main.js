@@ -129,7 +129,6 @@ Vue.filter("toCurrency", function (value, paraBirimi) {
   if (typeof value !== "number") {
     return value;
   }
-
   var birim = "";
   if (paraBirimi == "$") {
     birim = "USD";
@@ -147,6 +146,21 @@ Vue.filter("toCurrency", function (value, paraBirimi) {
   });
   return formatter.format(value);
 });
+
+Vue.filter("formatter", function (value) {
+  if (typeof value !== "number") {
+    return value;
+  }
+  // Sayı formatlama işlemi
+  var formatter = new Intl.NumberFormat("tr-TR", {
+    style: "decimal", // "number" yerine "decimal" kullanmalısınız
+    minimumFractionDigits: 2, // Ondalık basamak yok
+    maximumFractionDigits: 2, // İsteğe bağlı: Maksimum 2 ondalık basamak
+  });
+  return formatter.format(value); // Formatlanmış sayıyı döndür
+});
+
+
 Vue.use(VueMeta);
 // Vuex Store
 import store from "./store/store";

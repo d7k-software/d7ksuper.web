@@ -1129,7 +1129,7 @@ export default {
           TRNUM: "",
           SRNUM: "",
           KAPANAN: 0,
-          KDV_ORANI: 10,
+          KDV_ORANI: s.KDV,
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0
         });
@@ -1739,7 +1739,7 @@ export default {
           TRNUM: "",
           SRNUM: "",
           KAPANAN: 0,
-          KDV_ORANI: 10,
+          KDV_ORANI: or.KDV,
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0
         });
