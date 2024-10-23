@@ -1164,10 +1164,10 @@ export default {
                   Number(item.SURE) + this.toplamPersonelUretimSuresi;
               }
             });
-            console.log(this.toplamPersonelUretimSuresi);
-            console.log(this.toplamUretimSuresi);
-            console.log(this.personelSendList);
-            console.log(this.personeller);
+            //console.log(this.toplamPersonelUretimSuresi);
+            //console.log(this.toplamUretimSuresi);
+            //console.log(this.personelSendList);
+            //console.log(this.personeller);
           })
           .catch(error => {
             this.$vs.loading.close();
@@ -1223,7 +1223,7 @@ export default {
             Number(veriler[i].FARK) + this.tezgahAktarim.toplamDk;
         }
       }
-      console.log(this.tezgahAktarim);
+      // console.log(this.tezgahAktarim);
       // Tezgahları hesapladım.....
 
       this.duruslarSendModel = [];
@@ -1258,7 +1258,7 @@ export default {
           position: "top-center"
         });
       }
-      console.log(this.duruslarSendModel);
+      //console.log(this.duruslarSendModel);
 
       // İş emri başlangıç ve bitiş hesabı
 
@@ -1295,7 +1295,7 @@ export default {
             this.isEmriBaslangicBitisModel.toplamDurusDk;
         }
       }
-      console.log(this.isEmriBaslangicBitisModel);
+      //console.log(this.isEmriBaslangicBitisModel);
       this.$vs.loading.close();
       this.ozetPopup = true;
 
@@ -1449,6 +1449,69 @@ export default {
     async calisanSureleriniSilYaz() {
       console.log(this.personeller); // silinecek satırlar
       console.log(this.yeniPersonelHesabı.personeller); // eklenecek satirlar
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Onay Süreci`,
+        text:
+          "Eski süreler silinecek yeni süreler kayıt edilecek onaylıyormusunuz?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          for (var i = 0; i < this.personeller.length; i++) {
+            this.kriterler1 = {
+              metin1: this.personeller[i].ID.toString(),
+              queryKey: "OperasyonPersonelSurePasifYap"
+            };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then(response => {
+                if (response.status == 200) {
+                }
+              })
+              .catch(error => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data.Message,
+                  color: "red",
+                  position: "top-center"
+                });
+              });
+          }
+          for (var i = 0; i < this.yeniPersonelHesabı.personeller.length; i++) {
+            this.kriterler1 = {
+              metin1: this.yeniPersonelHesabı.personeller[i].EVRAKNO,
+              metin2: this.yeniPersonelHesabı.personeller[i].JOBNO,
+              metin3: this.yeniPersonelHesabı.personeller[
+                i
+              ].PERSONELSAYISI.toString(),
+              metin4: this.yeniPersonelHesabı.personeller[i].BASLANGICTARIH,
+              metin5: this.yeniPersonelHesabı.personeller[i].BITISTARIH,
+              metin6: this.yeniPersonelHesabı.personeller[i].SURE.toString(),
+              queryKey: "OperasyonPersonelSuresiTamGiris"
+            };
+            await this.$http
+              .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+              .then(response => {
+                if (response.status == 200) {
+                }
+              })
+              .catch(error => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data.Message,
+                  color: "red",
+                  position: "top-center"
+                });
+              });
+          }
+          this.ozetPopup = false;
+          await this.calisanlariGetir(this.selectedRow);
+        }
+      });
     },
 
     // Tüm Datayı görüntüledikten sonra çalışacak...
@@ -1510,6 +1573,29 @@ export default {
     async isEmriAktarildiSil() {
       this.dataSource.store().remove(this.selectedRow.ID);
       this.dataSource.reload();
+      this.detaySource = [];
+      this.personeller = [];
+      this.yeniPersonelHesabı = {
+        toplamUretimSuresi: 0,
+        toplamPersonelUretimSuresi: 0,
+        personeller: [],
+        personelSendList: [],
+        ortalamaPersSayisi: 0
+      };
+      this.notes = [];
+
+      this.tezgahAktarim.ilkTarih = "";
+      this.tezgahAktarim.sonTarih = "";
+      this.tezgahAktarim.toplamDk = 0;
+      this.tezgahAktarim.toplamMik = 0;
+      this.duruslarSendModel = [];
+      this.isEmriBaslangicBitisModel = {
+        ilkTarih: "",
+        sonTarih: "",
+        toplamDk: 0,
+        toplamDurusDk: 0
+      };
+      this.ozetPopup = false;
       this.tabIndex = 0;
     },
     // Aktar deyince burası çalışacak...
@@ -1695,7 +1781,6 @@ export default {
           });
         });
     },
-    //
 
     // User bilgisi vs Period kısmı aktarımı için firma bilgisi ve company code dinamik değil
     // duruslari aktar artık listeden gelicek..
