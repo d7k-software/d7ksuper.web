@@ -126,8 +126,8 @@
                   icon="icon-user"
                   icon-pack="feather"
                   class="w-full"
-                  @click="tumSureleriHesapla()"
-                >Tüm Süreleri Hesapla</vs-button>-->
+                  @click="duruslariGir()"
+                >Durus gönder</vs-button>-->
               </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
@@ -1035,10 +1035,10 @@ export default {
         { key: "SURE", label: "Süre (dk)" }
       ],
       duruslarHead: [
-        { key: "StopBegin", label: "Başlangıç Tarihi" },
+        { key: "stopBegin", label: "Başlangıç Tarihi" },
         { key: "stopEnd", label: "Bitiş Tarihi" },
-        { key: "WOrderRef", label: "WorkRef" },
-        { key: "StopRef", label: "Stop Ref" }
+        { key: "stopDuration", label: "Süre" },
+        { key: "stopRef", label: "Stop Ref" }
       ],
       tabIndex: 0,
       jobnoDatas: [],
@@ -1097,7 +1097,11 @@ export default {
         ilkTarih: "",
         sonTarih: "",
         toplamDk: 0,
-        toplamDurusDk: 0
+        toplamDurusDk: 0,
+        prodordRef: 0,
+        displineRef: 0,
+        wsref: 0,
+        opref: 0
       },
       ozetPopup: false,
       notes: [],
@@ -1235,18 +1239,14 @@ export default {
           var stopRef = await this.stopCodeGetir(veriler[i].DURSEBEPKOD);
 
           var sendModel = {
-            WOrderRef: orderRef,
-            StopRef: stopRef,
-            StopBegin: moment(veriler[i].BTARIH).format("YYYY-MM-DDTHH:mm:ss"),
+            prodordRef: this.isEmriBaslangicBitisModel.prodordRef,
+            displineRef: this.isEmriBaslangicBitisModel.displineRef,
+            opref: this.isEmriBaslangicBitisModel.opref,
+            wsref: this.isEmriBaslangicBitisModel.wsref,
+            stopRef: stopRef,
+            stopBegin: moment(veriler[i].BTARIH).format("YYYY-MM-DDTHH:mm:ss"),
             stopEnd: moment(veriler[i].BITTARIH).format("YYYY-MM-DDTHH:mm:ss"),
-            CompanyId: this.companyId,
-            Messages: null,
-            IsSuccess: false,
-            User: "",
-            Pass: "",
-            CompanyCode: "",
-            Period: "",
-            ComApiUrl: ""
+            stopDuration: veriler[i].SURE
           };
           this.duruslarSendModel.push(sendModel);
         }
@@ -1262,12 +1262,10 @@ export default {
 
       // İş emri başlangıç ve bitiş hesabı
 
-      this.isEmriBaslangicBitisModel = {
-        ilkTarih: this.detaySource[0].BTARIH,
-        sonTarih: this.detaySource[0].BITTARIH,
-        toplamDk: 0,
-        toplamDurusDk: 0
-      };
+      this.isEmriBaslangicBitisModel.ilkTarih = this.detaySource[0].BTARIH;
+      this.isEmriBaslangicBitisModel.sonTarih = this.detaySource[0].BITTARIH;
+      this.isEmriBaslangicBitisModel.toplamDk = 0;
+      this.isEmriBaslangicBitisModel.toplamDurusDk = 0;
 
       for (let i = 0; i < this.detaySource.length; i++) {
         if (
@@ -1447,8 +1445,6 @@ export default {
     },
     // bu kısımda eski çalışan sürelerini silip yeni oluşturduğum süreleri yazacağım db ye..
     async calisanSureleriniSilYaz() {
-      console.log(this.personeller); // silinecek satırlar
-      console.log(this.yeniPersonelHesabı.personeller); // eklenecek satirlar
       this.$vs.dialog({
         type: "confirm",
         color: "danger",
@@ -1513,7 +1509,7 @@ export default {
         }
       });
     },
-
+    // LOGOYA AKTARRRRR
     // Tüm Datayı görüntüledikten sonra çalışacak...
     async logoyaAktar() {
       this.$vs.dialog({
@@ -1528,10 +1524,10 @@ export default {
           this.kriterler1 = {
             metin1: this.isEmriBaslangicBitisModel.ilkTarih,
             metin2: this.isEmriBaslangicBitisModel.sonTarih,
-            metin3: this.isEmriBaslangicBitisModel.ilkTarih,
-            metin4: this.isEmriBaslangicBitisModel.sonTarih,
-            metin5: this.detaySource[0].JOBNO,
-            metin6: this.isEmriBaslangicBitisModel.toplamDk.toString(),
+            metin3: this.isEmriBaslangicBitisModel.toplamDurusDk.toString(),
+            metin4: this.detaySource[0].JOBNO,
+            metin5: this.isEmriBaslangicBitisModel.toplamDk.toString(),
+            metin6: this.isEmriBaslangicBitisModel.prodordRef.toString(),
             queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle"
           };
 
@@ -1569,7 +1565,6 @@ export default {
         }
       });
     },
-
     async isEmriAktarildiSil() {
       this.dataSource.store().remove(this.selectedRow.ID);
       this.dataSource.reload();
@@ -1593,7 +1588,11 @@ export default {
         ilkTarih: "",
         sonTarih: "",
         toplamDk: 0,
-        toplamDurusDk: 0
+        toplamDurusDk: 0,
+        prodordRef: 0,
+        displineRef: 0,
+        wsref: 0,
+        opref: 0
       };
       this.ozetPopup = false;
       this.tabIndex = 0;
@@ -1786,36 +1785,64 @@ export default {
     // duruslari aktar artık listeden gelicek..
     async duruslariGir() {
       for (var i = 0; i < this.duruslarSendModel.length; i++) {
-        await this.$http
-          .post("bridge/operationaddstoptransaction", this.duruslarSendModel[i])
-          .then(async response => {
-            this.$vs.loading.close();
-            if (response.data.isSuccess == true) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "Duruşlar aktarıldı...",
-                color: "success",
-                position: "top-center"
-              });
-            } else {
-              this.$vs.notify({
-                title: "Hata",
-                text: response.data.messages,
-                color: "red",
-                position: "top-center"
-              });
+        // console.log(this.duruslarSendModel[i]);
+        var request = {
+          queryKey: "OperasyonKayıtDurusSureleriGir",
+          args: [
+            {
+              key: "@PRODORDREF",
+              value: this.duruslarSendModel[i].prodordRef.toString()
+            },
+            {
+              key: "@DISPLINEREF",
+              value: this.duruslarSendModel[i].displineRef.toString()
+            },
+            {
+              key: "@OPREF",
+              value: this.duruslarSendModel[i].opref.toString()
+            },
+            {
+              key: "@WSREF",
+              value: this.duruslarSendModel[i].wsref.toString()
+            },
+            {
+              key: "@CAUSEREF",
+              value: this.duruslarSendModel[i].stopRef.toString()
+            },
+            {
+              key: "@STOPDATE",
+              value: this.duruslarSendModel[i].stopBegin
+            },
+            {
+              key: "@STARTDATE",
+              value: this.duruslarSendModel[i].stopEnd
+            },
+            {
+              key: "@STOPDURATION",
+              value: this.duruslarSendModel[i].stopDuration.toString()
             }
-          })
+          ]
+        };
+
+        this.$http
+          .post("v1/Dynamic/GetAllWithParams", request)
+          .then(response => {})
           .catch(error => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
-              text: error.response.data.Message,
-              color: "red",
+              text: error.response.data,
+              color: "danger",
               position: "top-center"
             });
           });
       }
+      this.$vs.notify({
+        title: "Başarılı",
+        text: "Duruşlar Aktarıldı..",
+        color: "success",
+        position: "top-center"
+      });
     },
     // en son is emri bitir yapmam gerekiyr yoksa devam ediyor statusunde kalıyor.
     async isEmriBitir() {
@@ -2017,6 +2044,7 @@ export default {
 
             await this.getVardiyaSure(this.selectedRow.VARDIYA);
             await this.calisanlariGetir(this.selectedRow);
+            await this.ekstraBilgileriGetir(this.selectedRow);
 
             this.$vs.notify({
               title: "Başarılı",
@@ -2026,6 +2054,31 @@ export default {
             });
             this.tabIndex = 1;
           }
+        })
+        .catch(error => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center"
+          });
+        });
+    },
+    async ekstraBilgileriGetir(data) {
+      this.kriterler1 = {
+        metin1: data.JOBNO,
+        queryKey: "OperasyonKayıtEkstraBilgiler"
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(response => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.isEmriBaslangicBitisModel.prodordRef = satirlar[0].PRODORDREF;
+          this.isEmriBaslangicBitisModel.displineRef = satirlar[0].DISPLINEREF;
+          this.isEmriBaslangicBitisModel.wsref = satirlar[0].WSREF;
+          this.isEmriBaslangicBitisModel.opref = satirlar[0].OPREF;
         })
         .catch(error => {
           this.$vs.loading.close();

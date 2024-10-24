@@ -3611,7 +3611,7 @@ export default {
         metin2: sqlDatetime,
         metin3: sqlDatetimeLast,
         metin4: duration.toString(),
-
+        metin5: this.seciliSatir.EVRAKNO,
         queryKey: "FasonLogoIsEmriBaslangıcTarihGuncelle"
       };
 
@@ -4781,6 +4781,7 @@ export default {
     },
     //ilk detay gitme refleksi
     async detayGit(data) {
+      //console.log(data);
       this.yazdirtab = false;
       this.seciliSatir = [];
       this.seciliSatir = data.data;
