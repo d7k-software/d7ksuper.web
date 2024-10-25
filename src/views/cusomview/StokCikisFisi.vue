@@ -905,15 +905,16 @@ export default {
         accept: async () => {
           this.$vs.loading();
           this.oncekievrakno = this.TBLE.EVRAKNO;
-          var kriterler2 = {
+          var JsonParams = {
             ModulName: "STOK21",
             DocNo: this.TBLE.EVRAKNO
           };
-
+          var jsonconvert = JSON.stringify(JsonParams);
           var request = {
-            FunctionName: "EvrakSil",
-            MacroName: "D7KSUP010",
-            JsonParams: JSON.stringify(kriterler2)
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil"
           };
           this.$vs.loading();
           var response0 = await this.$http.post(
