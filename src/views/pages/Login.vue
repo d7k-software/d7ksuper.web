@@ -1,18 +1,11 @@
 <template>
-  <div
-    class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center"
-    id="page-login"
-  >
+  <div class="h-screen flex w-full bg-img vx-row no-gutter items-center justify-center" id="page-login">
     <div class="vx-col sm:w-1/2 md:w-1/2 lg:w-3/4 xl:w-3/5 sm:m-0 m-4">
       <vx-card>
         <div slot="no-body" class="full-page-bg-color">
           <div class="vx-row no-gutter justify-center items-center">
             <div class="vx-col hidden lg:block lg:w-1/2">
-              <img
-                src="@/assets/images/pages/login.png"
-                alt="login"
-                class="mx-auto"
-              />
+              <img src="@/assets/images/pages/login.png" alt="login" class="mx-auto" />
             </div>
 
             <div class="vx-col sm:w-full md:w-full lg:w-1/2 d-theme-dark-bg">
@@ -22,48 +15,18 @@
                 </div>
 
                 <div>
-                  <vs-input
-                    name="email"
-                    icon-no-border
-                    icon="icon icon-user"
-                    icon-pack="feather"
-                    label-placeholder="Email Adresin"
-                    v-model="email"
-                    class="w-full"
-                    @keydown="handleKeyDown"
-                  />
-                  <vs-input
-                    type="password"
-                    name="password"
-                    icon-no-border
-                    icon="icon icon-lock"
-                    icon-pack="feather"
-                    label-placeholder="Şifren"
-                    v-model="password"
-                    class="w-full"
-                    @keydown="handleKeyDown"
-                  />
+                  <vs-input name="email" icon-no-border icon="icon icon-user" icon-pack="feather"
+                    label-placeholder="Email Adresin" v-model="email" class="w-full" @keydown="handleKeyDown" />
+                  <vs-input type="password" name="password" icon-no-border icon="icon icon-lock" icon-pack="feather"
+                    label-placeholder="Şifren" v-model="password" class="w-full" @keydown="handleKeyDown" />
                   <div class="flex flex-wrap justify-between my-5">
-                    <router-link to="/pages/forgotpassword"
-                      >Şifremi Unuttum</router-link
-                    >
+                    <router-link to="/pages/forgotpassword">Şifremi Unuttum</router-link>
                   </div>
-                  <div
-                    class="flex flex-wrap justify-between mb-3"
-                    v-if="isLocalhost"
-                  >
+                  <div class="flex flex-wrap justify-between mb-3" v-if="isLocalhost">
                     <!-- <vs-button type="border">Register</vs-button> -->
-                    <vs-select
-                      label="Platform Seç"
-                      v-model="selectedPlatform"
-                      autocompleted
-                    >
-                      <vs-select-item
-                        :key="index"
-                        :value="item.domain"
-                        :text="item.name"
-                        v-for="(item, index) in allPlatforms"
-                      />
+                    <vs-select label="Platform Seç" v-model="selectedPlatform" autocomplete>
+                      <vs-select-item :key="index" :value="item.domain" :text="item.name"
+                        v-for="(item, index) in allPlatforms" />
                     </vs-select>
                   </div>
                   <div class="flex flex-wrap justify-between mb-3">
@@ -71,9 +34,7 @@
                     <vs-button @click="LoginUser()">GİRİŞ YAP</vs-button>
                   </div>
 
-                  <div
-                    class="social-login-buttons flex flex-wrap items-center mt-4"
-                  ></div>
+                  <div class="social-login-buttons flex flex-wrap items-center mt-4"></div>
                 </div>
               </div>
             </div>
@@ -83,18 +44,12 @@
     </div>
     <vs-popup class="holamundo" title="Firma Seçimi" :active.sync="popupActive">
       <div class="items-grid-view vx-row match-height">
-        <div
-          class="vx-col lg:w-1/3 sm:w-1/2 w-full"
-          v-for="item in companies"
-          :key="item.id"
-        >
+        <div class="vx-col lg:w-1/3 sm:w-1/2 w-full" v-for="item in companies" :key="item.id">
           <item-grid-view :item="item">
             <template slot="action-buttons">
               <div class="flex flex-wrap">
-                <div
-                  @click="selectedFirm(item.id, item.caption)"
-                  class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer"
-                >
+                <div @click="selectedFirm(item.id, item.caption)"
+                  class="item-view-secondary-action-btn bg-primary p-3 flex flex-grow items-center justify-center text-white cursor-pointer">
                   <feather-icon icon="CheckIcon" svgClasses="h-4 w-4" />
                   <span class="text-sm font-semibold ml-2">
                     {{ item.caption }}
@@ -106,31 +61,19 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup
-      class="holamundo"
-      title="Sms Doğrulama"
-      :active.sync="popupActiveSms"
-    >
+    <vs-popup class="holamundo" title="Sms Doğrulama" :active.sync="popupActiveSms">
       <div class="vx-row" style="margin: 0">
         <div class="vx-col w-full">
           <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full">
-              <span class="flex justify-center"
-                >Lütfen Sms ile gelen doğrulama kodunu giriniz.</span
-              >
+              <span class="flex justify-center">Lütfen Sms ile gelen doğrulama kodunu giriniz.</span>
             </div>
           </div>
           <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full sm:w-4/12"></div>
             <div class="vx-col w-full sm:w-4/12">
-              <vs-button
-                class="w-full"
-                style="margin-top: 10px"
-                color="primary"
-                type="border"
-                disabled
-                >{{ screenCount }}</vs-button
-              >
+              <vs-button class="w-full" style="margin-top: 10px" color="primary" type="border" disabled>{{ screenCount
+                }}</vs-button>
             </div>
             <div class="vx-col w-full sm:w-4/12"></div>
           </div>
@@ -138,38 +81,25 @@
           <div class="vx-row" style="margin-top: 10px">
             <div class="vx-col w-full sm:w-4/12"></div>
             <div class="vx-col w-full sm:w-4/12">
-              <vs-input
-                class="w-full"
-                placeholder="Gelen sms kodu"
-                v-model="smsCode"
-              />
+              <vs-input class="w-full" placeholder="Gelen sms kodu" v-model="smsCode" />
             </div>
             <div class="vx-col w-full sm:w-4/12"></div>
           </div>
           <div class="vx-row" style="margin-top: 30px">
             <div class="vx-col w-full sm:w-3/12"></div>
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="danger" @click="cancelSms()"
-                >İptal</vs-button
-              >
+              <vs-button class="w-full" color="danger" @click="cancelSms()">İptal</vs-button>
             </div>
 
             <div class="vx-col w-full sm:w-3/12">
-              <vs-button class="w-full" color="success" @click="okSms()"
-                >Tamam</vs-button
-              >
+              <vs-button class="w-full" color="success" @click="okSms()">Tamam</vs-button>
             </div>
             <div class="vx-col w-full sm:w-3/12"></div>
           </div>
           <div class="vx-row" style="margin-top: 40px">
             <div class="vx-col w-full">
-              <vs-button
-                type="line"
-                style="width: 100%; margin-top: 10px"
-                @click="TryCode()"
-                class="flex justify-center"
-                >Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button
-              >
+              <vs-button type="line" style="width: 100%; margin-top: 10px" @click="TryCode()"
+                class="flex justify-center">Sms kodu oluşturulamadı.Yeniden Gönderiniz.</vs-button>
             </div>
           </div>
         </div>
@@ -192,7 +122,7 @@ export default {
   components: {
     ItemGridView: () => import("./components/ItemGridView.vue"),
   },
-  onEnter: function () {},
+  onEnter: function () { },
   data() {
     return {
       email: "",
@@ -459,9 +389,9 @@ export default {
           this.$store.dispatch("signalRStore/addUser", userData);
           var cevap = await this.$http.get(
             `v1/User/GetUserCompanyByRole?Id=` +
-              userData.id +
-              "&companyId=" +
-              firmId
+            userData.id +
+            "&companyId=" +
+            firmId
           );
 
           if (cevap.data != null && cevap.data != "") {
@@ -506,7 +436,7 @@ export default {
 
           var menuResponse = await this.$http.get(
             `v1/User/NewGetMyMenus?platformId=${this.$store.getters["checkPlatformStore/getPlatformId"]}&roleId=` +
-              uData.roleId
+            uData.roleId
           );
 
           var menu = menuResponse.data.data;
@@ -548,7 +478,7 @@ export default {
 
           await this.$http.get(
             "v1/User/TokenRegisterWeb?regToken=" +
-              localStorage.getItem("NotifiToken")
+            localStorage.getItem("NotifiToken")
           );
           this.$vs.loading.close();
 

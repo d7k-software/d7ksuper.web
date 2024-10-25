@@ -20,7 +20,7 @@ export default {
   getters: {
     getLogs(state) {
       return state.logs.slice().sort((a, b) => {
-        return new Date(b.date) - new Date(a.date); // Tarihe göre sıralama
+        return new Date(b.even1Date) - new Date(a.even1Date); // Tarihe göre sıralama
       });
     },
     getMyCompanyUsers: (state) => state.myCompanyUsers,

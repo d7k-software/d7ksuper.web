@@ -644,7 +644,7 @@ export default {
           traceId: data.traceId,
           user: data.user,
         };
-        commit("kullaniciTakipStore/addLogs", payload, { root: true });
+        // commit("kullaniciTakipStore/addLogs", payload, { root: true });
       });
     },
     async sendCycleTime({ rootState }, payload) {

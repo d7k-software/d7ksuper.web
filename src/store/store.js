@@ -26,6 +26,7 @@ import platformSettingsStore from "./PlatformSettings/platformSettingsStore";
 import b2bCustomerSupportStore from "./B2bStore/CustomerSupport/customerSupportStore";
 import b2bRatingStore from "./B2bStore/rating/ratingStore";
 import b2bSignalRStore from "./B2bStore/signalR/b2bSignalRStore";
+import teklifToplamaStore from "./TeklifToplama/teklifToplamaStore";
 
 Vue.use(Vuex);
 
@@ -48,6 +49,7 @@ export default new Vuex.Store({
     b2bCustomerSupportStore,
     b2bRatingStore,
     b2bSignalRStore,
+    teklifToplamaStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

@@ -673,7 +673,7 @@
                     <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
                       style="color: white">
                       Tezgah Durumu
-                      <img :src="powerIcon" class="object-contain p-5 rounded-md w-4/5" alt="" :class="{
+                      <img :src="powerIcon" class="object-contain p-5 rounded-md w-4/5" :class="{
                         open: plcStatus === 'U',
                         close: plcStatus !== 'U',
                       }" />

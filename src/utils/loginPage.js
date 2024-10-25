@@ -19,5 +19,15 @@ const domainList = [
         /*webpackChunkName:"ucantayLogin"*/ "@/views/pages/ucantayLogin.vue"
       ),
   },
+  {
+    name: "Etisan",
+    path: "etisan.d7ksuper.com",
+    localPath: "/etisanLogin",
+    loginPage: "/pages/etisanLogin",
+    component: () =>
+      import(
+        /*webpackChunkName:"etisanLogin"*/ "@/views/pages/etisanLogin.vue"
+      ),
+  },
 ];
 export default domainList;

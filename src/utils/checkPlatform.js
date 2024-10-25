@@ -37,6 +37,10 @@ const allPlatforms = [
     name: "Dev D7K Panel",
     domain: "dev-panel.d7ksuper.com",
   },
+  {
+    name: "Etisan",
+    domain: "etisan.d7ksuper.com",
+  },
 ];
 function getSelectedPlatform() {
   if (isLocalhost) {
