@@ -15,6 +15,7 @@ export default {
     paraBirimleri: [],
     vade: [],
     contacts: [],
+    allAdress: [],
   },
   mutations: {
     setContacts(state, payload) {
@@ -32,12 +33,19 @@ export default {
     setVade(state, payload) {
       state.vade = payload;
     },
+    pushPotansiyelCustomer(state, payload) {
+      state.customers[1].group.push(payload);
+    },
+    setAllAdress(state, payload) {
+      state.allAdress = payload;
+    },
   },
   getters: {
     getCustomers: (state) => state.customers,
     getParaBirimleri: (state) => state.paraBirimleri,
     getVade: (state) => state.vade,
     getContacts: (state) => state.contacts,
+    getAllAdress: (state) => state.allAdress,
   },
   actions: {
     async paraBirimleriniGetir({ commit }) {
@@ -47,10 +55,6 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log(
-            "para birimi :>> ",
-            JSON.parse(response.data.data.dataJson)
-          );
           if (response.status == 200) {
             commit("setParaBirimleri", JSON.parse(response.data.data.dataJson));
           }
@@ -66,7 +70,6 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("vade  :>> ", JSON.parse(response.data.data.dataJson));
           if (response.status == 200) {
             commit("setVade", JSON.parse(response.data.data.dataJson));
           }
@@ -75,41 +78,46 @@ export default {
           console.error("Error fetching data:", error);
         });
     },
-    async fetchGetCustomers({ commit }) {
+    async fetchGetCustomers({ commit }, payload) {
       let kriterler = {
-        queryKey: "GetCustomers",
+        queryKey: "TeklifCarikodAdSource",
+        metin1: payload,
       };
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("response :>> ", response);
-          if (response.status == 200) {
-            commit("setCustomers", JSON.parse(response.data.data.dataJson));
-          }
+          const data = JSON.parse(response.data.data.dataJson);
+          let filterMevcut = data.filter((company) => company.TIP == "Mevcut");
+          commit("setCustomers", filterMevcut);
+          let filterPotansiyel = data.filter(
+            (company) => company.TIP == "Potansiyel"
+          );
+          commit("setPotansiyelCustomer", filterPotansiyel);
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
-      kriterler = {
-        queryKey: "PotansiyelMusteriListeleme",
-      };
-      await fetchAx
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-        .then((response) => {
-          console.log("response :>> ", JSON.parse(response.data.data.dataJson));
-          if (response.status == 200) {
-            commit(
-              "setPotansiyelCustomer",
-              JSON.parse(response.data.data.dataJson)
-            );
-          }
-          // commit("setCustomers", JSON.parse(response.data.data.dataJson));
-        })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+      // kriterler = {
+      //   queryKey: "PotansiyelMusteriListeleme",
+      // };
+      // await fetchAx
+      //   .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+      //   .then((response) => {
+      //     console.log("response :>> ", JSON.parse(response.data.data.dataJson));
+      //     if (response.status == 200) {
+      //       commit(
+      //         "setPotansiyelCustomer",
+      //         JSON.parse(response.data.data.dataJson)
+      //       );
+      //     }
+      //     // commit("setCustomers", JSON.parse(response.data.data.dataJson));
+      //   })
+      //   .catch((error) => {
+      //     console.error("Error fetching data:", error);
+      //   });
     },
     async addPotentialCustomer({ dispatch, commit }, payload) {
+      console.log("payload :>> ", payload);
       let request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -121,7 +129,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then(async (response) => {
-              console.log("response :>> ", JSON.parse(response.data.data));
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -137,10 +144,12 @@ export default {
                     text: "İşlem Başarılı...",
                     position: "bottom-center",
                   };
-                  await dispatch("fetchGetCustomers");
+                  console.log(JSON.parse(response.data.data).data);
+                  payload.KOD = JSON.parse(response.data.data).data.trim();
+                  commit("pushPotansiyelCustomer", payload);
                   resolve({
                     success: success,
-                    data: JSON.parse(response.data.data).data,
+                    data: payload,
                   });
                 }
               } else {
@@ -218,7 +227,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then(async (response) => {
-              console.log("response :>> ", JSON.parse(response.data.data));
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -261,6 +269,42 @@ export default {
           // commit("setErrorStatus", error);
         }
       });
+    },
+    async addAdress({}, payload) {
+      console.log(payload);
+      const { adres, ad, kod } = payload;
+      var jsonmodel = {
+        AD: ad,
+        CHCODE: kod,
+        ADRES_1: adres,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "TeklifAdresKartiOlustur",
+      };
+      await fetchAx
+        .post("Com/RunMacroWithAuth", request)
+        .then((response) => {
+          console.log(response);
+        })
+        .catch((err) => {});
+    },
+    async fetchAdress({ commit }, payload) {
+      var request = {
+        queryKey: "TeklifCarininAdresKartlari",
+        metin1: payload,
+      };
+      var response = await fetchAx.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        request
+      );
+      if (response.status == 200) {
+        commit("setAllAdress", JSON.parse(response.data.data.dataJson));
+        console.log("response :>> ", JSON.parse(response.data.data.dataJson));
+      }
     },
   },
 };

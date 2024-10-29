@@ -521,7 +521,6 @@ export default {
             });
             // SATİRLARA BASMA İÇİN dataSource
             var satirlar = JSON.parse(response.data.data.dataJson);
-            console.log('satirlar :>> ', satirlar);
             for (var i = 0; i < satirlar.length; i++) {
               this.dataSource
                 .store()
