@@ -22,17 +22,17 @@
                     <div class="flex w-1/2 flex-col" v-if="shouldDisplay">
                       <div class="w-full flex flex-row items-end gap-x-2">
                         <vs-select @input-change="search" ref="mySelect" class="w-full" label="Müşteri Seç"
-                          v-model="selectedCustomers" autocomplete v-validate="'required'" name="company_select">
-                          <div :key="index" v-for="item, index in getCustomers">
-                            <vs-select-group :title="item.title" v-if="item.group">
-                              <vs-select-item :key="index" :value="item" :text="item.AD"
-                                v-for="item, index in item.group" />
-                            </vs-select-group>
-                          </div>
+                          v-model="selectedCustomers" autocomplete v-validate="'required'" name="company_select"
+                          :iconClear="'open'" :noData="'Veri Yok'">
+                          <vs-select-item :key="index" :value="item" :text="getItemText(item)"
+                            v-for="item, index in getCustomers" :is-selected.sync="item.isSelected" />
                         </vs-select>
+                        <vs-button color="danger" class="mb-1" type="gradient" icon="close" v-if="selectedCustomers"
+                          @click="selectedCustomers = null"></vs-button>
                         <vs-button color="warning" type="filled" icon="edit"
                           v-if="selectedCustomers && selectedCustomers.TIP == 'Potansiyel'"
                           @click="edit">Düzenle</vs-button>
+
                       </div>
 
                       <span class="text-danger">{{ validateErrors.company_select }}</span>
@@ -187,10 +187,8 @@
                           <div class=" flex flex-col gap-y-2">
                             <vs-input label="Adres Adı" v-model="newAddressName" class="w-full" name="new_adress_name"
                               v-validate="'required'" />
-                            <span class="text-danger">{{ validateErrors.new_adress_name }}</span>
-                            <vs-textarea counter="20" label="Counter: 20" :counter-danger.sync="counterDanger"
-                              v-model="newAddress" class="bg-white" name="new_adress" height="200px" />
-                            <span class="text-danger">{{ validateErrors.new_adress }}</span>
+                            <vs-textarea counter="50" label="" :counter-danger.sync="counterDanger" v-model="newAddress"
+                              class="bg-white" name="new_adress" height="200px" />
                           </div>
                         </div>
                         <vs-button @click="addAdress">
@@ -261,7 +259,11 @@ const dict = {
       required: 'Vergi no bilgisi zorunludur',
       max: 'Vergi Numarası 10 Haneli olmalıdır',
       min: 'Vergi Numarası 10 Haneli olmalıdır'
-    }
+    },
+    selected_contact: {
+      required: 'Kontakt bilgisi zorunludur'
+    },
+
   }
 };
 
@@ -345,87 +347,57 @@ export default {
         this.selectedAddress = adres;
       }
     },
-    addAdress() {
-      if (this.newAddress !== null && this.newAddressName !== null) {
-        try {
-          this.$store.dispatch("teklifToplamaStore/addAdress",
-            {
-              ad: this.newAddressName,
-              adres: this.newAddress,
-              kod: this.selectedCustomers.KOD
-            }
-          )
-          this.$vs.notify({
-            title: "Başarılı",
-            text: "Adres Başarıyla Eklendi",
-            color: "success",
-            position: "bottom-right"
-          });
-          this.newAddress = null;
-          this.newAddressName = null
-          this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
-        } catch (error) {
+    async addAdress() {
+      if (this.newAddress.length > 50) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Adres 50 karakterden fazla olamaz",
+          color: "danger",
+          position: "bottom-right"
+        });
+      } else {
+        if (this.newAddress !== null && this.newAddressName !== null) {
+          try {
+            await this.$store.dispatch("teklifToplamaStore/addAdress",
+              {
+                ad: this.newAddressName,
+                adres: this.newAddress,
+                kod: this.selectedCustomers.KOD
+              }
+            )
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Adres Başarıyla Eklendi",
+              color: "success",
+              position: "bottom-right"
+            });
+            this.newAddress = null;
+            this.newAddressName = null
+            this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
+          } catch (error) {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Adres Eklenemedi",
+              color: "danger",
+              position: "bottom-right"
+            });
+          }
+
+        } else {
           this.$vs.notify({
             title: "Hata",
-            text: "Adres Eklenemedi",
+            text: "Lütfen Tüm Alanları Doldurunuz",
             color: "danger",
             position: "bottom-right"
           });
         }
-
-      } else {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Lütfen Tüm Alanları Doldurunuz",
-          color: "danger",
-          position: "bottom-right"
-        });
       }
     },
-    saveAddress() {
-      alert("Adres başarıyla kaydedildi!");
-    },
-    // addAdress() {
-    //   this.$validator.validateAll().then((isValid) => {
-    //     if (!isValid) {
-    //       // Hataları `validateErrors` nesnesine atıyoruz
-    //       this.validateErrors = this.$validator.errors.items.reduce((acc, error) => {
-    //         acc[error.field] = error.msg;
-    //         return acc;
-    //       }, {});
-    //     } else {
-    //       // Geçerli olduğunda `validateErrors`'ı sıfırlayabiliriz
-    //       // this.validateErrors = {};
-
-    //       this.$store.dispatch("teklifToplamaStore/addAdress",
-    //         {
-    //           AD: this.newAddressName,
-    //           ADRES: this.newAddress,
-    //           CHCODE: this.selectedCustomers.KOD
-    //         }
-    //       )
-    //     }
-    //   });
-    //   // this.$validator.validate('newAddressName').then((isValid) => {
-    //   //   if (!isValid) {
-    //   //     // Hata varsa gösterilir
-    //   //     alert('Lütfen kullanıcı adını doldurunuz');
-    //   //   } else {
-    //   //     this.$store.dispatch("teklifToplamaStore/addAdress",
-    //   //       {
-    //   //         AD: this.newAddressName,
-    //   //         ADRES: this.newAddress,
-    //   //         CHCODE: this.selectedCustomers.KOD
-    //   //       }
-    //   //     )
-    //   //     alert('Kullanıcı adı doğrulandı!');
-    //   //   }
-    //   // });
-    // },
     search(event) {
-      if (event.target.value.length > 2) {
-        console.log(event.target.value);
+      if (event.target.value.length > 3) {
         this.$store.dispatch("teklifToplamaStore/fetchGetCustomers", event.target.value)
+      } else {
+        this.$store.commit("teklifToplamaStore/resetCustomers")
       }
     },
     goToTab(index) {
@@ -580,6 +552,19 @@ export default {
     });
   },
   computed: {
+    getItemText() {
+      return (item) => {
+        if (!item.isSelected) {
+          if (item.TIP == "Mevcut") {
+            return item.AD
+          } else {
+            return `<span style='font-weight:bold'>${item.AD}</span><span style='color:red'>  (Potansiyel Müşteri)</span>`
+          }
+        } else {
+          return item.AD
+        }
+      }
+    },
     ...mapGetters("teklifToplamaStore", ["getCustomers", "getParaBirimleri", "getVade", "getContacts", "getAllAdress"]),
     isActive() {
       return (address) => {
@@ -623,5 +608,9 @@ export default {
 <style>
 .vs-tabs--li button.vs-tabs--btn {
   pointer-events: none;
+}
+
+.vs-select--icon-clear {
+  display: none;
 }
 </style>

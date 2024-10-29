@@ -2,27 +2,21 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
-    customers: [
-      {
-        title: "Müşteriler",
-        group: [],
-      },
-      {
-        title: "Potansiyel Müşteriler",
-        group: [],
-      },
-    ],
+    customers: [],
     paraBirimleri: [],
     vade: [],
     contacts: [],
     allAdress: [],
   },
   mutations: {
+    resetCustomers(state, payload) {
+      state.customers = [];
+    },
     setContacts(state, payload) {
       state.contacts = payload;
     },
     setCustomers(state, payload) {
-      state.customers[0].group = payload;
+      state.customers = payload;
     },
     setPotansiyelCustomer(state, payload) {
       state.customers[1].group = payload;
@@ -41,7 +35,14 @@ export default {
     },
   },
   getters: {
-    getCustomers: (state) => state.customers,
+    getCustomers(state) {
+      return state.customers.map((customer) => {
+        return {
+          ...customer,
+          isSelected: false,
+        };
+      });
+    },
     getParaBirimleri: (state) => state.paraBirimleri,
     getVade: (state) => state.vade,
     getContacts: (state) => state.contacts,
@@ -87,12 +88,8 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
           const data = JSON.parse(response.data.data.dataJson);
-          let filterMevcut = data.filter((company) => company.TIP == "Mevcut");
-          commit("setCustomers", filterMevcut);
-          let filterPotansiyel = data.filter(
-            (company) => company.TIP == "Potansiyel"
-          );
-          commit("setPotansiyelCustomer", filterPotansiyel);
+          console.log("data :>> ", data);
+          commit("setCustomers", data);
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
