@@ -267,7 +267,7 @@ export default {
         }
       });
     },
-    async addAdress({}, payload) {
+    async addAdress({ dispatch }, payload) {
       console.log(payload);
       const { adres, ad, kod } = payload;
       var jsonmodel = {

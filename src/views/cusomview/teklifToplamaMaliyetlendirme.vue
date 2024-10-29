@@ -348,6 +348,7 @@ export default {
       }
     },
     async addAdress() {
+
       if (this.newAddress.length > 50) {
         this.$vs.notify({
           title: "Hata",
@@ -358,6 +359,10 @@ export default {
       } else {
         if (this.newAddress !== null && this.newAddressName !== null) {
           try {
+            this.$vs.loading({
+              container: '#step-3-loading',
+              scale: 0.6
+            })
             await this.$store.dispatch("teklifToplamaStore/addAdress",
               {
                 ad: this.newAddressName,
@@ -374,7 +379,9 @@ export default {
             this.newAddress = null;
             this.newAddressName = null
             this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
+            this.$vs.loading.close('#step-3-loading > .con-vs-loading')
           } catch (error) {
+            this.$vs.loading.close('#step-3-loading > .con-vs-loading')
             this.$vs.notify({
               title: "Hata",
               text: "Adres Eklenemedi",
