@@ -629,9 +629,7 @@ export default {
       await logger
         .invoke(state.key.joinGroup, "LogViewers")
         .then()
-        .catch((err) => {
-          console.error("err :>> ", err);
-        });
+        .catch((err) => {});
     },
     async listenLog({ commit }) {
       logger.on("Logged", (data) => {

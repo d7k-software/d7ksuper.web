@@ -88,7 +88,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
           const data = JSON.parse(response.data.data.dataJson);
-          console.log("data :>> ", data);
           commit("setCustomers", data);
         })
         .catch((error) => {
@@ -114,7 +113,6 @@ export default {
       //   });
     },
     async addPotentialCustomer({ dispatch, commit }, payload) {
-      console.log("payload :>> ", payload);
       let request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -300,7 +298,6 @@ export default {
       );
       if (response.status == 200) {
         commit("setAllAdress", JSON.parse(response.data.data.dataJson));
-        console.log("response :>> ", JSON.parse(response.data.data.dataJson));
       }
     },
   },

@@ -4,8 +4,8 @@
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
         <vs-tab label="Müşteri İletişim Bilgileri">
           <form-wizard color="rgba(var(--vs-primary), 1)" errorColor="rgba(var(--vs-danger), 1)" :title="null"
-            :subtitle="null" finishButtonText="Kaydet" nextButtonText="İleri" backButtonText="Geri" step-size="xs"
-            style="min-height: 60vh;background-color: #f2f2f2;">
+            :subtitle="null" finishButtonText="Teklifi Kaydet" nextButtonText="İleri" backButtonText="Geri"
+            step-size="xs" style="min-height: 60vh;background-color: #f2f2f2;">
             <tab-content title="Müşteri Bilgileri" class="mb-5 min-h-max" icon="feather icon-user"
               :before-change="validateStep1">
               <!-- tab 1 content -->
@@ -155,7 +155,7 @@
             <tab-content title="Adres Bilgileri" class="mb-5" icon="feather icon-map-pin"
               :before-change="validateStep3">
               <form data-vv-scope="step-3" autocomplete="off">
-                <div id="step-3-loading" class="vs-con-loading__container">
+                <div id="step-3-loading" class="vs-con-loading__container overflow-visible">
                   <div class="vx-row p-8">
                     <div class="flex w-full flex-row gap-x-8">
                       <div class="flex w-1/2 flex-col">
@@ -204,8 +204,73 @@
             </tab-content>
           </form-wizard>
         </vs-tab>
-        <vs-tab label="Documents">
-          <div></div>
+        <vs-tab label="Etiket Bilgileri">
+          <div>
+            <form-wizard color="black" errorColor="rgba(var(--vs-danger), 1)" :title="null" :subtitle="null"
+              finishButtonText="Kaydet" nextButtonText="İleri" backButtonText="Geri" step-size="xs"
+              style=" min-height: 60vh;background-color: #f2f2f2;">
+              <tab-content title="Tasarım" class="mb-5 min-h-max" icon="feather icon-tag"
+                :before-change="validateStep21">
+                <!-- tab 1 content -->
+                <form data-vv-scope="step-2-1" autocomplete="off">
+                  <div id="step-2-1-loading" class="vs-con-loading__container overflow-visible">
+
+                    <div class="flex flex-wrap w-full gap-4">
+                      <div class="p-8 design-square" v-for="item in design"
+                        :class="{ 'hover-effect': selectedLabel.design == item.ad }"
+                        @click="selectedLabel.design == item.ad ? selectedLabel.design = null : selectedLabel.design = item.ad">
+                        <img :src="item.img" alt="" style="object-fit: contain;width: 40%;filter: invert(1);">
+                        <span class="mt-8">
+                          {{ item.ad }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="text-danger w-full mt-4 pr-4" style="text-align: right;">{{ validateErrors.design }}
+                    </div>
+                    <div class="mt-8">
+                      <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="activeTab = 0">
+                        Müşteri İletişim Bilgileri
+                      </vs-button>
+                    </div>
+                  </div>
+                </form>
+              </tab-content>
+
+              <!-- tab 2 content -->
+              <tab-content title="Sipariş Adedi" class="mb-5" icon="feather icon-phone" :before-change="validateStep22">
+                <form data-vv-scope="step-2-2">
+                  <div id="step-2-2-loading" class="vs-con-loading__container overflow-visible">
+                    <div class="flex w-full flex-col justify-center items-center">
+                      <h4>Sipariş Adedi</h4>
+                      <vs-input placeholder="" class="w-2/5 mt-5" v-model="selectedLabel.orderQuantity" type="number" />
+                    </div>
+                    <div class="text-danger w-full mt-4 pr-4" style="text-align: center;">
+                      {{ validateErrors.orderQuantity }}
+                    </div>
+                  </div>
+                </form>
+              </tab-content>
+
+              <!-- tab 3 content -->
+              <tab-content title="Etiket Cinsi" class="mb-5" icon="feather icon-map-pin" :before-change="validateStep3">
+                <form data-vv-scope="step-2-3" autocomplete="off">
+                  <div id="step-2-3-loading"
+                    class="vs-con-loading__container overflow-visible flex justify-center items-center">
+                    <div class="flex flex-wrap w-1/2 gap-4">
+                      <div class="p-8 design-square" v-for="item in label" style="width: calc(33% - 16px);"
+                        :class="{ 'hover-effect': selectedLabel.label == item.ad }"
+                        @click="selectedLabel.label == item.ad ? selectedLabel.label = null : selectedLabel.label = item.ad">
+                        <img :src="item.img" alt="" style="object-fit: contain;width: 40%;filter: invert(1);">
+                        <span class="mt-8">
+                          {{ item.ad }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </tab-content>
+            </form-wizard>
+          </div>
         </vs-tab>
         <vs-tab label="Contributors">
           <div></div>
@@ -222,6 +287,11 @@
 import { FormWizard, TabContent } from 'vue-form-wizard'
 import 'vue-form-wizard/dist/vue-form-wizard.min.css'
 import { mapGetters } from 'vuex/dist/vuex.common.js';
+import pencilSvg from "@/assets/images/svg/pencil.svg"
+import provaSvg from "@/assets/images/svg/prova.svg"
+import repeatSvg from "@/assets/images/svg/repeat.svg"
+import revisionSvg from "@/assets/images/svg/revision.svg"
+import yeniEtiketSvg from "@/assets/images/svg/yenietiket.svg"
 
 // For custom error message
 import { Validator } from 'vee-validate';
@@ -274,6 +344,48 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      selectedLabel: {
+        design: null,
+        orderQuantity: 0,
+        label: null
+      },
+      isHovered: false,
+      design: [
+        {
+          ad: 'Yeni',
+          img: yeniEtiketSvg
+        },
+        {
+          ad: 'Dış Revize',
+          img: pencilSvg
+        },
+        {
+          ad: 'İç Revize',
+          img: revisionSvg
+        },
+        {
+          ad: 'RPT',
+          img: repeatSvg
+        },
+        {
+          ad: 'Prova',
+          img: provaSvg
+        }
+      ],
+      label: [
+        {
+          ad: 'Etiket',
+          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+        },
+        {
+          ad: 'Sleeve',
+          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+        },
+        {
+          ad: 'OPP',
+          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+        },
+      ],
       isEdit: false,
       selectedAddress: null,
       newAddressName: null,
@@ -349,7 +461,7 @@ export default {
     },
     async addAdress() {
 
-      if (this.newAddress.length > 50) {
+      if (this.newAddress && this.newAddress.length > 50) {
         this.$vs.notify({
           title: "Hata",
           text: "Adres 50 karakterden fazla olamaz",
@@ -503,10 +615,8 @@ export default {
             }
           } else {
             this.validateErrors = this.$validator.errors.items.reduce((acc, error) => {
-              console.log('acc :>> ', acc);
               acc[error.field] = error.msg;
               this.$vs.loading.close('#step-2-loading > .con-vs-loading')
-              console.log('acc :>> ', acc);
               return acc;
             }, {});
             reject("correct all values");
@@ -530,10 +640,35 @@ export default {
             color: "success",
             position: "bottom-right"
           });
+          this.activeTab = 1;
+          resolve(true);
+
+        }
+      });
+    },
+
+    validateStep21() {
+      return new Promise((resolve, reject) => {
+        if (this.selectedLabel.design == null) {
+          this.validateErrors = { design: "Tasarım seçilmelidir." };
+          reject("correct all values");
+        } else {
+          this.validateErrors = {}
           resolve(true);
         }
       });
-    }
+    },
+    validateStep22() {
+      return new Promise((resolve, reject) => {
+        if (this.selectedLabel.orderQuantity < 1) {
+          this.validateErrors = { orderQuantity: "Sipariş Adedi Zorunldur." };
+          reject("correct all values");
+        } else {
+          this.validateErrors = {}
+          resolve(true);
+        }
+      });
+    },
   },
   components: {
     FormWizard,
@@ -593,9 +728,6 @@ export default {
 
   },
   watch: {
-    selectedCustomers(value) {
-      console.log('value :>> ', value);
-    },
     cariType(value) {
       if (value) {
         this.selected.companyName = null;
@@ -619,5 +751,44 @@ export default {
 
 .vs-select--icon-clear {
   display: none;
+}
+
+.design-square span {
+  color: #ffffff;
+  font-weight: bold;
+  width: 100%;
+  background: -webkit-gradient(linear, left top, right top, from(rgba(0, 0, 0, 1)), color-stop(50%, rgba(255, 255, 255, 1)), to(rgba(0, 0, 0, 1)));
+  background: linear-gradient(90deg, rgb(27 27 27) 0%, rgb(27 77 101) 50%, rgb(27 27 27) 100%);
+  text-align: center;
+
+}
+
+.design-square {
+  display: flex;
+  box-shadow: inset 0px 0px 9px 5px #015773, 0px 0px 0px #015773;
+  border-radius: 20px;
+  width: calc(20% - 16px);
+  min-height: 200px;
+  background: #000000e3;
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgb(79 78 78) 100%);
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.1s ease-in-out;
+  font-size: 15px;
+}
+
+.design-square:hover {
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(1, 87, 115, 1) 100%);
+  box-shadow: inset 0px 0px 0px 0px #015773,
+    0px 0px 8px 5px #015773;
+  font-size: 15px;
+}
+
+.design-square.hover-effect {
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(1, 87, 115, 1) 100%);
+  box-shadow: inset 0px 0px 0px 0px #015773,
+    0px 0px 8px 5px #015773;
 }
 </style>
