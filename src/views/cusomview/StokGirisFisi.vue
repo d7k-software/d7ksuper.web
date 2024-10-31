@@ -1062,25 +1062,42 @@ export default {
             JsonParams: jsonconvert,
             MacroKey: "EvrakSil"
           };
-
-          this.$vs.loading();
-          var response0 = await this.$http.post(
-            "Com/MacroRunnerWithAuth",
-            request
-          );
-          var response = JSON.parse(response0.data.data);
-          this.$vs.loading.close();
-          if (response.result == false) {
-            this.$vs.dialog({
-              color: "danger",
-              title: "Hata",
-              text: response.message,
-              acceptText: "Kapat",
-              accept: null
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(response0 => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center"
+                });
+                this.$vs.loading.close();
+                this.EkranTemizle();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center"
+                });
+                return;
+              }
+            })
+            .catch(response => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center"
+              });
             });
-          } else {
-            this.EkranTemizle();
-          }
         }
       });
     },
