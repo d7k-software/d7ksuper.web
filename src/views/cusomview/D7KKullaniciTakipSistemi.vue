@@ -22,6 +22,8 @@
         </div>
       </template>
       <template slot="thead">
+        <vs-th> Kullanıcı </vs-th>
+        <vs-th> Platform </vs-th>
         <vs-th> Tarih </vs-th>
         <vs-th> Saat </vs-th>
         <vs-th> İlk Eylem </vs-th>
@@ -33,6 +35,13 @@
 
       <template slot-scope="{ data }">
         <vs-tr :key="indextr" v-for="(tr, indextr) in data">
+          <vs-td :data="data[indextr].user">
+            {{ data[indextr].user.firstName }}
+            {{ data[indextr].user.lastName }}
+          </vs-td>
+          <vs-td :data="data[indextr].platform">
+            {{ data[indextr].platform }}
+          </vs-td>
           <vs-td :data="data[indextr].even1Date">
             {{
               new Date(data[indextr].even1Date).toLocaleDateString("tr-TR", {
@@ -65,7 +74,6 @@
           <vs-td :data="data[indextr].pageName">
             {{ data[indextr].pageName }}
           </vs-td>
-
           <vs-td :data="data[indextr].traceId">
             {{ data[indextr].traceId }}
           </vs-td>

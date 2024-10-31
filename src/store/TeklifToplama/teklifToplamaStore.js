@@ -18,20 +18,17 @@ export default {
     setCustomers(state, payload) {
       state.customers = payload;
     },
-    setPotansiyelCustomer(state, payload) {
-      state.customers[1].group = payload;
-    },
     setParaBirimleri(state, payload) {
       state.paraBirimleri = payload;
     },
     setVade(state, payload) {
       state.vade = payload;
     },
-    pushPotansiyelCustomer(state, payload) {
-      state.customers[1].group.push(payload);
-    },
     setAllAdress(state, payload) {
       state.allAdress = payload;
+    },
+    pushCustomer(state, payload) {
+      state.customers.push(payload);
     },
   },
   getters: {
@@ -141,7 +138,9 @@ export default {
                   };
                   console.log(JSON.parse(response.data.data).data);
                   payload.KOD = JSON.parse(response.data.data).data.trim();
-                  commit("pushPotansiyelCustomer", payload);
+                  payload.TIP = "Potansiyel";
+                  payload.isSelected = true;
+                  commit("pushCustomer", payload);
                   resolve({
                     success: success,
                     data: payload,
@@ -157,11 +156,12 @@ export default {
                 reject(error);
               }
             });
-        } catch {
+        } catch (e) {
+          console.log(e);
           let error = {
             color: "danger",
             title: "Web Hatası",
-            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            text: "Web tarafında bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
             acceptText: "Kapat",
             accept: null,
           };

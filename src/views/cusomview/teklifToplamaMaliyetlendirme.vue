@@ -252,7 +252,7 @@
               </tab-content>
 
               <!-- tab 3 content -->
-              <tab-content title="Etiket Cinsi" class="mb-5" icon="feather icon-map-pin" :before-change="validateStep3">
+              <tab-content title="Etiket Cinsi" class="mb-5" icon="feather icon-box" :before-change="validateStep23">
                 <form data-vv-scope="step-2-3" autocomplete="off">
                   <div id="step-2-3-loading"
                     class="vs-con-loading__container overflow-visible flex justify-center items-center">
@@ -266,6 +266,57 @@
                         </span>
                       </div>
                     </div>
+                  </div>
+                </form>
+              </tab-content>
+
+              <tab-content title="Etiket Görseli" class="mb-5" icon="feather icon-eye" :before-change="validateStep24">
+                <form data-vv-scope="step-2-4" autocomplete="off">
+                  <div id="step-2-4-loading"
+                    class="vs-con-loading__container overflow-visible flex justify-center items-center">
+                    <div class="flex flex-wrap w-1/2 gap-4 justify-center">
+                      <div class="p-8 design-square" v-for="item in isLabelPrint" style="width: calc(33% - 16px);"
+                        :class="{ 'hover-effect': selectedLabel.labelPrint == item.ad }"
+                        @click="selectedLabel.labelPrint == item.ad ? selectedLabel.labelPrint = null : selectedLabel.labelPrint = item.ad">
+                        <img :src="item.img" alt="" style="object-fit: contain;width: 40%;filter: invert(1);">
+                        <span class="mt-8">
+                          {{ item.ad }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </tab-content>
+              <tab-content title="Etiket Baskı Montajı" class="mb-5" icon="feather icon-eye"
+                :before-change="validateStep25">
+                <form data-vv-scope="step-2-5" autocomplete="off">
+                  <div id="step-2-5-loading"
+                    class="vs-con-loading__container overflow-visible flex justify-center items-center flex-col">
+                    <div class="flex flex-wrap w-1/2 gap-4 justify-center">
+                      <div class="p-8 design-square" v-for="item in labelPrintType" style="width: calc(33% - 16px);"
+                        :class="{ 'hover-effect': selectedLabel.printType == item.ad }"
+                        @click="selectedLabel.printType == item.ad ? selectedLabel.printType = null : selectedLabel.printType = item.ad">
+                        <img :src="item.img" alt="" style="object-fit: contain;width: 40%;filter: invert(1);">
+                        <span class="mt-8">
+                          {{ item.ad }}
+                        </span>
+                      </div>
+                    </div>
+                    <div v-if="selectedLabel.printType == 'Çoklu'" class="mt-5">
+                      <vs-input-number v-model="printTypeUnits" label="Adet" color="black" />
+                      <!-- <vs-button class="ml-1" color="dark" type="gradient">En-Boy Gir</vs-button> -->
+                    </div>
+                    <div v-if="selectedLabel.printType == 'Çoklu'" v-for="item, index in multiply"
+                      class="mb-4 flex flex-row ">
+                      <div class="text-center flex justify-center items-center mr-2 font-bold">{{ index + 1 }}.
+                      </div>
+                      <div>
+                        <vs-input type="number" placeholder=" en" v-model="item.en" class="mb-1" />
+                        <vs-input type="number" placeholder="boy" v-model="item.boy" />
+                      </div>
+                    </div>
+                    <span class="text-danger mt-3">{{ validateErrors.multiply }}</span>
+                    <span class="text-danger mt-3">{{ validateErrors.printType }}</span>
                   </div>
                 </form>
               </tab-content>
@@ -292,6 +343,14 @@ import provaSvg from "@/assets/images/svg/prova.svg"
 import repeatSvg from "@/assets/images/svg/repeat.svg"
 import revisionSvg from "@/assets/images/svg/revision.svg"
 import yeniEtiketSvg from "@/assets/images/svg/yenietiket.svg"
+import oppSvg from "@/assets/images/svg/opp.svg"
+import tagSvg from "@/assets/images/svg/order.svg"
+import sleeveSvg from "@/assets/images/svg/sleeve.svg"
+import baskiliSvg from "@/assets/images/svg/baskili.svg"
+import baskisizSvg from "@/assets/images/svg/baskisiz.svg"
+import boxSvg from "@/assets/images/svg/box.svg"
+import boxesSvg from "@/assets/images/svg/boxes.svg"
+import boxteamSvg from "@/assets/images/svg/boxteam.svg"
 
 // For custom error message
 import { Validator } from 'vee-validate';
@@ -344,10 +403,29 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      multiply: [],
+      enBoy: false,
+      printTypeUnits: 0,
+      labelPrintType: [
+        {
+          ad: 'Tek',
+          img: boxSvg
+        },
+        {
+          ad: 'Takım',
+          img: boxesSvg
+        },
+        {
+          ad: 'Çoklu',
+          img: boxteamSvg
+        },
+      ],
       selectedLabel: {
         design: null,
         orderQuantity: 0,
-        label: null
+        label: null,
+        labelPrint: null,
+        printType: null
       },
       isHovered: false,
       design: [
@@ -375,15 +453,25 @@ export default {
       label: [
         {
           ad: 'Etiket',
-          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+          img: tagSvg
         },
         {
           ad: 'Sleeve',
-          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+          img: sleeveSvg
         },
         {
           ad: 'OPP',
-          img: "https://exaktusa.com/wp-content/uploads/Icon-Placeholder.png"
+          img: oppSvg
+        },
+      ],
+      isLabelPrint: [
+        {
+          ad: 'Baskılı',
+          img: baskiliSvg
+        },
+        {
+          ad: 'Baskısız',
+          img: baskisizSvg
         },
       ],
       isEdit: false,
@@ -394,33 +482,6 @@ export default {
       contactType: false,
       counterDanger: false,
       cariType: false,
-      firstName: "",
-      lastName: "",
-      email: "",
-      city: "new-york",
-      proposalTitle: "",
-      jobTitle: "",
-      textarea: "",
-      eventName: "",
-      eventLocation: "san-francisco",
-      status: "plannning",
-      cityOptions: [
-        { text: "New York", value: "new-york" },
-        { text: "Chicago", value: "chicago" },
-        { text: "San Francisco", value: "san-francisco" },
-        { text: "Boston", value: "boston" },
-      ],
-      statusOptions: [
-        { text: "Plannning", value: "plannning" },
-        { text: "In Progress", value: "in progress" },
-        { text: "Finished", value: "finished" },
-      ],
-      LocationOptions: [
-        { text: "New York", value: "new-york" },
-        { text: "Chicago", value: "chicago" },
-        { text: "San Francisco", value: "san-francisco" },
-        { text: "Boston", value: "boston" },
-      ],
       validateErrors: {},
       selectedCustomers: null,
       selectedContact: null,
@@ -544,16 +605,22 @@ export default {
                 VERGINO: this.selected.vergiNo
               };
               this.$store.dispatch("teklifToplamaStore/addPotentialCustomer", json).then((data) => {
-                this.cariType = false;
-                this.isEdit = false;
-                this.selectedCustomers = data.data;
-                this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD);
-                this.selectedContact = null
-                this.$vs.loading.close('#step-1-loading > .con-vs-loading')
-                resolve(true)
+                try {
+                  this.cariType = false;
+                  this.isEdit = false;
+                  this.selectedCustomers = data.data;
+                  this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD);
+                  this.selectedContact = null
+                  this.$vs.loading.close('#step-1-loading > .con-vs-loading')
+                  resolve(true)
+                } catch (error) {
+                  console.log('error :>> ', error);
+                }
 
-              }).catch(() => {
 
+              }).catch((e) => {
+                console.error(e)
+                reject("correct all values");
               })
             } else {
               this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD.trim());
@@ -669,6 +736,40 @@ export default {
         }
       });
     },
+    validateStep23() {
+      return true
+    },
+    validateStep24() {
+      return true
+    },
+    validateStep25() {
+      return new Promise((resolve, reject) => {
+        if (this.selectedLabel.printType) {
+          if (this.multiply) {
+            const validate = this.multiply.find((multiply) => {
+              if (multiply.en == "" || multiply.boy == "") {
+                return true
+              } else {
+                return false
+              }
+            })
+            if (validate) {
+              this.validateErrors = { multiply: "En boy alanlarının hepsi doldurulmalıdır." };
+              reject("correct all values");
+            } else {
+              this.validateErrors = {}
+              resolve(true)
+            }
+          } else {
+            this.validateErrors = {}
+            resolve(true);
+          }
+        } else {
+          this.validateErrors = { printType: "Lütfen baskı montaj tipini seçiniz." }
+          reject("correct all values");
+        }
+      });
+    }
   },
   components: {
     FormWizard,
@@ -728,6 +829,15 @@ export default {
 
   },
   watch: {
+    printTypeUnits(newVal) {
+      console.log('newVal :>> ', newVal);
+      while (this.multiply.length < Number(newVal)) {
+        this.multiply.push({ en: '', boy: '' });
+      }
+      while (this.multiply.length > Number(newVal)) {
+        this.multiply.pop();
+      }
+    },
     cariType(value) {
       if (value) {
         this.selected.companyName = null;
