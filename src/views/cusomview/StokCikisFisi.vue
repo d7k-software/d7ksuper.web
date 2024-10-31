@@ -933,9 +933,7 @@ export default {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   title: "Hata",
-                  text:
-                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
-                    response.message,
+                  text: response.message,
                   color: "danger",
                   position: "top-center"
                 });
