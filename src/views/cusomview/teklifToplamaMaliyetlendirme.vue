@@ -745,24 +745,32 @@ export default {
     validateStep25() {
       return new Promise((resolve, reject) => {
         if (this.selectedLabel.printType) {
-          if (this.multiply) {
-            const validate = this.multiply.find((multiply) => {
-              if (multiply.en == "" || multiply.boy == "") {
-                return true
+          if (this.selectedLabel.printType == 'Çoklu') {
+            if (this.printTypeUnits > 0) {
+              if (this.multiply) {
+                const validate = this.multiply.find((multiply) => {
+                  if (multiply.en == "" || multiply.boy == "") {
+                    return true
+                  } else {
+                    return false
+                  }
+                })
+                if (validate) {
+                  this.validateErrors = { multiply: "En boy alanlarının hepsi doldurulmalıdır." };
+                  reject("correct all values");
+                } else {
+                  this.validateErrors = {}
+                  resolve(true)
+                }
               } else {
-                return false
+                this.validateErrors = {}
+                resolve(true);
               }
-            })
-            if (validate) {
-              this.validateErrors = { multiply: "En boy alanlarının hepsi doldurulmalıdır." };
-              reject("correct all values");
             } else {
-              this.validateErrors = {}
-              resolve(true)
+              this.validateErrors = { printType: "Lütfen Adet Giriniz" }
+              reject("correct all values");
             }
-          } else {
-            this.validateErrors = {}
-            resolve(true);
+
           }
         } else {
           this.validateErrors = { printType: "Lütfen baskı montaj tipini seçiniz." }
@@ -830,7 +838,7 @@ export default {
   },
   watch: {
     printTypeUnits(newVal) {
-      console.log('newVal :>> ', newVal);
+
       while (this.multiply.length < Number(newVal)) {
         this.multiply.push({ en: '', boy: '' });
       }
@@ -849,6 +857,12 @@ export default {
         this.selected.adres1 = null;
         this.selected.adres2 = null;
         this.selected.adres3 = null;
+      }
+    },
+    'selectedLabel.printType'(value) {
+      if (value !== 'Çoklu') {
+        this.multiply = []
+        this.printTypeUnits = 0
       }
     }
   }

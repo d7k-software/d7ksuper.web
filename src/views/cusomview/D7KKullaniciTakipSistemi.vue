@@ -36,8 +36,8 @@
       <template slot-scope="{ data }">
         <vs-tr :key="indextr" v-for="(tr, indextr) in data">
           <vs-td :data="data[indextr].user">
-            {{ data[indextr].user.firstName }}
-            {{ data[indextr].user.lastName }}
+            {{ data[indextr].user ? data[indextr].user.firstName : '' }}
+            {{ data[indextr].user ? data[indextr].user.lastName : '' }}
           </vs-td>
           <vs-td :data="data[indextr].platform">
             {{ data[indextr].platform }}
@@ -100,7 +100,7 @@ export default {
     Datepicker,
   },
   async mounted() {
-    await this.$store.dispatch("kullaniciTakipStore/getAllLog");
+    // await this.$store.dispatch("kullaniciTakipStore/getAllLog");
     await this.$store.dispatch("kullaniciTakipStore/getCompanyUsers");
     await this.$store.dispatch("signalRStore/listenLog");
   },
