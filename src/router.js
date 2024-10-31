@@ -113,6 +113,14 @@ const router = new Router({
         // },
         //system logs
         {
+          path: "/cusomview/D7KKullaniciTakipSistemi",
+          name: "system_user_fallow",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_user_fallow"*/ "./views/cusomview/D7KKullaniciTakipSistemi.vue"
+            ),
+        },
+        {
           path: "/system/logs",
           name: "system_logs",
           component: () =>

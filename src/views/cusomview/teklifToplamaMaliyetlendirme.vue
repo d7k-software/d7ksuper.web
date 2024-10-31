@@ -235,14 +235,14 @@
                   </div>
                 </form>
               </tab-content>
-
               <!-- tab 2 content -->
               <tab-content title="Sipariş Adedi" class="mb-5" icon="feather icon-phone" :before-change="validateStep22">
                 <form data-vv-scope="step-2-2">
                   <div id="step-2-2-loading" class="vs-con-loading__container overflow-visible">
                     <div class="flex w-full flex-col justify-center items-center">
                       <h4>Sipariş Adedi</h4>
-                      <vs-input placeholder="" class="w-2/5 mt-5" v-model="selectedLabel.orderQuantity" type="number" />
+                      <!-- <vs-input placeholder="" class="w-2/5 mt-5" v-model="selectedLabel.orderQuantity" type="number" /> -->
+                      <vs-input-number class="w-2/5 mt-5" min="0" v-model="selectedLabel.orderQuantity" />
                     </div>
                     <div class="text-danger w-full mt-4 pr-4" style="text-align: center;">
                       {{ validateErrors.orderQuantity }}
@@ -255,7 +255,7 @@
               <tab-content title="Etiket Cinsi" class="mb-5" icon="feather icon-box" :before-change="validateStep23">
                 <form data-vv-scope="step-2-3" autocomplete="off">
                   <div id="step-2-3-loading"
-                    class="vs-con-loading__container overflow-visible flex justify-center items-center">
+                    class="vs-con-loading__container overflow-visible flex justify-center items-center flex-col">
                     <div class="flex flex-wrap w-1/2 gap-4">
                       <div class="p-8 design-square" v-for="item in label" style="width: calc(33% - 16px);"
                         :class="{ 'hover-effect': selectedLabel.label == item.ad }"
@@ -266,6 +266,8 @@
                         </span>
                       </div>
                     </div>
+                    <span class="text-danger mt-3">{{ validateErrors.label }}</span>
+
                   </div>
                 </form>
               </tab-content>
@@ -273,7 +275,7 @@
               <tab-content title="Etiket Görseli" class="mb-5" icon="feather icon-eye" :before-change="validateStep24">
                 <form data-vv-scope="step-2-4" autocomplete="off">
                   <div id="step-2-4-loading"
-                    class="vs-con-loading__container overflow-visible flex justify-center items-center">
+                    class="vs-con-loading__container overflow-visible flex justify-center items-center flex-col">
                     <div class="flex flex-wrap w-1/2 gap-4 justify-center">
                       <div class="p-8 design-square" v-for="item in isLabelPrint" style="width: calc(33% - 16px);"
                         :class="{ 'hover-effect': selectedLabel.labelPrint == item.ad }"
@@ -284,6 +286,8 @@
                         </span>
                       </div>
                     </div>
+                    <span class="text-danger mt-3">{{ validateErrors.labelPrint }}</span>
+
                   </div>
                 </form>
               </tab-content>
@@ -737,10 +741,26 @@ export default {
       });
     },
     validateStep23() {
-      return true
+      return new Promise((resolve, reject) => {
+        if (!this.selectedLabel.label) {
+          this.validateErrors = { label: "Etiket Cinsi Bilgisi Zorunldur." };
+          reject("correct all values");
+        } else {
+          this.validateErrors = {}
+          resolve(true);
+        }
+      });
     },
     validateStep24() {
-      return true
+      return new Promise((resolve, reject) => {
+        if (!this.selectedLabel.labelPrint) {
+          this.validateErrors = { labelPrint: "Etiket Görseli Bilgisi Zorunldur." };
+          reject("correct all values");
+        } else {
+          this.validateErrors = {}
+          resolve(true);
+        }
+      });
     },
     validateStep25() {
       return new Promise((resolve, reject) => {
@@ -771,6 +791,9 @@ export default {
               reject("correct all values");
             }
 
+          } else {
+            this.validateErrors = {}
+            resolve(true);
           }
         } else {
           this.validateErrors = { printType: "Lütfen baskı montaj tipini seçiniz." }

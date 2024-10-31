@@ -8,72 +8,43 @@
 ========================================================================================== -->
 
 <template>
-  <div
-    class="layout--main"
-    :class="[
-      layoutTypeClass,
-      navbarClasses,
-      footerClasses,
-      { 'no-scroll': isAppPage },
-    ]"
-  >
-    <the-customizer
-      v-if="!disableCustomizer"
-      :footerType="footerType"
-      :hideScrollToTop="hideScrollToTop"
-      :navbarType="navbarType"
-      :navbarColor="navbarColor"
-      :routerTransition="routerTransition"
-      @toggleHideScrollToTop="toggleHideScrollToTop"
-      @updateFooter="updateFooter"
-      @updateNavbar="updateNavbar"
-      @updateNavbarColor="updateNavbarColor"
-      @updateRouterTransition="updateRouterTransition"
-    />
+  <div class="layout--main" :class="[
+    layoutTypeClass,
+    navbarClasses,
+    footerClasses,
+    { 'no-scroll': isAppPage },
+  ]">
+    <the-customizer v-if="!disableCustomizer" :footerType="footerType" :hideScrollToTop="hideScrollToTop"
+      :navbarType="navbarType" :navbarColor="navbarColor" :routerTransition="routerTransition"
+      @toggleHideScrollToTop="toggleHideScrollToTop" @updateFooter="updateFooter" @updateNavbar="updateNavbar"
+      @updateNavbarColor="updateNavbarColor" @updateRouterTransition="updateRouterTransition" />
 
-    <v-nav-menu
-      :navMenuItems="navMenuItems"
-      title="D7KSUPER"
-      parent=".layout--main"
-      style="z-index: 7 !important"
-    />
+    <v-nav-menu :navMenuItems="navMenuItems" title="D7KSUPER" parent=".layout--main" style="z-index: 7 !important" />
 
-    <div
-      id="content-area"
-      :class="[contentAreaClass, { 'show-overlay': bodyOverlay }]"
-    >
+    <div id="content-area" :class="[contentAreaClass, { 'show-overlay': bodyOverlay }]">
       <div id="content-overlay" />
 
       <!-- Navbar -->
 
       <template v-if="mainLayoutType === 'horizontal' && windowWidth >= 1200">
-        <the-navbar-horizontal
-          :navbarType="navbarType"
-          :class="[
-            { 'text-white': isNavbarDark && !isThemeDark },
-            { 'text-base': !isNavbarDark && isThemeDark },
-          ]"
-        />
+        <the-navbar-horizontal :navbarType="navbarType" :class="[
+          { 'text-white': isNavbarDark && !isThemeDark },
+          { 'text-base': !isNavbarDark && isThemeDark },
+        ]" />
 
         <div style="height: 62px" v-if="navbarType === 'static'"></div>
 
-        <h-nav-menu
-          :class="[
-            { 'text-white': isNavbarDark && !isThemeDark },
-            { 'text-base': !isNavbarDark && isThemeDark },
-          ]"
-          :navMenuItems="navMenuItems"
-        />
+        <h-nav-menu :class="[
+          { 'text-white': isNavbarDark && !isThemeDark },
+          { 'text-base': !isNavbarDark && isThemeDark },
+        ]" :navMenuItems="navMenuItems" />
       </template>
 
       <template v-else>
-        <the-navbar-vertical
-          :navbarColor="navbarColor"
-          :class="[
-            { 'text-white': isNavbarDark && !isThemeDark },
-            { 'text-base': !isNavbarDark && isThemeDark },
-          ]"
-        />
+        <the-navbar-vertical :navbarColor="navbarColor" :class="[
+          { 'text-white': isNavbarDark && !isThemeDark },
+          { 'text-base': !isNavbarDark && isThemeDark },
+        ]" />
       </template>
       <!-- /Navbar -->
 
@@ -81,71 +52,38 @@
         <div class="router-view" style="padding-bottom: 0px !important">
           <div class="router-content" ref="routerContent">
             <transition :name="routerTransition">
-              <div
-                v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
-                class="router-header flex flex-wrap items-center mb-6"
-              >
-                <div
-                  class="content-area__heading"
-                  :class="{
-                    'pr-4 border-0 md:border-r border-solid border-grey-light':
-                      $route.meta.breadcrumb,
-                  }"
-                >
+              <div v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
+                class="router-header flex flex-wrap items-center mb-6">
+                <div class="content-area__heading" :class="{
+                  'pr-4 border-0 md:border-r border-solid border-grey-light':
+                    $route.meta.breadcrumb,
+                }">
                   <h2 class="mb-1">{{ routeTitle }}</h2>
                 </div>
                 <!-- BREADCRUMB -->
-                <vx-breadcrumb
-                  class="ml-4 md:block hidden"
-                  v-if="$route.meta.breadcrumb"
-                  :route="$route"
-                  :isRTL="$vs.rtl"
-                />
+                <vx-breadcrumb class="ml-4 md:block hidden" v-if="$route.meta.breadcrumb" :route="$route"
+                  :isRTL="$vs.rtl" />
 
                 <!-- DROPDOWN -->
-                <vs-dropdown
-                  vs-trigger-click
-                  class="ml-auto md:block hidden cursor-pointer"
-                >
+                <vs-dropdown vs-trigger-click class="ml-auto md:block hidden cursor-pointer">
                   <vs-button radius icon="icon-settings" icon-pack="feather" />
 
                   <vs-dropdown-menu class="w-32">
                     <vs-dropdown-item>
-                      <div
-                        @click="$router.push('/pages/profile').catch(() => {})"
-                        class="flex items-center"
-                      >
-                        <feather-icon
-                          icon="UserIcon"
-                          class="inline-block mr-2"
-                          svgClasses="w-4 h-4"
-                        />
+                      <div @click="$router.push('/pages/profile').catch(() => { })" class="flex items-center">
+                        <feather-icon icon="UserIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
                         <span>Profile</span>
                       </div>
                     </vs-dropdown-item>
                     <vs-dropdown-item>
-                      <div
-                        @click="$router.push('/apps/todo').catch(() => {})"
-                        class="flex items-center"
-                      >
-                        <feather-icon
-                          icon="CheckSquareIcon"
-                          class="inline-block mr-2"
-                          svgClasses="w-4 h-4"
-                        />
+                      <div @click="$router.push('/apps/todo').catch(() => { })" class="flex items-center">
+                        <feather-icon icon="CheckSquareIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
                         <span>Tasks</span>
                       </div>
                     </vs-dropdown-item>
                     <vs-dropdown-item>
-                      <div
-                        @click="$router.push('/apps/email').catch(() => {})"
-                        class="flex items-center"
-                      >
-                        <feather-icon
-                          icon="MailIcon"
-                          class="inline-block mr-2"
-                          svgClasses="w-4 h-4"
-                        />
+                      <div @click="$router.push('/apps/email').catch(() => { })" class="flex items-center">
+                        <feather-icon icon="MailIcon" class="inline-block mr-2" svgClasses="w-4 h-4" />
                         <span>Inbox</span>
                       </div>
                     </vs-dropdown-item>
@@ -155,25 +93,13 @@
             </transition>
 
             <div class="content-area__content">
-              <back-to-top
-                bottom="5%"
-                :right="$vs.rtl ? 'calc(100% - 2.2rem - 38px)' : '30px'"
-                visibleoffset="500"
-                v-if="!hideScrollToTop"
-              >
-                <vs-button
-                  icon-pack="feather"
-                  icon="icon-arrow-up"
-                  class="shadow-lg btn-back-to-top"
-                />
+              <back-to-top bottom="5%" :right="$vs.rtl ? 'calc(100% - 2.2rem - 38px)' : '30px'" visibleoffset="500"
+                v-if="!hideScrollToTop">
+                <vs-button icon-pack="feather" icon="icon-arrow-up" class="shadow-lg btn-back-to-top" />
               </back-to-top>
               <transition :name="routerTransition" mode="out-in">
-                <router-view
-                  @changeRouteTitle="changeRouteTitle"
-                  @setAppClasses="
-                    (classesStr) => $emit('setAppClasses', classesStr)
-                  "
-                />
+                <router-view @changeRouteTitle="changeRouteTitle" @setAppClasses="(classesStr) => $emit('setAppClasses', classesStr)
+                  " />
               </transition>
             </div>
           </div>
@@ -182,12 +108,8 @@
 
       <the-footer />
     </div>
-    <B2bCustomerSupport
-      v-if="$platformSettings('LIVECHAT') && getMyUser.b2BCariCode !== null"
-    />
-    <BubleWidget
-      v-if="$platformSettings('SUGGESTION') && getMyUser.b2BCariCode !== null"
-    />
+    <B2bCustomerSupport v-if="$platformSettings('LIVECHAT') && getMyUser.b2BCariCode !== null" />
+    <BubleWidget v-if="$platformSettings('SUGGESTION') && getMyUser.b2BCariCode !== null" />
   </div>
 </template>
 
@@ -347,7 +269,7 @@ export default {
       }
     },
   },
-  async mounted() {},
+  async mounted() { },
   async created() {
     const color =
       this.navbarColor === "#fff" && this.isThemeDark
@@ -551,11 +473,18 @@ export default {
         slug: "/system/system_newLogs",
         icon: "KeyIcon",
       };
+      var sub_menu_itemsLog5 = {
+        url: "/cusomview/D7KKullaniciTakipSistemi",
+        name: "KULLANICI LOGLARI",
+        slug: "/cusomview/D7KKullaniciTakipSistemi",
+        icon: "BookOpenIcon",
+      };
 
       menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       menu_addedBecoca.items.push(sub_menu_itemsLog4);
+      menu_addedBecoca.items.push(sub_menu_itemsLog5);
       returnedMenu.push(menu_addedBecoca);
 
       var menu_addedRoles = {
@@ -684,5 +613,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

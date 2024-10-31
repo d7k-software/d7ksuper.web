@@ -1,5 +1,7 @@
 <template>
-  <div>
+  <div class="vs-con-loading__container h-screen" id="home_loading" v-if="getIsLoad" style="background-color: white;">
+  </div>
+  <div v-else>
     <div id="profile-page" v-if="!getMainPage">
       <div class="vx-row">
         <div class="vx-col w-full lg:w-2/3">
@@ -43,10 +45,10 @@
             <div class="vx-row pt-2">
               <div class="vx-col w-full">
                 <vx-timeline :data="newsData != null
-                    ? newsData
-                      .filter((x) => x.isCover == false)
-                      .filter((y) => y.isHtml == false)
-                    : null
+                  ? newsData
+                    .filter((x) => x.isCover == false)
+                    .filter((y) => y.isHtml == false)
+                  : null
                   " />
               </div>
             </div>
@@ -126,6 +128,12 @@ export default {
     this.$store.commit("TOGGLE_REDUCE_BUTTON", true);
     this.getData();
     this.getProfile();
+    if (this.getIsLoad) {
+      this.$vs.loading({
+        container: '#home_loading',
+        scale: 0.6
+      })
+    }
   },
 
   beforeDestroy() {
@@ -159,8 +167,18 @@ export default {
       }
       return null; // varsayılan bir değer döndürebilirsiniz
     },
-    ...mapGetters("platformSettingsStore", ["getMainPage"]),
+    ...mapGetters("platformSettingsStore", ["getMainPage", "getIsLoad"]),
   },
+  watch: {
+    getIsLoad(value) {
+      if (value) {
+        this.$vs.loading({
+          container: '#home_loading',
+          scale: 0.6
+        })
+      } else { this.$vs.loading.close('#home_loading > .con-vs-loading') }
+    }
+  }
 };
 </script>
 

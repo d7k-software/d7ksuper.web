@@ -3,13 +3,25 @@ export default {
   namespaced: true,
   state: {
     platformSettings: [],
+    isLoad: true,
+    mainPage: null,
   },
   mutations: {
     setPlatformSettings(state, payload) {
       state.platformSettings = payload;
     },
+    setIsLoad(state, payload) {
+      state.isLoad = payload;
+    },
+    setMainPage(state, payload) {
+      state.mainPage = payload.find((settings) => {
+        return settings.elementKey == "ANASAYFA";
+      });
+      state.isLoad = false;
+    },
   },
   getters: {
+    getIsLoad: (state) => state.isLoad,
     getPlatformSettingByKey: (state) => (key) => {
       const platformSettings = state.platformSettings.find((settings) => {
         return settings.elementKey == key;
@@ -17,10 +29,7 @@ export default {
       return platformSettings;
     },
     getMainPage: (state) => {
-      const mainPage = state.platformSettings.find((settings) => {
-        return settings.elementKey == "ANASAYFA";
-      });
-      return mainPage ? mainPage.param : null;
+      return state.mainPage ? state.mainPage.param : null;
     },
   },
   actions: {
@@ -32,8 +41,10 @@ export default {
         )
         .then((response) => {
           commit("setPlatformSettings", response.data);
+          commit("setMainPage", response.data);
         })
         .catch((error) => {
+          commit("setIsLoad", false);
           console.error("Error fetching data:", error);
         });
     },
