@@ -94,6 +94,13 @@ export default {
       if (logger) {
         await this.$store.dispatch("signalRStore/getTraceId");
         let traceID = localStorage.getItem("traceID");
+        const route = {
+          event: 1,
+          path: this.$route.params.paramsId
+            ? this.$route.params.paramsId
+            : this.$route.name,
+        };
+        this.$store.dispatch("signalRStore/updateCurrentLocation", route);
       }
     },
     onResize() {

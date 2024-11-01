@@ -583,7 +583,7 @@ export default {
       dispatch("getUserDatas");
     },
     async getTraceId({}) {
-      logger.invoke("CrateTrace", "Web").then((response) => {
+      await logger.invoke("CrateTrace", "Web").then((response) => {
         localStorage.setItem("traceID", response);
       });
     },

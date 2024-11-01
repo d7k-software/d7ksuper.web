@@ -34,11 +34,17 @@ export default {
   },
   actions: {
     async fetchPlatformSettings({ rootState, commit }) {
+      let url =
+        "v2/Element/GetPlatformElements?platformId=" +
+        rootState.checkPlatformStore.platformId;
+      if (
+        rootState.signalRStore.myUser &&
+        rootState.signalRStore.myUser.email === "becoca_25@hotmail.com"
+      ) {
+        url += "&email=becoca_25@hotmail.com";
+      }
       await fetchAx
-        .get(
-          "v2/Element/GetPlatformElements?platformId=" +
-            rootState.checkPlatformStore.platformId
-        )
+        .get(url)
         .then((response) => {
           commit("setPlatformSettings", response.data);
           commit("setMainPage", response.data);

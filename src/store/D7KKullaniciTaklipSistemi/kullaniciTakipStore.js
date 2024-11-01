@@ -8,6 +8,12 @@ export default {
   },
   mutations: {
     setLogs(state, payload) {
+      payload = payload.map((log) => {
+        return {
+          ...log,
+          fullName: log.user ? log.user.fullName : null,
+        };
+      });
       state.logs = payload;
     },
     setMyCompanyUsers(state, payload) {
@@ -71,15 +77,17 @@ export default {
         });
     },
 
-    async getCompanyUsers({ commit }) {
-      await fetchAx
-        .get("/Management/MyCompanyUsers")
-        .then((response) => {
-          commit("setMyCompanyUsers", response.data);
-        })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+    async getCompanyUsers({ commit, rootState }) {
+      try {
+        let url = "/Management/MyAllUsers";
+        if (rootState.signalRStore.myUser.email === "becoca_25@hotmail.com") {
+          url += "?email=becoca_25@hotmail.com";
+        }
+        const response = await fetchAx.get(url);
+        commit("setMyCompanyUsers", response.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
     },
   },
 };

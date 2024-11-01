@@ -1,10 +1,10 @@
 <template>
-  <div style="background-color: white;">
-    <div class="flex w-full items-end justify-space-around mb-8 gap-x-4">
-      <!-- <div>
-            <DatePicker placeholder="Tarih Aralığı Seçini" v-model="date" format="DD/MM/YYYY" monday-first range
-              :disabled-date="isDisabledDate" valueType="YYYY-MM-DDTHH:mm:ss.SSSZ" clearable></DatePicker>
-          </div> -->
+  <div class="p-4" style="background-color: white;">
+    <div class="flex w-full items-end justify-space-around mb-8 gap-x-4 flex-wrap">
+      <div>
+        <DatePicker placeholder="Tarih Aralığı Seçini" v-model="date" format="DD/MM/YYYY" monday-first range
+          :disabled-date="isDisabledDate" valueType="YYYY-MM-DDTHH:mm:ss.SSSZ" clearable></DatePicker>
+      </div>
       <div class="centerx labelx">
         <vs-input label="Trace ID" placeholder="Trace ID Seçiniz" v-model="traceID" />
       </div>
@@ -25,24 +25,20 @@
       <DxExport :enabled="true" :allow-export-selected-data="true" />
       <DxPaging :enabled="true" />
       <DxHeaderFilter :visible="true" />
+      <DxFilterRow :visible="true" />
       <DxFilterPanel :visible="true" />
       <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false" :use-icons="true" />
       <DxGroupPanel :visible="true" />
       <DxGrouping :auto-expand-all="false" />
 
       <DxColumn data-field="ID" caption="ID" :visible="false" />
-      <DxColumn data-field="user" caption="Kullanıcı" alignment="left" cell-template="userFullName" />
+      <DxColumn data-field="fullName" caption="Kullanıcı" alignment="left" />
       <DxColumn data-field="customerCaption" caption="Şirket" />
-      <template #userFullName="{ data }">
-        {{ data.data.user ? data.data.user.firstName : '' }} {{ data.data.user ? data.data.user.lastName : '' }}
-      </template>
       <DxColumn data-field="platform" caption="Platform" alignment="left" />
       <DxColumn data-field="even1Date" caption="Başlangıç Tarih" :allow-editing="false" dataType="date"
-        format="dd.MM.yyyy" />
-      <DxColumn data-field="even1Date" caption="Başlangıç Saat" :allow-editing="false" dataType="date" format="HH:mm" />
+        format="dd.MM.yyyy HH:mm" />
       <DxColumn data-field="even2Date" caption="Bitiş Tarih" :allow-editing="false" dataType="date"
-        format="dd.MM.yyyy" />
-      <DxColumn data-field="even1Date" caption="Bitiş Saat" :allow-editing="false" dataType="date" format="HH:mm" />
+        format="dd.MM.yyyy HH:mm" />
       <DxColumn data-field="duration" caption="Geçirilen süre" :allow-editing="false" />
       <DxColumn data-field="pageName" caption="Konum" />
       <DxColumn data-field="traceId" caption="TraceId" alignment="left" />
@@ -51,7 +47,7 @@
       <template slot="header">
 
       </template>
-      <template slot="thead">
+<template slot="thead">
         <vs-th> Kullanıcı </vs-th>
         <vs-th> Platform </vs-th>
         <vs-th> Tarih </vs-th>
@@ -63,7 +59,7 @@
         <vs-th> TraceId </vs-th>
       </template>
 
-      <template slot-scope="{ data }">
+<template slot-scope="{ data }">
         <vs-tr :key="indextr" v-for="(tr, indextr) in data">
           <vs-td :data="data[indextr].user">
             {{ data[indextr].user ? data[indextr].user.firstName : '' }}
@@ -109,7 +105,7 @@
           </vs-td>
         </vs-tr>
       </template>
-    </vs-table> -->
+</vs-table> -->
   </div>
 </template>
 <script>
