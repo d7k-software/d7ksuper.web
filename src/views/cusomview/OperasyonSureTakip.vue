@@ -1326,6 +1326,18 @@ export default {
         color: "green"
       };
       this.notes.push(note);
+
+      const ilkTarih = new Date(this.isEmriBaslangicBitisModel.ilkTarih);
+      const sonTarih = new Date(this.isEmriBaslangicBitisModel.sonTarih);
+
+      if (
+        ilkTarih.getMonth() !== sonTarih.getMonth() ||
+        ilkTarih.getFullYear() !== sonTarih.getFullYear()
+      ) {
+        alert(
+          "Başlangıç ve Bitiş Tarihleri Farklı Aylarda... Lütfen Düzeltiniz.."
+        );
+      }
     },
     // Tüm süreleri hesaplıyorum...
     async calisanSureleriYenile() {
