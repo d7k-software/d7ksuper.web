@@ -93,67 +93,50 @@
         </div>
       </div>
       <div class="vx-col w-full lg:w-7/12">
-        <div class="vx-row" style="margin: 0px !important">
-          <div class="vx-col w-full lg:w-2/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Evrak No</h4>
-              <br />
-            </div>
-            <vs-input
-              disabled
-              class="w-full"
-              style="width: 100% !important"
-              v-model="TBLE.EVRAKNO"
-            />
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-input label="Evrak No" disabled class="w-full" v-model="TBLE.EVRAKNO" />
           </div>
 
-          <div class="vx-col w-full lg:w-2/12" style="margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Tarih</h4>
-              <br />
-            </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <label>Tarih</label>
             <DxDateBox :value="bugun" type="date" v-model="TBLE.TARIH" :format="kriterDateFormat" />
+          </div>
 
-            <div
-              class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-select
+              :options="AMBCODEler"
+              class="w-full"
+              autocomplete
+              label="Depolar"
+              v-model="TBLE.AMBCODE"
             >
-              <span class="span-text-validation">.</span>
-            </div>
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD +' - '+ item.AD"
+                v-for="(item, index) in AMBCODEler"
+              />
+            </vs-select>
           </div>
 
-          <div class="vx-col w-full lg:w-5/12" style="padding: 0px; margin-left: 1% !important">
-            <div class="vx-col w-full">
-              <h4>Depo</h4>
-              <br />
-            </div>
-            <div class="vx-col w-full" style="width: 100% !important">
-              <vs-select
-                :options="AMBCODEler"
-                autocomplete
-                class="selectExample"
-                label
-                v-model="TBLE.AMBCODE"
-                width="100%"
-              >
-                <vs-select-item
-                  :key="index"
-                  :value="item.KOD"
-                  :text="item.KOD +' - '+ item.AD"
-                  v-for="(item, index) in AMBCODEler"
-                />
-              </vs-select>
-              <div
-                class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
-              >
-                <span class="span-text-validation">.</span>
-              </div>
-            </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-select
+              :options="DEPOLAR"
+              autocomplete
+              class="w-full"
+              label="Nitelik"
+              v-model="TBLE.NITELIK"
+              :disabled="zorunluNitelikKodu>0"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD+' - '+item.AD"
+                v-for="(item, index) in NITELIKLER"
+              />
+            </vs-select>
           </div>
-
-          <div
-            class="vx-col w-full lg:w-4/12"
-            style="float: right; padding: 0px; margin-left: 1% !important"
-          ></div>
         </div>
       </div>
     </div>
@@ -476,10 +459,12 @@ export default {
       TBLE: {
         EVRAKNO: "",
         TARIH: moment(new Date()).format("YYYY/MM/DD"),
-        AMBCODE: {}
+        AMBCODE: {},
+        NITELIK: ""
       },
       AMBCODEler: null,
-
+      zorunluNitelikKodu: null,
+      NITELIKLER: null,
       TBLT: [
         {
           ID: "",
@@ -998,6 +983,7 @@ export default {
           EVRAKNO: this.TBLE.EVRAKNO,
           AMBCODE: this.TBLE.AMBCODE,
           TARIH: tarih,
+          NITELIK: this.TBLE.NITELIK,
           data: req
         };
 
@@ -1105,6 +1091,10 @@ export default {
       this.TBLE.EVRAKNO = "";
       this.TBLE.AMBCODE = "";
       this.TBLE.TARIH = moment(new Date()).format("YYYY/MM/DD");
+      this.TBLE.NITELIK = "";
+      if (this.zorunluNitelikKodu != null) {
+        this.TBLE.NITELIK = this.zorunluNitelikKodu;
+      }
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1362,13 +1352,42 @@ export default {
         this.kriterler1
       );
       this.locations4 = JSON.parse(response.data.data.dataJson);
+    },
+    async nitelikZorunlumu() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "StokGirisZorunluNitelikKodu") {
+              this.zorunluNitelikKodu = Number(or.value);
+              this.TBLE.NITELIK = this.zorunluNitelikKodu;
+            }
+          });
+        });
+
+      return;
+    },
+    async getNitelikler() {
+      this.kriterler1 = {
+        queryKey: "Stok21veStok24NitelikGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.NITELIKLER = JSON.parse(response.data.data.dataJson);
     }
   },
   created() {
     this.getGrupkodlari();
     this.initTable();
     this.paraBirimleriGetir();
+    this.getNitelikler();
     this.getAMBCODE();
+    this.nitelikZorunlumu();
 
     this.getlocation1();
     this.getlocation2();
