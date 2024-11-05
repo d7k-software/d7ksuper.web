@@ -2,6 +2,9 @@
   <vx-card style="min-height: 77vh;" class="z-0">
     <div>
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
+        <vs-tab label="Teklif Listesi">
+
+        </vs-tab>
         <vs-tab label="Müşteri İletişim Bilgileri">
           <form-wizard color="rgba(var(--vs-primary), 1)" errorColor="rgba(var(--vs-danger), 1)" :title="null"
             :subtitle="null" finishButtonText="Teklifi Kaydet" nextButtonText="İleri" backButtonText="Geri"
@@ -482,7 +485,7 @@ export default {
       selectedAddress: null,
       newAddressName: null,
       newAddress: null,
-      activeTab: 0,
+      activeTab: 1,
       contactType: false,
       counterDanger: false,
       cariType: false,
@@ -704,6 +707,13 @@ export default {
           reject("correct all values");
           return;
         } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklif", {
+            EVRAKNO: '',
+            ADIM: '2-1',
+            CARIKOD: this.selectedCustomers.KOD,
+            KONTAKTEVRAKNO: this.selectedContact,
+            ADRESEVRAKNO: this.selectedAddress.EVRAKNO,
+          })
           this.validateErrors = {}
           this.$vs.notify({
             title: "Başarılı",
@@ -711,7 +721,7 @@ export default {
             color: "success",
             position: "bottom-right"
           });
-          this.activeTab = 1;
+          this.activeTab = 2;
           resolve(true);
 
         }
@@ -724,6 +734,7 @@ export default {
           this.validateErrors = { design: "Tasarım seçilmelidir." };
           reject("correct all values");
         } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '2-2', EVRAKNO: this.getEvrak, TASARIM: this.selectedLabel.design })
           this.validateErrors = {}
           resolve(true);
         }
@@ -735,6 +746,7 @@ export default {
           this.validateErrors = { orderQuantity: "Sipariş Adedi Zorunldur." };
           reject("correct all values");
         } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '2-3', EVRAKNO: this.getEvrak, ADET: this.selectedLabel.orderQuantity })
           this.validateErrors = {}
           resolve(true);
         }
@@ -746,6 +758,7 @@ export default {
           this.validateErrors = { label: "Etiket Cinsi Bilgisi Zorunldur." };
           reject("correct all values");
         } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '2-4', EVRAKNO: this.getEvrak, ETIKETCINSI: this.selectedLabel.label })
           this.validateErrors = {}
           resolve(true);
         }
@@ -757,6 +770,7 @@ export default {
           this.validateErrors = { labelPrint: "Etiket Görseli Bilgisi Zorunldur." };
           reject("correct all values");
         } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '2-5', EVRAKNO: this.getEvrak, ETIKETGORSEL: this.selectedLabel.labelPrint })
           this.validateErrors = {}
           resolve(true);
         }
@@ -779,10 +793,12 @@ export default {
                   this.validateErrors = { multiply: "En boy alanlarının hepsi doldurulmalıdır." };
                   reject("correct all values");
                 } else {
+                  this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType, SATIRLAR: this.multiply })
                   this.validateErrors = {}
                   resolve(true)
                 }
               } else {
+                this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType })
                 this.validateErrors = {}
                 resolve(true);
               }
@@ -792,6 +808,7 @@ export default {
             }
 
           } else {
+            this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType })
             this.validateErrors = {}
             resolve(true);
           }
@@ -824,6 +841,7 @@ export default {
       name: 'new_adress',
       rules: 'required'
     });
+    this.$store.dispatch("teklifToplamaStore/fetchTeklif")
   },
   computed: {
     getItemText() {
@@ -839,7 +857,7 @@ export default {
         }
       }
     },
-    ...mapGetters("teklifToplamaStore", ["getCustomers", "getParaBirimleri", "getVade", "getContacts", "getAllAdress"]),
+    ...mapGetters("teklifToplamaStore", ["getCustomers", "getParaBirimleri", "getVade", "getContacts", "getAllAdress", "getEvrak", "getTeklifList"]),
     isActive() {
       return (address) => {
         if (
@@ -863,7 +881,7 @@ export default {
     printTypeUnits(newVal) {
 
       while (this.multiply.length < Number(newVal)) {
-        this.multiply.push({ en: '', boy: '' });
+        this.multiply.push({ TRNUM: '', en: '', boy: '' });
       }
       while (this.multiply.length > Number(newVal)) {
         this.multiply.pop();
