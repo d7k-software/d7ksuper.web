@@ -121,8 +121,32 @@
             </div>
           </div>
 
-          <div class="vx-col w-full lg:w-4/12 mt-2"></div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-select
+              :options="DEPOLAR"
+              autocomplete
+              class="w-full"
+              label="Nitelik"
+              v-model="TBLE.NITELIK"
+              :disabled="zorunluNitelikKodu>0"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD+' - '+item.AD"
+                v-for="(item, index) in NITELIKLER"
+              />
+            </vs-select>
+          </div>
         </div>
+      </div>
+    </div>
+    <div class="vx-row mt-3">
+      <div class="vx-col w-full lg:w-1/12 mt-3" style="text-align:center">
+        <label>Not Alanı:</label>
+      </div>
+      <div class="vx-col w-full lg:w-11/12">
+        <vs-input class="w-full" v-model="TBLE.NOTES" />
       </div>
     </div>
     <div class="vx-row mt-4">
@@ -658,9 +682,13 @@ export default {
       TBLE: {
         EVRAKNO: "",
         TARIH: new Date(),
-        VERENDEPO: ""
+        VERENDEPO: "",
+        NOTES: "",
+        NITELIK: ""
       },
+      zorunluNitelikKodu: null,
       DEPOLAR: null,
+      NITELIKLER: null,
       urunPopup: false,
       selectedRows: [],
       rowCount: 0,
@@ -807,6 +835,11 @@ export default {
     async yeniEvrak() {
       this.TBLE.EVRAKNO = "";
       this.TBLE.VERENDEPO = "";
+      this.TBLE.NITELIK = "";
+      if (this.zorunluNitelikKodu != null) {
+        this.TBLE.NITELIK = this.zorunluNitelikKodu;
+      }
+      this.TBLE.NOTES = "";
       this.TBLE.TARIH = moment(new Date()).format("YYYY/MM/DD");
       this.sendSource = new DataSource({
         store: new ArrayStore({
@@ -853,6 +886,8 @@ export default {
           EVRAKNO: this.TBLE.EVRAKNO,
           AMBCODE: this.TBLE.VERENDEPO,
           TARIH: tarih,
+          NOTES: this.TBLE.NOTES,
+          NITELIK: this.TBLE.NITELIK,
           data: req
         };
 
@@ -1068,7 +1103,8 @@ export default {
 
         this.TBLE.TARIH = degerE[0].TARIH;
         this.TBLE.VERENDEPO = degerE[0].AMBCODE;
-
+        this.TBLE.NOTES = degerE[0].NOTES;
+        this.TBLE.NITELIK = degerE[0].NITELIK;
         this.kriterler1 = {
           metin1: this.TBLE.EVRAKNO,
           queryKey: "Stok21tEvrakBilgileriniGetir"
@@ -1100,12 +1136,41 @@ export default {
       );
       this.DEPOLAR = JSON.parse(response.data.data.dataJson);
     },
+    async getNitelikler() {
+      this.kriterler1 = {
+        queryKey: "Stok21veStok24NitelikGetir"
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.NITELIKLER = JSON.parse(response.data.data.dataJson);
+    },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
+    },
+    async nitelikZorunlumu() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "StokCikisZorunluNitelikKodu") {
+              this.zorunluNitelikKodu = Number(or.value);
+              this.TBLE.NITELIK = this.zorunluNitelikKodu;
+            }
+          });
+        });
+
+      return;
     }
   },
   created() {
+    this.getNitelikler();
     this.getAMBCODE();
+    this.nitelikZorunlumu();
     var self = this;
     emitter.on("EvragiYukleSTOK21", function(evrakno) {
       self.EvrakYukle(evrakno, "");

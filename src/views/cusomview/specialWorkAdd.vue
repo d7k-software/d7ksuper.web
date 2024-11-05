@@ -290,7 +290,6 @@ export default {
         description: "",
         workTime: "",
         workDate: "",
-
         modifiedUser: ""
       })
     },
