@@ -174,6 +174,14 @@
         </div>
       </div>
     </div>
+    <div class="vx-row mt-3">
+      <div class="vx-col w-full lg:w-1/12 mt-3" style="text-align: center">
+        <label>Not Alanı:</label>
+      </div>
+      <div class="vx-col w-full lg:w-11/12">
+        <vs-input class="w-full" v-model="TBLE.ACIKLAMA" />
+      </div>
+    </div>
 
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
@@ -526,6 +534,7 @@ export default {
         TARIH: moment(new Date()).format("YYYY/MM/DD"),
         AMBCODE: {},
         NITELIK: "",
+        ACIKLAMA: "",
       },
       AMBCODEler: null,
       zorunluNitelikKodu: null,
@@ -1049,6 +1058,7 @@ export default {
           AMBCODE: this.TBLE.AMBCODE,
           TARIH: tarih,
           NITELIK: this.TBLE.NITELIK,
+          ACIKLAMA: this.TBLE.ACIKLAMA,
           data: req,
         };
 
@@ -1157,6 +1167,7 @@ export default {
       this.TBLE.AMBCODE = "";
       this.TBLE.TARIH = moment(new Date()).format("YYYY/MM/DD");
       this.TBLE.NITELIK = "";
+      this.TBLE.ACIKLAMA = "";
       if (this.zorunluNitelikKodu != null) {
         this.TBLE.NITELIK = this.zorunluNitelikKodu;
       }
@@ -1280,6 +1291,8 @@ export default {
         var degerE = JSON.parse(response.data.data.dataJson);
         this.getAMBCODE(degerE[0].AMBCODE !== "" ? degerE[0].AMBCODE : null);
         this.TBLE.TARIH = degerE[0].TARIH;
+        this.TBLE.NITELIK = degerE[0].NITELIK;
+        this.TBLE.ACIKLAMA = degerE[0].ACIKLAMA;
 
         this.kriterler1 = {
           metin1: this.TBLE.EVRAKNO,
