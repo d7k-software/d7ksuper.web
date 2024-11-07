@@ -1,4 +1,4 @@
- <template>
+<template>
   <div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-full">
@@ -18,7 +18,8 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="onSaving"
-          >Kaydet</vs-button>
+            >Kaydet</vs-button
+          >
         </div>
         <div
           class="vx-col w-full lg:w-2/12"
@@ -36,7 +37,8 @@
             class="w-full"
             style="height: 100%; float: right !important"
             @click="listele"
-          >LİSTELE</vs-button>
+            >LİSTELE</vs-button
+          >
         </div>
       </div>
       <div class="vx-col w-full lg:w-full">
@@ -61,14 +63,19 @@
                   <div
                     class="vx-col"
                     style="margin-top: 1%; width: 650px !important"
-                  >{{ option["reftexT02"] }} - {{ option["reftexT03"] }}</div>
+                  >
+                    {{ option["reftexT02"] }} - {{ option["reftexT03"] }}
+                  </div>
                 </template>
               </v-select>
             </div>
           </div>
         </div>
 
-        <div class="vx-row w-full" style="margin-left: 0px; margin-top: 2% !important">
+        <div
+          class="vx-row w-full"
+          style="margin-left: 0px; margin-top: 2% !important"
+        >
           <div class="vx-row w-full" style="width: 100%; margin: 0px">
             <DxDataGrid
               id="gridContainer"
@@ -134,7 +141,7 @@
               />
               <DxColumn
                 data-field="reftexT06"
-                caption="İç Piyasa Kodu 2"
+                caption="POLONYA"
                 :allow-editing="true"
                 :visible="true"
               />
@@ -184,7 +191,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem
+  DxItem,
 } from "devextreme-vue/data-grid";
 import flatPickr from "vue-flatpickr-component";
 import { FormWizard, TabContent } from "vue-form-wizard";
@@ -214,7 +221,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 
@@ -270,7 +277,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule
+    DxAsyncRule,
   },
   data() {
     return {
@@ -280,32 +287,32 @@ export default {
       gelenData: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       source: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       roles: [],
       options: [],
       selectedItemKeys: [],
-      selectionChanged: data => {
+      selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
       kriterler: {
         barkod: "",
-        kodAdSource: {}
+        kodAdSource: {},
       },
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
-      }
+        offset: { y: 10 },
+      },
     };
   },
 
@@ -326,15 +333,15 @@ export default {
           this.gelenData = new DataSource({
             store: new ArrayStore({
               data: response.data,
-              key: ""
-            })
+              key: "",
+            }),
           });
         } else {
           this.$vs.notify({
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
         this.$vs.loading.close();
@@ -344,7 +351,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
       }
     },
@@ -359,7 +366,8 @@ export default {
         return;
       }
       if (
-        this.gelenData.store()._array.filter(f => f.REFTEXT01 == "").length == 0
+        this.gelenData.store()._array.filter((f) => f.REFTEXT01 == "").length ==
+        0
       ) {
         notify("Lütfen ürün seçiniz!", "error", 1000);
         return;
@@ -367,10 +375,12 @@ export default {
 
       this.$vs.loading();
 
-      var orders = this.gelenData.store()._array.filter(f => f.REFTEXT01 == "");
+      var orders = this.gelenData
+        .store()
+        ._array.filter((f) => f.REFTEXT01 == "");
 
       const req = [];
-      orders.forEach(or => {
+      orders.forEach((or) => {
         const reqItem = {
           REFTEXT01: this.role,
           REFTEXT02: or.reftexT02,
@@ -391,30 +401,30 @@ export default {
           REFNUM07: 0,
           REFNUM08: 0,
           REFNUM09: 0,
-          REFNUM10: 0
+          REFNUM10: 0,
         };
         req.push(reqItem);
       });
 
       this.$http
         .post("GenelAmacli/CreateList", req)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kayıt başarılı.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.getTabloDatasi();
 
           this.$vs.loading.close();
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.$vs.loading.close();
         });
@@ -447,28 +457,28 @@ export default {
         REFNUM07: 0,
         REFNUM08: 0,
         REFNUM09: 0,
-        REFNUM10: 0
+        REFNUM10: 0,
       };
 
       this.$http
         .put("GenelAmacli/Update", newRecordRequest)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Güncellendi.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
         })
-        .catch(error => {
-          window.setTimeout(function() {
+        .catch((error) => {
+          window.setTimeout(function () {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -480,20 +490,20 @@ export default {
       }
       this.$http
         .delete("GenelAmacli/Delete?id=" + e.data.id)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Silme Başarılı.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -504,7 +514,7 @@ export default {
         this.gelenData
           .store()
           ._array.filter(
-            f => f.reftexT02 == this.kriterler.kodAdSource.reftexT02
+            (f) => f.reftexT02 == this.kriterler.kodAdSource.reftexT02
           ).length > 0
       ) {
         notify(
@@ -532,18 +542,18 @@ export default {
     search(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "IstiraklerStokDevirRaporukodAdSource"
+        queryKey: "IstiraklerStokDevirRaporukodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.options = JSON.parse(res.data.data.dataJson);
 
           loading(false);
         });
-    }
+    },
   },
-  mounted() {}
+  mounted() {},
 };
 </script>
 

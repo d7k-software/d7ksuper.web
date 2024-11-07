@@ -27,7 +27,6 @@
       :url="url"
       :comp="comp"
     ></dinamic-table>
-    {{ tasinacakveri }}
     <dinamic-master-table
       v-if="type == 6"
       :tasinacakveri="tasinacakveri"
@@ -860,6 +859,10 @@
       v-if="type == 0 && comp.key == 'IstiraklerIngiltereStokveSatislari'"
       :comp="comp"
     />
+    <istirakler-polonya-stok-satislari
+      v-if="type == 0 && comp.key == 'IstiraklerPolonyaStokveSatislari'"
+      :comp="comp"
+    />
     <ihtiyac-planlama
       v-if="type == 0 && comp.key == 'IhtiyacPlanlama'"
       :comp="comp"
@@ -1154,7 +1157,10 @@ export default {
       import(
         /*webpackChunkName:"IstiraklerIngiltereStokveSatislari"*/ "../cusomview/IstiraklerIngiltereStokveSatislari.vue"
       ),
-
+    "istirakler-polonya-stok-satislari": () =>
+      import(
+        /*webpackChunkName:"IstiraklerPolonyaStokveSatislari"*/ "../cusomview/IstiraklerPolonyaStokveSatislari.vue"
+      ),
     "istirakler-stok-devir-raporu-parametreleri": () =>
       import(
         /*webpackChunkName:"IstiraklerStokDevirRaporuParametreleri"*/ "../cusomview/IstiraklerStokDevirRaporuParametreleri.vue"

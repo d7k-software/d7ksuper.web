@@ -2,11 +2,23 @@
   <div>
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
-        <vs-button id="myExcelButton" class="w-full" color="warning" @click="excelAl()">Excel Al</vs-button>
+        <vs-button
+          id="myExcelButton"
+          class="w-full"
+          color="warning"
+          @click="excelAl()"
+          >Excel Al</vs-button
+        >
       </div>
       <div class="vx-col w-full lg:w-8/12"></div>
       <div class="vx-col w-full lg:w-2/12">
-        <vs-button id="myButton" color="success" class="w-full" @click="listele()">Listele</vs-button>
+        <vs-button
+          id="myButton"
+          color="success"
+          class="w-full"
+          @click="listele()"
+          >Listele</vs-button
+        >
       </div>
     </div>
     <div class="vx-row mt-3">
@@ -60,7 +72,12 @@
             :allow-editing="false"
           />
 
-          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" :visible="true" />
+          <DxColumn
+            data-field="AD"
+            caption="Stok Adı"
+            :allow-editing="false"
+            :visible="true"
+          />
 
           <DxColumn caption="Stoklar" alignment="center">
             <DxColumn
@@ -88,22 +105,26 @@
           <template #ingiltereSureTemp="{ data }">
             <div>
               <div
-                style="color: #000; background-color: #61CC80"
-                v-if="data.data.INGILTERESURE < 30 && data.data.INGILTERESURE > 0"
+                style="color: #000; background-color: #61cc80"
+                v-if="
+                  data.data.INGILTERESURE < 30 && data.data.INGILTERESURE > 0
+                "
               >
-                <b>{{data.data.INGILTERESTOK}}</b>
+                <b>{{ data.data.INGILTERESTOK }}</b>
               </div>
               <div
                 style="color: #000; background-color: yellow"
-                v-if="data.data.INGILTERESURE >= 31 && data.data.INGILTERESURE <= 60"
+                v-if="
+                  data.data.INGILTERESURE >= 31 && data.data.INGILTERESURE <= 60
+                "
               >
-                <b>{{data.data.INGILTERESTOK}}</b>
+                <b>{{ data.data.INGILTERESTOK }}</b>
               </div>
               <div
-                style="color: #000; background-color: #F3686D"
+                style="color: #000; background-color: #f3686d"
                 v-if="data.data.INGILTERESURE >= 61"
               >
-                <b>{{data.data.INGILTERESTOK}}</b>
+                <b>{{ data.data.INGILTERESTOK }}</b>
               </div>
             </div>
           </template>
@@ -150,9 +171,9 @@
                 v-if="data.data.UCANTAYHIZ < 30 && data.data.UCANTAYHIZ / 3 > 1"
               >
                 {{
-                Number(
-                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
               <div
@@ -160,16 +181,19 @@
                 v-if="data.data.UCANTAYHIZ >= 30 && data.data.UCANTAYHIZ < 45"
               >
                 {{
-                Number(
-                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
-              <div style="color: #000; background-color: #fff" v-if="data.data.UCANTAYHIZ >= 45">
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.UCANTAYHIZ >= 45"
+              >
                 {{
-                Number(
-                Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.UCANTAYHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
             </div>
@@ -178,29 +202,36 @@
             <div>
               <div
                 style="color: #000; background-color: #fff"
-                v-if="data.data.INGILTEREHIZ < 30 && data.data.INGILTEREHIZ / 3 > 1"
+                v-if="
+                  data.data.INGILTEREHIZ < 30 && data.data.INGILTEREHIZ / 3 > 1
+                "
               >
                 {{
-                Number(
-                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
               <div
                 style="color: #000; background-color: #fff"
-                v-if="data.data.INGILTEREHIZ >= 30 && data.data.INGILTEREHIZ < 45"
+                v-if="
+                  data.data.INGILTEREHIZ >= 30 && data.data.INGILTEREHIZ < 45
+                "
               >
                 {{
-                Number(
-                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
-              <div style="color: #000; background-color: #fff" v-if="data.data.INGILTEREHIZ >= 45">
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.INGILTEREHIZ >= 45"
+              >
                 {{
-                Number(
-                Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
-                ).toLocaleString()
+                  Number(
+                    Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                  ).toLocaleString()
                 }}
               </div>
             </div>
@@ -236,7 +267,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem
+  DxItem,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -268,7 +299,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import ozelLoading from "../../components/ozelLoading";
@@ -330,7 +361,7 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule
+    DxAsyncRule,
   },
   data() {
     return {
@@ -348,7 +379,7 @@ export default {
       sendType: "Update",
       updateId: 0,
       ingiltereStoklar: null,
-      ingiltereSatislar: null
+      ingiltereSatislar: null,
     };
   },
   async created() {
@@ -383,7 +414,7 @@ export default {
         { width: 15 },
         { width: 15 },
         { width: 15 },
-        { width: 15 }
+        { width: 15 },
       ];
       exportDataGrid({
         component: e.component,
@@ -395,7 +426,7 @@ export default {
             excelCell.fill = {
               type: "pattern",
               pattern: "solid",
-              fgColor: { argb: "FFFFFFFF" }
+              fgColor: { argb: "FFFFFFFF" },
             };
 
             if (gridCell.column.dataField != undefined) {
@@ -410,7 +441,7 @@ export default {
                 ) {
                   excelCell.font = {
                     color: { argb: "FF008000" },
-                    fgColor: { argb: "00FA9A" }
+                    fgColor: { argb: "00FA9A" },
                   };
                 }
 
@@ -420,13 +451,13 @@ export default {
                 ) {
                   excelCell.font = {
                     color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFF8DC" }
+                    fgColor: { argb: "FFF8DC" },
                   };
                 }
                 if (Math.round(gridCell.data.UCANTAYHIZ / 3) >= 45) {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFC0CB" }
+                    fgColor: { argb: "FFC0CB" },
                   };
                 }
               }
@@ -441,7 +472,7 @@ export default {
                 ) {
                   excelCell.font = {
                     color: { argb: "FF008000" },
-                    fgColor: { argb: "FF00FA9A" }
+                    fgColor: { argb: "FF00FA9A" },
                   };
                 }
 
@@ -451,13 +482,13 @@ export default {
                 ) {
                   excelCell.font = {
                     color: { argb: "FFD2691E" },
-                    fgColor: { argb: "FFFFF8DC" }
+                    fgColor: { argb: "FFFFF8DC" },
                   };
                 }
                 if (Math.round(gridCell.data.INGILTEREHIZ / 3) >= 45) {
                   excelCell.font = {
                     color: { argb: "FFFF0000" },
-                    fgColor: { argb: "FFFFC0CB" }
+                    fgColor: { argb: "FFFFC0CB" },
                   };
                 }
               }
@@ -474,11 +505,11 @@ export default {
               }
             }
           }
-        }
+        },
       }).then(() => {
         var time = moment(new Date()).format("DD/MM/YYYY-HH:mm");
         var raporName = "USSRapor" + time + ".xlsx";
-        workbook.xlsx.writeBuffer().then(buffer => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
           saveAs(
             new Blob([buffer], { type: "application/octet-stream" }),
             raporName
@@ -496,9 +527,9 @@ export default {
         stepList: [
           "Uçantay Verileri Getiriliyor",
           "İngiltere Stoklar ve Satışlar Getiriliyor",
-          "Veriler Hazırlanıyor"
+          "Veriler Hazırlanıyor",
         ],
-        type: "corners"
+        type: "corners",
       });
       stepBar.$data.activeStep = 0;
 
@@ -512,7 +543,7 @@ export default {
       );
       this.kriterler1 = {
         metin1: responseParam1.data,
-        queryKey: "UcantayIstiraklerIcinStoklar"
+        queryKey: "UcantayIstiraklerIcinStoklar",
       };
 
       var response = await this.$http.post(
@@ -521,8 +552,8 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
-      satirlar.forEach(or => {
-        var dbdat = responseData.data.filter(s => s.reftexT02 == or.KOD)[0];
+      satirlar.forEach((or) => {
+        var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
         or.KOD2 =
           dbdat.reftexT05 == null || dbdat.reftexT05 == ""
@@ -545,42 +576,42 @@ export default {
       stepBar.$data.activeStep = 1;
       await this.ingiltereSoap(responseData.data);
 
-      satirlar.forEach(or => {
+      satirlar.forEach((or) => {
         or.INGILTERESTOK = 0;
         or.INGILTEREHIZ = 0;
         or.INGILTERESURE = 0;
 
         this.ingiltereStoklar
           .filter(
-            s =>
+            (s) =>
               s.KOD == or.KOD ||
               s.KOD == or.KOD2 ||
               s.KOD == or.KOD3 ||
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach(item => (or.INGILTERESTOK += item.MIKTAR));
+          .forEach((item) => (or.INGILTERESTOK += item.MIKTAR));
         this.ingiltereStoklar
           .filter(
-            s =>
+            (s) =>
               s.KOD == or.KOD ||
               s.KOD == or.KOD2 ||
               s.KOD == or.KOD3 ||
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach(item => (or.INGILTERESURE += item.SURE));
+          .forEach((item) => (or.INGILTERESURE += item.SURE));
 
         this.ingiltereSatislar
           .filter(
-            s =>
+            (s) =>
               s.KOD == or.KOD ||
               s.KOD == or.KOD2 ||
               s.KOD == or.KOD3 ||
               s.KOD == or.KOD4 ||
               s.KOD == or.KOD5
           )
-          .forEach(item => (or.INGILTEREHIZ += item.MIKTAR));
+          .forEach((item) => (or.INGILTEREHIZ += item.MIKTAR));
       });
       ozelLoading.close();
 
@@ -594,7 +625,7 @@ export default {
       var uzakKaynakCalistirmaIstegi = {
         ApiRequestType: 0, //0 POST //1 GET
         ResourceKey: "ingiltereUcantaySOAP", //Talep Gönderen Firmanın Hangi Kaynağı
-        DataList: [] //Burada talep için gerekli parametreleri veriyoruz.
+        DataList: [], //Burada talep için gerekli parametreleri veriyoruz.
       };
 
       //Bu isteğin iskeleti içindeki @RowValues kısmına ekleme yapılacak.
@@ -612,7 +643,7 @@ export default {
       //iskeletin RowValues kısmına gelecek değerin iskeleti.
       var reqDataRowValue = "<item>" + "<MATNR>@Parameter</MATNR>" + "</item>";
 
-      satirlar.forEach(item => {
+      satirlar.forEach((item) => {
         //reftexT05 İngiltere için olan alan parametre sayfasından görüntülenebilir.
         if (item.reftexT05 != null && item.reftexT05 != "") {
           var row1 = reqDataRowValue.replace(
@@ -634,18 +665,18 @@ export default {
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "ReqData",
-        Value: reqDataValue
+        Value: reqDataValue,
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "UrlPath",
         Value:
-          "sap/bc/srt/rfc/sap/zkr_sap_to_uct2_ws/500/zkr_sap_to_uct2_ws/zkr_sap_to_uct2_ws_binding"
+          "sap/bc/srt/rfc/sap/zkr_sap_to_uct2_ws/500/zkr_sap_to_uct2_ws/zkr_sap_to_uct2_ws_binding",
       });
 
       uzakKaynakCalistirmaIstegi.DataList.push({
         Key: "SOAPAction",
-        Value: ""
+        Value: "",
       });
       try {
         var soapResult = await this.$http.post(
@@ -656,7 +687,7 @@ export default {
         var cleanJson = convert.xml2js(soapResult.data, {
           compact: true,
           trim: true,
-          nativeType: true
+          nativeType: true,
         });
         var ZKR_SAP_TO_UCT_TT01 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
@@ -672,7 +703,7 @@ export default {
         // console.log("ZKR_SAP_TO_UCT_TT02", ZKR_SAP_TO_UCT_TT02);
 
         var ZKR_SAP_TO_UCT_TT01Satirlari = [];
-        ZKR_SAP_TO_UCT_TT01.item.forEach(or => {
+        ZKR_SAP_TO_UCT_TT01.item.forEach((or) => {
           const satir = {
             TARIH: or.FKDAT._text,
             MIKTAR: or.FKIMG._text,
@@ -680,19 +711,19 @@ export default {
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
             MUSTERI: or.NAME1._text,
-            BIRIM: or.VRKME._text
+            BIRIM: or.VRKME._text,
           };
           ZKR_SAP_TO_UCT_TT01Satirlari.push(satir);
         });
 
         var ZKR_SAP_TO_UCT_TT02Satirlari = [];
-        ZKR_SAP_TO_UCT_TT02.item.forEach(or => {
+        ZKR_SAP_TO_UCT_TT02.item.forEach((or) => {
           const satir = {
             MIKTAR: or.LABST._text - or.OMENG._text,
             AD: or.MAKTX._text,
             KOD: or.MATNR._text,
             BIRIM: or.MEINS._text,
-            SURE: or.SURE._text
+            SURE: or.SURE._text,
           };
           ZKR_SAP_TO_UCT_TT02Satirlari.push(satir);
         });
@@ -720,25 +751,25 @@ export default {
         REFTEXT07: "",
         REFTEXT08: "",
         REFTEXT09: "",
-        REFTEXT10: ""
+        REFTEXT10: "",
       };
 
       this.$http
         .put("GenelAmacli/Update", newRecordRequest)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Güncellendi.",
             color: "success",
-            position: "bottom-right"
+            position: "bottom-right",
           });
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -760,7 +791,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
         this.$vs.loading.close();
@@ -770,13 +801,12 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style>
-</style>
+<style></style>
