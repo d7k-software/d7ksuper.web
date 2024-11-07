@@ -71,6 +71,13 @@
             data-field="KOD2"
             :allow-editing="false"
           />
+          <DxColumn
+            caption="Polonya Kodu"
+            :width="110"
+            alignment="center"
+            data-field="KOD3"
+            :allow-editing="false"
+          />
 
           <DxColumn
             data-field="AD"
@@ -101,6 +108,17 @@
               :allow-filtering="false"
               cell-template="ingiltereSureTemp"
             />
+            <DxColumn
+              :width="120"
+              format="#,##0"
+              alignment="center"
+              data-type="number"
+              data-field="POLONYASTOK"
+              caption="Polonya"
+              :allow-editing="false"
+              :allow-filtering="false"
+              cell-template="polonyaSureTemp"
+            />
           </DxColumn>
           <template #ingiltereSureTemp="{ data }">
             <div>
@@ -126,6 +144,13 @@
               >
                 <b>{{ data.data.INGILTERESTOK }}</b>
               </div>
+            </div>
+          </template>
+          <template #polonyaSureTemp="{ data }">
+            <div v-if="data.data.POLONYASTOK != 0">
+              <b>{{
+                Number(Math.round(data.data.POLONYASTOK)).toLocaleString()
+              }}</b>
             </div>
           </template>
 
@@ -161,6 +186,16 @@
               data-field="OZEL2"
               :allow-editing="false"
               cell-template="ingilteredevirtemplate"
+              :allow-filtering="false"
+            />
+            <DxColumn
+              :width="90"
+              format="#,##0"
+              alignment="center"
+              caption="Polonya"
+              data-field="OZEL3"
+              :allow-editing="false"
+              cell-template="polonyadevirtemplate"
               :allow-filtering="false"
             />
           </DxColumn>
@@ -231,6 +266,40 @@
                 {{
                   Number(
                     Math.round(data.data.INGILTEREHIZ / 3).toFixed(0)
+                  ).toLocaleString()
+                }}
+              </div>
+            </div>
+          </template>
+          <template #polonyadevirtemplate="{ data }">
+            <div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.POLONYAHIZ < 30 && data.data.POLONYAHIZ / 3 > 1"
+              >
+                {{
+                  Number(
+                    Math.round(data.data.POLONYAHIZ / 3).toFixed(0)
+                  ).toLocaleString()
+                }}
+              </div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.POLONYAHIZ >= 30 && data.data.POLONYAHIZ < 45"
+              >
+                {{
+                  Number(
+                    Math.round(data.data.POLONYAHIZ / 3).toFixed(0)
+                  ).toLocaleString()
+                }}
+              </div>
+              <div
+                style="color: #000; background-color: #fff"
+                v-if="data.data.POLONYAHIZ >= 45"
+              >
+                {{
+                  Number(
+                    Math.round(data.data.POLONYAHIZ / 3).toFixed(0)
                   ).toLocaleString()
                 }}
               </div>
@@ -380,6 +449,8 @@ export default {
       updateId: 0,
       ingiltereStoklar: null,
       ingiltereSatislar: null,
+      polonyaSatislar: null,
+      polonyaStoklar: null,
     };
   },
   async created() {
@@ -492,12 +563,46 @@ export default {
                   };
                 }
               }
+              if (gridCell.column.dataField == "OZEL3") {
+                excelCell.value = Math.round(gridCell.data.POLONYAHIZ / 3)
+                  .toFixed(0)
+                  .toLocaleString();
+
+                if (
+                  Math.round(gridCell.data.POLONYAHIZ / 3) < 30 &&
+                  Math.round(gridCell.data.POLONYAHIZ / 3) > 1
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FF008000" },
+                    fgColor: { argb: "FF00FA9A" },
+                  };
+                }
+
+                if (
+                  Math.round(gridCell.data.POLONYAHIZ / 3) >= 30 &&
+                  Math.round(gridCell.data.POLONYAHIZ / 3) < 45
+                ) {
+                  excelCell.font = {
+                    color: { argb: "FFD2691E" },
+                    fgColor: { argb: "FFFFF8DC" },
+                  };
+                }
+                if (Math.round(gridCell.data.POLONYAHIZ / 3) >= 45) {
+                  excelCell.font = {
+                    color: { argb: "FFFF0000" },
+                    fgColor: { argb: "FFFFC0CB" },
+                  };
+                }
+              }
 
               if (gridCell.column.dataField == "TOPLAMSTOK") {
                 excelCell.value = excelCell.value.toFixed(0);
               }
 
               if (gridCell.column.dataField == "INGILTERE") {
+                excelCell.value = excelCell.value.toFixed(0);
+              }
+              if (gridCell.column.dataField == "POLONYA") {
                 excelCell.value = excelCell.value.toFixed(0);
               }
               if (gridCell.column.dataField == "MIKTAR") {
@@ -527,6 +632,7 @@ export default {
         stepList: [
           "Uçantay Verileri Getiriliyor",
           "İngiltere Stoklar ve Satışlar Getiriliyor",
+          "Polonya Stoklar ve Satışlar Getiriliyor",
           "Veriler Hazırlanıyor",
         ],
         type: "corners",
@@ -552,6 +658,7 @@ export default {
       );
 
       var satirlar = JSON.parse(response.data.data.dataJson);
+
       satirlar.forEach((or) => {
         var dbdat = responseData.data.filter((s) => s.reftexT02 == or.KOD)[0];
         or.KANAL = dbdat.reftexT04;
@@ -572,14 +679,22 @@ export default {
             ? ""
             : dbdat.reftexT08;
       });
-
-      stepBar.$data.activeStep = 1;
+      this.ingiltereSatislar = [];
+      this.ingiltereStoklar = [];
       await this.ingiltereSoap(responseData.data);
+      stepBar.$data.activeStep = 1;
+
+      await this.polonyaStok();
+      await this.polonyaSatis();
+      stepBar.$data.activeStep = 2;
 
       satirlar.forEach((or) => {
         or.INGILTERESTOK = 0;
         or.INGILTEREHIZ = 0;
         or.INGILTERESURE = 0;
+        or.POLONYASTOK = 0;
+        or.POLONYAHIZ = 0;
+        or.POLONYASURE = 0;
 
         this.ingiltereStoklar
           .filter(
@@ -601,7 +716,6 @@ export default {
               s.KOD == or.KOD5
           )
           .forEach((item) => (or.INGILTERESURE += item.SURE));
-
         this.ingiltereSatislar
           .filter(
             (s) =>
@@ -612,14 +726,111 @@ export default {
               s.KOD == or.KOD5
           )
           .forEach((item) => (or.INGILTEREHIZ += item.MIKTAR));
+        this.polonyaSatislar
+          .filter(
+            (s) =>
+              s.Materialnumber == or.KOD ||
+              s.Materialnumber == or.KOD2 ||
+              s.Materialnumber == or.KOD3 ||
+              s.Materialnumber == or.KOD4 ||
+              s.Materialnumber == or.KOD5
+          )
+          .forEach((item) => (or.POLONYAHIZ += item.QuantityCartons));
+        this.polonyaStoklar
+          .filter(
+            (s) =>
+              s.Materialnumber == or.KOD ||
+              s.Materialnumber == or.KOD2 ||
+              s.Materialnumber == or.KOD3 ||
+              s.Materialnumber == or.KOD4 ||
+              s.Materialnumber == or.KOD5
+          )
+          .forEach((item) => (or.POLONYASTOK += item.QuantityCartons));
       });
-      ozelLoading.close();
 
       this.dataSource = satirlar;
-      // console.log(satirlar);
-      //console.log(this.ingiltereSatislar);
-      //console.log(this.ingiltereStoklar);
-      this.raporGuncelle();
+      stepBar.$data.activeStep = 3;
+      await this.raporGuncelle();
+
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          ozelLoading.close();
+          resolve(); // setTimeout tamamlandıktan sonra devam eder
+        }, 2000);
+      });
+    },
+    async polonyaSatis() {
+      this.kriterler1 = {
+        queryKey: "UcantayIstirakPolonyaSatislar",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            this.polonyaSatislar = Object.values(
+              satirlar.reduce((acc, curr) => {
+                const key = curr.Materialnumber;
+                if (!acc[key]) {
+                  acc[key] = {
+                    ...curr,
+                    QuantityCartons: parseInt(curr.QuantityCartons),
+                  };
+                } else {
+                  acc[key].QuantityCartons += parseInt(curr.QuantityCartons);
+                }
+                return acc;
+              }, {})
+            );
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async polonyaStok() {
+      this.kriterler1 = {
+        queryKey: "UcantayIstirakPolonyaStoklar",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            this.polonyaStoklar = Object.values(
+              satirlar.reduce((acc, curr) => {
+                const key = curr.Materialnumber;
+                if (!acc[key]) {
+                  acc[key] = {
+                    ...curr,
+                    QuantityCartons: parseInt(curr.QuantityCartons),
+                  };
+                } else {
+                  acc[key].QuantityCartons += parseInt(curr.QuantityCartons);
+                }
+                return acc;
+              }, {})
+            );
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
     async ingiltereSoap(satirlar) {
       var uzakKaynakCalistirmaIstegi = {
@@ -678,6 +889,7 @@ export default {
         Key: "SOAPAction",
         Value: "",
       });
+
       try {
         var soapResult = await this.$http.post(
           "Resource/Rc",
@@ -689,18 +901,16 @@ export default {
           trim: true,
           nativeType: true,
         });
+
         var ZKR_SAP_TO_UCT_TT01 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
             "n0:ZKR_SAP_TO_UCT2Response"
           ]["ZKR_SAP_TO_UCT_TT01"];
-        // console.log("ZKR_SAP_TO_UCT_TT01", ZKR_SAP_TO_UCT_TT01);
 
         var ZKR_SAP_TO_UCT_TT02 =
           cleanJson["soap-env:Envelope"]["soap-env:Body"][
             "n0:ZKR_SAP_TO_UCT2Response"
           ]["ZKR_SAP_TO_UCT_TT02"];
-
-        // console.log("ZKR_SAP_TO_UCT_TT02", ZKR_SAP_TO_UCT_TT02);
 
         var ZKR_SAP_TO_UCT_TT01Satirlari = [];
         ZKR_SAP_TO_UCT_TT01.item.forEach((or) => {
@@ -730,16 +940,20 @@ export default {
 
         this.ingiltereStoklar = ZKR_SAP_TO_UCT_TT02Satirlari;
         this.ingiltereSatislar = ZKR_SAP_TO_UCT_TT01Satirlari;
-
-        // console.log(this.ingiltereSatislar);
       } catch (e) {
         console.log("HATAAA");
+        this.$vs.notify({
+          title: "Hata",
+          text: "İngiltere Bilgilerine Ulaşılamıyor Lütfen 5 DK Sonra Tekrar Deneyiniz..!",
+          color: "red",
+          position: "top-center",
+        });
         console.log(e);
       }
     },
     async raporGuncelle() {
       var jsonData = JSON.stringify(this.dataSource);
-      console.log(this.dataSource);
+      // console.log(this.dataSource);
       let newRecordRequest = {
         id: this.updateId,
         REFTEXT01: "RAPORSONUCU",
