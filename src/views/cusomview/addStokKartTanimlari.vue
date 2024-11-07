@@ -316,7 +316,7 @@
             <vs-input label="Ortalama Temin Süresi" type="number" v-model="stokEkstra.ortTeminSuresi" class="w-full" />
           </div>
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Kdv Oranı" type="number" v-model="stokEkstra.kdvOrani" class="w-full" />
+            <vs-input label="Kdv Oranı" type="number" v-model="stokEkstra.kdv" class="w-full" />
           </div>
         </div>
       </vs-card>
@@ -1008,6 +1008,7 @@ export default {
       this.stokEkstra.ortTeminSuresi = deger.data.ORTTEMINSURESI;
       this.stokEkstra.guvenlikStogu = deger.data.GUVENLIKSTOKU;
       this.stokEkstra.minimumSipMiktari = deger.data.MINIMUMSIPMIKTARI;
+      this.stokEkstra.kdv = deger.data.KDV;
 
       this.getGrupkod1(deger.data.GK_1 !== "" ? deger.data.GK_1 : null);
       this.getGrupkod2(deger.data.GK_2 !== "" ? deger.data.GK_2 : null);
