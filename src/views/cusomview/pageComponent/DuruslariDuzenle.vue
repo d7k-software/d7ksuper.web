@@ -132,12 +132,7 @@ export default {
   data() {
     return {
       pageSizes: [50, 100, 200, 500],
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          data: null,
-          key: "ID"
-        })
-      }),
+      dataSource: null,
       selectedRows: [],
       queryType: 1,
       durusTipleri: [],
@@ -269,12 +264,18 @@ export default {
                 3000
               );
             } else {
-              satirlar.forEach(or => {
-                this.dataSource
-                  .store()
-                  .insert(or)
-                  .then(() => this.dataSource.reload());
+              this.dataSource = new DataSource({
+                store: new ArrayStore({
+                  data: satirlar,
+                  key: "ID",
+                }),
               });
+              // satirlar.forEach(or => {
+              //   this.dataSource
+              //     .store()
+              //     .insert(or)
+              //     .then(() => this.dataSource.reload());
+              // });
             }
           }
         })
