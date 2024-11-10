@@ -4064,6 +4064,46 @@ export default {
             if (this.tabIndex == 0) {
               this.tabIndex = 1;
             }
+            var newRequest = {
+              queryKey: "OperasyonPersonelSureBaslat",
+              args: [
+                {
+                  key: "@EVRAKNO",
+                  value: this.seciliSatir.UE_NO,
+                },
+                {
+                  key: "@JOBNO",
+                  value: this.seciliSatir.JOBNO,
+                },
+                {
+                  key: "@PERSONELSAYISI",
+                  value: this.calisanSayisi.toString(),
+                },
+                {
+                  key: "@BASLANGICTARIH",
+                  value: moment(baslangicTarihi).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  ),
+                },
+                {
+                  key: "@HAREKETID",
+                  value: cevap[0].ID.toString(),
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", newRequest)
+              .then((response) => {})
+              .catch((error) => {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+              });
           }
         })
         .catch((error) => {
@@ -4472,6 +4512,47 @@ export default {
                 );
               }
             });
+
+            var newRequest = {
+              queryKey: "OperasyonPersonelSureBaslat",
+              args: [
+                {
+                  key: "@EVRAKNO",
+                  value: this.seciliSatir.UE_NO,
+                },
+                {
+                  key: "@JOBNO",
+                  value: this.seciliSatir.JOBNO,
+                },
+                {
+                  key: "@PERSONELSAYISI",
+                  value: this.calisanSayisi.toString(),
+                },
+                {
+                  key: "@BASLANGICTARIH",
+                  value: moment(baslangicTarihi).format(
+                    "DD/MM/YYYY - HH:mm:ss"
+                  ),
+                },
+                {
+                  key: "@HAREKETID",
+                  value: cevap[0].ID.toString(),
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", newRequest)
+              .then((response) => {})
+              .catch((error) => {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+              });
           }
         })
         .catch((error) => {
