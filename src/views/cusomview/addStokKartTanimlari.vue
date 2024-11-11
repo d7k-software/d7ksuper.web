@@ -469,7 +469,7 @@ export default {
         guvenlikStogu: 0,
         minimumSipMiktari: 0,
         ortTeminSuresi: 0,
-        kdvOrani: 0
+        kdv: 0
       },
       selectedItemKeys: [],
       selectionChanged: data => {
@@ -805,7 +805,7 @@ export default {
         notify("Ortalama Temin Süresi Bilgisi Girmelisiniz.!", "error", 2000);
         return;
       }
-      if (this.stokEkstra.kdvOrani == null) {
+      if (this.stokEkstra.kdv == null) {
         notify("KDV Bilgisi Giriniz", "error", 2000);
         return;
       }
@@ -869,7 +869,7 @@ export default {
         GUVENLIKSTOKU: this.stokEkstra.guvenlikStogu,
         MINIMUMSIPMIKTARI: this.stokEkstra.minimumSipMiktari,
         ORTTEMINSURESI: this.stokEkstra.ortTeminSuresi,
-        KDV: this.stokEkstra.kdvOrani,
+        KDV: this.stokEkstra.kdv,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
