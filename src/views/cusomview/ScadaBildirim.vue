@@ -12,7 +12,7 @@
                 : getType == "stop"
                   ? "Duruşları Düzenle"
                   : getType == "productionMove"
-                    ? "Üretim Hareketleri"
+                    ? `${getSelectedStand} Üretim Hareketleri`
                     : ""
         }}
       </h2>
