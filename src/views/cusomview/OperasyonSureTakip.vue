@@ -10,9 +10,10 @@
                 <vs-button
                   color="success"
                   class="w-full"
-                  style=" float: right !important;margin-top:15px"
+                  style="float: right !important; margin-top: 15px"
                   @click="getJobs()"
-                >İş Emirleri Listele</vs-button>
+                  >İş Emirleri Listele</vs-button
+                >
               </div>
               <div class="vx-col w-full lg:w-10/12"></div>
             </div>
@@ -31,7 +32,10 @@
                   :remote-operations="false"
                   :column-min-width="50"
                 >
-                  <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+                  <DxPager
+                    :allowed-page-sizes="pageSizes"
+                    :show-page-size-selector="true"
+                  />
                   <DxPaging :page-size="50" />
                   <DxColumnFixing :enabled="true" />
                   <DxColumnChooser :enabled="true" />
@@ -40,16 +44,31 @@
                   <DxFilterRow :visible="true" />
                   <DxFilterPanel :visible="true" />
                   <DxGrouping :auto-expand-all="true" />
-                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
                   <DxEditing
                     :allow-updating="true"
                     :allow-adding="false"
                     :allow-deleting="false"
                     mode="cell"
                   />
-                  <DxSelection mode="single" :allowSelectAll="true" :width="40" />
-                  <DxColumn data-field="JOBNO" caption="İş Emri No" :allow-editing="false" />
-                  <DxColumn data-field="VARDIYA" caption="Vardiya Bilgisi" :allow-editing="false" />
+                  <DxSelection
+                    mode="single"
+                    :allowSelectAll="true"
+                    :width="40"
+                  />
+                  <DxColumn
+                    data-field="JOBNO"
+                    caption="İş Emri No"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="VARDIYA"
+                    caption="Vardiya Bilgisi"
+                    :allow-editing="false"
+                  />
                   <DxColumn
                     :width="140"
                     data-field="TEZGAH"
@@ -84,15 +103,22 @@
                       <div class="vx-col sm:w-1/2 w-full">
                         <vs-button
                           style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  background-color: #6c7b8b !important;
-                  width: 40px;
-                "
+                            padding: 0.15rem 2rem !important;
+                            padding-left: 0px !important;
+                            background-color: #6c7b8b !important;
+                            width: 40px;
+                          "
                           @click="detayGetir(data)"
                         >
-                          <vx-tooltip text="Düzenle" style="text-align: center; margin: auto">
-                            <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-send" />
+                          <vx-tooltip
+                            text="Düzenle"
+                            style="text-align: center; margin: auto"
+                          >
+                            <vs-avatar
+                              style="height: 100%"
+                              icon-pack="feather"
+                              icon="icon-send"
+                            />
                           </vx-tooltip>
                         </vs-button>
                       </div>
@@ -136,7 +162,8 @@
                   icon-pack="feather"
                   class="w-full"
                   @click="calisanlar()"
-                >Çalışanları Gör</vs-button>
+                  >Çalışanları Gör</vs-button
+                >
               </div>
               <div class="vx-col w-full lg:w-2/12 mt-6">
                 <vs-button
@@ -146,16 +173,18 @@
                   class="w-full"
                   @click="tumSureleriHesapla()"
                   :disabled="aktarimyetkiBilgisi == 'yok'"
-                >Logoya Aktarım Özeti</vs-button>
+                  >Logoya Aktarım Özeti</vs-button
+                >
               </div>
-              <div class="vx-col w-full lg:w-2/12" style="margin-top:7px">
+              <div class="vx-col w-full lg:w-2/12" style="margin-top: 7px">
                 <vs-button
                   color="success"
                   class="w-full"
-                  style=" float: right !important;margin-top:15px"
+                  style="float: right !important; margin-top: 15px"
                   @click="degistir()"
-                  :disabled="selectedRows.length<2"
-                >Değiştir</vs-button>
+                  :disabled="selectedRows.length < 2"
+                  >Değiştir</vs-button
+                >
               </div>
             </div>
             <div class="vx-row" style="margin-top: 10px">
@@ -196,7 +225,10 @@
                   <DxFilterRow :visible="true" />
                   <DxFilterPanel :visible="true" />
                   <DxGrouping :auto-expand-all="true" />
-                  <DxExport :enabled="true" :allow-export-selected-data="true" />
+                  <DxExport
+                    :enabled="true"
+                    :allow-export-selected-data="true"
+                  />
                   <DxEditing
                     :allow-updating="true"
                     :allow-adding="false"
@@ -225,9 +257,10 @@
                           icon="icon-plus"
                           icon-pack="feather"
                           class="w-full"
-                          style="float: right !important; padding: 3px;"
+                          style="float: right !important; padding: 3px"
                           @click="popupAc(data)"
-                        >Satır Ekle</vs-button>
+                          >Satır Ekle</vs-button
+                        >
                       </div>
                       <div class="vx-col w-full lg:w-2/12">
                         <vs-button
@@ -235,9 +268,10 @@
                           icon="icon-refresh-cw"
                           icon-pack="feather"
                           class="w-full"
-                          style="float: right !important; padding: 3px;"
+                          style="float: right !important; padding: 3px"
                           @click="groupSureHesapla(data.value)"
-                        >Yeniden Hesapla</vs-button>
+                          >Yeniden Hesapla</vs-button
+                        >
                       </div>
                       <div class="vx-col w-full lg:w-2/12">
                         <vs-button
@@ -245,9 +279,10 @@
                           icon="icon-clock"
                           icon-pack="feather"
                           class="w-full"
-                          style="float: right !important; padding: 3px;"
+                          style="float: right !important; padding: 3px"
                           @click="baslangicZamaniDegis(data.data)"
-                        >Başlangıç Zamanını Değiştir</vs-button>
+                          >Başlangıç Zamanını Değiştir</vs-button
+                        >
                       </div>
                       <div class="vx-col w-full lg:w-1/12">
                         <vs-button
@@ -255,15 +290,21 @@
                           icon="icon-save"
                           icon-pack="feather"
                           class="w-full"
-                          style="float: right !important; padding: 3px;"
+                          style="float: right !important; padding: 3px"
                           @click="groupKaydet(data.data)"
-                        >Kaydet</vs-button>
+                          >Kaydet</vs-button
+                        >
                       </div>
 
                       <div class="vx-col w-full lg:w-2/12"></div>
                     </div>
                   </template>
-                  <DxColumn :width="60" data-field="ID" caption="ID" :allow-editing="false" />
+                  <DxColumn
+                    :width="60"
+                    data-field="ID"
+                    caption="ID"
+                    :allow-editing="false"
+                  />
                   <DxColumn
                     :width="160"
                     data-field="JOBNO"
@@ -271,8 +312,17 @@
                     :allow-editing="false"
                     :visible="true"
                   />
-                  <DxColumn :width="80" data-field="STATU" caption="Durum" :allow-editing="false" />
-                  <DxColumn data-field="DURSEBEPAD" caption="Duruş" :allow-editing="false" />
+                  <DxColumn
+                    :width="80"
+                    data-field="STATU"
+                    caption="Durum"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
+                    data-field="DURSEBEPAD"
+                    caption="Duruş"
+                    :allow-editing="false"
+                  />
                   <DxColumn
                     :width="120"
                     data-field="URETIM_MIKTARI"
@@ -358,15 +408,27 @@
                       <div class="vx-col sm:w-1/2 w-full">
                         <vs-button
                           style="
-                  padding: 0.15rem 2rem !important;
-                  padding-left: 0px !important;
-                  background-color: #6c7b8b !important;
-                  width: 40px;
-                "
-                          @click="()=> {deletePopup=true;deletedRow=data.data;}"
+                            padding: 0.15rem 2rem !important;
+                            padding-left: 0px !important;
+                            background-color: #6c7b8b !important;
+                            width: 40px;
+                          "
+                          @click="
+                            () => {
+                              deletePopup = true;
+                              deletedRow = data.data;
+                            }
+                          "
                         >
-                          <vx-tooltip text="Detay" style="text-align: center; margin: auto">
-                            <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+                          <vx-tooltip
+                            text="Detay"
+                            style="text-align: center; margin: auto"
+                          >
+                            <vs-avatar
+                              style="height: 100%"
+                              icon-pack="feather"
+                              icon="icon-trash"
+                            />
                           </vx-tooltip>
                         </vs-button>
                       </div>
@@ -379,7 +441,12 @@
         </vs-tabs>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="yeniSatirPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="yeniSatirPopup"
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-4/12 w-full">
           <span>Süre (Dakika)</span>
@@ -402,9 +469,14 @@
             />
           </vs-select>
         </div>
-        <div class="vx-col sm:w-4/12 w-full" v-if="yeniSatir.statu=='D'">
+        <div class="vx-col sm:w-4/12 w-full" v-if="yeniSatir.statu == 'D'">
           <span>Duruş Sebebi</span>
-          <vs-select autocomplete class="selectExample" v-model="durus" width="100%">
+          <vs-select
+            autocomplete
+            class="selectExample"
+            v-model="durus"
+            width="100%"
+          >
             <vs-select-item
               :key="index"
               :value="item"
@@ -419,13 +491,19 @@
           <vs-button
             color="success"
             class="w-full"
-            style=" float: right !important;margin-top:15px"
+            style="float: right !important; margin-top: 15px"
             @click="satirEkle()"
-          >Satır Ekle</vs-button>
+            >Satır Ekle</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="deletePopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="deletePopup"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Operasyon Bildirimini Silmek İstediğinize Emin misiniz ?</b>
@@ -434,15 +512,32 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="satirSil()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="satirSil()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="aktarPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="aktarPopup"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Operasyon Bildirimlerini Aktarmak İstediğinize Emin misiniz ?</b>
@@ -451,10 +546,22 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="aktarSend()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="aktarSend()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -463,7 +570,7 @@
       title="Uyarı"
       height="auto"
       :active.sync="tarihPopup"
-      style="z-index:99 !important"
+      style="z-index: 99 !important"
     >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
@@ -484,10 +591,22 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="baslangicDegis()">Tamam</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="baslangicDegis()"
+            >Tamam</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">İptal</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >İptal</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -514,6 +633,7 @@
             :remote-operations="false"
             column-resizing-mode="widget"
             :column-min-width="50"
+            @row-updated="editRecord"
           >
             <DxPaging :enabled="false" />
 
@@ -531,19 +651,23 @@
             <DxGrouping :auto-expand-all="false" />
             <DxExport :enabled="false" :allow-export-selected-data="false" />
             <DxEditing
-              :allow-updating="false"
+              :allow-updating="true"
               :allow-adding="false"
               :allow-deleting="false"
-              :allow-editing="false"
+              :allow-editing="true"
               mode="cell"
             />
             <DxColumn data-field="ID" caption="ID" :allow-editing="false" />
-            <DxColumn data-field="JOBNO" caption="İş Emrinde" :allow-editing="false" />
+            <DxColumn
+              data-field="JOBNO"
+              caption="İş Emrinde"
+              :allow-editing="false"
+            />
 
             <DxColumn
               data-field="PERSONELSAYISI"
               caption="Personel Sayısı"
-              :allow-editing="false"
+              :allow-editing="true"
               data-type="number"
               :visible="true"
             />
@@ -623,29 +747,33 @@
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{selectedRow.JOBNO}}</b>
+                      <b>{{ selectedRow.JOBNO }}</b>
                     </h6>
                   </div>
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{isEmriBaslangicBitisModel.ilkTarih}}</b> -
-                      <b>{{isEmriBaslangicBitisModel.sonTarih}}</b>
+                      <b>{{ isEmriBaslangicBitisModel.ilkTarih }}</b> -
+                      <b>{{ isEmriBaslangicBitisModel.sonTarih }}</b>
                     </h6>
                   </div>
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{isEmriBaslangicBitisModel.toplamDk |formatter}}</b>
+                      <b>{{
+                        isEmriBaslangicBitisModel.toplamDk | formatter
+                      }}</b>
                     </h6>
                   </div>
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{isEmriBaslangicBitisModel.toplamDurusDk |formatter}}</b>
+                      <b>{{
+                        isEmriBaslangicBitisModel.toplamDurusDk | formatter
+                      }}</b>
                     </h6>
                   </div>
                 </div>
@@ -677,15 +805,15 @@
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{tezgahAktarim.ilkTarih}}</b> -
-                      <b>{{tezgahAktarim.sonTarih}}</b>
+                      <b>{{ tezgahAktarim.ilkTarih }}</b> -
+                      <b>{{ tezgahAktarim.sonTarih }}</b>
                     </h6>
                   </div>
                 </div>
                 <div class="vx-row">
                   <div class="vx-col w-full">
                     <h6>
-                      <b>{{tezgahAktarim.toplamDk |formatter}}</b>
+                      <b>{{ tezgahAktarim.toplamDk | formatter }}</b>
                     </h6>
                   </div>
                 </div>
@@ -693,10 +821,14 @@
             </div>
           </b-card>
         </div>
-        <div class="vx-col sm:w-5/12 w-full" style="text-align:center">
-          <h4 style="color:red">Aktarım Notları</h4>
+        <div class="vx-col sm:w-5/12 w-full" style="text-align: center">
+          <h4 style="color: red">Aktarım Notları</h4>
           <div class="vx-row">
-            <div class="vx-col sm:w-1/2 w-full" v-for="item in notes" :key="item.id">
+            <div
+              class="vx-col sm:w-1/2 w-full"
+              v-for="item in notes"
+              :key="item.id"
+            >
               <b-card>
                 <h6 :style="{ color: item.color }">{{ item.note }}</h6>
               </b-card>
@@ -731,14 +863,14 @@
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{toplamUretimSuresi |formatter}}</b>
+                          <b>{{ toplamUretimSuresi | formatter }}</b>
                         </h6>
                       </div>
                     </div>
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{toplamPersonelUretimSuresi |formatter}}</b>
+                          <b>{{ toplamPersonelUretimSuresi | formatter }}</b>
                         </h6>
                       </div>
                     </div>
@@ -765,7 +897,7 @@
           </div>
 
           <!-- yeni personel Hesabı -->
-          <div class="vx-row mt-3" v-if="yeniPersonelHesapAlani==true">
+          <div class="vx-row mt-3" v-if="yeniPersonelHesapAlani == true">
             <div class="vx-col w-full">
               <b-card>
                 <div class="vx-row">
@@ -790,14 +922,19 @@
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{yeniPersonelHesabı.toplamUretimSuresi |formatter}}</b>
+                          <b>{{
+                            yeniPersonelHesabı.toplamUretimSuresi | formatter
+                          }}</b>
                         </h6>
                       </div>
                     </div>
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{yeniPersonelHesabı.toplamPersonelUretimSuresi |formatter}}</b>
+                          <b>{{
+                            yeniPersonelHesabı.toplamPersonelUretimSuresi
+                              | formatter
+                          }}</b>
                         </h6>
                       </div>
                     </div>
@@ -806,7 +943,7 @@
               </b-card>
             </div>
           </div>
-          <div class="vx-row mt-3" v-if="yeniPersonelHesapAlani==true">
+          <div class="vx-row mt-3" v-if="yeniPersonelHesapAlani == true">
             <div class="vx-col w-full">
               <div class="table-wrapper">
                 <b-table
@@ -849,14 +986,16 @@
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{isEmriBaslangicBitisModel.toplamDurusDk |formatter}}</b>
+                          <b>{{
+                            isEmriBaslangicBitisModel.toplamDurusDk | formatter
+                          }}</b>
                         </h6>
                       </div>
                     </div>
                     <div class="vx-row">
                       <div class="vx-col w-full">
                         <h6>
-                          <b>{{duruslarSendModel.length }}</b>
+                          <b>{{ duruslarSendModel.length }}</b>
                         </h6>
                       </div>
                     </div>
@@ -891,7 +1030,8 @@
             icon-pack="feather"
             class="w-full"
             @click="calisanSureleriYenile()"
-          >Çalışan Sürelerini Yeniden Oluştur</vs-button>
+            >Çalışan Sürelerini Yeniden Oluştur</vs-button
+          >
         </div>
         <div class="vx-col sm:w-3/12">
           <vs-button
@@ -899,9 +1039,10 @@
             icon="icon-edit"
             icon-pack="feather"
             class="w-full"
-            v-if="yeniPersonelHesapAlani==true"
+            v-if="yeniPersonelHesapAlani == true"
             @click="calisanSureleriniSilYaz()"
-          >Eski Personel Sürelerini Sil ve Yenilerini Yaz</vs-button>
+            >Eski Personel Sürelerini Sil ve Yenilerini Yaz</vs-button
+          >
         </div>
         <div class="vx-col sm:w-3/12"></div>
 
@@ -913,7 +1054,8 @@
             class="w-full"
             @click="logoyaAktar()"
             :disabled="aktarabilirmi == 'YOK'"
-          >Logoya Aktar</vs-button>
+            >Logoya Aktar</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -951,7 +1093,7 @@ import {
   DxTotalItem,
   DxSummary,
   DxSorting,
-  DxRowDragging
+  DxRowDragging,
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import * as lang from "vuejs-datepicker/src/locale";
@@ -998,7 +1140,7 @@ export default {
     DxAsyncRule,
     DxTotalItem,
     DxSummary,
-    DxSorting
+    DxSorting,
   },
   data() {
     return {
@@ -1008,13 +1150,13 @@ export default {
         month: "narrow",
         day: "2-digit",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
       },
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       languages: lang,
 
@@ -1024,21 +1166,21 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       personellerHead: [
         { key: "JOBNO", label: "İş Emri No" },
         { key: "BASLANGICTARIH", label: "Başlangıç Tarihi" },
         { key: "BITISTARIH", label: "Bitiş Tarihi" },
         { key: "PERSONELSAYISI", label: "Personel Sayısı" },
-        { key: "SURE", label: "Süre (dk)" }
+        { key: "SURE", label: "Süre (dk)" },
       ],
       duruslarHead: [
         { key: "stopBegin", label: "Başlangıç Tarihi" },
         { key: "stopEnd", label: "Bitiş Tarihi" },
         { key: "stopDuration", label: "Süre" },
-        { key: "stopRef", label: "Stop Ref" }
+        { key: "stopRef", label: "Stop Ref" },
       ],
       tabIndex: 0,
       jobnoDatas: [],
@@ -1051,7 +1193,7 @@ export default {
       durumlar: [
         { AD: "Üretim", KOD: "U" },
         { AD: "Durus", KOD: "D" },
-        { AD: "Hazırlık", KOD: "A" }
+        { AD: "Hazırlık", KOD: "A" },
       ],
 
       seciliGroup: "",
@@ -1063,7 +1205,7 @@ export default {
       baslangicZamani: {
         ID: 0,
         BASID: 0,
-        TARIH: ""
+        TARIH: "",
       },
       aktarimItems: [],
       yeniSatir: { duruskod: "", durusad: "", fark: 0, statu: "" },
@@ -1078,8 +1220,8 @@ export default {
       toplamUretimSuresi: 0,
       personelDataSource: new DataSource({
         store: new ArrayStore({
-          data: null
-        })
+          data: null,
+        }),
       }),
       personelGorPopup: false,
       aktarimyetkiBilgisi: "yok",
@@ -1090,7 +1232,7 @@ export default {
         ilkTarih: "",
         sonTarih: "",
         toplamDk: 0,
-        toplamMik: 0
+        toplamMik: 0,
       },
       duruslarSendModel: [],
       isEmriBaslangicBitisModel: {
@@ -1101,7 +1243,7 @@ export default {
         prodordRef: 0,
         displineRef: 0,
         wsref: 0,
-        opref: 0
+        opref: 0,
       },
       ozetPopup: false,
       notes: [],
@@ -1109,9 +1251,9 @@ export default {
         toplamUretimSuresi: 0,
         toplamPersonelUretimSuresi: 0,
         personeller: [],
-        personelSendList: []
+        personelSendList: [],
       },
-      yeniPersonelHesapAlani: false
+      yeniPersonelHesapAlani: false,
     };
   },
   created() {
@@ -1120,9 +1262,41 @@ export default {
     this.logoAktarimYetkisi();
     var companies = JSON.parse(localStorage.getItem("UserData")).companies;
     var compKey = localStorage.getItem("secilenFirmaKeyi");
-    this.companyId = companies.filter(s => s.companyKey == compKey)[0].id;
+    this.companyId = companies.filter((s) => s.companyKey == compKey)[0].id;
   },
   methods: {
+    async editRecord(e) {
+      var satir = e.data;
+      this.kriterler1 = {
+        metin1: satir.ID.toString(),
+        metin2: satir.PERSONELSAYISI.toString(),
+        queryKey: "SureTakipPersonelSayisiGuncelle",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          for (var i = 0; i < this.personeller.length; i++) {
+            if (this.personeller[i].ID == satir.ID) {
+              this.personeller[i].PERSONELSAYISI = satir.PERSONELSAYISI;
+            }
+          }
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Personel Sayısı Başarıyla Güncellendi..",
+            color: "success",
+            position: "top-center",
+          });
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
     // Tüm süreleri hesaplıyorum...
     async tumSureleriHesapla() {
       this.yeniPersonelHesapAlani = false;
@@ -1131,7 +1305,7 @@ export default {
         toplamPersonelUretimSuresi: 0,
         personeller: [],
         personelSendList: [],
-        ortalamaPersSayisi: 0
+        ortalamaPersSayisi: 0,
       };
       this.notes = [];
       // Personel Süreleri Aktarım....
@@ -1143,25 +1317,25 @@ export default {
         }
         this.kriterler1 = {
           metin1: persSayisi.toString(), // bu kısımda personel sayısı kadar TOP sorgusu atıyor.. ve personel logical reflerini getiriyor.
-          queryKey: "OperasyonCalisanSayisiGetir"
+          queryKey: "OperasyonCalisanSayisiGetir",
         };
         await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(response => {
+          .then((response) => {
             this.$vs.loading.close();
 
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.personelSendList = [];
             this.toplamPersonelUretimSuresi = 0;
             this.toplamUretimSuresi = 0;
-            this.personeller.forEach(item => {
+            this.personeller.forEach((item) => {
               this.toplamUretimSuresi =
                 Number(item.SURE) + this.toplamUretimSuresi;
               for (let i = 0; i < item.PERSONELSAYISI; i++) {
                 const newItem = {
                   ...item,
                   EMPREF: satirlar[i].LOGICALREF,
-                  OPAMOUNT: Number(item.SURE)
+                  OPAMOUNT: Number(item.SURE),
                 };
                 this.personelSendList.push(newItem);
                 this.toplamPersonelUretimSuresi =
@@ -1173,13 +1347,13 @@ export default {
             //console.log(this.personelSendList);
             //console.log(this.personeller);
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data.Message,
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
           });
       } else {
@@ -1188,7 +1362,7 @@ export default {
           title: "Hata",
           text: "Personel süreleri hesaplanamadı...",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
 
         return;
@@ -1232,7 +1406,7 @@ export default {
 
       this.duruslarSendModel = [];
 
-      var veriler = this.detaySource.filter(s => s.STATU == "D");
+      var veriler = this.detaySource.filter((s) => s.STATU == "D");
       var orderRef = await this.jobnoLogicalGetir(this.detaySource[0].JOBNO);
       if (veriler != null) {
         for (var i = 0; i < veriler.length; i++) {
@@ -1246,7 +1420,7 @@ export default {
             stopRef: stopRef,
             stopBegin: moment(veriler[i].BTARIH).format("YYYY-MM-DDTHH:mm:ss"),
             stopEnd: moment(veriler[i].BITTARIH).format("YYYY-MM-DDTHH:mm:ss"),
-            stopDuration: veriler[i].SURE
+            stopDuration: veriler[i].SURE,
           };
           this.duruslarSendModel.push(sendModel);
         }
@@ -1255,7 +1429,7 @@ export default {
           title: "Bildirim",
           text: "İş emrinde duruş bulunamadı...",
           color: "warning",
-          position: "top-center"
+          position: "top-center",
         });
       }
       //console.log(this.duruslarSendModel);
@@ -1278,9 +1452,8 @@ export default {
           new Date(this.detaySource[i].BITTARIH) >
           new Date(this.detaySource[0].BITTARIH)
         ) {
-          this.isEmriBaslangicBitisModel.sonTarih = this.detaySource[
-            i
-          ].BITTARIH;
+          this.isEmriBaslangicBitisModel.sonTarih =
+            this.detaySource[i].BITTARIH;
         }
         if (this.detaySource[i].STATU != "D") {
           this.isEmriBaslangicBitisModel.toplamDk =
@@ -1305,9 +1478,8 @@ export default {
       ) {
         var note = {
           id: this.notes.length + 1,
-          note:
-            "Üretim süresi ve Personel çalışması süresi farklı.. Lütfen tekrar düzenleyiniz..",
-          color: "red"
+          note: "Üretim süresi ve Personel çalışması süresi farklı.. Lütfen tekrar düzenleyiniz..",
+          color: "red",
         };
         this.notes.push(note);
         this.aktarabilirmi = "YOK";
@@ -1315,7 +1487,7 @@ export default {
         var note = {
           id: this.notes.length + 1,
           note: "Üretim süresi ve Personel çalışması uyumlu..",
-          color: "green"
+          color: "green",
         };
         this.notes.push(note);
         this.aktarabilirmi = "OK";
@@ -1323,7 +1495,7 @@ export default {
       var note = {
         id: this.notes.length + 1,
         note: "Duruş süreleri uyumlu..",
-        color: "green"
+        color: "green",
       };
       this.notes.push(note);
 
@@ -1349,7 +1521,7 @@ export default {
         toplamPersonelUretimSuresi: 0,
         personeller: [],
         personelSendList: [],
-        ortalamaPersSayisi: 0
+        ortalamaPersSayisi: 0,
       };
       var referansPersonel = this.personeller[0];
       const result = this.personeller.reduce(
@@ -1375,7 +1547,7 @@ export default {
           maxPersonelSayisi: 0,
           toplamPersonelSayisi: 0,
           toplamPersonelSuresi: 0,
-          toplamSure: 0
+          toplamSure: 0,
         }
       );
 
@@ -1391,11 +1563,13 @@ export default {
       this.yeniPersonelHesabı.ortalamaPersSayisi = ebobPersonel;
       this.yeniPersonelHesabı.toplamPersonelUretimSuresi =
         hesapOrani * toplamPersonelSuresi;
-      this.yeniPersonelHesabı.toplamUretimSuresi = this.isEmriBaslangicBitisModel.toplamDk;
+      this.yeniPersonelHesabı.toplamUretimSuresi =
+        this.isEmriBaslangicBitisModel.toplamDk;
 
       this.isEmriBaslangicBitisModel.ilkTarih;
 
-      var gunlukPersonelSuresi = ebobPersonel * 480;
+      //var gunlukPersonelSuresi = ebobPersonel * 480; önceden günde 8 saat olarak bakıyorduk şimdi 24 saat olabilir.
+      var gunlukPersonelSuresi = ebobPersonel * 1440;
 
       var gunlukOran = Math.ceil(
         this.yeniPersonelHesabı.toplamPersonelUretimSuresi /
@@ -1428,7 +1602,7 @@ export default {
             PERSONELSAYISI: ebobPersonel,
             SURE: Math.ceil(topSure / ebobPersonel), // günlük max üretim süresi
             PRODORDREF: referansPersonel.PRODORDREF,
-            DISPLINEREF: referansPersonel.DISPLINEREF
+            DISPLINEREF: referansPersonel.DISPLINEREF,
           };
         } else {
           var bitisTarihi = new Date(
@@ -1446,7 +1620,7 @@ export default {
             PERSONELSAYISI: ebobPersonel,
             SURE: gunlukPersonelSuresi / ebobPersonel, // günlük max üretim süresi
             PRODORDREF: referansPersonel.PRODORDREF,
-            DISPLINEREF: referansPersonel.DISPLINEREF
+            DISPLINEREF: referansPersonel.DISPLINEREF,
           };
         }
         // Bu kısımda son satır için kalan sürenin dağıtımı için hesap yapıyorum
@@ -1461,8 +1635,7 @@ export default {
         type: "confirm",
         color: "danger",
         title: `Onay Süreci`,
-        text:
-          "Eski süreler silinecek yeni süreler kayıt edilecek onaylıyormusunuz?",
+        text: "Eski süreler silinecek yeni süreler kayıt edilecek onaylıyormusunuz?",
         acceptText: "Evet",
         cancelText: "Vazgeç",
         accept: async () => {
@@ -1470,21 +1643,21 @@ export default {
           for (var i = 0; i < this.personeller.length; i++) {
             this.kriterler1 = {
               metin1: this.personeller[i].ID.toString(),
-              queryKey: "OperasyonPersonelSurePasifYap"
+              queryKey: "OperasyonPersonelSurePasifYap",
             };
             await this.$http
               .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-              .then(response => {
+              .then((response) => {
                 if (response.status == 200) {
                 }
               })
-              .catch(error => {
+              .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   title: "Hata",
                   text: error.response.data.Message,
                   color: "red",
-                  position: "top-center"
+                  position: "top-center",
                 });
               });
           }
@@ -1492,33 +1665,34 @@ export default {
             this.kriterler1 = {
               metin1: this.yeniPersonelHesabı.personeller[i].EVRAKNO,
               metin2: this.yeniPersonelHesabı.personeller[i].JOBNO,
-              metin3: this.yeniPersonelHesabı.personeller[
-                i
-              ].PERSONELSAYISI.toString(),
+              metin3:
+                this.yeniPersonelHesabı.personeller[
+                  i
+                ].PERSONELSAYISI.toString(),
               metin4: this.yeniPersonelHesabı.personeller[i].BASLANGICTARIH,
               metin5: this.yeniPersonelHesabı.personeller[i].BITISTARIH,
               metin6: this.yeniPersonelHesabı.personeller[i].SURE.toString(),
-              queryKey: "OperasyonPersonelSuresiTamGiris"
+              queryKey: "OperasyonPersonelSuresiTamGiris",
             };
             await this.$http
               .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-              .then(response => {
+              .then((response) => {
                 if (response.status == 200) {
                 }
               })
-              .catch(error => {
+              .catch((error) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   title: "Hata",
                   text: error.response.data.Message,
                   color: "red",
-                  position: "top-center"
+                  position: "top-center",
                 });
               });
           }
           this.ozetPopup = false;
           await this.calisanlariGetir(this.selectedRow);
-        }
+        },
       });
     },
     // LOGOYA AKTARRRRR
@@ -1540,18 +1714,18 @@ export default {
             metin4: this.detaySource[0].JOBNO,
             metin5: this.isEmriBaslangicBitisModel.toplamDk.toString(),
             metin6: this.isEmriBaslangicBitisModel.prodordRef.toString(),
-            queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle"
+            queryKey: "LogoIsEmriBaslangıcBitisTarihGuncelle",
           };
 
           await this.$http
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then(async response => {
+            .then(async (response) => {
               if (response.status == 200) {
                 this.$vs.notify({
                   title: "Başarılı",
                   text: "Süreler aktarıldı...",
                   color: "success",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 if (this.duruslarSendModel.length > 0) {
                   await this.duruslariGir();
@@ -1565,16 +1739,16 @@ export default {
                 this.$vs.loading.close();
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data.Message,
                 color: "red",
-                position: "top-center"
+                position: "top-center",
               });
             });
-        }
+        },
       });
     },
     async isEmriAktarildiSil() {
@@ -1587,7 +1761,7 @@ export default {
         toplamPersonelUretimSuresi: 0,
         personeller: [],
         personelSendList: [],
-        ortalamaPersSayisi: 0
+        ortalamaPersSayisi: 0,
       };
       this.notes = [];
 
@@ -1604,7 +1778,7 @@ export default {
         prodordRef: 0,
         displineRef: 0,
         wsref: 0,
-        opref: 0
+        opref: 0,
       };
       this.ozetPopup = false;
       this.tabIndex = 0;
@@ -1616,52 +1790,52 @@ export default {
         args: [
           {
             key: "@PRODORDREF",
-            value: this.selectedRow.PRODORDREF.toString()
+            value: this.selectedRow.PRODORDREF.toString(),
           },
           {
             key: "@DISPLINEREF",
-            value: this.selectedRow.DISPLINEREF.toString()
+            value: this.selectedRow.DISPLINEREF.toString(),
           },
           {
             key: "@EMPREF",
-            value: this.selectedRow.EMPREF.toString()
+            value: this.selectedRow.EMPREF.toString(),
           },
           {
             key: "@BASLANGICTARIH",
-            value: this.tezgahAktarim.ilkTarih
+            value: this.tezgahAktarim.ilkTarih,
           },
           {
             key: "@BITISTARIH", // Burada yanlışlıkla yine @BASLANGICTARIH yazılmış
-            value: this.tezgahAktarim.sonTarih
+            value: this.tezgahAktarim.sonTarih,
           },
           {
             key: "@SURE",
-            value: this.tezgahAktarim.toplamDk.toString()
+            value: this.tezgahAktarim.toplamDk.toString(),
           },
           {
             key: "@OPAMOUNT",
-            value: this.tezgahAktarim.toplamMik.toString()
-          }
-        ]
+            value: this.tezgahAktarim.toplamMik.toString(),
+          },
+        ],
       };
 
       this.$http
         .post("v1/Dynamic/GetAllWithParams", request)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Tezgah Süreleri Aktarıldı..",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -1671,7 +1845,7 @@ export default {
       var sureler = this.detaySource;
       var toplamMik = 0;
 
-      sureler.forEach(s => {
+      sureler.forEach((s) => {
         if (s.STATU == "U") {
           toplamMik = s.URETIM_MIKTARI + toplamMik;
         }
@@ -1690,54 +1864,54 @@ export default {
             args: [
               {
                 key: "@PRODORDREF",
-                value: satir.PRODORDREF.toString()
+                value: satir.PRODORDREF.toString(),
               },
               {
                 key: "@DISPLINEREF",
-                value: satir.DISPLINEREF.toString()
+                value: satir.DISPLINEREF.toString(),
               },
               {
                 key: "@EMPREF",
-                value: satir.EMPREF.toString()
+                value: satir.EMPREF.toString(),
               },
               {
                 key: "@BASLANGICTARIH",
                 value: moment(
                   satir.BASLANGICTARIH,
                   "DD/MM/YYYY - HH:mm:ss"
-                ).format("YYYY-MM-DD HH:mm:ss")
+                ).format("YYYY-MM-DD HH:mm:ss"),
               },
               {
                 key: "@BITISTARIH", // Burada yanlışlıkla yine @BASLANGICTARIH yazılmış
                 value: moment(satir.BITISTARIH, "DD/MM/YYYY - HH:mm:ss").format(
                   "YYYY-MM-DD HH:mm:ss"
-                )
+                ),
               },
               {
                 key: "@SURE",
-                value: satir.SURE.toString()
+                value: satir.SURE.toString(),
               },
               {
                 key: "@OPAMOUNT",
-                value: Math.round(UretimMikDk * satir.OPAMOUNT).toString()
-              }
-            ]
+                value: Math.round(UretimMikDk * satir.OPAMOUNT).toString(),
+              },
+            ],
           };
 
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
-            .then(response => {
+            .then((response) => {
               this.$vs.loading.close();
               if (response.status == 200) {
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
             });
         }
@@ -1756,11 +1930,11 @@ export default {
       var satirlar = this.personeller;
       this.personelDataSource = new DataSource({
         store: new ArrayStore({
-          data: null
-        })
+          data: null,
+        }),
       });
 
-      satirlar.forEach(or => {
+      satirlar.forEach((or) => {
         this.personelDataSource
           .store()
           .insert(or)
@@ -1773,22 +1947,22 @@ export default {
 
       this.kriterler1 = {
         metin1: data.JOBNO,
-        queryKey: "OperasyonCalisanlarKriterliGetir"
+        queryKey: "OperasyonCalisanlarKriterliGetir",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           var satirlar = JSON.parse(response.data.data.dataJson);
           this.personeller = satirlar;
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -1803,49 +1977,49 @@ export default {
           args: [
             {
               key: "@PRODORDREF",
-              value: this.duruslarSendModel[i].prodordRef.toString()
+              value: this.duruslarSendModel[i].prodordRef.toString(),
             },
             {
               key: "@DISPLINEREF",
-              value: this.duruslarSendModel[i].displineRef.toString()
+              value: this.duruslarSendModel[i].displineRef.toString(),
             },
             {
               key: "@OPREF",
-              value: this.duruslarSendModel[i].opref.toString()
+              value: this.duruslarSendModel[i].opref.toString(),
             },
             {
               key: "@WSREF",
-              value: this.duruslarSendModel[i].wsref.toString()
+              value: this.duruslarSendModel[i].wsref.toString(),
             },
             {
               key: "@CAUSEREF",
-              value: this.duruslarSendModel[i].stopRef.toString()
+              value: this.duruslarSendModel[i].stopRef.toString(),
             },
             {
               key: "@STOPDATE",
-              value: this.duruslarSendModel[i].stopBegin
+              value: this.duruslarSendModel[i].stopBegin,
             },
             {
               key: "@STARTDATE",
-              value: this.duruslarSendModel[i].stopEnd
+              value: this.duruslarSendModel[i].stopEnd,
             },
             {
               key: "@STOPDURATION",
-              value: this.duruslarSendModel[i].stopDuration.toString()
-            }
-          ]
+              value: this.duruslarSendModel[i].stopDuration.toString(),
+            },
+          ],
         };
 
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then(response => {})
-          .catch(error => {
+          .then((response) => {})
+          .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center"
+              position: "top-center",
             });
           });
       }
@@ -1853,7 +2027,7 @@ export default {
         title: "Başarılı",
         text: "Duruşlar Aktarıldı..",
         color: "success",
-        position: "top-center"
+        position: "top-center",
       });
     },
     // en son is emri bitir yapmam gerekiyr yoksa devam ediyor statusunde kalıyor.
@@ -1861,7 +2035,7 @@ export default {
       this.kriterler1 = {
         metin1: this.detaySource[0].JOBNO.trim(),
         metin2: this.selectedRow.UE_NO.trim(),
-        queryKey: "LogoIsEmriTamamlandı"
+        queryKey: "LogoIsEmriTamamlandı",
       };
 
       var response = await this.$http.post(
@@ -1872,7 +2046,7 @@ export default {
     async stopCodeGetir(stopCode) {
       this.kriterler1 = {
         metin1: stopCode,
-        queryKey: "LogoDurusLogicalGetir"
+        queryKey: "LogoDurusLogicalGetir",
       };
 
       var response = await this.$http.post(
@@ -1886,7 +2060,7 @@ export default {
     async jobnoLogicalGetir(evrakno) {
       this.kriterler1 = {
         metin1: evrakno.trim(),
-        queryKey: "JobnoLogicalGetir"
+        queryKey: "JobnoLogicalGetir",
       };
 
       var response = await this.$http.post(
@@ -1902,29 +2076,29 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.detaySource = [];
       this.kriterler1 = {
-        queryKey: "OperasyonKayıtJobNoGetir"
+        queryKey: "OperasyonKayıtJobNoGetir",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılıdır.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.zamanDilimiBaslangic = "";
             this.zamanDilimiBitis = "";
 
-            satirlar.forEach(or => {
+            satirlar.forEach((or) => {
               this.dataSource
                 .store()
                 .insert(or)
@@ -1932,13 +2106,13 @@ export default {
             });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -1950,11 +2124,11 @@ export default {
 
       this.kriterler1 = {
         metin1: this.selectedJobNo,
-        queryKey: "OperasyonKayıtHareketleriGetir"
+        queryKey: "OperasyonKayıtHareketleriGetir",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -2050,7 +2224,7 @@ export default {
                 title: "Hata",
                 text: "Vardiya Bilgisi Boş Olamaz !",
                 color: "red",
-                position: "top-center"
+                position: "top-center",
               });
             }
 
@@ -2062,29 +2236,29 @@ export default {
               title: "Başarılı",
               text: "İşlem Başarılıdır.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.tabIndex = 1;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async ekstraBilgileriGetir(data) {
       this.kriterler1 = {
         metin1: data.JOBNO,
-        queryKey: "OperasyonKayıtEkstraBilgiler"
+        queryKey: "OperasyonKayıtEkstraBilgiler",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           var satirlar = JSON.parse(response.data.data.dataJson);
           this.isEmriBaslangicBitisModel.prodordRef = satirlar[0].PRODORDREF;
@@ -2092,36 +2266,36 @@ export default {
           this.isEmriBaslangicBitisModel.wsref = satirlar[0].WSREF;
           this.isEmriBaslangicBitisModel.opref = satirlar[0].OPREF;
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
     async getVardiyaSure(kriter) {
       this.kriterler1 = {
         queryKey: "VardiyaSaatBilgisiGetir",
-        metin1: kriter
+        metin1: kriter,
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(response => {
+        .then((response) => {
           var cevap = JSON.parse(response.data.data.dataJson);
 
           this.zamanDilimiBaslangic = cevap[0].Column1;
           this.zamanDilimiBitis = cevap[0].Column2;
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -2129,7 +2303,7 @@ export default {
       if (this.selectedRows.length > 1) {
         e.component.deselectRows(e.selectedRowsData[0].ID);
       }
-      e.selectedRowsData.forEach(s => {
+      e.selectedRowsData.forEach((s) => {
         if (e.selectedRowsData[0].BASID != s.BASID) {
           e.component.deselectRows(s.ID);
           notify("Vardiyalar Eşleşmedi", "error", 2000);
@@ -2144,16 +2318,16 @@ export default {
           title: "Hata",
           text: "Sonradan Eklenen Durum Başlangıç Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
       const visibleRows = e.component.getVisibleRows();
       const toIndex = this.detaySource.findIndex(
-        item => item.ID === visibleRows[e.toIndex].data.ID
+        (item) => item.ID === visibleRows[e.toIndex].data.ID
       );
       const fromIndex = this.detaySource.findIndex(
-        item => item.ID === e.itemData.ID
+        (item) => item.ID === e.itemData.ID
       );
       const newTasks = [...this.detaySource];
       newTasks.splice(fromIndex, 1);
@@ -2170,14 +2344,14 @@ export default {
       this.yeniSatir.statu = "";
     },
     async satirEkle() {
-      var bosKontrol = this.seciliGroup.items.filter(q => q.BITISTARIH == "");
+      var bosKontrol = this.seciliGroup.items.filter((q) => q.BITISTARIH == "");
       // Vardiya kontrolü
       if (bosKontrol.length > 0) {
         this.$vs.notify({
           title: "Hata",
           text: "Vardiya Henüz Aktif İş Emri Tamamlanmamış !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -2187,7 +2361,7 @@ export default {
             title: "Hata",
             text: "Duruş Sebebi Boş Olamaz !",
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
           return;
         }
@@ -2199,7 +2373,7 @@ export default {
           title: "Hata",
           text: "Durum Sebebi Boş Olamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -2208,12 +2382,12 @@ export default {
           title: "Hata",
           text: "Süre Boş Olamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
       var d = new Date().getTime();
-      var newGuid = "xxxxxxxx".replace(/[xy]/g, function(c) {
+      var newGuid = "xxxxxxxx".replace(/[xy]/g, function (c) {
         var r = (d + Math.random() * 16) % 16 | 0;
         d = Math.floor(d / 16);
         return c === "x" ? r : (r & 0x3) | 0x8;
@@ -2239,7 +2413,7 @@ export default {
         BITISTARIH: "",
         KONTROL: "NEW",
         OPERASYON: this.operasyonKodu,
-        TEZGAH: this.seciliGroup.items[0].TEZGAH
+        TEZGAH: this.seciliGroup.items[0].TEZGAH,
       };
       this.detaySource.push(reqItem);
       this.groupSureHesapla(this.seciliGroup.key);
@@ -2263,7 +2437,7 @@ export default {
           title: "Hata",
           text: "Bitiş Süresi Başlangıç Süresinden Önce Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -2274,80 +2448,80 @@ export default {
     },
     async groupKaydet(items) {
       var satirlar = items.items;
-      satirlar.forEach(s => {
+      satirlar.forEach((s) => {
         if (s.KONTROL == "NEW") {
           var request = {
             queryKey: "OperasyonSureTakipYeniSatir",
             args: [
               {
                 key: "@EVRAKNO",
-                value: s.EVRAKNO
+                value: s.EVRAKNO,
               },
               {
                 key: "@JOBNO",
-                value: s.JOBNO
+                value: s.JOBNO,
               },
               {
                 key: "@URETIM_MIKTARI",
-                value: s.URETIM_MIKTARI.toString()
+                value: s.URETIM_MIKTARI.toString(),
               },
               {
                 key: "@ISKARTA_MIKTARI",
-                value: s.ISKARTA_MIKTARI.toString()
+                value: s.ISKARTA_MIKTARI.toString(),
               },
               {
                 key: "@FIRE_MIKTARI",
-                value: s.FIRE_MIKTARI.toString()
+                value: s.FIRE_MIKTARI.toString(),
               },
               {
                 key: "@VARDIYA_STATU",
-                value: s.VARDIYA_STATU
+                value: s.VARDIYA_STATU,
               },
               {
                 key: "@BASLANGICTARIH",
-                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@BITISTARIH",
-                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@STATU",
-                value: s.STATU
+                value: s.STATU,
               },
               {
                 key: "@VARDIYA",
-                value: s.VARDIYA
+                value: s.VARDIYA,
               },
               {
                 key: "@OPERATOR",
-                value: s.OPERATOR
+                value: s.OPERATOR,
               },
               {
                 key: "@DURSEBEPAD",
-                value: s.DURSEBEPAD
+                value: s.DURSEBEPAD,
               },
               {
                 key: "@DURSEBEPKOD",
-                value: s.DURSEBEPKOD
+                value: s.DURSEBEPKOD,
               },
               {
                 key: "@SURE",
-                value: s.FARK.toString()
+                value: s.FARK.toString(),
               },
               {
                 key: "@TEZGAH",
-                value: s.TEZGAH
+                value: s.TEZGAH,
               },
               {
                 key: "@OPERASYON",
-                value: s.OPERASYON
-              }
-            ]
+                value: s.OPERASYON,
+              },
+            ],
           };
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
-            .then(async response => {
+            .then(async (response) => {
               this.$vs.loading.close();
 
               if (response.status == 200) {
@@ -2355,7 +2529,7 @@ export default {
                   title: "Başarılı",
                   text: "İşlem Başarılı.",
                   color: "success",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 var cevap = JSON.parse(response.data.data.dataJson);
                 s.ID = cevap[0].ID;
@@ -2366,12 +2540,12 @@ export default {
                 s.KONTROL = "";
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
               this.$vs.loading.close();
             });
@@ -2381,25 +2555,25 @@ export default {
             args: [
               {
                 key: "@ID",
-                value: s.ID.toString()
+                value: s.ID.toString(),
               },
               {
                 key: "@BASLANGICTARIH",
-                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@BITISTARIH",
-                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@SURE",
-                value: s.FARK.toString()
-              }
-            ]
+                value: s.FARK.toString(),
+              },
+            ],
           };
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
-            .then(async response => {
+            .then(async (response) => {
               this.$vs.loading.close();
 
               if (response.status == 200) {
@@ -2407,17 +2581,17 @@ export default {
                   title: "Başarılı",
                   text: "İşlem Başarılı.",
                   color: "success",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 var cevap = JSON.parse(response.data.data.dataJson);
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
               this.$vs.loading.close();
             });
@@ -2430,7 +2604,7 @@ export default {
           title: "Hata",
           text: "Üretim Miktarı Mevcut Silme Yapılamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         this.deletePopup = false;
         return;
@@ -2440,7 +2614,7 @@ export default {
           title: "Hata",
           text: "Fire Miktarı Mevcut Silme Yapılamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         this.deletePopup = false;
         return;
@@ -2450,14 +2624,14 @@ export default {
           title: "Hata",
           text: "Iskarta Miktarı Mevcut Silme Yapılamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         this.deletePopup = false;
         return;
       }
       const newTasks = [...this.detaySource];
       const req = [];
-      newTasks.forEach(or => {
+      newTasks.forEach((or) => {
         if (or.ID != this.deletedRow.ID) {
           req.push(or);
         }
@@ -2472,79 +2646,79 @@ export default {
     async silKaydet(deletedRow) {
       var silinecekSatir = deletedRow;
       const req = [];
-      this.detaySource.forEach(s => {
+      this.detaySource.forEach((s) => {
         if (s.BASID == silinecekSatir.BASID) {
           if (s.ID != silinecekSatir.ID) {
             req.push(s);
           }
         }
       });
-      req.forEach(s => {
+      req.forEach((s) => {
         if (s.KONTROL == "NEW") {
           var request = {
             queryKey: "OperasyonSureTakipYeniSatir",
             args: [
               {
                 key: "@EVRAKNO",
-                value: s.EVRAKNO
+                value: s.EVRAKNO,
               },
               {
                 key: "@JOBNO",
-                value: s.JOBNO
+                value: s.JOBNO,
               },
               {
                 key: "@URETIM_MIKTARI",
-                value: s.URETIM_MIKTARI.toString()
+                value: s.URETIM_MIKTARI.toString(),
               },
               {
                 key: "@ISKARTA_MIKTARI",
-                value: s.ISKARTA_MIKTARI.toString()
+                value: s.ISKARTA_MIKTARI.toString(),
               },
               {
                 key: "@FIRE_MIKTARI",
-                value: s.FIRE_MIKTARI.toString()
+                value: s.FIRE_MIKTARI.toString(),
               },
               {
                 key: "@VARDIYA_STATU",
-                value: s.VARDIYA_STATU
+                value: s.VARDIYA_STATU,
               },
               {
                 key: "@BASLANGICTARIH",
-                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@BITISTARIH",
-                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@STATU",
-                value: s.STATU
+                value: s.STATU,
               },
               {
                 key: "@VARDIYA",
-                value: s.VARDIYA
+                value: s.VARDIYA,
               },
               {
                 key: "@OPERATOR",
-                value: s.OPERATOR
+                value: s.OPERATOR,
               },
               {
                 key: "@DURSEBEPAD",
-                value: s.DURSEBEPAD
+                value: s.DURSEBEPAD,
               },
               {
                 key: "@DURSEBEPKOD",
-                value: s.DURSEBEPKOD
+                value: s.DURSEBEPKOD,
               },
               {
                 key: "@SURE",
-                value: s.FARK.toString()
-              }
-            ]
+                value: s.FARK.toString(),
+              },
+            ],
           };
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
-            .then(async response => {
+            .then(async (response) => {
               this.$vs.loading.close();
 
               if (response.status == 200) {
@@ -2553,12 +2727,12 @@ export default {
                 s.KONTROL = "";
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
               this.$vs.loading.close();
             });
@@ -2568,37 +2742,37 @@ export default {
             args: [
               {
                 key: "@ID",
-                value: s.ID.toString()
+                value: s.ID.toString(),
               },
               {
                 key: "@BASLANGICTARIH",
-                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@BITISTARIH",
-                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss")
+                value: moment(s.BITTARIH).format("YYYY/MM/DD HH:mm:ss"),
               },
               {
                 key: "@SURE",
-                value: s.FARK.toString()
-              }
-            ]
+                value: s.FARK.toString(),
+              },
+            ],
           };
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
-            .then(async response => {
+            .then(async (response) => {
               this.$vs.loading.close();
 
               if (response.status == 200) {
                 var cevap = JSON.parse(response.data.data.dataJson);
               }
             })
-            .catch(error => {
+            .catch((error) => {
               this.$vs.notify({
                 title: "Hata",
                 text: error.response.data,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
               this.$vs.loading.close();
             });
@@ -2609,28 +2783,28 @@ export default {
       if (deletedRow.KONTROL == "") {
         this.kriterler1 = {
           metin1: deletedRow.ID.toString(),
-          queryKey: "OperasyonSureTakipSatirSil"
+          queryKey: "OperasyonSureTakipSatirSil",
         };
         await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-          .then(async response => {
+          .then(async (response) => {
             this.$vs.loading.close();
             if (response.status == 200) {
               this.$vs.notify({
                 title: "Başarılı",
                 text: "İşlem Başarılıdır.",
                 color: "success",
-                position: "top-center"
+                position: "top-center",
               });
             }
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.loading.close();
             this.$vs.notify({
               title: "Hata",
               text: error.response.data.Message,
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
           });
       }
@@ -2641,7 +2815,7 @@ export default {
       var sure_farki = 0;
       var groupType = 0;
       const newTasks = [...this.detaySource];
-      newTasks.forEach(or => {
+      newTasks.forEach((or) => {
         if (or.BASID == groupId) {
           sure_farki = Math.floor(60000 * Number(or.FARK).toFixed(2));
           // Başlangıç ve bitiş tarihlerine yazıyorum..
@@ -2677,7 +2851,7 @@ export default {
     },
     async duruslariGetir() {
       this.kriterler1 = {
-        queryKey: "LogoOperasyonBildirimDuruslarLogodan"
+        queryKey: "LogoOperasyonBildirimDuruslarLogodan",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -2688,13 +2862,13 @@ export default {
     //Vardyia Aktarım kullanılmıyor doğrudan aktarıma çevrildi...
     async vardiyaAktar(data) {
       this.aktarimItems = data.items;
-      var aktarKontrol = this.aktarimItems.filter(q => q.KONTROL == "NEW");
+      var aktarKontrol = this.aktarimItems.filter((q) => q.KONTROL == "NEW");
       if (aktarKontrol.length > 0) {
         this.$vs.notify({
           title: "Hata",
           text: "Önce Kaydetmeniz Gerekiyor. Yeni Satır Mevcut.",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         this.aktarPopup = false;
         return;
@@ -2714,7 +2888,7 @@ export default {
           title: "Hata",
           text: "Başlangıç Süresi Vardiya Başlangıcından Önce Olamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -2723,18 +2897,18 @@ export default {
           title: "Hata",
           text: "Bitiş Süresi Vardiya Bitişinden Sonra Olamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
 
-      var sureKontrol = this.aktarimItems.filter(q => q.BITISTARIH == "");
+      var sureKontrol = this.aktarimItems.filter((q) => q.BITISTARIH == "");
       if (sureKontrol.length > 0) {
         this.$vs.notify({
           title: "Hata",
           text: "Vardiya Sonlandırılmamış Aktarım Yapılamaz !",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         this.aktarPopup = false;
         return;
@@ -2742,23 +2916,23 @@ export default {
       this.aktarPopup = true;
     },
     async aktarSend() {
-      this.aktarimItems.forEach(s => {
+      this.aktarimItems.forEach((s) => {
         var request = {
           queryKey: "OperasyonSureTakipAktarim",
           args: [
             {
               key: "@OperasyonId",
-              value: s.ID.toString()
+              value: s.ID.toString(),
             },
             {
               key: "@OperasyonStatu",
-              value: "1"
-            }
-          ]
+              value: "1",
+            },
+          ],
         };
         this.$http
           .post("v1/Dynamic/GetAllWithParams", request)
-          .then(async response => {
+          .then(async (response) => {
             this.$vs.loading.close();
 
             if (response.status == 200) {
@@ -2766,12 +2940,12 @@ export default {
                 title: "Başarılı",
                 text: "İşlem Başarılı.",
                 color: "success",
-                position: "top-center"
+                position: "top-center",
               });
               var cevap = JSON.parse(response.data.data.dataJson);
               const req = [];
               const newTasks = [...this.detaySource];
-              newTasks.forEach(q => {
+              newTasks.forEach((q) => {
                 if (q.ID != s.ID) {
                   req.push(q);
                 }
@@ -2779,12 +2953,12 @@ export default {
               this.detaySource = req;
             }
           })
-          .catch(error => {
+          .catch((error) => {
             this.$vs.notify({
               title: "Hata",
               text: error.response.data,
               color: "danger",
-              position: "top-center"
+              position: "top-center",
             });
             this.$vs.loading.close();
           });
@@ -2804,7 +2978,7 @@ export default {
         "YYYY/MM/DD HH:mm:ss"
       );
       var i = 0;
-      this.detaySource.forEach(s => {
+      this.detaySource.forEach((s) => {
         if (s.BASID == this.baslangicZamani.BASID) {
           if (s.ID == this.baslangicZamani.ID) {
             if (i == 0) {
@@ -2819,7 +2993,7 @@ export default {
       var sure_farki = 0;
       var groupType = 0;
       const newTasks = [...this.detaySource];
-      newTasks.forEach(or => {
+      newTasks.forEach((or) => {
         if (or.BASID == this.baslangicZamani.BASID) {
           sure_farki = Math.floor(60000 * Number(or.FARK).toFixed(2));
           // Başlangıç ve bitiş tarihlerine yazıyorum..
@@ -2856,10 +3030,10 @@ export default {
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
 
-          yetkiKontrol.forEach(or => {
+          yetkiKontrol.forEach((or) => {
             if (or.key == "LogoAktarimButonYetkisi") {
               if (or.value.includes(userData.email)) {
                 this.aktarimyetkiBilgisi = "var";
@@ -2872,8 +3046,8 @@ export default {
         });
 
       return;
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped>
