@@ -20,19 +20,23 @@
         </vs-button>
       </div>
     </div>
-
+    <div class="vx-row" style="margin-top: 1%">
+      <div class="vx-col sm:w-1/3 w-full">
+        <span>Özel Proje</span>
+      </div>
+      <div class="vx-col sm:w-1/3 w-full">
+        <vs-select autocomplete class="selectExample" label v-model="specialStatus" width="100%">
+          <vs-select-item :key="index" :value="item.AD" :text="item.AD" v-for="(item, index) in todoSpecialStatus" />
+        </vs-select>
+      </div>
+    </div>
     <div class="vx-row" style="margin-top: 1%">
       <div class="vx-col sm:w-1/3 w-full">
         <span>Proje</span>
       </div>
       <div class="vx-col sm:w-1/3 w-full">
         <vs-select autocomplete class="selectExample" label v-model="selectedStatus" width="100%">
-          <vs-select-item
-            :key="index"
-            :value="item.id"
-            :text="item.name"
-            v-for="(item, index) in todoStatutes"
-          />
+          <vs-select-item :key="index" :value="item.id" :text="item.name" v-for="(item, index) in todoStatutes" />
         </vs-select>
       </div>
       <div class="vx-col sm:w-1/3 w-full">
@@ -52,13 +56,8 @@
         <span>Tarih</span>
       </div>
       <div class="vx-col sm:w-1/3 w-full">
-        <datepicker
-          style="margin-bottom: 20px"
-          v-model="requestGraphic.workDate"
-          :language="languages.tr"
-          :format="format"
-          monday-first
-        ></datepicker>
+        <datepicker style="margin-bottom: 20px" v-model="requestGraphic.workDate" :language="languages.tr"
+          :format="format" monday-first></datepicker>
       </div>
     </div>
     <div class="vx-row" style="margin-top:3%">
@@ -66,12 +65,7 @@
         <span>Çalışma Saati</span>
       </div>
       <div class="vx-col sm:w-2/5 w-full">
-        <vs-input
-          class="w-full"
-          type="number"
-          v-model="requestGraphic.workTime"
-          style="margin-bottom: 20px"
-        />
+        <vs-input class="w-full" type="number" v-model="requestGraphic.workTime" style="margin-bottom: 20px" />
       </div>
     </div>
     <div class="vx-row" style="margin-top: 1%">
@@ -79,27 +73,17 @@
         <span>Çalışma Tipi</span>
       </div>
       <div class="vx-col sm:w-2/5 w-full">
-        <vs-select
-          autocomplete
-          class="selectExample w-full"
-          v-model="workType"
-          style="margin-bottom: 30px"
-        >
-          <vs-select-item
-            class="selectExample w-full"
-            :key="index"
-            :value="item.value"
-            :text="item.text"
-            v-for="(item, index) in workTypeModel"
-          />
+        <vs-select autocomplete class="selectExample w-full" v-model="workType" style="margin-bottom: 30px">
+          <vs-select-item class="selectExample w-full" :key="index" :value="item.value" :text="item.text"
+            v-for="(item, index) in workTypeModel" />
         </vs-select>
       </div>
     </div>
     <div class="vx-row" style="margin-top: 1%">
-      <div class="vx-col w-full" v-if="verifyStatus==true">
+      <div class="vx-col w-full" v-if="verifyStatus == true">
         <vs-button class="w-full" @click="saveWork()">KAYDET</vs-button>
       </div>
-      <div class="vx-col w-full" style="text-align:center;" v-if="verifyStatus==false">
+      <div class="vx-col w-full" style="text-align:center;" v-if="verifyStatus == false">
         <h2 style="color:red;">İş Girişi Geçici Süre ile Kapatıldı Lütfen Daha Sonra Deneyiniz !!</h2>
       </div>
     </div>
@@ -118,17 +102,8 @@
             <vs-button class="mr-3 mb-2" width="100%" @click="saveSpecialCustomer()">Özel Seç</vs-button>
           </div>
         </div>-->
-        <vs-table
-          ref="table"
-          width="100%"
-          height="100%"
-          single
-          v-model="selected"
-          max-items="6"
-          pagination
-          search
-          :data="customer"
-        >
+        <vs-table ref="table" width="100%" height="100%" single v-model="selected" max-items="6" pagination search
+          :data="customer">
           <template slot="thead">
             <vs-th sort-key="name">Kod</vs-th>
             <vs-th sort-key="category">Ad</vs-th>
@@ -161,17 +136,8 @@
           </div>
         </div>
 
-        <vs-table
-          ref="table"
-          width="100%"
-          height="80%"
-          single
-          v-model="selected"
-          max-items="6"
-          pagination
-          search
-          :data="todoStatutes"
-        >
+        <vs-table ref="table" width="100%" height="80%" single v-model="selected" max-items="6" pagination search
+          :data="todoStatutes">
           <template slot="thead">
             <vs-th sort-key="id">Kod</vs-th>
             <vs-th sort-key="name">Ad</vs-th>
@@ -191,26 +157,12 @@
                 <vs-td>
                   <div class="flex flex-wrap">
                     <vx-tooltip text="Durum Sil">
-                      <vs-button
-                        style="margin-left: 5px"
-                        radius
-                        color="danger"
-                        type="filled"
-                        icon-pack="feather"
-                        icon="icon-trash"
-                        @click="deleteWorkStat(tr.id)"
-                      ></vs-button>
+                      <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather"
+                        icon="icon-trash" @click="deleteWorkStat(tr.id)"></vs-button>
                     </vx-tooltip>
                     <vx-tooltip text="Durum Güncelle">
-                      <vs-button
-                        style="margin-left: 5px"
-                        radius
-                        color="danger"
-                        type="filled"
-                        icon-pack="feather"
-                        icon="icon-edit"
-                        @click="updateWorkStat(tr)"
-                      ></vs-button>
+                      <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather"
+                        icon="icon-edit" @click="updateWorkStat(tr)"></vs-button>
                     </vx-tooltip>
                   </div>
                 </vs-td>
@@ -304,6 +256,8 @@ export default {
   },
   data() {
     return {
+      todoSpecialStatus: [],
+      specialStatus: null,
       rules: {
         X: /[02-9]/
       },
@@ -343,13 +297,13 @@ export default {
     };
   },
   watch: {
-    selected: function(val, old) {
+    selected: function (val, old) {
       if (val != null) {
         this.openCustomer = false;
         this.requestGraphic.customerName = val.AD;
       }
     },
-    "requestGraphic.id": function(val, old) {
+    "requestGraphic.id": function (val, old) {
       this.getCustomers();
     }
   },
@@ -361,8 +315,23 @@ export default {
     this.procData();
     this.cevapVermeYetkisi();
     this.islemTipi();
+    this.fetchSpecialWorks();
   },
   methods: {
+    async fetchSpecialWorks() {
+      let kriterler = {
+        queryKey: "D7KSistemleri",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          console.log("response :>> ", response);
+          this.todoSpecialStatus = JSON.parse(response.data.data.dataJson)
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
     async saveWorkStatus() {
       if (this.statName == null || this.statName == "") {
         notify("Proje adı zorunludur.", "error", 1000);
@@ -496,6 +465,10 @@ export default {
         notify("Proje seçiniz.", "error", 1000);
         return;
       }
+      if (this.specialStatus == null) {
+        notify("Özel Proje seçiniz.", "error", 1000);
+        return;
+      }
 
       var desen = ",";
       var sonuc = this.requestGraphic.workTime.includes(desen);
@@ -515,6 +488,7 @@ export default {
         WorkTime: this.requestGraphic.workTime,
         WorkDate: this.requestGraphic.workDate,
         StatusId: this.selectedStatus,
+        specialWork: this.specialStatus,
         WorkType: this.workType,
         WorkPay: this.workPay
       });
@@ -525,6 +499,7 @@ export default {
       this.requestGraphic.workTime = "";
       this.requestGraphic.workDate = "";
       this.workType = null;
+      this.specialStatus = null;
       this.selectedStatus = null;
       this.selected = null;
       this.workPay = false;
@@ -660,6 +635,7 @@ button {
 
 #data-list-list-view {
   .vs-con-table {
+
     /*
       Below media-queries is fix for responsiveness of action buttons
       Note: If you change action buttons or layout of this page, Please remove below style
@@ -704,7 +680,7 @@ button {
       margin-left: 1.5rem;
       margin-right: 1.5rem;
 
-      > span {
+      >span {
         display: flex;
         flex-grow: 1;
       }
@@ -716,11 +692,11 @@ button {
           padding: 0.9rem 2.5rem;
           font-size: 1rem;
 
-          & + i {
+          &+i {
             left: 1rem;
           }
 
-          &:focus + i {
+          &:focus+i {
             left: 1rem;
           }
         }
