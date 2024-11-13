@@ -125,8 +125,9 @@
               </datepicker>
               <label for="" class="vs-select--label input-select-label-primary--active mt-8">Çalışma Tipi</label>
               <div class="flex gap-x-6">
-                <vs-radio v-for="work in workType" v-model="selected.workType" vs-name="radios1" :vs-value="work.KOD">{{
-                  work.AD }}</vs-radio>
+                <vs-radio v-for="(work, index) in workType" :key="index" v-model="selected.workType" vs-name="radios1"
+                  :vs-value="work.KOD">{{
+                    work.AD }}</vs-radio>
                 <!-- <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
                 <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio> -->
               </div>
