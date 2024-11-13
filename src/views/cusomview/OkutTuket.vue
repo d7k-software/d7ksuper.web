@@ -32,18 +32,19 @@
           </div>
           <div class="vx-col w-full lg:w-3/12">
             <vs-button
+              class="mt-6"
               color="success"
               @click="listele('ACIKISLER')"
-              style="margin-top: 20px"
               >Açık Olan İşleri Listele</vs-button
             >
           </div>
           <div class="vx-col w-full lg:w-3/12"></div>
           <div class="vx-col w-full lg:w-3/12">
             <vs-button
+              class="mt-6"
               color="warning"
               @click="listele('TUMISLER')"
-              style="margin-top: 20px; float: right"
+              style="float: right"
               >Tüm İşleri Listele</vs-button
             >
           </div>
@@ -71,10 +72,10 @@
                 mode="popup"
               ></DxEditing>
               <DxFilterRow :visible="true" />
-              <DxFilterPanel :visible="false" />
+              <DxFilterPanel :visible="true" />
               <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
-              <DxHeaderFilter :visible="false" />
-
+              <DxHeaderFilter :visible="true" />
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxColumnFixing :enabled="true" />
               <DxColumn
                 data-field="ID"
