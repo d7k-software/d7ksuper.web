@@ -1471,6 +1471,8 @@ export default {
       this.ozetPopup = true;
 
       // burada 10 dk fark limiti var öyle konuştuk toplantıda
+      console.log(this.toplamUretimSuresi);
+      console.log(this.isEmriBaslangicBitisModel.toplamDk);
       if (
         Math.abs(
           this.toplamUretimSuresi - this.isEmriBaslangicBitisModel.toplamDk
