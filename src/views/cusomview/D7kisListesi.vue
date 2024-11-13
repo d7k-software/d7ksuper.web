@@ -3,13 +3,26 @@
     <TransitionGroup name="list">
       <!-- İş Listesi -->
       <div v-if="component == 'main'" :key="'main'">
-        <div class="flex w-full justify-end mb-4">
-          <vs-button @click="component = 'add'" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
-            icon-pack="feather" icon="icon-plus">İş
-            Ekle</vs-button>
+        <div class="flex w-full justify-between mb-4">
+          <div class="flex gap-x-1">
+            <vs-button @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+              icon-pack="feather" icon="icon-list">
+              Listele
+            </vs-button>
+          </div>
+          <div class="flex flex-row gap-x-2">
+            <vs-button @click="component = 'project'" :color="colorx" :gradient-color-secondary="colorx2"
+              type="gradient" icon-pack="feather" icon="icon-plus">
+              Proje / Aşama Ekle
+            </vs-button>
+            <vs-button @click="component = 'add'" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+              icon-pack="feather" icon="icon-plus">
+              İş Ekle
+            </vs-button>
+          </div>
         </div>
         <DxDataGrid :data-source="dataSource" :show-borders="true" :remote-operations="false" :word-wrap-enabled="true"
-          :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
+          :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true" :allow-column-resizing="true"
           :selected-row-keys="selectedItemKeys">
           <DxColumnChooser :enabled="true" />
           <DxLoadPanel :enabled="true" />
@@ -26,16 +39,17 @@
           <DxColumn data-field="EVRAKNO" caption="Evrak No" />
           <DxColumn data-field="CH_ADI" caption="Müşteri Adı" />
           <DxColumn data-field="PROJE_ADI" caption="Proje" />
+          <DxColumn data-field="ASAMA_TANIMI" caption="Aşama" />
           <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
           <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
           <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
-          <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" />
+          <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
         </DxDataGrid>
       </div>
       <!-- İş Listesi -->
 
       <!-- İş Ekleme -->
-      <div v-else :key="'ekle'">
+      <div v-if="component == 'add'" :key="'ekle'" id="div-with-loading" class="vs-con-loading__container">
         <div class="flex w-full justify-start mb-4">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
             :gradient-color-secondary="colorx2" type="gradient">İş
@@ -91,14 +105,16 @@
                     @click="selected.project = null" />
                 </div>
               </div>
-              <vs-select v-else autocomplete class="w-full" label="Proje" v-model="selected.project" :noData="'Ara..'">
+              <vs-select @input-change="searchProject" v-else autocomplete class="w-full" label="Proje"
+                v-model="selected.project" :noData="'Ara..'">
                 <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI_ASAMA_TANIMI"
                   v-for="item, index in projectList" />
               </vs-select>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
-              <label for="" class="vs-select--label input-select-label-primary--active">Çalışma Saati</label>
-              <vs-slider :min="0" :max="8" icon="access_time" step=1 v-model="selected.workHour" text-fixed="Saat" />
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Çalışma
+                Saati</label>
+              <vs-input-number color="danger" v-model="selected.workHour" />
             </div>
           </div>
           <div class="vx-row">
@@ -109,9 +125,10 @@
               </datepicker>
               <label for="" class="vs-select--label input-select-label-primary--active mt-8">Çalışma Tipi</label>
               <div class="flex gap-x-6">
-                <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai içi">Mesai içi</vs-radio>
-                <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
-                <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio>
+                <vs-radio v-for="work in workType" v-model="selected.workType" vs-name="radios1" :vs-value="work.KOD">{{
+                  work.AD }}</vs-radio>
+                <!-- <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
+                <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio> -->
               </div>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-6">
@@ -122,12 +139,196 @@
           <div class="vx-row">
             <div class="vx-col w-full mb-6">
               <vs-button @click="saveWork" class="w-full" :color="'#FF5900'" :gradient-color-secondary="'#CC0505'"
-                type="gradient">Kaydet</vs-button>
+                type="gradient" :disabled="checkValidate()">Kaydet</vs-button>
             </div>
           </div>
         </div>
       </div>
       <!-- İş Ekleme -->
+
+      <!-- Proje Ekleme -->
+      <div v-if="component == 'project'" :key="'project'" style="height: 90vh;">
+        <div class="flex w-full justify-start mb-4" v-if="subComponent == 'selectProject'">
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
+            :gradient-color-secondary="colorx2" type="gradient">İş
+            Listesine Dön</vs-button>
+        </div>
+        <div class="flex w-full justify-start mb-4" v-if="subComponent == 'addProject'">
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="subComponent = 'selectProject'"
+            :color="colorx" :gradient-color-secondary="colorx2" type="gradient">Proje Seçimine Dön</vs-button>
+        </div>
+
+        <div class="flex justify-center w-full items-center mb-16" v-if="subComponent == 'selectProject'">
+          <div v-if="addSelectedProject" class="w-1/3">
+            <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
+            <div class="font-bold p-3 text-primary flex justify-between items-center "
+              style="border-radius:5px;border:solid 1px rgba(var(--vs-primary), 1);">
+              {{
+                addSelectedProject.PROJE_ADI
+              }}
+              <feather-icon icon="XIcon" svgClasses="h-5 w-5" class="cursor-pointer"
+                @click="addSelectedProject = null" />
+            </div>
+          </div>
+          <div class="flex flex-col w-1/3 gap-y-4" v-else>
+            <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Proje
+              Seç</label>
+            <vs-select @input-change="searchProjectName" autocomplete class="w-full" v-model="addSelectedProject"
+              :noData="'Veri Yok'">
+              <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI"
+                v-for="item, index in projectNameList" />
+            </vs-select>
+            <div class="w-full text-center">veya</div>
+            <vs-button color="danger" type="gradient" icon="add" @click="subComponent = 'addProject'">Proje
+              Ekle</vs-button>
+          </div>
+        </div>
+        <!-- satır ekle -->
+        <div class="flex" v-if="subComponent == 'selectProject' && addSelectedProject">
+          <table class="w-full tableList">
+            <tr>
+              <th>Atanan Kişi</th>
+              <th>Atama Tarihi</th>
+              <th>Tahmini Süre</th>
+              <th>Platform</th>
+              <th>Aşama Tanımı</th>
+              <th>Hangi Aşamada</th>
+              <th>Beklediği Aşama</th>
+            </tr>
+            <tr>
+              <td>
+                <vs-select autocomplete class="w-full" v-model="project.responsible" :noData="'Veri Yok'">
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                    v-for="item, index in erpUserList" />
+                </vs-select>
+              </td>
+              <td>
+                <datepicker class="w-full datePick" v-model="project.date" placeholder="Tarih Seçin" :language="tr"
+                  :format="'dd/MM/yyyy'" monday-first>
+                </datepicker>
+              </td>
+              <td><vs-input-number class="" size="medium" value="0" icon-inc="expand_less" icon-dec="expand_more" />
+              </td>
+              <td>
+                <vs-select autocomplete class="w-full" v-model="project.platform" :noData="'Veri Yok'">
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                    v-for="item, index in rowPlatformList" />
+                </vs-select>
+              </td>
+              <td><vs-textarea height="100px" /></td>
+              <td>
+                <vs-select autocomplete class="w-full" v-model="project.platform" :noData="'Veri Yok'">
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                    v-for="item, index in rowStageList" />
+                </vs-select>
+              </td>
+              <td>Beklediği Aşama</td>
+            </tr>
+          </table>
+        </div>
+        <!-- satır ekle -->
+
+        <!-- proje ekle -->
+        <div class="flex flex-col" v-if="subComponent == 'addProject'">
+          <div class="vx-row w-full">
+            <div class="vx-col w-full">
+              <datepicker class="datePick w-1/3" v-model="project.date" placeholder="Tarih Seçin" :language="tr"
+                :format="'dd/MM/yyyy'" monday-first>
+              </datepicker>
+            </div>
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Proje Adı</label>
+              <vs-input class="w-full" v-model="project.name" />
+            </div>
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Platform</label>
+              <vs-select autocomplete class="w-full" v-model="project.platform" :noData="'Veri Yok'">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                  v-for="item, index in platformList" />
+              </vs-select>
+            </div>
+          </div>
+          <div class="vx-row w-full">
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Statü</label>
+              <vs-select autocomplete class="w-full" v-model="project.statu" :noData="'Veri Yok'">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                  v-for="item, index in statuList" />
+              </vs-select>
+            </div>
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Öncelik</label>
+              <vs-input class="w-full" v-model="project.priority" />
+            </div>
+          </div>
+          <div class="vx-row w-full">
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Açıklama</label>
+              <vs-textarea v-model="project.description" height="200px" />
+            </div>
+            <div class="vx-col w-1/2">
+              <div class="w-full">
+                <label for="" class="text-center vs-select--label input-select-label-primary--active">Müşteri</label>
+                <vs-select @input-change="search" autocomplete class="w-full" v-model="project.customer"
+                  :noData="'Veri Yok'">
+                  <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in customerOption" />
+                </vs-select>
+              </div>
+              <div class="w-full">
+                <label for="" class="text-center vs-select--label input-select-label-primary--active">Başlangıç
+                  Tarihi</label>
+                <datepicker class="datePick w-full" v-model="project.startDate" placeholder="Tarih Seçin" :language="tr"
+                  :format="'dd/MM/yyyy'" monday-first>
+                </datepicker>
+              </div>
+              <div class="w-full">
+                <label for="" class="text-center vs-select--label input-select-label-primary--active">Proje Tamamlama
+                  Tarihi</label>
+                <datepicker class="datePick w-full" v-model="project.endDate" placeholder="Tarih Seçin" :language="tr"
+                  :format="'dd/MM/yyyy'" monday-first>
+                </datepicker>
+              </div>
+            </div>
+          </div>
+          <div class="vx-row w-full">
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Talep Eden
+                Kişi</label>
+              <vs-input class="w-full" v-model="project.requester" />
+            </div>
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Müşteriye Verilen
+                Termin</label>
+              <datepicker class="datePick w-full" v-model="project.deadLine" placeholder="Tarih Seçin" :language="tr"
+                :format="'dd/MM/yyyy'" monday-first>
+              </datepicker>
+            </div>
+          </div>
+          <div class="vx-row w-full">
+
+
+          </div>
+          <div class="vx-row w-full">
+            <div class="vx-col w-1/2">
+              <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Ön Görülen
+                Saat</label>
+              <vs-input-number v-model="project.plannedTime" icon-inc="expand_less" icon-dec="expand_more" />
+            </div>
+            <div class="vx-col w-1/2">
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Proje
+                Sorumlusu</label>
+              <vs-select autocomplete class="w-full" v-model="project.responsible" :noData="'Veri Yok'">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                  v-for="item, index in erpUserList" />
+              </vs-select>
+            </div>
+          </div>
+          <vs-button :disabled="checkValidate('Project')" @click="saveProject" class="w-full mt-8" :color="'#FF5900'"
+            :gradient-color-secondary="'#CC0505'" type="gradient">Projeyi Kaydet</vs-button>
+        </div>
+        <!-- proje ekle -->
+      </div>
+      <!-- Proje Ekleme -->
     </TransitionGroup>
   </div>
 </template>
@@ -259,6 +460,29 @@ export default {
   },
   data() {
     return {
+      addSelectedProject: null,
+      projectList2: [
+        { AD: 'Deneme', KOD: 1 }
+      ],
+      subComponent: 'selectProject',
+      project: {
+        date: new Date(),
+        name: null,
+        description: null,
+        priority: null,
+        platform: null,
+        plannedTime: 0,
+        responsible: null,
+        deadLine: null,
+        endDate: null,
+        startDate: null,
+      },
+      period: [
+        { strong: "30", span: "Gün" },
+        { strong: "3", span: "Ay" },
+        { strong: "1", span: "Yıl" },
+        { strong: "Tümü", span: "" },
+      ],
       tr: tr.Turkish,
       hours: 8,
       selected: {
@@ -267,10 +491,10 @@ export default {
         description: null,
         project: null,
         workHour: 8,
-        date: null,
-        workType: "Mesai içi"
+        date: new Date(),
+        workType: "Mesai içi",
       },
-
+      selectedPeriod: null,
       customerOption: [],
       colorx: '#8652FF',
       colorx2: '#3EC9D6',
@@ -283,8 +507,49 @@ export default {
   async created() {
   },
   methods: {
+    fetchList() {
+      this.$store.dispatch("d7kWorkListStore/fetchWorkList")
+    },
+
+    checkValidate(name) {
+      if (name == 'Project') {
+        if (
+          this.project.date && this.project.name && this.project.description && this.project.priority && this.project.platform && this.project.plannedTime > 0 && this.project.responsible && this.project.deadLine && this.project.endDate && this.project.startDate && this.project.requester
+        ) { return false } else { return true }
+      } else {
+        if (this.selected.customer && this.selected.system && this.selected.description && this.selected.project && this.selected.workHour && this.selected.date && this.selected.workType) {
+          return false
+        } else {
+          return true
+        }
+      }
+    },
+    saveProject() {
+      // this.$vs.loading({
+      //   container: '#div-with-loading',
+      //   scale: 0.6
+      // })
+      this.$store.dispatch("d7kWorkListStore/saveProject", this.project)
+    },
     saveWork() {
-      this.$store.dispatch("d7kWorkListStore/saveWork", this.selected)
+      this.$vs.loading({
+        container: '#div-with-loading',
+        scale: 0.6
+      })
+      this.$store.dispatch("d7kWorkListStore/saveWork", this.selected).then((response) => {
+        this.$vs.notify(response);
+        this.selected.customer = null;
+        this.selected.workHour = 8;
+        this.selected.workType = null;
+        this.selected.system = null;
+        this.selected.description = null;
+        this.selected.project = null;
+        this.selected.date = null;
+        this.$vs.loading.close('#div-with-loading > .con-vs-loading')
+      }).catch((e) => {
+        this.$vs.notify(e);
+        this.$vs.loading.close('#div-with-loading > .con-vs-loading')
+      })
     },
     search(event) {
       if (event.target.value.length > 2) {
@@ -294,21 +559,49 @@ export default {
       } else {
         this.customerOption = []
       }
+    },
+    searchProject(event) {
+      if (event.target.value.length > 2) {
+        this.$store.dispatch("d7kWorkListStore/searchProject", event.target.value)
+      } else {
+        this.$store.commit("d7kWorkListStore/resetProjectList")
+      }
+    },
+    searchProjectName(event) {
+      if (event.target.value.length > 2) {
+        this.$store.dispatch("d7kWorkListStore/searchProjectName", event.target.value)
+      } else {
+        this.$store.commit("d7kWorkListStore/resetProjectNameList")
+      }
     }
+
   },
   async mounted() {
-    await this.$store.dispatch("d7kWorkListStore/fetchAllProject")
-    this.$store.dispatch("d7kWorkListStore/fetchWorkList")
     this.$store.dispatch("d7kWorkListStore/fetchWorkListCustomerList")
-    this.$store.dispatch("d7kWorkListStore/fetchSystem")
+    this.$store.dispatch("d7kWorkListStore/fetchWorkType")
+    this.$store.dispatch("d7kWorkListStore/fetchSystemList")
+    this.$store.dispatch("kullaniciTakipStore/getCompanyUsers")
+    this.$store.dispatch("d7kWorkListStore/fetchErpUser")
+    this.$store.dispatch("d7kWorkListStore/fetchStatuList")
+    this.$store.dispatch("d7kWorkListStore/fetchPlatformList")
+    this.$store.dispatch("d7kWorkListStore/fetchRowPlatformList")
+    this.$store.dispatch("d7kWorkListStore/fetchRowStageList")
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
       workList: "getWorkList",
       customerList: "getCustomerList",
       systemList: "getSystemList",
-      projectList: "getProject"
+      projectList: "getProject",
+      workType: "getWorkType",
+      erpUserList: "getErpUserList",
+      statuList: "getStatuList",
+      platformList: "getPlatformList",
+      rowPlatformList: "getRowPlatformList",
+      rowStageList: "getRowStageList",
+      projectNameList: "getProjectNameList"
     }),
+
     dataSource() {
       return new DataSource({
         store: new ArrayStore({
@@ -316,9 +609,14 @@ export default {
           key: "EVRAKNO"
         })
       });
-    }
+    },
+
   },
   watch: {
+    addSelectedProject(value) {
+      console.log('value :>> ', value);
+      this.$store.dispatch("d7kWorkListStore/fetchRows", value.EVRAKNO)
+    }
     // workList(newVal) {
     //   newVal.forEach(or => {
     //     this.dataSource
@@ -357,5 +655,58 @@ export default {
 
 #gridContainer {
   height: 650px;
+}
+
+.period {
+  width: 50px;
+  height: 50px;
+  line-height: 1;
+
+}
+
+.period-shadow {
+  box-shadow: rgb(107 126 240) 0px 3px 7px 0px;
+}
+
+
+.tableList {
+  border-collapse: collapse;
+  width: 100%;
+  border-radius: 0;
+}
+
+.tableList th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.tableList th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.tableList th:not(:last-child) {
+  border-right: solid 1px #b9b9b9;
+}
+
+.tableList th {
+  background-color: #d3d3d3;
+  padding: 13px 8px;
+  color: black;
+}
+
+.tableList tr:not(:first-child) td {
+  padding: 15px 8px;
+  border-bottom: 1px solid #d5d2d2
+}
+
+.tableList tr:not(:first-child) td:not(:last-child) {
+  border-right: solid 1px #d5d2d2
+}
+
+.tableList tr td:first-child {
+  border-left: 1px solid #d5d2d2;
+}
+
+.tableList tr td:last-child {
+  border-right: 1px solid #d5d2d2;
 }
 </style>
