@@ -1065,7 +1065,6 @@ export default {
         this.productCode = "";
         notify("İşlem Başarılı", "success", 1000);
       } catch (error) {
-        console.log('error :>> ', error);
         notify("Bir Hata Oluştu", "danger", 1000);
       }
     },

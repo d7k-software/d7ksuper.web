@@ -648,8 +648,6 @@ export default {
       var satirlar = this.selectedRows;
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-        console.log('or :>> ', or);
-
         this.dataSource.store().insert({
           ACIKKAPALI: "A",
           KOD: or.KOD,
@@ -700,7 +698,6 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then(res => {
           var satirlar = JSON.parse(res.data.data.dataJson);
-          console.log('satirlar :>> ', satirlar);
           for (var i = 0; i < satirlar.length; i++) {
             this.urunler
               .store()
@@ -1163,7 +1160,6 @@ export default {
           this.kriterler1
         );
         var deger = JSON.parse(response.data.data.dataJson);
-        console.log('deger :>> ', deger);
         if (deger.length > 0) {
           this.STOK40E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
@@ -1265,8 +1261,6 @@ export default {
                 .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
                 .then(resX => {
                   var degerT = JSON.parse(resX.data.data.dataJson);
-                  console.log('degerT :>> ', degerT);
-
                   degerT.forEach(or => {
                     if (or.BRM_ETK == "" || or.BRM_ETK == "FALSE") {
                       or.BRM_ETK = false;

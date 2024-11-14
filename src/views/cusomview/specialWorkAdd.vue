@@ -325,7 +325,6 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("response :>> ", response);
           this.todoSpecialStatus = JSON.parse(response.data.data.dataJson)
         })
         .catch((error) => {

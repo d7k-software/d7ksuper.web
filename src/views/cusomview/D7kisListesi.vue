@@ -107,8 +107,8 @@
               </div>
               <vs-select @input-change="searchProject" v-else autocomplete class="w-full" label="Proje"
                 v-model="selected.project" :noData="'Ara..'">
-                <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI_ASAMA_TANIMI"
-                  v-for="item, index in projectList" />
+                <vs-select-item :key="index" :value="item"
+                  :text="'<b>' + item.PROJE_ADI + '</b> / ' + item.ASAMA_TANIMI" v-for="item, index in projectList" />
               </vs-select>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
@@ -148,7 +148,8 @@
       <!-- İş Ekleme -->
 
       <!-- Proje Ekleme -->
-      <div v-if="component == 'project'" :key="'project'" style="height: 90vh;">
+      <div v-if="component == 'project'" :key="'project'" style="min-height: 90vh;" class="vs-con-loading__container"
+        id="projectRows">
         <div class="flex w-full justify-start mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
             :gradient-color-secondary="colorx2" type="gradient">İş
@@ -184,53 +185,86 @@
               Ekle</vs-button>
           </div>
         </div>
+        <!-- proje bilgileri -->
+        <div class="project-card" v-if="subComponent == 'selectProject' && addSelectedProject && projectRowInfo[0]">
+          <div class="card-header">
+            <span class="document-number">{{ projectRowInfo[0].EVRAKNO }}</span>
+            <span class="date">{{ projectRowInfo[0].TARIH }}</span>
+          </div>
+          <div class="card-body">
+            <h3 class="project-title">{{ projectRowInfo[0].PROJE_ADI }}</h3>
+            <p class="customer-name"><b>Müşteri: </b> {{ projectRowInfo[0].MUSTERIKODU_AD }}</p>
+            <p class="project-description">{{ projectRowInfo[0].PROJE_ACIKLAMASI }}</p>
+          </div>
+        </div>
+
+        <!-- proje bilgileri -->
         <!-- satır ekle -->
-        <div class="flex" v-if="subComponent == 'selectProject' && addSelectedProject">
+        <div class="flex flex-col vs-con-loading__container"
+          v-if="subComponent == 'selectProject' && addSelectedProject" style="padding-bottom: 20vh;">
           <table class="w-full tableList">
             <tr>
               <th>Atanan Kişi</th>
               <th>Atama Tarihi</th>
               <th>Tahmini Süre</th>
               <th>Platform</th>
+              <th>Açıklama</th>
               <th>Aşama Tanımı</th>
               <th>Hangi Aşamada</th>
               <th>Beklediği Aşama</th>
+              <th>Sil</th>
             </tr>
             <tr>
+              <td colspan="9" style="padding:0px">
+                <vs-button icon="add" @click="addRow" class="w-full" :color="'#FF5900'"
+                  :gradient-color-secondary="'#CC0505'" type="gradient">
+                  Aşama Ekle
+                </vs-button>
+              </td>
+            </tr>
+            <tr v-for="row, index in rows">
               <td>
-                <vs-select autocomplete class="w-full" v-model="project.responsible" :noData="'Veri Yok'">
+                <vs-select autocomplete class="w-full" v-model="row.ATANAN_KISI" :noData="'Veri Yok'">
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
                     v-for="item, index in erpUserList" />
                 </vs-select>
               </td>
               <td>
-                <datepicker class="w-full datePick" v-model="project.date" placeholder="Tarih Seçin" :language="tr"
+                <datepicker class="w-full datePick" v-model="row.ATAMA_TARIHI" placeholder="Tarih Seçin" :language="tr"
                   :format="'dd/MM/yyyy'" monday-first>
                 </datepicker>
               </td>
-              <td><vs-input-number class="" size="medium" value="0" icon-inc="expand_less" icon-dec="expand_more" />
+              <td><vs-input-number class="" size="medium" v-model="row.TAHMINI_SURE" icon-inc="expand_less"
+                  icon-dec="expand_more" />
               </td>
               <td>
-                <vs-select autocomplete class="w-full" v-model="project.platform" :noData="'Veri Yok'">
+                <vs-select autocomplete class="w-full" v-model="row.PLATFORM" :noData="'Veri Yok'">
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
                     v-for="item, index in rowPlatformList" />
                 </vs-select>
               </td>
-              <td><vs-textarea height="100px" /></td>
+              <td><vs-textarea v-model="row.ACIKLAMA" height="100px" /></td>
+              <td><vs-textarea v-model="row.ASAMA_TANIMI" height="100px" /></td>
               <td>
-                <vs-select autocomplete class="w-full" v-model="project.platform" :noData="'Veri Yok'">
+                <vs-select autocomplete class="w-full" v-model="row.ASAMA_DURUMU" :noData="'Veri Yok'">
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
                     v-for="item, index in rowStageList" />
                 </vs-select>
               </td>
               <td>Beklediği Aşama</td>
+              <td><vs-button radius color="danger" type="gradient" icon="delete" @click="deleteRow(index)"></vs-button>
+              </td>
             </tr>
           </table>
+          <div class="flex w-full justify-end mt-2">
+            <vs-button color="primary" type="gradient" icon="save" @click="saveRows()">Kaydet</vs-button>
+          </div>
         </div>
         <!-- satır ekle -->
 
         <!-- proje ekle -->
-        <div class="flex flex-col" v-if="subComponent == 'addProject'">
+        <div class="flex flex-col vs-con-loading__container overflow-visible" v-if="subComponent == 'addProject'"
+          id="projectAdd">
           <div class="vx-row w-full">
             <div class="vx-col w-full">
               <datepicker class="datePick w-1/3" v-model="project.date" placeholder="Tarih Seçin" :language="tr"
@@ -399,6 +433,7 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import d7kWorkListStore from "../../store/D7KisListesi/d7kWorkListStore";
 
 export default {
   props: ["url", "comp"],
@@ -461,12 +496,13 @@ export default {
   },
   data() {
     return {
+      projectRowInfo: [],
+      porojectEvrak: [],
+      rows: [],
       addSelectedProject: null,
-      projectList2: [
-        { AD: 'Deneme', KOD: 1 }
-      ],
       subComponent: 'selectProject',
       project: {
+        customer: null,
         date: new Date(),
         name: null,
         description: null,
@@ -477,6 +513,7 @@ export default {
         deadLine: null,
         endDate: null,
         startDate: null,
+        statu: null
       },
       period: [
         { strong: "30", span: "Gün" },
@@ -508,6 +545,29 @@ export default {
   async created() {
   },
   methods: {
+    saveRows() {
+      this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
+    },
+    deleteRow(index) {
+      this.rows.splice(index, 1)
+    },
+    addRow() {
+      const array = {
+        ACIKLAMA: "",
+        ASAMA_DURUMU: "",
+        ASAMA_TANIMI: "",
+        ATAMA_TARIHI: "",
+        ATANAN_KISI: "",
+        ATANAN_KISI_AD: "",
+        EVRAKNO: this.addSelectedProject.EVRAKNO,
+        PLATFORM: "",
+        SRNUM: "",
+        TAHMINI_SURE: 0,
+        TRNUM: "",
+        BAG_TRNUM: ""
+      }
+      this.rows.push(array)
+    },
     fetchList() {
       this.$store.dispatch("d7kWorkListStore/fetchWorkList")
     },
@@ -526,17 +586,73 @@ export default {
       }
     },
     saveProject() {
-      // this.$vs.loading({
-      //   container: '#div-with-loading',
-      //   scale: 0.6
-      // })
-      this.$store.dispatch("d7kWorkListStore/saveProject", this.project)
+      this.$vs.loading({
+        container: '#projectAdd',
+        scale: 0.6
+      })
+      if (this.project.date) {
+        const date = new Date(this.project.date);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        this.project.date = `${year}/${month}/${day}`; // YYYY/MM/DD formatı
+      }
+      if (this.project.deadLine) {
+        const date = new Date(this.project.deadLine);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        this.project.deadLine = `${year}/${month}/${day}`; // YYYY/MM/DD formatı
+      }
+      if (this.project.endDate) {
+        const date = new Date(this.project.endDate);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        this.project.endDate = `${year}/${month}/${day}`; // YYYY/MM/DD formatı
+      }
+      if (this.project.startDate) {
+        const date = new Date(this.project.startDate);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        this.project.startDate = `${year}/${month}/${day}`; // YYYY/MM/DD formatı
+      }
+      this.$store.dispatch("d7kWorkListStore/saveProject", this.project).then((response) => {
+        this.$vs.notify(response);
+        this.$vs.loading.close('#projectAdd > .con-vs-loading')
+
+        this.project = {
+          date: new Date(),
+          name: null,
+          description: null,
+          priority: null,
+          platform: null,
+          plannedTime: 0,
+          responsible: null,
+          deadLine: null,
+          endDate: null,
+          startDate: null,
+          statu: null,
+          customer: null
+        }
+      }).catch((response) => {
+        this.$vs.notify(response);
+        this.$vs.loading.close('#projectAdd > .con-vs-loading')
+      })
     },
     saveWork() {
       this.$vs.loading({
         container: '#div-with-loading',
         scale: 0.6
       })
+      if (this.selected.date) {
+        const date = new Date(this.selected.date);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        this.selected.date = `${year}/${month}/${day}`; // YYYY/MM/DD formatı
+      }
       this.$store.dispatch("d7kWorkListStore/saveWork", this.selected).then((response) => {
         this.$vs.notify(response);
         this.selected.customer = null;
@@ -600,7 +716,8 @@ export default {
       platformList: "getPlatformList",
       rowPlatformList: "getRowPlatformList",
       rowStageList: "getRowStageList",
-      projectNameList: "getProjectNameList"
+      projectNameList: "getProjectNameList",
+      projectRow: "getProjectRow",
     }),
 
     dataSource() {
@@ -614,9 +731,20 @@ export default {
 
   },
   watch: {
-    addSelectedProject(value) {
-      console.log('value :>> ', value);
-      this.$store.dispatch("d7kWorkListStore/fetchRows", value.EVRAKNO)
+    async addSelectedProject(value) {
+      if (value) {
+        this.$vs.loading({
+          container: '#projectRows',
+          scale: 0.6
+        })
+        await this.$store.dispatch("d7kWorkListStore/fetchRows", value.EVRAKNO).then((response) => {
+          this.rows = [...response]
+        })
+        await this.$store.dispatch("d7kWorkListStore/fetchProjectEvrak", value.EVRAKNO).then((response) => {
+          this.projectRowInfo = response
+        })
+        this.$vs.loading.close('#projectRows > .con-vs-loading')
+      }
     }
     // workList(newVal) {
     //   newVal.forEach(or => {
@@ -634,6 +762,58 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+.project-card {
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  color: #333;
+  margin: 20px auto;
+}
+
+.card-header {
+  background: linear-gradient(30deg, rgb(134, 82, 255) 0%, rgb(62, 201, 214) 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.document-number {
+  font-size: 16px;
+}
+
+.date {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+.project-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 8px 0;
+  color: #333;
+}
+
+.customer-name {
+  font-size: 15px;
+  margin: 4px 0 8px;
+  color: #555;
+}
+
+.project-description {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
 .datePick input {
   width: 100%;
 }

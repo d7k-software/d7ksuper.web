@@ -66,7 +66,6 @@ export default {
           if (response.status == 200) {
             commit("setTeklifList", JSON.parse(response.data.data.dataJson));
           }
-          console.log("response :>> ", response);
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
@@ -84,7 +83,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then(async (response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -139,7 +137,6 @@ export default {
       await fetchAx
         .post("Com/RunMacroWithAuth", request)
         .then(async (response) => {
-          console.log("response :>> ", response);
           if (response.status == 200) {
             if (response.data.succeeded == false) {
               let error = {

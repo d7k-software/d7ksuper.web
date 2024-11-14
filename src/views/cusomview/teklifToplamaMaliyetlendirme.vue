@@ -621,7 +621,6 @@ export default {
                   this.$vs.loading.close('#step-1-loading > .con-vs-loading')
                   resolve(true)
                 } catch (error) {
-                  console.log('error :>> ', error);
                 }
 
 
