@@ -456,7 +456,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
           this.specialCustomers = JSON.parse(response.data.data.dataJson)
-          console.log("response mus :>> ", JSON.parse(response.data.data.dataJson));
+
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
@@ -469,7 +469,6 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("response :>> ", response);
           this.todoSpecialStatus = JSON.parse(response.data.data.dataJson)
         })
         .catch((error) => {
@@ -487,7 +486,6 @@ export default {
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
         .then(cevapYetkisi => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          console.log('yetkiKontrol :>> ', yetkiKontrol);
           yetkiKontrol.forEach(or => {
             if (or.key == "RevizeSaatGirebilme") {
               if (or.value.includes(userData.email)) {
@@ -556,14 +554,12 @@ export default {
         Name: project.name
       };
       this.selectedWork.Status = projectStatus;
-      console.log('selectedWork :>> ', this.selectedWork);
       await this.$http.post("v2/SpecialWork/UpdateWork", this.selectedWork);
       this.editWork = false;
       //this.initData();
       notify("İş Güncellendi.", "success", 1000);
     },
     async editWorkClick(data) {
-      console.log('data :>> ', data);
       this.selectedProject = data.data.Status.Id;
       this.selectedWork = data.data;
       this.seciliCustomer = data.data.CustomerName;
@@ -641,7 +637,6 @@ export default {
       var degerT = JSON.parse(response.data.data.dataJson);
 
       degerT.forEach(or => {
-        console.log('or :>> ', or);
         if (or.WorkTime.includes(",")) {
           or.WorkTime = or.WorkTime.replace(",", ".");
         }
