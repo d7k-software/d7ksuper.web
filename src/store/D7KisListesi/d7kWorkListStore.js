@@ -34,7 +34,7 @@ export default {
     setWorkType(state, payload) {
       state.workType = payload;
     },
-    resetProjectList() {
+    resetProjectList(state) {
       state.projectList = [];
     },
     setErpUserList(state, payload) {
@@ -58,12 +58,35 @@ export default {
     setProjectRow(state, payload) {
       state.projectRows = payload;
     },
+    addProject(state, payload) {
+      console.log("payload :>> ", payload);
+      state.project.push(payload);
+    },
   },
   getters: {
     getWorkList(state) {
-      return state.workList;
+      return state.workList.map((work) => {
+        const MASRAF_SAAT = work.MASRAF_SAAT.replace(",", "."); // Değişiklik burada yapılıyor
+        const SumWorkTime =
+          work.REVIZE_SAAT > 0 ? work.REVIZE_SAAT : work.PERSONEL_SAAT;
+        const CalcWorkTime =
+          MASRAF_SAAT > 0
+            ? Number(MASRAF_SAAT) + Number(SumWorkTime)
+            : Number(SumWorkTime);
+
+        return {
+          ...work, // Orijinal work nesnesini değiştirmek yerine kopyasını döndür
+          MASRAF_SAAT,
+          SumWorkTime,
+          CalcWorkTime,
+        };
+      });
     },
-    getProject: (state) => state.project,
+    getProject(state) {
+      return state.project.filter((project) => {
+        return project.PROJE_ADI_ASAMA_TANIMI !== null;
+      });
+    },
     getCustomerList: (state) => state.customerList,
     getSystemList: (state) => state.systemList,
     getWorkType: (state) => state.workType,
@@ -115,6 +138,85 @@ export default {
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async editWork({}, payload) {
+      const jsonValue = {
+        ACIKLAMA: payload.ACIKLAMA,
+        ASAMA_TANIMI: payload.ASAMA_TANIMI,
+        BASSAAT: payload.BASSAAT,
+        BASTARIH: payload.BASTARIH,
+        BITSAAT: payload.BITSAAT,
+        BITTARIH: payload.BITTARIH,
+        CALISMA_TIPI: payload.CALISMA_TIPI,
+        CH_ADI: payload.CH_ADI,
+        CH_KODU: payload.CH_KODU,
+        EVRAKNO: payload.EVRAKNO,
+        MASRAF_SAAT: payload.MASRAF_SAAT,
+        ODEMESI_YAPILDIMI: payload.ODEMESI_YAPILDIMI,
+        OLUSTURAN: payload.OLUSTURAN,
+        PERSONEL_SAAT: payload.PERSONEL_SAAT,
+        PROJE: payload.PROJE,
+        PROJE_ADI: payload.PROJE_ADI,
+        REVIZE_SAAT: payload.REVIZE_SAAT,
+        SAAT: payload.SAAT,
+        SISTEM: payload.SISTEM,
+        STATU: payload.STATU,
+        TARIH: payload.TARIH,
+        TARIH_SAAT: payload.TARIH_SAAT,
+        UCRET: payload.UCRET,
+      };
+      var jsonconvert = JSON.stringify(jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "IsListesiKaydet",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
+        }
+      });
     },
     // async fetchSystem({ commit }) {
     //   let kriterler = {
@@ -196,7 +298,6 @@ export default {
         }
       });
     },
-
     async fetchSystemList({ commit }) {
       const kriterler = {
         metin1: "GECOUST",

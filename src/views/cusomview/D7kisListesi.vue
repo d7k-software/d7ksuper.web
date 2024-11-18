@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-max">
+  <div class="min-h-max isListesi">
     <TransitionGroup name="list">
       <!-- İş Listesi -->
       <div v-if="component == 'main'" :key="'main'">
@@ -8,6 +8,10 @@
             <vs-button @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
               icon-pack="feather" icon="icon-list">
               Listele
+            </vs-button>
+            <vs-button v-if="listVisible" @click="isEditable = !isEditable" :color="colorx"
+              :gradient-color-secondary="colorx2" type="gradient" icon-pack="feather" icon="icon-list">
+              {{ isEditable ? 'Tüm Liste' : 'Seçilenleri Getir' }}
             </vs-button>
           </div>
           <div class="flex flex-row gap-x-2">
@@ -21,9 +25,11 @@
             </vs-button>
           </div>
         </div>
-        <DxDataGrid :data-source="dataSource" :show-borders="true" :remote-operations="false" :word-wrap-enabled="true"
-          :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true" :allow-column-resizing="true"
-          :selected-row-keys="selectedItemKeys">
+        <DxDataGrid :data-source="!isEditable ? dataSource : selectedList" :show-borders="true"
+          :remote-operations="false" :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true"
+          :column-auto-width="true" :allow-column-resizing="true" @selection-changed="onSelectionChanged"
+          @context-menu-preparing="adminMenu">
+          <DxSelection v-if="!isEditable && listVisible" mode="multiple" :allowSelectAll="true" :width="40" />
           <DxColumnChooser :enabled="true" />
           <DxLoadPanel :enabled="true" />
           <DxPaging :page-size="50" />
@@ -44,6 +50,13 @@
           <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
           <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
           <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
+          <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" data-type="number" v-if="isEditable" />
+          <DxColumn data-field="SumWorkTime" caption="Toplam Çalışma Saati" data-type="number" v-if="isEditable" />
+          <DxColumn data-field="MASRAF_SAAT" caption="Masraf" data-type="number" v-if="isEditable" />
+          <DxColumn data-field="CalcWorkTime" caption="Hesaplanan Saat" data-type="number" v-if="isEditable" />
+          <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="isEditable" />
+          <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="isEditable" />
+          <DxColumn data-field="STATU" caption="Onay Durumu" v-if="isEditable" />
         </DxDataGrid>
       </div>
       <!-- İş Listesi -->
@@ -133,7 +146,7 @@
               </div>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-6">
-              <label for="" class="vs-select--label input-select-label-primary--active">Açıklama</label>
+              <label for="" class="vs-select--label input-select-label-primary--active">Müşteri İçin Açıklama</label>
               <vs-textarea height="200px" placeholder="" v-model="selected.description" />
             </div>
           </div>
@@ -150,17 +163,10 @@
       <!-- Proje Ekleme -->
       <div v-if="component == 'project'" :key="'project'" style="min-height: 90vh;" class="vs-con-loading__container"
         id="projectRows">
-        <div class="flex w-full justify-start mb-4" v-if="subComponent == 'selectProject'">
+        <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
             :gradient-color-secondary="colorx2" type="gradient">İş
             Listesine Dön</vs-button>
-        </div>
-        <div class="flex w-full justify-start mb-4" v-if="subComponent == 'addProject'">
-          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="subComponent = 'selectProject'"
-            :color="colorx" :gradient-color-secondary="colorx2" type="gradient">Proje Seçimine Dön</vs-button>
-        </div>
-
-        <div class="flex justify-center w-full items-center mb-16" v-if="subComponent == 'selectProject'">
           <div v-if="addSelectedProject" class="w-1/3">
             <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
             <div class="font-bold p-3 text-primary flex justify-between items-center "
@@ -172,7 +178,15 @@
                 @click="addSelectedProject = null" />
             </div>
           </div>
-          <div class="flex flex-col w-1/3 gap-y-4" v-else>
+          <div></div>
+        </div>
+        <div class="flex w-full justify-start mb-4" v-if="subComponent == 'addProject'">
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="subComponent = 'selectProject'"
+            :color="colorx" :gradient-color-secondary="colorx2" type="gradient">Proje Seçimine Dön</vs-button>
+        </div>
+
+        <div class="flex justify-center w-full items-center mb-16" v-if="subComponent == 'selectProject'">
+          <div class="flex flex-col w-1/3 gap-y-4" v-if="!addSelectedProject">
             <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Proje
               Seç</label>
             <vs-select @input-change="searchProjectName" autocomplete class="w-full" v-model="addSelectedProject"
@@ -189,7 +203,7 @@
         <div class="project-card" v-if="subComponent == 'selectProject' && addSelectedProject && projectRowInfo[0]">
           <div class="card-header">
             <span class="document-number">{{ projectRowInfo[0].EVRAKNO }}</span>
-            <span class="date">{{ projectRowInfo[0].TARIH }}</span>
+            <span class="date">{{ getDate(projectRowInfo[0].TARIH) }}</span>
           </div>
           <div class="card-body">
             <h3 class="project-title">{{ projectRowInfo[0].PROJE_ADI }}</h3>
@@ -208,8 +222,8 @@
               <th>Atama Tarihi</th>
               <th>Tahmini Süre</th>
               <th>Platform</th>
-              <th>Açıklama</th>
               <th>Aşama Tanımı</th>
+              <th>Açıklama</th>
               <th>Hangi Aşamada</th>
               <th>Beklediği Aşama</th>
               <th>Sil</th>
@@ -243,8 +257,8 @@
                     v-for="item, index in rowPlatformList" />
                 </vs-select>
               </td>
-              <td><vs-textarea v-model="row.ACIKLAMA" height="100px" /></td>
               <td><vs-textarea v-model="row.ASAMA_TANIMI" height="100px" /></td>
+              <td><vs-textarea v-model="row.ACIKLAMA" height="100px" /></td>
               <td>
                 <vs-select autocomplete class="w-full" v-model="row.ASAMA_DURUMU" :noData="'Veri Yok'">
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
@@ -365,6 +379,116 @@
       </div>
       <!-- Proje Ekleme -->
     </TransitionGroup>
+    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="editPopUp" v-if="editedWork[0]">
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Firma</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select autocomplete @input-change="search" class="selectExample" v-model="editedWork[0].CH_KODU" label
+              width="100%">
+              <vs-select-item :value="editedWork[0].CH_KODU" :text="editedWork[0].CH_ADI" />
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in customerOption" />
+            </vs-select>
+          </div>
+        </div>
+
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>D7K Sistemi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select autocomplete v-model="editedWork[0].SISTEM" class="selectExample" label width="100%">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in systemList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Proje</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select @input-change="searchProject" autocomplete v-model="editedWork[0].PROJE" class="selectExample"
+              label width="100%">
+              <vs-select-item :key="index" :value="item.ARTNO" :text="item.PROJE_ADI_ASAMA_TANIMI"
+                v-for="item, index in projectList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Tarih</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <datepicker style="margin-bottom: 20px" v-model="editedWork[0].TARIH" :language="tr" :format="'dd/MM/yyyy'"
+              monday-first>
+            </datepicker>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Oluşturan</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select v-model="editedWork[0].OLUSTURAN" autocomplete class="selectExample" label width="100%">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                v-for="(item, index) in erpUserList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Açıklama</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-textarea v-model="editedWork[0].ACIKLAMA" placeholder="Açıklama" />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Tipi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select v-model="editedWork[0].CALISMA_TIPI" autocomplete class="selectExample w-full"
+              style="margin-bottom: 30px">
+              <vs-select-item class="selectExample w-full" :key="index" :value="item.KOD" :text="item.AD"
+                v-for="(item, index) in workType" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Saati</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="editedWork[0].PERSONEL_SAAT" />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Revize Saati</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="editedWork[0].REVIZE_SAAT" />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Masraf Saati</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="editedWork[0].MASRAF_SAAT" />
+          </div>
+        </div>
+
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveUpdateWork()">Düzenlemeyi Kaydet</vs-button>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -433,7 +557,6 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import d7kWorkListStore from "../../store/D7KisListesi/d7kWorkListStore";
 
 export default {
   props: ["url", "comp"],
@@ -496,6 +619,12 @@ export default {
   },
   data() {
     return {
+      editedWork: [],
+      editPopUp: false,
+      selectedRowsData: [],
+      listVisible: true,
+      isEditable: false,
+      selectedList: [],
       projectRowInfo: [],
       porojectEvrak: [],
       rows: [],
@@ -528,7 +657,7 @@ export default {
         system: null,
         description: null,
         project: null,
-        workHour: 8,
+        workHour: 0,
         date: new Date(),
         workType: "Mesai içi",
       },
@@ -543,10 +672,99 @@ export default {
   },
 
   async created() {
+    this.listeYetkisi()
   },
   methods: {
-    saveRows() {
-      this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
+    saveUpdateWork() {
+      this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0])
+    },
+    adminMenu(e) {
+      // Sağ tıklanan hücreyi kontrol et
+      if (e.row && e.row.rowType === 'data') {
+        // Sadece 'CustomerName' sütunu için özel menü oluştur
+        if (this.listVisible && this.isEditable) {
+          e.items = [
+            {
+              text: "Düzenle",
+              onItemClick: () => {
+                this.editWork(e.row.data.EVRAKNO)
+              }
+            },
+            {
+              text: "Listeden Kaldır",
+              onItemClick: () => {
+                this.deleteWork(e.row.data.EVRAKNO)
+              }
+            },
+          ];
+        }
+      }
+    },
+    async editWork(data) {
+      this.editedWork = this.selectedRowsData = this.selectedRowsData.filter((rows) => {
+        return rows.EVRAKNO == data
+      })
+      this.$store.commit("d7kWorkListStore/addProject", { ARTNO: this.editedWork[0].PROJE, PROJE_ADI_ASAMA_TANIMI: this.editedWork[0].PROJE_ADI + " / " + this.editedWork[0].ASAMA_TANIMI })
+      this.editPopUp = true
+    },
+    deleteWork(data) {
+      this.selectedRowsData = this.selectedRowsData.filter((rows) => {
+        return rows.EVRAKNO !== data
+      })
+      this.selectedList = new DataSource({
+        store: new ArrayStore({
+          data: [...this.selectedRowsData],
+          key: "EVRAKNO"
+        })
+      });
+    },
+    async listeYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then(cevapYetkisi => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          yetkiKontrol.forEach(or => {
+            if (or.key == "ListeIslemleri") {
+              if (or.value.includes(userData.email)) {
+                this.listVisible = true;
+              }
+              if (or.value == userData.email) {
+                this.listVisible = true;
+              }
+            }
+          });
+        });
+      return;
+    },
+    onSelectionChanged(e) {
+      if (!this.isEditable) {
+        this.selectedRowsData = e.selectedRowsData;
+        this.selectedList = new DataSource({
+          store: new ArrayStore({
+            data: [...e.selectedRowsData],
+            key: "EVRAKNO"
+          })
+        });
+      }
+    },
+    async saveRows() {
+      this.$vs.loading({
+        container: '#projectRows',
+        scale: 0.6
+      })
+      await this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
+        .then(async (response) => {
+          this.$vs.notify(response)
+          await this.$store.dispatch("d7kWorkListStore/fetchRows", this.addSelectedProject.EVRAKNO).then((response) => {
+            this.rows = [...response]
+          })
+          this.$vs.loading.close('#projectRows > .con-vs-loading')
+        }).catch((err) => {
+          this.$vs.notify(err)
+          this.$vs.loading.close('#projectRows > .con-vs-loading')
+        })
     },
     deleteRow(index) {
       this.rows.splice(index, 1)
@@ -584,6 +802,13 @@ export default {
           return true
         }
       }
+    },
+    getDate(newDate) {
+      const date = new Date(newDate);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return this.project.date = `${day}/${month}/${year}`; // YYYY/MM/DD formatı
     },
     saveProject() {
       this.$vs.loading({
@@ -656,7 +881,7 @@ export default {
       this.$store.dispatch("d7kWorkListStore/saveWork", this.selected).then((response) => {
         this.$vs.notify(response);
         this.selected.customer = null;
-        this.selected.workHour = 8;
+        this.selected.workHour = 0;
         this.selected.workType = null;
         this.selected.system = null;
         this.selected.description = null;
@@ -684,6 +909,7 @@ export default {
         this.$store.commit("d7kWorkListStore/resetProjectList")
       }
     },
+
     searchProjectName(event) {
       if (event.target.value.length > 2) {
         this.$store.dispatch("d7kWorkListStore/searchProjectName", event.target.value)
@@ -728,7 +954,6 @@ export default {
         })
       });
     },
-
   },
   watch: {
     async addSelectedProject(value) {
@@ -889,5 +1114,9 @@ export default {
 
 .tableList tr td:last-child {
   border-right: 1px solid #d5d2d2;
+}
+
+.isListesi .dx-datagrid-rowsview tbody tr:nth-child(odd) {
+  background-color: #8b95c33b;
 }
 </style>
