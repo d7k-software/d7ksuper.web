@@ -581,7 +581,12 @@
                           >Hazırlık Bitir</vs-button
                         > -->
                   </div>
-                  <div class="vx-col w-full sm:w-6/12">
+                  <div
+                    class="vx-col w-full sm:w-6/12"
+                    v-if="
+                      seciliSatir.LINESTATUS != 3 && seciliSatir.STATU != 'B'
+                    "
+                  >
                     <vs-button
                       color="danger"
                       class="w-full"
@@ -7803,76 +7808,75 @@ export default {
           .post("v1/Dynamic/GetAllWithParams", request)
           .then(async (response) => {
             this.durusButonLoading = false;
-            if (response.status == 200) {
-              this.$vs.notify({
-                title: "Başarılı",
-                text: "İşlem Başarılı.",
-                color: "success",
-                position: "top-center",
-              });
-              var cevap = JSON.parse(response.data.data.dataJson);
-              await this.operasyonDetayYenile();
-              this.dataSource.store()._array.forEach((a) => {
-                if (a.SATIRID == this.seciliSatir.SATIRID) {
-                  a.SATIRID = cevap[0].ID;
-                  a.STATU = "U";
-                  a.DURSEBEPKOD = "";
-                  a.DURSEBEPAD = "";
-                  a.BASLANGICTARIH = moment(new Date()).format(
-                    "DD/MM/YYYY - HH:mm:ss"
-                  );
-                  this.seciliSatir.SATIRID = cevap[0].ID;
-                  this.seciliSatir.STATU = "U";
-                  this.seciliSatir.DURSEBEPKOD = "";
-                  this.seciliSatir.DURSEBEPAD = "";
-                  this.popupDurusSec = false;
-                }
-              });
-              this.$vs.loading.close();
-              this.popupDurusBitir = false;
-              // calisan Sayisi
-              var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
+            this.popupDurusBitir = false;
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            var cevap = JSON.parse(response.data.data.dataJson);
+            await this.operasyonDetayYenile();
+            this.dataSource.store()._array.forEach((a) => {
+              if (a.SATIRID == this.seciliSatir.SATIRID) {
+                a.SATIRID = cevap[0].ID;
+                a.STATU = "U";
+                a.DURSEBEPKOD = "";
+                a.DURSEBEPAD = "";
+                a.BASLANGICTARIH = moment(new Date()).format(
+                  "DD/MM/YYYY - HH:mm:ss"
+                );
+                this.seciliSatir.SATIRID = cevap[0].ID;
+                this.seciliSatir.STATU = "U";
+                this.seciliSatir.DURSEBEPKOD = "";
+                this.seciliSatir.DURSEBEPAD = "";
+                this.popupDurusSec = false;
+              }
+            });
+            this.$vs.loading.close();
 
-              var req = {
-                queryKey: "OperasyonPersonelSureBaslat",
-                args: [
-                  {
-                    key: "@EVRAKNO",
-                    value: this.seciliSatir.UE_NO,
-                  },
-                  {
-                    key: "@JOBNO",
-                    value: this.seciliSatir.JOBNO,
-                  },
-                  {
-                    key: "@PERSONELSAYISI",
-                    value: this.calisanSayisi.toString(),
-                  },
-                  {
-                    key: "@BASLANGICTARIH",
-                    value: tarih,
-                  },
-                  {
-                    key: "@HAREKETID",
-                    value: cevap[0].ID.toString(),
-                  },
-                ],
-              };
+            // calisan Sayisi
+            var tarih = moment(new Date()).format("DD/MM/YYYY - HH:mm:ss");
 
-              this.$http
-                .post("v1/Dynamic/GetAllWithParams", req)
-                .then((response) => {})
-                .catch((error) => {
-                  this.durusButonLoading = false;
-                  this.$vs.loading.close();
-                  this.$vs.notify({
-                    title: "Hata",
-                    text: error.response.data,
-                    color: "danger",
-                    position: "top-center",
-                  });
+            var req = {
+              queryKey: "OperasyonPersonelSureBaslat",
+              args: [
+                {
+                  key: "@EVRAKNO",
+                  value: this.seciliSatir.UE_NO,
+                },
+                {
+                  key: "@JOBNO",
+                  value: this.seciliSatir.JOBNO,
+                },
+                {
+                  key: "@PERSONELSAYISI",
+                  value: this.calisanSayisi.toString(),
+                },
+                {
+                  key: "@BASLANGICTARIH",
+                  value: tarih,
+                },
+                {
+                  key: "@HAREKETID",
+                  value: cevap[0].ID.toString(),
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", req)
+              .then((response) => {})
+              .catch((error) => {
+                this.durusButonLoading = false;
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
                 });
-            }
+              });
           })
           .catch((error) => {
             this.durusButonLoading = false;
