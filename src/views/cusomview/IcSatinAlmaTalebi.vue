@@ -1115,9 +1115,11 @@ export default {
               GK_3_AD: satirlar[i].GK_3_AD,
               GK_4_AD: satirlar[i].GK_4_AD,
               GK_5_AD: satirlar[i].GK_5_AD,
+              ORT_GUN: satirlar[i].ORT_GUN,
             };
             list.push(satir);
           }
+
           this.urunler = new DataSource({
             store: new ArrayStore({
               data: list,
@@ -1512,8 +1514,10 @@ export default {
     },
     async popupUrunGoster() {
       var satirlar = this.selectedRows;
+      console.log(this.selectedRows);
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
+        console.log(or);
         if (or.ORT_GUN == 0) {
           or.ORT_GUN = 3;
         }
@@ -1532,7 +1536,7 @@ export default {
           ORT_GUN: or.ORT_GUN,
         });
       }
-
+      console.log(this.dataSource.store()._array);
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd = false;

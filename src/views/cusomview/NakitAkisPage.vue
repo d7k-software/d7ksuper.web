@@ -80,7 +80,9 @@
     <div class="vx-row">
       <div class="vx-col w-full">
         <div class="btn-group">
-          <vs-button type="border" active @click="weeks">ÖNÜMÜZDEKİ 12 HAFTA</vs-button>
+          <vs-button type="border" active @click="weeks"
+            >ÖNÜMÜZDEKİ 12 HAFTA</vs-button
+          >
           <vs-button type="border" @click="mounts">ÖNÜMÜZDEKİ 12 AY</vs-button>
         </div>
       </div>
@@ -99,11 +101,17 @@
               :show-row-lines="true"
               :show-borders="true"
               key-expr="ID"
+              :allow-column-reordering="true"
             >
               <DxScrolling />
               <DxSelection mode="single" />
               <DxPaging :enabled="false" />
-              <DxColumn data-field="TITLE" caption width="229px" :fixed="true" />
+              <DxColumn
+                data-field="TITLE"
+                caption
+                width="229px"
+                :fixed="true"
+              />
               <DxColumn :caption="caption[0]" alignment="center" width="100px">
                 <DxColumn
                   data-field="TL1"
@@ -595,7 +603,10 @@
             </DxDataGrid>
 
             <div class="vx-row">
-              <div class="vx-col w-full" style="max-height: 700px; overflow: auto">
+              <div
+                class="vx-col w-full"
+                style="max-height: 700px; overflow: auto"
+              >
                 <!-- Nakit akış giriş gridi -->
                 <DxDataGrid
                   id="employees"
@@ -605,6 +616,7 @@
                   :show-borders="true"
                   key-expr="ID"
                   :show-column-headers="false"
+                  :allow-column-reordering="true"
                 >
                   <DxScrolling />
                   <DxSelection mode="single" />
@@ -616,7 +628,11 @@
                     :fixed="true"
                     cssClass="ColumnsAutomatic"
                   />
-                  <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[0]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL1"
                       caption="TL"
@@ -658,7 +674,11 @@
                       cssClass="ColumnsAutomatic"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[1]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL2"
                       caption="TL"
@@ -694,7 +714,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[2]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL3"
                       caption="TL"
@@ -730,7 +754,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[3]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL4"
                       caption="TL"
@@ -766,7 +794,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[4]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL5"
                       caption="TL"
@@ -802,7 +834,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[5]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL6"
                       caption="TL"
@@ -838,7 +874,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[6]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL7"
                       caption="TL"
@@ -874,7 +914,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[7]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL8"
                       caption="TL"
@@ -910,7 +954,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[8]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL9"
                       caption="TL"
@@ -946,7 +994,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[9]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL10"
                       caption="TL"
@@ -982,7 +1034,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[10]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL11"
                       caption="TL"
@@ -1018,7 +1074,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[11]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL12"
                       caption="TL"
@@ -1054,7 +1114,10 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxMasterDetail :enabled="true" template="masterDetailTemplate" />
+                  <DxMasterDetail
+                    :enabled="true"
+                    template="masterDetailTemplate"
+                  />
                   <template #masterDetailTemplate="{ data }">
                     <DxDataGrid
                       id="employees2"
@@ -1066,6 +1129,7 @@
                       key-expr="ID"
                       @row-expanding="girisdetay"
                       :word-wrap-enabled="true"
+                      :allow-column-reordering="true"
                     >
                       <DxSelection mode="single" />
                       <DxScrolling />
@@ -1077,7 +1141,11 @@
                         :fixed="true"
                         cssClass="ColumnsAutomatic2"
                       />
-                      <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[0]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL1"
                           caption="TL"
@@ -1113,7 +1181,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[1]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL2"
                           caption="TL"
@@ -1149,7 +1221,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[2]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL3"
                           caption="TL"
@@ -1185,7 +1261,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[3]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL4"
                           caption="TL"
@@ -1221,7 +1301,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[4]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL5"
                           caption="TL"
@@ -1257,7 +1341,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[5]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL6"
                           caption="TL"
@@ -1293,7 +1381,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[6]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL7"
                           caption="TL"
@@ -1329,7 +1421,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[7]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL8"
                           caption="TL"
@@ -1365,7 +1461,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[8]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL9"
                           caption="TL"
@@ -1401,7 +1501,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[9]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL10"
                           caption="TL"
@@ -1437,7 +1541,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[10]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL11"
                           caption="TL"
@@ -1473,7 +1581,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[11]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL12"
                           caption="TL"
@@ -1509,7 +1621,10 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxMasterDetail :enabled="true" template="masterDetailTemplate2" />
+                      <DxMasterDetail
+                        :enabled="true"
+                        template="masterDetailTemplate2"
+                      />
                       <template #masterDetailTemplate2="{ data }">
                         <DxDataGrid
                           id="employees2"
@@ -1520,11 +1635,21 @@
                           :show-borders="true"
                           key-expr="ID"
                           :word-wrap-enabled="true"
+                          :allow-column-reordering="true"
                         >
                           <DxScrolling />
                           <DxPaging :enabled="false" />
-                          <DxColumn data-field="AD" caption width="227px" :fixed="true" />
-                          <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                          <DxColumn
+                            data-field="AD"
+                            caption
+                            width="227px"
+                            :fixed="true"
+                          />
+                          <DxColumn
+                            :caption="caption[0]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL1"
                               caption="TL"
@@ -1560,7 +1685,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[1]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL2"
                               caption="TL"
@@ -1596,7 +1725,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[2]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL3"
                               caption="TL"
@@ -1632,7 +1765,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[3]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL4"
                               caption="TL"
@@ -1668,7 +1805,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[4]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL5"
                               caption="TL"
@@ -1704,7 +1845,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[5]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL6"
                               caption="TL"
@@ -1740,7 +1885,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[6]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL7"
                               caption="TL"
@@ -1776,7 +1925,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[7]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL8"
                               caption="TL"
@@ -1812,7 +1965,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[8]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL9"
                               caption="TL"
@@ -1848,7 +2005,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[9]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL10"
                               caption="TL"
@@ -1884,7 +2045,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[10]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL11"
                               caption="TL"
@@ -1920,7 +2085,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[11]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL12"
                               caption="TL"
@@ -1972,6 +2141,7 @@
                   :show-borders="true"
                   key-expr="ID"
                   :show-column-headers="false"
+                  :allow-column-reordering="true"
                 >
                   <DxScrolling />
                   <DxSelection mode="single" />
@@ -1983,7 +2153,11 @@
                     :fixed="true"
                     cssClass="ColumnsAutomatic"
                   />
-                  <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[0]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL1"
                       caption="TL"
@@ -2025,7 +2199,11 @@
                       cssClass="ColumnsAutomatic"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[1]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL2"
                       caption="TL"
@@ -2061,7 +2239,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[2]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL3"
                       caption="TL"
@@ -2097,7 +2279,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[3]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL4"
                       caption="TL"
@@ -2133,7 +2319,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[4]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL5"
                       caption="TL"
@@ -2169,7 +2359,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[5]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL6"
                       caption="TL"
@@ -2205,7 +2399,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[6]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL7"
                       caption="TL"
@@ -2241,7 +2439,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[7]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL8"
                       caption="TL"
@@ -2277,7 +2479,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[8]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL9"
                       caption="TL"
@@ -2313,7 +2519,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[9]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL10"
                       caption="TL"
@@ -2349,7 +2559,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[10]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL11"
                       caption="TL"
@@ -2385,7 +2599,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[11]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL12"
                       caption="TL"
@@ -2421,7 +2639,10 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxMasterDetail :enabled="true" template="masterDetailTemplate" />
+                  <DxMasterDetail
+                    :enabled="true"
+                    template="masterDetailTemplate"
+                  />
                   <template #masterDetailTemplate="{ data }">
                     <DxDataGrid
                       id="employees2"
@@ -2433,6 +2654,7 @@
                       key-expr="ID"
                       @row-expanding="cikisdetay"
                       :word-wrap-enabled="true"
+                      :allow-column-reordering="true"
                     >
                       <DxSelection mode="single" />
                       <DxScrolling />
@@ -2444,7 +2666,11 @@
                         :fixed="true"
                         cssClass="ColumnsAutomatic2"
                       />
-                      <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[0]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL1"
                           caption="TL"
@@ -2480,7 +2706,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[1]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL2"
                           caption="TL"
@@ -2516,7 +2746,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[2]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL3"
                           caption="TL"
@@ -2552,7 +2786,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[3]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL4"
                           caption="TL"
@@ -2588,7 +2826,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[4]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL5"
                           caption="TL"
@@ -2624,7 +2866,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[5]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL6"
                           caption="TL"
@@ -2660,7 +2906,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[6]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL7"
                           caption="TL"
@@ -2696,7 +2946,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[7]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL8"
                           caption="TL"
@@ -2732,7 +2986,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[8]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL9"
                           caption="TL"
@@ -2768,7 +3026,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[9]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL10"
                           caption="TL"
@@ -2804,7 +3066,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[10]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL11"
                           caption="TL"
@@ -2840,7 +3106,11 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                      <DxColumn
+                        :caption="caption[11]"
+                        alignment="center"
+                        width="100px"
+                      >
                         <DxColumn
                           data-field="TL12"
                           caption="TL"
@@ -2876,7 +3146,10 @@
                           width="100px"
                         />
                       </DxColumn>
-                      <DxMasterDetail :enabled="true" template="masterDetailTemplate2" />
+                      <DxMasterDetail
+                        :enabled="true"
+                        template="masterDetailTemplate2"
+                      />
                       <template #masterDetailTemplate2="{ data }">
                         <DxDataGrid
                           id="employees2"
@@ -2887,11 +3160,21 @@
                           :show-borders="true"
                           key-expr="ID"
                           :word-wrap-enabled="true"
+                          :allow-column-reordering="true"
                         >
                           <DxScrolling />
                           <DxPaging :enabled="false" />
-                          <DxColumn data-field="AD" caption width="227px" :fixed="true" />
-                          <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                          <DxColumn
+                            data-field="AD"
+                            caption
+                            width="227px"
+                            :fixed="true"
+                          />
+                          <DxColumn
+                            :caption="caption[0]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL1"
                               caption="TL"
@@ -2927,7 +3210,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[1]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL2"
                               caption="TL"
@@ -2963,7 +3250,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[2]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL3"
                               caption="TL"
@@ -2999,7 +3290,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[3]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL4"
                               caption="TL"
@@ -3035,7 +3330,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[4]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL5"
                               caption="TL"
@@ -3071,7 +3370,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[5]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL6"
                               caption="TL"
@@ -3107,7 +3410,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[6]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL7"
                               caption="TL"
@@ -3143,7 +3450,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[7]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL8"
                               caption="TL"
@@ -3179,7 +3490,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[8]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL9"
                               caption="TL"
@@ -3215,7 +3530,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[9]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL10"
                               caption="TL"
@@ -3251,7 +3570,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[10]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL11"
                               caption="TL"
@@ -3287,7 +3610,11 @@
                               width="100px"
                             />
                           </DxColumn>
-                          <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                          <DxColumn
+                            :caption="caption[11]"
+                            alignment="center"
+                            width="100px"
+                          >
                             <DxColumn
                               data-field="TL12"
                               caption="TL"
@@ -3339,6 +3666,7 @@
                   key-expr="ID"
                   @row-expanding="detay1"
                   :show-column-headers="false"
+                  :allow-column-reordering="true"
                 >
                   <DxScrolling />
                   <DxSelection mode="single" />
@@ -3350,7 +3678,11 @@
                     :fixed="true"
                     cssClass="ColumnsAutomatic"
                   />
-                  <DxColumn :caption="caption[0]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[0]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL1"
                       caption="TL"
@@ -3392,7 +3724,11 @@
                       cssClass="ColumnsAutomatic"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[1]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[1]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL2"
                       caption="TL"
@@ -3428,7 +3764,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[2]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[2]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL3"
                       caption="TL"
@@ -3464,7 +3804,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[3]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[3]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL4"
                       caption="TL"
@@ -3500,7 +3844,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[4]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[4]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL5"
                       caption="TL"
@@ -3536,7 +3884,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[5]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[5]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL6"
                       caption="TL"
@@ -3572,7 +3924,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[6]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[6]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL7"
                       caption="TL"
@@ -3608,7 +3964,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[7]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[7]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL8"
                       caption="TL"
@@ -3644,7 +4004,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[8]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[8]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL9"
                       caption="TL"
@@ -3680,7 +4044,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[9]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[9]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL10"
                       caption="TL"
@@ -3716,7 +4084,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[10]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[10]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL11"
                       caption="TL"
@@ -3752,7 +4124,11 @@
                       width="100px"
                     />
                   </DxColumn>
-                  <DxColumn :caption="caption[11]" alignment="center" width="100px">
+                  <DxColumn
+                    :caption="caption[11]"
+                    alignment="center"
+                    width="100px"
+                  >
                     <DxColumn
                       data-field="TL12"
                       caption="TL"
@@ -3816,12 +4192,13 @@ import {
   DxPager,
   DxSorting,
   DxScrolling,
-  DxPaging
+  DxPaging,
 } from "devextreme-vue/data-grid";
 import { DxTreeList, DxLookup } from "devextreme-vue/tree-list";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import notify from "devextreme/ui/notify";
+
 export default {
   components: {
     DxDataGrid,
@@ -3846,7 +4223,7 @@ export default {
     DxFilterRow,
     DxLoadPanel,
     notify,
-    DxScrolling
+    DxScrolling,
   },
   data() {
     return {
@@ -3855,72 +4232,72 @@ export default {
       donembasiGrid: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       nakitakisGrid: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       girisGrid1: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       girisGrid2: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       girisGrid3: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       cikisGrid1: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       cikisGrid2: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       cikisGrid3: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
 
       banka: {
         TL_TUTAR: "",
         EURO_TUTAR: "",
         DOLAR_TUTAR: "",
-        GBP_TUTAR: ""
+        GBP_TUTAR: "",
       },
       kasa: {
         TL_TUTAR: "",
         EURO_TUTAR: "",
         DOLAR_TUTAR: "",
-        GBP_TUTAR: ""
+        GBP_TUTAR: "",
       },
       requestKabakus: {
         startDate: "",
         endDate: "",
-        tip: ""
+        tip: "",
       },
       aylar: [],
       haftalar: [],
-      gelenBirimler: []
+      gelenBirimler: [],
     };
   },
 
@@ -3930,14 +4307,13 @@ export default {
     },
     //içerdeki datanın kontrolü için kullanılıyor tetiklemek gerekiyor.
     async scrollic() {
-      // console.log("geldim");
-      //console.log(document.getElementsByClassName("dx-scrollable-wrapper"));
+      //  console.log(document.getElementsByClassName("dx-scrollable-wrapper"));
       if (
         document.getElementsByClassName("dx-scrollable-wrapper")[3] != undefined
       ) {
         document
           .getElementsByClassName("dx-scrollable-wrapper")[3]
-          .childNodes[0].addEventListener("scroll", e => {
+          .childNodes[0].addEventListener("scroll", (e) => {
             document.getElementsByClassName(
               "dx-scrollable-wrapper"
             )[1].childNodes[0].scrollLeft = e.target.scrollLeft;
@@ -3947,44 +4323,79 @@ export default {
     },
     // Dışardaki scroll kontrolü için kullanılıyor dış datayı çağırırken tetiklemek gerekiyor.
     async scrollControl() {
-      document
-        .getElementsByClassName("dx-scrollable-wrapper")[1]
-        .childNodes[0].addEventListener("scroll", e => {
-          if (
-            document.getElementsByClassName("dx-scrollable-wrapper")[2] !=
-            undefined
-          ) {
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[2].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[3].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[4].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[5].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[6].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[7].childNodes[0].scrollLeft = e.target.scrollLeft;
-            document.getElementsByClassName(
-              "dx-scrollable-wrapper"
-            )[8].childNodes[0].scrollLeft = e.target.scrollLeft;
+      const scrollableWrappers = document.getElementsByClassName(
+        "dx-scrollable-wrapper"
+      );
+
+      if (scrollableWrappers.length > 1) {
+        // Her scrollable-wrapper için scroll event ekle
+        Array.from(scrollableWrappers).forEach((wrapper, index) => {
+          const scrollable = wrapper.childNodes[0]; // Scrollable alanı al
+
+          if (scrollable) {
+            scrollable.addEventListener("scroll", (e) => {
+              const scrollLeft = e.target.scrollLeft;
+
+              // Scroll yapılan tablo dışındaki tüm tablolara aynı scrollLeft değerini uygula
+              Array.from(scrollableWrappers).forEach(
+                (otherWrapper, otherIndex) => {
+                  if (otherIndex !== index) {
+                    const otherScrollable = otherWrapper.childNodes[0];
+                    if (
+                      otherScrollable &&
+                      otherScrollable.scrollLeft !== scrollLeft
+                    ) {
+                      otherScrollable.scrollLeft = scrollLeft;
+                    }
+                  }
+                }
+              );
+            });
           }
         });
+      } else {
+        console.error("Yeterli sayıda scrollable-wrapper bulunamadı.");
+      }
+      // console.log("");
+      // document
+      //   .getElementsByClassName("dx-scrollable-wrapper")[1]
+      //   .childNodes[0].addEventListener("scroll", (e) => {
+      //     if (
+      //       document.getElementsByClassName("dx-scrollable-wrapper")[2] !=
+      //       undefined
+      //     ) {
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[2].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[3].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[4].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[5].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[6].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[7].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //       document.getElementsByClassName(
+      //         "dx-scrollable-wrapper"
+      //       )[8].childNodes[0].scrollLeft = e.target.scrollLeft;
+      //     }
+      //   });
     },
+
     //Haftalık takvimleri getiriyor ve caption kısmına dolduruyor.
     async weeks() {
       this.$vs.loading();
       this.caption = [];
       var res = await this.$http.get("MountWeek/HaftalariGetir");
       this.haftalar = res.data;
-      res.data.forEach(element => {
+      res.data.forEach((element) => {
         this.caption.push(element.hafta + ". Hafta - " + element.yil);
       });
       this.detay();
@@ -3997,7 +4408,7 @@ export default {
       var res = await this.$http.get("MountWeek/AylariGetir");
       this.aylar = res.data;
       this.detay();
-      res.data.forEach(element => {
+      res.data.forEach((element) => {
         this.caption.push(element.ay + ". Ay - " + element.yil);
       });
       this.aylikData();
@@ -4010,56 +4421,56 @@ export default {
       this.girisGrid1 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.girisGrid2 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.cikisGrid1 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.cikisGrid2 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.donembasiGrid = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.nakitakisGrid = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarHaftalikTL"
+        queryKey: "YurticiAlacaklarHaftalikTL",
       };
       var responsetl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarHaftalikUSD"
+        queryKey: "YurticiAlacaklarHaftalikUSD",
       };
       var responseusd = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarHaftalikEURO"
+        queryKey: "YurticiAlacaklarHaftalikEURO",
       };
       var responseeur = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -4068,21 +4479,21 @@ export default {
 
       //Yurtdışı alttakiler
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarHaftalikTL"
+        queryKey: "YurtdisiAlacaklarHaftalikTL",
       };
       var yurtdisiTl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarHaftalikUSD"
+        queryKey: "YurtdisiAlacaklarHaftalikUSD",
       };
       var yurtdisiUsd = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarHaftalikEURO"
+        queryKey: "YurtdisiAlacaklarHaftalikEURO",
       };
       var yurtdisiEur = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -4131,10 +4542,12 @@ export default {
       this.donembasiGrid.store().insert(donembasi);
       this.nakitakisGrid.store().insert(netnakitakis);
       this.girisGrid1.store().insert(nakitGirisler);
-      this.cikisGrid1.store().insert(nakitCikislar);
-      this.girisGrid2.store().insert(paraModels);
-      this.cikisGrid2.store().insert(paraModelYd);
 
+      this.girisGrid2.store().insert(paraModels);
+      this.girisGrid2.store().insert(paraModelYd);
+
+      this.cikisGrid1.store().insert(nakitCikislar);
+      // this.cikisGrid2.store().insert();
       //---------------------
       this.donembasiGrid.reload();
       this.nakitakisGrid.reload();
@@ -4143,6 +4556,7 @@ export default {
       this.girisGrid2.reload();
       this.cikisGrid2.reload();
       this.scrollControl();
+
       this.$vs.loading.close();
     },
     //Aylık üst dataları getiriyor ve detay kısmını tetikliyor.
@@ -4151,25 +4565,25 @@ export default {
       (this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       })),
         (this.kriterler1 = {
-          queryKey: "YurticiAlacaklarAylikTL"
+          queryKey: "YurticiAlacaklarAylikTL",
         });
       var responsetl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarAylikUSD"
+        queryKey: "YurticiAlacaklarAylikUSD",
       };
       var responseusd = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurticiAlacaklarAylikEURO"
+        queryKey: "YurticiAlacaklarAylikEURO",
       };
       var responseeur = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -4177,21 +4591,21 @@ export default {
       );
       // Yurtdışı alanı altta
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarAylikTL"
+        queryKey: "YurtdisiAlacaklarAylikTL",
       };
       var yurtdisiTl = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarAylikUSD"
+        queryKey: "YurtdisiAlacaklarAylikUSD",
       };
       var yurtdisiUsd = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.kriterler1 = {
-        queryKey: "YurtdisiAlacaklarAylikEURO"
+        queryKey: "YurtdisiAlacaklarAylikEURO",
       };
       var yurtdisiEur = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -4224,6 +4638,7 @@ export default {
       this.dataSource.store().insert(paraModelYd);
       this.dataSource.reload();
       this.scrollControl();
+
       this.$vs.loading.close();
     },
     //Detay datalarını filtreleyip başlığa göre getiriyor, giris ve çıkış datalarını dolduruyor.
@@ -4233,45 +4648,45 @@ export default {
       this.girisGrid3 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.cikisGrid3 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       if (this.caption[0].includes("Hafta")) {
         var satirlar = this.girisGrid2.store()._array;
         var seciliSatir = [];
-        satirlar.forEach(item => {
+        satirlar.forEach((item) => {
           if (item.ID == e.key) {
             seciliSatir.push(item);
           }
         });
-        // console.log(seciliSatir[0]);
+
         if (seciliSatir[0].TITLE == "Yurtiçi Alacaklar") {
           this.$vs.loading();
 
           //Yurtiçi Detay alttakiler
           this.kriterler1 = {
-            queryKey: "YurticiAlacaklarHaftalikTLDetay"
+            queryKey: "YurticiAlacaklarHaftalikTLDetay",
           };
           var yurticiTlDetay = await this.$http.post(
             "v1/Dynamic/GetQueryReplaceData",
             this.kriterler1
           );
           this.kriterler1 = {
-            queryKey: "YurticiAlacaklarHaftalikUSDDetay"
+            queryKey: "YurticiAlacaklarHaftalikUSDDetay",
           };
           var yurticiUsdDetay = await this.$http.post(
             "v1/Dynamic/GetQueryReplaceData",
             this.kriterler1
           );
           this.kriterler1 = {
-            queryKey: "YurticiAlacaklarHaftalikEURDetay"
+            queryKey: "YurticiAlacaklarHaftalikEURDetay",
           };
           var yurticiEurDetay = await this.$http.post(
             "v1/Dynamic/GetQueryReplaceData",
@@ -4289,24 +4704,24 @@ export default {
           );
 
           var altDetayListesi = [];
-          responseYurticiTlDetay.forEach(or => {
+          responseYurticiTlDetay.forEach((or) => {
             altDetayListesi.push(or);
           });
 
-          responseYurticiUsdDetay.forEach(or => {
-            if (altDetayListesi.filter(q => q.KOD == or.KOD).length == 0) {
+          responseYurticiUsdDetay.forEach((or) => {
+            if (altDetayListesi.filter((q) => q.KOD == or.KOD).length == 0) {
               altDetayListesi.push(or);
             }
           });
-          responseYurticiEurDetay.forEach(or => {
-            if (altDetayListesi.filter(q => q.KOD == or.KOD).length == 0) {
+          responseYurticiEurDetay.forEach((or) => {
+            if (altDetayListesi.filter((q) => q.KOD == or.KOD).length == 0) {
               altDetayListesi.push(or);
             }
           });
 
-          altDetayListesi.forEach(or => {
+          altDetayListesi.forEach((or) => {
             var usdSatirlari = responseYurticiUsdDetay.filter(
-              q => q.KOD == or.KOD
+              (q) => q.KOD == or.KOD
             );
 
             if (usdSatirlari.length > 0) {
@@ -4317,7 +4732,88 @@ export default {
 
             //eur
             var eurSatirlari = responseYurticiEurDetay.filter(
-              q => q.KOD == or.KOD
+              (q) => q.KOD == or.KOD
+            );
+
+            if (eurSatirlari.length > 0) {
+              for (let index = 1; index < 13; index++) {
+                or["EUR" + index] = eurSatirlari[0]["EUR" + index];
+              }
+            }
+
+            this.girisGrid3.store().insert(or);
+          });
+          //console.log(altDetayListesi);
+
+          this.girisGrid3.reload();
+          this.$vs.loading.close();
+          this.scrollic();
+        } else if (seciliSatir[0].TITLE == "Yurtdışı Alacaklar") {
+          this.$vs.loading();
+
+          //Yurtiçi Detay alttakiler
+          this.kriterler1 = {
+            queryKey: "YurtdisiAlacaklarHaftalikTLDetay",
+          };
+          var yurtdisiTlDetay = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+          this.kriterler1 = {
+            queryKey: "YurtdisiAlacaklarHaftalikUSDDetay",
+          };
+          var yurtdisiUsdDetay = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+          this.kriterler1 = {
+            queryKey: "YurtdisiAlacaklarHaftalikEURODetay",
+          };
+          var yurtdisiEurDetay = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
+          //Detay istekleri üstte
+          var responseYurtdisiEurDetay = JSON.parse(
+            yurtdisiEurDetay.data.data.dataJson
+          );
+          var responseYurtdisiUsdDetay = JSON.parse(
+            yurtdisiUsdDetay.data.data.dataJson
+          );
+          var responseYurtdisiTlDetay = JSON.parse(
+            yurtdisiTlDetay.data.data.dataJson
+          );
+
+          var altDetayListesi = [];
+          responseYurtdisiTlDetay.forEach((or) => {
+            altDetayListesi.push(or);
+          });
+
+          responseYurtdisiUsdDetay.forEach((or) => {
+            if (altDetayListesi.filter((q) => q.KOD == or.KOD).length == 0) {
+              altDetayListesi.push(or);
+            }
+          });
+          responseYurtdisiEurDetay.forEach((or) => {
+            if (altDetayListesi.filter((q) => q.KOD == or.KOD).length == 0) {
+              altDetayListesi.push(or);
+            }
+          });
+
+          altDetayListesi.forEach((or) => {
+            var usdSatirlari = responseYurtdisiUsdDetay.filter(
+              (q) => q.KOD == or.KOD
+            );
+
+            if (usdSatirlari.length > 0) {
+              for (let index = 1; index < 13; index++) {
+                or["USD" + index] = usdSatirlari[0]["USD" + index];
+              }
+            }
+
+            //eur
+            var eurSatirlari = responseYurtdisiEurDetay.filter(
+              (q) => q.KOD == or.KOD
             );
 
             if (eurSatirlari.length > 0) {
@@ -4336,16 +4832,16 @@ export default {
         } else {
           this.$vs.notify({
             title: "Data Yok",
-            text: "Yurtdışı Alacaklarda Data Yok",
+            text: "Yurtiçi Alacaklarda Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
           return;
         }
       } else if (this.caption[0].includes("Ay")) {
         var satirlar = this.dataGrid2.store()._array;
         var seciliSatir = [];
-        satirlar.forEach(item => {
+        satirlar.forEach((item) => {
           if (item.ID == e.key) {
             seciliSatir.push(item);
           }
@@ -4355,14 +4851,14 @@ export default {
             title: "Data Yok",
             text: "Yurtiçi Aylık Alacaklarda Detay Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
         } else if (seciliSatir[0].TITLE == "Yurtdışı Alacaklar") {
           this.$vs.notify({
             title: "Data Yok",
             text: "Yurtiçi Aylık Alacaklarda Detay Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
         }
       }
@@ -4374,25 +4870,25 @@ export default {
       this.cikisGrid3 = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       if (this.caption[0].includes("Hafta")) {
         var satirlar = this.cikisGrid2.store()._array;
         var seciliSatir = [];
-        satirlar.forEach(item => {
+        satirlar.forEach((item) => {
           if (item.ID == e.key) {
             seciliSatir.push(item);
           }
         });
-        // console.log(seciliSatir[0]);
+
         if (seciliSatir[0].TITLE == "Yurtdışı Alacaklar") {
           this.$vs.notify({
             title: "Data Yok",
-            text: "Yurtdışı Alacaklarda Data Yok",
+            text: "Yurtdışı Alacaklarda Data Yokx",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
 
           this.girisGrid3.reload();
@@ -4403,14 +4899,14 @@ export default {
             title: "Data Yok",
             text: "Yurtdışı Alacaklarda Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
           return;
         }
       } else if (this.caption[0].includes("Ay")) {
         var satirlar = this.dataGrid2.store()._array;
         var seciliSatir = [];
-        satirlar.forEach(item => {
+        satirlar.forEach((item) => {
           if (item.ID == e.key) {
             seciliSatir.push(item);
           }
@@ -4420,14 +4916,14 @@ export default {
             title: "Data Yok",
             text: "Yurtiçi Aylık Alacaklarda Detay Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
         } else if (seciliSatir[0].TITLE == "Yurtdışı Alacaklar") {
           this.$vs.notify({
             title: "Data Yok",
             text: "Yurtiçi Aylık Alacaklarda Detay Data Yok",
             position: "bottom-center",
-            color: "danger"
+            color: "danger",
           });
         }
       }
@@ -4436,14 +4932,14 @@ export default {
     async initBank() {
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "BankaHesapToplamlari"
+        queryKey: "BankaHesapToplamlari",
       };
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           var bankaRes = JSON.parse(res.data.data.dataJson);
 
-          bankaRes.forEach(or => {
+          bankaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
             }
@@ -4463,14 +4959,14 @@ export default {
     async initKasa() {
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "KasaHesapToplamlari"
+        queryKey: "KasaHesapToplamlari",
       };
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           var kasaRes = JSON.parse(res.data.data.dataJson);
 
-          kasaRes.forEach(or => {
+          kasaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.kasa.DOLAR_TUTAR = parseInt(or.TUTAR);
             }
@@ -4504,14 +5000,14 @@ export default {
     async initBankaKobakus() {
       this.$vs.loading();
       this.kriterler1 = {
-        queryKey: "BankaHesapToplamlari"
+        queryKey: "BankaHesapToplamlari",
       };
       var response = await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           var bankaRes = JSON.parse(res.data.data.dataJson);
 
-          bankaRes.forEach(or => {
+          bankaRes.forEach((or) => {
             if (or.PARABIRIMI == "DOLAR") {
               this.banka.DOLAR_TUTAR = parseInt(or.TUTAR);
             }
@@ -4527,23 +5023,23 @@ export default {
           });
         });
       this.$vs.loading.close();
-    }
+    },
   },
   mounted() {
     var userData = JSON.parse(localStorage.getItem("UserData"));
     var customerIdCode = userData.companies[0].customerId;
     this.$http
       .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-      .then(BankaYetkisi => {
+      .then((BankaYetkisi) => {
         var yetkiKontrol = BankaYetkisi.data.data;
-        yetkiKontrol.forEach(or => {
+        yetkiKontrol.forEach((or) => {
           if (or.key == "BankaApidenmiGelecek") {
             if (or.value == "Evet") {
               this.initKobakus();
               //Yetki kobakus icin verildi - Sadece kobakus gelicekse burası yeterli
             } else {
               //Sİmdi banka ile kobakus gelecekmi kontrol edicem
-              yetkiKontrol.forEach(s => {
+              yetkiKontrol.forEach((s) => {
                 if (s.key == "KobakusCekermi") {
                   if (s.value == "Evet") {
                     this.initBankaKobakus();
@@ -4564,14 +5060,10 @@ export default {
   created() {
     this.initKasa();
   },
-  watch: {
-    isEnabled: function(oldVal, newVal) {}
-  }
 };
 </script>
 
-
-<style >
+<style>
 [dir] .dx-datagrid-rowsview .dx-master-detail-row > .dx-master-detail-cell {
   padding: 0px !important;
 }
