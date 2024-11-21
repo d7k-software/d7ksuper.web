@@ -3,12 +3,64 @@
     <div>
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
         <vs-tab label="Teklif Listesi">
-
+          <div class="pt-2 w-full flex justify-end items-end">
+            <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
+          </div>
+          <h2 class="text-xl font-bold text-blue-600 p-6">Teklif Listesi</h2>
+          <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
+            <div v-for="(item, index) in getTeklifList" :key="index"
+              class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem"
+              @click="getTeklif(item)">
+              <div class="flex items-center mb-4">
+                <h3 class="text-xl font-bold text-blue-600">
+                  {{ item.CARIAD }}
+                </h3>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">person</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">İlgili kişi</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.KONTAKT_AD_SOYAD }}</p>
+                </div>
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">flag</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Adım</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.ADIM }}</p>
+                </div>
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">layers</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Etiket Baskı Montaj</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.ETIKETBASKIMONTAJ }}</p>
+                </div>
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">style</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Etiket Cinsi</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.ETIKETCINSI }}</p>
+                </div>
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">image</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Etiket Görsel</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.ETIKETGORSEL }}</p>
+                </div>
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">brush</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Tasarım</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.TASARIM }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </vs-tab>
         <vs-tab label="Müşteri İletişim Bilgileri">
           <form-wizard color="rgba(var(--vs-primary), 1)" errorColor="rgba(var(--vs-danger), 1)" :title="null"
-            :subtitle="null" finishButtonText="Teklifi Kaydet" nextButtonText="İleri" backButtonText="Geri"
-            step-size="xs" style="min-height: 60vh;background-color: #f2f2f2;">
+            :subtitle="null" finishButtonText="Teklifi Kaydet" nextButtonText="İleri" :start-index="customerFormWizard"
+            backButtonText="Geri" step-size="xs" style="min-height: 60vh;background-color: #f2f2f2;" ref="customerInfo">
             <tab-content title="Müşteri Bilgileri" class="mb-5 min-h-max" icon="feather icon-user"
               :before-change="validateStep1">
               <!-- tab 1 content -->
@@ -24,12 +76,21 @@
                     </div>
                     <div class="flex w-1/2 flex-col" v-if="shouldDisplay">
                       <div class="w-full flex flex-row items-end gap-x-2">
-                        <vs-select @input-change="search" ref="mySelect" class="w-full" label="Müşteri Seç"
-                          v-model="selectedCustomers" autocomplete v-validate="'required'" name="company_select"
-                          :iconClear="'open'" :noData="'Veri Yok'">
-                          <vs-select-item :key="index" :value="item" :text="getItemText(item)"
-                            v-for="item, index in getCustomers" :is-selected.sync="item.isSelected" />
-                        </vs-select>
+                        <div class="w-full" v-if="!selectedCustomers">
+                          <vs-select @input-change="search" ref="mySelect" class="w-full" label="Müşteri Seç"
+                            v-model="selectedCustomers" autocomplete v-validate="'required'" name="company_select"
+                            :iconClear="'open'" :noData="'Veri Yok'">
+                            <vs-select-item :key="index" :value="item" :text="getItemText(item)"
+                              v-for="item, index in getCustomers" :is-selected.sync="item.isSelected" />
+                          </vs-select>
+                        </div>
+                        <div v-else class="w-full">
+                          <label for="" class="vs-select--label">Müşteri</label>
+                          <div class="w-full"
+                            style="padding:10px;background-color: white;border-radius: 5px;border:1px solid rgba(var(--vs-primary), 1);">
+                            {{ selectedCustomers.AD }}
+                          </div>
+                        </div>
                         <vs-button color="danger" class="mb-1" type="gradient" icon="close" v-if="selectedCustomers"
                           @click="selectedCustomers = null"></vs-button>
                         <vs-button color="warning" type="filled" icon="edit"
@@ -209,9 +270,9 @@
         </vs-tab>
         <vs-tab label="Etiket Bilgileri">
           <div>
-            <form-wizard color="black" errorColor="rgba(var(--vs-danger), 1)" :title="null" :subtitle="null"
-              finishButtonText="Kaydet" nextButtonText="İleri" backButtonText="Geri" step-size="xs"
-              style=" min-height: 60vh;background-color: #f2f2f2;">
+            <form-wizard ref="tagInfo" color="black" errorColor="rgba(var(--vs-danger), 1)" :title="null"
+              :start-index="tagInfoFormWizard" :subtitle="null" finishButtonText="Kaydet" nextButtonText="İleri"
+              backButtonText="Geri" step-size="xs" style=" min-height: 60vh;background-color: #f2f2f2;">
               <tab-content title="Tasarım" class="mb-5 min-h-max" icon="feather icon-tag"
                 :before-change="validateStep21">
                 <!-- tab 1 content -->
@@ -231,7 +292,7 @@
                     <div class="text-danger w-full mt-4 pr-4" style="text-align: right;">{{ validateErrors.design }}
                     </div>
                     <div class="mt-8">
-                      <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="activeTab = 0">
+                      <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="goTabForm(tab)">
                         Müşteri İletişim Bilgileri
                       </vs-button>
                     </div>
@@ -330,15 +391,48 @@
             </form-wizard>
           </div>
         </vs-tab>
-        <vs-tab label="Contributors">
-          <div></div>
-        </vs-tab>
-        <vs-tab label="Ecosystem">
-          <div></div>
+        <vs-tab label="Hammadde Bilgileri">
+          <div class="w-full flex justify-between items-center mt-12">
+            <div class="w-3/12">
+              <div class="flex w-full" style="min-height: 150px;">
+                <span class="material-icons text-gray-400 text-xl mr-2">add_box</span>
+              </div>
+            </div>
+            <div class="flex flex-col w-7/12">
+              <vs-button class="w-full mb-8" color="danger" type="gradient" @click="resetGkList">Temizle</vs-button>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.type }" class="w-full  mb-4" label="Hammadde"
+                v-model="hammadde.type" :disabled="hammadde.type">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getHammaddeList" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk1 }" class="w-full  mb-4" v-model="hammadde.gk1"
+                v-if="getGk1List.length > 0 && getGk1List[0].KOD !== ''" :disabled="hammadde.gk1">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk1List" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk2 }" class="w-full  mb-4" v-model="hammadde.gk2"
+                v-if="getGk2List.length > 0 && getGk2List[0].KOD !== ''" :disabled="hammadde.gk2">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk2List" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk3 }" class="w-full  mb-4" v-model="hammadde.gk3"
+                v-if="getGk3List.length > 0 && getGk3List[0].KOD !== ''" :disabled="hammadde.gk3">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk3List" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk4 }" class="w-full  mb-4" v-model="hammadde.gk4"
+                v-if="getGk4List.length > 0 && getGk4List[0].KOD !== ''" :disabled="hammadde.gk4">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk4List" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk5 }" class="w-full  mb-4" v-model="hammadde.gk5"
+                v-if="getGk5List.length > 0 && getGk5List[0].KOD !== ''" :disabled="hammadde.gk5">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk5List" />
+              </vs-select>
+              <vs-select autocomplete :class="{ 'hammadde': hammadde.gk6 }" class="w-full  mb-4" v-model="hammadde.gk6"
+                v-if="getGk6List.length > 0 && getGk6List[0].KOD !== ''" :disabled="hammadde.gk6">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk6List" />
+              </vs-select>
+            </div>
+          </div>
         </vs-tab>
       </vs-tabs>
     </div>
-
   </vx-card>
 </template>
 <script>
@@ -361,6 +455,7 @@ import boxteamSvg from "@/assets/images/svg/boxteam.svg"
 
 // For custom error message
 import { Validator } from 'vee-validate';
+import teklifToplamaStore from '../../store/TeklifToplama/teklifToplamaStore';
 const dict = {
   custom: {
     company_name: {
@@ -410,6 +505,19 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      hammaddeCount: 0,
+      hammadde: {
+        type: null,
+        gk1: null,
+        gk2: null,
+        gk3: null,
+        gk4: null,
+        gk5: null,
+        gk6: null,
+      },
+      tab: null,
+      customerFormWizard: 0,
+      tagInfoFormWizard: 0,
       multiply: [],
       enBoy: false,
       printTypeUnits: 0,
@@ -485,7 +593,7 @@ export default {
       selectedAddress: null,
       newAddressName: null,
       newAddress: null,
-      activeTab: 1,
+      activeTab: 0,
       contactType: false,
       counterDanger: false,
       cariType: false,
@@ -507,6 +615,83 @@ export default {
     }
   },
   methods: {
+    resetGkList() {
+      this.$store.commit("teklifToplamaStore/resetAllGkList")
+      this.hammadde = {
+        type: null,
+        gk1: null,
+        gk2: null,
+        gk3: null,
+        gk4: null,
+        gk5: null,
+        gk6: null,
+      };
+    },
+    newOffer() {
+      this.activeTab = 1
+      console.log('this.$refs :>> ', this.$refs);
+      setTimeout(() => {
+        this.$refs.customerInfo.reset()
+      }, 300);
+    },
+    goTabForm() {
+      this.activeTab -= 1;
+      setTimeout(() => {
+        // this.$refs.customerInfo.activateTab(2)
+        this.$refs.customerInfo.tabs[0].checked = true; // 1. aşama tamamlandı
+        this.$refs.customerInfo.tabs[1].checked = true; // 2. aşama tamamlandı
+        this.$refs.customerInfo.tabs[2].checked = true;
+      }, 1);
+    },
+    async getCustomerWithCode(code) {
+      return new Promise(async (resolve, reject) => {
+        this.$store.dispatch("teklifToplamaStore/fetchCustomerWithCode", code).then((response) => {
+          resolve(response)
+        })
+      })
+    },
+    async getTeklif(item) {
+
+      const firstStep = Number(item.ADIM.charAt(0))
+      const secondStep = Number(item.ADIM.charAt(2))
+      console.log('firstStep :>> ', firstStep);
+      console.log('secondStep :>> ', secondStep);
+      this.customerFormWizard = 2
+      if (firstStep > 2) {
+        this.tagInfoFormWizard = 4
+      } else {
+        this.tagInfoFormWizard = secondStep - 1
+      }
+
+      if (firstStep == 2) {
+        this.activeTab = 2
+        await this.getCustomerWithCode(item.CARIKOD).then(async (response) => {
+          console.log('response :>> ', response);
+          this.selectedCustomers = response[0]
+          this.$store.commit("teklifToplamaStore/setEvrakNo", item.EVRAKNO)
+          await this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD);
+          this.selectedContact = item.KONTAKTEVRAKNO.trim()
+          await this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
+          console.log('item.ADRESEVRAKNO :>> ', item.ADRESEVRAKNO);
+          this.selectedAddress = { EVRAKNO: item.ADRESEVRAKNO }
+        })
+        console.log('item :>> ', item);
+        this.selectedLabel.design = item.TASARIM
+        this.selectedLabel.label = item.ETIKETCINSI
+        this.selectedLabel.labelPrint = item.ETIKETGORSEL
+        this.selectedLabel.orderQuantity = item.ADET
+        this.selectedLabel.printType = item.ETIKETBASKIMONTAJ
+        console.log('this.selectedLabel :>> ', this.selectedLabel);
+        console.log('this.selectedLabel :>> ', this.selectedLabel);
+        if (secondStep > 1) {
+          for (let index = 0; index < secondStep; index++) {
+            this.$refs.tagInfo.tabs[index].checked = true
+          }
+        }
+      } else if (firstStep == 3) {
+        this.activeTab = 3
+      }
+    },
     edit() {
       this.isEdit = true;
       this.selected.companyName = this.selectedCustomers.AD;
@@ -643,9 +828,12 @@ export default {
             reject("correct all values");
           }
         })
+        console.log(this.$refs)
       })
+
     },
     validateStep2() {
+
       this.$vs.loading({
         container: '#step-2-loading',
         scale: 0.6
@@ -682,9 +870,9 @@ export default {
 
             }
             else {
-              resolve(true)
               this.$vs.loading.close('#step-2-loading > .con-vs-loading')
               this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
+              resolve(true)
             }
           } else {
             this.validateErrors = this.$validator.errors.items.reduce((acc, error) => {
@@ -695,10 +883,12 @@ export default {
             reject("correct all values");
           }
         })
+        console.log(this.$refs)
       })
+
     },
     validateStep3() {
-      return new Promise((resolve, reject) => {
+      return new Promise(async (resolve, reject) => {
         // selectedadress kontrolü
         if (!this.selectedAddress) {
           this.$vs.loading.close('#step-3-loading > .con-vs-loading');
@@ -706,8 +896,8 @@ export default {
           reject("correct all values");
           return;
         } else {
-          this.$store.dispatch("teklifToplamaStore/addTeklif", {
-            EVRAKNO: '',
+          await this.$store.dispatch("teklifToplamaStore/addTeklif", {
+            EVRAKNO: this.getEvrak,
             ADIM: '2-1',
             CARIKOD: this.selectedCustomers.KOD,
             KONTAKTEVRAKNO: this.selectedContact,
@@ -721,10 +911,12 @@ export default {
             position: "bottom-right"
           });
           this.activeTab = 2;
+          this.$store.dispatch("teklifToplamaStore/fetchTeklif")
           resolve(true);
 
         }
       });
+
     },
 
     validateStep21() {
@@ -827,7 +1019,6 @@ export default {
     this.$store.dispatch("teklifToplamaStore/vadeGetir");
     this.$validator.extend('phone_rule', {
       validate(value) {
-        // Telefon numarasının 10 karakter uzunluğunda ve 0 ile başlamadığını kontrol et
         return value.length === 10 && !value.startsWith('0');
       },
       message: 'Telefon numarası 10 karakter uzunluğunda olmalı ve 0 ile başlamamalıdır.'
@@ -841,6 +1032,7 @@ export default {
       rules: 'required'
     });
     this.$store.dispatch("teklifToplamaStore/fetchTeklif")
+    this.$store.dispatch("teklifToplamaStore/fetchHammadde")
   },
   computed: {
     getItemText() {
@@ -856,7 +1048,7 @@ export default {
         }
       }
     },
-    ...mapGetters("teklifToplamaStore", ["getCustomers", "getParaBirimleri", "getVade", "getContacts", "getAllAdress", "getEvrak", "getTeklifList"]),
+    ...mapGetters("teklifToplamaStore", ["getCustomers", "getParaBirimleri", "getVade", "getContacts", "getAllAdress", "getEvrak", "getTeklifList", "getHammaddeList", "getGk1List", "getGk2List", "getGk3List", "getGk4List", "getGk5List", "getGk6List"]),
     isActive() {
       return (address) => {
         if (
@@ -904,12 +1096,89 @@ export default {
         this.multiply = []
         this.printTypeUnits = 0
       }
-    }
+    },
+    'hammadde.type'(value) {//1 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: value, sorgu: "1" })
+      }
+    },
+    'hammadde.gk1'(value) {//2 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "2", gk1: this.hammadde.gk1 })
+      }
+    },
+    'hammadde.gk2'(value) {//3 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "3", gk1: this.hammadde.gk1, gk2: this.hammadde.gk2 })
+      }
+    },
+    'hammadde.gk3'(value) {//4 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "4", gk1: this.hammadde.gk1, gk2: this.hammadde.gk2, gk3: this.hammadde.gk3 })
+      }
+    },
+    'hammadde.gk4'(value) {//5 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "5", gk1: this.hammadde.gk1, gk2: this.hammadde.gk2, gk3: this.hammadde.gk3, gk4: this.hammadde.gk4 })
+      }
+    },
+    'hammadde.gk5'(value) {//6 için
+      if (value !== null) {
+        this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "6", gk1: this.hammadde.gk1, gk2: this.hammadde.gk2, gk3: this.hammadde.gk3, gk4: this.hammadde.gk4, gk5: this.hammadde.gk5 })
+      }
+    },
+    'hammadde.gk6'(value) {//1 için
+      if (value !== null) {
+        // this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "1" })
+      }
+    },
+    getGk1List(value) {
+      console.log('value :>> ', value);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk1 = ""
+      }
+    },
+    getGk2List(value) {
+      console.log('value :>> ', value);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk2 = ""
+      }
+    },
+    getGk3List(value) {
+      console.log('value3 :>> ', value.length);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk3 = ""
+      }
+    },
+    getGk4List(value) {
+      console.log('value :>> ', value);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk4 = ""
+      }
+    },
+    getGk5List(value) {
+      console.log('value :>> ', value);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk5 = ""
+      }
+    },
+    getGk6List(value) {
+      console.log('value :>> ', value);
+      if (value.length == 1 && value[0].KOD == '') {
+        this.hammadde.gk6 = ""
+      }
+    },
   }
 }
 </script>
 <style>
-.vs-tabs--li button.vs-tabs--btn {
+.hammadde {
+  background-color: #e0ffe0;
+  padding: 15px;
+  border-radius: 5px;
+}
+
+.vs-tabs--li:not(:first-child) button.vs-tabs--btn {
   pointer-events: none;
 }
 
@@ -954,5 +1223,15 @@ export default {
   background-image: linear-gradient(0deg, rgba(0, 0, 0, 1) 0%, rgba(1, 87, 115, 1) 100%);
   box-shadow: inset 0px 0px 0px 0px #015773,
     0px 0px 8px 5px #015773;
+}
+
+.teklifItem {
+  box-shadow: 1px 2px 30px 0 rgba(0, 0, 0, 0.11), 0 5px 15px 0 rgba(0, 0, 0, 0.08) !important;
+  cursor: pointer
+}
+
+.teklifItem:hover {
+  scale: 1.02;
+  background-color: #eff9f5 !important;
 }
 </style>

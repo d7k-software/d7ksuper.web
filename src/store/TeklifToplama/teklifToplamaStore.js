@@ -7,10 +7,38 @@ export default {
     vade: [],
     contacts: [],
     allAdress: [],
-    evrak: null,
+    evrak: "",
     teklifList: [],
+    hammaddeList: [],
+    gk1List: [],
+    gk2List: [],
+    gk3List: [],
+    gk4List: [],
+    gk5List: [],
+    gk6List: [],
   },
   mutations: {
+    setGk6List(state, payload) {
+      state.gk6List = payload;
+    },
+    setGk5List(state, payload) {
+      state.gk5List = payload;
+    },
+    setGk4List(state, payload) {
+      state.gk4List = payload;
+    },
+    setGk3List(state, payload) {
+      state.gk3List = payload;
+    },
+    setGk2List(state, payload) {
+      state.gk2List = payload;
+    },
+    setGk1List(state, payload) {
+      state.gk1List = payload;
+    },
+    setEvrakNo(state, payload) {
+      state.evrak = payload;
+    },
     setTeklifList(state, payload) {
       state.teklifList = payload;
     },
@@ -38,6 +66,17 @@ export default {
     pushCustomer(state, payload) {
       state.customers.push(payload);
     },
+    setHammaddeList(state, payload) {
+      state.hammaddeList = payload;
+    },
+    resetAllGkList(state) {
+      state.gk1List = [];
+      state.gk2List = [];
+      state.gk3List = [];
+      state.gk4List = [];
+      state.gk5List = [];
+      state.gk6List = [];
+    },
   },
   getters: {
     getCustomers(state) {
@@ -54,6 +93,13 @@ export default {
     getAllAdress: (state) => state.allAdress,
     getEvrak: (state) => state.evrak,
     getTeklifList: (state) => state.teklifList,
+    getHammaddeList: (state) => state.hammaddeList,
+    getGk1List: (state) => state.gk1List,
+    getGk2List: (state) => state.gk2List,
+    getGk3List: (state) => state.gk3List,
+    getGk4List: (state) => state.gk4List,
+    getGk5List: (state) => state.gk5List,
+    getGk6List: (state) => state.gk6List,
   },
   actions: {
     async fetchTeklif({ commit }, payload) {
@@ -134,11 +180,32 @@ export default {
         JsonParams: JSON.stringify(payload),
         MacroKey: "TeklifToplamaMaliyetlendirmeKaydet",
       };
-      await fetchAx
-        .post("Com/RunMacroWithAuth", request)
-        .then(async (response) => {
-          if (response.status == 200) {
-            if (response.data.succeeded == false) {
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("Com/RunMacroWithAuth", request)
+          .then(async (response) => {
+            if (response.status == 200) {
+              if (response.data.succeeded == false) {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              } else {
+                let success = {
+                  color: "success",
+                  text: "İşlem Başarılı...",
+                  position: "bottom-center",
+                };
+                commit("setEvrak", JSON.parse(response.data.data).data.trim());
+                resolve({
+                  success: success,
+                  data: payload,
+                });
+              }
+            } else {
               let error = {
                 color: "danger",
                 title: "Api Hatası",
@@ -146,28 +213,9 @@ export default {
                 position: "top-center",
               };
               reject(error);
-            } else {
-              let success = {
-                color: "success",
-                text: "İşlem Başarılı...",
-                position: "bottom-center",
-              };
-              commit("setEvrak", JSON.parse(response.data.data).data.trim());
-              resolve({
-                success: success,
-                data: payload,
-              });
             }
-          } else {
-            let error = {
-              color: "danger",
-              title: "Api Hatası",
-              text: response.data.message,
-              position: "top-center",
-            };
-            reject(error);
-          }
-        });
+          });
+      });
     },
     async paraBirimleriniGetir({ commit }) {
       let kriterler = {
@@ -198,6 +246,26 @@ export default {
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async fetchCustomerWithCode({ commit }, code) {
+      let kriterler = {
+        queryKey: "TeklifCarikodAdSource",
+        metin1: code,
+      };
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            console.log("data :>> ", data);
+            commit("setCustomers", data);
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
     },
     async fetchGetCustomers({ commit }, payload) {
       let kriterler = {
@@ -389,7 +457,6 @@ export default {
       });
     },
     async addAdress({ dispatch }, payload) {
-      console.log(payload);
       const { adres, ad, kod } = payload;
       var jsonmodel = {
         AD: ad,
@@ -422,6 +489,54 @@ export default {
       if (response.status == 200) {
         commit("setAllAdress", JSON.parse(response.data.data.dataJson));
       }
+    },
+    async fetchHammadde({ commit }, payload) {
+      let kriterler = {
+        queryKey: "TeklifModuluHammaddeSecim0",
+      };
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            console.log("data :>> ", data);
+            commit("setHammaddeList", data);
+            // resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
+    },
+    async fetchGk1({ commit }, payload) {
+      let kriterler = {
+        queryKey: "TeklifModuluHammaddeSecim" + payload.sorgu,
+        metin1: payload.evrakNo,
+      };
+      // Dinami k olarak metin2, metin3, vb. alanlarını ekleme
+      console.log("payload :>> ", payload);
+      const gkKeys = ["gk1", "gk2", "gk3", "gk4", "gk5"];
+      gkKeys.forEach((key, index) => {
+        if (payload[key] || payload[key] == "") {
+          kriterler[`metin${index + 2}`] = payload[key];
+        }
+      });
+
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            console.log("data :>> ", data);
+            commit("setGk" + payload.sorgu + "List", data);
+            // resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
     },
   },
 };

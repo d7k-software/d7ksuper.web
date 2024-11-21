@@ -59,7 +59,6 @@ export default {
       state.projectRows = payload;
     },
     addProject(state, payload) {
-      console.log("payload :>> ", payload);
       state.project.push(payload);
     },
   },
