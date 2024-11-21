@@ -2682,6 +2682,26 @@
               caption="Birim"
               :allow-editing="false"
             />
+            <DxColumn
+              data-field="LOCATION1"
+              caption="Lokasyon1"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="LOCATION2"
+              caption="Lokasyon2"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="LOCATION3"
+              caption="Lokasyon3"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="LOCATION4"
+              caption="Lokasyon4"
+              :allow-editing="false"
+            />
           </DxDataGrid>
         </div>
       </div>
