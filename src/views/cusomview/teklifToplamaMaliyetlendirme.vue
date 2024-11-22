@@ -292,7 +292,7 @@
                     <div class="text-danger w-full mt-4 pr-4" style="text-align: right;">{{ validateErrors.design }}
                     </div>
                     <div class="mt-8">
-                      <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="goTabForm(tab)">
+                      <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="goTabForm()">
                         Müşteri İletişim Bilgileri
                       </vs-button>
                     </div>
@@ -392,13 +392,41 @@
           </div>
         </vs-tab>
         <vs-tab label="Hammadde Bilgileri">
-          <div class="w-full flex justify-between items-center mt-12">
+          <div class="w-8/12 flex justify-between mt-12 justify-self-center">
             <div class="w-3/12">
-              <div class="flex w-full" style="min-height: 150px;">
-                <span class="material-icons text-gray-400 text-xl mr-2">add_box</span>
+              <div class="flex w-full flex-col addDiv mb-2" @click="addHammadde">
+                <span class="material-icons" style="color: rgba(var(--vs-primary), 1);font-size:30px">add_box</span>
+                Hammadde Ekle
               </div>
+              <div class="flex w-full flex-col addDiv mb-2" v-for="index in hammaddeCount" style="position: relative;">
+                <span class="material-icons" @click="hammaddeDec(index - 1)"
+                  style="right: 5px;top: 5px;position: absolute;color: #ff0000b5;font-size: 20px;">close</span>
+                <div v-if="hammaddeRow[index - 1]" class="flex flex-col" style="font-size: 12px; padding: 25px 10px;">
+                  <span>
+                    {{ getHammaddeName(hammaddeRow[index - 1].type)
+                    }}
+                  </span>
+                  <span>
+                    {{ hammaddeRow[index - 1].gk1 }}
+                  </span><span>
+                    {{ hammaddeRow[index - 1].gk2 }}
+                  </span><span>
+                    {{ hammaddeRow[index - 1].gk3 }}
+                  </span><span>
+                    {{ hammaddeRow[index - 1].gk4 }}
+                  </span><span>
+                    {{ hammaddeRow[index - 1].gk5 }}
+                  </span><span>
+                    {{ hammaddeRow[index - 1].gk6 }}
+                  </span>
+                </div>
+                <div v-else>
+                  <span>Yeni</span>
+                </div>
+              </div>
+
             </div>
-            <div class="flex flex-col w-7/12">
+            <div class="flex flex-col w-7/12" v-if="hammaddeCount > 0 && hammaddeVisible">
               <vs-button class="w-full mb-8" color="danger" type="gradient" @click="resetGkList">Temizle</vs-button>
               <vs-select autocomplete :class="{ 'hammadde': hammadde.type }" class="w-full  mb-4" label="Hammadde"
                 v-model="hammadde.type" :disabled="hammadde.type">
@@ -428,7 +456,17 @@
                 v-if="getGk6List.length > 0 && getGk6List[0].KOD !== ''" :disabled="hammadde.gk6">
                 <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in getGk6List" />
               </vs-select>
+              <vs-button v-if="canSave()" @click="addHammaddeRow()">Kaydet</vs-button>
             </div>
+          </div>
+          <div class="w-full flex justify-between">
+            <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="goTabForm()">
+              Etiket Bilgileri
+            </vs-button>
+            <vs-button icon-pack="feather" icon="icon-arrow-right" color="dark" @click="saveHammadde()"
+              v-if="hammaddeRow.length > 0">
+              İleri
+            </vs-button>
           </div>
         </vs-tab>
       </vs-tabs>
@@ -505,7 +543,10 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
-      hammaddeCount: 0,
+      hammaddeKodList: [],
+      hammaddeVisible: true,
+      hammaddeRow: [],
+      hammaddeCount: 1,
       hammadde: {
         type: null,
         gk1: null,
@@ -515,7 +556,6 @@ export default {
         gk5: null,
         gk6: null,
       },
-      tab: null,
       customerFormWizard: 0,
       tagInfoFormWizard: 0,
       multiply: [],
@@ -615,21 +655,64 @@ export default {
     }
   },
   methods: {
+    getHammaddeName(kod) {
+      return this.getHammaddeList.find((hammadde) => {
+        return hammadde.KOD == kod
+      }).AD
+    },
+    async addHammaddeRow() {
+      await this.$store.dispatch("teklifToplamaStore/saveHammadde", { ...this.hammadde }).then((response) => {
+        this.hammaddeKodList.push(response[0])
+        this.hammaddeRow.push({ ...this.hammadde })
+        this.resetGkList()
+        this.hammaddeVisible = false
+        this.$vs.notify({
+          color: "success",
+          text: "İşlem Başarılı...",
+          position: "bottom-center",
+        })
+      }).catch(() => {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata",
+          text: "Hata",
+          position: "top-center",
+        })
+      })
+
+    },
+    hammaddeDec(index) {
+      this.hammaddeCount--
+      this.hammaddeVisible = false
+      this.hammaddeRow.splice(index, 1)
+      this.hammaddeKodList.splice(index, 1)
+    },
+    canSave() {
+      if (this.hammadde.type !== null && this.hammadde.gk1 !== null && this.hammadde.gk2 !== null && this.hammadde.gk3 !== null && this.hammadde.gk4 !== null && this.hammadde.gk5 !== null && this.hammadde.gk6 !== null) {
+        return true
+      }
+    },
+    addHammadde() {
+      console.log('this.hammaddeCount :>> ', this.hammaddeCount);
+      console.log('this.hammaddeRow.length ', this.hammaddeRow.length);
+      if (this.hammaddeCount == 0 || this.hammaddeCount == (this.hammaddeRow.length)) {
+        this.hammaddeCount++
+        this.resetGkList()
+        this.hammaddeVisible = true
+      }
+    },
     resetGkList() {
       this.$store.commit("teklifToplamaStore/resetAllGkList")
-      this.hammadde = {
-        type: null,
-        gk1: null,
-        gk2: null,
-        gk3: null,
-        gk4: null,
-        gk5: null,
-        gk6: null,
-      };
+      this.hammadde.type = null;
+      this.hammadde.gk1 = null;
+      this.hammadde.gk2 = null;
+      this.hammadde.gk3 = null;
+      this.hammadde.gk4 = null;
+      this.hammadde.gk5 = null;
+      this.hammadde.gk6 = null;
     },
     newOffer() {
       this.activeTab = 1
-      console.log('this.$refs :>> ', this.$refs);
       setTimeout(() => {
         this.$refs.customerInfo.reset()
       }, 300);
@@ -987,11 +1070,13 @@ export default {
                   this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType, SATIRLAR: this.multiply })
                   this.validateErrors = {}
                   resolve(true)
+                  this.activeTab = 3
                 }
               } else {
                 this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType })
                 this.validateErrors = {}
                 resolve(true);
+                this.activeTab = 3
               }
             } else {
               this.validateErrors = { printType: "Lütfen Adet Giriniz" }
@@ -1002,6 +1087,7 @@ export default {
             this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '3-0', EVRAKNO: this.getEvrak, ETIKETBASKIMONTAJ: this.selectedLabel.printType })
             this.validateErrors = {}
             resolve(true);
+            this.activeTab = 3
           }
         } else {
           this.validateErrors = { printType: "Lütfen baskı montaj tipini seçiniz." }
@@ -1180,6 +1266,8 @@ export default {
 
 .vs-tabs--li:not(:first-child) button.vs-tabs--btn {
   pointer-events: none;
+  user-select: none;
+  cursor: not-allowed;
 }
 
 .vs-select--icon-clear {
@@ -1233,5 +1321,19 @@ export default {
 .teklifItem:hover {
   scale: 1.02;
   background-color: #eff9f5 !important;
+}
+
+.addDiv {
+  /* box-shadow: inset 0 0 14px #789f77; */
+  display: flex;
+  min-height: 100px;
+  background-color: #cecfcc59;
+  border-radius: 10px;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none
 }
 </style>

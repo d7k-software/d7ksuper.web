@@ -538,5 +538,33 @@ export default {
           });
       });
     },
+    async saveHammadde({ commit }, payload) {
+      console.log("payload", payload);
+      let kriterler = {
+        queryKey: "TeklifModuluHammaddeSecimSonuc",
+        metin1: payload.type,
+        metin2: payload.gk1,
+        metin3: payload.gk2,
+        metin4: payload.gk3,
+        metin5: payload.gk4,
+        metin6: payload.gk5,
+        metin7: payload.gk6,
+      };
+
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            console.log("data :>> ", data);
+            // commit("setGk" + payload.sorgu + "List", data);
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
+    },
   },
 };
