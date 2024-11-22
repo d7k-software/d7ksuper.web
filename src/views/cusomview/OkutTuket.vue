@@ -6539,11 +6539,17 @@ export default {
         ).toFixed(3);
       }
 
+      // RAF_OMRU değerini al LOGO da ay cinsinden yazılıyor 0.25 ay veya 3 ay gibi
       this.uretimBildir.rafomur = this.seciliSatir.RAF_OMRU;
       this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
-      this.uretimBildir.sktDate.setMonth(
-        this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
+
+      // Ayları gün bazında hesaplayarak ekle
+      const daysToAdd = this.uretimBildir.rafomur * 30.4375; // Ortalama bir ayın gün sayısı
+      this.uretimBildir.sktDate.setDate(
+        this.uretimBildir.sktDate.getDate() + daysToAdd
       );
+
+      // console.log("sktDate güncellenmiş: ", this.uretimBildir.sktDate);
 
       // this.uretimBildir.sktDate = new Date(
       //   this.uretimBildir.urtDate.getTime() +
