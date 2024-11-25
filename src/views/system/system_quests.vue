@@ -4,13 +4,17 @@
       <div class="vx-row">
         <div class="vx-col w-full lg:w-10/12"></div>
         <div class="vx-col w-full lg:w-1/12">
-          <vs-button class="w-full" color="success" @click="getRecord()">Listele</vs-button>
+          <vs-button class="w-full" color="success" @click="getRecord()"
+            >Listele</vs-button
+          >
         </div>
         <div class="vx-col w-full lg:w-1/12">
-          <vs-button class="w-full" color="danger" @click="newJob()">Yeni Görev</vs-button>
+          <vs-button class="w-full" color="danger" @click="newJob()"
+            >Yeni Görev</vs-button
+          >
         </div>
       </div>
-      <div class="vx-row" style="margin-top:10px">
+      <div class="vx-row" style="margin-top: 10px">
         <div class="vx-col w-full">
           <DxDataGrid
             :show-borders="true"
@@ -42,13 +46,25 @@
             <DxColumn data-field="name" caption="Görev Adı" />
 
             <DxColumn data-field="workType" caption="Zaman Tipi">
-              <DxLookup :data-source="workTypes" value-expr="id" display-expr="text" />
+              <DxLookup
+                :data-source="workTypes"
+                value-expr="id"
+                display-expr="text"
+              />
             </DxColumn>
             <DxColumn data-field="dutyType" caption="İşlem Tipi">
-              <DxLookup :data-source="dutyTypes" value-expr="id" display-expr="text" />
+              <DxLookup
+                :data-source="dutyTypes"
+                value-expr="id"
+                display-expr="text"
+              />
             </DxColumn>
             <DxColumn data-field="specialType" caption="Özel İşlem/Zaman Tipi">
-              <DxLookup :data-source="specialTypes" value-expr="id" display-expr="text" />
+              <DxLookup
+                :data-source="specialTypes"
+                value-expr="id"
+                display-expr="text"
+              />
             </DxColumn>
 
             <DxColumn data-field="sorguKey" caption="Sorgu Anahtarı" />
@@ -56,31 +72,70 @@
             <DxColumn data-field="raporKey" caption="Rapor Anahtarı" />
 
             <DxColumn data-field="customerId" caption="Müşteri">
-              <DxLookup :data-source="customers" value-expr="id" display-expr="caption" />
+              <DxLookup
+                :data-source="customers"
+                value-expr="id"
+                display-expr="caption"
+              />
             </DxColumn>
 
             <DxColumn data-field="companyId" caption="Firma">
-              <DxLookup :data-source="companies" value-expr="id" display-expr="caption" />
+              <DxLookup
+                :data-source="companies"
+                value-expr="id"
+                display-expr="caption"
+              />
             </DxColumn>
 
             <DxColumn data-field="userId" caption="Kullanıcı">
-              <DxLookup :data-source="users" value-expr="id" display-expr="email" />
+              <DxLookup
+                :data-source="users"
+                value-expr="id"
+                display-expr="email"
+              />
             </DxColumn>
 
-            <DxColumn data-field="specialTypeWork" caption="Özel İşlem/Zaman Parametresi">
-              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+            <DxColumn
+              data-field="specialTypeWork"
+              caption="Özel İşlem/Zaman Parametresi"
+            >
+              <DxFormItem
+                :col-span="1"
+                :editor-options="{ height: 100 }"
+                editor-type="dxTextArea"
+              />
             </DxColumn>
 
-            <DxColumn data-field="emailParams" caption="Email Ayarları" :visible="false">
-              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+            <DxColumn
+              data-field="emailParams"
+              caption="Email Ayarları"
+              :visible="false"
+            >
+              <DxFormItem
+                :col-span="1"
+                :editor-options="{ height: 100 }"
+                editor-type="dxTextArea"
+              />
             </DxColumn>
 
-            <DxColumn data-field="sorguParams" caption="Sorgu Ayarları" :visible="false">
-              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+            <DxColumn
+              data-field="sorguParams"
+              caption="Sorgu Ayarları"
+              :visible="false"
+            >
+              <DxFormItem
+                :col-span="1"
+                :editor-options="{ height: 100 }"
+                editor-type="dxTextArea"
+              />
             </DxColumn>
 
             <DxColumn data-field="description" caption="Açıklama">
-              <DxFormItem :col-span="1" :editor-options="{ height: 100 }" editor-type="dxTextArea" />
+              <DxFormItem
+                :col-span="1"
+                :editor-options="{ height: 100 }"
+                editor-type="dxTextArea"
+              />
             </DxColumn>
             <DxFilterRow :visible="true" />
             <DxHeaderFilter :visible="true" />
@@ -153,12 +208,16 @@
     <vs-popup fullscreen title="Yeni Görev Ekle" :active.sync="addJobPopup">
       <div class="vx-row w-full">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Görev Adı *Zorunlu Alan</label>
+          <label style="color: red">Görev Adı *Zorunlu Alan</label>
           <vs-input v-model="insertRequest.name" class="w-full" />
         </div>
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Zaman Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="insertRequest.workType">
+          <label style="color: red">Zaman Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="insertRequest.workType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -168,10 +227,14 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">İşlem Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="insertRequest.dutyType">
+          <label style="color: red">İşlem Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="insertRequest.dutyType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -181,8 +244,12 @@
           </vs-select>
         </div>
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Özel İşlem Zaman Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="insertRequest.specialType">
+          <label style="color: red">Özel İşlem Zaman Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="insertRequest.specialType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -192,7 +259,7 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-4/12">
           <vs-input
             label="Sorgu Anahtarı"
@@ -218,10 +285,14 @@
           />
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-4/12">
-          <label style="color:red">Müşteriler *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="insertRequest.customerId">
+          <label style="color: red">Müşteriler *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="insertRequest.customerId"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -261,9 +332,11 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Özel işlem ve Zaman Parametreleri *Zorunlu Alan</label>
+          <label style="color: red"
+            >Özel işlem ve Zaman Parametreleri *Zorunlu Alan</label
+          >
           <vs-textarea v-model="insertRequest.specialTypeWork" height="100px" />
         </div>
         <div class="vx-col lg:w-6/12">
@@ -271,7 +344,7 @@
           <vs-textarea v-model="insertRequest.emailParams" height="100px" />
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
           <label>Sorgu Parametreleri</label>
           <vs-textarea v-model="insertRequest.sorguParams" height="100px" />
@@ -282,21 +355,27 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin-top:100px">
+      <div class="vx-row" style="margin-top: 100px">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" @click="newRecord()">Ekle</vs-button>
+          <vs-button class="w-full" color="success" @click="newRecord()"
+            >Ekle</vs-button
+          >
         </div>
       </div>
     </vs-popup>
     <vs-popup fullscreen title="Görev Güncelle" :active.sync="updateJobPopup">
       <div class="vx-row w-full">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Görev Adı *Zorunlu Alan</label>
+          <label style="color: red">Görev Adı *Zorunlu Alan</label>
           <vs-input v-model="updateRequest.name" class="w-full" />
         </div>
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Zaman Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="updateRequest.workType">
+          <label style="color: red">Zaman Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="updateRequest.workType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -306,10 +385,14 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">İşlem Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="updateRequest.dutyType">
+          <label style="color: red">İşlem Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="updateRequest.dutyType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -319,8 +402,12 @@
           </vs-select>
         </div>
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Özel İşlem Zaman Tipi *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="updateRequest.specialType">
+          <label style="color: red">Özel İşlem Zaman Tipi *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="updateRequest.specialType"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -330,7 +417,7 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-4/12">
           <vs-input
             label="Sorgu Anahtarı"
@@ -356,10 +443,14 @@
           />
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-4/12">
-          <label style="color:red">Müşteriler *Zorunlu Alan</label>
-          <vs-select autocomplete class="selectExample w-full" v-model="updateRequest.customerId">
+          <label style="color: red">Müşteriler *Zorunlu Alan</label>
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            v-model="updateRequest.customerId"
+          >
             <vs-select-item
               :key="index"
               :value="item.id"
@@ -399,9 +490,11 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
-          <label style="color:red">Özel işlem ve Zaman Parametreleri *Zorunlu Alan</label>
+          <label style="color: red"
+            >Özel işlem ve Zaman Parametreleri *Zorunlu Alan</label
+          >
           <vs-textarea v-model="updateRequest.specialTypeWork" height="100px" />
         </div>
         <div class="vx-col lg:w-6/12">
@@ -409,7 +502,7 @@
           <vs-textarea v-model="updateRequest.emailParams" height="100px" />
         </div>
       </div>
-      <div class="vx-row w-full" style="margin-top:15px">
+      <div class="vx-row w-full" style="margin-top: 15px">
         <div class="vx-col lg:w-6/12">
           <label>Sorgu Parametreleri</label>
           <vs-textarea v-model="updateRequest.sorguParams" height="100px" />
@@ -420,13 +513,20 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin-top:100px">
+      <div class="vx-row" style="margin-top: 100px">
         <div class="vx-col w-full">
-          <vs-button class="w-full" color="success" @click="editRecord()">Güncelle</vs-button>
+          <vs-button class="w-full" color="success" @click="editRecord()"
+            >Güncelle</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="deleteJobPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="deleteJobPopup"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Zamanlanmış Görevi Silmek İstediğinize Emin misiniz ?</b>
@@ -435,10 +535,22 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="removeRecord()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="removeRecord()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -455,7 +567,7 @@ import {
   DxEditing,
   DxFilterRow,
   DxHeaderFilter,
-  DxLookup
+  DxLookup,
 } from "devextreme-vue/data-grid";
 
 import "devextreme-vue/text-area";
@@ -482,7 +594,7 @@ export default {
     DxLookup,
     notify,
     DataSource,
-    ArrayStore
+    ArrayStore,
   },
   data() {
     return {
@@ -490,15 +602,15 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       workTypes: [
         { id: 0, text: "Saatlik" },
         { id: 1, text: "Günlük" },
         { id: 2, text: "Haftalık" },
         { id: 3, text: "Aylık" },
-        { id: 4, text: "Özel" }
+        { id: 4, text: "Özel" },
       ],
       dutyTypes: [
         { id: 0, text: "Sorgu Çek Kaydet" },
@@ -512,7 +624,7 @@ export default {
         { id: 10, text: "Makro Çalıştırma" },
         {
           id: 11,
-          text: "Sorgu Calistir Data Varsa Mail Grubuna Bildirim Gönder"
+          text: "Sorgu Calistir Data Varsa Mail Grubuna Bildirim Gönder",
         },
         { id: 12, text: "Sorgudan Sorgu Oluştur" },
         { id: 13, text: "Sorgu Json Özel Tabloya Kaydet" },
@@ -520,16 +632,17 @@ export default {
         { id: 15, text: "Dosya Yolunu İndirme Linki Gönder" },
         {
           id: 16,
-          text: "Sorgu Calistir Data Varsa Datadaki Maile Bildirim Gönder"
+          text: "Sorgu Calistir Data Varsa Datadaki Maile Bildirim Gönder",
         },
         { id: 17, text: "Sorgu Calistir Makroya Gonder" },
         { id: 18, text: "İçerde Uygulama Çalıştır" },
-        { id: 19, text: "Sorgu Çek Sonucunu Apiye Gonder" }
+        { id: 19, text: "Sorgu Çek Sonucunu Apiye Gonder" },
+        { id: 20, text: "Sorgu Çalıştır" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
         { id: 1, text: "Çalış Dur" },
-        { id: 2, text: "Gecikmeli Çalış" }
+        { id: 2, text: "Gecikmeli Çalış" },
       ],
       insertRequest: {
         name: "",
@@ -545,7 +658,7 @@ export default {
         specialTypeWork: "",
         emailParams: "",
         sorguParams: "",
-        description: ""
+        description: "",
       },
       updateRequest: {
         id: 0,
@@ -562,7 +675,7 @@ export default {
         specialTypeWork: "",
         emailParams: "",
         sorguParams: "",
-        description: ""
+        description: "",
       },
       selectedRow: "",
       addJobPopup: false,
@@ -571,12 +684,12 @@ export default {
       customers: [],
       companies: [],
       users: [],
-      pageSizes: [50, 100, 200, "all"]
+      pageSizes: [50, 100, 200, "all"],
     };
   },
   metaInfo() {
     return {
-      title: "Zamanlanmış Görevler"
+      title: "Zamanlanmış Görevler",
     };
   },
   methods: {
@@ -585,7 +698,7 @@ export default {
 
       let runRequest = {
         name: this.selectedRow.name,
-        id: this.selectedRow.id
+        id: this.selectedRow.id,
       };
       var token = localStorage.getItem("UserToken");
       axios
@@ -595,28 +708,28 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-            }
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
           }
         )
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "İşlem Başarılı",
               text: "Zamanlanmış Görev Çalıştırıldı..",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hatalı İşlem",
             text: error.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -643,7 +756,7 @@ export default {
           title: "Hata!",
           text: "Görev Adı Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -652,7 +765,7 @@ export default {
           title: "Hata!",
           text: "Zaman Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -661,7 +774,7 @@ export default {
           title: "Hata!",
           text: "İşlem Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -670,7 +783,7 @@ export default {
           title: "Hata!",
           text: "Özel İşlem Zaman Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -682,7 +795,7 @@ export default {
           title: "Hata!",
           text: "Müşteri Seçimi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -691,7 +804,7 @@ export default {
           title: "Hata!",
           text: "Özel İşlem/Zaman Parametresi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -711,7 +824,7 @@ export default {
         specialTypeWork: satir.specialTypeWork,
         emailParams: satir.emailParams == "" ? " " : satir.emailParams,
         sorguParams: satir.sorguParams == "" ? " " : satir.sorguParams,
-        description: satir.description == "" ? " " : satir.description
+        description: satir.description == "" ? " " : satir.description,
       };
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
@@ -722,30 +835,30 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-            }
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
           }
         )
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "İşlem Başarılı",
               text: "Zamanlanmış Görev Tanımlandı",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.addJobPopup = false;
             this.getRecord();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hatalı İşlem",
             text: error.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -774,7 +887,7 @@ export default {
           title: "Hata!",
           text: "Görev Adı Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -783,7 +896,7 @@ export default {
           title: "Hata!",
           text: "Zaman Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -792,7 +905,7 @@ export default {
           title: "Hata!",
           text: "İşlem Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -801,7 +914,7 @@ export default {
           title: "Hata!",
           text: "Özel İşlem Zaman Tipi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -813,7 +926,7 @@ export default {
           title: "Hata!",
           text: "Müşteri Seçimi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -822,7 +935,7 @@ export default {
           title: "Hata!",
           text: "Özel İşlem/Zaman Parametresi Boş Olamaz !",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
         return;
       }
@@ -860,7 +973,7 @@ export default {
         description:
           this.updateRequest.description == ""
             ? " "
-            : this.updateRequest.description
+            : this.updateRequest.description,
       };
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
@@ -871,30 +984,30 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-            }
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
           }
         )
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "İşlem Başarılı",
               text: "Zamanlanmış Görev Tanımlandı",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.updateJobPopup = false;
             this.getRecord();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hatalı İşlem",
             text: error.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -902,8 +1015,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
@@ -914,14 +1027,14 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-            }
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
           }
         )
-        .then(response => {
+        .then((response) => {
           var satirlar = response.data.data;
 
-          satirlar.forEach(or => {
+          satirlar.forEach((or) => {
             this.dataSource
               .store()
               .insert(or)
@@ -929,7 +1042,7 @@ export default {
           });
           this.$vs.loading.close();
         })
-        .catch(error => {
+        .catch((error) => {
           console.log(error);
           this.$vs.loading.close();
         });
@@ -949,30 +1062,30 @@ export default {
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-            }
+              ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+            },
           }
         )
-        .then(response => {
+        .then((response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             this.$vs.notify({
               title: "İşlem Başarılı",
               text: "Zamanlanmış Görev Tanımlandı",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.deleteJobPopup = false;
             this.getRecord();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hatalı İşlem",
             text: error.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -997,7 +1110,7 @@ export default {
     },
     closePopup() {
       this.deleteJobPopup = false;
-    }
+    },
   },
   async created() {
     this.customers = await services.get("Customer/GetCustomers", this);
@@ -1022,7 +1135,7 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  }
+  },
 };
 </script>
 
