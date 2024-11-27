@@ -55,6 +55,7 @@ export default {
     selectedTicket: {},
     count: 0,
     isAgent: false,
+    customerDesc: null,
   },
   mutations: {
     setMiniAuth(state, payload) {
@@ -212,8 +213,12 @@ export default {
     addOneUserId(state, payload) {
       state.userIdList.push(payload.toString());
     },
+    setCustomerDesc(state, payload) {
+      state.customerDesc = payload;
+    },
   },
   getters: {
+    getCustomer: (state) => state.customerDesc,
     getMyUser: (state) => state.myUser,
     getTicketList(state) {
       return state.ticketList

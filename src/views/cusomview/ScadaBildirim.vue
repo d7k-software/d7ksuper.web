@@ -334,7 +334,7 @@
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
-                        {{ new Intl.NumberFormat("tr-TR").format(productionQuantity) }}
+                        <div v-html="formattedJobOrder"></div>
                       </div>
                     </div>
                   </td>
@@ -345,7 +345,8 @@
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
-                        {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }}
+                        <!-- {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }} -->
+                        <div v-html="formattedUnitsProduced"></div>
                       </div>
 
                     </div>
@@ -357,11 +358,13 @@
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
                         style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
-                        {{
+                        <!-- {{
                           new Intl.NumberFormat("tr-TR").format(
                             productionQuantity - getUnitsProduced
                           )
-                        }}
+                        }} -->
+                        <div v-html="formattedBakiye"></div>
+
                       </div>
                     </div>
                   </td>
@@ -420,9 +423,9 @@
         <!-- Anlık Bildirimler -->
         <div class="flex w-1/2">
           <div class="flex w-6/12 flex-col" style="flex: 1 1 50%; min-width: min-content">
-            <div class="flex w-full px-2 items-center justify-center flex-col">
+            <div class="flex w-full px-2 items-center justify-center flex-col h-full">
               <!-- Time iconları -->
-              <div class="flex gap-x-2" style="overflow: visible">
+              <div class="flex gap-x-2 h-full" style="overflow: visible">
                 <!-- Anlık Duruş Süresi -->
                 <div class="flex w-1/4 flex-col justify-start">
                   <div class="flex flex-col h-full justify-between p-2" style="
@@ -927,6 +930,40 @@ export default {
     this.$store.dispatch("signalRStore/stopListeningPlc");
   },
   computed: {
+    formattedBakiye() {
+      const jobOrder = this.getJobOrder[0];
+      const production = new Intl.NumberFormat("tr-TR").format(
+        this.productionQuantity - this.getUnitsProduced
+      )
+
+      if (jobOrder.CARPAN_MIKTAR > 0) {
+        const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
+        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpBakiye} ${jobOrder.ERP_BIRIM}`;
+      } else {
+        return `${production} ${jobOrder.SCADA_BIRIM}`;
+      }
+    },
+    formattedUnitsProduced() {
+      const jobOrder = this.getJobOrder[0];
+      const production = new Intl.NumberFormat("tr-TR").format(this.getUnitsProduced)
+
+      if (jobOrder.CARPAN_MIKTAR > 0) {
+        const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
+        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpUnit} ${jobOrder.ERP_BIRIM}`;
+      } else {
+        return `${production} ${jobOrder.SCADA_BIRIM}`;
+      }
+    },
+    formattedJobOrder() {
+      const jobOrder = this.getJobOrder[0];
+      const production = new Intl.NumberFormat("tr-TR").format(this.productionQuantity);
+
+      if (jobOrder.CARPAN_MIKTAR > 0) {
+        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${jobOrder.ERP_MIKTAR} ${jobOrder.ERP_BIRIM}`;
+      } else {
+        return `${production} ${jobOrder.SCADA_BIRIM}`;
+      }
+    },
     getShadowColor() {
       return (statu) => {
         if (statu == 'U') {
