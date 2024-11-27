@@ -368,6 +368,7 @@
     <kombine-satis-siparisi v-if="type == 0 && comp.key == 'KombineSatisSiparisi'" :comp="comp" />
     <scada-bildirim v-if="type == 0 && comp.key == 'ScadaBildirim'" :comp="comp" />
     <kullanici-takip-sistemi v-if="type == 0 && comp.key == 'D7KKullaniciTakipSistemi'" :comp="comp" />
+    <scada-rapor v-if="type == 0 && comp.key == 'ScadaRapor'" :comp="comp" />
     <musteri-analizi v-if="type == 0 && comp.key == 'MusteriAnalizi'" :comp="comp" />
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle v-if="type == 0 && comp.key == 'B2BKullanicilar'" :comp="comp" />
@@ -488,6 +489,10 @@ export default {
   components: {
     // D7K Sayfaları
     //
+    "scada-rapor": () =>
+      import(
+        /*webpackChunkName:"D7KKullaniciTakipSistemi"*/ "../cusomview/ScadaRapor.vue"
+      ),
     "kullanici-takip-sistemi": () =>
       import(
         /*webpackChunkName:"D7KKullaniciTakipSistemi"*/ "../cusomview/D7KKullaniciTakipSistemi.vue"

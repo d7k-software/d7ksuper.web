@@ -185,6 +185,7 @@ export default {
   async created() {
     var customerJson = await this.$http.get("v1/User/GetUserInfo");
     this.customer = customerJson.data;
+    this.$store.commit("signalRStore/setCustomerDesc", this.customer)
     if (this.$route.name == "finansHome") {
       this.paraBirimiGoster = true;
     } else {
