@@ -111,7 +111,7 @@
               <td rowspan="7" class="cellStyle" style="
                   color: white;
                   font-weight: 600;
-                  background: rgb(85 116 36);
+                  background: #38b000;
                 ">
                 <div class="w-full flex justify-center items-center">
                   <div class="vertical-text">Planlı Duruş</div>
@@ -247,7 +247,7 @@
         </div>
       </div>
       <div class="w-full px-8">
-        <table class="w-full">
+        <table class="w-full mb-2">
           <tbody>
             <tr>
               <td></td>
@@ -379,8 +379,11 @@
             </tr>
           </tbody>
         </table>
-        <vue-apex-charts type="bar" height="350" :options="monthGraph.chartOptions"
-          :series="monthGraph.series"></vue-apex-charts>
+        <div style="background-color: rgb(251, 251, 251);">
+
+          <vue-apex-charts type="bar" height="350" :options="monthGraph.chartOptions"
+            :series="monthGraph.series"></vue-apex-charts>
+        </div>
       </div>
     </div>
   </div>
@@ -449,7 +452,7 @@ export default {
             gradient: {
               shade: "dark",
               type: "vertical",
-              gradientToColors: ["#133591"],
+              gradientToColors: ["#1b9113"],
               stops: [0, 100],
             },
           },
@@ -683,7 +686,7 @@ export default {
               horizontal: true,
             },
           },
-          colors: ["#557424"],
+          colors: ["#20E647"],
           dataLabels: {
             enabled: true,
             style: {
@@ -721,7 +724,7 @@ export default {
 
         series: [{
           name: 'OEE',
-          data: [44, 55, 57, 56, 61, 58, 63, 60, 66, 88, 99, 78]
+          data: [44, 55.55, 57, 56, 61, 58, 63, 60, 66, 88, 99, 78]
         }, {
           name: 'Kullanılabilirlik',
           data: [76, 85, 101, 98, 87, 105, 91, 114, 94, 58, 45, 21]
@@ -772,6 +775,8 @@ export default {
           fill: {
             opacity: 1
           },
+          colors: ['#C15146', '#FEBE2A', '#03BDAE', '#0277BD']
+          ,
           tooltip: {
             y: {
               formatter: function (val) {
@@ -796,7 +801,7 @@ export default {
       try {
         // İlk div'i canvas'a render et
         const canvas1 = await html2canvas(content1, {
-          scale: 3,
+          scale: 1,
           useCORS: true,
           logging: true,
         });
@@ -817,7 +822,7 @@ export default {
 
         // İkinci div'i canvas'a render et
         const canvas2 = await html2canvas(content2, {
-          scale: 3,
+          scale: 1,
           useCORS: true,
           logging: true,
         });
@@ -972,7 +977,6 @@ export default {
 .rightScreen {
   font-size: 15px;
   padding: 0px 10px;
-  box-shadow: 0px 3px 11px 2px #5d9fb4;
   color: white;
   margin-bottom: 22px;
   background-color: #216e84;
