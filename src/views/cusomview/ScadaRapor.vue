@@ -19,7 +19,18 @@
           <span style="font-size:11px;font-weight: normal;"> Yazdırma Tarihi : 26.11.2024 </span>
         </div>
       </div>
+<<<<<<< Updated upstream
       <div class="flex flex-row mb-2 mx-8" style="background-color: #fbfbfb;">
+=======
+      <div class="w-full flex justify-between" style="font-size: 12px; color: black; font-weight: 700">
+        <span> Tarih : 26.11.2024 </span>
+        <span style="font-size: 16px">
+          {{ getCustomer.description }} Scada Raporu
+        </span>
+        <span> Yazdırma Tarihi : 26.11.2024 </span>
+      </div>
+      <div class="flex flex-row mb-2">
+>>>>>>> Stashed changes
         <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
           :options="oee.chartOptions" :series="oee.series"></vue-apex-charts>
         <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
@@ -46,6 +57,7 @@
                 <div class="spanStyle">Analizler</div>
               </td>
               <td>Toplam Çalışma Zamanı</td>
+<<<<<<< Updated upstream
               <td colspan="2" class="text-right brn">1,440</td>
               <td colspan="2" class="bln"></td>
             </tr>
@@ -106,12 +118,89 @@
             </tr>
             <tr>
               <td colspan="5" height="10" style="background-color: white; border-left: none"></td>
+=======
+
+              <td colspan="2">1,440</td>
+            </tr>
+            <tr>
+              <td>Planlı Duruşlar</td>
+
+              <td colspan="2">1,078</td>
+            </tr>
+            <tr>
+              <td>Plansız Duruşlar</td>
+
+              <td colspan="2">14</td>
+            </tr>
+            <tr>
+              <td>Toplam Duruş</td>
+              <td colspan="2">1,092</td>
+            </tr>
+            <tr>
+              <td>Net Çalışma Süresi</td>
+              <td colspan="2">348</td>
+            </tr>
+            <tr>
+              <td>Toplam Üretim</td>
+              <td colspan="2">49,908</td>
+            </tr>
+            <tr>
+              <td>Net Üretim</td>
+              <td colspan="2">49,908</td>
+            </tr>
+            <tr>
+              <td>Planlanan Üretim</td>
+              <td colspan="2">54,307</td>
+            </tr>
+            <tr>
+              <td>Kullanılabilirlik</td>
+              <td colspan="2">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 96,18 </span>
+                  <span> % </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Kalite</td>
+              <td colspan="2">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 100,00 </span>
+                  <span> % </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Performans</td>
+              <td colspan="2">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 91,90 </span>
+                  <span> % </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>OEE</td>
+              <td colspan="2">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 88,39 </span>
+                  <span> % </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="4" height="10" style="background-color: white; border-left: none"></td>
+>>>>>>> Stashed changes
             </tr>
             <tr>
               <td rowspan="7" class="cellStyle" style="
                   color: white;
                   font-weight: 600;
+<<<<<<< Updated upstream
                   background: #38b000;
+=======
+                  background: rgb(85 116 36);
+>>>>>>> Stashed changes
                 ">
                 <div class="w-full flex justify-center items-center">
                   <div class="vertical-text">Planlı Duruş</div>
@@ -121,6 +210,7 @@
             </tr>
             <tr class="greenPlanned">
               <td>Vardiya Yok</td>
+<<<<<<< Updated upstream
               <td class="text-right brn">3,17</td>
               <td class="bln">%</td>
               <td class="text-right brn">46</td>
@@ -169,6 +259,104 @@
                   font-weight: 600;
                   color: white;
                   background-color: #787676;
+=======
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 3,17 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 46 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr class="planned2">
+              <td>Hazırlık</td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 2,21 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 32 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr class="greenPlanned">
+              <td>Yemek Molası</td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 1,40 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 20 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr class="planned2">
+              <td>Bobin Değişimi</td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,19 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 16 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr class="greenPlanned">
+              <td>Ürün Değişimi</td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,31 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 5 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr class="planned2">
+              <td>Temizlik</td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,31 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td>
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 5 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="4" height="10" style="background-color: white; border-left: none"></td>
+            </tr>
+            <tr>
+              <td rowspan="7" class="cellStyle" style="
+                  font-weight: 600;
+                  color: white;
+                  background-color: #3f3f3f;
+>>>>>>> Stashed changes
                   height: 100px;
                 ">
                 <div class="w-full flex justify-center items-center">
@@ -178,6 +366,7 @@
               </td>
             </tr>
             <tr>
+<<<<<<< Updated upstream
               <td class="cell-gray">Bobin Kayması</td>
               <td class="cell-gray text-right brn">0,67</td>
               <td class="cell-gray bln">%</td>
@@ -204,11 +393,117 @@
               <td class="cell-gray bln">%</td>
               <td class="cell-gray text-right brn">4</td>
               <td class="cell-gray bln">dk</td>
+=======
+              <td style="background-color: #999999; color: white">
+                Bobin Kayması
+              </td>
+              <td style="background-color: #999999; color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,67 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: #999999; color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 10 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: rgb(123 123 123); color: white">
+                Kaşık Makine Arızası
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,29 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 4 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: rgb(123 123 123); color: white">
+                Kaşık Makine Arızası
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,29 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 4 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: rgb(123 123 123); color: white">
+                Kaşık Makine Arızası
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,29 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 4 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: rgb(123 123 123); color: white">
+                Kaşık Makine Arızası
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,29 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 4 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: rgb(123 123 123); color: white">
+                Kaşık Makine Arızası
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 0,29 </span>
+                  <span> % </span>
+                </div>
+              </td>
+              <td style="background-color: rgb(123 123 123); color: white">
+                <div class="flex w-full justify-between gap-x-1">
+                  <span> 4 </span>
+                  <span> dk </span>
+                </div>
+              </td>
+>>>>>>> Stashed changes
             </tr>
           </tbody>
         </table>
         <div class="flex flex-col justify-between w-full items-center text-center"
+<<<<<<< Updated upstream
           style="font-size: 25px; background-color: #f8f8f8">
+=======
+          style="font-size: 25px; background-color: #daecfe">
+>>>>>>> Stashed changes
           <div class="flex flex-row w-9/12 justify-between px-4 pt-6 gap-x-2">
             <div class="flex flex-col w-4/12 py-4 rightScreen">
               <span> Net Üretim </span>
@@ -395,13 +690,19 @@ import VueApexCharts from "vue-apexcharts";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import logo from "@/assets/images/logo.png";
+<<<<<<< Updated upstream
 import scadaLogo from "@/assets/images/scadalogo.png"
+=======
+>>>>>>> Stashed changes
 
 export default {
   components: {
     VueApexCharts,
     logo,
+<<<<<<< Updated upstream
     scadaLogo,
+=======
+>>>>>>> Stashed changes
   },
   data() {
     return {
@@ -486,8 +787,13 @@ export default {
               dataLabels: {
                 name: {
                   offsetY: -10,
+<<<<<<< Updated upstream
                   color: "#212121",
                   fontSize: "18px",
+=======
+                  color: "#fff",
+                  fontSize: "20px",
+>>>>>>> Stashed changes
                   fontWeight: "bold",
                 },
                 value: {
@@ -588,8 +894,13 @@ export default {
               dataLabels: {
                 name: {
                   offsetY: -10,
+<<<<<<< Updated upstream
                   color: "#212121",
                   fontSize: "20px",
+=======
+                  color: "#fff",
+                  fontSize: "23px",
+>>>>>>> Stashed changes
                   fontWeight: "bold",
                 },
                 value: {
@@ -671,6 +982,7 @@ export default {
             data: [66.67, 3.17, 2.21, 1.4, 1.09, 0.31, 0.67, 0.29],
           },
         ],
+<<<<<<< Updated upstream
         chartOptions: {
           chart: {
             type: "bar",
@@ -735,9 +1047,11 @@ export default {
           name: 'Kalite',
           data: [85, 96, 64, 100, 85, 14, 26, 62, 97, 79, 95, 85]
         }],
+=======
+>>>>>>> Stashed changes
         chartOptions: {
           chart: {
-            type: 'bar',
+            type: "bar",
             height: 350,
             toolbar: {
               show: false,
@@ -745,19 +1059,34 @@ export default {
           },
           plotOptions: {
             bar: {
+<<<<<<< Updated upstream
               horizontal: false,
               columnWidth: '70%',
               borderRadiusApplication: 'end'
+=======
+              borderRadius: 4,
+              borderRadiusApplication: "end",
+              horizontal: true,
+>>>>>>> Stashed changes
             },
           },
           dataLabels: {
             enabled: true,
             style: {
+<<<<<<< Updated upstream
               colors: ['white'] // Etiketlerin rengini ayarla
+=======
+              colors: ["black"],
+>>>>>>> Stashed changes
             },
             formatter: function (val) {
+<<<<<<< Updated upstream
               return val; // Etiket içeriğini özelleştir
             }
+=======
+              return val; // Veri etiketini olduğu gibi gösterir
+            },
+>>>>>>> Stashed changes
           },
           stroke: {
             show: true,
@@ -765,6 +1094,7 @@ export default {
             colors: ['transparent']
           },
           xaxis: {
+<<<<<<< Updated upstream
             categories: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
           },
           yaxis: {
@@ -784,9 +1114,29 @@ export default {
               }
             }
           }
+=======
+            categories: [
+              "Vardiya Yok",
+              "Hazırlık",
+              "Yemek Molası",
+              "Bobin Değişimi",
+              "Ürün Değişimi",
+              "Temizlik",
+              "Bobin Kayması",
+              "Kaşık Makine Arıza",
+            ],
+          },
+          yaxis: {
+            labels: {
+              style: {
+                fontSize: "14px",
+                fontWeight: "bold",
+                colors: ["#000000"],
+              },
+            },
+          },
+>>>>>>> Stashed changes
         },
-
-
       },
     };
   },
@@ -837,7 +1187,11 @@ export default {
       } catch (error) {
         console.error("PDF oluşturulurken hata:", error);
       }
+<<<<<<< Updated upstream
     }
+=======
+    },
+>>>>>>> Stashed changes
   },
 };
 </script>
