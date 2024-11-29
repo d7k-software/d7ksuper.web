@@ -2,7 +2,7 @@
   <vx-card style="min-height: 77vh;" class="z-0">
     <div>
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
-        <vs-tab label="Teklif Listesi">
+        <vs-tab label="Teklif Listesi" id="teklif" class="vs-con-loading__container">
           <div class="pt-2 w-full flex justify-end items-end">
             <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
           </div>
@@ -11,10 +11,17 @@
             <div v-for="(item, index) in getTeklifList" :key="index"
               class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem"
               @click="getTeklif(item)">
-              <div class="flex items-center mb-4">
-                <h3 class="text-xl font-bold text-blue-600">
-                  {{ item.CARIAD }}
+              <div class="flex flex-col items-start mb-4 gap-y-1">
+                <h3 style="color:#eb8d6a" class="text-xl font-bold text-blue-600" v-if="item.ACIKLAMA">
+                  {{ item.ACIKLAMA }}
                 </h3>
+                <div class="flex-row flex items-center">
+                  <span class="material-icons text-gray-400 text-xxl mr-1">business</span>
+                  <h5 class="text-xl font-semi text-blue-600 mb-0 capitalize">
+                    {{ item.CARIAD }}
+                  </h5>
+                </div>
+
               </div>
               <div class="space-y-3">
                 <div class="flex items-center">
@@ -27,7 +34,10 @@
                   <span class="material-icons text-gray-400 text-xl mr-2">flag</span>
                   <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Adım</p>
                   <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
-                  <p class="mb-0 text-gray-800">{{ item.ADIM }}</p>
+                  <div style="height: 15px;width: 100px;border-radius: 10px;border:1px solid #bcceff"
+                    :style="gradientStyle()">
+                  </div>
+                  <!-- <p class="mb-0 text-gray-800">{{ item.ADIM }}</p> -->
                 </div>
                 <div class="flex items-center">
                   <span class="material-icons text-gray-400 text-xl mr-2">layers</span>
@@ -67,6 +77,10 @@
               <form data-vv-scope="step-1" autocomplete="off">
                 <div id="step-1-loading" class="vs-con-loading__container">
                   <div class="flex flex-col w-full justify-center items-center gap-y-4">
+                    <div class="w-1/2">
+                      <label for="" class="vs-select--label">Teklif</label>
+                      <vs-input class="w-full" placeholder="Teklif Açıklaması Ekle" v-model="teklifAciklama" />
+                    </div>
                     <div class="flex w-1/2 flex-col" v-if="!isEdit">
                       <label>Yeni Müşteri Ekle</label>
                       <vs-switch v-model="cariType" />
@@ -158,6 +172,7 @@
 
                       </div>
                     </div>
+
                   </div>
                 </div>
               </form>
@@ -543,6 +558,7 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      teklifAciklama: null,
       hammaddeKodList: [],
       hammaddeVisible: true,
       hammaddeRow: [],
@@ -719,12 +735,22 @@ export default {
     },
     goTabForm() {
       this.activeTab -= 1;
-      setTimeout(() => {
-        // this.$refs.customerInfo.activateTab(2)
-        this.$refs.customerInfo.tabs[0].checked = true; // 1. aşama tamamlandı
-        this.$refs.customerInfo.tabs[1].checked = true; // 2. aşama tamamlandı
-        this.$refs.customerInfo.tabs[2].checked = true;
-      }, 1);
+      if (this.activeTab == 1) {
+        setTimeout(() => {
+          // this.$refs.customerInfo.activateTab(2)
+          this.$refs.customerInfo.tabs[0].checked = true; // 1. aşama tamamlandı
+          this.$refs.customerInfo.tabs[1].checked = true; // 2. aşama tamamlandı
+          this.$refs.customerInfo.tabs[2].checked = true;
+        }, 1);
+      } if (this.activeTab == 2) {
+        setTimeout(() => {
+          this.$refs.tagInfo.tabs[0].checked = true;
+          this.$refs.tagInfo.tabs[1].checked = true;
+          this.$refs.tagInfo.tabs[2].checked = true;
+          this.$refs.tagInfo.tabs[3].checked = true;
+          this.$refs.tagInfo.tabs[4].checked = true;
+        }, 1);
+      }
     },
     async getCustomerWithCode(code) {
       return new Promise(async (resolve, reject) => {
@@ -734,46 +760,40 @@ export default {
       })
     },
     async getTeklif(item) {
+      console.log('item :>> ', item);
+      const firstStep = Number(item.ADIM.charAt(0));
+      const secondStep = Number(item.ADIM.charAt(2));
 
-      const firstStep = Number(item.ADIM.charAt(0))
-      const secondStep = Number(item.ADIM.charAt(2))
-      console.log('firstStep :>> ', firstStep);
-      console.log('secondStep :>> ', secondStep);
-      this.customerFormWizard = 2
-      if (firstStep > 2) {
-        this.tagInfoFormWizard = 4
-      } else {
-        this.tagInfoFormWizard = secondStep - 1
-      }
+      this.customerFormWizard = 2;
+      this.tagInfoFormWizard = firstStep > 2 ? 4 : secondStep - 1;
 
-      if (firstStep == 2) {
-        this.activeTab = 2
-        await this.getCustomerWithCode(item.CARIKOD).then(async (response) => {
-          console.log('response :>> ', response);
-          this.selectedCustomers = response[0]
-          this.$store.commit("teklifToplamaStore/setEvrakNo", item.EVRAKNO)
-          await this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD);
-          this.selectedContact = item.KONTAKTEVRAKNO.trim()
-          await this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
-          console.log('item.ADRESEVRAKNO :>> ', item.ADRESEVRAKNO);
-          this.selectedAddress = { EVRAKNO: item.ADRESEVRAKNO }
-        })
-        console.log('item :>> ', item);
-        this.selectedLabel.design = item.TASARIM
-        this.selectedLabel.label = item.ETIKETCINSI
-        this.selectedLabel.labelPrint = item.ETIKETGORSEL
-        this.selectedLabel.orderQuantity = item.ADET
-        this.selectedLabel.printType = item.ETIKETBASKIMONTAJ
-        console.log('this.selectedLabel :>> ', this.selectedLabel);
-        console.log('this.selectedLabel :>> ', this.selectedLabel);
-        if (secondStep > 1) {
+      if (firstStep === 2 || firstStep === 3) {
+        this.activeTab = firstStep;
+        await this.processCustomer(item);
+
+        this.selectedLabel = {
+          design: item.TASARIM.trim(),
+          label: item.ETIKETCINSI.trim(),
+          labelPrint: item.ETIKETGORSEL.trim(),
+          orderQuantity: String(item.ADET).trim(),
+          printType: item.ETIKETBASKIMONTAJ.trim(),
+        };
+        if (firstStep === 2 && secondStep > 1) {
           for (let index = 0; index < secondStep; index++) {
-            this.$refs.tagInfo.tabs[index].checked = true
+            this.$refs.tagInfo.tabs[index].checked = true;
           }
         }
-      } else if (firstStep == 3) {
-        this.activeTab = 3
       }
+    },
+    async processCustomer(item) {
+      await this.getCustomerWithCode(item.CARIKOD).then(async (response) => {
+        this.selectedCustomers = response[0];
+        this.$store.commit("teklifToplamaStore/setEvrakNo", item.EVRAKNO);
+        await this.$store.dispatch("teklifToplamaStore/getContacts", this.selectedCustomers.KOD);
+        this.selectedContact = item.KONTAKTEVRAKNO.trim();
+        await this.$store.dispatch("teklifToplamaStore/fetchAdress", this.selectedCustomers.KOD);
+        this.selectedAddress = { EVRAKNO: item.ADRESEVRAKNO };
+      });
     },
     edit() {
       this.isEdit = true;
@@ -890,8 +910,6 @@ export default {
                   resolve(true)
                 } catch (error) {
                 }
-
-
               }).catch((e) => {
                 console.error(e)
                 reject("correct all values");
@@ -911,9 +929,7 @@ export default {
             reject("correct all values");
           }
         })
-        console.log(this.$refs)
       })
-
     },
     validateStep2() {
 
@@ -985,6 +1001,7 @@ export default {
             CARIKOD: this.selectedCustomers.KOD,
             KONTAKTEVRAKNO: this.selectedContact,
             ADRESEVRAKNO: this.selectedAddress.EVRAKNO,
+            ACIKLAMA: this.teklifAciklama
           })
           this.validateErrors = {}
           this.$vs.notify({
@@ -1149,12 +1166,35 @@ export default {
     },
     shouldDisplay() {
       return !this.isEdit && !this.cariType;
+    },
+    gradientStyle() {
+      return ((deger) => {
+        console.log('burada :>> ');
+        return {
+          background: `linear-gradient(
+          to right,
+          #5286ff 50%,
+          #edecec 50%
+        )`
+        };
+      })
     }
   },
   created() {
 
   },
   watch: {
+    activeTab(newVal) {
+      if (newVal == 0) {
+        this.$vs.loading({
+          container: '#teklif',
+          scale: 0.6
+        })
+        this.$store.dispatch("teklifToplamaStore/fetchTeklif").then((res) => {
+          this.$vs.loading.close('#teklif > .con-vs-loading')
+        }).catch(() => { })
+      }
+    },
     printTypeUnits(newVal) {
 
       while (this.multiply.length < Number(newVal)) {

@@ -103,19 +103,30 @@ export default {
   },
   actions: {
     async fetchTeklif({ commit }, payload) {
-      let kriterler = {
-        queryKey: "TeklifToplamaMaliyetlendirmeEvrakListele",
-      };
-      await fetchAx
-        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-        .then((response) => {
-          if (response.status == 200) {
-            commit("setTeklifList", JSON.parse(response.data.data.dataJson));
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
+      return new Promise(async (resolve, reject) => {
+        try {
+          let kriterler = {
+            queryKey: "TeklifToplamaMaliyetlendirmeEvrakListele",
+          };
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                commit(
+                  "setTeklifList",
+                  JSON.parse(response.data.data.dataJson)
+                );
+                resolve({ status: 200 });
+              }
+            })
+            .catch((error) => {
+              reject(error);
+              console.error("Error fetching data:", error);
+            });
+        } catch (error) {
+          reject(error);
+        }
+      });
     },
     async addTeklifStep({ commit }, payload) {
       let request = {
