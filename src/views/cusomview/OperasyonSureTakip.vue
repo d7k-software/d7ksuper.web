@@ -1471,8 +1471,9 @@ export default {
       this.ozetPopup = true;
 
       // burada 10 dk fark limiti var öyle konuştuk toplantıda
-      console.log(this.toplamUretimSuresi);
-      console.log(this.isEmriBaslangicBitisModel.toplamDk);
+      // console.log(this.toplamUretimSuresi);
+      //  console.log(this.isEmriBaslangicBitisModel.toplamDk);
+
       if (
         Math.abs(
           this.toplamUretimSuresi - this.isEmriBaslangicBitisModel.toplamDk
@@ -1511,6 +1512,44 @@ export default {
         alert(
           "Başlangıç ve Bitiş Tarihleri Farklı Aylarda... Lütfen Düzeltiniz.."
         );
+      }
+
+      let isOutOfRange = false; // Bu alan takip için ....
+
+      this.personeller.forEach((personel) => {
+        // BASLANGICTARIH ve BITISTARIH değerlerini parçala ve Date nesnesine çevir
+        const baslangicParcalari = personel.BASLANGICTARIH.split(" - ");
+        const PerbaslangicTarih = new Date(
+          baslangicParcalari[0].split("/")[2], // Yıl
+          baslangicParcalari[0].split("/")[1] - 1, // Ay (0 bazlı)
+          baslangicParcalari[0].split("/")[0], // Gün
+          ...baslangicParcalari[1].split(":") // Saat, Dakika, Saniye
+        );
+
+        const bitisParcalari = personel.BITISTARIH.split(" - ");
+        const perbitisTarih = new Date(
+          bitisParcalari[0].split("/")[2], // Yıl
+          bitisParcalari[0].split("/")[1] - 1, // Ay (0 bazlı)
+          bitisParcalari[0].split("/")[0], // Gün
+          ...bitisParcalari[1].split(":") // Saat, Dakika, Saniye
+        );
+
+        // Tarih aralığı kontrolü
+        if (PerbaslangicTarih < ilkTarih || perbitisTarih > sonTarih) {
+          isOutOfRange = true;
+          alert(
+            `EVRAKNO: ${personel.BASLANGICTARIH}, JOBNO: ${personel.BITISTARIH} belirtilen tarih aralığında değil!`
+          );
+        }
+      });
+      if (isOutOfRange == true) {
+        var note = {
+          id: this.notes.length + 1,
+          note: "Personel Çalışma Zamanı İş Emri Zamanından Farklı..",
+          color: "red",
+        };
+        this.notes.push(note);
+        this.aktarabilirmi = "YOK";
       }
     },
     // Tüm süreleri hesaplıyorum...
@@ -1723,21 +1762,26 @@ export default {
             .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
             .then(async (response) => {
               if (response.status == 200) {
+                await this.tezgahSureAktar();
+
+                if (this.duruslarSendModel.length > 0) {
+                  await this.duruslariGir();
+                }
+
+                if (this.personelSendList.length > 0) {
+                  await this.calisanlariAktar();
+                }
+
+                await this.isEmriBitir();
+
+                await this.isEmriAktarildiSil();
+
                 this.$vs.notify({
                   title: "Başarılı",
                   text: "Süreler aktarıldı...",
                   color: "success",
                   position: "top-center",
                 });
-                if (this.duruslarSendModel.length > 0) {
-                  await this.duruslariGir();
-                }
-                if (this.personelSendList.length > 0) {
-                  await this.calisanlariAktar();
-                }
-                await this.tezgahSureAktar();
-                await this.isEmriBitir();
-                await this.isEmriAktarildiSil();
                 this.$vs.loading.close();
               }
             })

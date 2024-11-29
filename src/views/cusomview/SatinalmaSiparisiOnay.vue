@@ -10,14 +10,22 @@
           v-model="acikkapali"
           vs-value="A"
           style="width: 190px"
-        >Onay Bekleyenler</vs-radio>
-        <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 180px">Onaylananlar</vs-radio>
+          >Onay Bekleyenler</vs-radio
+        >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="K"
+          style="width: 180px"
+          >Onaylananlar</vs-radio
+        >
         <vs-radio
           color="danger"
           v-model="acikkapali"
           vs-value="R"
           style="width: 180px"
-        >Red Verilenler</vs-radio>
+          >Red Verilenler</vs-radio
+        >
 
         <vs-button
           style="
@@ -28,7 +36,8 @@
           "
           width="100%"
           @click="ListeleClick()"
-        >LİSTELE & YENİLE</vs-button>
+          >LİSTELE & YENİLE</vs-button
+        >
       </div>
     </div>
     <!-- COL 2 -->
@@ -83,7 +92,11 @@
                 "
                 @click="detay(data), (popupAdd = true)"
               >
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />Detay
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                />Detay
               </vs-button>
             </div>
           </template>
@@ -104,7 +117,10 @@
           <div class="vx-row" style="width: 100%; margin: 0px; padding: 0px">
             <div class="vx-col w-full sm:w-8/12">
               <div class="vx-row">
-                <div class="vx-col sm:w-1/12 w-full" style="margin: 0px; padding: 0">
+                <div
+                  class="vx-col sm:w-1/12 w-full"
+                  style="margin: 0px; padding: 0"
+                >
                   <div class="w-full">
                     <span>Sip. No</span>
                   </div>
@@ -247,7 +263,11 @@
                   </div>
                 </div>
                 <div class="vx-col sm:w-5/12 w-full">
-                  <vs-button class="w-full" color="warning" @click="RedHariciTumunuOnayla()">
+                  <vs-button
+                    class="w-full"
+                    color="warning"
+                    @click="RedHariciTumunuOnayla()"
+                  >
                     <span>Red Seçilen Harici Tümünü</span>
                     <br />
                     <span>Onayla & Kaydet</span>
@@ -346,27 +366,34 @@
                   v-if="data.data.STATUS == 'Y'"
                   color="warning"
                   style="margin-top: 0 !important"
-                >Yeni</vs-chip>
+                  >Yeni</vs-chip
+                >
                 <vs-chip
                   v-else-if="data.data.STATUS == 'O'"
                   color="success"
                   style="margin-top: 0 !important"
-                >Onay</vs-chip>
+                  >Onay</vs-chip
+                >
                 <vs-chip
                   v-else-if="data.data.STATUS == 'R'"
                   color="danger"
                   style="margin-top: 0 !important"
-                >Red</vs-chip>
+                  >Red</vs-chip
+                >
                 <vs-chip
                   v-else-if="data.data.STATUS == 'İ'"
                   color="close"
                   style="margin-top: 0 !important"
-                >İptal</vs-chip>
+                  >İptal</vs-chip
+                >
               </div>
             </template>
             <template #template2="{ data }">
               <div class="flex flex-wrap">
-                <vx-tooltip text="Onay" style="text-align: center; margin: auto">
+                <vx-tooltip
+                  text="Onay"
+                  style="text-align: center; margin: auto"
+                >
                   <vs-button
                     color="success"
                     @click="onay(data)"
@@ -376,7 +403,11 @@
                       width: 40px;
                     "
                   >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-check" />
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-check"
+                    />
                   </vs-button>
                 </vx-tooltip>
 
@@ -391,10 +422,17 @@
                       width: 40px;
                     "
                   >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-x" />
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-x"
+                    />
                   </vs-button>
                 </vx-tooltip>
-                <vx-tooltip text="Açıklama" style="text-align: center; margin: auto">
+                <vx-tooltip
+                  text="Açıklama"
+                  style="text-align: center; margin: auto"
+                >
                   <vs-button
                     color="warning"
                     @click="soru(data)"
@@ -405,7 +443,11 @@
                       width: 40px;
                     "
                   >
-                    <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-search" />
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-search"
+                    />
                   </vs-button>
                 </vx-tooltip>
               </div>
@@ -436,22 +478,38 @@
     >
       <div class="vx-row">
         <div class="vx-col w-full">
-          <vs-textarea label="Satır Notlar 1" v-model="notAlanlari.STRNOT1" disabled />
+          <vs-textarea
+            label="Satır Notlar 1"
+            v-model="notAlanlari.STRNOT1"
+            disabled
+          />
         </div>
       </div>
       <div class="vx-row">
         <div class="vx-col w-full">
-          <vs-textarea label="Satır Notlar 2" v-model="notAlanlari.STRNOT2" disabled />
+          <vs-textarea
+            label="Satır Notlar 2"
+            v-model="notAlanlari.STRNOT2"
+            disabled
+          />
         </div>
       </div>
       <div class="vx-row">
         <div class="vx-col w-full">
-          <vs-textarea label="Satır Notlar 3" v-model="notAlanlari.STRNOT3" disabled />
+          <vs-textarea
+            label="Satır Notlar 3"
+            v-model="notAlanlari.STRNOT3"
+            disabled
+          />
         </div>
       </div>
       <div class="vx-row">
         <div class="vx-col w-full">
-          <vs-textarea label="Satır Notlar 4" v-model="notAlanlari.STRNOT4" disabled />
+          <vs-textarea
+            label="Satır Notlar 4"
+            v-model="notAlanlari.STRNOT4"
+            disabled
+          />
         </div>
       </div>
     </vs-popup>
@@ -489,7 +547,6 @@
   </div>
 </template>
 
-
 <script>
 //import vSelect from "vue-select";
 import satinalmaonayDetailView from "./satinalmaonayDetailView.vue";
@@ -510,7 +567,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -528,7 +585,7 @@ import moment from "moment";
 import TheNavbarHorizontalVue from "../../layouts/components/navbar/TheNavbarHorizontal.vue";
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export default {
   props: ["comp"],
@@ -556,7 +613,7 @@ export default {
     DxPager,
     DxPaging,
     satinalmaonayDetailView,
-    DxScrolling
+    DxScrolling,
   },
   data() {
     return {
@@ -569,7 +626,7 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           visibleIndex: 1,
@@ -577,7 +634,7 @@ export default {
           dataField: "EVRAKNO",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 2,
@@ -586,7 +643,7 @@ export default {
           dataType: "date",
           format: "dd/MM/yyyy",
           width: "120px",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 3,
@@ -594,14 +651,14 @@ export default {
           dataField: "CH_KODU",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           visibleIndex: 4,
           caption: "Tedarikçi Adı",
           dataField: "CH_KODU_AD",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 5,
@@ -609,7 +666,7 @@ export default {
           dataField: "SIPIVEREN",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
 
         {
@@ -619,7 +676,7 @@ export default {
           format: "#,##0.00",
           dataType: "number",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           visibleIndex: 7,
@@ -627,14 +684,14 @@ export default {
           dataField: "PRICEUNIT",
           dataType: "string",
           visible: true,
-          width: "60px"
+          width: "60px",
         },
         {
           visibleIndex: 8,
           caption: "Açıklama",
           dataField: "REFTEXT02",
           visible: false,
-          width: "200px"
+          width: "200px",
         },
         {
           visibleIndex: 9,
@@ -645,22 +702,22 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "template1"
-        }
+          cellTemplate: "template1",
+        },
       ],
       columnsDetay: [
         {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           caption: "ArtNo",
           dataField: "ARTNO",
           dataType: "string",
           visible: false,
-          width: "100px"
+          width: "100px",
         },
         {
           caption: "Durum",
@@ -668,7 +725,7 @@ export default {
           dataType: "string",
           visible: true,
           width: "80px",
-          cellTemplate: "durumTemplate"
+          cellTemplate: "durumTemplate",
         },
         {
           visibleIndex: 2,
@@ -676,13 +733,13 @@ export default {
           dataField: "KOD",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           caption: "Stok Adı",
           dataField: "AD",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           caption: "Miktar",
@@ -690,31 +747,31 @@ export default {
           format: "#,##0.###",
           dataType: "number",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           caption: "Birim",
           dataField: "SF_SF_UNIT",
           dataType: "string",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           caption: "Birim Fiyat",
           dataField: "OR_FIYAT",
-          format: "#,##0.00",
+          format: "#,##0.###0",
           dataType: "number",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
 
         {
           caption: "Tutar",
           dataField: "OR_TUTAR",
-          format: "#,##0.00",
+          format: "#,##0.###0",
           dataType: "number",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
 
         {
@@ -722,7 +779,7 @@ export default {
           dataField: "PRICEUNIT",
           dataType: "string",
           visible: true,
-          width: "60px"
+          width: "60px",
         },
         {
           caption: "Depo Adet",
@@ -730,14 +787,14 @@ export default {
           format: "#,##0.##",
           dataType: "number",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           caption: "Ödeme Günü",
           dataField: "ODEMEGUNU",
           dataType: "string",
           visible: false,
-          width: "60px"
+          width: "60px",
         },
 
         {
@@ -746,14 +803,14 @@ export default {
           dataType: "date",
           format: "dd/MM/yyyy",
           width: "120px",
-          visible: true
+          visible: true,
         },
         {
           caption: "Açıklama",
           dataField: "REFTEXT02",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           dataField: "ACTION_CARIKART",
@@ -763,20 +820,20 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "template2"
-        }
+          cellTemplate: "template2",
+        },
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       dataSourceDetay: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       pageSizes: 10,
       pageSizes: [50, 100, 200, 500],
@@ -784,7 +841,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
 
       popupAdd: false,
@@ -800,19 +857,19 @@ export default {
         PRICEUNIT: "",
         ONAY_GECMISI: "",
         ODEMEGUNU: "",
-        REFTEXT02: ""
+        REFTEXT02: "",
       },
       ODEMEKOSULLARI_1: "",
       activePrompt: false,
       activePromptOnay: false,
       val: "",
       valMultipe: {
-        value1: ""
+        value1: "",
       },
       odaklansatirdataid: "",
       detayId: [],
       aciklamaPopup: false,
-      notAlanlari: ""
+      notAlanlari: "",
     };
   },
   methods: {
@@ -826,7 +883,7 @@ export default {
       return moment(newDate).format("DD/MM/YYYY");
     },
     acceptAlert() {
-      this.$refs.detayGridi.dataSource._items.forEach(or => {
+      this.$refs.detayGridi.dataSource._items.forEach((or) => {
         if (or.ID.trim() === this.odaklansatirdataid.trim()) {
           or.REFTEXT02 = this.valMultipe.value1;
         }
@@ -863,7 +920,7 @@ export default {
       }
 
       this.kriterler1 = {
-        queryKey: key
+        queryKey: key,
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -873,8 +930,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       //console.log(this.dataSource);
 
@@ -919,7 +976,7 @@ export default {
 
       this.kriterler1 = {
         metin1: this.evrakno,
-        queryKey: "SatinalmaSiparisiOnayDetayGetir"
+        queryKey: "SatinalmaSiparisiOnayDetayGetir",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -930,7 +987,7 @@ export default {
       //#region IN OLUŞTURMA
       var sonUcAlimIn = "";
       var sonUnTeklifIn = "";
-      detaylar.forEach(detaySatir => {
+      detaylar.forEach((detaySatir) => {
         sonUcAlimIn += "'" + detaySatir.KOD + "',";
         sonUnTeklifIn += "'" + detaySatir.ARTNO.trim() + "',";
       });
@@ -941,7 +998,7 @@ export default {
 
       this.kriterler1 = {
         metin1: sonUcAlimParametresi,
-        queryKey: "SatinalmaSiparisiOnaySon3AlimGetir"
+        queryKey: "SatinalmaSiparisiOnaySon3AlimGetir",
       };
       var ucAlimResponse = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -950,7 +1007,7 @@ export default {
 
       this.kriterler1 = {
         metin1: sonUcTeklifParametresi,
-        queryKey: "SatinalmaSiparisiOnayTeklifGetir"
+        queryKey: "SatinalmaSiparisiOnayTeklifGetir",
       };
       var ucTeklifResponse = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -963,8 +1020,8 @@ export default {
       this.dataSourceDetay = new DataSource({
         store: new ArrayStore({
           data: detaylar,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.$vs.loading.close();
@@ -972,11 +1029,11 @@ export default {
     async RedHariciTumunuOnayla() {
       //console.log(this.detayId.data.ID);
 
-      this.dataSource.store()._array.forEach(ID => {
+      this.dataSource.store()._array.forEach((ID) => {
         this.dataSource.store().remove(this.detayId.data.ID);
       });
       this.dataSource.reload();
-      this.$refs.detayGridi.dataSource._items.forEach(or => {
+      this.$refs.detayGridi.dataSource._items.forEach((or) => {
         if (or.STATUS != "R") {
           or.STATUS = "O";
         }
@@ -991,17 +1048,17 @@ export default {
           -10
         ),
         metin2: this.STOK46E.REFTEXT02,
-        queryKey: "SatinalmaSiparisiOnayUpdateSTOK46E"
+        queryKey: "SatinalmaSiparisiOnayUpdateSTOK46E",
       };
       this.$http.post("v1/Dynamic/GetQueryReplaceData", kriterler0);
 
       var satirdata = this.dataSourceDetay.store()._array;
-      await satirdata.forEach(or => {
+      await satirdata.forEach((or) => {
         this.kriterler1 = {
           metin1: ("                   " + or.ARTNO.trim()).substr(-16),
           metin2: or.STATUS,
           metin3: or.REFTEXT02,
-          queryKey: "SatinalmaSiparisiOnayUpdate"
+          queryKey: "SatinalmaSiparisiOnayUpdate",
         };
         this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
       });
@@ -1010,7 +1067,7 @@ export default {
         metin1: "STOK46E",
         metin2: this.evrakno,
         metin9: "Olumlu",
-        queryKey: "KilitliTutulanEvragiBosalt"
+        queryKey: "KilitliTutulanEvragiBosalt",
       };
       this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
 
@@ -1022,7 +1079,7 @@ export default {
         title: "Başarılı",
         text: "İşlem Başarılı Bir Şekilde Gerçekleştirildi",
         acceptText: "Kapat",
-        accept: null
+        accept: null,
       });
       //this.ListeleClick();
     },
@@ -1044,12 +1101,12 @@ export default {
     tamamla() {
       var sonListe = this.dataSourceDetay
         .store()
-        ._array.filter(s => s.STATUS == "O" && s.STATUS == "R");
+        ._array.filter((s) => s.STATUS == "O" && s.STATUS == "R");
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -1066,7 +1123,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -1084,9 +1141,9 @@ export default {
     },
     //pasif grid ayarı temizle kısmında sorun oluyor
     async saveLayoutDetay(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columnsDetay.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -1104,7 +1161,7 @@ export default {
       var request = {
         userId: userId,
         componentKey: "SatinalmaSiparisiOnayDetay",
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -1120,13 +1177,13 @@ export default {
         this.columnsDetay = eval(columsData);
       }
       // console.log(this.columnsDetay);
-    }
+    },
   },
   created() {
     this.initTable();
     //this.initTableDetay();
     this.ListeleClick();
-  }
+  },
 };
 </script>
 <style lang="scss">
@@ -1192,7 +1249,3 @@ export default {
   background-color: white !important;
 }
 </style>
-
-
-
-
