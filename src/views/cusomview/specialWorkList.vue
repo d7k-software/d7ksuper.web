@@ -229,6 +229,14 @@
             <vs-input class="w-full" v-model="selectedRevisedTime" />
           </div>
         </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Masraf</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="selectedMasraf" />
+          </div>
+        </div>
 
         <div class="vx-row">
           <div class="vx-col sm:w-2/3 w-full ml-auto">
@@ -368,6 +376,7 @@ export default {
   },
   data() {
     return {
+      selectedMasraf: null,
       specialCustomers: null,
       favCustomerList: [],
       payTime: true,
@@ -542,6 +551,7 @@ export default {
       this.selectedWork.RevisedTime = this.selectedRevisedTime
       this.selectedWork.From = this.selectedCreator
       this.selectedWork.SpecialWork = this.selectedSpecialProject
+      this.selectedWork.Masraf = this.selectedMasraf
       const project = this.todoStatutes.find((statu) => {
         return statu.id == this.selectedProject
       })
@@ -635,13 +645,13 @@ export default {
       }
 
       var degerT = JSON.parse(response.data.data.dataJson);
+      console.log('degerT :>> ', degerT);
 
       degerT.forEach(or => {
         if (or.WorkTime.includes(",")) {
           or.WorkTime = or.WorkTime.replace(",", ".");
         }
         or.SumWorkTime = or.RevisedTime ? or.RevisedTime : or.WorkTime;
-        or.Masraf = 2
         or.CalcWorkTime = or.Masraf ? Number(or.SumWorkTime) + Number(or.Masraf) : or.SumWorkTime
         const customer = this.specialCustomers.find((specialCus) => specialCus.AD == or.CustomerName)
         or.TimePay1 = customer ? customer.UCRET1 : ''
@@ -676,7 +686,7 @@ export default {
           or.WorkTime = or.WorkTime.replace(",", ".");
         }
         or.SumWorkTime = or.RevisedTime ? or.RevisedTime : or.WorkTime;
-        or.Masraf = 2
+
         this.dataSource
           .store()
           .insert(or)
