@@ -179,7 +179,7 @@
             <span>Tarih</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <datepicker style="margin-bottom: 20px" v-model="selectedDate" :language="languages.tr" :format="format"
+            <datepicker style="margin-bottom: 20px" v-model="selectedDate" :language="languages.tr" :format="formatDate"
               monday-first></datepicker>
           </div>
         </div>
@@ -376,6 +376,7 @@ export default {
   },
   data() {
     return {
+      formatDate: "dd/MM/yyyy",
       selectedMasraf: null,
       specialCustomers: null,
       favCustomerList: [],
@@ -544,10 +545,23 @@ export default {
       //this.$vs.loading();
       //this.selectedWork.StatusId = this.selectedStatus.id;
       //this.selectedTodo.Status = null;
+      console.log('this.selectedDate :>> ', this.selectedDate);
+      let formattedDate
+      if (this.selectedDate instanceof Date) {
 
+        const year = this.selectedDate.getFullYear();
+        const month = String(this.selectedDate.getMonth() + 1).padStart(2, "0");
+        const day = String(this.selectedDate.getDate()).padStart(2, "0");
+
+        formattedDate = `${year}-${month}-${day}`;
+      } else {
+        formattedDate = this.selectedDate
+      }
+
+      if (this.selectedDate) { }
       this.selectedWork.CustomerName = this.seciliCustomer;
       this.selectedWork.WorkType = this.selectedWorkType
-      this.selectedWork.WorkDate = this.selectedDate
+      this.selectedWork.WorkDate = formattedDate
       this.selectedWork.RevisedTime = this.selectedRevisedTime
       this.selectedWork.From = this.selectedCreator
       this.selectedWork.SpecialWork = this.selectedSpecialProject
@@ -698,9 +712,7 @@ export default {
       // this.dataSource = degerT;
       this.$vs.loading.close();
     },
-    formatDate(newDate) {
-      return moment(newDate).format("DD/MM/YYYY");
-    }
+
   },
   mounted() {
     this.getCustomers();

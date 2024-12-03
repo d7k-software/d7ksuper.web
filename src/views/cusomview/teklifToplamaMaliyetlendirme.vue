@@ -7,6 +7,8 @@
             <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
           </div>
           <h2 class="text-xl font-bold text-blue-600 p-6">Teklif Listesi</h2>
+          <vs-input class="w-4/12 pl-8" placeholder="Ara..." v-model="searchOffer" />
+
           <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
             <div v-for="(item, index) in getTeklifList" :key="index"
               class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem"
@@ -24,6 +26,12 @@
 
               </div>
               <div class="space-y-3">
+                <div class="flex items-center">
+                  <span class="material-icons text-gray-400 text-xl mr-2">confirmation_number</span>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">Teklif No</p>
+                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px;">:</p>
+                  <p class="mb-0 text-gray-800">{{ item.EVRAKNO }}</p>
+                </div>
                 <div class="flex items-center">
                   <span class="material-icons text-gray-400 text-xl mr-2">person</span>
                   <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px;">İlgili kişi</p>
@@ -394,8 +402,8 @@
                       <div class="text-center flex justify-center items-center mr-2 font-bold">{{ index + 1 }}.
                       </div>
                       <div>
-                        <vs-input type="number" placeholder=" en" v-model="item.en" class="mb-1" />
-                        <vs-input type="number" placeholder="boy" v-model="item.boy" />
+                        <vs-input type="number" placeholder="en" v-model="item.EN" class="mb-1" />
+                        <vs-input type="number" placeholder="boy" v-model="item.BOY" />
                       </div>
                     </div>
                     <span class="text-danger mt-3">{{ validateErrors.multiply }}</span>
@@ -407,7 +415,8 @@
           </div>
         </vs-tab>
         <vs-tab label="Hammadde Bilgileri">
-          <div class="w-8/12 flex justify-between mt-12 justify-self-center">
+          <div id="hammadde-loading" style="min-height: 100px;"
+            class="vs-con-loading__container w-8/12 flex justify-between mt-12 justify-self-center">
             <div class="w-3/12">
               <div class="flex w-full flex-col addDiv mb-2" @click="addHammadde">
                 <span class="material-icons" style="color: rgba(var(--vs-primary), 1);font-size:30px">add_box</span>
@@ -417,23 +426,28 @@
                 <span class="material-icons" @click="hammaddeDec(index - 1)"
                   style="right: 5px;top: 5px;position: absolute;color: #ff0000b5;font-size: 20px;">close</span>
                 <div v-if="hammaddeRow[index - 1]" class="flex flex-col" style="font-size: 12px; padding: 25px 10px;">
-                  <span>
-                    {{ getHammaddeName(hammaddeRow[index - 1].type)
-                    }}
-                  </span>
-                  <span>
-                    {{ hammaddeRow[index - 1].gk1 }}
-                  </span><span>
-                    {{ hammaddeRow[index - 1].gk2 }}
-                  </span><span>
-                    {{ hammaddeRow[index - 1].gk3 }}
-                  </span><span>
-                    {{ hammaddeRow[index - 1].gk4 }}
-                  </span><span>
-                    {{ hammaddeRow[index - 1].gk5 }}
-                  </span><span>
-                    {{ hammaddeRow[index - 1].gk6 }}
-                  </span>
+                  <table id="hammaddeList">
+                    <tr class="kodAd">
+                      <td>KOD</td>
+                      <td>:</td>
+                      <td> {{ hammaddeKodList[index - 1].KOD ? hammaddeKodList[index - 1].KOD : null
+                        }}</td>
+                    </tr>
+                    <tr class="kodAd">
+                      <td>AD</td>
+                      <td>:</td>
+                      <td> {{ hammaddeKodList[index - 1].AD ? hammaddeKodList[index - 1].AD : null
+                        }}</td>
+                    </tr>
+                    <tr v-for="i in 6" :key="i">
+                      <template v-if="hammaddeRow[index - 1][`gk${i}`]">
+                        <td></td>
+                        <td></td>
+                        <td>{{ hammaddeRow[index - 1][`gk${i}`] }}</td>
+                      </template>
+                    </tr>
+
+                  </table>
                 </div>
                 <div v-else>
                   <span>Yeni</span>
@@ -482,6 +496,11 @@
               v-if="hammaddeRow.length > 0">
               İleri
             </vs-button>
+          </div>
+        </vs-tab>
+        <vs-tab label="Etiket Görsel Yükle">
+          <div>
+            <input type="file" @change="uploadFile" />
           </div>
         </vs-tab>
       </vs-tabs>
@@ -558,6 +577,9 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      gapiLoaded: false,
+      searchOffer: null,
+      isNewOffer: false,
       teklifAciklama: null,
       hammaddeKodList: [],
       hammaddeVisible: true,
@@ -671,15 +693,105 @@ export default {
     }
   },
   methods: {
+    loadGapi() {
+      gapi.load("client:auth2", async () => {
+        try {
+          // Eğer daha önce init edilmediyse, gapi.auth2.init() çağrısı yapılır
+          if (!gapi.auth2.getAuthInstance()) {
+            await gapi.client.init({
+              clientId: "978719956000-p3qeig2kjdjv4uebqojlis54t6046hme.apps.googleusercontent.com", // OAuth Client ID'nizi buraya girin
+              discoveryDocs: [
+                "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
+              ],
+              scope: "https://www.googleapis.com/auth/drive.file",
+            });
+          }
+          this.gapiLoaded = true;
+        } catch (error) {
+          console.error("GAPI Başlatma Hatası:", error);
+        }
+      });
+    },
+
+    // Kimlik doğrulama işlemi
+    authenticate() {
+      if (!this.gapiLoaded) {
+        alert("GAPI henüz başlatılmadı.");
+        return;
+      }
+
+      const authInstance = gapi.auth2.getAuthInstance();
+      authInstance
+        .signIn()
+        .then((user) => {
+          const profile = user.getBasicProfile();
+          console.log("Kullanıcı Adı:", profile.getName());
+          console.log("Email:", profile.getEmail());
+        })
+        .catch((error) => console.error("Oturum Açma Hatası:", error));
+    },
+
+    // Fotoğraf yükleme
+    uploadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      // OAuth2 token'ı alıyoruz
+      const accessToken = gapi.auth2.getAuthInstance().currentUser.get().getAuthResponse().access_token;
+
+      // Dosya yükleme işlemi
+      const request = gapi.client.drive.files.create({
+        resource: {
+          name: file.name,
+          mimeType: file.type,
+        },
+        media: {
+          mimeType: file.type,
+          body: file,
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`, // OAuth2 access token ile yetkilendirme yapıyoruz
+        },
+      });
+
+      request
+        .then((response) => {
+          console.log("Dosya Yüklendi:", response);
+        })
+        .catch((error) => {
+          console.error("Yükleme Hatası:", error);
+        });
+    },
+
+
+
+
+
+
+
+
+
+
+
+
     getHammaddeName(kod) {
-      return this.getHammaddeList.find((hammadde) => {
-        return hammadde.KOD == kod
-      }).AD
+      console.log('kod :>> ', kod);
+      // return this.getHammaddeList.find((hammadde) => {
+      //   return hammadde.KOD == kod
+      // }).AD
+    },
+    async saveHammadde() {
+      this.$store.dispatch("teklifToplamaStore/addHammeddeMacro", { hammadde: this.hammaddeRow })
+      this.activeTab += 1
     },
     async addHammaddeRow() {
       await this.$store.dispatch("teklifToplamaStore/saveHammadde", { ...this.hammadde }).then((response) => {
         this.hammaddeKodList.push(response[0])
-        this.hammaddeRow.push({ ...this.hammadde })
+        this.hammaddeRow.push({ ...this.hammadde, TRNUM: "", STOK00_KOD: response[0].KOD, STOK00_KOD_AD: response[0].AD })
+        // this.$store.dispatch("teklifToplamaStore/addHammeddeMacro", { hammadde: { ...this.hammadde }, kodAd: response[0] })
         this.resetGkList()
         this.hammaddeVisible = false
         this.$vs.notify({
@@ -729,9 +841,27 @@ export default {
     },
     newOffer() {
       this.activeTab = 1
-      setTimeout(() => {
-        this.$refs.customerInfo.reset()
-      }, 300);
+      this.isNewOffer = true
+      if (this.isNewOffer) {
+        setTimeout(() => {
+          this.$refs.customerInfo.reset()
+        }, 300);
+        this.selected = {
+          companyName: null,
+          email: null,
+          priceUnits: null,
+          phoneNumber: null,
+          adres1: "",
+          adres2: "",
+          adres3: "",
+          vade: null,
+          vergiNo: null
+        },
+          this.teklifAciklama = null
+        this.selectedCustomers = null
+        this.selectedAddress = null
+        this.$store.commit("teklifToplamaStore/resetEvrak")
+      }
     },
     goTabForm() {
       this.activeTab -= 1;
@@ -750,6 +880,14 @@ export default {
           this.$refs.tagInfo.tabs[3].checked = true;
           this.$refs.tagInfo.tabs[4].checked = true;
         }, 1);
+        if (this.selectedLabel.printType == "Çoklu") {
+          this.$store.dispatch("teklifToplamaStore/fetchHammaddeEnBoy")
+            .then((res) => {
+              this.multiply = res.data;
+              this.printTypeUnits = res.data.length
+            })
+            .catch((e) => { console.log('e :>> ', e); })
+        }
       }
     },
     async getCustomerWithCode(code) {
@@ -760,7 +898,6 @@ export default {
       })
     },
     async getTeklif(item) {
-      console.log('item :>> ', item);
       const firstStep = Number(item.ADIM.charAt(0));
       const secondStep = Number(item.ADIM.charAt(2));
 
@@ -769,6 +906,10 @@ export default {
 
       if (firstStep === 2 || firstStep === 3) {
         this.activeTab = firstStep;
+
+        this.hammaddeRow = [];
+        this.hammaddeCount = 0;
+        this.hammaddeKodList = [];
         await this.processCustomer(item);
 
         this.selectedLabel = {
@@ -778,10 +919,39 @@ export default {
           orderQuantity: String(item.ADET).trim(),
           printType: item.ETIKETBASKIMONTAJ.trim(),
         };
+        this.$vs.loading({
+          container: '#hammadde-loading',
+          scale: 0.6
+        })
         if (firstStep === 2 && secondStep > 1) {
           for (let index = 0; index < secondStep; index++) {
             this.$refs.tagInfo.tabs[index].checked = true;
           }
+        }
+        if (firstStep == 3) {
+
+          this.$store.dispatch("teklifToplamaStore/getTeklifHammadde").then((data) => {
+            let count = 0
+            data.data.forEach((row) => {
+              count++;
+              this.hammaddeKodList.push({
+                AD: row.AD, KOD: row.STOK00_KOD,
+              })
+              this.hammaddeRow.push({
+                STOK00_KOD: row.STOK00_KOD,
+                STOK00_KOD_AD: row.AD,
+                TRNUM: row.TRNUM,
+                gk1: row.GK_1,
+                gk2: row.GK_2,
+                gk3: row.GK_3,
+                gk4: row.GK_4,
+                gk5: row.GK_5,
+                gk6: row.GK_6,
+              })
+            });
+            this.hammaddeCount += count
+            this.$vs.loading.close('#hammadde-loading > .con-vs-loading')
+          })
         }
       }
     },
@@ -1011,6 +1181,9 @@ export default {
             position: "bottom-right"
           });
           this.activeTab = 2;
+          setTimeout(() => {
+            this.resetCusInfoTab()
+          }, 300);
           this.$store.dispatch("teklifToplamaStore/fetchTeklif")
           resolve(true);
 
@@ -1018,7 +1191,23 @@ export default {
       });
 
     },
+    resetCusInfoTab() {
+      if (this.isNewOffer) {
+        this.$refs.tagInfo.tabs[0].checked = false;
+        this.$refs.tagInfo.tabs[1].checked = false;
+        this.$refs.tagInfo.tabs[2].checked = false;
+        this.$refs.tagInfo.tabs[3].checked = false;
+        this.$refs.tagInfo.tabs[4].checked = false;
+        this.selectedLabel = {
+          design: null,
+          orderQuantity: 0,
+          label: null,
+          labelPrint: null,
+          printType: null,
+        };
 
+      }
+    },
     validateStep21() {
       return new Promise((resolve, reject) => {
         if (this.selectedLabel.design == null) {
@@ -1074,7 +1263,7 @@ export default {
             if (this.printTypeUnits > 0) {
               if (this.multiply) {
                 const validate = this.multiply.find((multiply) => {
-                  if (multiply.en == "" || multiply.boy == "") {
+                  if (multiply.EN == "" || multiply.BOY == "") {
                     return true
                   } else {
                     return false
@@ -1193,12 +1382,14 @@ export default {
         this.$store.dispatch("teklifToplamaStore/fetchTeklif").then((res) => {
           this.$vs.loading.close('#teklif > .con-vs-loading')
         }).catch(() => { })
+      } else if (newVal == 4) {
+        this.loadGapi();
       }
     },
     printTypeUnits(newVal) {
 
       while (this.multiply.length < Number(newVal)) {
-        this.multiply.push({ TRNUM: '', en: '', boy: '' });
+        this.multiply.push({ TRNUM: '', EN: '', BOY: '' });
       }
       while (this.multiply.length > Number(newVal)) {
         this.multiply.pop();
@@ -1298,6 +1489,22 @@ export default {
 }
 </script>
 <style>
+#hammaddeList tr td:first-child {
+  text-align: right;
+  font-weight: 700;
+}
+
+#hammaddeList tr td {
+  vertical-align: top;
+  padding-right: 8px;
+  padding-left: 8px;
+  font-weight: 400;
+}
+
+#hammaddeList tr td {
+  padding-bottom: 4px;
+}
+
 .hammadde {
   background-color: #e0ffe0;
   padding: 15px;
@@ -1375,5 +1582,13 @@ export default {
   font-weight: 600;
   cursor: pointer;
   user-select: none
+}
+
+.kodAd {
+  background-color: #d5d5d57a;
+}
+
+.kodAd td {
+  padding: 8px;
 }
 </style>

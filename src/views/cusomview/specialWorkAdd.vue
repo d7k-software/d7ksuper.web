@@ -480,12 +480,18 @@ export default {
 
       this.$vs.loading();
 
+      const year = this.requestGraphic.workDate.getFullYear();
+      const month = String(this.requestGraphic.workDate.getMonth() + 1).padStart(2, "0");
+      const day = String(this.requestGraphic.workDate.getDate()).padStart(2, "0");
+
+      const formattedDate = `${year}-${month}-${day}`;
+
       var response = await this.$http.post("v2/SpecialWork/CreateWork", {
         WorkName: this.requestGraphic.productName,
         CustomerName: this.requestGraphic.customerName,
         Description: this.requestGraphic.description,
         WorkTime: this.requestGraphic.workTime,
-        WorkDate: this.requestGraphic.workDate,
+        WorkDate: formattedDate,
         StatusId: this.selectedStatus,
         specialWork: this.specialStatus,
         WorkType: this.workType,

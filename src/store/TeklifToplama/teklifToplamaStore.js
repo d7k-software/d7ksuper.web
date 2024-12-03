@@ -77,6 +77,9 @@ export default {
       state.gk5List = [];
       state.gk6List = [];
     },
+    resetEvrak(state) {
+      state.evrak = "";
+    },
   },
   getters: {
     getCustomers(state) {
@@ -568,13 +571,106 @@ export default {
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
             console.log("data :>> ", data);
-            // commit("setGk" + payload.sorgu + "List", data);
             resolve(data);
           })
           .catch((error) => {
             reject(error);
             console.error("Error fetching data:", error);
           });
+      });
+    },
+    async addHammeddeMacro({ state, commit }, payload) {
+      console.log("payload :>> ", payload);
+      let jsonValue = {
+        EVRAKNO: state.evrak,
+        satirlar: [...payload.hammadde],
+      };
+      console.log("jsonValue :>> ", jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(jsonValue),
+        MacroKey: "TeklifToplamaMaliyetlendirmeHammaddeKaydet",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  // commit("setSuccess", success);
+                  // response = JSON.parse(
+                  //   JSON.parse(response.data.data)
+                  //     .data.replace(/\#\#\#/g, '"')
+                  //     .replace(/###/g, '""')
+                  // );
+                  // console.log(response);
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+          // commit("setErrorStatus", error);
+        }
+      });
+    },
+    async getTeklifHammadde({ state, commit }, payload) {
+      return new Promise(async (resolve, reject) => {
+        // Burada herhangi bir işlem yapılmaz
+        var request = {
+          queryKey: "TeklifModuluSecilmisHammaddeler",
+          metin1: state.evrak,
+        };
+        var response = await fetchAx.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          request
+        );
+        resolve({ data: JSON.parse(response.data.data.dataJson) });
+      });
+    },
+    async fetchHammaddeEnBoy({ state }) {
+      return new Promise(async (resolve, reject) => {
+        // Burada herhangi bir işlem yapılmaz
+        console.log("state.evrak :>> ", state.evrak);
+        var request = {
+          queryKey: "TeklifToplamaMaliyetlendirmeEnBoy",
+          metin1: state.evrak,
+        };
+        var response = await fetchAx.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          request
+        );
+        resolve({ data: JSON.parse(response.data.data.dataJson) });
       });
     },
   },
