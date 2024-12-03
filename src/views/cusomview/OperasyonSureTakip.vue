@@ -1299,6 +1299,7 @@ export default {
     },
     // Tüm süreleri hesaplıyorum...
     async tumSureleriHesapla() {
+      this.$vs.loading();
       this.yeniPersonelHesapAlani = false;
       this.yeniPersonelHesabı = {
         toplamUretimSuresi: 0,
@@ -1322,8 +1323,6 @@ export default {
         await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
           .then((response) => {
-            this.$vs.loading.close();
-
             var satirlar = JSON.parse(response.data.data.dataJson);
             this.personelSendList = [];
             this.toplamPersonelUretimSuresi = 0;
@@ -1368,7 +1367,7 @@ export default {
         return;
       }
       //
-      this.$vs.loading();
+
       this.tezgahAktarim.ilkTarih = "";
       this.tezgahAktarim.sonTarih = "";
       this.tezgahAktarim.toplamDk = 0;
@@ -1477,7 +1476,7 @@ export default {
       if (
         Math.abs(
           this.toplamUretimSuresi - this.isEmriBaslangicBitisModel.toplamDk
-        ) > 10
+        ) > 20
       ) {
         var note = {
           id: this.notes.length + 1,
@@ -1535,7 +1534,7 @@ export default {
         );
 
         // Tarih aralığı kontrolü
-        if (PerbaslangicTarih < ilkTarih || perbitisTarih > sonTarih) {
+        if (PerbaslangicTarih < ilkTarih) {
           isOutOfRange = true;
           alert(
             `EVRAKNO: ${personel.BASLANGICTARIH}, JOBNO: ${personel.BITISTARIH} belirtilen tarih aralığında değil!`
@@ -1554,9 +1553,6 @@ export default {
     },
     // Tüm süreleri hesaplıyorum...
     async calisanSureleriYenile() {
-      // Burada toplam çalışan süresini baştan hesaplıyorum.. O hesapta bana is emrinin toplam süresi içersinden olacak şekilde.
-      // Bir çalışan max 8 saat çalışabilir ??
-
       this.yeniPersonelHesabı = {
         toplamUretimSuresi: 0,
         toplamPersonelUretimSuresi: 0,
@@ -1564,24 +1560,19 @@ export default {
         personelSendList: [],
         ortalamaPersSayisi: 0,
       };
-      var referansPersonel = this.personeller[0];
+
+      const referansPersonel = this.personeller[0];
+
+      // İş emri detaylarını hesaplama
       const result = this.personeller.reduce(
         (acc, item) => {
-          // En yüksek personel sayısını güncelle
-          acc.maxPersonelSayisi =
-            item.PERSONELSAYISI > acc.maxPersonelSayisi
-              ? item.PERSONELSAYISI
-              : acc.maxPersonelSayisi;
-
-          // Toplam personel sayısını güncelle
+          acc.maxPersonelSayisi = Math.max(
+            acc.maxPersonelSayisi,
+            item.PERSONELSAYISI
+          );
           acc.toplamPersonelSayisi += item.PERSONELSAYISI;
-
-          // Toplam personel süre çarpanı (personel sayısı * süre)
           acc.toplamPersonelSuresi += item.PERSONELSAYISI * item.SURE;
-
-          // Toplam süreyi güncelle
           acc.toplamSure += item.SURE;
-
           return acc;
         },
         {
@@ -1592,14 +1583,11 @@ export default {
         }
       );
 
-      // En yüksek personel sayısı
-      const ebobPersonel = result.maxPersonelSayisi;
-      // Toplam personel sayısı
-      const toplamPersonelSayisi = result.toplamPersonelSayisi;
-      const toplamPersonelSuresi = result.toplamPersonelSuresi;
+      // Hesaplamalar
       const toplamSure = result.toplamSure;
-
-      var hesapOrani = this.isEmriBaslangicBitisModel.toplamDk / toplamSure;
+      const toplamPersonelSuresi = result.toplamPersonelSuresi;
+      const ebobPersonel = result.maxPersonelSayisi;
+      const hesapOrani = this.isEmriBaslangicBitisModel.toplamDk / toplamSure;
 
       this.yeniPersonelHesabı.ortalamaPersSayisi = ebobPersonel;
       this.yeniPersonelHesabı.toplamPersonelUretimSuresi =
@@ -1607,65 +1595,47 @@ export default {
       this.yeniPersonelHesabı.toplamUretimSuresi =
         this.isEmriBaslangicBitisModel.toplamDk;
 
-      this.isEmriBaslangicBitisModel.ilkTarih;
-
-      //var gunlukPersonelSuresi = ebobPersonel * 480; önceden günde 8 saat olarak bakıyorduk şimdi 24 saat olabilir.
-      var gunlukPersonelSuresi = ebobPersonel * 1440;
-
-      var gunlukOran = Math.ceil(
+      // Maksimum çalışma saatini ayarla (24 saat ya da işletmenin belirlediği maksimum süre)
+      const maksimumCalismaDakikasi = 1440; // 24 saat * 60 dakika
+      const gunlukPersonelSuresi = ebobPersonel * maksimumCalismaDakikasi;
+      const toplamGunSayisi = Math.ceil(
         this.yeniPersonelHesabı.toplamPersonelUretimSuresi /
           gunlukPersonelSuresi
       );
 
-      var topSure = this.yeniPersonelHesabı.toplamPersonelUretimSuresi;
+      // Üretim süresini günlük planlama için böl
+      let kalanSure = this.yeniPersonelHesabı.toplamPersonelUretimSuresi;
 
-      for (var i = 0; i < gunlukOran; i++) {
-        // Gün sayısını milisaniye cinsine çevirmek
-        var gunSayisiMillisaniye = i * 24 * 60 * 60 * 1000; // 1 gün = 86400000 ms
-        // Başlangıç tarihine hem dakika ekliyoruz hem de gün sayısını ekliyoruz
-        var baslangicTarihi = new Date(
+      for (let i = 0; i < toplamGunSayisi; i++) {
+        const gunSayisiMillisaniye = i * 24 * 60 * 60 * 1000; // Her bir gün
+        const baslangicTarihi = new Date(
           new Date(this.isEmriBaslangicBitisModel.ilkTarih).getTime() +
             gunSayisiMillisaniye
         );
 
-        if (i == gunlukOran - 1) {
-          var bitisTarihi = new Date(
-            baslangicTarihi.getTime() + (topSure / ebobPersonel) * 60000
-          ); //değilse top süre
+        // Günlük süre hesaplama
+        const gunlukUretimSuresi =
+          kalanSure > gunlukPersonelSuresi ? gunlukPersonelSuresi : kalanSure;
+        kalanSure -= gunlukUretimSuresi;
 
-          var model = {
-            EVRAKNO: referansPersonel.EVRAKNO,
-            JOBNO: referansPersonel.JOBNO,
-            BASLANGICTARIH: moment(baslangicTarihi).format(
-              "DD/MM/YYYY - HH:mm:ss"
-            ), // Başlangıç tarihi
-            BITISTARIH: moment(bitisTarihi).format("DD/MM/YYYY - HH:mm:ss"), // Oran miktarınca süre eklenmiş bitiş tarihi
-            PERSONELSAYISI: ebobPersonel,
-            SURE: Math.ceil(topSure / ebobPersonel), // günlük max üretim süresi
-            PRODORDREF: referansPersonel.PRODORDREF,
-            DISPLINEREF: referansPersonel.DISPLINEREF,
-          };
-        } else {
-          var bitisTarihi = new Date(
-            baslangicTarihi.getTime() +
-              (gunlukPersonelSuresi / ebobPersonel) * 60000
-          ); // burada eğer normal satır ise günlük max 480 dk
+        const bitisTarihi = new Date(
+          baslangicTarihi.getTime() +
+            (gunlukUretimSuresi / ebobPersonel) * 60000
+        );
 
-          var model = {
-            EVRAKNO: referansPersonel.EVRAKNO,
-            JOBNO: referansPersonel.JOBNO,
-            BASLANGICTARIH: moment(baslangicTarihi).format(
-              "DD/MM/YYYY - HH:mm:ss"
-            ), // Başlangıç tarihi
-            BITISTARIH: moment(bitisTarihi).format("DD/MM/YYYY - HH:mm:ss"), // Oran miktarınca süre eklenmiş bitiş tarihi
-            PERSONELSAYISI: ebobPersonel,
-            SURE: gunlukPersonelSuresi / ebobPersonel, // günlük max üretim süresi
-            PRODORDREF: referansPersonel.PRODORDREF,
-            DISPLINEREF: referansPersonel.DISPLINEREF,
-          };
-        }
-        // Bu kısımda son satır için kalan sürenin dağıtımı için hesap yapıyorum
-        topSure = topSure - gunlukPersonelSuresi;
+        const model = {
+          EVRAKNO: referansPersonel.EVRAKNO,
+          JOBNO: referansPersonel.JOBNO,
+          BASLANGICTARIH: moment(baslangicTarihi).format(
+            "DD/MM/YYYY - HH:mm:ss"
+          ),
+          BITISTARIH: moment(bitisTarihi).format("DD/MM/YYYY - HH:mm:ss"),
+          PERSONELSAYISI: ebobPersonel,
+          SURE: Math.ceil(gunlukUretimSuresi / ebobPersonel),
+          PRODORDREF: referansPersonel.PRODORDREF,
+          DISPLINEREF: referansPersonel.DISPLINEREF,
+        };
+
         this.yeniPersonelHesabı.personeller.push(model);
       }
       this.yeniPersonelHesapAlani = true;
