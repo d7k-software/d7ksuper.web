@@ -160,7 +160,6 @@ Vue.filter("formatter", function (value) {
   return formatter.format(value); // Formatlanmış sayıyı döndür
 });
 
-
 Vue.use(VueMeta);
 // Vuex Store
 import store from "./store/store";

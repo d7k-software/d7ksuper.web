@@ -29,7 +29,6 @@
     "exceljs": "^4.1.1",
     "file-saver": "2.0.1",
     "firebase": "^7.13.2",
-    "gapi": "0.0.3",
     "highcharts-vue": "^1.4.0",
     "html2canvas": "^1.4.1",
     "js-base64": "^3.7.7",

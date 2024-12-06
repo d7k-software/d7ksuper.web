@@ -2,6 +2,7 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
+    search: null,
     customers: [],
     paraBirimleri: [],
     vade: [],
@@ -80,6 +81,9 @@ export default {
     resetEvrak(state) {
       state.evrak = "";
     },
+    setSearch(state, payload) {
+      state.search = payload;
+    },
   },
   getters: {
     getCustomers(state) {
@@ -95,7 +99,24 @@ export default {
     getContacts: (state) => state.contacts,
     getAllAdress: (state) => state.allAdress,
     getEvrak: (state) => state.evrak,
-    getTeklifList: (state) => state.teklifList,
+    getTeklifList(state) {
+      const list = state.teklifList.filter((teklif) => {
+        if (state.search && state.search.trim() !== "") {
+          console.log("teklif.CARIAD :>> ", teklif.CARIAD);
+          console.log(state.search == state.CARIAD);
+          return teklif.ACIKLAMA.toLowerCase().includes(
+            state.search.toLowerCase()
+          ) ||
+            teklif.EVRAKNO.toLowerCase().includes(state.search.toLowerCase()) ||
+            teklif.CARIAD
+            ? teklif.CARIAD.toLowerCase().includes(state.search.toLowerCase())
+            : "";
+        } else {
+          return true;
+        }
+      });
+      return list;
+    },
     getHammaddeList: (state) => state.hammaddeList,
     getGk1List: (state) => state.gk1List,
     getGk2List: (state) => state.gk2List,
@@ -271,7 +292,7 @@ export default {
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
-            console.log("data :>> ", data);
+
             commit("setCustomers", data);
             resolve(data);
           })
@@ -513,7 +534,7 @@ export default {
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
-            console.log("data :>> ", data);
+
             commit("setHammaddeList", data);
             // resolve(data);
           })
@@ -542,7 +563,7 @@ export default {
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
-            console.log("data :>> ", data);
+
             commit("setGk" + payload.sorgu + "List", data);
             // resolve(data);
           })
@@ -570,7 +591,7 @@ export default {
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
             const data = JSON.parse(response.data.data.dataJson);
-            console.log("data :>> ", data);
+
             resolve(data);
           })
           .catch((error) => {

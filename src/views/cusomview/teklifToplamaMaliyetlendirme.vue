@@ -498,10 +498,99 @@
             </vs-button>
           </div>
         </vs-tab>
-        <vs-tab label="Etiket Görsel Yükle">
-          <div>
-            <input type="file" @change="uploadFile" />
-          </div>
+        <vs-tab label="Baskı Özellikleri">
+          <form-wizard ref="printSpec" color="black" errorColor="rgba(var(--vs-danger), 1)" :title="null"
+            :start-index="printSpecFormWizard" :subtitle="null" finishButtonText="Kaydet" nextButtonText="İleri"
+            backButtonText="Geri" step-size="xs" style=" min-height: 60vh;background-color: #f2f2f2;">
+            <tab-content title="Etiket Görsel Yükle" class="mb-5 min-h-max" icon="feather icon-tag">
+              <form @submit.prevent="handleFileUpload" data-vv-scope="step-4-0" autocomplete="off">
+                <input type="file" @change="onFileSelected" />
+                <button type="submit">Upload</button>
+              </form>
+              <vs-button icon-pack="feather" icon="icon-arrow-left" color="dark" @click="goTabForm()">
+                Hammadde Bilgileri
+              </vs-button>
+            </tab-content>
+            <tab-content title="Etiket Sarım Yönü" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="validateStep41">
+              <form data-vv-scope="step-4-1" autocomplete="off">
+                <div class="flex w-full flex-col px-8 items-center flex-wrap">
+                  <h3 class="py-8 w-full">Etiket Sarım Yönü</h3>
+                  <h4 class="pl-12 mb-6 w-full">Dışa Sarım</h4>
+                  <div class="flex flex-row w-full gap-x-8 gap-y-8 justify-center flex-wrap">
+                    <div v-for="sarim in sarimList1" class="w-2/12 design-square"
+                      :class="{ 'hover-effect': labelDirection == sarim.name }"
+                      @click="labelDirection == sarim.name ? labelDirection = null : labelDirection = sarim.name">
+                      <img class="object-contain w-1/2" :src="sarim.src" style="filter: invert(1);">
+                      <span class=" mt-6">
+                        {{ sarim.name }}
+                      </span>
+                    </div>
+                    <h4 class="pl-12 mb-2 w-full">içe Sarım</h4>
+
+                    <div v-for="sarim in sarimList2" class="w-2/12 design-square"
+                      :class="{ 'hover-effect': labelDirection == sarim.name }"
+                      @click="labelDirection == sarim.name ? labelDirection = null : labelDirection = sarim.name">
+                      <img class="object-contain w-1/2" :src="sarim.src" style="filter: invert(1);">
+                      <span class=" mt-6">
+                        {{ sarim.name }}
+                      </span>
+                    </div>
+                    <div class="text-danger w-full mt-4 pr-4" style="text-align: center;">
+                      {{ validateErrors.labelDirection }}
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Renk Seçimi" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="validateStep42">
+              <form data-vv-scope="step-4-2" autocomplete=" off">
+                <div class="w-full flex items-center mt-8 flex-col gap-y-4">
+                  <vs-select class="w-8/12" label="RenkSeç" v-model="selectedColorType" autocomplete
+                    v-validate="'required'" name="company_select" :noData="'Veri Yok'">
+                    <vs-select-item :key="index" :value="item" v-for="item, index in colorType" :text="item" />
+                  </vs-select>
+                  <vs-input class="w-8/12" v-if="selectedColorType == 'Pant'" placeholder="Pant Değeri"
+                    v-model="pantValue" maxlength="10" />
+                  <div class="text-danger w-full mt-4 pr-4" style="text-align: center;">
+                    {{ validateErrors.colorList }}
+                  </div>
+                  <vs-button class="w-8/12 text-center items-center justify-center" color="dark" type="gradient"
+                    @click="addColor"
+                    :disabled="!(selectedColorType !== null && selectedColorType !== 'Pant' || selectedColorType == 'Pant' && pantValue)">
+                    <div class="flex items-center justify-center gap-x-2">
+                      <span class="material-icons text-gray-400">opacity</span>
+                      <span>
+                        Renk Ekle
+                      </span>
+                    </div>
+                  </vs-button>
+                  <div class="w-8/12 flex flex-row" v-if="colorList.length > 0">
+                    <table class="w-full" id="colorList">
+                      <tr>
+                        <td>Sıra</td>
+                        <td colspan="2">Renk</td>
+                        <td>Pant</td>
+                      </tr>
+                      <tr v-for="color, index in colorList">
+                        <td>{{ index + 1 }}</td>
+                        <td>{{ color.RENK }}</td>
+                        <td>:</td>
+                        <td>{{ color.PANT ? color.PANT : '' }}</td>
+                        <td class="text-right">
+                          <vs-button color="danger" class="w-min justify-self-end" type="gradient"
+                            @click="deleteColor(index)">
+                            <span class="material-icons text-gray-400">delete_forever</span>
+                          </vs-button>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+          </form-wizard>
         </vs-tab>
       </vs-tabs>
     </div>
@@ -524,6 +613,16 @@ import baskisizSvg from "@/assets/images/svg/baskisiz.svg"
 import boxSvg from "@/assets/images/svg/box.svg"
 import boxesSvg from "@/assets/images/svg/boxes.svg"
 import boxteamSvg from "@/assets/images/svg/boxteam.svg"
+import sarim1 from "@/assets/images/sarim1.svg"
+import sarim2 from "@/assets/images/sarim2.svg"
+import sarim3 from "@/assets/images/sarim3.svg"
+import sarim4 from "@/assets/images/sarim4.svg"
+import sarim5 from "@/assets/images/sarim5.svg"
+import sarim6 from "@/assets/images/sarim6.svg"
+import sarim7 from "@/assets/images/sarim7.svg"
+import sarim8 from "@/assets/images/sarim8.svg"
+import sarima from "@/assets/images/sarima.svg"
+import sarimb from "@/assets/images/sarimb.svg"
 
 // For custom error message
 import { Validator } from 'vee-validate';
@@ -577,6 +676,35 @@ Validator.localize('en', dict);
 export default {
   data() {
     return {
+      pantValue: null,
+      selectedColorType: null,
+      colorList: [],
+      colorType: ["C", "M", "Y", "K", "Pant", "Beyaz", "Beyaz Sleeve"],
+      labelDirection: null,
+      sarim1: sarim1,
+      sarim2: sarim2,
+      sarim3: sarim3,
+      sarim4: sarim4,
+      sarim5: sarim5,
+      sarim6: sarim6,
+      sarim7: sarim7,
+      sarim8: sarim8,
+      sarima: sarima,
+      sarimb: sarimb,
+      sarimList1: [
+        { name: "A", src: sarima },
+        { name: "1", src: sarim1 },
+        { name: "2", src: sarim2 },
+        { name: "3", src: sarim3 },
+        { name: "4", src: sarim4 },
+      ],
+      sarimList2: [
+        { name: "B", src: sarimb },
+        { name: "5", src: sarim5 },
+        { name: "6", src: sarim6 },
+        { name: "7", src: sarim7 },
+        { name: "8", src: sarim8 },
+      ],
       gapiLoaded: false,
       searchOffer: null,
       isNewOffer: false,
@@ -596,6 +724,7 @@ export default {
       },
       customerFormWizard: 0,
       tagInfoFormWizard: 0,
+      printSpecFormWizard: 0,
       multiply: [],
       enBoy: false,
       printTypeUnits: 0,
@@ -693,90 +822,44 @@ export default {
     }
   },
   methods: {
-    loadGapi() {
-      gapi.load("client:auth2", async () => {
-        try {
-          // Eğer daha önce init edilmediyse, gapi.auth2.init() çağrısı yapılır
-          if (!gapi.auth2.getAuthInstance()) {
-            await gapi.client.init({
-              clientId: "978719956000-p3qeig2kjdjv4uebqojlis54t6046hme.apps.googleusercontent.com", // OAuth Client ID'nizi buraya girin
-              discoveryDocs: [
-                "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
-              ],
-              scope: "https://www.googleapis.com/auth/drive.file",
-            });
-          }
-          this.gapiLoaded = true;
-        } catch (error) {
-          console.error("GAPI Başlatma Hatası:", error);
+    async handleFileUpload() {
+      this.$store.dispatch("signalRStore/startUploadHub");
+      // if (!this.selectedFile) {
+      //   alert("");
+      //   return;
+      // }
+      // try {
+      //   await this.$store.dispatch("fileUploadStore/uploadFile", this.selectedFile)
+      // } catch (error) {
+      //   console.error("Upload failed:", error);
+      // }
+    },
+    onFileSelected(event) {
+      this.selectedFile = event.target.files[0];
+    },
+    deleteColor(index) {
+      this.colorList.splice(index, 1)
+    },
+    addColor() {
+      let color = {};
+      if (this.selectedColorType == "Pant") {
+        color = {
+          TRNUM: "",
+          RENK: this.selectedColorType,
+          PANT: this.pantValue
         }
-      });
-    },
-
-    // Kimlik doğrulama işlemi
-    authenticate() {
-      if (!this.gapiLoaded) {
-        alert("GAPI henüz başlatılmadı.");
-        return;
       }
-
-      const authInstance = gapi.auth2.getAuthInstance();
-      authInstance
-        .signIn()
-        .then((user) => {
-          const profile = user.getBasicProfile();
-          console.log("Kullanıcı Adı:", profile.getName());
-          console.log("Email:", profile.getEmail());
-        })
-        .catch((error) => console.error("Oturum Açma Hatası:", error));
+      else {
+        color = {
+          TRNUM: "",
+          RENK: this.selectedColorType,
+          PANT: ""
+        }
+      }
+      this.colorList.push(color)
+      this.selectedColorType = null;
+      this.pantValue = null
     },
-
-    // Fotoğraf yükleme
-    uploadFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const formData = new FormData();
-      formData.append("file", file);
-
-      // OAuth2 token'ı alıyoruz
-      const accessToken = gapi.auth2.getAuthInstance().currentUser.get().getAuthResponse().access_token;
-
-      // Dosya yükleme işlemi
-      const request = gapi.client.drive.files.create({
-        resource: {
-          name: file.name,
-          mimeType: file.type,
-        },
-        media: {
-          mimeType: file.type,
-          body: file,
-        },
-        headers: {
-          Authorization: `Bearer ${accessToken}`, // OAuth2 access token ile yetkilendirme yapıyoruz
-        },
-      });
-
-      request
-        .then((response) => {
-          console.log("Dosya Yüklendi:", response);
-        })
-        .catch((error) => {
-          console.error("Yükleme Hatası:", error);
-        });
-    },
-
-
-
-
-
-
-
-
-
-
-
-
     getHammaddeName(kod) {
       console.log('kod :>> ', kod);
       // return this.getHammaddeList.find((hammadde) => {
@@ -785,6 +868,7 @@ export default {
     },
     async saveHammadde() {
       this.$store.dispatch("teklifToplamaStore/addHammeddeMacro", { hammadde: this.hammaddeRow })
+      this.printSpecFormWizard = 0
       this.activeTab += 1
     },
     async addHammaddeRow() {
@@ -872,7 +956,8 @@ export default {
           this.$refs.customerInfo.tabs[1].checked = true; // 2. aşama tamamlandı
           this.$refs.customerInfo.tabs[2].checked = true;
         }, 1);
-      } if (this.activeTab == 2) {
+      }
+      if (this.activeTab == 2) {
         setTimeout(() => {
           this.$refs.tagInfo.tabs[0].checked = true;
           this.$refs.tagInfo.tabs[1].checked = true;
@@ -889,6 +974,33 @@ export default {
             .catch((e) => { console.log('e :>> ', e); })
         }
       }
+      if (this.activeTab == 3) {
+        this.$store.dispatch("teklifToplamaStore/getTeklifHammadde").then((data) => {
+          this.hammaddeCount = 0
+          this.hammaddeKodList = []
+          this.hammaddeRow = []
+          let count = 0
+          data.data.forEach((row) => {
+            count++;
+            this.hammaddeKodList.push({
+              AD: row.AD, KOD: row.STOK00_KOD,
+            })
+            this.hammaddeRow.push({
+              STOK00_KOD: row.STOK00_KOD,
+              STOK00_KOD_AD: row.AD,
+              TRNUM: row.TRNUM,
+              gk1: row.GK_1,
+              gk2: row.GK_2,
+              gk3: row.GK_3,
+              gk4: row.GK_4,
+              gk5: row.GK_5,
+              gk6: row.GK_6,
+            })
+          });
+          this.hammaddeCount += count
+          this.$vs.loading.close('#hammadde-loading > .con-vs-loading')
+        })
+      }
     },
     async getCustomerWithCode(code) {
       return new Promise(async (resolve, reject) => {
@@ -900,11 +1012,13 @@ export default {
     async getTeklif(item) {
       const firstStep = Number(item.ADIM.charAt(0));
       const secondStep = Number(item.ADIM.charAt(2));
-
+      console.log('firstStep :>> ', firstStep);
+      console.log('secondStep :>> ', secondStep);
       this.customerFormWizard = 2;
       this.tagInfoFormWizard = firstStep > 2 ? 4 : secondStep - 1;
+      this.printSpecFormWizard = secondStep - 1
 
-      if (firstStep === 2 || firstStep === 3) {
+      if (firstStep === 2 || firstStep === 3 || firstStep === 4) {
         this.activeTab = firstStep;
 
         this.hammaddeRow = [];
@@ -919,17 +1033,18 @@ export default {
           orderQuantity: String(item.ADET).trim(),
           printType: item.ETIKETBASKIMONTAJ.trim(),
         };
-        this.$vs.loading({
-          container: '#hammadde-loading',
-          scale: 0.6
-        })
+
+        // this.$vs.loading({
+        //   container: '#hammadde-loading',
+        //   scale: 0.6
+        // })
+
         if (firstStep === 2 && secondStep > 1) {
           for (let index = 0; index < secondStep; index++) {
             this.$refs.tagInfo.tabs[index].checked = true;
           }
         }
         if (firstStep == 3) {
-
           this.$store.dispatch("teklifToplamaStore/getTeklifHammadde").then((data) => {
             let count = 0
             data.data.forEach((row) => {
@@ -953,6 +1068,14 @@ export default {
             this.$vs.loading.close('#hammadde-loading > .con-vs-loading')
           })
         }
+        if (firstStep == 4) {
+          console.log('tamam :>> ');
+          console.log('secondStep :>> ', secondStep);
+          for (let index = 0; index < secondStep; index++) {
+            this.$refs.printSpec.tabs[index].checked = true;
+          }
+        }
+
       }
     },
     async processCustomer(item) {
@@ -1300,6 +1423,34 @@ export default {
           reject("correct all values");
         }
       });
+    },
+    validateStep41() {
+      // this.$vs.loading({
+      //   container: '#step-4-2-loading',
+      //   scale: 0.6
+      // });
+      return new Promise((resolve, reject) => {
+        if (!this.labelDirection) {
+          this.validateErrors = { labelDirection: "Etiket Sarım Yönü Zorunludur" };
+          reject("correct all values");
+        } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '4-2', EVRAKNO: this.getEvrak, ETIKETSARIMYONU: this.labelDirection })
+          this.validateErrors = {}
+          resolve(true);
+        }
+      });
+    },
+    validateStep42() {
+      return new Promise((resolve, reject) => {
+        if (this.colorList.length < 1) {
+          this.validateErrors = { colorList: "Renk Bilgisi Eklenmelidir" };
+          reject("correct all values");
+        } else {
+          this.$store.dispatch("teklifToplamaStore/addTeklifStep", { ADIM: '4-3', EVRAKNO: this.getEvrak, renksatirlari: this.colorList })
+          this.validateErrors = {}
+          resolve(true);
+        }
+      });
     }
   },
   components: {
@@ -1358,7 +1509,6 @@ export default {
     },
     gradientStyle() {
       return ((deger) => {
-        console.log('burada :>> ');
         return {
           background: `linear-gradient(
           to right,
@@ -1373,6 +1523,9 @@ export default {
 
   },
   watch: {
+    searchOffer(val) {
+      this.$store.commit("teklifToplamaStore/setSearch", val)
+    },
     activeTab(newVal) {
       if (newVal == 0) {
         this.$vs.loading({
@@ -1383,7 +1536,6 @@ export default {
           this.$vs.loading.close('#teklif > .con-vs-loading')
         }).catch(() => { })
       } else if (newVal == 4) {
-        this.loadGapi();
       }
     },
     printTypeUnits(newVal) {
@@ -1590,5 +1742,14 @@ export default {
 
 .kodAd td {
   padding: 8px;
+}
+
+#colorList tr:first-child td {
+  background-color: #e2e2e2;
+  font-weight: 600;
+}
+
+#colorList td {
+  padding: 5px;
 }
 </style>

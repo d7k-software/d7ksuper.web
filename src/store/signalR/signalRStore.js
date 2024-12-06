@@ -8,6 +8,8 @@ import {
   logger,
   plc,
   plcHub,
+  uploadHub,
+  upload,
 } from "@/utils/signalR";
 import { comAxiosWithToken } from "@/utils/communucationApi";
 import fetchAx from "@/axios.js";
@@ -841,6 +843,10 @@ export default {
         .catch((err) => {
           console.error("Error fetching connected users:", err);
         });
+    },
+    async startUploadHub({ state }) {
+      await uploadHub(state.miniAuth);
+      await startHub(upload);
     },
   },
 };

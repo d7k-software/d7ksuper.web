@@ -935,33 +935,39 @@ export default {
       const production = new Intl.NumberFormat("tr-TR").format(
         this.productionQuantity - this.getUnitsProduced
       )
+      if (jobOrder) {
 
-      if (jobOrder.CARPAN_MIKTAR > 0) {
-        const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
-        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpBakiye} ${jobOrder.ERP_BIRIM}`;
-      } else {
-        return `${production} ${jobOrder.SCADA_BIRIM}`;
+        if (jobOrder.CARPAN_MIKTAR > 0) {
+          const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
+          return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpBakiye} ${jobOrder.ERP_BIRIM}`;
+        } else {
+          return `${production} ${jobOrder.SCADA_BIRIM}`;
+        }
       }
     },
     formattedUnitsProduced() {
       const jobOrder = this.getJobOrder[0];
       const production = new Intl.NumberFormat("tr-TR").format(this.getUnitsProduced)
+      if (jobOrder) {
 
-      if (jobOrder.CARPAN_MIKTAR > 0) {
-        const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
-        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpUnit} ${jobOrder.ERP_BIRIM}`;
-      } else {
-        return `${production} ${jobOrder.SCADA_BIRIM}`;
+        if (jobOrder.CARPAN_MIKTAR > 0) {
+          const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
+          return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpUnit} ${jobOrder.ERP_BIRIM}`;
+        } else {
+          return `${production} ${jobOrder.SCADA_BIRIM}`;
+        }
       }
     },
     formattedJobOrder() {
       const jobOrder = this.getJobOrder[0];
       const production = new Intl.NumberFormat("tr-TR").format(this.productionQuantity);
-
-      if (jobOrder.CARPAN_MIKTAR > 0) {
-        return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${jobOrder.ERP_MIKTAR} ${jobOrder.ERP_BIRIM}`;
-      } else {
-        return `${production} ${jobOrder.SCADA_BIRIM}`;
+      if (jobOrder) {
+        console.log('jobOrder :>> ', jobOrder);
+        if (jobOrder.CARPAN_MIKTAR > 0) {
+          return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${jobOrder.ERP_MIKTAR} ${jobOrder.ERP_BIRIM}`;
+        } else {
+          return `${production} ${jobOrder.SCADA_BIRIM}`;
+        }
       }
     },
     getShadowColor() {

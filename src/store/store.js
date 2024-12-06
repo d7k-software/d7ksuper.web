@@ -28,6 +28,7 @@ import b2bRatingStore from "./B2bStore/rating/ratingStore";
 import b2bSignalRStore from "./B2bStore/signalR/b2bSignalRStore";
 import teklifToplamaStore from "./TeklifToplama/teklifToplamaStore";
 import d7kWorkListStore from "./D7KisListesi/d7kWorkListStore";
+import fileUploadStore from "./FileUploadStore/fileUploadStore";
 
 Vue.use(Vuex);
 
@@ -52,6 +53,7 @@ export default new Vuex.Store({
     b2bSignalRStore,
     teklifToplamaStore,
     d7kWorkListStore,
+    fileUploadStore,
   },
   strict: process.env.NODE_ENV !== "production",
 });

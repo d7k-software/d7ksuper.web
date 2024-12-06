@@ -50,7 +50,7 @@
 
       <div class="content-wrapper">
         <div class="router-view" style="padding-bottom: 0px !important">
-          <div class="router-content" ref="routerContent">
+          <div class="router-content" ref="routerContent" v-if="isReady">
             <transition :name="routerTransition">
               <div v-if="$route.meta.breadcrumb || $route.meta.pageTitle"
                 class="router-header flex flex-wrap items-center mb-6">
@@ -143,6 +143,7 @@ export default {
   },
   data() {
     return {
+      isReady: false,
       width: null,
       height: null,
       observer: null,
@@ -170,6 +171,7 @@ export default {
       this.setNavMenuVisibility(val);
     },
     getNavbarHeight(val) {
+
       const routerContent = this.$refs.routerContent;
       if (routerContent) {
         routerContent.style.marginTop = val;
@@ -610,6 +612,21 @@ export default {
       });
     }
   },
+  async mounted() {
+    this.isReady = true
+
+
+    this.$nextTick(() => {
+      const routerContent = this.$refs.routerContent;
+      if (routerContent) {
+        routerContent.style.marginTop = this.getNavbarHeight;
+      }
+    });
+    // if (routerContent) {
+    //   routerContent.style.marginTop = val;
+    // }
+
+  }
 };
 </script>
 

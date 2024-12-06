@@ -6,6 +6,7 @@ let defaultUrl = signalRUrl;
 let userTracker = null;
 let customerSupport = null;
 let logger = null;
+let upload = null;
 let plc = null;
 
 function userTrackerHub(token) {
@@ -37,6 +38,16 @@ function loggerHub(token) {
     .withAutomaticReconnect()
     .build();
   return logger;
+}
+function uploadHub(token) {
+  upload = new HubConnectionBuilder()
+    .withUrl(defaultUrl + "/uploadHub", {
+      accessTokenFactory: () => token,
+      transport: HttpTransportType.WebSockets,
+    })
+    .withAutomaticReconnect()
+    .build();
+  return upload;
 }
 
 function plcHub(token) {
@@ -85,6 +96,8 @@ export {
   userTracker,
   customerSupport,
   loggerHub,
+  uploadHub,
+  upload,
   logger,
   plc,
   plcHub,
