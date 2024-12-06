@@ -638,6 +638,7 @@ export default {
         { id: 18, text: "İçerde Uygulama Çalıştır" },
         { id: 19, text: "Sorgu Çek Sonucunu Apiye Gonder" },
         { id: 20, text: "Sorgu Çalıştır" },
+        { id: 21, text: "Logları Temizle Günlük" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
