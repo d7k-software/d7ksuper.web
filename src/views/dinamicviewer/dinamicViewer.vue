@@ -959,6 +959,8 @@
       :comp="comp"
     />
     <scada-rapor v-if="type == 0 && comp.key == 'ScadaRapor'" :comp="comp" />
+    <satinalma-fatura-onay v-if="type == 0 && comp.key == 'SatinalmaFaturaOnay'" :comp="comp" />
+    
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1091,6 +1093,11 @@ export default {
   components: {
     // D7K Sayfaları
     //
+   
+    "satinalma-fatura-onay": () =>
+      import(
+        /*webpackChunkName:"SatinalmaFaturaOnay"*/ "../cusomview/SatinalmaFaturaOnay.vue"
+      ),
     "scada-rapor": () =>
       import(
         /*webpackChunkName:"D7KKullaniciTakipSistemi"*/ "../cusomview/ScadaRapor.vue"
