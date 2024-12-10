@@ -43,8 +43,8 @@
     </div>
     <div class="vx-row">
       <div class="vx-col w-full">
-        <vs-tabs>
-          <vs-tab label="Duruş Süreleri" alignment="fixed">
+        <b-tabs horizontal>
+          <b-tab title="Duruş Süreleri">
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
                 <DxDataGrid
@@ -212,8 +212,8 @@
                 </DxDataGrid>
               </div>
             </div>
-          </vs-tab>
-          <vs-tab label="Personel Süreleri" alignment="fixed">
+          </b-tab>
+          <b-tab title="Personel Süreleri">
             <div class="vx-row mt-3">
               <div class="vx-col w-full lg:w-10/12"></div>
               <div class="vx-col w-full lg:w-2/12">
@@ -379,8 +379,8 @@
                 </DxDataGrid>
               </div>
             </div>
-          </vs-tab>
-          <vs-tab label="Tezgah Süreleri" alignment="fixed">
+          </b-tab>
+          <b-tab title="Tezgah Süreleri">
             <div class="vx-row mt-3">
               <div class="vx-col w-full">
                 <DxDataGrid
@@ -527,8 +527,8 @@
                 </DxDataGrid>
               </div>
             </div>
-          </vs-tab>
-        </vs-tabs>
+          </b-tab>
+        </b-tabs>
       </div>
     </div>
   </div>
