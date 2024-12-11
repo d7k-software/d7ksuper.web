@@ -1,5 +1,5 @@
 import { HubConnectionBuilder, HttpTransportType } from "@microsoft/signalr";
-import { signalRUrl } from "../productionStatus";
+import { signalRUrl, fileSignalR } from "../productionStatus";
 
 let defaultUrl = signalRUrl;
 
@@ -41,7 +41,7 @@ function loggerHub(token) {
 }
 function uploadHub(token) {
   upload = new HubConnectionBuilder()
-    .withUrl(defaultUrl + "/uploadHub", {
+    .withUrl(fileSignalR + "uploadHub", {
       accessTokenFactory: () => token,
       transport: HttpTransportType.WebSockets,
     })
@@ -67,6 +67,11 @@ async function startHub(hub) {
   if (hub) {
     try {
       await hub.start();
+      console.log(
+        "Connection established. Connection ID:",
+        hub.connection.connectionId
+      );
+      return { connectionId: hub.connection.connectionId };
     } catch (error) {
       console.error("Error starting hub connection:", error);
       throw error;

@@ -1,35 +1,58 @@
-import { fileAx } from "@/axiosInstance.js";
+import { fileAx, fileAxWP } from "@/axiosInstance.js";
 export default {
   namespaced: true,
   state: {
-    uploadStatus: null,
+    fileUploadConnId: null,
+    percentage: null,
+    url: null,
   },
   mutations: {
-    setUploadStatus(state, status) {
-      state.uploadStatus = status;
+    setFileUploadConnId(state, payload) {
+      state.fileUploadConnId = payload;
+    },
+    setPercentage(state, payload) {
+      state.percentage = payload;
+    },
+    resetUrl(state, payload) {
+      state.url = null;
+      state.percentage = null;
+    },
+    setUrl(state, payload) {
+      state.url = payload;
     },
   },
-  getters: {},
+  getters: {
+    getPercentage: (state) => state.percentage,
+    getFileUrl: (state) => state.url,
+  },
   actions: {
-    async uploadFile({ commit }, file) {
-      const formData = new FormData();
-      formData.append("file", file);
+    async uploadFile({ commit, state, rootState }, payload) {
+      const { file, appKey } = payload;
+      return new Promise(async (resolve, reject) => {
+        const formData = new FormData();
+        formData.append("file", file);
 
-      try {
-        commit("setUploadStatus", "loading");
-        console.log("fileAx :>> ", fileAx);
-        const response = await fileAx.post("files/normal-upload", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-        console.log("response :>> ", response);
-        commit("setUploadStatus", "success");
-        return response.data;
-      } catch (error) {
-        commit("setUploadStatus", "error");
-        throw error;
-      }
+        const params = {
+          path: rootState.signalRStore.customerDesc.caption || null,
+          appKey: appKey,
+          connectionId: state.fileUploadConnId || null,
+        };
+
+        const fullUrl = `?${new URLSearchParams(params).toString()}`;
+
+        try {
+          const response = await fileAxWP.post(fullUrl, formData, {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          });
+          commit("setUrl", response.data.url);
+          resolve(response.data);
+        } catch (error) {
+          commit("setUploadStatus", "error");
+          reject(error);
+        }
+      });
     },
   },
 };

@@ -37,6 +37,7 @@ export default {
       CustomerAgentsGroup: "CustomerAgents",
       joinCompany: "JoinMyCompanyGroup",
     },
+
     userToken: localStorage.getItem("UserToken") || null,
     miniAuth: localStorage.getItem("miniAuth") || null,
     signalRToken: localStorage.getItem("SignalRToken") || null,
@@ -844,9 +845,20 @@ export default {
           console.error("Error fetching connected users:", err);
         });
     },
-    async startUploadHub({ state }) {
-      await uploadHub(state.miniAuth);
-      await startHub(upload);
+    async startUploadHub({ state, commit }) {
+      if (!upload) {
+        await uploadHub(state.miniAuth);
+        await startHub(upload).then((res) => {
+          commit("fileUploadStore/setFileUploadConnId", res.connectionId, {
+            root: true,
+          });
+        });
+      }
+    },
+    async listenUpload({ state, commit }) {
+      await upload.on("UploadProgress", (percentage, fileName, path) => {
+        commit("fileUploadStore/setPercentage", percentage, { root: true });
+      });
     },
   },
 };

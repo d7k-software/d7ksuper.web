@@ -962,7 +962,6 @@ export default {
       const jobOrder = this.getJobOrder[0];
       const production = new Intl.NumberFormat("tr-TR").format(this.productionQuantity);
       if (jobOrder) {
-        console.log('jobOrder :>> ', jobOrder);
         if (jobOrder.CARPAN_MIKTAR > 0) {
           return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${jobOrder.ERP_MIKTAR} ${jobOrder.ERP_BIRIM}`;
         } else {

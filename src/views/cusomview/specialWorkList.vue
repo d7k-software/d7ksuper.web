@@ -542,10 +542,6 @@ export default {
       });
     },
     async saveUpdateWork() {
-      //this.$vs.loading();
-      //this.selectedWork.StatusId = this.selectedStatus.id;
-      //this.selectedTodo.Status = null;
-      console.log('this.selectedDate :>> ', this.selectedDate);
       let formattedDate
       if (this.selectedDate instanceof Date) {
 
@@ -659,8 +655,6 @@ export default {
       }
 
       var degerT = JSON.parse(response.data.data.dataJson);
-      console.log('degerT :>> ', degerT);
-
       degerT.forEach(or => {
         if (or.WorkTime.includes(",")) {
           or.WorkTime = or.WorkTime.replace(",", ".");

@@ -1,4 +1,6 @@
 import fetchAx from "@/axios.js";
+import { fileAx } from "@/axiosInstance.js";
+
 export default {
   namespaced: true,
   state: {
@@ -102,8 +104,6 @@ export default {
     getTeklifList(state) {
       const list = state.teklifList.filter((teklif) => {
         if (state.search && state.search.trim() !== "") {
-          console.log("teklif.CARIAD :>> ", teklif.CARIAD);
-          console.log(state.search == state.CARIAD);
           return teklif.ACIKLAMA.toLowerCase().includes(
             state.search.toLowerCase()
           ) ||
@@ -316,24 +316,6 @@ export default {
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
-      // kriterler = {
-      //   queryKey: "PotansiyelMusteriListeleme",
-      // };
-      // await fetchAx
-      //   .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-      //   .then((response) => {
-      //     console.log("response :>> ", JSON.parse(response.data.data.dataJson));
-      //     if (response.status == 200) {
-      //       commit(
-      //         "setPotansiyelCustomer",
-      //         JSON.parse(response.data.data.dataJson)
-      //       );
-      //     }
-      //     // commit("setCustomers", JSON.parse(response.data.data.dataJson));
-      //   })
-      //   .catch((error) => {
-      //     console.error("Error fetching data:", error);
-      //   });
     },
     async addPotentialCustomer({ dispatch, commit }, payload) {
       let request = {
@@ -409,33 +391,6 @@ export default {
         commit("setContacts", JSON.parse(response.data.data.dataJson));
       }
     },
-    // async addContact({}, payload) {
-    //   return new Promise(async (resolve, reject) => {
-    //     try {
-    //       let request = {
-    //         FunctionName: "d7kRun",
-    //         MacroName: "D7KSUP007",
-    //         JsonParams: JSON.stringify(payload),
-    //         MacroKey: "KontaktOlustur",
-    //       };
-    //       await fetchAx
-    //         .post("Com/RunMacroWithAuths", request)
-    //         .then((response) => {
-    //           console.log("eklendi :>> ", JSON.parse(response.data.data));
-    //           resolve(JSON.parse(response.data.data).data); // Resolve ile veriyi döndürüyorsun
-    //         });
-    //     } catch (error) {
-    //       let err = {
-    //         color: "danger",
-    //         title: "Web Hatası",
-    //         text: "Web tarafında bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-    //         acceptText: "Kapat",
-    //         accept: null,
-    //       };
-    //       reject(err); // Reject ile hata döndürüyorsun
-    //     }
-    //   });
-    // },
     async addContact({}, payload) {
       let request = {
         FunctionName: "d7kRun",
@@ -549,8 +504,6 @@ export default {
         queryKey: "TeklifModuluHammaddeSecim" + payload.sorgu,
         metin1: payload.evrakNo,
       };
-      // Dinami k olarak metin2, metin3, vb. alanlarını ekleme
-      console.log("payload :>> ", payload);
       const gkKeys = ["gk1", "gk2", "gk3", "gk4", "gk5"];
       gkKeys.forEach((key, index) => {
         if (payload[key] || payload[key] == "") {
@@ -601,12 +554,10 @@ export default {
       });
     },
     async addHammeddeMacro({ state, commit }, payload) {
-      console.log("payload :>> ", payload);
       let jsonValue = {
         EVRAKNO: state.evrak,
         satirlar: [...payload.hammadde],
       };
-      console.log("jsonValue :>> ", jsonValue);
       let request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
@@ -681,8 +632,6 @@ export default {
     },
     async fetchHammaddeEnBoy({ state }) {
       return new Promise(async (resolve, reject) => {
-        // Burada herhangi bir işlem yapılmaz
-        console.log("state.evrak :>> ", state.evrak);
         var request = {
           queryKey: "TeklifToplamaMaliyetlendirmeEnBoy",
           metin1: state.evrak,
@@ -692,6 +641,35 @@ export default {
           request
         );
         resolve({ data: JSON.parse(response.data.data.dataJson) });
+      });
+    },
+    async fetchFileInfo({ state, commit }) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          var request = {
+            queryKey: "TeklifToplamaMaliyetlendirmeDokumanBilgileri",
+            metin1: state.evrak,
+          };
+          var response = await fetchAx.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            request
+          );
+          resolve(JSON.parse(response.data.data.dataJson));
+        } catch (error) {
+          reject();
+        }
+      });
+    },
+    async fetchFileUrl({ state, commit }, payload) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          var response = await fileAx.get(
+            `files/generate-presigned-url?filePath=${payload}&expirationMinutes=60`
+          );
+          commit("fileUploadStore/setUrl", response.data.url, { root: true });
+        } catch (error) {
+          reject();
+        }
       });
     },
   },

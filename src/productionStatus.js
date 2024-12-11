@@ -3,6 +3,9 @@
 export const baseURL = "https://dev-api.d7ksuper.com/api/"; //TEST dev-panel.d7k
 export const plcHubUrl = "https://plcreaderapi.d7ksuper.com/plchub";
 export const fileURL = "https://storage.d7ksuper.com/api/";
+export const fileSignalR = "https://storage.d7ksuper.com/";
+export const fileWithProgress =
+  "https://storage.d7ksuper.com/api/files/upload-with-progress";
 
 let signalRUrl;
 
