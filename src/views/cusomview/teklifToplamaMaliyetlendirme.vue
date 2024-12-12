@@ -12,8 +12,8 @@
 
           <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
             <div v-for="(item, index) in getTeklifList" :key="index"
-              class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem"
-              @click="getTeklif(item)">
+              class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min"
+              style="height: min-content;" @click="getTeklif(item)">
               <div class="flex flex-col items-start mb-4 gap-y-1">
                 <h3 style="color: #eb8d6a" class="text-xl font-bold text-blue-600" v-if="item.ACIKLAMA">
                   {{ item.ACIKLAMA }}
@@ -690,13 +690,14 @@
                     <template v-else>
                       <p>Bu dosya türü desteklenmiyor.</p>
                     </template>
+
                   </div>
                 </div>
                 <div class="text-danger w-full mt-4 pr-4" style="text-align: center">
                   {{ validateErrors.filePath }}
                 </div>
-                <vs-button style="position: absolute; margin-top: 17px" icon-pack="feather" class="mt-"
-                  icon="icon-arrow-left" color="dark" @click="goTabForm()">
+                <vs-button style="" icon-pack="feather" class="mt-" icon="icon-arrow-left" color="dark"
+                  @click="goTabForm()">
                   Hammadde Bilgileri
                 </vs-button>
               </div>
@@ -1607,6 +1608,7 @@ export default {
             KONTAKTEVRAKNO: this.selectedContact,
             ADRESEVRAKNO: this.selectedAddress.EVRAKNO,
             ACIKLAMA: this.teklifAciklama,
+            STATU: "Taslak"
           });
           this.validateErrors = {};
           this.$vs.notify({
@@ -1769,7 +1771,7 @@ export default {
     },
     validateStep40() {
       return new Promise((resolve, reject) => {
-        if (this.filePath.length < 1) {
+        if (false) {
           this.validateErrors = {
             filePath: "Etiket Görseli Zorunludur",
           };
@@ -2183,10 +2185,7 @@ export default {
       from(rgba(0, 0, 0, 1)),
       color-stop(50%, rgba(255, 255, 255, 1)),
       to(rgba(0, 0, 0, 1)));
-  background: linear-gradient(90deg,
-      rgb(27 27 27) 0%,
-      rgb(27 77 101) 50%,
-      rgb(27 27 27) 100%);
+  background: linear-gradient(0deg, rgb(24 54 85) 0%, rgb(31 78 115) 100%);
   text-align: center;
 }
 
@@ -2197,9 +2196,7 @@ export default {
   width: calc(20% - 16px);
   min-height: 200px;
   background: #000000e3;
-  background-image: linear-gradient(0deg,
-      rgba(0, 0, 0, 1) 0%,
-      rgb(79 78 78) 100%);
+  background-image: linear-gradient(0deg, rgb(14 39 71) 0%, rgb(32 134 158) 100%);
   justify-content: center;
   align-items: center;
   flex-direction: column;
@@ -2209,18 +2206,23 @@ export default {
 }
 
 .design-square:hover {
-  background-image: linear-gradient(0deg,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(1, 87, 115, 1) 100%);
-  box-shadow: inset 0px 0px 0px 0px #015773, 0px 0px 8px 5px #015773;
-  font-size: 15px;
+  background-image: linear-gradient(0deg, rgb(3 8 54) 0%, rgb(32 46 129) 100%);
+  -webkit-box-shadow: inset 0px 0px 0px 0px #015773, 0px 0px 8px 5px #015773;
+  box-shadow: inset 0px 0px 0px 0px #070a0a, 0px 0px 8px 5px #043591;
+}
+
+.design-square:hover span {
+  background: linear-gradient(180deg, rgb(35 45 127) 0%, rgb(10 15 67) 100%);
+}
+
+.design-square.hover-effect span {
+  background: linear-gradient(180deg, rgb(35 45 127) 0%, rgb(10 15 67) 100%);
 }
 
 .design-square.hover-effect {
-  background-image: linear-gradient(0deg,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(1, 87, 115, 1) 100%);
-  box-shadow: inset 0px 0px 0px 0px #015773, 0px 0px 8px 5px #015773;
+  background-image: linear-gradient(0deg, rgb(3 8 54) 0%, rgb(32 46 129) 100%);
+  -webkit-box-shadow: inset 0px 0px 0px 0px #015773, 0px 0px 8px 5px #015773;
+  box-shadow: inset 0px 0px 0px 0px #070a0a, 0px 0px 8px 5px #043591;
 }
 
 .teklifItem {

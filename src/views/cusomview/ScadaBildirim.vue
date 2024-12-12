@@ -182,23 +182,22 @@
       <!-- Tezgahlar -->
 
       <!-- Tezgah Detayları -->
-      <div class="flex w-full" v-if="getType == 'plc'" :key="'plc2'">
+      <div class="flex w-full justify-end relative" v-if="getType == 'plc'" :key="'plc2'" style="height: min-content">
 
-        <div class="flex w-1/2 flex-col gap-y-2 relative">
-          <div class="flex absolute" style="top:10px;right: 10px;height:50px;width: 50px;cursor: pointer;z-index: 2;"
+        <div class="flex w-1/2 flex-col gap-y-2 " style="height:100%;position: absolute;left:0px">
+          <div class="flex absolute" style="top:10px;right: 10px;height:50px;width: 2.6vw;cursor: pointer;z-index: 2;"
             @click="settings = true" v-if="butonyetkiBilgisi">
             <img :src="settingsSvg" alt=""
-              style="filter: invert(100%);object-fit: contain;width: 50px;cursor: pointer;">
+              style="filter: invert(100%);object-fit: contain;width:2.6vw;cursor: pointer;">
           </div>
           <div style="
               background-color: #333232;
               box-shadow: none;
               color: white;
-              font-size: 15px;
+              font-size: 0.8vw;
+              justify-content: space-between;
+              height: min-content
             " class="flex countContainer flex-col text-left box-border">
-            <div class="flex gap-x-4">
-              <div></div>
-            </div>
             <table class="detailTable">
               <colgroup>
                 <col style="width: 25%" />
@@ -216,7 +215,7 @@
                       <div class="flex justify-center font-bold" style="
                           border-radius: 5px;
                           color: white;
-                          font-size: calc(1vw + 10px) !important;
+                          font-size: calc(1.5vw) !important;
                           text-shadow: 0 2px 10px #000000;
                         ">
                         <transition name="shiftFade" mode="out-in">
@@ -312,7 +311,7 @@
                 </tr> -->
               </tbody>
             </table>
-            <table style="border-spacing: 10px;">
+            <table style="border-spacing: 10px;    white-space: nowrap;">
               <!-- <colgroup>
                 <col style="width: 25%" />
                 <col style="width: 15px" />
@@ -329,22 +328,22 @@
                 <tr>
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
-                      <span style="font-size:13px">
+                      <span style="font-size:0.7vw">
                         İş Emri Miktarı
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
-                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        style="background-color: white;color:black;font-size:1vw;border-radius: 5px;">
                         <div v-html="formattedJobOrder"></div>
                       </div>
                     </div>
                   </td>
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
-                      <span style="font-size:13px;">
+                      <span style="font-size:0.7vw;">
                         Üretilen Miktar
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
-                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        style="background-color: white;color:black;font-size:1vw;border-radius: 5px;">
                         <!-- {{ new Intl.NumberFormat("tr-TR").format(getUnitsProduced) }} -->
                         <div v-html="formattedUnitsProduced"></div>
                       </div>
@@ -353,11 +352,11 @@
                   </td>
                   <td class="p-2">
                     <div class="flex flex-col w-full items-center">
-                      <span style="font-size:13px;font-weight: normal;">
+                      <span style="font-size:0.7vw;font-weight: normal;">
                         Bakiye Miktar
                       </span>
                       <div class="font-bold w-full mt-2 p-2 text-center "
-                        style="background-color: white;color:black;font-size:20px;border-radius: 5px;">
+                        style="background-color: white;color:black;font-size:1vw;border-radius: 5px;">
                         <!-- {{
                           new Intl.NumberFormat("tr-TR").format(
                             productionQuantity - getUnitsProduced
@@ -373,47 +372,96 @@
               </tbody>
             </table>
           </div>
-          <div>
+          <div class="flex-col gap-2" style="height: 100%;display: flex;width: 100%;">
             <!-- Kare İkonlar -->
-            <div class="flex flex-col" style="flex: 1 1 50%; min-width: min-content">
-              <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-start mb-2">
-                <div class="flex square h-full flex-col p-4 cursor-pointer" style="background: #a21a1a!important;"
-                  @click="resetJob()">
-                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    Üretim Bitir
-                  </div>
-                  <img :src="resetSvg" class="object-contain w-full" alt=""
-                    style="filter: invert(100%); margin-top: 5px" />
+            <!-- <div class="cardSquare w-full gap-2 flex flex-row" style="height: 50%">
+              <div class="flex w-1/4 square flex-col cursor-pointer "
+                style="background: #a21a1a!important; height: 50%;" @click="resetJob()">
+                <div class="flex mt-1 text-center justify-center font-bold" style="color: white">
+                  Üretim Bitir
                 </div>
-                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="barcodePopup = true">
-                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    Barkod Okutma
-                  </div>
-                  <img :src="scanBarcode" class="object-contain w-full" alt=""
-                    style="filter: invert(100%); margin-top: 5px" />
+                <img :src="resetSvg" class="object-contain " alt="" style="filter: invert(100%);height:70%  " />
+              </div>
+              <div class="flex w-1/4 square flex-col cursor-pointer " style="height: 50%;" @click="barcodePopup = true">
+                <div class="flex mt-1 text-center justify-center font-bold" style="color: white">
+                  Barkod Okutma
                 </div>
-                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('productionMove')">
-                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    Üretim Hareketleri
-                  </div>
-                  <img :src="uretimh" class="object-contain w-full" alt=""
-                    style="filter: invert(100%); margin-top: 5px" />
+                <img :src="scanBarcode" class="object-contain " alt="" style="filter: invert(100%);height:70%  " />
+              </div>
+              <div class="flex w-1/4 square flex-col cursor-pointer " style="height: 50%;"
+                @click="setType('productionMove')">
+                <div class="flex mt-1 text-center justify-center font-bold" style="color: white">
+                  Üretim Hareketleri
                 </div>
-
-                <div class="flex square h-full flex-col p-4 cursor-pointer" @click="setType('stop')">
-                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    Duruş Süresi Bildir
-                  </div>
-                  <img :src="nedendurdu" class="object-contain w-full" alt=""
-                    style="filter: invert(100%); margin-top: 5px" />
+                <img :src="uretimh" class="object-contain " alt="" style="filter: invert(100%);height:70%  " />
+              </div>
+              <div class="flex w-1/4 square flex-col cursor-pointer " style="height: 50%;" @click="setType('stop')">
+                <div class="flex mt-1 text-center justify-center font-bold" style="color: white">
+                  Duruş Süresi Bildir
                 </div>
-                <!-- <div class="flex square h-full flex-col p-4 cursor-pointer" @click="settings = true">
-                  <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-                    Ayarlar
-                  </div>
-                  <img :src="settingsSvg" class="object-contain w-full" alt=""
-                    style="filter: invert(100%); margin-top: 5px" />
-                </div> -->
+                <img :src="nedendurdu" class="object-contain " alt="" style="filter: invert(100%);height:70%  " />
+              </div>
+            </div> -->
+            <div class="cardSquare w-full flex flex-row gap-2" style="height: 50%">
+              <div class="cursor-pointer d-flex flex-col justify-center"
+                style="background: #a21a1a!important;width: 25%;max-height: 100%; height: 100%;" @click="resetJob()">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Üretim Bitir
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="resetSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+              <div class="cursor-pointer d-flex flex-col justify-center"
+                style="width: 25%;max-height: 100%; height: 100%;" @click="barcodePopup = true">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Barkod Okutma
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="scanBarcode" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+              <div class="cursor-pointer d-flex flex-col justify-center"
+                style="width: 25%;max-height: 100%; height: 100%;" @click="setType('productionMove')">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Üretim Hareketleri
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="uretimh" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+              <div class="cursor-pointer d-flex flex-col justify-center"
+                style="width: 25%;max-height: 100%; height: 100%;" @click="setType('stop')">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Duruş Süresi Bildir
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="nedendurdu" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+            </div>
+            <div class="cardSquare w-full flex flex-row gap-2" style="height: 50%">
+              <div class="cursor-pointer  d-flex flex-col justify-center"
+                style="width: 25%;max-height: 100%; height: 100%;">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Operatör Sayısı Bildir
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="personelSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+              <div class="cursor-pointer d-flex flex-col justify-center"
+                style="width: 25%;max-height: 100%; height: 100%;">
+                <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
+                  Fire Bildir
+                </div>
+                <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
+                  <img :src="fireSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                </div>
+              </div>
+              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;background-color: gray;">
+              </div>
+              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;background-color: gray;">
               </div>
             </div>
             <!-- Kare İkonlar -->
@@ -421,289 +469,286 @@
         </div>
 
         <!-- Anlık Bildirimler -->
-        <div class="flex w-1/2">
-          <div class="flex w-6/12 flex-col" style="flex: 1 1 50%; min-width: min-content">
-            <div class="flex w-full px-2 items-center justify-center flex-col h-full">
-              <!-- Time iconları -->
-              <div class="flex gap-x-2 h-full" style="overflow: visible">
-                <!-- Anlık Duruş Süresi -->
-                <div class="flex w-1/4 flex-col justify-start">
-                  <div class="flex flex-col h-full justify-between p-2" style="
+        <div class="flex w-1/2"">
+          <div class=" flex w-6/12 flex-col" style="flex: 1 1 50%; min-width: min-content">
+          <div class="flex w-full px-2 items-center justify-center flex-col h-full">
+            <!-- Time iconları -->
+            <div class="flex gap-x-2 h-full" style="overflow: visible">
+              <!-- Anlık Duruş Süresi -->
+              <div class="flex w-1/4 flex-col justify-start" style="height: 100%;">
+                <div class="flex flex-col h-full justify-between p-2" style="
                       background-color: #333232;
-                      box-shadow: 0px 0px 11px 2px #888888;
                       border-radius: 15px;
                     ">
-                    <div class="flex mt-5 text-center justify-center font-bold flex-col items-center"
-                      style="color: white">
-                      <div style="min-height: 3em">
-                        <span> Anlık Duruş Süresi</span>
-                      </div>
-
-                      <img :src="durationSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
-                        style="filter: invert(100%)" />
+                  <div class="flex mt-5 text-center justify-center font-bold flex-col items-center"
+                    style="color: white">
+                    <div style="min-height: 3em">
+                      <span> Anlık Duruş Süresi</span>
                     </div>
 
-                    <div class="flex flex-col w-full timeRow mb-4" style="line-height: 1">
-                      <div v-show="formatTime(momentaryStopTime).day">
-                        {{ formatTime(momentaryStopTime).day }} GÜN
-                      </div>
-                      <div :style="formatTime(momentaryStopTime).first == '00'
-                        ? 'color: #3d3b3b;'
-                        : ''
-                        ">
-                        {{ formatTime(momentaryStopTime).first }}
-                      </div>
-                      <div :style="formatTime(momentaryStopTime).first == '00'
-                        ? 'color: #3d3b3b;'
-                        : ''
-                        ">
-                        {{ formatTime(momentaryStopTime).firstText }}
-                      </div>
-                      <div :style="formatTime(momentaryStopTime).first == '00' &&
-                        formatTime(momentaryStopTime).second == '00'
-                        ? 'color: #3d3b3b;'
-                        : ''
-                        ">
-                        {{ formatTime(momentaryStopTime).second }}
-                      </div>
-                      <div :style="formatTime(momentaryStopTime).first == '00' &&
-                        formatTime(momentaryStopTime).second == '00'
-                        ? 'color: #3d3b3b;'
-                        : ''
-                        ">
-                        {{ formatTime(momentaryStopTime).secondText }}
-                      </div>
-                      <div>{{ formatTime(momentaryStopTime).third }}</div>
-                      <div>{{ formatTime(momentaryStopTime).thirdText }}</div>
+                    <img :src="durationSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
+                      style="filter: invert(100%)" />
+                  </div>
+
+                  <div class="flex flex-col w-full timeRow mb-4" style="line-height: 1">
+                    <div v-show="formatTime(momentaryStopTime).day">
+                      {{ formatTime(momentaryStopTime).day }} GÜN
                     </div>
+                    <div :style="formatTime(momentaryStopTime).first == '00'
+                      ? 'color: #3d3b3b;'
+                      : ''
+                      ">
+                      {{ formatTime(momentaryStopTime).first }}
+                    </div>
+                    <div :style="formatTime(momentaryStopTime).first == '00'
+                      ? 'color: #3d3b3b;'
+                      : ''
+                      ">
+                      {{ formatTime(momentaryStopTime).firstText }}
+                    </div>
+                    <div :style="formatTime(momentaryStopTime).first == '00' &&
+                      formatTime(momentaryStopTime).second == '00'
+                      ? 'color: #3d3b3b;'
+                      : ''
+                      ">
+                      {{ formatTime(momentaryStopTime).second }}
+                    </div>
+                    <div :style="formatTime(momentaryStopTime).first == '00' &&
+                      formatTime(momentaryStopTime).second == '00'
+                      ? 'color: #3d3b3b;'
+                      : ''
+                      ">
+                      {{ formatTime(momentaryStopTime).secondText }}
+                    </div>
+                    <div>{{ formatTime(momentaryStopTime).third }}</div>
+                    <div>{{ formatTime(momentaryStopTime).thirdText }}</div>
                   </div>
                 </div>
-                <!-- Anlık Duruş Süresi -->
-                <!-- Duruş Süresi -->
-                <div class="flex w-1/4 flex-col justify-start">
-                  <div class="flex flex-col h-full justify-between p-2" style="
-                      background-color: #333232;
-                      box-shadow: 0px 0px 11px 2px #888888;
-                      border-radius: 15px;
-                    ">
-                    <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
-                      style="color: white">
-                      <div style="min-height: 3em">
-                        <Transition name="shiftFade" mode="out-in">
-                          <span v-if="isShift" key="shiftStopTime">Vardiya Duruş Süresi</span>
-                          <span v-else key="stopTime">Duruş Süresi</span>
-                        </Transition>
-                      </div>
-
-                      <img :src="stopSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
-                        style="filter: invert(100%)" />
-                    </div>
-                    <Transition name="shiftFade" mode="out-in">
-                      <div v-if="isShift" class="flex flex-col w-full timeRow mb-4" style="line-height: 1"
-                        key="shiftStopTimeStat">
-                        <div v-show="formatTime(getShiftStopTime).day">
-                          {{ formatTime(getShiftStopTime).day }} GÜN
-                        </div>
-
-                        <div :style="formatTime(getShiftStopTime).first == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftStopTime).first }}
-                        </div>
-                        <div :style="formatTime(getShiftStopTime).first == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftStopTime).firstText }}
-                        </div>
-                        <div :style="formatTime(getShiftStopTime).first == '00' &&
-                          formatTime(getShiftStopTime).second == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftStopTime).second }}
-                        </div>
-                        <div :style="formatTime(getShiftStopTime).first == '00' &&
-                          formatTime(getShiftStopTime).second == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftStopTime).secondText }}
-                        </div>
-                        <div>{{ formatTime(getShiftStopTime).third }}</div>
-                        <div>{{ formatTime(getShiftStopTime).thirdText }}</div>
-                      </div>
-                      <div v-else class="flex flex-col w-full timeRow mb-4" style="line-height: 1" key="stopTimeStat">
-                        <div v-show="formatTime(stopTime).day">
-                          {{ formatTime(stopTime).day }} GÜN
-                        </div>
-
-                        <div :style="formatTime(stopTime).first == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(stopTime).first }}
-                        </div>
-                        <div :style="formatTime(stopTime).first == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(stopTime).firstText }}
-                        </div>
-                        <div :style="formatTime(stopTime).first == '00' &&
-                          formatTime(stopTime).second == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(stopTime).second }}
-                        </div>
-                        <div :style="formatTime(stopTime).first == '00' &&
-                          formatTime(stopTime).second == '00'
-                          ? 'color: rgb(61, 59, 59);'
-                          : ''
-                          ">
-                          {{ formatTime(stopTime).secondText }}
-                        </div>
-                        <div>{{ formatTime(stopTime).third }}</div>
-                        <div>{{ formatTime(stopTime).thirdText }}</div>
-                      </div>
-                    </Transition>
-                  </div>
-                </div>
-                <!-- Duruş Süresi -->
-                <!-- Toplam Üretim -->
-                <div class="flex w-1/4 flex-col justify-start">
-                  <div class="flex flex-col h-full justify-between p-2" style="
-                      background-color: #333232;
-                      box-shadow: 0px 0px 11px 2px #888888;
-                      border-radius: 15px;
-                    ">
-                    <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
-                      style="color: white">
-                      <div style="min-height: 3em">
-                        <Transition name="shiftFade" mode="out-in">
-                          <span v-if="isShift" key="shiftTotalTime">Vardiya Üretim Süresi</span>
-                          <span v-else key="totalTime">Üretim Süresi</span>
-                        </Transition>
-                      </div>
-                      <img :src="totatProduct" class="object-contain p-5 rounded-md w-4/5" alt=""
-                        style="filter: invert(100%)" />
-                    </div>
-                    <Transition name="shiftFade" mode="out-in">
-                      <div v-if="isShift" key="shiftTotalTimeStats" class="flex flex-col w-full timeRow mb-4"
-                        style="line-height: 1">
-                        <div v-show="formatTime(getShiftTotalCycleTime).day">
-                          {{ formatTime(getShiftTotalCycleTime).day }} GÜN
-                        </div>
-                        <div :style="formatTime(getShiftTotalCycleTime).first == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftTotalCycleTime).first }}
-                        </div>
-                        <div :style="formatTime(getShiftTotalCycleTime).first == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftTotalCycleTime).firstText }}
-                        </div>
-                        <div :style="formatTime(getShiftTotalCycleTime).first == '00' &&
-                          formatTime(getShiftTotalCycleTime).second == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftTotalCycleTime).second }}
-                        </div>
-                        <div :style="formatTime(getShiftTotalCycleTime).first == '00' &&
-                          formatTime(getShiftTotalCycleTime).second == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(getShiftTotalCycleTime).secondText }}
-                        </div>
-                        <div>
-                          {{ formatTime(getShiftTotalCycleTime).third }}
-                        </div>
-                        <div>
-                          {{ formatTime(getShiftTotalCycleTime).thirdText }}
-                        </div>
-                      </div>
-                      <div v-else key="totalTimeStats" class="flex flex-col w-full timeRow mb-4" style="line-height: 1">
-                        <div v-show="formatTime(totalCycleTime).day">
-                          {{ formatTime(totalCycleTime).day }} GÜN
-                        </div>
-                        <div :style="formatTime(totalCycleTime).first == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(totalCycleTime).first }}
-                        </div>
-                        <div :style="formatTime(totalCycleTime).first == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(totalCycleTime).firstText }}
-                        </div>
-                        <div :style="formatTime(totalCycleTime).first == '00' &&
-                          formatTime(totalCycleTime).second == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(totalCycleTime).second }}
-                        </div>
-                        <div :style="formatTime(totalCycleTime).first == '00' &&
-                          formatTime(totalCycleTime).second == '00'
-                          ? 'color: #3d3b3b;'
-                          : ''
-                          ">
-                          {{ formatTime(totalCycleTime).secondText }}
-                        </div>
-                        <div>{{ formatTime(totalCycleTime).third }}</div>
-                        <div>{{ formatTime(totalCycleTime).thirdText }}</div>
-                      </div>
-                    </Transition>
-                  </div>
-                </div>
-                <!-- Toplam Üretim -->
-                <!-- Açık kapalı Statüsü -->
-                <div class="flex w-1/4 flex-col justify-between">
-                  <div class="flex flex-col h-1/2 p-2" style="
-                      background-color: #333232;
-                      box-shadow: 0px 0px 11px 2px #888888;
-                      border-radius: 15px;
-                    ">
-                    <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
-                      style="color: white">
-                      Tezgah Durumu
-                      <img :src="powerIcon" class="object-contain p-5 rounded-md w-4/5" :class="{
-                        open: plcStatus === 'U',
-                        close: plcStatus !== 'U',
-                      }" />
-                    </div>
-                  </div>
-                  <div class="mb-2 flex flex-col h-1/2 justify-between p-2" style="
-                      background-color: #333232;
-                      box-shadow: 0px 0px 11px 2px #888888;
-                      border-radius: 15px;
-                    ">
-                    <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
-                      style="color: white">
-                      Anlık Çevrim Süresi
-                      <img :src="productLine" class="object-contain p-5 rounded-md w-4/5" alt=""
-                        style="filter: invert(100%)" />
-                    </div>
-
-                    <div class="flex flex-col w-full timeRow2 mb-4" style="line-height: 1">
-                      <div>{{ formatTime(dynamicCycleTime).third }}</div>
-                      <div>{{ formatTime(dynamicCycleTime).thirdText }}</div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Açık kapalı Statüsü -->
               </div>
-              <!-- Time iconları -->
-              <!-- <div
+              <!-- Anlık Duruş Süresi -->
+              <!-- Duruş Süresi -->
+              <div class="flex w-1/4 flex-col justify-start" style="height: 100%;">
+                <div class="flex flex-col h-full justify-between p-2" style="
+                      background-color: #333232;
+                      border-radius: 15px;
+                    ">
+                  <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
+                    style="color: white">
+                    <div style="min-height: 3em">
+                      <Transition name="shiftFade" mode="out-in">
+                        <span v-if="isShift" key="shiftStopTime">Vardiya Duruş Süresi</span>
+                        <span v-else key="stopTime">Duruş Süresi</span>
+                      </Transition>
+                    </div>
+
+                    <img :src="stopSvg" class="object-contain p-5 rounded-md w-4/5" alt=""
+                      style="filter: invert(100%)" />
+                  </div>
+                  <Transition name="shiftFade" mode="out-in">
+                    <div v-if="isShift" class="flex flex-col w-full timeRow mb-4" style="line-height: 1"
+                      key="shiftStopTimeStat">
+                      <div v-show="formatTime(getShiftStopTime).day">
+                        {{ formatTime(getShiftStopTime).day }} GÜN
+                      </div>
+
+                      <div :style="formatTime(getShiftStopTime).first == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftStopTime).first }}
+                      </div>
+                      <div :style="formatTime(getShiftStopTime).first == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftStopTime).firstText }}
+                      </div>
+                      <div :style="formatTime(getShiftStopTime).first == '00' &&
+                        formatTime(getShiftStopTime).second == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftStopTime).second }}
+                      </div>
+                      <div :style="formatTime(getShiftStopTime).first == '00' &&
+                        formatTime(getShiftStopTime).second == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftStopTime).secondText }}
+                      </div>
+                      <div>{{ formatTime(getShiftStopTime).third }}</div>
+                      <div>{{ formatTime(getShiftStopTime).thirdText }}</div>
+                    </div>
+                    <div v-else class="flex flex-col w-full timeRow mb-4" style="line-height: 1" key="stopTimeStat">
+                      <div v-show="formatTime(stopTime).day">
+                        {{ formatTime(stopTime).day }} GÜN
+                      </div>
+
+                      <div :style="formatTime(stopTime).first == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(stopTime).first }}
+                      </div>
+                      <div :style="formatTime(stopTime).first == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(stopTime).firstText }}
+                      </div>
+                      <div :style="formatTime(stopTime).first == '00' &&
+                        formatTime(stopTime).second == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(stopTime).second }}
+                      </div>
+                      <div :style="formatTime(stopTime).first == '00' &&
+                        formatTime(stopTime).second == '00'
+                        ? 'color: rgb(61, 59, 59);'
+                        : ''
+                        ">
+                        {{ formatTime(stopTime).secondText }}
+                      </div>
+                      <div>{{ formatTime(stopTime).third }}</div>
+                      <div>{{ formatTime(stopTime).thirdText }}</div>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
+              <!-- Duruş Süresi -->
+              <!-- Toplam Üretim -->
+              <div class="flex w-1/4 flex-col justify-start" style="height: 100%;">
+                <div class="flex flex-col h-full justify-between p-2" style="
+                      background-color: #333232;
+                      border-radius: 15px;
+                    ">
+                  <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
+                    style="color: white">
+                    <div style="min-height: 3em">
+                      <Transition name="shiftFade" mode="out-in">
+                        <span v-if="isShift" key="shiftTotalTime">Vardiya Üretim Süresi</span>
+                        <span v-else key="totalTime">Üretim Süresi</span>
+                      </Transition>
+                    </div>
+                    <img :src="totatProduct" class="object-contain p-5 rounded-md w-4/5" alt=""
+                      style="filter: invert(100%)" />
+                  </div>
+                  <Transition name="shiftFade" mode="out-in">
+                    <div v-if="isShift" key="shiftTotalTimeStats" class="flex flex-col w-full timeRow mb-4"
+                      style="line-height: 1">
+                      <div v-show="formatTime(getShiftTotalCycleTime).day">
+                        {{ formatTime(getShiftTotalCycleTime).day }} GÜN
+                      </div>
+                      <div :style="formatTime(getShiftTotalCycleTime).first == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftTotalCycleTime).first }}
+                      </div>
+                      <div :style="formatTime(getShiftTotalCycleTime).first == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftTotalCycleTime).firstText }}
+                      </div>
+                      <div :style="formatTime(getShiftTotalCycleTime).first == '00' &&
+                        formatTime(getShiftTotalCycleTime).second == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftTotalCycleTime).second }}
+                      </div>
+                      <div :style="formatTime(getShiftTotalCycleTime).first == '00' &&
+                        formatTime(getShiftTotalCycleTime).second == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(getShiftTotalCycleTime).secondText }}
+                      </div>
+                      <div>
+                        {{ formatTime(getShiftTotalCycleTime).third }}
+                      </div>
+                      <div>
+                        {{ formatTime(getShiftTotalCycleTime).thirdText }}
+                      </div>
+                    </div>
+                    <div v-else key="totalTimeStats" class="flex flex-col w-full timeRow mb-4" style="line-height: 1">
+                      <div v-show="formatTime(totalCycleTime).day">
+                        {{ formatTime(totalCycleTime).day }} GÜN
+                      </div>
+                      <div :style="formatTime(totalCycleTime).first == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(totalCycleTime).first }}
+                      </div>
+                      <div :style="formatTime(totalCycleTime).first == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(totalCycleTime).firstText }}
+                      </div>
+                      <div :style="formatTime(totalCycleTime).first == '00' &&
+                        formatTime(totalCycleTime).second == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(totalCycleTime).second }}
+                      </div>
+                      <div :style="formatTime(totalCycleTime).first == '00' &&
+                        formatTime(totalCycleTime).second == '00'
+                        ? 'color: #3d3b3b;'
+                        : ''
+                        ">
+                        {{ formatTime(totalCycleTime).secondText }}
+                      </div>
+                      <div>{{ formatTime(totalCycleTime).third }}</div>
+                      <div>{{ formatTime(totalCycleTime).thirdText }}</div>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
+              <!-- Toplam Üretim -->
+              <!-- Açık kapalı Statüsü -->
+              <div class="flex w-1/4 flex-col justify-between gap-2" style="height: 100%">
+                <div class="flex flex-col p-2" style="
+                      background-color: #333232;
+                      border-radius: 15px;
+                      height: 40%
+                    ">
+                  <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
+                    style="color: white">
+                    Tezgah Durumu
+                    <img :src="powerIcon" class="object-contain p-5 rounded-md w-4/5" :class="{
+                      open: plcStatus === 'U',
+                      close: plcStatus !== 'U',
+                    }" />
+                  </div>
+                </div>
+                <div class="flex flex-col h-1/2 justify-between p-2" style="
+                      background-color: #333232;
+                      border-radius: 15px;
+                      height: 100
+                    ">
+                  <div class="flex mt-4 text-center justify-center font-bold flex-col items-center"
+                    style="color: white">
+                    Anlık Çevrim Süresi
+                    <img :src="productLine" class="object-contain p-5 rounded-md w-4/5" alt=""
+                      style="filter: invert(100%)" />
+                  </div>
+
+                  <div class="flex flex-col w-full timeRow2 mb-4" style="line-height: 1">
+                    <div>{{ formatTime(dynamicCycleTime).third }}</div>
+                    <div>{{ formatTime(dynamicCycleTime).thirdText }}</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Açık kapalı Statüsü -->
+            </div>
+            <!-- Time iconları -->
+            <!-- <div
                 v-for="(back, index) in backDigit"
                 :key="index"
                 class="w-3/12 items-center text-center justify-center flex digit flex-col digit-flip"
@@ -712,98 +757,98 @@
                 <div class="digit-front">{{ frontDigit[index] }}</div>
                 <div class="digit-back">{{ back }}</div>
               </div> -->
-            </div>
           </div>
         </div>
-        <!-- Anlık Bildirimler -->
+      </div>
+      <!-- Anlık Bildirimler -->
 
-      </div>
-      <!-- Tezgah Detayları -->
+  </div>
+  <!-- Tezgah Detayları -->
 
-      <!-- Duruşları Getir -->
-      <div class="p-8" v-if="getType == 'stop'" :key="'uus'">
-        <duruslari-duzenle :tezgahKod="getSelectedStand" />
-      </div>
-      <!-- Duruşları Getir -->
+  <!-- Duruşları Getir -->
+  <div class="p-8" v-if="getType == 'stop'" :key="'uus'">
+    <duruslari-duzenle :tezgahKod="getSelectedStand" />
+  </div>
+  <!-- Duruşları Getir -->
 
-      <!-- Üretim Hareketleri -->
-      <div class="p-8" :key="'uretim'" v-if="getType == 'productionMove'">
-        <uretim-hareketleri :tezgahObject="tezgahObject" />
+  <!-- Üretim Hareketleri -->
+  <div class="p-8" :key="'uretim'" v-if="getType == 'productionMove'">
+    <uretim-hareketleri :tezgahObject="tezgahObject" />
+  </div>
+  <!-- Üretim Hareketleri -->
+  </TransitionGroup>
+  <vs-popup title="Test List" :active.sync="plcBuzzer">
+    <div class="flex flex-col">
+      <div v-for="(buzzer, index) in getPlcBuzzer" :key="index">
+        <!-- {{ buzzer }} -->
+        <!-- <span>{{ buzzer.ALAN }}</span> -->
+        <span><vs-checkbox @change="handleCheckboxChange(buzzer, $event)">{{ buzzer.ALAN }}</vs-checkbox></span>
       </div>
-      <!-- Üretim Hareketleri -->
-    </TransitionGroup>
-    <vs-popup title="Test List" :active.sync="plcBuzzer">
-      <div class="flex flex-col">
-        <div v-for="(buzzer, index) in getPlcBuzzer" :key="index">
-          <!-- {{ buzzer }} -->
-          <!-- <span>{{ buzzer.ALAN }}</span> -->
-          <span><vs-checkbox @change="handleCheckboxChange(buzzer, $event)">{{ buzzer.ALAN }}</vs-checkbox></span>
-        </div>
-      </div>
+    </div>
 
-    </vs-popup>
-    <vs-popup title="Barkod Okutma" :active.sync="popupCamera">
-      <div class="vx-row">
-        <div class="vx-col w-full">
-          <BarcodeCamera @listener="listener" v-if="this.popupCamera" />
-        </div>
+  </vs-popup>
+  <vs-popup title="Barkod Okutma" :active.sync="popupCamera">
+    <div class="vx-row">
+      <div class="vx-col w-full">
+        <BarcodeCamera @listener="listener" v-if="this.popupCamera" />
       </div>
-      <div class="vx-row" style="margin-top: 10px">
-        <div class="vx-col w-full">
-          <vs-button color="orange" class="w-full" style="float: center" @click="CamClose()">Kapat</vs-button>
-        </div>
+    </div>
+    <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-col w-full">
+        <vs-button color="orange" class="w-full" style="float: center" @click="CamClose()">Kapat</vs-button>
       </div>
-    </vs-popup>
-    <vs-popup title="Ayarlar" :active.sync="settings">
-      <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
-        <div class="flex square flex-col p-4 cursor-pointer" @click="openCycleTime()">
-          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-            Çevrim Süresi
-          </div>
-          <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+    </div>
+  </vs-popup>
+  <vs-popup title="Ayarlar" :active.sync="settings">
+    <div class="h-1/2 flex cardSquare w-full flex-wrap gap-2 justify-center mb-2">
+      <div class="flex square flex-col p-4 cursor-pointer" @click="openCycleTime()">
+        <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+          Çevrim Süresi
         </div>
-        <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
-          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-            İş Emri Miktarı
-          </div>
-          <img :src="miktar" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+        <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+      </div>
+      <div class="flex square h-full flex-col p-4 cursor-pointer" @click="openProductionQuantity()">
+        <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+          İş Emri Miktarı
         </div>
-        <div class="flex square flex-col p-4 cursor-pointer" @click="plcBuzzer = true">
-          <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
-            Test
-          </div>
-          <!-- <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" /> -->
+        <img :src="miktar" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" />
+      </div>
+      <div class="flex square flex-col p-4 cursor-pointer" @click="plcBuzzer = true">
+        <div class="flex mt-4 text-center justify-center font-bold mb-2" style="color: white">
+          Test
         </div>
+        <!-- <img :src="cycleTimer" class="object-contain w-full" alt="" style="filter: invert(100%); margin-top: 5px" /> -->
       </div>
-    </vs-popup>
-    <vs-prompt @cancel="newCycleTime = 0" @accept="sendCycleTime" @close="newCycleTime = 0" :is-valid="newCycleTime > 0"
-      :active.sync="cycleTimeDialog" accept-text="Uygula" cancel-text="Vazgeç" title="Çevrim Süresini Değiştir">
-      <div class="con-exemple-prompt">
-        Çevrim Süresini Giriniz
-        <vs-input type="number" v-model="newCycleTime" class="mt-4 mb-2 w-full" />
-      </div>
-    </vs-prompt>
-    <vs-prompt @cancel="newProductionQuantity = 0" @accept="sendProductionQuantity" @close="newProductionQuantity = 0"
-      :is-valid="newProductionQuantity > 0" :active.sync="productionQuantityDialog" accept-text="Uygula"
-      cancel-text="Vazgeç" title="İş Emri Miktarını Değiştir">
-      <div class="con-exemple-prompt">
-        İş Emri Miktarı
-        <vs-input type="number" v-model="newProductionQuantity" class="mt-4 mb-2 w-full" />
-      </div>
-    </vs-prompt>
-    <vs-popup background-color="rgba(51,50,50,.6)" class="" title="" :active.sync="barcodePopup">
-      <vx-input-group class="mb-base">
-        <template slot="prepend">
-          <div class="prepend-text bg-primary">
-            <span style="min-width: 150px" class="flex items-start cursor-pointer" @click="BarcodeRead()">Barkod Okutma
-              <feather-icon icon="CameraIcon" svgClasses="w-5 h-5 ml-1" />
-            </span>
-          </div>
-        </template>
+    </div>
+  </vs-popup>
+  <vs-prompt @cancel="newCycleTime = 0" @accept="sendCycleTime" @close="newCycleTime = 0" :is-valid="newCycleTime > 0"
+    :active.sync="cycleTimeDialog" accept-text="Uygula" cancel-text="Vazgeç" title="Çevrim Süresini Değiştir">
+    <div class="con-exemple-prompt">
+      Çevrim Süresini Giriniz
+      <vs-input type="number" v-model="newCycleTime" class="mt-4 mb-2 w-full" />
+    </div>
+  </vs-prompt>
+  <vs-prompt @cancel="newProductionQuantity = 0" @accept="sendProductionQuantity" @close="newProductionQuantity = 0"
+    :is-valid="newProductionQuantity > 0" :active.sync="productionQuantityDialog" accept-text="Uygula"
+    cancel-text="Vazgeç" title="İş Emri Miktarını Değiştir">
+    <div class="con-exemple-prompt">
+      İş Emri Miktarı
+      <vs-input type="number" v-model="newProductionQuantity" class="mt-4 mb-2 w-full" />
+    </div>
+  </vs-prompt>
+  <vs-popup background-color="rgba(51,50,50,.6)" class="" title="" :active.sync="barcodePopup">
+    <vx-input-group class="mb-base">
+      <template slot="prepend">
+        <div class="prepend-text bg-primary">
+          <span style="min-width: 150px" class="flex items-start cursor-pointer" @click="BarcodeRead()">Barkod Okutma
+            <feather-icon icon="CameraIcon" svgClasses="w-5 h-5 ml-1" />
+          </span>
+        </div>
+      </template>
 
-        <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
-      </vx-input-group>
-    </vs-popup>
+      <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
+    </vx-input-group>
+  </vs-popup>
 
   </div>
 </template>
@@ -837,6 +882,8 @@ import animationData from "@/assets/js/gear.json"
 import Lottie from 'vue-lottie/src/lottie.vue'
 import stopGearSvg from "@/assets/images/stopGear.svg"
 import stopedGearSvg from "@/assets/images/stopedGear.svg"
+import personelSvg from "@/assets/images/personel.svg"
+import fireSvg from "@/assets/images/fire.svg"
 
 
 
@@ -861,6 +908,8 @@ export default {
   },
   data() {
     return {
+      fireSvg: fireSvg,
+      personelSvg: personelSvg,
       settings: false,
       uretimh: uretimh,
       miktar: miktar,
@@ -1426,10 +1475,9 @@ export default {
 </script>
 <style>
 .square {
-  flex: 1 1 25%;
   box-sizing: border-box;
-  min-width: 170px;
-  max-width: 24%;
+  font-size: 0.7vw;
+  white-space: nowrap;
 }
 
 /* table > tr > td :first-child {
@@ -1453,6 +1501,7 @@ tr td:last-child {
 }
 
 .detailTable {
+  white-space: nowrap;
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
@@ -1466,17 +1515,28 @@ tr td:last-child {
   flex: 1 1 49%;
 }
 
-.cardSquare>div {
-  padding: 10px;
-  /* margin: 5px; */
-  background-color: rgb(58 103 130);
-  box-shadow: rgb(170 207 234) 0px 0px 5px 2px;
-  border-radius: 15px;
+.cardSquare:first-child>div:first-child {
+  border-radius: 15px 5px 5px 5px;
 }
 
-.cardSquare img {
-  padding: 0px 25px;
+.cardSquare:first-child>div:last-child {
+  border-radius: 5px 15px 5px 5px;
 }
+
+.cardSquare:nth-child(2)>div:first-child {
+  border-radius: 5px 5px 5px 15px;
+}
+
+.cardSquare:nth-child(2)>div:last-child {
+  border-radius: 5px 5px 15px 5px;
+}
+
+.cardSquare>div {
+  /* margin: 5px; */
+  background-color: rgb(58 103 130);
+  border-radius: 5px;
+}
+
 
 .timeRow2>div:nth-child(1),
 .timeRow>div:nth-child(2),
@@ -1517,7 +1577,7 @@ tr td:last-child {
 
 .tick {
   /* font-size: 100px; */
-  font-size: calc(3vw + 15px);
+  font-size: calc(3vw);
 }
 
 .list-enter-active,
