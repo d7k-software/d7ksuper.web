@@ -268,7 +268,7 @@ export default {
           this.$vs.loading();
           this.kriterler1 = {
             metin1: data.ID.toString(),
-            queryKey: "xxx",
+            queryKey: "SatinalmaFaturaOnayla",
           };
 
           await this.$http
