@@ -55,20 +55,9 @@
             :visible="false"
           />
           <DxColumn
-            :width="100"
-            data-field="EVRAKNO"
-            caption="EVRAKNO"
-            :allow-editing="false"
-          />
-
-          <DxColumn
-            data-field="EVRAKTIPI"
-            caption="Evrak Tipi"
-            :allow-editing="false"
-          />
-          <DxColumn
-            data-field="PARABIRIMI"
-            caption="ParaBirimi"
+            :width="180"
+            data-field="EFATURA_NO"
+            caption="E-FATURA NO"
             :allow-editing="false"
           />
 
@@ -79,6 +68,43 @@
             data-type="date"
             format="dd/MM/yyyy"
           />
+
+          <DxColumn
+            data-field="CARI_AD"
+            caption="Cari Hesap"
+            :allow-editing="false"
+          />
+          <DxColumn
+            :width="140"
+            data-field="NET_TUTAR"
+            format="#,##0.00"
+            alignment="right"
+            data-type="number"
+            caption="Net Tutar"
+          />
+          <DxColumn
+            :width="140"
+            data-field="KDV_TUTAR"
+            format="#,##0.00"
+            alignment="right"
+            data-type="number"
+            caption="KDV Tutar"
+          />
+
+          <DxColumn
+            :width="140"
+            data-field="TOPLAM_TUTAR"
+            format="#,##0.00"
+            alignment="right"
+            data-type="number"
+            caption="Toplam Tutar"
+          />
+          <DxColumn
+            data-field="PARABIRIMI"
+            caption="Para Birimi"
+            :allow-editing="false"
+          />
+
           <DxColumn
             data-field="DURUM"
             caption="Durum"
@@ -88,13 +114,15 @@
           <template #statuTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <vs-chip transparent color="warning">Bekleniyor</vs-chip>
+                <vs-chip transparent color="warning">
+                  {{ data.data.DURUM }}
+                </vs-chip>
               </div>
             </div>
           </template>
 
           <DxColumn
-            :width="120"
+            :width="140"
             :fixed="true"
             caption="İşlemler"
             fixedPosition="right"
@@ -267,7 +295,7 @@ export default {
         accept: async () => {
           this.$vs.loading();
           this.kriterler1 = {
-            metin1: data.ID.toString(),
+            metin1: data.ID,
             queryKey: "SatinalmaFaturaOnayla",
           };
 
