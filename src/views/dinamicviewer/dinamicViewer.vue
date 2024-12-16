@@ -959,8 +959,27 @@
       :comp="comp"
     />
     <scada-rapor v-if="type == 0 && comp.key == 'ScadaRapor'" :comp="comp" />
-    <satinalma-fatura-onay v-if="type == 0 && comp.key == 'SatinalmaFaturaOnay'" :comp="comp" />
-    
+    <satinalma-fatura-onay
+      v-if="type == 0 && comp.key == 'SatinalmaFaturaOnay'"
+      :comp="comp"
+    />
+    <satis-irsaliye-kalite-giris
+      v-if="type == 0 && comp.key == 'SatisIrsaliyeKaliteGirisi'"
+      :comp="comp"
+    />
+    <satinalma-kalite-giris
+      v-if="type == 0 && comp.key == 'SatinalmaKaliteGirisi'"
+      :comp="comp"
+    />
+    <uretim-kalite-giris
+      v-if="type == 0 && comp.key == 'UretimEmriKaliteGirisi'"
+      :comp="comp"
+    />
+
+    <onay-takip-ekrani
+      v-if="type == 0 && comp.key == 'OnayTakipEkrani'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1092,8 +1111,27 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 export default {
   components: {
     // D7K Sayfaları
-    //
-   
+    //OnayTakipEkrani
+    "onay-takip-ekrani": () =>
+      import(
+        /*webpackChunkName:"OnayTakipEkrani"*/ "../cusomview/OnayTakipEkrani.vue"
+      ),
+
+    "satis-irsaliye-kalite-giris": () =>
+      import(
+        /*webpackChunkName:"SatisIrsaliyeKaliteGirisi"*/ "../cusomview/SatisIrsaliyeKaliteGirisi.vue"
+      ),
+
+    "satinalma-kalite-giris": () =>
+      import(
+        /*webpackChunkName:"SatinalmaKaliteGirisi"*/ "../cusomview/SatinalmaKaliteGirisi.vue"
+      ),
+
+    "uretim-kalite-giris": () =>
+      import(
+        /*webpackChunkName:"UretimEmriKaliteGirisi"*/ "../cusomview/UretimEmriKaliteGirisi.vue"
+      ),
+
     "satinalma-fatura-onay": () =>
       import(
         /*webpackChunkName:"SatinalmaFaturaOnay"*/ "../cusomview/SatinalmaFaturaOnay.vue"
