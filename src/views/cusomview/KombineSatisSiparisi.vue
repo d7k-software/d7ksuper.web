@@ -5,74 +5,32 @@
         <div class="vx-row">
           <div class="vx-col w-full sm:w-6/12">
             <div class="vx-row">
-              <div
-                class="vx-col w-full sm:w-6/12"
-                style="padding-left: 3px; padding-right: 3px"
-              >
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="IlkEvrakaGit"
-                ></vs-button>
+              <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button color="orange" icon="icon-chevrons-left" icon-pack="feather" class="w-full"
+                  @click="IlkEvrakaGit"></vs-button>
               </div>
-              <div
-                class="vx-col w-full lg:w-6/12"
-                style="padding-left: 3px; padding-right: 3px"
-              >
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="SonEvrakaGit"
-                ></vs-button>
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button color="orange" icon="icon-chevrons-right" icon-pack="feather" class="w-full"
+                  @click="SonEvrakaGit"></vs-button>
               </div>
             </div>
             <div class="vx-row" style="margin-top: 5px !important">
-              <div
-                class="vx-col w-full lg:w-6/12"
-                style="padding-left: 3px; padding-right: 3px"
-              >
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="BirOncekiEvrakaGit"
-                ></vs-button>
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button color="#ff7c00" icon="icon-chevron-left" icon-pack="feather" class="w-full"
+                  @click="BirOncekiEvrakaGit"></vs-button>
               </div>
-              <div
-                class="vx-col w-full lg:w-6/12"
-                style="padding-left: 3px; padding-right: 3px"
-              >
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="BirSonrakiEvrakaGit"
-                ></vs-button>
+              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button color="#ff7c00" icon="icon-chevron-right" icon-pack="feather" class="w-full"
+                  @click="BirSonrakiEvrakaGit"></vs-button>
               </div>
             </div>
           </div>
           <div class="vx-col w-full sm:w-6/12">
             <div class="vx-row" style>
-              <div
-                class="vx-col w-full lg:w-12/12"
-                style="padding-left: 3px; padding-right: 3px"
-              >
-                <vs-button
-                  ref="loadableButton"
-                  id="button-with-loading"
-                  color="success"
-                  class="w-full vs-con-loading__container"
-                  size="small"
-                  style="height: 83px; padding: 0"
-                  @click="ongoruKaydet()"
-                  :disabled="OTOSP1E.EVRAKNO == ''"
-                >
+              <div class="vx-col w-full lg:w-12/12" style="padding-left: 3px; padding-right: 3px">
+                <vs-button ref="loadableButton" id="button-with-loading" color="success"
+                  class="w-full vs-con-loading__container" size="small" style="height: 83px; padding: 0"
+                  @click="ongoruKaydet()" :disabled="OTOSP1E.EVRAKNO == ''">
                   <feather-icon icon="SaveIcon"></feather-icon>
                   <br />Kaydet
                 </vs-button>
@@ -84,18 +42,9 @@
       <div class="vx-col w-full sm:w-1/12">
         <div class="vx-col w-full sm:w-6/12">
           <div class="vx-row" style>
-            <div
-              class="vx-col w-full lg:w-12/12"
-              style="padding-left: 3px; padding-right: 3px"
-            >
-              <vs-button
-                color="rgb(79,167,245)"
-                class="w-full"
-                size="small"
-                style="height: 83px; padding: 0"
-                @click="openAddressPopUp"
-                :disabled="OTOSP1E.EVRAKNO == ''"
-              >
+            <div class="vx-col w-full lg:w-12/12" style="padding-left: 3px; padding-right: 3px">
+              <vs-button color="rgb(79,167,245)" class="w-full" size="small" style="height: 83px; padding: 0"
+                @click="openAddressPopUp" :disabled="OTOSP1E.EVRAKNO == ''">
                 <feather-icon icon="MapPinIcon"></feather-icon>
                 <br />Adres Seç
               </vs-button>
@@ -106,29 +55,15 @@
       <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row" style="margin: 0 !important">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              disabled
-              label="Öngörü No"
-              class="w-full"
-              v-model="OTOSP1E.EVRAKNO"
-            />
+            <vs-input disabled label="Öngörü No" class="w-full" v-model="OTOSP1E.EVRAKNO" />
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input
-              disabled
-              label="Tarih"
-              class="w-full"
-              v-model="OTOSP1E.TARIHG"
-            />
+            <vs-input disabled label="Tarih" class="w-full" v-model="OTOSP1E.TARIHG" />
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label style="color: red">Müşteri</label>
 
-            <vs-input
-              disabled
-              class="w-full"
-              :value="secilenMusteri ? secilenMusteri.AD : secilenMusteri"
-            />
+            <vs-input disabled class="w-full" :value="secilenMusteri ? secilenMusteri.AD : secilenMusteri" />
             <template slot="no-options">Müşteri ara..</template>
             <template slot="option" slot-scope="option">
               <div class="d-center">{{ option["AD"] }}</div>
@@ -171,39 +106,20 @@
             style="width: 70px"
             v-format-number
             /> -->
-            <input
-              @input="updateValue($event, row, 'PAKET_ICERIGI')"
-              @blur="formatOnBlur($event, row, 'PAKET_ICERIGI')"
-              class="addressUnit"
-              :value="formattedValue(row, 'PAKET_ICERIGI')"
-              style="width: 70px"
-            />
+            <input @input="updateValue($event, row, 'PAKET_ICERIGI')" @blur="formatOnBlur($event, row, 'PAKET_ICERIGI')"
+              class="addressUnit" :value="formattedValue(row, 'PAKET_ICERIGI')" style="width: 70px" />
           </td>
           <td>
-            <input
-              @focus="selectText"
-              class="addressUnit"
-              type="text"
-              v-model="allRows[index].NEST_KODU"
-              style="width: 70px"
-            />
+            <input @focus="selectText" class="addressUnit" type="text" v-model="allRows[index].NEST_KODU"
+              style="width: 70px" />
           </td>
           <td>
             {{ row.SF_MIKTAR.toLocaleString("tr-TR") }}
           </td>
-          <td
-            v-for="(colAdress, indexRow) in row.ADRES"
-            :key="indexRow"
-            class="addressCol"
-          >
-            <input
-              @focus="selectText"
-              class="addressUnit"
-              type="text"
+          <td v-for="(colAdress, indexRow) in row.ADRES" :key="indexRow" class="addressCol">
+            <input @focus="selectText" class="addressUnit" type="text"
               @input="updateValue($event, row, 'MIKTAR', indexRow)"
-              @blur="formatOnBlur($event, row, 'MIKTAR', indexRow)"
-              :value="formattedValue(row, 'MIKTAR', indexRow)"
-            />
+              @blur="formatOnBlur($event, row, 'MIKTAR', indexRow)" :value="formattedValue(row, 'MIKTAR', indexRow)" />
             <!-- <input
             @focus="selectText"
             class="addressUnit"
@@ -224,64 +140,31 @@
         </tr>
       </table>
     </div>
-    <vs-popup
-      class="holamundo w-100"
-      title="Adres Seç"
-      :active.sync="addressPopUp"
-    >
+    <vs-popup class="holamundo w-100" title="Adres Seç" :active.sync="addressPopUp">
       <transition name="collapse">
         <div class="w-full flex justify-center" v-if="collapseAdress">
           <div class="flex w-3/5 flex-col gap-y-2">
-            <vs-input
-              label-placeholder="Adres Adı"
-              v-model="address.name"
-              class="w-full"
-              :danger="!address.name.length > 0"
-              danger-text="Eksik Bilgi"
-              val-icon-danger="icon-x"
-              val-icon-pack="feather"
-            />
-            <vs-input
-              label-placeholder="DC kodu"
-              v-model="address.dc"
-              class="w-full"
-              :danger="!address.dc.length > 0"
-              danger-text="Eksik Bilgi"
-              val-icon-danger="icon-x"
-              val-icon-pack="feather"
-            />
-            <vs-textarea
-              counter="50"
-              label="Açık Adres"
-              v-model="address.description"
-              @input="checkMaxLength"
-            />
+            <vs-input label-placeholder="Adres Adı" v-model="address.name" class="w-full"
+              :danger="!address.name.length > 0" danger-text="Eksik Bilgi" val-icon-danger="icon-x"
+              val-icon-pack="feather" />
+            <vs-input label-placeholder="DC kodu" v-model="address.dc" class="w-full" :danger="!address.dc.length > 0"
+              danger-text="Eksik Bilgi" val-icon-danger="icon-x" val-icon-pack="feather" />
+            <vs-textarea counter="50" label="Açık Adres" v-model="address.description" @input="checkMaxLength" />
           </div>
         </div>
       </transition>
       <div class="w-full flex justify-center mb-5">
-        <vs-button
-          color="danger"
-          class="w-3/5"
-          type="gradient"
-          :icon="collapseAdress ? 'save' : 'add_circle'"
-          :disabled="getDisabled()"
-          @click="updateAdress"
-          >{{ collapseAdress ? "Kaydet" : "Adres Ekle" }}</vs-button
-        >
+        <vs-button color="danger" class="w-3/5" type="gradient" :icon="collapseAdress ? 'save' : 'add_circle'"
+          :disabled="getDisabled()" @click="updateAdress">{{ collapseAdress ? "Kaydet" : "Adres Ekle" }}</vs-button>
       </div>
-      <div
-        class="flex flex-column w-full justify-center items-center"
-        v-for="(address, index) in addressList"
-        :key="index"
-      >
-        <vs-button
-          color="dark"
-          type="border"
-          class="w-3/5 mb-5 text-left"
-          @click="addAddress(address, address.SIPEVRAKNO)"
-          :style="isActive(address)"
-        >
+      <div class="w-full flex justify-center mb-5">
+        <vs-input class="inputx" placeholder="Ara.." />
+      </div>
+      <div class="rounded-lg flex flex-row w-full justify-center items-center relative mb-2"
+        v-for="(address, index) in addressList" :key="index"
+        style="background-color: #8080801c;box-shadow: rgb(0 0 0 / 10%) 0px 0px 9px 0px inset;">
+        <vs-button color="dark" type="border" class="w-3/5 mb-5 mt-5 text-left"
+          @click="addAddress(address, address.SIPEVRAKNO)" :style="isActive(address)">
           <div class="font-bold mb-3 underline-offset-1">
             Adres Adı :
             <span class="underline">
@@ -299,6 +182,14 @@
             DC <span class="italic">#{{ address.DC }}</span>
           </div>
         </vs-button>
+        <div class="flex flex-column mb-8 gap-y-2 ml-2">
+          <vs-button class="flex absolute p-0 mt-5" color="warning" type="gradient" icon-pack="feather" icon="icon-edit"
+            style="height: 35%;width:40px;top:0px;" @click="editAdress(address)">
+          </vs-button>
+          <vs-button class="flex absolute mb-5 p-0" style="height: 35%;width:40px;bottom: 0px;" color="danger"
+            type="gradient" icon-pack="feather" icon="icon-minus">
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -471,6 +362,7 @@ export default {
     return {
       collapseAdress: false,
       address: {
+        evrakno: "",
         name: "",
         description: "",
         dc: "",
@@ -553,6 +445,14 @@ export default {
   },
 
   methods: {
+    editAdress(adres) {
+      console.log('object :>> ', adres)
+      this.collapseAdress = true
+      this.address.name = adres.AD
+      this.address.dc = adres.DC
+      this.address.description = adres.ADRES_1
+      this.address.evrakno = adres.EVRAKNO
+    },
     updateValue(event, row, field, indexRow = null) {
       // Kullanıcının girdiği değeri sadece rakamlardan oluşacak şekilde filtrele
       const value = event.target.value.replace(/[^0-9]/g, "");
@@ -653,6 +553,7 @@ export default {
       if (this.collapseAdress) {
         if (this.address.name !== "" && this.address.description !== "") {
           var jsonmodel = {
+            EVRAKNO: this.address.evrakno || '',
             AD: this.address.name,
             NAME2: this.address.dc,
             CHCODE: this.secilenMusteri.KOD,
@@ -676,19 +577,7 @@ export default {
               this.address.description = "";
               this.collapseAdress = false;
             })
-            .catch((err) => {});
-          // JSON.parse(response.data.data);
-          // console.log(response);
-
-          // if (response.result == false) {
-          //   this.$vs.dialog({
-          //     color: "danger",
-          //     title: "Hata",
-          //     text: response.message,
-          //     acceptText: "Kapat",
-          //     accept: null,
-          //   });
-          // }
+            .catch((err) => { });
         } else {
           this.address.error = true;
         }
@@ -1472,10 +1361,11 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
-[dir="ltr"] .dx-datagrid .dx-column-lines > td:first-child {
+[dir="ltr"] .dx-datagrid .dx-column-lines>td:first-child {
   padding: 0px;
   text-align: center;
 }
+
 .ColumnsColor {
   background-color: #f8f8ff;
 }
@@ -1488,18 +1378,22 @@ export default {
   padding: 5px 2px;
   border: 1px solid rgba(184, 183, 183, 0);
 }
+
 .addressUnit:focus {
   border: 1px solid rgb(184, 183, 183);
   border-radius: 5px;
 }
+
 .options {
   padding: 20px;
   margin-top: 20px;
   background-color: rgba(191, 191, 191, 0.15);
 }
+
 .ColumnsAutomatic {
   background-color: gray;
 }
+
 .caption {
   font-size: 18px;
   font-weight: 500;
@@ -1530,22 +1424,28 @@ export default {
 .dropdown:hover .dropdown-content {
   display: block;
 }
+
 th,
 td {
   padding: 1em;
 }
+
 td:not(:last-child) {
   border-right: 1pt solid #00000026;
 }
+
 table {
   border-collapse: collapse;
 }
+
 tr:not(:last-child) {
   border-bottom: 1pt solid #00000026;
 }
+
 .custom-notify {
   z-index: 54000;
 }
+
 table input {
   background-color: transparent;
 }
@@ -1566,8 +1466,10 @@ table input {
 #gridDeleteSelected .dx-button-text {
   line-height: 0;
 }
+
 table tr:nth-child(even) {
-  background-color: #e6f7ff; /* Açık mavi arka plan */
+  background-color: #e6f7ff;
+  /* Açık mavi arka plan */
 }
 
 .options {
@@ -1584,20 +1486,25 @@ table tr:nth-child(even) {
   width: 33%;
   display: inline-block;
 }
+
 .collapse-enter,
 .collapse-leave-to {
   max-height: 0px;
 }
+
 .collapse-enter-to,
 .collapse-leave {
   max-height: 1000px;
 }
+
 .collapse-enter-active {
   transition: all ease 1s;
 }
+
 .collapse-leave-active {
   transition: all 0.1s;
 }
+
 .addressCol {
   background-color: rgb(139 142 227 / 12%);
 }

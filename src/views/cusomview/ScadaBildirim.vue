@@ -459,9 +459,9 @@
                   <img :src="fireSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
                 </div>
               </div>
-              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;background-color: gray;">
+              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;">
               </div>
-              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;background-color: gray;">
+              <div class="cursor-not-allowed" style="width: 25%;max-height: 100%; height: 100%;">
               </div>
             </div>
             <!-- Kare İkonlar -->
