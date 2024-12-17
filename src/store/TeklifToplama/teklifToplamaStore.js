@@ -665,7 +665,7 @@ export default {
       return new Promise(async (resolve, reject) => {
         try {
           var response = await fileAx.get(
-            `files/generate-presigned-url?filePath=${payload}&expirationMinutes=60`
+            `files/generate-presigned-url?filePath=${payload}`
           );
           commit("fileUploadStore/setUrl", response.data.url, { root: true });
         } catch (error) {

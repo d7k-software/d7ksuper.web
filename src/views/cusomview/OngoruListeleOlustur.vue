@@ -188,6 +188,17 @@
 
           <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
           <DxColumn cssClass="ColumnsColor" data-field="NOTE0" caption="Açıklama" :allow-editing="true" />
+          <!-- <DxColumn cssClass="ColumnsColor" data-field="" caption="Grup Kodu" :allow-editing="true" /> -->
+          <DxColumn caption="Kalite" cell-template="grupCode" cssClass="ColumnsColor" />
+          <template #grupCode="{ data }">
+            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
+              <div class="w-full" style="padding: 0px; margin: 0px">
+                <vs-select autocomplete class="w-full" v-model="data.data.REF_TEXT_212" id="vsselectMethod">
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in groupCodes" />
+                </vs-select>
+              </div>
+            </div>
+          </template>
           <DxColumn cssClass="ColumnsColor" :width="120" data-field="SF_MIKTAR" caption="Miktar" alignment="right"
             format="#,##0.###" data-type="number"></DxColumn>
 
@@ -457,6 +468,7 @@ export default {
   },
   data() {
     return {
+      groupCodes: [],
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -630,7 +642,8 @@ export default {
           NOTE0: "",
           TRNUM: "",
           SRNUM: "",
-          KAPANAN: 0
+          KAPANAN: 0,
+          REF_TEXT_212: ""
         });
       });
       this.dataSource.reload();
@@ -808,7 +821,8 @@ export default {
           TRNUM: or.TRNUM,
           SRNUM: or.SRNUM,
           NOTE0: or.NOTE0,
-          ID: or.ID
+          ID: or.ID,
+          REF_TEXT_212: or.REF_TEXT_212
         };
         req.push(reqItem);
       });
@@ -1153,7 +1167,7 @@ export default {
           NOTE0: "",
           TRNUM: "",
           SRNUM: "",
-          KAPANAN: 0
+          KAPANAN: 0, REF_TEXT_212: ""
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
@@ -1173,12 +1187,21 @@ export default {
       self.EvrakYukle(evrakno, "");
     });
   },
-  mounted() {
+  async mounted() {
     const observer = new MutationObserver(() => this.addClickEventListeners());
     observer.observe(document.body, {
       childList: true,
       subtree: true
     });
+    const kriterler = {
+      queryKey: "KombineKaliteGrupKoduGetir"
+    };
+    var response = await this.$http.post(
+      "v1/Dynamic/GetQueryReplaceData",
+      kriterler
+    );
+    console.log('response :>> ', response);
+    this.groupCodes = JSON.parse(response.data.data.dataJson)
   }
 };
 </script>

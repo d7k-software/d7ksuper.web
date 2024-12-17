@@ -187,7 +187,7 @@
             style="height: 35%;width:40px;top:0px;" @click="editAdress(address)">
           </vs-button>
           <vs-button class="flex absolute mb-5 p-0" style="height: 35%;width:40px;bottom: 0px;" color="danger"
-            type="gradient" icon-pack="feather" icon="icon-minus">
+            @click="activeOrPassiveAddress(address)" type="gradient" icon-pack="feather" icon="icon-minus">
           </vs-button>
         </div>
       </div>
@@ -446,7 +446,6 @@ export default {
 
   methods: {
     editAdress(adres) {
-      console.log('object :>> ', adres)
       this.collapseAdress = true
       this.address.name = adres.AD
       this.address.dc = adres.DC
@@ -549,6 +548,28 @@ export default {
         this.address.description = this.address.description.slice(0, 50);
       }
     },
+    async activeOrPassiveAddress(address) {
+      console.log('adress :>> ', address);
+      address.AKTIF_PASIF == "*" ? address.AKTIF_PASIF = "" : address.AKTIF_PASIF = "*"
+      address.NAME2 = address.DC
+      address.CHCODE = this.secilenMusteri.KOD
+
+
+      var jsonconvert = JSON.stringify(address);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "AdresKartiOlustur",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then((response) => {
+          this.fetchAddress();
+        })
+        .catch((err) => { });
+    },
     async updateAdress() {
       if (this.collapseAdress) {
         if (this.address.name !== "" && this.address.description !== "") {
@@ -558,6 +579,7 @@ export default {
             NAME2: this.address.dc,
             CHCODE: this.secilenMusteri.KOD,
             ADRES_1: this.address.description,
+            AKTIF_PASIF: "1"
           };
           var jsonconvert = JSON.stringify(jsonmodel);
 

@@ -2,115 +2,114 @@
   <vx-card style="min-height: 77vh" class="z-0">
     <div>
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
-        <vs-tab label="Teklif Listesi" id="teklif" class="vs-con-loading__container">
-          <div class="pt-2 w-full flex justify-between items-end pr-6">
-            <vs-input class="w-4/12 pl-8" placeholder="Ara..." v-model="searchOffer" />
-            <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
-
-          </div>
-
-
-          <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
-            <div v-for="(item, index) in getTeklifList" :key="index"
-              class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min"
-              style="height: min-content;" @click="getTeklif(item)">
-              <div class="flex flex-col items-start mb-4 gap-y-1">
-                <h3 style="color: #eb8d6a" class="text-xl font-bold text-blue-600" v-if="item.ACIKLAMA">
-                  {{ item.ACIKLAMA }}
-                </h3>
-                <div class="flex-row flex items-center">
-                  <span class="material-icons text-gray-400 text-xxl mr-1">business</span>
-                  <h5 class="text-xl font-semi text-blue-600 mb-0 capitalize">
-                    {{ item.CARIAD }}
-                  </h5>
+        <vs-tab label="Teklif Listesi">
+          <div id="teklif" class="vs-con-loading__container">
+            <div class="pt-2 w-full flex justify-between items-end pr-6">
+              <vs-input class="w-4/12 pl-8" placeholder="Ara..." v-model="searchOffer" />
+              <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
+            </div>
+            <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
+              <div v-for="(item, index) in getTeklifList" :key="index"
+                class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min"
+                style="height: min-content;" @click="getTeklif(item)">
+                <div class="flex flex-col items-start mb-4 gap-y-1">
+                  <h3 style="color: #eb8d6a" class="text-xl font-bold text-blue-600" v-if="item.ACIKLAMA">
+                    {{ item.ACIKLAMA }}
+                  </h3>
+                  <div class="flex-row flex items-center">
+                    <span class="material-icons text-gray-400 text-xxl mr-1">business</span>
+                    <h5 class="text-xl font-semi text-blue-600 mb-0 capitalize">
+                      {{ item.CARIAD }}
+                    </h5>
+                  </div>
                 </div>
-              </div>
-              <div class="space-y-3">
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">confirmation_number</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Teklif No
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.EVRAKNO }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">person</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    İlgili kişi
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.KONTAKT_AD_SOYAD }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">flag</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Adım
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <div style="
+                <div class="space-y-3">
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">confirmation_number</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Teklif No
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.EVRAKNO }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">person</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      İlgili kişi
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.KONTAKT_AD_SOYAD }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">flag</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Adım
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <div style="
                       height: 15px;
                       width: 100px;
                       border-radius: 10px;
                       border: 1px solid #bcceff;
                     " :style="gradientStyle()"></div>
-                  <!-- <p class="mb-0 text-gray-800">{{ item.ADIM }}</p> -->
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">layers</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Etiket Baskı Montaj
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.ETIKETBASKIMONTAJ }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">style</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Etiket Cinsi
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.ETIKETCINSI }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">image</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Etiket Görsel
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.ETIKETGORSEL }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">brush</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Tasarım
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.TASARIM }}</p>
-                </div>
-                <div class="flex items-center">
-                  <span class="material-icons text-gray-400 text-xl mr-2">insert_drive_file</span>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
-                    Statü
-                  </p>
-                  <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
-                    :
-                  </p>
-                  <p class="mb-0 text-gray-800">{{ item.STATU }}</p>
+                    <!-- <p class="mb-0 text-gray-800">{{ item.ADIM }}</p> -->
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">layers</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Etiket Baskı Montaj
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.ETIKETBASKIMONTAJ }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">style</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Etiket Cinsi
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.ETIKETCINSI }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">image</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Etiket Görsel
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.ETIKETGORSEL }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">brush</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Tasarım
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.TASARIM }}</p>
+                  </div>
+                  <div class="flex items-center">
+                    <span class="material-icons text-gray-400 text-xl mr-2">insert_drive_file</span>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 180px">
+                      Statü
+                    </p>
+                    <p class="mb-0 font-medium text-gray-600 w-40" style="width: 10px">
+                      :
+                    </p>
+                    <p class="mb-0 text-gray-800">{{ item.STATU }}</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -645,6 +644,9 @@
                       <div class="progress" :style="{ width: `${getPercentage}%` }"></div>
                       <span class="progress-text">{{ getPercentage }}%</span>
                     </div>
+                    <div class="w-full text-center vs-con-loading__container" v-if="fileReady" id="fileReady">
+                      Dosya Hazırlanıyor
+                    </div>
                     <vs-button type="gradient" color="primary" class="w-full" v-if="selectedFile"
                       @click="handleFileUpload">Yükle</vs-button>
                   </form>
@@ -873,6 +875,7 @@ Validator.localize("en", dict);
 export default {
   data() {
     return {
+      fileReady: false,
       fileType: null,
       filePath: [],
       selectedFile: null,
@@ -1066,8 +1069,14 @@ export default {
       this.fileType = null;
       this.filePath = []
     },
-
     async handleFileUpload() {
+      this.fileReady = true
+      this.$nextTick(() => {
+        this.$vs.loading({
+          container: '#fileReady',
+          scale: 0.6
+        })
+      });
       await this.$store.dispatch("signalRStore/startUploadHub");
       await this.$store.dispatch("signalRStore/listenUpload");
       if (!this.selectedFile) {
