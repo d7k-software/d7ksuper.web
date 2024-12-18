@@ -682,6 +682,7 @@ export default {
             STATU: data.statu,
             URETIM_ZAMAN: data.urT_ZAMAN,
             ZAMAN: data.zaman,
+            OPERATOR_NUMBER: data.operatoR_NUMBER,
           };
           if (
             rootState.scadaBildirimStore.shiftUnitsProduced !==
@@ -799,6 +800,15 @@ export default {
               { root: true }
             );
           }
+          if (
+            rootState.scadaBildirimStore.operatorNumber !== veri.OPERATOR_NUMBER
+          ) {
+            commit(
+              "scadaBildirimStore/setOperatorNumber",
+              veri.OPERATOR_NUMBER,
+              { root: true }
+            );
+          }
         }
       );
     },
@@ -810,10 +820,11 @@ export default {
       }
     },
     async sendProductionQuantity({ rootState }, payload) {
-      const { barcode, productionQuantity, plcCode } = payload;
+      const { barcode, productionQuantity, plcCode, OPERATOR_NUMBER } = payload;
       const jobOrder = {
         ID: barcode,
         MIKTAR: Number(productionQuantity),
+        OPERATOR_NUMBER: Number(OPERATOR_NUMBER),
       };
       const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
       await plc
@@ -859,6 +870,22 @@ export default {
       await upload.on("UploadProgress", (percentage, fileName, path) => {
         commit("fileUploadStore/setPercentage", percentage, { root: true });
       });
+    },
+    async addOperator({ rootState }, payload) {
+      console.log("payload :>> ", payload);
+      const { OPERATOR_NUMBER, plcCode } = payload;
+      const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
+      await plc
+        .invoke(
+          "UpdateOperatorsNumber",
+          Number(OPERATOR_NUMBER),
+          plcCode,
+          sectionCode
+        )
+        .then((response) => {})
+        .catch((err) => {
+          console.error("Error fetching connected users:", err);
+        });
     },
   },
 };

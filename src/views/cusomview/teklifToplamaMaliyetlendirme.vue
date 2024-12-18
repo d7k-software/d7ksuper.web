@@ -649,7 +649,9 @@
                     </div>
                     <vs-button type="gradient" color="primary" class="w-full" v-if="selectedFile"
                       @click="handleFileUpload">Yükle</vs-button>
+
                   </form>
+
                 </div>
                 <div v-else class="w-min flex items-center flex-col" style="min-height: 100px">
                   <div class="relative flex items-center" style="
@@ -698,6 +700,7 @@
                 <div class="text-danger w-full mt-4 pr-4" style="text-align: center">
                   {{ validateErrors.filePath }}
                 </div>
+                {{ getEvrak }}
                 <vs-button style="" icon-pack="feather" class="mt-" icon="icon-arrow-left" color="dark"
                   @click="goTabForm()">
                   Hammadde Bilgileri
@@ -1308,6 +1311,7 @@ export default {
       this.printSpecFormWizard = secondStep > 1 ? secondStep - 1 : secondStep;
 
       if (firstStep === 2 || firstStep === 3 || firstStep === 4) {
+        await this.processCustomer(item);
         this.activeTab = firstStep;
 
         this.hammaddeRow = [];
@@ -1315,7 +1319,6 @@ export default {
         this.hammaddeKodList = [];
         this.filePath = [];
         this.fileType = null
-        await this.processCustomer(item);
 
         this.selectedLabel = {
           design: item.TASARIM.trim(),
@@ -1372,10 +1375,16 @@ export default {
         }
       }
     },
+
+
+
+
+
     async processCustomer(item) {
       await this.getCustomerWithCode(item.CARIKOD).then(async (response) => {
         this.selectedCustomers = response[0];
         this.$store.commit("teklifToplamaStore/setEvrakNo", item.EVRAKNO);
+        console.log(item.evrakNo)
         await this.$store.dispatch(
           "teklifToplamaStore/getContacts",
           this.selectedCustomers.KOD

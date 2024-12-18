@@ -2,6 +2,7 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
+    operatorNumber: 0,
     scadaData: [],
     section: [],
     stand: [],
@@ -30,6 +31,9 @@ export default {
     allStands: [],
   },
   mutations: {
+    setOperatorNumber(state, payload) {
+      state.operatorNumber = payload;
+    },
     setPlcBuzzer(state, payload) {
       state.plcBuzzer = payload;
     },
@@ -81,6 +85,7 @@ export default {
     },
     resetUnitsProduced(state) {
       state.unitsProduced = 0;
+      state.jobOrder = [];
     },
     setSelectedSection(state, payload) {
       state.selectedSection = payload;
@@ -181,6 +186,7 @@ export default {
     },
   },
   getters: {
+    getOperatorNumber: (state) => state.operatorNumber,
     getAllStands: (state) => state.allStands,
     getPlcBuzzer(state) {
       return state.plcBuzzer.filter((buzzer) => {

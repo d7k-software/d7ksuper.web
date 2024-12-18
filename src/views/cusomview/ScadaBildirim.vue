@@ -190,6 +190,7 @@
             <img :src="settingsSvg" alt=""
               style="filter: invert(100%);object-fit: contain;width:2.6vw;cursor: pointer;">
           </div>
+
           <div style="
               background-color: #333232;
               box-shadow: none;
@@ -436,24 +437,34 @@
                   Duruş Süresi Bildir
                 </div>
                 <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
-                  <img :src="nedendurdu" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                  <img :src="nedendurdu" alt=""
+                    style="filter: invert(100%);height: 100%;width: 2.6vw;object-fit: contain;" />
                 </div>
               </div>
             </div>
             <div class="cardSquare w-full flex flex-row gap-2" style="height: 50%">
               <div class="cursor-pointer  d-flex flex-col justify-center"
-                style="width: 25%;max-height: 100%; height: 100%;">
+                style="width: 25%;max-height: 100%; height: 100%;" @click="operatorDialog2 = true">
                 <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
-                  Operatör Sayısı Bildir
+                  Çalışan Operatör Sayısı
                 </div>
                 <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
-                  <img :src="personelSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
+                  <!-- <img :src="personelSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" /> -->
+                  <div class="relative">
+                    <div
+                      style="align-items: center;justify-content:center;display: flex;position: absolute; z-index: 2;background-color: rgb(162, 26, 26) !important;right: -8px; font-size: 0.5vw;width: 1.4vw;height: 1.4vw; font-weight: bold;color: white;text-align: center;border-radius:25px ;padding: 5px">
+                      {{ getOperatorNumber }}
+                    </div>
+                    <img :src="operatorSvg" alt=""
+                      style="filter: invert(100%);height: 100%;width: 2.6vw;object-fit: contain;">
+                  </div>
+
                 </div>
               </div>
               <div class="cursor-pointer d-flex flex-col justify-center"
                 style="width: 25%;max-height: 100%; height: 100%;">
                 <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
-                  Fire Bildir
+                  Fire / Kayıp Bildir
                 </div>
                 <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
                   <img :src="fireSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" />
@@ -849,6 +860,21 @@
       <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
     </vx-input-group>
   </vs-popup>
+  <vs-prompt @cancel="" @close="" @accept="sendOperator" :is-valid="operatorCount > 0 && operatorCount < 100"
+    :active.sync="operatorDialog" accept-text="Uygula" cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
+    <div class="con-exemple-prompt">
+      Operatör Sayısı
+      <vs-input type="number" v-model="operatorCount" class="mt-4 mb-2 w-full" />
+    </div>
+  </vs-prompt>
+  <vs-prompt @cancel="" @close="" @accept="addOperator" :is-valid="operatorCount > 0 && operatorCount < 100"
+    :active.sync="operatorDialog2" accept-text="Uygula" cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
+    <div class="con-exemple-prompt">
+      Operatör Sayısı
+      <vs-input type="number" v-model="operatorCount" class="mt-4 mb-2 w-full" />
+    </div>
+  </vs-prompt>
+
 
   </div>
 </template>
@@ -884,6 +910,7 @@ import stopGearSvg from "@/assets/images/stopGear.svg"
 import stopedGearSvg from "@/assets/images/stopedGear.svg"
 import personelSvg from "@/assets/images/personel.svg"
 import fireSvg from "@/assets/images/fire.svg"
+import operatorSvg from "@/assets/images/operator.svg"
 
 
 
@@ -908,6 +935,11 @@ export default {
   },
   data() {
     return {
+      operatorSvg: operatorSvg,
+      operatorDialog2: false,
+      operatorPayload: {},
+      operatorDialog: false,
+      operatorCount: 0,
       fireSvg: fireSvg,
       personelSvg: personelSvg,
       settings: false,
@@ -1084,7 +1116,8 @@ export default {
       "getSelectedStandName",
       "getSelectedSection",
       "getPlcBuzzer",
-      "getAllStands"
+      "getAllStands",
+      "getOperatorNumber"
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",
@@ -1096,6 +1129,15 @@ export default {
     }),
   },
   methods: {
+    addOperator() {
+      const payload = {
+        plcCode: this.getSelectedStand,
+        OPERATOR_NUMBER: this.operatorCount,
+      };
+      this.$store.dispatch("signalRStore/addOperator", payload);
+      notify("İşlem Başarılı", "success", 1000);
+    },
+
     handleAnimation: function (anim) {
       this.anim = anim;
     },
@@ -1355,6 +1397,21 @@ export default {
       );
       this.$store.dispatch("signalRStore/listenPlcOrder", selected.TEZGAH_KOD);
     },
+    sendOperator() {
+      this.$store.dispatch("signalRStore/sendProductionQuantity", {
+        barcode: this.operatorPayload.value,
+        productionQuantity: this.operatorPayload.jobOrder,
+        plcCode: this.getSelectedStand,
+        OPERATOR_NUMBER: this.operatorCount
+      });
+      this.$store.dispatch("signalRStore/sendCycleTime", {
+        plcCode: this.getSelectedStand,
+        cycleTime: this.operatorPayload.cycleTime,
+      });
+      this.operatorPayload = {}
+
+      notify("İşlem Başarılı", "success", 1000);
+    }
   },
   watch: {
     settings(value) {
@@ -1388,15 +1445,7 @@ export default {
       if (newValue == "stop" || newValue == "productionMove") {
       } else if (newValue == "plc") {
         this.$store.commit("scadaBildirimStore/resetUnitsProduced");
-        // this.$nextTick(() => {
-        //   if (this.$refs.tick) {
-        //     this._tick = Tick.DOM.create(this.$refs.tick, {
-        //       value: this.getUnitsProduced,
-        //     });
-        //   } else {
-        //     console.error("this.$refs.tick bulunamadı.");
-        //   }
-        // });
+
       } else {
         this.productName = "";
         this.productCode = "";
@@ -1447,17 +1496,13 @@ export default {
               this.productCode = response.productCode;
               this.productName = response.product;
               this.barcodePopup = false;
-              this.$store.dispatch("signalRStore/sendProductionQuantity", {
-                barcode: value,
-                productionQuantity: response.jobOrder,
-                plcCode: this.getSelectedStand,
-              });
-              this.$store.dispatch("signalRStore/sendCycleTime", {
-                plcCode: this.getSelectedStand,
+              this.operatorPayload = {
                 cycleTime: response.cycleTime,
-              });
-
-              notify("İşlem Başarılı", "success", 1000);
+                jobOrder: response.jobOrder,
+                value: value
+              }
+              this.operatorDialog = true
+              // this.checkOperator(payload)
             } else {
               notify("İş Emri Bulunamadı", "error", 1500);
               this.barcodeCode = "";
@@ -1580,9 +1625,12 @@ tr td:last-child {
   font-size: calc(3vw);
 }
 
-.list-enter-active,
+.list-enter-active {
+  transition: all 0.5s linear;
+}
+
 .list-leave-active {
-  transition: all 0.5s ease;
+  transition: all 0.1s linear;
 }
 
 .list-enter-from,
