@@ -1193,6 +1193,7 @@ export default {
           plcCode: this.getSelectedStand,
           productionQuantity: "",
         };
+        this.$store.commit("scadaBildirimStore/resetUnitsProduced")
         this.$store.dispatch("signalRStore/sendProductionQuantity", payload);
         this.productName = "";
         this.productCode = "";
@@ -1329,7 +1330,6 @@ export default {
         notify("Lütfen Barkod Eşleştiriniz", "danger", 1000);
       }
     },
-
     listener(listener) {
       this.barcodeCode = listener;
 

@@ -8,16 +8,19 @@
               <vs-input class="w-4/12 pl-8" placeholder="Ara..." v-model="searchOffer" />
               <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
             </div>
-            <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-screen">
+            <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-min">
               <div v-for="(item, index) in getTeklifList" :key="index"
-                class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min"
+                class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min relative"
                 style="height: min-content;" @click="getTeklif(item)">
+                <div class="absolute" style="top:10px;right: 10px;" @click.stop="deleteTeklif(item)">
+                  <span class="material-icons text-gray-400 text-xxl mr-1" style="color:red">delete</span>
+                </div>
                 <div class="flex flex-col items-start mb-4 gap-y-1">
                   <h3 style="color: #eb8d6a" class="text-xl font-bold text-blue-600" v-if="item.ACIKLAMA">
                     {{ item.ACIKLAMA }}
                   </h3>
                   <div class="flex-row flex items-center">
-                    <span class="material-icons text-gray-400 text-xxl mr-1">business</span>
+                    <span class="material-icons text-xxl mr-1">business</span>
                     <h5 class="text-xl font-semi text-blue-600 mb-0 capitalize">
                       {{ item.CARIAD }}
                     </h5>
@@ -114,6 +117,12 @@
               </div>
             </div>
           </div>
+          <vs-prompt @cancel="deleteTeklifEvrakNo = null" @accept="acceptDeleteTeklif" color="danger" @close=""
+            :active.sync="deleteTeklifDialog" accept-text="Sil" cancel-text="Vazgeç" title="Taslak Teklifini Sil">
+            <div class="con-exemple-prompt">
+              Teklif Silinecek Emin Misiniz
+            </div>
+          </vs-prompt>
         </vs-tab>
         <vs-tab label="Müşteri İletişim Bilgileri">
           <form-wizard color="rgba(var(--vs-primary), 1)" errorColor="rgba(var(--vs-danger), 1)" :title="null"
@@ -700,7 +709,6 @@
                 <div class="text-danger w-full mt-4 pr-4" style="text-align: center">
                   {{ validateErrors.filePath }}
                 </div>
-                {{ getEvrak }}
                 <vs-button style="" icon-pack="feather" class="mt-" icon="icon-arrow-left" color="dark"
                   @click="goTabForm()">
                   Hammadde Bilgileri
@@ -830,6 +838,7 @@ import sarimb from "@/assets/images/sarimb.svg";
 
 // For custom error message
 import { Validator } from "vee-validate";
+import fileUploadStore from "../../store/FileUploadStore/fileUploadStore";
 
 const dict = {
   custom: {
@@ -878,6 +887,8 @@ Validator.localize("en", dict);
 export default {
   data() {
     return {
+      deleteTeklifEvrakNo: null,
+      deleteTeklifDialog: false,
       fileReady: false,
       fileType: null,
       filePath: [],
@@ -1030,6 +1041,18 @@ export default {
     };
   },
   methods: {
+    async acceptDeleteTeklif() {
+      await this.$store.dispatch("teklifToplamaStore/deleteEvrak", { DocNo: this.deleteTeklifEvrakNo }).then((res) => {
+        this.$store.dispatch("teklifToplamaStore/fetchTeklif")
+        this.$vs.notify(res.success)
+      })
+      this.deleteTeklifEvrakNo = null
+    },
+    deleteTeklif(item) {
+      console.log('item :>> ', item);
+      this.deleteTeklifEvrakNo = item.EVRAKNO
+      this.deleteTeklifDialog = true
+    },
     printSpecChange(activeTabIndex) {
 
       if (activeTabIndex == 1) {
@@ -1077,7 +1100,7 @@ export default {
       this.$nextTick(() => {
         this.$vs.loading({
           container: '#fileReady',
-          scale: 0.6
+          scale: 0.4
         })
       });
       await this.$store.dispatch("signalRStore/startUploadHub");
@@ -1304,6 +1327,7 @@ export default {
       });
     },
     async getTeklif(item) {
+      this.$store.commit("fileUploadStore/resetUrl");
       const firstStep = Number(item.ADIM.charAt(0));
       const secondStep = Number(item.ADIM.charAt(2));
       this.customerFormWizard = 2;
@@ -1384,7 +1408,7 @@ export default {
       await this.getCustomerWithCode(item.CARIKOD).then(async (response) => {
         this.selectedCustomers = response[0];
         this.$store.commit("teklifToplamaStore/setEvrakNo", item.EVRAKNO);
-        console.log(item.evrakNo)
+        console.log(item.EVRAKNO)
         await this.$store.dispatch(
           "teklifToplamaStore/getContacts",
           this.selectedCustomers.KOD
