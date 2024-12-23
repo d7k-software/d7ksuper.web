@@ -1,18 +1,19 @@
 <template>
-  <vx-card style="min-height: 77vh" class="z-0">
+  <vx-card style="min-height: 77vh" class="z-0" id="teklifToplamaMaliyetlendirme">
     <div>
       <vs-tabs alignment="fixed" v-model="activeTab" class="no-click-tabs">
         <vs-tab label="Teklif Listesi">
           <div id="teklif" class="vs-con-loading__container">
-            <div class="pt-2 w-full flex justify-between items-end pr-6">
-              <vs-input class="w-4/12 pl-8" placeholder="Ara..." v-model="searchOffer" />
+            <div class="pt-2 w-full flex justify-between items-end p-6">
+              <vs-input class="w-4/12" placeholder="Ara..." v-model="searchOffer" />
               <vs-button color="danger" type="gradient" icon="add" @click="newOffer">Yeni</vs-button>
             </div>
             <div class="grid grid-cols-2 gap-6 p-6 bg-blue-50 min-h-min">
               <div v-for="(item, index) in getTeklifList" :key="index"
-                class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem h-min relative"
-                style="height: min-content;" @click="getTeklif(item)">
-                <div class="absolute" style="top:10px;right: 10px;" @click.stop="deleteTeklif(item)">
+                class="p-6 bg-white border border-blue-300 rounded-lg ease-in-out duration-300 teklifItem relative"
+                style="height: 100%;" @click="getTeklif(item)">
+                <div class="absolute" style="top:10px;right: 10px;" @click.stop="deleteTeklif(item)"
+                  v-if="item.STATU == 'Taslak'">
                   <span class="material-icons text-gray-400 text-xxl mr-1" style="color:red">delete</span>
                 </div>
                 <div class="flex flex-col items-start mb-4 gap-y-1">
@@ -216,7 +217,7 @@
                         </div>
                         <div class="">
                           <vs-input label="Vergi No" v-model="selected.vergiNo" class="w-full" name="vergi_no"
-                            type="number" v-validate="'required|min:10|max:10|numeric'" />
+                            type="number" />
                           <span class="text-danger">{{
                             validateErrors.vergi_no
                           }}</span>
@@ -414,7 +415,7 @@
                     <div class="flex w-full flex-col justify-center items-center">
                       <h4>Sipariş Adedi</h4>
                       <!-- <vs-input placeholder="" class="w-2/5 mt-5" v-model="selectedLabel.orderQuantity" type="number" /> -->
-                      <vs-input-number class="w-2/5 mt-5" min="0" v-model="selectedLabel.orderQuantity" />
+                      <vs-input-number class="w-3/5 mt-5 adet" min="0" v-model="selectedLabel.orderQuantity" />
                     </div>
                     <div class="text-danger w-full mt-4 pr-4" style="text-align: center">
                       {{ validateErrors.orderQuantity }}
@@ -757,47 +758,185 @@
               :before-change="validateStep42">
               <form data-vv-scope="step-4-2" autocomplete=" off">
                 <div class="w-full flex items-center mt-8 flex-col gap-y-4">
-                  <vs-select class="w-8/12" label="RenkSeç" v-model="selectedColorType" autocomplete
+                  <!-- <vs-select class="w-8/12" label="RenkSeç" v-model="selectedColorType" autocomplete
                     v-validate="'required'" name="company_select" :noData="'Veri Yok'">
                     <vs-select-item :key="index" :value="item" v-for="(item, index) in colorType" :text="item" />
-                  </vs-select>
-                  <vs-input class="w-8/12" v-if="selectedColorType == 'Pant'" placeholder="Pant Değeri"
-                    v-model="pantValue" maxlength="10" />
-                  <div class="text-danger w-full mt-4 pr-4" style="text-align: center">
-                    {{ validateErrors.colorList }}
-                  </div>
-                  <vs-button class="w-8/12 text-center items-center justify-center" color="dark" type="gradient"
-                    @click="addColor" :disabled="!(
-                      (selectedColorType !== null &&
-                        selectedColorType !== 'Pant') ||
-                      (selectedColorType == 'Pant' && pantValue)
-                    )
-                      ">
-                    <div class="flex items-center justify-center gap-x-2">
-                      <span class="material-icons text-gray-400">opacity</span>
-                      <span> Renk Ekle </span>
+                  </vs-select> -->
+                  <div class="flex flex-row gap-x-16 renks">
+                    <div class="flex flex-col text-center justify-center items-center"
+                      v-for="(color, index) in colorType" :key="index">
+                      {{ color }}
+                      <label class="switch">
+                        <input type="checkbox" :value="color" v-model="selectedColor" />
+                        <span class="slider"></span>
+                      </label>
                     </div>
-                  </vs-button>
-                  <div class="w-8/12 flex flex-row" v-if="colorList.length > 0">
+                  </div>
+                  <div class="flex flex-col w-full items-center gap-y-2">
+                    <vs-input class="w-8/12" placeholder="Pant Değeri" v-model="pantValue" maxlength="10" />
+                    <div class="text-danger w-full pr-4" style="text-align: center" v-if="validateErrors.colorList">
+                      {{ validateErrors.colorList }}
+                    </div>
+                    <vs-button class="w-8/12 text-center items-center justify-center" color="dark" type="gradient"
+                      @click="addColor" :disabled="!(pantValue)">
+                      <div class="flex items-center justify-center gap-x-2">
+                        <span class="material-icons text-gray-400">opacity</span>
+                        <span> Pant Ekle </span>
+                      </div>
+                    </vs-button>
+                  </div>
+                  <div class="w-8/12 flex flex-row" v-if="selectedColor.length > 0">
                     <table class="w-full" id="colorList">
                       <tr>
                         <td>Sıra</td>
                         <td colspan="2">Renk</td>
-                        <td>Pant</td>
                       </tr>
-                      <tr v-for="(color, index) in colorList">
+                      <tr v-for="(color, index) in selectedColor">
                         <td>{{ index + 1 }}</td>
-                        <td>{{ color.RENK }}</td>
-                        <td>:</td>
-                        <td>{{ color.PANT ? color.PANT : "" }}</td>
+                        <td>{{ color }}</td>
                         <td class="text-right">
-                          <vs-button color="danger" class="w-min justify-self-end" type="gradient"
-                            @click="deleteColor(index)">
+                          <vs-button color="danger" class="justify-self-end" type="gradient" @click="deleteColor(index)"
+                            style="width: 50px;height: 50px;display:flex;justify-content: center;">
                             <span class="material-icons text-gray-400">delete_forever</span>
                           </vs-button>
                         </td>
                       </tr>
                     </table>
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Baskı Alan Oranı" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div class="flex flex-col w-full justify-center items-center gap-y-2">
+                  <vs-input class="inputx" placeholder="Baskı Alan Oranını Giriniz" />
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Yaldız Seçenekleri" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div class="w-full flex flex-col items-center gap-y-8">
+                  <div class="flex flex-col items-center">
+                    <label>Yaldız Yok/Var</label>
+                    <vs-switch v-model="yaldiz" style="width: 100px;" />
+                  </div>
+                  <div class="flex flex-row gap-x-6" v-if="yaldiz">
+                    <vs-radio v-model="yaldizSicaklik" vs-value="Soğuk">Soğuk</vs-radio>
+                    <vs-radio v-model="yaldizSicaklik" vs-value="Sıcak">Sıcak</vs-radio>
+                  </div>
+                  <div v-if="yaldiz && yaldizSicaklik">
+                    <vs-select class="w-full" label="Yaldız Rengi Seç" v-model="selectedCustomers" autocomplete
+                      v-validate="'required'" name="company_select" :iconClear="'open'" :noData="'Veri Yok'">
+                      <vs-select-item :key="index" :value="item" v-for="(item, index) in yaldizList" :text="item" />
+                    </vs-select>
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Serigraf Seçenekleri" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div class="flex flex-col items-center">
+                  <label>Serigraf Yok/Var</label>
+                  <vs-switch v-model="serigrafVarYok" style="width: 100px;" />
+                </div>
+                <div class="flex flex-col mt-8 gap-y-6 justify-center items-center" v-if="serigrafVarYok">
+                  <div class="w-6/12">
+                    <div class="flex flex-row w-full mb-4 justify-center">
+                      <h3> Mikron</h3>
+                    </div>
+                    <div class="flex flex-row w-full justify-center gap-x-6">
+                      <vs-radio v-model="selectedMikron" vs-value="8">8</vs-radio>
+                      <vs-radio v-model="selectedMikron" vs-value="10">10</vs-radio>
+                      <vs-radio v-model="selectedMikron" vs-value="12">12</vs-radio>
+                    </div>
+                    <div class="flex flex-row w-full justify-center mb-4 mt-8">
+                      <h3>Renk</h3>
+                    </div>
+                    <div class="flex flex-row w-full justify-center gap-x-6">
+                      <vs-radio v-model="selectedSerigraf" vs-value="C">C</vs-radio>
+                      <vs-radio v-model="selectedSerigraf" vs-value="M">M</vs-radio>
+                      <vs-radio v-model="selectedSerigraf" vs-value="Y">Y</vs-radio>
+                      <vs-radio v-model="selectedSerigraf" vs-value="K">K</vs-radio>
+                      <vs-radio v-model="selectedSerigraf" vs-value="Pant">Pant</vs-radio>
+                      <vs-radio v-model="selectedSerigraf" vs-value="Beyaz">Beyaz</vs-radio>
+                    </div>
+                  </div>
+                  <div v-if="selectedSerigraf == 'Pant'" class="w-full flex justify-center">
+                    <vs-input class="inputx w-8/12" placeholder="Pant Değerini Giriniz" v-model="serigrafPant" />
+                  </div>
+                  <div class="flex flex-col w-full justify-center items-center gap-y-2">
+                    <vs-button color="danger" type="gradient" class="w-8/12" icon-pack="feather" icon="icon-star"
+                      :disabled="!(selectedMikron && selectedSerigraf && selectedSerigraf !== 'Pant' || selectedMikron && selectedSerigraf && selectedSerigraf == 'Pant' && serigrafPant)"
+                      @click="addSerigraf">Serigraf
+                      Ekle</vs-button>
+                  </div>
+                  <div class="w-8/12 flex flex-row" v-if="selectedColor.length > 0">
+                    <table class="w-full" id="colorList">
+                      <tr>
+                        <td>Sıra</td>
+                        <td>Serigraf</td>
+                        <td colspan="2">Mikron</td>
+                      </tr>
+                      <tr v-for="(serigraf, index) in serigrafList">
+                        <td>{{ index + 1 }}</td>
+                        <td>{{ serigraf.serigraf }}</td>
+                        <td>{{ serigraf.mikron }}</td>
+                        <td class="text-right">
+                          <vs-button color="danger" class="justify-self-end" type="gradient"
+                            @click="deleteSerigraf(index)"
+                            style="width: 50px;height: 50px;display:flex;justify-content: center;">
+                            <span class="material-icons text-gray-400">delete_forever</span>
+                          </vs-button>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Embos" class="mb-5 min-h-max" icon="feather icon-tag" :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div>
+                  <div class="flex flex-col items-center">
+                    <label>Embos Yok/Var</label>
+                    <vs-switch v-model="embos" style="width: 100px;" />
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Gofre" class="mb-5 min-h-max" icon="feather icon-tag" :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div>
+                  <div class="flex flex-col items-center">
+                    <label>Gofre Yok/Var</label>
+                    <vs-switch v-model="gofre" style="width: 100px;" />
+                  </div>
+                </div>
+              </form>
+            </tab-content>
+            <tab-content title="Lak Özellikleri" class="mb-5 min-h-max" icon="feather icon-tag"
+              :before-change="() => true">
+              <form data-vv-scope="step-4-3" autocomplete=" off">
+                <div class="flex justify-center w-full flex-col gap-y-6 items-center">
+                  <div class="flex w-8/12">
+                    <vs-select class="w-full" label="Lak Seç" v-model="selectedLak" autocomplete name="company_select"
+                      :iconClear="'open'" :noData="'Veri Yok'">
+                      <vs-select-item :key="index" :value="item" :text="item" v-for="(item, index) in lakList" />
+                    </vs-select>
+                  </div>
+                  <div class="flex w-8/12 justify-between" v-if="selectedLak && selectedLak !== 'Lak Yok'">
+                    <vs-radio v-model="lakType" vs-value="Parlak Lak">Parlak Lak</vs-radio>
+                    <vs-radio v-model="lakType" vs-value="Mat Lak">Mat Lak</vs-radio>
+                    <vs-radio v-model="lakType" vs-value="Ribon Lak">Ribon Lak</vs-radio>
+                  </div>
+                  <div class="flex w-8/12" v-if="selectedLak == 'Lak Yok'">
+                    <vs-select class="w-full" label="Lak Seç" v-model="selectedSelefon" autocomplete
+                      name="company_select" :iconClear="'open'" :noData="'Veri Yok'">
+                      <vs-select-item :key="index" :value="item" :text="item" v-for="(item, index) in selefonList" />
+                    </vs-select>
                   </div>
                 </div>
               </form>
@@ -878,6 +1017,15 @@ const dict = {
     selected_contact: {
       required: "Kontakt bilgisi zorunludur",
     },
+    contactPhoneNumber: {
+      required: "Telefon bilgisi zorunludur",
+      phone_rule: "Telefon numarası 0 ile başlayamaz ve 10 haneli olmalıdır",
+    }, contactEmail: {
+      required: "Email alanı zorunludur",
+      email: "Lütfen geçerli bir email adresi giriniz",
+      max: `Email 50 karakterden fazla olamaz`,
+    },
+
   },
 };
 
@@ -887,6 +1035,22 @@ Validator.localize("en", dict);
 export default {
   data() {
     return {
+      selectedSelefon: null,
+      selefonList: ["Parlak Selefon", "Mat Selefon", "Soft Touch Selefon", "Pilike Selefon", "Selefon Yok"],
+      lakType: null,
+      lakList: ["Full Lak", "Parsiyel Lak", "Lak Yok", "Dijitalde basılan MET veya Koyu Zemin ise Kalın Lak Atılacak."],
+      selectedLak: null,
+      gofre: null,
+      embos: false,
+      serigrafVarYok: false,
+      selectedMikron: null,
+      serigrafPant: null,
+      selectedSerigraf: null,
+      serigrafList: [],
+      yaldizList: ["Gümüş Yaldız", "Altın Yaldız", "Rose Yaldız", "4.seçenek"],
+      yaldizSicaklik: "",
+      yaldiz: false,
+      selectedColor: [],
       deleteTeklifEvrakNo: null,
       deleteTeklifDialog: false,
       fileReady: false,
@@ -897,8 +1061,7 @@ export default {
       uploadProgress: null,
       pantValue: null,
       selectedColorType: null,
-      colorList: [],
-      colorType: ["C", "M", "Y", "K", "Pant", "Beyaz", "Beyaz Sleeve"],
+      colorType: ["C", "M", "Y", "K", "Beyaz", "Beyaz Sleeve"],
       labelDirection: null,
       sarim1: sarim1,
       sarim2: sarim2,
@@ -1041,6 +1204,17 @@ export default {
     };
   },
   methods: {
+    addSerigraf() {
+      if (this.selectedSerigraf !== 'Pant') {
+        this.serigrafList.push({ serigraf: this.selectedSerigraf, mikron: this.selectedMikron })
+      }
+      else {
+        this.serigrafList.push({ serigraf: this.serigrafPant, mikron: this.selectedMikron })
+      }
+      this.selectedMikron = null
+      this.selectedSerigraf = null
+      this.serigrafPant = null
+    },
     async acceptDeleteTeklif() {
       await this.$store.dispatch("teklifToplamaStore/deleteEvrak", { DocNo: this.deleteTeklifEvrakNo }).then((res) => {
         this.$store.dispatch("teklifToplamaStore/fetchTeklif")
@@ -1056,18 +1230,13 @@ export default {
     printSpecChange(activeTabIndex) {
 
       if (activeTabIndex == 1) {
+
         this.$nextTick(() => {
-          this.$vs.loading({
-            container: '#prinSpecId',
-            scale: 0.6
-          })
           this.$store.dispatch("teklifToplamaStore/fetchFileInfo")
             .then((res) => {
               this.filePath = [res[res.length - 1]]
               this.$store.dispatch("teklifToplamaStore/fetchFileUrl", res[res.length - 1].FULLFILENAME)
-              this.$vs.loading.close('#prinSpecId > .con-vs-loading')
             }).catch((e) => {
-              this.$vs.loading.close('#prinSpecId > .con-vs-loading')
             })
         });
       }
@@ -1132,25 +1301,13 @@ export default {
 
     },
     deleteColor(index) {
-      this.colorList.splice(index, 1);
+      this.selectedColor.splice(index, 1);
+    },
+    deleteSerigraf(index) {
+      this.serigrafList.splice(index, 1)
     },
     addColor() {
-      let color = {};
-      if (this.selectedColorType == "Pant") {
-        color = {
-          TRNUM: "",
-          RENK: this.selectedColorType,
-          PANT: this.pantValue,
-        };
-      } else {
-        color = {
-          TRNUM: "",
-          RENK: this.selectedColorType,
-          PANT: "",
-        };
-      }
-      this.colorList.push(color);
-      this.selectedColorType = null;
+      this.selectedColor.push(this.pantValue);
       this.pantValue = null;
     },
     getHammaddeName(kod) {
@@ -1359,7 +1516,14 @@ export default {
 
         if (firstStep === 2 && secondStep > 1) {
           for (let index = 0; index < secondStep; index++) {
-            this.$refs.tagInfo.tabs[index].checked = true;
+            this.$nextTick(() => {
+              if (this.$refs.tagInfo) {
+                for (let index = 0; index < secondStep; index++) {
+                  this.$refs.tagInfo.tabs[index].checked = true;
+                }
+              }
+            });
+            // this.$refs.tagInfo.tabs[index].checked = true;
           }
         }
         if (firstStep == 3) {
@@ -1393,9 +1557,11 @@ export default {
           if (secondStep == 0) {
             this.printSpecChange(1)
           }
-          for (let index = 0; index < secondStep; index++) {
-            this.$refs.printSpec.tabs[index].checked = true;
-          }
+          this.$nextTick(() => {
+            for (let index = 0; index < secondStep; index++) {
+              this.$refs.printSpec.tabs[index].checked = true;
+            }
+          })
         }
       }
     },
@@ -1850,7 +2016,7 @@ export default {
     },
     validateStep42() {
       return new Promise((resolve, reject) => {
-        if (this.colorList.length < 1) {
+        if (this.selectedColor.length < 1) {
           this.validateErrors = { colorList: "Renk Bilgisi Eklenmelidir" };
           reject("correct all values");
         } else {
@@ -1961,16 +2127,18 @@ export default {
     },
     activeTab(newVal) {
       if (newVal == 0) {
-        this.$vs.loading({
-          container: "#teklif",
-          scale: 0.6,
+        this.$nextTick(() => {
+          this.$vs.loading({
+            container: "#teklif",
+            scale: 0.6,
+          });
+          this.$store
+            .dispatch("teklifToplamaStore/fetchTeklif")
+            .then((res) => {
+              this.$vs.loading.close("#teklif > .con-vs-loading");
+            })
+            .catch(() => { });
         });
-        this.$store
-          .dispatch("teklifToplamaStore/fetchTeklif")
-          .then((res) => {
-            this.$vs.loading.close("#teklif > .con-vs-loading");
-          })
-          .catch(() => { });
       } else if (newVal == 4) {
       }
     },
@@ -2001,80 +2169,108 @@ export default {
         this.printTypeUnits = 0;
       }
     },
-    "hammadde.type"(value) {
-      //1 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: value,
-          sorgu: "1",
-        });
-      }
-    },
-    "hammadde.gk1"(value) {
-      //2 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: this.hammadde.type,
-          sorgu: "2",
-          gk1: this.hammadde.gk1,
-        });
-      }
-    },
-    "hammadde.gk2"(value) {
-      //3 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: this.hammadde.type,
-          sorgu: "3",
-          gk1: this.hammadde.gk1,
-          gk2: this.hammadde.gk2,
-        });
-      }
-    },
-    "hammadde.gk3"(value) {
-      //4 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: this.hammadde.type,
-          sorgu: "4",
-          gk1: this.hammadde.gk1,
-          gk2: this.hammadde.gk2,
-          gk3: this.hammadde.gk3,
-        });
-      }
-    },
-    "hammadde.gk4"(value) {
-      //5 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: this.hammadde.type,
-          sorgu: "5",
-          gk1: this.hammadde.gk1,
-          gk2: this.hammadde.gk2,
-          gk3: this.hammadde.gk3,
-          gk4: this.hammadde.gk4,
-        });
-      }
-    },
-    "hammadde.gk5"(value) {
-      //6 için
-      if (value !== null) {
-        this.$store.dispatch("teklifToplamaStore/fetchGk1", {
-          evrakNo: this.hammadde.type,
-          sorgu: "6",
-          gk1: this.hammadde.gk1,
-          gk2: this.hammadde.gk2,
-          gk3: this.hammadde.gk3,
-          gk4: this.hammadde.gk4,
-          gk5: this.hammadde.gk5,
-        });
-      }
-    },
-    "hammadde.gk6"(value) {
-      //1 için
-      if (value !== null) {
-        // this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "1" })
-      }
+    // "hammadde.type"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: value,
+    //       sorgu: "1",
+    //     });
+    //   }
+    // },
+    // "hammadde.gk1"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: this.hammadde.type,
+    //       sorgu: "2",
+    //       gk1: this.hammadde.gk1,
+    //     });
+    //   }
+    // },
+    // "hammadde.gk2"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: this.hammadde.type,
+    //       sorgu: "3",
+    //       gk1: this.hammadde.gk1,
+    //       gk2: this.hammadde.gk2,
+    //     });
+    //   }
+    // },
+    // "hammadde.gk3"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: this.hammadde.type,
+    //       sorgu: "4",
+    //       gk1: this.hammadde.gk1,
+    //       gk2: this.hammadde.gk2,
+    //       gk3: this.hammadde.gk3,
+    //     });
+    //   }
+    // },
+    // "hammadde.gk4"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: this.hammadde.type,
+    //       sorgu: "5",
+    //       gk1: this.hammadde.gk1,
+    //       gk2: this.hammadde.gk2,
+    //       gk3: this.hammadde.gk3,
+    //       gk4: this.hammadde.gk4,
+    //     });
+    //   }
+    // },
+    // "hammadde.gk5"(value) {
+    //   if (value !== null) {
+    //     this.$store.dispatch("teklifToplamaStore/fetchGk1", {
+    //       evrakNo: this.hammadde.type,
+    //       sorgu: "6",
+    //       gk1: this.hammadde.gk1,
+    //       gk2: this.hammadde.gk2,
+    //       gk3: this.hammadde.gk3,
+    //       gk4: this.hammadde.gk4,
+    //       gk5: this.hammadde.gk5,
+    //     });
+    //   }
+    // },
+    // "hammadde.gk6"(value) {
+    //   if (value !== null) {
+    //     // this.$store.dispatch("teklifToplamaStore/fetchGk1", { evrakNo: this.hammadde.type, sorgu: "1" })
+    //   }
+    // },
+    "hammadde": {
+      handler(value) {
+        this.$vs.loading({
+          container: '#hammadde-loading',
+          scale: 1
+        })
+        const sorguMap = {
+          type: "1",
+          gk1: "2",
+          gk2: "3",
+          gk3: "4",
+          gk4: "5",
+          gk5: "6",
+        };
+
+        for (const key in sorguMap) {
+          if (value[key] !== null) {
+            const payload = {
+              evrakNo: this.hammadde.type,
+              sorgu: sorguMap[key],
+            };
+            if (key !== "type") {
+              for (let i = 1; i <= parseInt(sorguMap[key]); i++) {
+                payload[`gk${i}`] = this.hammadde[`gk${i}`];
+              }
+            }
+
+            this.$store.dispatch("teklifToplamaStore/fetchGk1", payload).then((res) => {
+              this.$vs.loading.close('#hammadde-loading > .con-vs-loading')
+            }).catch((e) => { });
+          }
+        }
+      },
+      deep: true,
     },
     getGk1List(value) {
       if (value.length == 1 && value[0].KOD == "") {
@@ -2111,7 +2307,64 @@ export default {
   },
 };
 </script>
-<style>
+<style scoped>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked+.slider {
+  background-color: #2196f3;
+}
+
+input:checked+.slider:before {
+  transform: translateX(14px);
+}
+
+
+
+
+
+
+
+
+
+.adet input {
+  width: 150px !important;
+}
+
 .upload-container {
   display: flex;
   flex-direction: column;
@@ -2207,7 +2460,7 @@ export default {
   border-radius: 5px;
 }
 
-.vs-tabs--li:not(:first-child) button.vs-tabs--btn {
+#teklifToplamaMaliyetlendirme .vs-tabs--li:not(:first-child) button.vs-tabs--btn {
   pointer-events: none;
   user-select: none;
   cursor: not-allowed;
@@ -2307,5 +2560,17 @@ export default {
 
 #colorList td {
   padding: 5px;
+}
+
+.renks label {
+  font-size: 15px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.renks input {
+  cursor: pointer;
+  width: 15px;
+  height: 15px
 }
 </style>

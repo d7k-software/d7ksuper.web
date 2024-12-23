@@ -104,13 +104,25 @@ export default {
     getTeklifList(state) {
       const list = state.teklifList.filter((teklif) => {
         if (state.search && state.search.trim() !== "") {
-          return teklif.ACIKLAMA.toLowerCase().includes(
-            state.search.toLowerCase()
-          ) ||
-            teklif.EVRAKNO.toLowerCase().includes(state.search.toLowerCase()) ||
-            teklif.CARIAD
-            ? teklif.CARIAD.toLowerCase().includes(state.search.toLowerCase())
-            : "";
+          return (
+            teklif.ACIKLAMA.toLowerCase().includes(
+              state.search.trim().toLowerCase()
+            ) ||
+            teklif.EVRAKNO.toLowerCase().includes(
+              state.search.trim().toLowerCase()
+            ) ||
+            (teklif.CARIAD &&
+              teklif.CARIAD.toLowerCase().includes(
+                state.search.trim().toLowerCase()
+              ))
+          );
+          // return teklif.ACIKLAMA.toLowerCase().includes(
+          //   state.search.trim().toLowerCase()
+          // ) ||
+          //   teklif.EVRAKNO.toLowerCase().includes(state.search.toLowerCase()) ||
+          //   teklif.CARIAD
+          //   ? teklif.CARIAD.toLowerCase().includes(state.search.toLowerCase())
+          //   : "";
         } else {
           return true;
         }
@@ -519,7 +531,7 @@ export default {
             const data = JSON.parse(response.data.data.dataJson);
 
             commit("setGk" + payload.sorgu + "List", data);
-            // resolve(data);
+            resolve("ok");
           })
           .catch((error) => {
             reject(error);
