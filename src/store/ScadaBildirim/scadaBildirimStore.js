@@ -2,6 +2,7 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
+    sebepKodAd: [],
     operatorNumber: 0,
     scadaData: [],
     section: [],
@@ -29,8 +30,12 @@ export default {
     shiftTime: 0,
     plcBuzzer: [],
     allStands: [],
+    fireList: [],
   },
   mutations: {
+    setFireList(state, payload) {
+      state.fireList = payload;
+    },
     setOperatorNumber(state, payload) {
       state.operatorNumber = payload;
     },
@@ -184,8 +189,13 @@ export default {
         state.allStands[index].statu = statu;
       }
     },
+    setSebepKodAd(state, payload) {
+      state.sebepKodAd = payload;
+    },
   },
   getters: {
+    getFireList: (state) => state.fireList,
+    getSebepKodAd: (state) => state.sebepKodAd,
     getOperatorNumber: (state) => state.operatorNumber,
     getAllStands: (state) => state.allStands,
     getPlcBuzzer(state) {
@@ -284,6 +294,70 @@ export default {
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async sendFire({ state }, payload) {
+      console.log("payload :>> ", payload);
+      let kriterler = {
+        queryKey: "ScadaFireGirisSorgusu",
+        metin1: state.selectedBarcode,
+        metin2: payload.miktar,
+        metin3: payload.tarih,
+        metin4: payload.sebep.SEBEPKOD,
+        metin5: payload.sebep.SEBEPAD,
+        metin6: payload.aciklama,
+      };
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            console.log("data :>> ", data);
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
+    },
+    async fetchFireSebep({ commit }, payload) {
+      let kriterler = {
+        queryKey: "ScadaFireSebepleriGetir",
+      };
+
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            commit("setSebepKodAd", data);
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
+    },
+    async fetchFire({ commit, state }, payload) {
+      let kriterler = {
+        queryKey: "ScadaFireleriGetirKriterli",
+        metin1: state.selectedBarcode,
+      };
+
+      return new Promise(async (resolve, reject) => {
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            const data = JSON.parse(response.data.data.dataJson);
+            commit("setFireList", data);
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+            console.error("Error fetching data:", error);
+          });
+      });
     },
   },
 };

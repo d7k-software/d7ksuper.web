@@ -462,7 +462,7 @@
                 </div>
               </div>
               <div class="cursor-pointer d-flex flex-col justify-center"
-                style="width: 25%;max-height: 100%; height: 100%;">
+                style="width: 25%;max-height: 100%; height: 100%;" @click="fireDialog = true">
                 <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
                   Fire / Kayıp Bildir
                 </div>
@@ -788,6 +788,34 @@
   </div>
   <!-- Üretim Hareketleri -->
   </TransitionGroup>
+  <vs-popup title="Fire Bildir" :active.sync="fireDialog">
+    <div class="flex flex-col justify-center items-center gap-y-4">
+      <div class="tableFire w-8/12 text-center" v-if="getFireList.length > 0"
+        style="max-height:250px ;overflow-y: scroll;">
+        <table class="w-full">
+          <tr>
+            <td>Miktar</td>
+            <td>Sebep</td>
+            <td>Açıklama</td>
+          </tr>
+          <tr v-for="fire, index in getFireList" :key="index">
+            <td>
+              {{ fire.MIKTAR }}
+            </td>
+            <td>{{ fire.SEBEPAD }}</td>
+            <td>{{ fire.ACIKLAMA }}</td>
+          </tr>
+        </table>
+      </div>
+      <vs-select class="selectExample" label="Sebep Seçiniz" v-model="selectedSebep" autocomplete>
+        <vs-select-item :key="index" :value="item" :text="item.SEBEPAD" v-for="item, index in getSebepKodAd" />
+      </vs-select>
+      <!-- <vs-input class="inputx" placeholder="Açıklama Giriniz" v-model="fireDescription" /> -->
+      <vs-textarea label="Açıklama Giriniz" v-model="fireDescription" width="300px" />
+      <vs-input-number v-model="updateFire" label="Fire Adedi:" />
+      <vs-button @click="sendFire">Gönder</vs-button>
+    </div>
+  </vs-popup>
   <vs-popup title="Test List" :active.sync="plcBuzzer">
     <div class="flex flex-col">
       <div v-for="(buzzer, index) in getPlcBuzzer" :key="index">
@@ -860,8 +888,9 @@
       <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
     </vx-input-group>
   </vs-popup>
-  <vs-prompt @cancel="" @close="" @accept="sendOperator" :is-valid="operatorCount > 0 && operatorCount < 100"
-    :active.sync="operatorDialog" accept-text="Uygula" cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
+  <vs-prompt @cancel="" @close="sendOperator(0)" @accept="sendOperator"
+    :is-valid="operatorCount > 0 && operatorCount < 100" :active.sync="operatorDialog" accept-text="Uygula"
+    cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
     <div class="con-exemple-prompt">
       Operatör Sayısı
       <vs-input type="number" v-model="operatorCount" class="mt-4 mb-2 w-full" />
@@ -923,7 +952,8 @@ export default {
     BarcodeCamera,
     DuruslariDuzenle,
     UretimHareketleri,
-    Lottie
+    Lottie,
+    moment
   },
   filters: {
     k_formatter(value) {
@@ -935,6 +965,10 @@ export default {
   },
   data() {
     return {
+      fireDescription: null,
+      selectedSebep: null,
+      fireDialog: false,
+      updateFire: 0,
       operatorSvg: operatorSvg,
       operatorDialog2: false,
       operatorPayload: {},
@@ -1098,6 +1132,7 @@ export default {
       };
     },
     ...mapGetters("scadaBildirimStore", [
+      "getSebepKodAd",
       "getSection",
       "getStand",
       "getType",
@@ -1117,7 +1152,7 @@ export default {
       "getSelectedSection",
       "getPlcBuzzer",
       "getAllStands",
-      "getOperatorNumber"
+      "getOperatorNumber", "getFireList"
     ]),
     ...mapGetters("scadaBildirimStore", {
       connectedStatus: "getSectionConnectStatus",
@@ -1129,6 +1164,22 @@ export default {
     }),
   },
   methods: {
+
+    sendFire() {
+      const moment = require('moment');
+
+      // Şimdiki zamanı al
+      const now = moment();
+      console.log('now :>> ', now);
+
+
+      const formattedDate = now.format('YYYY-MM-DD HH:mm:ss.SSS') + '0000';
+      this.$store.dispatch("scadaBildirimStore/sendFire", { tarih: formattedDate, sebep: this.selectedSebep, aciklama: this.fireDescription, miktar: this.updateFire })
+      this.selectedSebep = ""
+      this.fireDescription = ""
+      this.updateFire = 0
+      this.$store.dispatch("scadaBildirimStore/fetchFire")
+    },
     addOperator() {
       const payload = {
         plcCode: this.getSelectedStand,
@@ -1397,12 +1448,12 @@ export default {
       );
       this.$store.dispatch("signalRStore/listenPlcOrder", selected.TEZGAH_KOD);
     },
-    sendOperator() {
+    sendOperator(value) {
       this.$store.dispatch("signalRStore/sendProductionQuantity", {
         barcode: this.operatorPayload.value,
         productionQuantity: this.operatorPayload.jobOrder,
         plcCode: this.getSelectedStand,
-        OPERATOR_NUMBER: this.operatorCount
+        OPERATOR_NUMBER: value || this.operatorCount
       });
       this.$store.dispatch("signalRStore/sendCycleTime", {
         plcCode: this.getSelectedStand,
@@ -1414,6 +1465,16 @@ export default {
     }
   },
   watch: {
+    fireDialog(value) {
+      if (value) {
+        this.$store.dispatch("scadaBildirimStore/fetchFireSebep").then((res) => {
+          console.log('res :>> ', res);
+        }).catch((e) => {
+          console.log('e :>> ', e);
+        })
+        this.$store.dispatch("scadaBildirimStore/fetchFire")
+      }
+    },
     settings(value) {
       if (value) {
         this.$store.dispatch("scadaBildirimStore/fetchPlcBuzzer")
@@ -1528,8 +1589,15 @@ export default {
 /* table > tr > td :first-child {
   color: #333232;
 } */
-tr td:last-child {
+/* tr td:last-child {
   font-weight: bold;
+} */
+.tableFire table tr:first-child {
+  font-weight: bold;
+}
+
+.tableFire table tr td {
+  padding: 5px 0px;
 }
 
 .last_time {

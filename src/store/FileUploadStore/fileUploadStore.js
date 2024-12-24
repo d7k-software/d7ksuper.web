@@ -38,7 +38,9 @@ export default {
           connectionId: state.fileUploadConnId || null,
         };
 
-        const fullUrl = `?${new URLSearchParams(params).toString()}`;
+        const fullUrl = `upload-with-progress?${new URLSearchParams(
+          params
+        ).toString()}`;
 
         try {
           const response = await fileAxWP.post(fullUrl, formData, {
@@ -48,6 +50,32 @@ export default {
           });
           commit("setUrl", response.data.url);
           resolve(response.data);
+        } catch (error) {
+          commit("setUploadStatus", "error");
+          reject(error);
+        }
+      });
+    },
+    async deleteFile({ commit, state, rootState }, payload) {
+      return new Promise(async (resolve, reject) => {
+        // const params = {
+        //   filePath: payload,
+        // };
+
+        const encodedFilePath = encodeURIComponent(payload);
+        const url = `https://storage.d7ksuper.com/api/files/delete-file?filePath=${encodedFilePath}`;
+        // const fullUrl = `delete-file?encodedFilePath `;
+
+        try {
+          const response = await fileAxWP.delete(url, {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          });
+          // commit("setUrl", response.data.url);
+          // resolve(response.data);
+          console.log("response :>> ", response);
+          resolve(response);
         } catch (error) {
           commit("setUploadStatus", "error");
           reject(error);

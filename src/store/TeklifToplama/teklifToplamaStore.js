@@ -540,7 +540,6 @@ export default {
       });
     },
     async saveHammadde({ commit }, payload) {
-      console.log("payload", payload);
       let kriterler = {
         queryKey: "TeklifModuluHammaddeSecimSonuc",
         metin1: payload.type,

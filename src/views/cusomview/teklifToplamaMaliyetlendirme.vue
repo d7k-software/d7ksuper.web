@@ -1259,10 +1259,14 @@ export default {
       }
     },
     resetUrl() {
-      this.$store.commit("fileUploadStore/resetUrl");
-      this.selectedFile = null;
-      this.fileType = null;
-      this.filePath = []
+      this.$store.dispatch("fileUploadStore/deleteFile", this.filePath[0].FULLFILENAME).then((res) => {
+        this.$store.commit("fileUploadStore/resetUrl");
+        this.selectedFile = null;
+        this.fileType = null;
+        this.filePath = []
+      }).catch((e) => {
+        console.log('e :>> ', e);
+      })
     },
     async handleFileUpload() {
       this.fileReady = true
