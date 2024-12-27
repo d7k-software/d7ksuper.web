@@ -888,9 +888,8 @@
       <vs-input placeholder="Barkod" v-model="barcodeCode" icon-no-border class="w-full" />
     </vx-input-group>
   </vs-popup>
-  <vs-prompt @cancel="" @close="sendOperator(0)" @accept="sendOperator"
-    :is-valid="operatorCount > 0 && operatorCount < 100" :active.sync="operatorDialog" accept-text="Uygula"
-    cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
+  <vs-prompt @cancel="" @close="" @accept="sendOperator" :is-valid="operatorCount > 0 && operatorCount < 100"
+    :active.sync="operatorDialog" accept-text="Uygula" cancel-text="Vazgeç" title="Operatör Sayısı Belirle">
     <div class="con-exemple-prompt">
       Operatör Sayısı
       <vs-input type="number" v-model="operatorCount" class="mt-4 mb-2 w-full" />
@@ -1449,6 +1448,10 @@ export default {
       this.$store.dispatch("signalRStore/listenPlcOrder", selected.TEZGAH_KOD);
     },
     sendOperator(value) {
+      // this.cycleTime = this.operatorPayload.cycleTime;
+      // this.productionQuantity = this.operatorPayload.jobOrder;
+      // this.productCode = this.operatorPayload.productCode;
+      // this.productName = this.operatorPayload.product;
       this.$store.dispatch("signalRStore/sendProductionQuantity", {
         barcode: this.operatorPayload.value,
         productionQuantity: this.operatorPayload.jobOrder,
@@ -1547,17 +1550,15 @@ export default {
           .dispatch("scadaBildirimStore/fetchJobOrders", value)
           .then((response) => {
             if (response.status == 200) {
-              // this.$store.commit(
-              //   "scadaBildirimStore/setSelectedBarcode",
-              //   this.barcodeCode
-              // );
               this.barcodeCode = "";
-              this.cycleTime = response.cycleTime;
-              this.productionQuantity = response.jobOrder;
-              this.productCode = response.productCode;
-              this.productName = response.product;
+              // this.cycleTime = response.cycleTime;
+              // this.productionQuantity = response.jobOrder;
+              // this.productCode = response.productCode;
+              // this.productName = response.product;
               this.barcodePopup = false;
               this.operatorPayload = {
+                productCode: response.productCode,
+                productName: response.product,
                 cycleTime: response.cycleTime,
                 jobOrder: response.jobOrder,
                 value: value
