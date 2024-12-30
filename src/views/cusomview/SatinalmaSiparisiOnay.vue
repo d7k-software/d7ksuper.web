@@ -267,6 +267,7 @@
                     class="w-full"
                     color="warning"
                     @click="RedHariciTumunuOnayla()"
+                    v-if="butonyetkiBilgisi == 'var'"
                   >
                     <span>Red Seçilen Harici Tümünü</span>
                     <br />
@@ -282,6 +283,7 @@
                     icon-pack="feather"
                     icon="icon-save"
                     @click="ErpKaydet()"
+                    v-if="butonyetkiBilgisi == 'var'"
                   >
                     <span>Kaydet</span>
                   </vs-button>
@@ -397,6 +399,7 @@
                   <vs-button
                     color="success"
                     @click="onay(data)"
+                    v-if="butonyetkiBilgisi == 'var'"
                     style="
                       padding: 0.2rem 2rem !important;
                       padding-left: 0px !important;
@@ -415,6 +418,7 @@
                   <vs-button
                     color="danger"
                     @click="red(data)"
+                    v-if="butonyetkiBilgisi == 'var'"
                     style="
                       padding: 0.15rem 2rem !important;
                       margin-left: 10px;
@@ -870,6 +874,7 @@ export default {
       detayId: [],
       aciklamaPopup: false,
       notAlanlari: "",
+      butonyetkiBilgisi: "yok",
     };
   },
   methods: {
@@ -1178,11 +1183,36 @@ export default {
       }
       // console.log(this.columnsDetay);
     },
+
+    async butonbasmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          //console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "RedOnayButonGormeYetkisiVar") {
+              if (or.value.includes(userData.email)) {
+                this.butonyetkiBilgisi = "var";
+                // console.log(this.butonyetkiBilgisi);
+              }
+              if (or.value == userData.email) {
+                this.butonyetkiBilgisi = "var";
+                //  console.log(this.butonyetkiBilgisi);
+              }
+            }
+          });
+        });
+      // console.log(this.butonyetkiBilgisi);
+      return;
+    },
   },
   created() {
     this.initTable();
-    //this.initTableDetay();
     this.ListeleClick();
+    this.butonbasmaYetkisi();
   },
 };
 </script>

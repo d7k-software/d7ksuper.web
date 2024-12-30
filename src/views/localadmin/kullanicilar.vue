@@ -29,7 +29,12 @@
               :allow-deleting="true"
               mode="popup"
             >
-              <DxPopup :show-title="true" :width="800" :height="600" title="Kullanıcı Bilgileri" />
+              <DxPopup
+                :show-title="true"
+                :width="800"
+                :height="600"
+                title="Kullanıcı Bilgileri"
+              />
               <DxForm>
                 <DxItem :col-count="2" :col-span="2" item-type="group">
                   <DxItem data-field="firstName">
@@ -47,7 +52,10 @@
                     <DxRequiredRule />
                   </DxItem>
                   <DxItem data-field="phoneNumber">
-                    <DxPatternRule :pattern="phonePattern" message="5551112233 şeklinde giriniz." />
+                    <DxPatternRule
+                      :pattern="phonePattern"
+                      message="5551112233 şeklinde giriniz."
+                    />
                   </DxItem>
                   <DxItem data-field="role.id">
                     <DxRequiredRule />
@@ -63,19 +71,28 @@
                   </DxItem>
                 </DxItem>
 
-                <DxItem :col-count="2" :col-span="2" item-type="group" caption="Aktivasyonlar">
+                <DxItem
+                  :col-count="2"
+                  :col-span="2"
+                  item-type="group"
+                  caption="Aktivasyonlar"
+                >
                   <DxItem data-field="isActive" />
                   <DxItem data-field="isVerification" />
                 </DxItem>
               </DxForm>
             </DxEditing>
-
+            <DxColumn data-field="customer.caption" caption="Firma" />
             <DxColumn data-field="firstName" caption="Ad" />
             <DxColumn data-field="lastName" caption="Soyad" />
             <DxColumn data-field="email" caption="E-Posta" />
             <DxColumn data-field="password" caption="Parola" />
             <DxColumn data-field="role.id" caption="Rol">
-              <DxLookup :data-source="roles" value-expr="id" display-expr="caption" />
+              <DxLookup
+                :data-source="roles"
+                value-expr="id"
+                display-expr="caption"
+              />
             </DxColumn>
 
             <DxColumn data-field="title" caption="Ünvan" />
@@ -84,7 +101,11 @@
             <DxColumn data-field="erpPassword" caption="ERP Pass" />
 
             <DxColumn data-field="isActive" caption="Aktif" :width="100" />
-            <DxColumn data-field="isVerification" caption="Doğrulama" :width="120" />
+            <DxColumn
+              data-field="isVerification"
+              caption="Doğrulama"
+              :width="120"
+            />
 
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -107,7 +128,10 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </vx-card>
@@ -144,7 +168,7 @@ import {
   DxRequiredRule,
   DxEmailRule,
   DxPatternRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/data-grid";
 import { DxScrollView } from "devextreme-vue/scroll-view";
 import { exportDataGrid } from "devextreme/excel_exporter";
@@ -158,7 +182,7 @@ import { VueContext } from "vue-context";
 import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 export default {
   props: ["url", "comp"],
@@ -195,7 +219,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging
+    DxPaging,
   },
   data() {
     return {
@@ -207,14 +231,14 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
-      control: false
+      control: false,
     };
   },
   metaInfo() {
     return {
-      title: "Kullanıcılar"
+      title: "Kullanıcılar",
     };
   },
   async created() {
@@ -236,7 +260,7 @@ export default {
             title: "Kontrol",
             text: "Kontrol başarılı tekrar kaydet tuşuna dokunun.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.control = true;
         } else {
@@ -245,7 +269,7 @@ export default {
             title: "Hata",
             text: "E-Posta adresi kayıtlı lütfen değiştirin.",
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
       }
@@ -273,26 +297,26 @@ export default {
         RoleId: e.data.role.id,
         ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
-        Password: e.data.password
+        Password: e.data.password,
       };
 
       this.$http
         .post("Management/AddUser", newRecordRequest)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı kaydı başarılı.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         });
@@ -313,30 +337,30 @@ export default {
         RoleId: e.data.role.id,
         ProfileImgUrl: "https://link.d7ksuper.com/linkal/user.png",
         PhoneNumber: e.data.phoneNumber,
-        Password: e.data.password
+        Password: e.data.password,
       };
 
       this.$vs.loading();
       this.$http
         .post("Management/UpdateUser", newRecordRequest)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı güncellendi.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         })
-        .catch(error => {
-          window.setTimeout(function() {
+        .catch((error) => {
+          window.setTimeout(function () {
             e.component.cancelEditData();
           }, 0);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         });
@@ -345,21 +369,21 @@ export default {
       this.$vs.loading();
       this.$http
         .get("Management/DeleteUser?userId=" + e.data.id)
-        .then(response => {
+        .then((response) => {
           this.$vs.notify({
             title: "Başarılı",
             text: "Kullanıcı silindi.",
             color: "success",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
           this.InitUsers();
         });
@@ -375,7 +399,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
         this.$vs.loading.close();
@@ -385,7 +409,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
       }
     },
@@ -401,7 +425,7 @@ export default {
             title: "Hata",
             text: response.data,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         }
         this.$vs.loading.close();
@@ -411,7 +435,7 @@ export default {
           title: "Hata",
           text: "Bir sorun oluştu lütfen daha sonra tekrar deneyiniz.",
           color: "danger",
-          position: "top-center"
+          position: "top-center",
         });
       }
     },
@@ -421,19 +445,19 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true
-      }).then(function() {
-        workbook.xlsx.writeBuffer().then(function(buffer) {
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream"
+              type: "application/octet-stream",
             }),
             "DataGrid.xlsx"
           );
         });
       });
       e.cancel = true;
-    }
+    },
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -442,7 +466,7 @@ export default {
       $this.$vs.loading.close();
       return;
     }
-  }
+  },
 };
 </script>
 
