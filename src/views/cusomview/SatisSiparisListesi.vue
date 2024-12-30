@@ -17,32 +17,14 @@
     <div class="vx-row" style="margin-top:15px">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <DxDataGrid
-          :data-source="dataSource"
-          :word-wrap-enabled="false"
-          :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
-          :columns="columns"
-          :show-borders="true"
-          :show-row-lines="true"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :column-auto-width="true"
-          @exporting="onExporting"
-          height="650px"
-        >
+        <DxDataGrid :data-source="dataSource" :word-wrap-enabled="false" :remote-operations="false"
+          column-resizing-mode="widget" :column-min-width="50" :columns="columns" :show-borders="true"
+          :show-row-lines="true" :row-alternation-enabled="true" :allow-column-reordering="true"
+          :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" height="650px">
           <DxPaging :page-size="50" />
 
-          <DxPager
-            :visible="true"
-            :allowed-page-sizes="pageSizes"
-            display-mode="full"
-            :show-page-size-selector="true"
-            :show-info="true"
-            :show-navigation-buttons="true"
-          />
+          <DxPager :visible="true" :allowed-page-sizes="pageSizes" display-mode="full" :show-page-size-selector="true"
+            :show-info="true" :show-navigation-buttons="true" />
           <DxColumnFixing :enabled="true" />
 
           <DxColumnChooser :enabled="true" />
@@ -55,41 +37,22 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button
-                color="warning"
-                @click="siparisiAc(data)"
-                style="
+              <vs-button color="warning" @click="siparisiAc(data)" style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                "
-              >
+                ">
                 <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
               </vs-button>
             </div>
           </template>
           <DxSummary>
-            <DxTotalItem
-              column="SF_MIKTAR"
-              value-format="#,##0.###"
-              summary-type="sum"
-              display-format="{0}"
-              alignment="right"
-            />
-            <DxTotalItem
-              column="OR_TUTAR"
-              value-format="#,##0.##"
-              summary-type="sum"
-              display-format="{0}"
-              alignment="right"
-            />
-            <DxTotalItem
-              column="TL_TUTAR"
-              value-format="#,##0.##"
-              summary-type="sum"
-              display-format="{0}"
-              alignment="right"
-            />
+            <DxTotalItem column="SF_MIKTAR" value-format="#,##0.###" summary-type="sum" display-format="{0}"
+              alignment="right" />
+            <DxTotalItem column="OR_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
+              alignment="right" />
+            <DxTotalItem column="TL_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
+              alignment="right" />
           </DxSummary>
         </DxDataGrid>
       </div>
@@ -351,8 +314,8 @@ export default {
         component: e.component,
         worksheet: worksheet,
         autoFilterEnabled: true
-      }).then(function() {
-        workbook.xlsx.writeBuffer().then(function(buffer) {
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
               type: "application/octet-stream"
@@ -364,9 +327,10 @@ export default {
       e.cancel = true;
     },
     async siparisiAc(data) {
+      console.log('deneme :>> ');
       var evrakno = data.data.EVRAKNO;
       emitter.emit("EvragiYukleSTOK46", evrakno);
-      emitter.emit("SayfaDegis", 0);
+      emitter.emit("SayfaDegis", 1);
     },
 
     async ListeleClick() {
@@ -419,7 +383,3 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
- 
-
-
-
