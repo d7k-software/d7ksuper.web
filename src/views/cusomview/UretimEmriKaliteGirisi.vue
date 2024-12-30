@@ -929,6 +929,7 @@ export default {
       this.isBusy = true;
       this.kriterler1 = {
         metin1: this.uretimDetay.QCCSETREF.toString(),
+        metin2: this.uretimDetay.OPERTIONREF.toString(),
         queryKey: "UretimEmriKaliteParametreleriniGetir",
       };
       await this.$http
