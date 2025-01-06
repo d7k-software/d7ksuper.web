@@ -218,6 +218,7 @@
           v-if="subComponent == 'selectProject' && addSelectedProject" style="padding-bottom: 20vh;">
           <table class="w-full tableList">
             <tr>
+              <th>TrNum</th>
               <th>Atanan Kişi</th>
               <th>Atama Tarihi</th>
               <th>Tahmini Süre</th>
@@ -226,10 +227,11 @@
               <th>Açıklama</th>
               <th>Hangi Aşamada</th>
               <th>Beklediği Aşama</th>
+              <th>Bağlı Dosyalar</th>
               <th>Sil</th>
             </tr>
             <tr>
-              <td colspan="9" style="padding:0px">
+              <td colspan="11" style="padding:0px">
                 <vs-button icon="add" @click="addRow" class="w-full" :color="'#FF5900'"
                   :gradient-color-secondary="'#CC0505'" type="gradient">
                   Aşama Ekle
@@ -237,6 +239,9 @@
               </td>
             </tr>
             <tr v-for="row, index in rows">
+              <td>
+                {{ row.TRNUM }}
+              </td>
               <td>
                 <vs-select autocomplete class="w-full" v-model="row.ATANAN_KISI" :noData="'Veri Yok'">
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
@@ -265,7 +270,31 @@
                     v-for="item, index in rowStageList" />
                 </vs-select>
               </td>
-              <td>Beklediği Aşama</td>
+              <td>
+                <vs-select class="" label="" v-model="row.BEKLEDIGI_ASAMA" :noData="'Veri Yok'" autocomplete
+                  v-if="row.TRNUM && row.TRNUM !== '0'">
+                  <vs-select-item :key="index" :value="item" :text="item"
+                    v-for="item, index in trNumList.filter((tr) => { return tr !== row.TRNUM })" />
+                </vs-select>
+                <div v-else>
+                  Beklediği Aşamayı Seçmek İçin Satırları Kaydedin
+                </div>
+              </td>
+              <td>
+                <div class="file-upload" @paste="handlePaste">
+                  <label for="fileInput" class="file-upload-label">
+                    Dosya Seç
+                    <input type="file" id="fileInput" class="file-upload-input" />
+                  </label>
+                  <div v-if="false" class="file-info">
+                    <p>Seçilen Dosya: {{ file.name }}</p>
+                    <p>Boyut: </p>
+                  </div>
+                  <button v-if="false" class="upload-button">
+                    Yükle
+                  </button>
+                </div>
+              </td>
               <td><vs-button radius color="danger" type="gradient" icon="delete" @click="deleteRow(index)"></vs-button>
               </td>
             </tr>
@@ -622,12 +651,13 @@ export default {
       editedWork: [],
       editPopUp: false,
       selectedRowsData: [],
-      listVisible: true,
+      listVisible: false,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
       porojectEvrak: [],
       rows: [],
+      trNumList: [],
       addSelectedProject: null,
       subComponent: 'selectProject',
       project: {
@@ -754,6 +784,7 @@ export default {
         container: '#projectRows',
         scale: 0.6
       })
+      console.log('this.rows :>> ', this.rows);
       await this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
         .then(async (response) => {
           this.$vs.notify(response)
@@ -782,9 +813,14 @@ export default {
         SRNUM: "",
         TAHMINI_SURE: 0,
         TRNUM: "",
-        BAG_TRNUM: ""
+        BAG_TRNUM: "",
+        BEKLEDIGI_ASAMA: ""
       }
       this.rows.push(array)
+      this.$nextTick(() => {
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+
     },
     fetchList() {
       this.$store.dispatch("d7kWorkListStore/fetchWorkList")
@@ -964,6 +1000,8 @@ export default {
         })
         await this.$store.dispatch("d7kWorkListStore/fetchRows", value.EVRAKNO).then((response) => {
           this.rows = [...response]
+          this.trNumList = this.rows.map((item) => item.TRNUM)
+          console.log('this.rows :>> ', this.rows);
         })
         await this.$store.dispatch("d7kWorkListStore/fetchProjectEvrak", value.EVRAKNO).then((response) => {
           this.projectRowInfo = response
@@ -987,6 +1025,45 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+.file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  margin: 20px;
+}
+
+.file-upload-label {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.file-upload-label input {
+  display: none;
+}
+
+.file-info {
+  text-align: center;
+}
+
+.upload-button {
+  padding: 10px 20px;
+  background-color: #28a745;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.upload-button:hover {
+  background-color: #218838;
+}
+
 .project-card {
   border-radius: 12px;
   background: #fff;

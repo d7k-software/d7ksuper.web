@@ -155,12 +155,16 @@
           column-resizing-mode="widget" :column-min-width="50" :row-alternation-enabled="false"
           :allow-column-reordering="true" :allow-column-resizing="true" :selected-row-keys="selectedItemKeys"
           @context-menu-preparing="onContextMenuPreparing" :word-wrap-enabled="true" height="80vh"
-          @row-updated="editRecord" @key-down="onKeyDown">
+          @row-updated="editRecord" @editor-preparing="onEditorPreparing"
+          :editing="{ mode: 'row', allowUpdating: true }">
+          <DxRowDragging :allow-reordering="true" :on-reorder="onReorder" :show-drag-icons="showDragIcons" />
           <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="false" mode="cell" />
           <DxPaging :enabled="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
           <DxColumnFixing :enabled="true" />
+          <DxColumn data-field="SIRANO" :fixed="true" caption="SN" :allow-editing="false" :visible="true"></DxColumn>
+
           <DxColumn caption=" A/K" :fixed="true" cell-template="settingTemplate" :width="75" id="statu"
             cssClass="ColumnsColor" />
           <template #settingTemplate="{ data }">
@@ -180,7 +184,7 @@
           <DxColumn data-field="AD" :width="250" caption="Stok Adı" :allow-editing="false" />
           <DxColumn :width="250" cssClass="ColumnsColor" data-field="NOTE0" caption="Açıklama" :allow-editing="true" />
           <DxColumn cssClass="ColumnsColor" :width="85" data-field="SF_MIKTAR" caption="Miktar" alignment="right"
-            format="#,##0.###" data-type="number"></DxColumn>
+            format="#,##0.###" data-type="number" :allowEditing="true" :start-edit-action="startEditAction"></DxColumn>
 
           <DxColumn :width="55" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
           <DxColumn cssClass="ColumnsColor" :width="85" data-field="OR_FIYAT" format="#,##0.####" alignment="right"
@@ -300,8 +304,9 @@
           <DxDataGrid id="gridContainer" :data-source="urunler" :show-borders="true" :show-row-lines="true"
             :remote-operations="false" :column-min-width="80" :row-alternation-enabled="true"
             :allow-column-resizing="true" :column-auto-width="true" column-resizing-mode="widget"
-            @selection-changed="onSelectionChanged" height="65vh">
-            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
+            @selection-changed="onSelectionChanged" height="65vh" :keyExpr="'KOD'">
+            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell"
+              :select-text-on-edit-start="selectTextOnEditStart" />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
             <DxPaging :enabled="true" />
             <DxHeaderFilter :visible="false" />
@@ -392,6 +397,7 @@ import {
   DxLookup,
   DxToolbar,
   DxItem,
+  DxRowDragging
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -435,6 +441,7 @@ export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
   components: {
+    DxRowDragging,
     DxList,
     DxCheckBox,
     DxPopup,
@@ -490,6 +497,9 @@ export default {
   },
   data() {
     return {
+      selectTextOnEditStart: true,
+      startEditAction: 'click',
+      showDragIcons: true,
       pageSizes: [20, 50, 100, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -587,26 +597,52 @@ export default {
   },
   computed: {},
   methods: {
-    onKeyDown(e) {
-      console.log("Event triggered:", e);
+    onEditorPreparing(e) {
+      if (e.parentType === "dataRow") {
+        if (e.dataType === "number") {
+          e.editorOptions.onContentReady = (x) => {
+            x.component.registerKeyHandler("upArrow", ($event) => {
+              e.setValue(x.component.option("text"));
+              const visibleRows = e.component.getVisibleRows()
+              const curRowArrayIndex = e.row.rowIndex
+              const prevRowIndex = visibleRows[curRowArrayIndex - 1].rowIndex
+              setTimeout(() => {
+                e.component.focus(e.component.getCellElement(prevRowIndex, e.visibleIndex))
+                e.component.editCell(prevRowIndex, e.visibleIndex)
+              }, 50)
+            });
+            x.component.registerKeyHandler("downArrow", ($event) => {
+              e.setValue(x.component.option("text"));
+              const visibleRows = e.component.getVisibleRows()
+              const curRowArrayIndex = e.row.rowIndex
+              const nextRowIndex = visibleRows[curRowArrayIndex + 1].rowIndex
+              setTimeout(() => {
+                e.component.focus(e.component.getCellElement(nextRowIndex, e.visibleIndex))
+                e.component.editCell(nextRowIndex, e.visibleIndex)
 
-      if (e.event.key === "Enter") {
-        e.event.preventDefault();
-        e.event.stopPropagation();
-        const currentRow = e.event.target.closest("tr");
-        const targetCell = e.event.target.closest("td");
-        const columnIndex = targetCell.cellIndex;
-        const nextRow = currentRow.nextElementSibling;
-        if (!nextRow) {
-          return;
-        }
-        const nextCell = nextRow.children[columnIndex];
-        if (nextCell) {
-          nextCell.click();
-        } else {
-          console.error("No cell found in the next row at the specified column");
+              }, 50)
+
+            });
+          };
         }
       }
+    },
+    async onReorder(e) {
+      const visibleRows = e.component.getVisibleRows();
+      const toIndex = this.dataSource._store._array.findIndex((item) => {
+        return item.KOD === visibleRows[e.toIndex].data.KOD
+      });
+      const fromIndex = this.dataSource._store._array.findIndex(
+        (item) => item.KOD === e.itemData.KOD
+      );
+      const newTasks = [...this.dataSource._store._array];
+      newTasks.splice(fromIndex, 1);
+      newTasks.splice(toIndex, 0, e.itemData);
+      this.dataSource._store._array = newTasks
+      this.dataSource._store._array.forEach((item, index) => {
+        item.SIRANO = index + 1;
+      });
+      this.dataSource.reload();
     },
 
     async viewImage(image) {
@@ -614,7 +650,6 @@ export default {
       this.Image = image;
     },
     async editRecord(e) {
-      console.log("a")
       var satir = e.data;
       satir.OR_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT;
 
@@ -673,6 +708,7 @@ export default {
     // yeni satır ürün eklediği yer
     async popupUrunGoster() {
       var satirlar = this.selectedRows;
+      const maxSiraNo = Math.max(...this.dataSource._store._array.map(item => item.SIRANO), 0);
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
         this.dataSource.store().insert({
@@ -703,6 +739,7 @@ export default {
           KDV_ORANI: or.KDV,
           OR_KDVTUT_EFEKTIF: 0,
           OR_KDVDAHILTUTAR: 0,
+          SIRANO: maxSiraNo + i + 1,
         });
       }
 
@@ -995,6 +1032,7 @@ export default {
           KDV_ORANI: or.KDV_ORANI,
           OR_KDVTUT_EFEKTIF: (or.KDV_ORANI * or.OR_TUTAR) / 100,
           OR_KDVDAHILTUTAR: (or.KDV_ORANI * or.OR_TUTAR) / 100 + or.OR_TUTAR,
+          SIRANO: or.SIRANO,
         };
         req.push(reqItem);
       });
@@ -1031,6 +1069,7 @@ export default {
         LOTFORMAT: this.STOK40E.LOTFORMAT,
         data: req,
       };
+      console.log('jsonmodel :>> ', jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -1315,6 +1354,8 @@ export default {
                       .insert(or)
                       .then(() => this.dataSource.reload());
                   });
+                  this.dataSource._store._array.sort((a, b) => a.SIRANO - b.SIRANO);
+                  this.dataSource.reload()
                 })
                 .catch((er) => {
                   this.$vs.loading.close();
