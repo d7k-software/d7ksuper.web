@@ -709,7 +709,7 @@ export default {
     },
     async onSelectionChanged(e) {
       if (e.currentSelectedRowKeys.length > 0) {
-        const find = this.selectedRows.find((s) => s.ID == e.currentSelectedRowKeys[0].ID)
+        const find = this.selectedRows.find((s) => s.KOD == e.currentSelectedRowKeys[0].KOD)
         if (!find) {
           const data = e.currentSelectedRowKeys[0];
           this.selectedRows = [...this.selectedRows, data];
