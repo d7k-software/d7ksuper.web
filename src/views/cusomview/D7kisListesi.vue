@@ -281,7 +281,7 @@
                 </div>
               </td>
               <td>
-                <div class="file-upload" @paste="handlePaste">
+                <div class="file-upload">
                   <label for="fileInput" class="file-upload-label">
                     Dosya Seç
                     <input type="file" id="fileInput" class="file-upload-input" />
@@ -574,6 +574,7 @@ import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
 import { tr } from "vuejs-datepicker/src/locale";
+import moment from "moment";
 import { mapGetters } from "vuex";
 import {
   DxValidator,
@@ -590,6 +591,7 @@ import vSelect from "vue-select";
 export default {
   props: ["url", "comp"],
   components: {
+    moment,
     tr,
     DxCheckBox,
     DxGroupItem,
@@ -783,6 +785,26 @@ export default {
       this.$vs.loading({
         container: '#projectRows',
         scale: 0.6
+      })
+      // const year = this.rows.ATAMA_TARIHI.getFullYear();
+      // const month = String(this.rows.ATAMA_TARIHI.getMonth() + 1).padStart(2, "0");
+      // const day = String(this.rows.ATAMA_TARIHI.getDate()).padStart(2, "0");
+
+      // const formattedDate = `${year}-${month}-${day}`;
+
+      this.rows.forEach((row) => {
+
+        const workDate = new Date(row.ATAMA_TARIHI); // Tarih nesnesi oluştur
+        // console.log('workDate :>> ', row.ATAMA_TARIHI);
+        // console.log('workDate :>> ', workDate);
+        // const year = workDate.getUTCFullYear();
+        // const month = String(workDate.getUTCMonth() + 1).padStart(2, "0");
+        // const day = String(workDate.getUTCDate()).padStart(2, "0");
+        // const formattedDate = `${year}-${month}-${day}`;
+        const formattedDate = moment(workDate).format("DD/MM/YYYY");
+        console.log('formattedDate :>> ', formattedDate);
+
+        row.ATAMA_TARIHI = formattedDate
       })
       console.log('this.rows :>> ', this.rows);
       await this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
