@@ -101,7 +101,42 @@
     <div class="vx-row mb-5" v-else>
       <div class="vx-col w-full">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-10/12"></div>
+          <div class="vx-col w-full lg:w-3/12">
+            <b-card>
+              <h5>
+                <b
+                  >Ürün:
+                  {{ selectedRow && selectedRow.AD ? selectedRow.AD : "" }}
+                </b>
+              </h5>
+            </b-card>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <b-card>
+              <h5>
+                <b>
+                  Kod:
+                  {{ selectedRow && selectedRow.KOD ? selectedRow.KOD : "" }}
+                </b>
+              </h5>
+            </b-card>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <b-card>
+              <h5>
+                <b>
+                  Miktar:
+                  {{
+                    selectedRow && selectedRow.AMOUNT ? selectedRow.AMOUNT : ""
+                  }}
+                  {{
+                    selectedRow && selectedRow.BIRIM ? selectedRow.BIRIM : ""
+                  }}
+                </b>
+              </h5>
+            </b-card>
+          </div>
+          <div class="vx-col w-full lg:w-3/12"></div>
           <div class="vx-col w-full lg:w-2/12">
             <vs-button
               color="success"
@@ -1000,6 +1035,7 @@ export default {
         this.kriterler1 = {
           metin1: this.fisDetay.FICHEREF.toString(),
           metin2: this.selectedQuality.LINEREF.toString(),
+          metin3: this.selectedQuality.ITEMREF.toString(),
           queryKey: "SatinalmaKaliteGirisleriGetir",
         };
         await this.$http
@@ -1116,6 +1152,7 @@ export default {
         });
         return;
       }
+
       this.selectedRow = satir;
       this.$vs.loading();
       this.fisDetay = satir;
