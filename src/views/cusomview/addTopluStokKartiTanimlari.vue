@@ -41,7 +41,8 @@
             </vs-select>
           </div>
           <div>
-            <vs-input type="number" label="KDV Oranı" v-model="selectedKdv" />
+            <vs-input type="number" label="KDV Oranı" v-model="selectedKdv" v-on:wheel="disableScroll"
+              v-on:keydown="disableArrowKeys" />
           </div>
         </div>
       </vx-card>
@@ -201,6 +202,14 @@ export default {
     };
   },
   methods: {
+    disableScroll(event) {
+      event.preventDefault(); // Mouse tekerleği hareketini engeller
+    },
+    disableArrowKeys(event) {
+      if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault(); // Ok tuşları ile arttırmayı/azaltmayı engeller
+      }
+    },
     pressEnter(refName) {
       this.$refs[refName][0].blur();
     },

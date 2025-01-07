@@ -158,7 +158,8 @@
           @row-updated="editRecord" @editor-preparing="onEditorPreparing"
           :editing="{ mode: 'row', allowUpdating: true }">
           <DxRowDragging :allow-reordering="true" :on-reorder="onReorder" :show-drag-icons="showDragIcons" />
-          <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="false" mode="cell" />
+          <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="false" mode="cell"
+            :select-text-on-edit-start="selectTextOnEditStart" />
           <DxPaging :enabled="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
 
@@ -288,25 +289,36 @@
 
     <vs-popup style="z-index: 10 !important" class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
       <div class="vx-row mt-3">
-        <div class="vx-col w-full lg:w-6/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <div class="flex w-1/2 flex-col">
+            <label>{{
+              secileniGoster ? "Listeyi Göster" : "Seçilenleri Göster " + selectedRows.length }}</label>
+            <vs-switch v-model="secileniGoster" />
+          </div>
+        </div>
 
         <div class="vx-col w-full lg:w-6/12">
           <vs-button color="success" icon-pack="feather" class="w-full" @click="popupUrunGoster">Ekle</vs-button>
         </div>
+        <div class="vx-col w-full lg:w-6/12"></div>
+        <div class="vx-col w-full lg:w-6/12">
+          <!-- <vs-button color="success" icon-pack="feather" class="w-full" @click="secileniGoster = !secileniGoster">{{
+            secileniGoster ? "Listeyi Göster" : "Seçilenleri Göster " + selectedRows.length }}</vs-button> -->
+
+        </div>
       </div>
-      <div class="vx-row mt-3">
+      <div class="vx-row mt-3" v-if="!secileniGoster">
         <div class="vx-col w-full">
           <vs-input class="w-full" label="Ürün Ara" v-model="urunsearchInput" />
         </div>
       </div>
       <div class="vx-row mt-3">
-        <div class="vx-col w-full">
+        <div class="vx-col w-full" v-if="!secileniGoster">
           <DxDataGrid id="gridContainer" :data-source="urunler" :show-borders="true" :show-row-lines="true"
             :remote-operations="false" :column-min-width="80" :row-alternation-enabled="true"
             :allow-column-resizing="true" :column-auto-width="true" column-resizing-mode="widget"
             @selection-changed="onSelectionChanged" height="65vh" :keyExpr="'KOD'">
-            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell"
-              :select-text-on-edit-start="selectTextOnEditStart" />
+            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
             <DxPaging :enabled="true" />
             <DxHeaderFilter :visible="false" />
@@ -338,6 +350,40 @@
             <DxColumn :width="90" data-field="GK_2_AD" :allow-editing="false" caption="GK2"></DxColumn>
             <DxColumn :width="90" data-field="GK_3_AD" :allow-editing="false" caption="GK3"></DxColumn>
           </DxDataGrid>
+        </div>
+        <div v-else class="flex w-full px-4">
+          <table class="tableForSelected w-full mt-4">
+            <tr>
+              <td>Kod</td>
+              <td>Resim</td>
+              <td>Ad</td>
+              <td>Ad2</td>
+              <td>Birim</td>
+              <td>GK4</td>
+              <td>GK1</td>
+              <td>GK2</td>
+              <td>GK3</td>
+              <td>Kaldır</td>
+            </tr>
+            <tr v-for="row, index in selectedRows" :key="index">
+              <td>{{ row.KOD }}</td>
+              <td> <img :src="getImageUrl(row.PICTURE)" style="height: 50px; float: center" @error="setDefaultIcon"
+                  @click="viewImage(row.PICTURE)" /></td>
+              <td>{{ row.AD }}</td>
+              <td>{{ row.AD2 }}</td>
+              <td>{{ row.IUNIT }}</td>
+              <td>{{ row.GK_4_AD }}</td>
+              <td>{{ row.GK_1_AD }}</td>
+              <td>{{ row.GK_2_AD }}</td>
+              <td>{{ row.GK_3_AD }}</td>
+              <td>
+                <vs-button color="danger" @click="selectedRows.splice(index, 1)"
+                  class="w-1/2 flex justify-center items-center">
+                  <feather-icon icon="Trash2Icon" svg-classes="w-4 h-4"></feather-icon>
+                </vs-button>
+              </td>
+            </tr>
+          </table>
         </div>
       </div>
     </vs-popup>
@@ -497,6 +543,9 @@ export default {
   },
   data() {
     return {
+      popselectedRowKeys: [],
+      secileniGoster: false,
+      eklenecekSatir: [],
       selectTextOnEditStart: true,
       startEditAction: 'click',
       showDragIcons: true,
@@ -659,13 +708,23 @@ export default {
       satir.TL_TUTAR = satir.SF_MIKTAR * satir.OR_FIYAT * satir.KUR;
     },
     async onSelectionChanged(e) {
-      var satirlar = e.selectedRowsData;
-      for (var i = 0; i < satirlar.length; i++) {
-        var satir = this.selectedRows.filter((s) => s.ID == satirlar[i].ID);
-        if (satir.length == 0) {
-          this.selectedRows.push(satirlar[i]);
+      if (e.currentSelectedRowKeys.length > 0) {
+        const find = this.selectedRows.find((s) => s.ID == e.currentSelectedRowKeys[0].ID)
+        if (!find) {
+          const data = e.currentSelectedRowKeys[0];
+          this.selectedRows = [...this.selectedRows, data];
         }
       }
+      // if (e.currentDeselectedRowKeys.length > 0) {
+      //   this.selectedRows = this.selectedRows.filter((s) => s.ID != e.currentDeselectedRowKeys[0].ID);
+      // }
+      // var satirlar = e.selectedRowsData;
+      // for (var i = 0; i < satirlar.length; i++) {
+      //   var satir = this.selectedRows.filter((s) => s.ID == satirlar[i].ID);
+      //   if (satir.length == 0) {
+      //     this.selectedRows.push(satirlar[i]);
+      //   }
+      // }
       this.rowCount = this.selectedRows.length;
     },
     async listeyeDon() {
@@ -1069,7 +1128,6 @@ export default {
         LOTFORMAT: this.STOK40E.LOTFORMAT,
         data: req,
       };
-      console.log('jsonmodel :>> ', jsonmodel);
       var jsonconvert = JSON.stringify(jsonmodel);
 
       var request = {
@@ -1445,6 +1503,26 @@ export default {
 };
 </script>
 <style type="text/css">
+.tableForSelected tr td {
+  padding: 7px 9px;
+
+
+  font-size: 12px
+}
+
+.tableForSelected tr:first-child td {
+  background-color: rgba(var(--vs-success), 1) !important;
+  color: white
+}
+
+.tableForSelected tr:not(:first-child):nth-child(odd) td {
+  background-color: rgba(var(--vs-success), 0.2) !important;
+}
+
+.tableForSelected tr:first-child td {
+  font-weight: bold;
+}
+
 .ColumnsAutomatic {
   background-color: #b9ceff;
 }
@@ -1468,4 +1546,5 @@ export default {
   font-size: 14px !important;
   padding: 7px !important;
 }
+</style>
 </style>
