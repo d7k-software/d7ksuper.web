@@ -1663,8 +1663,19 @@ export default {
           "<tr><th>@REF01</th><th>@REF02</th><th style='text-align: right !important;'>@REF03</th><th style='text-align: right !important;'>@REF04</th><th>@REF05</th></tr>";
         yenisatir = yenisatir.replaceAll("@REF01", s.KOD);
         yenisatir = yenisatir.replaceAll("@REF02", s.AD);
-        yenisatir = yenisatir.replaceAll("@REF03", s.STOKVEREN);
-        yenisatir = yenisatir.replaceAll("@REF04", s.MIKTAR);
+        yenisatir = yenisatir.replaceAll(
+          "@REF03",
+          isNaN(parseFloat(s.STOKVEREN))
+            ? "0.00"
+            : parseFloat(s.STOKVEREN).toFixed(2)
+        );
+        yenisatir = yenisatir.replaceAll(
+          "@REF04",
+          isNaN(parseFloat(s.MIKTAR)) ? "0.00" : parseFloat(s.MIKTAR).toFixed(2)
+        );
+
+        // yenisatir = yenisatir.replaceAll("@REF03", s.STOKVEREN);
+        // yenisatir = yenisatir.replaceAll("@REF04", s.MIKTAR);
         yenisatir = yenisatir.replaceAll(
           "@REF05",
           s.ACIKLAMA == null ? "" : s.ACIKLAMA
@@ -1721,5 +1732,3 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
- 
-
