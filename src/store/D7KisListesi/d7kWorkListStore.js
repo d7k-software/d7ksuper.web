@@ -14,8 +14,26 @@ export default {
     rowStageList: [],
     projectNameList: [],
     projectRows: [],
+    dokumanlar: {},
   },
   mutations: {
+    setDokumanlar(state, payload) {
+      console.log("payload :>> ", payload);
+      if (
+        !Object.prototype.hasOwnProperty.call(state.dokumanlar, payload.EVRAKNO)
+      ) {
+        // Dinamik anahtar eklemek için
+        state.dokumanlar = {
+          ...state.dokumanlar,
+          [payload.EVRAKNO]: [],
+        };
+      }
+      state.dokumanlar[payload.EVRAKNO].push({
+        TRNUM: "",
+        FULLFILENAME: payload.DOKUMAN.filePath,
+        OR_TRNUM: payload.TRNUM,
+      });
+    },
     resetProjectNameList(state, payload) {
       state.projectNameList = [];
     },
@@ -217,19 +235,6 @@ export default {
         }
       });
     },
-    // async fetchSystem({ commit }) {
-    //   let kriterler = {
-    //     queryKey: "D7KSistemleri",
-    //   };
-    //   await fetchAx
-    //     .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-    //     .then((response) => {
-    //       commit("setSystemList", JSON.parse(response.data.data.dataJson));
-    //     })
-    //     .catch((error) => {
-    //       console.error("Error fetching data:", error);
-    //     });
-    // },
     async saveWork({ rootState }, payload) {
       const jsonValue = {
         EVRAKNO: "",
@@ -590,6 +595,90 @@ export default {
     async fetchProjectEvrak({}, payload) {
       let kriterler = {
         queryKey: "D7kProjeleriGetirProjeEvrak",
+        metin1: payload,
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                } else {
+                  resolve(JSON.parse(response.data.data.dataJson));
+                }
+              } else {
+              }
+            });
+        } catch (e) {
+          reject(e);
+        }
+      });
+    },
+    async addDokumanProject({ state }, payload) {
+      console.log("payload :>> ", payload);
+      const jsonValue = {
+        EVRAKNO: payload.EVRAKNO,
+        dokumanlar: state.dokumanlar[payload.EVRAKNO],
+      };
+      var jsonconvert = JSON.stringify(jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "D7KProjeDokumanKaydet",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              console.log("response :>> ", response);
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
+        }
+      });
+    },
+    async fetchDokumanProject({ commit }, payload) {
+      console.log("payload :>> ", payload);
+      let kriterler = {
+        queryKey: "ProjeTakipDokumanBilgileri",
         metin1: payload,
       };
       return new Promise(async (resolve, reject) => {

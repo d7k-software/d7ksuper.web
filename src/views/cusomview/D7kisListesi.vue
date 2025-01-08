@@ -250,7 +250,7 @@
               </td>
               <td>
                 <datepicker class="w-full datePick" v-model="row.ATAMA_TARIHI" placeholder="Tarih Seçin" :language="tr"
-                  :format="'dd/MM/yyyy'" monday-first>
+                  :shortcuts="shortcuts" monday-first date-format="{day: '2-digit',month: '2-digit',year: 'numeric' }">
                 </datepicker>
               </td>
               <td><vs-input-number class="" size="medium" v-model="row.TAHMINI_SURE" icon-inc="expand_less"
@@ -282,10 +282,18 @@
               </td>
               <td>
                 <div class="file-upload">
-                  <label for="fileInput" class="file-upload-label">
-                    Dosya Seç
-                    <input type="file" id="fileInput" class="file-upload-input" />
-                  </label>
+                  <vs-popup title="Dosya Yükle" :active.sync="fileUploadPopUp">
+                    <label for="fileInput" class="file-upload-label vs-con-loading__container" ref="loadableButton"
+                      id="button-with-loading">Dosya Seç
+                      <input type="file" id="fileInput" class="file-upload-input"
+                        @change="handleFileChange($event, row.TRNUM)" :disabled="uploadButton" />
+                    </label>
+                  </vs-popup>
+
+                  <!-- <input type="file" id="fileInput" class="file-upload-input"
+                      @change="handleFileChange($event, row.TRNUM)" /> -->
+                  <vs-button @click="openFileUpload">Dökümanlar</vs-button>
+
                   <div v-if="false" class="file-info">
                     <p>Seçilen Dosya: {{ file.name }}</p>
                     <p>Boyut: </p>
@@ -650,6 +658,8 @@ export default {
   },
   data() {
     return {
+      fileUploadPopUp: false,
+      selectedTr: "",
       editedWork: [],
       editPopUp: false,
       selectedRowsData: [],
@@ -699,7 +709,8 @@ export default {
       colorx2: '#3EC9D6',
       pageSizes: [50, 100, 200, 500],
       selectedItemKeys: [],
-      component: 'main'
+      component: 'main',
+      uploadButton: false
     };
   },
 
@@ -707,6 +718,50 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    openFileUpload() {
+      this.fileUploadPopUp = true
+
+    },
+    async handleFileChange(event, index) {
+      console.log('projectRowInfo[0].EVRAKNO :>> ', this.projectRowInfo[0].EVRAKNO);
+      console.log(event.target.files[0])
+
+      if (event.target.files[0]) {
+        this.uploadButton = true
+        this.$vs.loading({
+          background: this.backgroundLoading,
+          color: this.colorLoading,
+          container: "#button-with-loading",
+          scale: 0.45
+        })
+        try {
+          await this.$store
+            .dispatch("fileUploadStore/uploadFile", {
+              file: event.target.files[0],
+              appKey: this.projectRowInfo[0].EVRAKNO,
+            })
+            .then(async (res) => {
+              event.target.value = null;
+              this.uploadButton = false
+              this.$vs.loading.close("#button-with-loading > .con-vs-loading")
+              this.$store.commit("d7kWorkListStore/setDokumanlar", {
+                TRNUM: index,
+                EVRAKNO: this.projectRowInfo[0].EVRAKNO,
+                DOKUMAN: res
+              })
+              this.$store.dispatch("d7kWorkListStore/addDokumanProject", {
+                TRNUM: index,
+                EVRAKNO: this.projectRowInfo[0].EVRAKNO,
+                DOKUMAN: res
+              })
+              this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+
+            });
+        } catch (error) {
+          console.error("Upload failed:", error);
+        }
+      }
+    },
     saveUpdateWork() {
       this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0])
     },
@@ -786,27 +841,11 @@ export default {
         container: '#projectRows',
         scale: 0.6
       })
-      // const year = this.rows.ATAMA_TARIHI.getFullYear();
-      // const month = String(this.rows.ATAMA_TARIHI.getMonth() + 1).padStart(2, "0");
-      // const day = String(this.rows.ATAMA_TARIHI.getDate()).padStart(2, "0");
-
-      // const formattedDate = `${year}-${month}-${day}`;
-
       this.rows.forEach((row) => {
-
         const workDate = new Date(row.ATAMA_TARIHI); // Tarih nesnesi oluştur
-        // console.log('workDate :>> ', row.ATAMA_TARIHI);
-        // console.log('workDate :>> ', workDate);
-        // const year = workDate.getUTCFullYear();
-        // const month = String(workDate.getUTCMonth() + 1).padStart(2, "0");
-        // const day = String(workDate.getUTCDate()).padStart(2, "0");
-        // const formattedDate = `${year}-${month}-${day}`;
         const formattedDate = moment(workDate).format("DD/MM/YYYY");
-        console.log('formattedDate :>> ', formattedDate);
-
         row.ATAMA_TARIHI = formattedDate
       })
-      console.log('this.rows :>> ', this.rows);
       await this.$store.dispatch("d7kWorkListStore/saveProjectWithRows", { proje: this.projectRowInfo, satirlar: this.rows })
         .then(async (response) => {
           this.$vs.notify(response)
@@ -1031,15 +1070,11 @@ export default {
         this.$vs.loading.close('#projectRows > .con-vs-loading')
       }
     }
-    // workList(newVal) {
-    //   newVal.forEach(or => {
-    //     this.dataSource
-    //       .store()
-    //       .insert(or)
-    //       .then(() => this.dataSource.reload());
-    //   });
-    // }
   },
+  async mounted() {
+    await this.$store.dispatch("signalRStore/startUploadHub");
+    await this.$store.dispatch("signalRStore/listenUpload");
+  }
 };
 </script>
 
