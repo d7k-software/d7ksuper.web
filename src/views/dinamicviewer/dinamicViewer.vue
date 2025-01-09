@@ -6,7 +6,6 @@
     <special-work-added :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SpecialCreate'" :comp="comp" />
     <special-worklist :tasinacakveri="tasinacakveri" v-if="type == 0 && comp.key == 'SpecialGetWorkFull'"
       :comp="comp" />
-
     <counting-add v-if="type == 0 && page != null && page.includes('GetCountings')"></counting-add>
     <dinamic-table :tasinacakveri="tasinacakveri" v-if="type == 4 || type == 12" :url="url"
       :comp="comp"></dinamic-table>

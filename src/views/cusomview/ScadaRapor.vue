@@ -792,6 +792,9 @@ export default {
   },
   computed: {
     ...mapGetters("signalRStore", ["getCustomer"]),
+    ...mapGetters("scadaRaporStore", {
+      workList: "getRaporData",
+    }),
   },
   methods: {
     async generatePDF() {
@@ -839,6 +842,10 @@ export default {
       }
     }
   },
+  mounted() {
+    this.$store.dispatch("scadaRaporStore/fetchRaporData")
+  },
+
 };
 </script>
 <style scoped>

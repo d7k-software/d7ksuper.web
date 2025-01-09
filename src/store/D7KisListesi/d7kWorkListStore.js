@@ -15,8 +15,15 @@ export default {
     projectNameList: [],
     projectRows: [],
     dokumanlar: {},
+    fileUrl: [],
   },
   mutations: {
+    setFileUrl(state, payload) {
+      state.fileUrl.push({ path: payload.filePath, url: payload.url });
+    },
+    resetFileUrl(state) {
+      state.fileUrl = [];
+    },
     setDokumanlar(state, payload) {
       console.log("payload :>> ", payload);
       if (
@@ -33,6 +40,17 @@ export default {
         FULLFILENAME: payload.DOKUMAN.filePath,
         OR_TRNUM: payload.TRNUM,
       });
+    },
+    setDokumanlarList(state, payload) {
+      if (
+        !Object.prototype.hasOwnProperty.call(state.dokumanlar, payload.EVRAKNO)
+      ) {
+        state.dokumanlar = {
+          ...state.dokumanlar,
+          [payload.EVRAKNO]: [],
+        };
+      }
+      state.dokumanlar[payload.EVRAKNO] = payload.DOKUMAN;
     },
     resetProjectNameList(state, payload) {
       state.projectNameList = [];
@@ -81,6 +99,7 @@ export default {
     },
   },
   getters: {
+    getFileUrlList: (state) => state.fileUrl,
     getWorkList(state) {
       return state.workList.map((work) => {
         const MASRAF_SAAT = work.MASRAF_SAAT.replace(",", "."); // Değişiklik burada yapılıyor
@@ -675,7 +694,7 @@ export default {
         }
       });
     },
-    async fetchDokumanProject({ commit }, payload) {
+    async fetchDokumanProject({ commit, dispatch, state }, payload) {
       console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "ProjeTakipDokumanBilgileri",
@@ -690,10 +709,32 @@ export default {
                 if (response.data.succeeded == false) {
                 } else {
                   resolve(JSON.parse(response.data.data.dataJson));
+                  commit("setDokumanlarList", {
+                    EVRAKNO: payload,
+                    DOKUMAN: JSON.parse(response.data.data.dataJson),
+                  });
                 }
               } else {
               }
             });
+          if (Object.prototype.hasOwnProperty.call(state.dokumanlar, payload)) {
+            state.dokumanlar[payload].forEach((dokuman) => {
+              dispatch(
+                "teklifToplamaStore/fetchFileUrl",
+                dokuman.FULLFILENAME,
+                {
+                  root: true,
+                }
+              )
+                .then((res) => {
+                  commit("setFileUrl", {
+                    filePath: dokuman.FULLFILENAME,
+                    url: res,
+                  });
+                })
+                .catch((error) => {});
+            });
+          }
         } catch (e) {
           reject(e);
         }

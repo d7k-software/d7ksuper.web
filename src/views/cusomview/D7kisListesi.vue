@@ -250,7 +250,7 @@
               </td>
               <td>
                 <datepicker class="w-full datePick" v-model="row.ATAMA_TARIHI" placeholder="Tarih Seçin" :language="tr"
-                  :shortcuts="shortcuts" monday-first date-format="{day: '2-digit',month: '2-digit',year: 'numeric' }">
+                  monday-first :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }">
                 </datepicker>
               </td>
               <td><vs-input-number class="" size="medium" v-model="row.TAHMINI_SURE" icon-inc="expand_less"
@@ -283,16 +283,24 @@
               <td>
                 <div class="file-upload">
                   <vs-popup title="Dosya Yükle" :active.sync="fileUploadPopUp">
-                    <label for="fileInput" class="file-upload-label vs-con-loading__container" ref="loadableButton"
-                      id="button-with-loading">Dosya Seç
-                      <input type="file" id="fileInput" class="file-upload-input"
-                        @change="handleFileChange($event, row.TRNUM)" :disabled="uploadButton" />
+                    <label for="fileInput" class="file-upload-label vs-con-loading__container w-full"
+                      ref="loadableButton" id="button-with-loading">Dosya Seç
+                      <input type="file" id="fileInput" ref="fileInput" class="file-upload-input"
+                        @change="onFileChange($event)" :disabled="uploadButton" />
                     </label>
+                    <vs-button id="uploadButton" class="vs-con-loading__container w-full"
+                      @click="handleFileChange(row.TRNUM)" :disabled="uploadButton">Yükle</vs-button>
+                    <div>
+                      <div v-for="file, index in fileUrlList" :key="index">
+                        <img :src="file.url" alt="">
+                      </div>
+                    </div>
                   </vs-popup>
 
                   <!-- <input type="file" id="fileInput" class="file-upload-input"
                       @change="handleFileChange($event, row.TRNUM)" /> -->
-                  <vs-button @click="openFileUpload">Dökümanlar</vs-button>
+                  <vs-button id="fileButton" class="vs-con-loading__container"
+                    @click="openFileUpload">Dökümanlar</vs-button>
 
                   <div v-if="false" class="file-info">
                     <p>Seçilen Dosya: {{ file.name }}</p>
@@ -658,6 +666,7 @@ export default {
   },
   data() {
     return {
+      selectedFile: null,
       fileUploadPopUp: false,
       selectedTr: "",
       editedWork: [],
@@ -718,15 +727,23 @@ export default {
     this.listeYetkisi()
   },
   methods: {
-    openFileUpload() {
-      this.fileUploadPopUp = true
-
+    onFileChange(event) {
+      console.log('object :>> ', event.target.files[0]);
+      const file = event.target.files[0]; // İlk seçilen dosyayı alır
+      if (file) {
+        this.selectedFile = file;
+      }
+      event.target.value = "";
     },
-    async handleFileChange(event, index) {
+    async openFileUpload() {
+      this.$store.commit("d7kWorkListStore/resetFileUrl")
+      await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+      this.fileUploadPopUp = true
+    },
+    async handleFileChange(index) {
       console.log('projectRowInfo[0].EVRAKNO :>> ', this.projectRowInfo[0].EVRAKNO);
-      console.log(event.target.files[0])
 
-      if (event.target.files[0]) {
+      if (this.selectedFile) {
         this.uploadButton = true
         this.$vs.loading({
           background: this.backgroundLoading,
@@ -734,22 +751,36 @@ export default {
           container: "#button-with-loading",
           scale: 0.45
         })
+        this.$vs.loading({
+          background: this.backgroundLoading,
+          color: this.colorLoading,
+          container: "#fileButton",
+          scale: 0.45
+        })
+        this.$vs.loading({
+          background: this.backgroundLoading,
+          color: this.colorLoading,
+          container: "#uploadButton",
+          scale: 0.45
+        })
         try {
           await this.$store
             .dispatch("fileUploadStore/uploadFile", {
-              file: event.target.files[0],
+              file: this.selectedFile,
               appKey: this.projectRowInfo[0].EVRAKNO,
             })
             .then(async (res) => {
-              event.target.value = null;
+              this.selectedFile = null;
               this.uploadButton = false
               this.$vs.loading.close("#button-with-loading > .con-vs-loading")
+              this.$vs.loading.close("#fileButton > .con-vs-loading")
+              this.$vs.loading.close("#uploadButton > .con-vs-loading")
               this.$store.commit("d7kWorkListStore/setDokumanlar", {
                 TRNUM: index,
                 EVRAKNO: this.projectRowInfo[0].EVRAKNO,
                 DOKUMAN: res
               })
-              this.$store.dispatch("d7kWorkListStore/addDokumanProject", {
+              await this.$store.dispatch("d7kWorkListStore/addDokumanProject", {
                 TRNUM: index,
                 EVRAKNO: this.projectRowInfo[0].EVRAKNO,
                 DOKUMAN: res
@@ -1026,6 +1057,8 @@ export default {
     this.$store.dispatch("d7kWorkListStore/fetchPlatformList")
     this.$store.dispatch("d7kWorkListStore/fetchRowPlatformList")
     this.$store.dispatch("d7kWorkListStore/fetchRowStageList")
+    await this.$store.dispatch("signalRStore/startUploadHub");
+    await this.$store.dispatch("signalRStore/listenUpload");
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
@@ -1041,6 +1074,7 @@ export default {
       rowStageList: "getRowStageList",
       projectNameList: "getProjectNameList",
       projectRow: "getProjectRow",
+      fileUrlList: "getFileUrlList",
     }),
 
     dataSource() {
@@ -1071,10 +1105,7 @@ export default {
       }
     }
   },
-  async mounted() {
-    await this.$store.dispatch("signalRStore/startUploadHub");
-    await this.$store.dispatch("signalRStore/listenUpload");
-  }
+
 };
 </script>
 

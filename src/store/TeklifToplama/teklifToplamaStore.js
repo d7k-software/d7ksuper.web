@@ -679,6 +679,8 @@ export default {
             `files/generate-presigned-url?filePath=${payload}`
           );
           commit("fileUploadStore/setUrl", response.data.url, { root: true });
+          console.log("repsonse.data.url :>> ", response.data.url);
+          resolve(response.data.url);
         } catch (error) {
           reject();
         }
