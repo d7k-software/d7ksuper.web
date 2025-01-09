@@ -22,6 +22,7 @@
           :getOptionLabel="(irsaliyeList) => irsaliyeList.KOD"
           @search="onSearch"
           v-model="ficheSelect"
+          :disabled="isActive"
         >
           <template slot="no-options">Fiş No</template>
           <template slot="option" slot-scope="option">
@@ -605,7 +606,7 @@ export default {
       selectedQuality: null,
       fisDetay: "",
       ficheSelect: "",
-
+      isActive: false,
       //
       QtypeModal0: false,
       QType0: {
@@ -1153,7 +1154,7 @@ export default {
         });
         return;
       }
-
+      this.isActive = true;
       this.selectedRow = satir;
       this.$vs.loading();
       this.fisDetay = satir;
@@ -1191,6 +1192,7 @@ export default {
       this.kaliteParameters = [];
       this.selectedQuality = null;
       this.QtypeRequestList = [];
+      this.isActive = false;
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -1207,7 +1209,7 @@ export default {
       this.kaliteParameters = [];
       this.selectedQuality = null;
       this.QtypeRequestList = [];
-
+      this.isActive = false;
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
