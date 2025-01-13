@@ -203,9 +203,11 @@ export default {
         });
     },
     async searchProject({ commit }, payload) {
+      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "D7kProjeleriGetir",
-        metin1: payload,
+        metin1: payload.searchCode,
+        metin2: payload.customerCode || " ",
       };
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)

@@ -1219,7 +1219,7 @@ export default {
     },
     searchProject(event) {
       if (event.target.value.length > 2) {
-        this.$store.dispatch("d7kWorkListStore/searchProject", event.target.value)
+        this.$store.dispatch("d7kWorkListStore/searchProject", { searchCode: event.target.value, customerCode: this.selected.customer ? this.selected.customer.KOD : " " })
       } else {
         this.$store.commit("d7kWorkListStore/resetProjectList")
       }
