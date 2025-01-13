@@ -58,13 +58,8 @@ export default {
     },
     async deleteFile({ commit, state, rootState }, payload) {
       return new Promise(async (resolve, reject) => {
-        // const params = {
-        //   filePath: payload,
-        // };
-
         const encodedFilePath = encodeURIComponent(payload);
         const url = `https://storage.d7ksuper.com/api/files/delete-file?filePath=${encodedFilePath}`;
-        // const fullUrl = `delete-file?encodedFilePath `;
 
         try {
           const response = await fileAxWP.delete(url, {
@@ -72,8 +67,6 @@ export default {
               "Content-Type": "multipart/form-data",
             },
           });
-          // commit("setUrl", response.data.url);
-          // resolve(response.data);
           console.log("response :>> ", response);
           resolve(response);
         } catch (error) {

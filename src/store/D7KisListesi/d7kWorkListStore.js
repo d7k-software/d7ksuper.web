@@ -16,8 +16,27 @@ export default {
     projectRows: [],
     dokumanlar: {},
     fileUrl: [],
+    allProject: [],
+    EVRAKNO: "",
+    MUSTERIKODU_AD: "",
+    PROJE_ADI: "",
+    PROJE_SORUMLUSU: "",
+    TALEP_EDEN_KISI: "",
+    TARIH: "",
   },
   mutations: {
+    updateFilterProject(state, payload) {
+      console.log("payload :>> ", payload);
+      state.EVRAKNO = payload.EVRAKNO[0] || "";
+      state.MUSTERIKODU_AD = payload.MUSTERIKODU_AD[0] || "";
+      state.PROJE_ADI = payload.PROJE_ADI[0] || "";
+      state.PROJE_SORUMLUSU = payload.PROJE_SORUMLUSU[0] || "";
+      state.TALEP_EDEN_KISI = payload.TALEP_EDEN_KISI[0] || "";
+      state.TARIH = payload.TARIH[0] || "";
+    },
+    setAllProject(state, payload) {
+      state.allProject = payload;
+    },
     setFileUrl(state, payload) {
       state.fileUrl.push({ path: payload.filePath, url: payload.url });
     },
@@ -68,6 +87,9 @@ export default {
       state.systemList = payload;
     },
     setWorkType(state, payload) {
+      payload.forEach((element) => {
+        element.KOD = element.KOD.trim();
+      });
       state.workType = payload;
     },
     resetProjectList(state) {
@@ -97,8 +119,40 @@ export default {
     addProject(state, payload) {
       state.project.push(payload);
     },
+    deleteDokumanlar(state, payload) {
+      const index = state.dokumanlar[payload.EVRAKNO].findIndex((doc) => {
+        return doc.FULLFILENAME == payload.filePath;
+      });
+      if (index !== -1) {
+        state.dokumanlar[payload.EVRAKNO].splice(index, 1);
+      }
+    },
   },
   getters: {
+    getAllProject(state) {
+      return state.allProject;
+    },
+    getFilteredAllProject(state) {
+      return state.allProject.filter((project) => {
+        const filters = {
+          EVRAKNO: state.EVRAKNO || "",
+          MUSTERIKODU_AD: state.MUSTERIKODU_AD || "",
+          PROJE_ADI: state.PROJE_ADI || "",
+          PROJE_SORUMLUSU: state.PROJE_SORUMLUSU || "",
+          TALEP_EDEN_KISI: state.TALEP_EDEN_KISI || "",
+        };
+
+        // Filtreleri kontrol et
+        return (
+          project.EVRAKNO.includes(filters.EVRAKNO) &&
+          project.MUSTERIKODU_AD.includes(filters.MUSTERIKODU_AD) &&
+          project.PROJE_ADI.includes(filters.PROJE_ADI) &&
+          project.PROJE_SORUMLUSU.includes(filters.PROJE_SORUMLUSU) &&
+          project.TALEP_EDEN_KISI.includes(filters.TALEP_EDEN_KISI)
+        );
+      });
+    },
+    getDokumanlar: (state) => state.dokumanlar,
     getFileUrlList: (state) => state.fileUrl,
     getWorkList(state) {
       return state.workList.map((work) => {
@@ -267,6 +321,7 @@ export default {
         BASTARIH: payload.date.toString(),
         REVIZE_SAAT: "",
         MASRAF_SAAT: "",
+        ISTYPE: payload.isHelp,
       };
       var jsonconvert = JSON.stringify(jsonValue);
       let request = {
@@ -717,28 +772,54 @@ export default {
               } else {
               }
             });
-          if (Object.prototype.hasOwnProperty.call(state.dokumanlar, payload)) {
-            state.dokumanlar[payload].forEach((dokuman) => {
-              dispatch(
-                "teklifToplamaStore/fetchFileUrl",
-                dokuman.FULLFILENAME,
-                {
-                  root: true,
-                }
-              )
-                .then((res) => {
-                  commit("setFileUrl", {
-                    filePath: dokuman.FULLFILENAME,
-                    url: res,
-                  });
-                })
-                .catch((error) => {});
-            });
-          }
         } catch (e) {
           reject(e);
         }
       });
+    },
+    async deleteAllDoc({ state }, payload) {},
+    async deleteApiDoc({ dispatch, state }, payload) {
+      state.dokumanlar[payload.EVRAKNO].forEach(async (element) => {
+        if (element.OR_TRNUM == payload.TRNUM) {
+          await dispatch("fileUploadStore/deleteFile", element.FULLFILENAME, {
+            root: true,
+          });
+        }
+      });
+    },
+    async deleteSelectedDoc({ commit }, payload) {
+      return new Promise(async (resolve, reject) => {
+        let kriterler = {
+          queryKey: "ATCDelete",
+          metin1: "ZU_PRJ10",
+          metin2: payload.EVRAKNO,
+          metin3: payload.OR_TRNUM,
+          metin4: payload.TRNUM,
+        };
+        await fetchAx
+          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+          .then((response) => {
+            console.log("response :>> ", response);
+            resolve(response);
+          })
+          .catch((error) => {
+            console.error("Error fetching data:", error);
+            reject(error);
+          });
+      });
+    },
+    async fetchAllProjectList({ commit }) {
+      let kriterler = {
+        queryKey: "D7kProjeleriGetirProjeAdlari",
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          commit("setAllProject", JSON.parse(response.data.data.dataJson));
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
     },
   },
 };

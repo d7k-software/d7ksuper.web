@@ -178,6 +178,7 @@
             </table>
           </div>
         </div>
+
       </div>
       <!-- Tezgahlar -->
 
@@ -1009,7 +1010,7 @@ export default {
       stopedGearSvg: stopedGearSvg,
       animationOptions: {
         animationData: animationData
-      }
+      },
     };
   },
   async mounted() {
@@ -1051,8 +1052,11 @@ export default {
       )
       if (jobOrder) {
 
-        if (jobOrder.CARPAN_MIKTAR > 0) {
-          const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
+        if (jobOrder.CARPAN_MIKTAR > 1) {
+          const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
+          const erpBakiye = erpUnit - jobOrder.ERP_MIKTAR
+          // eski hali
+          // const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
           return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpBakiye} ${jobOrder.ERP_BIRIM}`;
         } else {
           return `${production} ${jobOrder.SCADA_BIRIM}`;
@@ -1064,7 +1068,7 @@ export default {
       const production = new Intl.NumberFormat("tr-TR").format(this.getUnitsProduced)
       if (jobOrder) {
 
-        if (jobOrder.CARPAN_MIKTAR > 0) {
+        if (jobOrder.CARPAN_MIKTAR > 1) {
           const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
           return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpUnit} ${jobOrder.ERP_BIRIM}`;
         } else {
@@ -1076,7 +1080,7 @@ export default {
       const jobOrder = this.getJobOrder[0];
       const production = new Intl.NumberFormat("tr-TR").format(this.productionQuantity);
       if (jobOrder) {
-        if (jobOrder.CARPAN_MIKTAR > 0) {
+        if (jobOrder.CARPAN_MIKTAR > 1) {
           return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${jobOrder.ERP_MIKTAR} ${jobOrder.ERP_BIRIM}`;
         } else {
           return `${production} ${jobOrder.SCADA_BIRIM}`;

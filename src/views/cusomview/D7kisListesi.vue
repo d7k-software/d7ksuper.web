@@ -50,6 +50,7 @@
           <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
           <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
           <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
+          <DxColumn data-field="ISTYPE" caption="Çalışma Tipi" data-type="string" />
           <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" data-type="number" v-if="isEditable" />
           <DxColumn data-field="SumWorkTime" caption="Toplam Çalışma Saati" data-type="number" v-if="isEditable" />
           <DxColumn data-field="MASRAF_SAAT" caption="Masraf" data-type="number" v-if="isEditable" />
@@ -106,23 +107,30 @@
             </div>
           </div>
           <div class="vx-row">
+
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-start">
-              <div v-if="selected.project">
-                <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
-                <div class="font-bold p-3 text-primary flex justify-between items-center"
-                  style="border-radius:5px;border:solid 1px rgba(var(--vs-primary), 1);">
-                  {{
-                    selected.project.PROJE_ADI_ASAMA_TANIMI
-                  }}
-                  <feather-icon icon="XIcon" svgClasses="h-5 w-5" class="cursor-pointer"
-                    @click="selected.project = null" />
-                </div>
+              <div class="flex flex-row gap-x-6 mt-2 mb-2">
+                <vs-radio v-model="selected.isHelp" vs-value="Proje">Proje Çalışması</vs-radio>
+                <vs-radio v-model="selected.isHelp" vs-value="Destek">Destek Hizmeti</vs-radio>
               </div>
-              <vs-select @input-change="searchProject" v-else autocomplete class="w-full" label="Proje"
-                v-model="selected.project" :noData="'Ara..'">
-                <vs-select-item :key="index" :value="item"
-                  :text="'<b>' + item.PROJE_ADI + '</b> / ' + item.ASAMA_TANIMI" v-for="item, index in projectList" />
-              </vs-select>
+              <div v-if="selected.isHelp == 'Proje'">
+                <div v-if="selected.project">
+                  <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
+                  <div class="font-bold p-3 text-primary flex justify-between items-center"
+                    style="border-radius:5px;border:solid 1px rgba(var(--vs-primary), 1);">
+                    {{
+                      selected.project.PROJE_ADI_ASAMA_TANIMI
+                    }}
+                    <feather-icon icon="XIcon" svgClasses="h-5 w-5" class="cursor-pointer"
+                      @click="selected.project = null" />
+                  </div>
+                </div>
+                <vs-select @input-change="searchProject" v-else autocomplete class="w-full" label="Proje"
+                  v-model="selected.project" :noData="'Ara..'">
+                  <vs-select-item :key="index" :value="item"
+                    :text="'<b>' + item.PROJE_ADI + '</b> / ' + item.ASAMA_TANIMI" v-for="item, index in projectList" />
+                </vs-select>
+              </div>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
               <label for="" class="text-center vs-select--label input-select-label-primary--active">Çalışma
@@ -165,8 +173,9 @@
         id="projectRows">
         <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient">İş
+            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;">İş
             Listesine Dön</vs-button>
+
           <div v-if="addSelectedProject" class="w-1/3">
             <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
             <div class="font-bold p-3 text-primary flex justify-between items-center "
@@ -178,7 +187,11 @@
                 @click="addSelectedProject = null" />
             </div>
           </div>
-          <div></div>
+          <div>
+            <vs-button color="danger" type="gradient" icon="add" @click="subComponent = 'addProject'"
+              v-if="subComponent == 'selectProject' && !addSelectedProject">Proje
+              Ekle</vs-button>
+          </div>
         </div>
         <div class="flex w-full justify-start mb-4" v-if="subComponent == 'addProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="subComponent = 'selectProject'"
@@ -186,17 +199,129 @@
         </div>
 
         <div class="flex justify-center w-full items-center mb-16" v-if="subComponent == 'selectProject'">
-          <div class="flex flex-col w-1/3 gap-y-4" v-if="!addSelectedProject">
-            <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Proje
+          <div class="flex flex-col w-full gap-y-4" v-if="!addSelectedProject">
+            <!-- <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Proje
               Seç</label>
             <vs-select @input-change="searchProjectName" autocomplete class="w-full" v-model="addSelectedProject"
               :noData="'Veri Yok'">
               <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI"
                 v-for="item, index in projectNameList" />
-            </vs-select>
-            <div class="w-full text-center">veya</div>
-            <vs-button color="danger" type="gradient" icon="add" @click="subComponent = 'addProject'">Proje
-              Ekle</vs-button>
+            </vs-select> -->
+
+            <table class="w-full tableProjectList">
+              <colgroup>
+                <col style="width: 150px;">
+                <col style="width: 200px;">
+                <col style="width: 200px;">
+                <col style="min-width: 350px;">
+                <col style="width: 150px;">
+                <col style="width: 150px;">
+                <col style="width: min-content;">
+                <col style="width: auto;">
+              </colgroup>
+              <tr>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.EVRAKNO" :noData="'Veri Yok'"
+                    placeholder="Evrak No Filtrele" max-selected="1" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.EVRAKNO))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.MUSTERIKODU_AD" :noData="'Veri Yok'"
+                    placeholder="Müşteri Adı Filtrele" max-selected="1" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.MUSTERIKODU_AD))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.PROJE_ADI" :noData="'Veri Yok'"
+                    placeholder="Proje Adı Filtrele" max-selected="1" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.PROJE_ADI))]" />
+                  </vs-select>
+                </td>
+                <td>
+
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.PROJE_SORUMLUSU" :noData="'Veri Yok'"
+                    placeholder="Proje Sorumlusu Filtrele" max-selected="1" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.PROJE_SORUMLUSU))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.TALEP_EDEN_KISI" :noData="'Veri Yok'"
+                    placeholder="Talep Eden Kişi Filtrele" max-selected="1" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.TALEP_EDEN_KISI))]" />
+                  </vs-select>
+                </td>
+                <td style="align-content: start;">
+                  <datepicker class=" datePick" placeholder="Tarih Seçin" :language="tr" monday-first
+                    :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" position="right">
+                  </datepicker>
+                </td>
+                <td></td>
+              </tr>
+              <tr>
+                <th>
+                  Evrak No
+                </th>
+                <th>
+                  Muşeri Adı
+                </th>
+                <th>
+                  Proje Adı
+                </th>
+                <th>
+                  Proje Amacı / Açıklaması
+                </th>
+                <th>
+                  Proje Sorumlusu
+                </th>
+                <th>
+                  Talep Eden Kişi
+                </th>
+                <th>
+                  Tarih
+                </th>
+                <th>
+                  Seç <br>
+                  Düzenle
+                </th>
+              </tr>
+
+              <tr v-for="project in filteredAllProject" :key="project.EVRAKNO">
+                <td>
+                  {{ project.EVRAKNO }}
+                </td>
+                <td>
+                  {{ project.MUSTERIKODU_AD }}
+                </td>
+                <td>
+                  {{ project.PROJE_ADI }}
+                </td>
+                <td>
+                  {{ project.PROJE_ACIKLAMASI }}
+                </td>
+                <td>
+                  {{ project.PROJE_SORUMLUSU }}
+                </td>
+                <td>
+                  {{ project.TALEP_EDEN_KISI }}
+                </td>
+                <td>
+                  {{ project.TARIH }}
+                </td>
+                <td>
+                  <vs-button icon="list" @click="addSelectedProject = project">Detaylar</vs-button>
+                </td>
+              </tr>
+            </table>
+
+
           </div>
         </div>
         <!-- proje bilgileri -->
@@ -228,10 +353,11 @@
               <th>Hangi Aşamada</th>
               <th>Beklediği Aşama</th>
               <th>Bağlı Dosyalar</th>
+              <th>Dosya Yükle</th>
               <th>Sil</th>
             </tr>
             <tr>
-              <td colspan="11" style="padding:0px">
+              <td colspan="12" style="padding:0px">
                 <vs-button icon="add" @click="addRow" class="w-full" :color="'#FF5900'"
                   :gradient-color-secondary="'#CC0505'" type="gradient">
                   Aşama Ekle
@@ -283,35 +409,52 @@
               <td>
                 <div class="file-upload">
                   <vs-popup title="Dosya Yükle" :active.sync="fileUploadPopUp">
-                    <label for="fileInput" class="file-upload-label vs-con-loading__container w-full"
-                      ref="loadableButton" id="button-with-loading">Dosya Seç
-                      <input type="file" id="fileInput" ref="fileInput" class="file-upload-input"
-                        @change="onFileChange($event)" :disabled="uploadButton" />
-                    </label>
-                    <vs-button id="uploadButton" class="vs-con-loading__container w-full"
-                      @click="handleFileChange(row.TRNUM)" :disabled="uploadButton">Yükle</vs-button>
-                    <div>
-                      <div v-for="file, index in fileUrlList" :key="index">
-                        <img :src="file.url" alt="">
-                      </div>
+                    <div v-if="fileType == 'image'">
+                      <img :src="fileUrl" alt="" class="w-full" />
+                    </div>
+                    <div v-if="fileType == 'pdf'" class="d-flex w-full justify-center">
+                      <iframe class="w-full" style="height: 70vh;" :src="fileUrl" frameborder="0"></iframe>
                     </div>
                   </vs-popup>
 
-                  <!-- <input type="file" id="fileInput" class="file-upload-input"
-                      @change="handleFileChange($event, row.TRNUM)" /> -->
-                  <vs-button id="fileButton" class="vs-con-loading__container"
-                    @click="openFileUpload">Dökümanlar</vs-button>
-
-                  <div v-if="false" class="file-info">
-                    <p>Seçilen Dosya: {{ file.name }}</p>
-                    <p>Boyut: </p>
+                  <div class="docTd gap-y-2 " style="height: 100px;max-height: 100px;">
+                    <div
+                      v-if="(dokumanlar[projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == row.TRNUM })).length > 0">
+                      <div
+                        v-for="doc in (dokumanlar[projectRowInfo[0].EVRAKNO] ? dokumanlar[projectRowInfo[0].EVRAKNO] : []).filter((doc) => { return doc.OR_TRNUM == row.TRNUM })">
+                        <div class="p-2 flex flex-row items-center justify-between docDiv">
+                          <u>DOC{{ doc.TRNUM }}</u>
+                          <div style="width:70px" class="flex flex-row">
+                            <vs-button size="small" radius color="primary" type="gradient" icon-pack="feather"
+                              class="ml-2" style="cursor: pointer;" icon="icon-eye"
+                              @click="openFileUpload(doc.FULLFILENAME)"></vs-button>
+                            <vs-button size="small" radius color="dark" type="gradient" icon-pack="feather" class="ml-2"
+                              style="cursor: pointer;" icon="icon-x-circle"
+                              @click="deleteFile(doc.FULLFILENAME, doc.TRNUM, doc.OR_TRNUM)"></vs-button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div v-else>
+                      Bağlı Dosya Bulunmuyor
+                    </div>
                   </div>
-                  <button v-if="false" class="upload-button">
-                    Yükle
-                  </button>
+                  <!-- <vs-button id="fileButton" class="vs-con-loading__container"
+                    @click="openFileUpload">Dökümanlar</vs-button> -->
                 </div>
               </td>
-              <td><vs-button radius color="danger" type="gradient" icon="delete" @click="deleteRow(index)"></vs-button>
+              <td>
+                <div class="flex justify-center">
+                  <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-upload"
+                    id="uploadButton" class="vs-con-loading__container" @click="triggerFileInput(index)"
+                    :disabled="uploadButton"></vs-button>
+                  <input type="file" @change="handleFileChange($event, row.TRNUM)" style="display: none;"
+                    :ref="'uploadInput' + index" />
+                </div>
+              </td>
+              <td>
+                <vs-button radius color="danger" type="gradient" icon="delete"
+                  @click="deleteRow(index, row.TRNUM)"></vs-button>
               </td>
             </tr>
           </table>
@@ -357,7 +500,8 @@
           </div>
           <div class="vx-row w-full">
             <div class="vx-col w-1/2">
-              <label for="" class="text-center vs-select--label input-select-label-primary--active">Açıklama</label>
+              <label for="" class="text-center vs-select--label input-select-label-primary--active">Proje Amacı /
+                Açıklama</label>
               <vs-textarea v-model="project.description" height="200px" />
             </div>
             <div class="vx-col w-1/2">
@@ -666,6 +810,16 @@ export default {
   },
   data() {
     return {
+      filterProject: {
+        EVRAKNO: [],
+        MUSTERIKODU_AD: [],
+        PROJE_ADI: [],
+        PROJE_SORUMLUSU: [],
+        TALEP_EDEN_KISI: [],
+        TARIH: [],
+      },
+      fileUrl: null,
+      fileType: null,
       selectedFile: null,
       fileUploadPopUp: false,
       selectedTr: "",
@@ -710,7 +864,8 @@ export default {
         project: null,
         workHour: 0,
         date: new Date(),
-        workType: "Mesai içi",
+        workType: "101",
+        isHelp: "Proje"
       },
       selectedPeriod: null,
       customerOption: [],
@@ -727,36 +882,58 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    deleteFile(filePath, trnum, orTrnum) {
+      this.$vs.dialog({
+        type: 'confirm',
+        color: 'danger',
+        title: `Dosya Silme`,
+        text: 'Dosya silinecek devam edilsin mi?',
+        acceptText: "Sil",
+        cancelText: "İptal",
+        accept: async () => {
+          await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { EVRAKNO: this.projectRowInfo[0].EVRAKNO, TRNUM: trnum, OR_TRNUM: orTrnum })
+          this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+        }
+      })
+    },
+    triggerFileInput(trnum) {
+      const refName = 'uploadInput' + trnum;
+      const fileInput = this.$refs[refName];
+      if (fileInput) {
+        fileInput[0].click(); // Eğer $refs birden fazla element döndürüyorsa [0] ile erişin
+      }
+    },
     onFileChange(event) {
-      console.log('object :>> ', event.target.files[0]);
       const file = event.target.files[0]; // İlk seçilen dosyayı alır
       if (file) {
         this.selectedFile = file;
       }
       event.target.value = "";
     },
-    async openFileUpload() {
+    async openFileUpload(fileName) {
+      this.fileUrl = null
       this.$store.commit("d7kWorkListStore/resetFileUrl")
       await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
-      this.fileUploadPopUp = true
-    },
-    async handleFileChange(index) {
-      console.log('projectRowInfo[0].EVRAKNO :>> ', this.projectRowInfo[0].EVRAKNO);
+      this.$store.dispatch("teklifToplamaStore/fetchFileUrl", fileName).then((res) => {
+        this.fileUrl = res
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase().trim();
+        if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension)) {
+          this.fileType = 'image'
+        } else if (fileExtension === 'pdf') {
+          this.fileType = 'pdf'
+        } else {
+          this.fileType = 'other'
+          window.open(this.fileUrl, '_blank');
+        }
 
-      if (this.selectedFile) {
+        if (this.fileType == 'image' || this.fileType == 'pdf') {
+          this.fileUploadPopUp = true
+        }
+      })
+    },
+    async handleFileChange(event, index) {
+      if (event.target.files.length > 0) {
         this.uploadButton = true
-        this.$vs.loading({
-          background: this.backgroundLoading,
-          color: this.colorLoading,
-          container: "#button-with-loading",
-          scale: 0.45
-        })
-        this.$vs.loading({
-          background: this.backgroundLoading,
-          color: this.colorLoading,
-          container: "#fileButton",
-          scale: 0.45
-        })
         this.$vs.loading({
           background: this.backgroundLoading,
           color: this.colorLoading,
@@ -766,14 +943,12 @@ export default {
         try {
           await this.$store
             .dispatch("fileUploadStore/uploadFile", {
-              file: this.selectedFile,
+              file: event.target.files[0],
               appKey: this.projectRowInfo[0].EVRAKNO,
             })
             .then(async (res) => {
-              this.selectedFile = null;
+              event.target.value = ""
               this.uploadButton = false
-              this.$vs.loading.close("#button-with-loading > .con-vs-loading")
-              this.$vs.loading.close("#fileButton > .con-vs-loading")
               this.$vs.loading.close("#uploadButton > .con-vs-loading")
               this.$store.commit("d7kWorkListStore/setDokumanlar", {
                 TRNUM: index,
@@ -889,15 +1064,26 @@ export default {
           this.$vs.loading.close('#projectRows > .con-vs-loading')
         })
     },
-    deleteRow(index) {
-      this.rows.splice(index, 1)
+    async deleteRow(index, TRNUM) {
+      this.$vs.dialog({
+        type: 'confirm',
+        color: 'danger',
+        title: `Aşama Silme`,
+        text: 'Aşama silinecek devam edilsin mi?',
+        acceptText: "Sil",
+        cancelText: "İptal",
+        accept: async () => {
+          await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { EVRAKNO: this.projectRowInfo[0].EVRAKNO, OR_TRNUM: TRNUM, TRNUM: "" })
+          this.rows.splice(index, 1)
+        }
+      })
     },
     addRow() {
       const array = {
         ACIKLAMA: "",
         ASAMA_DURUMU: "",
         ASAMA_TANIMI: "",
-        ATAMA_TARIHI: "",
+        ATAMA_TARIHI: new Date(),
         ATANAN_KISI: "",
         ATANAN_KISI_AD: "",
         EVRAKNO: this.addSelectedProject.EVRAKNO,
@@ -911,6 +1097,7 @@ export default {
       this.rows.push(array)
       this.$nextTick(() => {
         window.scrollTo(0, document.body.scrollHeight);
+        this.saveRows();
       });
 
     },
@@ -924,7 +1111,7 @@ export default {
           this.project.date && this.project.name && this.project.description && this.project.priority && this.project.platform && this.project.plannedTime > 0 && this.project.responsible && this.project.deadLine && this.project.endDate && this.project.startDate && this.project.requester
         ) { return false } else { return true }
       } else {
-        if (this.selected.customer && this.selected.system && this.selected.description && this.selected.project && this.selected.workHour && this.selected.date && this.selected.workType) {
+        if (this.selected.customer && this.selected.system && this.selected.description && ((this.selected.isHelp == 'Proje' && this.selected.project) || this.selected.isHelp == 'Destek') && this.selected.workHour && this.selected.date && this.selected.workType) {
           return false
         } else {
           return true
@@ -1059,6 +1246,7 @@ export default {
     this.$store.dispatch("d7kWorkListStore/fetchRowStageList")
     await this.$store.dispatch("signalRStore/startUploadHub");
     await this.$store.dispatch("signalRStore/listenUpload");
+    await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
@@ -1075,6 +1263,9 @@ export default {
       projectNameList: "getProjectNameList",
       projectRow: "getProjectRow",
       fileUrlList: "getFileUrlList",
+      dokumanlar: "getDokumanlar",
+      allProjectList: "getAllProject",
+      filteredAllProject: "getFilteredAllProject"
     }),
 
     dataSource() {
@@ -1087,6 +1278,12 @@ export default {
     },
   },
   watch: {
+    filterProject: {
+      handler(newValue) {
+        this.$store.commit("d7kWorkListStore/updateFilterProject", newValue);
+      },
+      deep: true, // Derin izleme aktif
+    },
     async addSelectedProject(value) {
       if (value) {
         this.$vs.loading({
@@ -1096,11 +1293,11 @@ export default {
         await this.$store.dispatch("d7kWorkListStore/fetchRows", value.EVRAKNO).then((response) => {
           this.rows = [...response]
           this.trNumList = this.rows.map((item) => item.TRNUM)
-          console.log('this.rows :>> ', this.rows);
         })
         await this.$store.dispatch("d7kWorkListStore/fetchProjectEvrak", value.EVRAKNO).then((response) => {
           this.projectRowInfo = response
         })
+        await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", value.EVRAKNO)
         this.$vs.loading.close('#projectRows > .con-vs-loading')
       }
     }
@@ -1113,12 +1310,54 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+.docDiv {
+  font-weight: bold;
+  border-radius: 5px;
+  background-position: initial;
+  background-size: initial;
+  background-repeat: initial;
+  background-attachment: initial;
+  background-origin: initial;
+  background-clip: initial;
+}
+
+.docTd {
+  overflow: hidden;
+  display: flex;
+  height: 100px;
+  max-height: 100px;
+  flex-direction: column;
+  overflow-y: scroll;
+}
+
+/* Scroll bar'ın genişliği */
+.docTd::-webkit-scrollbar {
+  width: 3px;
+  /* Dikey scroll bar genişliği */
+}
+
+/* Scroll bar'ın ray kısmı (arka planı) */
+.docTd::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Scroll bar'ın hareketli kısmı */
+.docTd::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 5px;
+}
+
+/* Scroll bar hover olduğunda */
+.docTd::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
 .file-upload {
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-items: center;
-  margin: 20px;
+  margin: 8px;
 }
 
 .file-upload-label {
@@ -1239,6 +1478,7 @@ export default {
   box-shadow: rgb(107 126 240) 0px 3px 7px 0px;
 }
 
+.tableProjectList {}
 
 .tableList {
   border-collapse: collapse;
@@ -1258,12 +1498,19 @@ export default {
   border-right: solid 1px #b9b9b9;
 }
 
+.tableProjectList th,
 .tableList th {
   background-color: #d3d3d3;
   padding: 13px 8px;
   color: black;
 }
 
+.tableProjectList tr:nth-child(2) td {
+  background-color: #d3d3d3;
+  padding: 5px 10px 10px 5px
+}
+
+.tableProjectList tr:not(:first-child):not(:nth-child(2)) td,
 .tableList tr:not(:first-child) td {
   padding: 15px 8px;
   border-bottom: 1px solid #d5d2d2
