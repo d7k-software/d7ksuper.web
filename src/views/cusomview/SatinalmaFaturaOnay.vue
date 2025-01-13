@@ -294,15 +294,21 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
-          this.kriterler1 = {
-            metin1: data.ID,
-            queryKey: "SatinalmaFaturaOnayla",
+          var jsonmodel = {
+            ID: data.ID,
           };
-
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "SatinalmaFaturaOnayla",
+          };
           await this.$http
-            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-            .then((response) => {
-              if (response.status == 200) {
+            .post("Com/RunMacroWithAuth", request)
+            .then((response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
                 this.dataSource.store().remove(data.ID);
                 this.dataSource.reload();
                 this.$vs.notify({
@@ -312,14 +318,27 @@ export default {
                   position: "top-center",
                 });
                 this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                });
+
+                return;
               }
             })
-            .catch((error) => {
+            .catch((response) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
-                text: error.response.data.Message,
-                color: "red",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
                 position: "top-center",
               });
             });
