@@ -15,7 +15,6 @@ export default {
   },
   actions: {
     fetchRaporData({ commit }, payload) {
-      console.log("deneme :>> ");
       let kriterler = {
         queryKey: "ScadaOEEListele",
       };

@@ -1200,7 +1200,6 @@ export default {
       "v1/Dynamic/GetQueryReplaceData",
       kriterler
     );
-    console.log('response :>> ', response);
     this.groupCodes = JSON.parse(response.data.data.dataJson)
   }
 };

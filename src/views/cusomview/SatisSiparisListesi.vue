@@ -327,7 +327,6 @@ export default {
       e.cancel = true;
     },
     async siparisiAc(data) {
-      console.log('deneme :>> ');
       var evrakno = data.data.EVRAKNO;
       emitter.emit("EvragiYukleSTOK46", evrakno);
       emitter.emit("SayfaDegis", 1);

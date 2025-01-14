@@ -67,7 +67,6 @@ export default {
               "Content-Type": "multipart/form-data",
             },
           });
-          console.log("response :>> ", response);
           resolve(response);
         } catch (error) {
           commit("setUploadStatus", "error");

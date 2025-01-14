@@ -549,7 +549,6 @@ export default {
       }
     },
     async activeOrPassiveAddress(address) {
-      console.log('adress :>> ', address);
       address.AKTIF_PASIF == "*" ? address.AKTIF_PASIF = "" : address.AKTIF_PASIF = "*"
       address.NAME2 = address.DC
       address.CHCODE = this.secilenMusteri.KOD

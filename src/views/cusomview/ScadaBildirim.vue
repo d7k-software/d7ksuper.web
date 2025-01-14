@@ -1173,7 +1173,6 @@ export default {
 
       // Şimdiki zamanı al
       const now = moment();
-      console.log('now :>> ', now);
 
 
       const formattedDate = now.format('YYYY-MM-DD HH:mm:ss.SSS') + '0000';
@@ -1475,7 +1474,6 @@ export default {
     fireDialog(value) {
       if (value) {
         this.$store.dispatch("scadaBildirimStore/fetchFireSebep").then((res) => {
-          console.log('res :>> ', res);
         }).catch((e) => {
           console.log('e :>> ', e);
         })

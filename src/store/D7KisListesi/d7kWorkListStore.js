@@ -17,22 +17,23 @@ export default {
     dokumanlar: {},
     fileUrl: [],
     allProject: [],
-    EVRAKNO: "",
-    MUSTERIKODU_AD: "",
-    PROJE_ADI: "",
-    PROJE_SORUMLUSU: "",
-    TALEP_EDEN_KISI: "",
-    TARIH: "",
+    EVRAKNO: [],
+    MUSTERIKODU_AD: [],
+    PROJE_ADI: [],
+    PROJE_SORUMLUSU: [],
+    TALEP_EDEN_KISI: [],
+    TARIH: [],
+    PROJE_ACIKLAMASI: "",
   },
   mutations: {
     updateFilterProject(state, payload) {
-      console.log("payload :>> ", payload);
-      state.EVRAKNO = payload.EVRAKNO[0] || "";
-      state.MUSTERIKODU_AD = payload.MUSTERIKODU_AD[0] || "";
-      state.PROJE_ADI = payload.PROJE_ADI[0] || "";
-      state.PROJE_SORUMLUSU = payload.PROJE_SORUMLUSU[0] || "";
-      state.TALEP_EDEN_KISI = payload.TALEP_EDEN_KISI[0] || "";
-      state.TARIH = payload.TARIH[0] || "";
+      state.EVRAKNO = payload.EVRAKNO || "";
+      state.MUSTERIKODU_AD = payload.MUSTERIKODU_AD || "";
+      state.PROJE_ADI = payload.PROJE_ADI || "";
+      state.PROJE_SORUMLUSU = payload.PROJE_SORUMLUSU || "";
+      state.TALEP_EDEN_KISI = payload.TALEP_EDEN_KISI || "";
+      state.TARIH = payload.TARIH || "";
+      state.PROJE_ACIKLAMASI = payload.PROJE_ACIKLAMASI;
     },
     setAllProject(state, payload) {
       state.allProject = payload;
@@ -44,7 +45,6 @@ export default {
       state.fileUrl = [];
     },
     setDokumanlar(state, payload) {
-      console.log("payload :>> ", payload);
       if (
         !Object.prototype.hasOwnProperty.call(state.dokumanlar, payload.EVRAKNO)
       ) {
@@ -134,21 +134,52 @@ export default {
     },
     getFilteredAllProject(state) {
       return state.allProject.filter((project) => {
+        // Filtrelerin dizileri
         const filters = {
-          EVRAKNO: state.EVRAKNO || "",
-          MUSTERIKODU_AD: state.MUSTERIKODU_AD || "",
-          PROJE_ADI: state.PROJE_ADI || "",
-          PROJE_SORUMLUSU: state.PROJE_SORUMLUSU || "",
-          TALEP_EDEN_KISI: state.TALEP_EDEN_KISI || "",
+          EVRAKNO: state.EVRAKNO.map((item) => item.toLowerCase()),
+          MUSTERIKODU_AD: state.MUSTERIKODU_AD.map((item) =>
+            item.toLowerCase()
+          ),
+          PROJE_ADI: state.PROJE_ADI.map((item) => item.toLowerCase()),
+          PROJE_SORUMLUSU: state.PROJE_SORUMLUSU.map((item) =>
+            item.toLowerCase()
+          ),
+          TALEP_EDEN_KISI: state.TALEP_EDEN_KISI.map((item) =>
+            item.toLowerCase()
+          ),
+          TARIH: state.TARIH.map((item) => item.toLowerCase()),
+          PROJE_ACIKLAMASI: (state.PROJE_ACIKLAMASI || "").toLowerCase(),
         };
 
-        // Filtreleri kontrol et
+        // Filtrelerin her elemanıyla projeyi kontrol et
         return (
-          project.EVRAKNO.includes(filters.EVRAKNO) &&
-          project.MUSTERIKODU_AD.includes(filters.MUSTERIKODU_AD) &&
-          project.PROJE_ADI.includes(filters.PROJE_ADI) &&
-          project.PROJE_SORUMLUSU.includes(filters.PROJE_SORUMLUSU) &&
-          project.TALEP_EDEN_KISI.includes(filters.TALEP_EDEN_KISI)
+          (filters.EVRAKNO.length === 0 ||
+            filters.EVRAKNO.some((filter) =>
+              project.EVRAKNO.toLowerCase().includes(filter)
+            )) &&
+          (filters.MUSTERIKODU_AD.length === 0 ||
+            filters.MUSTERIKODU_AD.some((filter) =>
+              project.MUSTERIKODU_AD.toLowerCase().includes(filter)
+            )) &&
+          (filters.PROJE_ADI.length === 0 ||
+            filters.PROJE_ADI.some((filter) =>
+              project.PROJE_ADI.toLowerCase().includes(filter)
+            )) &&
+          (filters.PROJE_SORUMLUSU.length === 0 ||
+            filters.PROJE_SORUMLUSU.some((filter) =>
+              project.PROJE_SORUMLUSU.toLowerCase().includes(filter)
+            )) &&
+          (filters.TALEP_EDEN_KISI.length === 0 ||
+            filters.TALEP_EDEN_KISI.some((filter) =>
+              project.TALEP_EDEN_KISI.toLowerCase().includes(filter)
+            )) &&
+          (filters.TARIH.length === 0 ||
+            filters.TARIH.some((filter) =>
+              project.TARIH.toLowerCase().includes(filter)
+            )) &&
+          project.PROJE_ACIKLAMASI.toLowerCase().includes(
+            filters.PROJE_ACIKLAMASI
+          )
         );
       });
     },
@@ -203,7 +234,6 @@ export default {
         });
     },
     async searchProject({ commit }, payload) {
-      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "D7kProjeleriGetir",
         metin1: payload.searchCode,
@@ -315,7 +345,7 @@ export default {
         EVRAKNO: "",
         CH_KODU: payload.customer.KOD,
         SISTEM: payload.system.KOD,
-        PROJE: payload.project.ARTNO,
+        PROJE: payload.project ? payload.project.ARTNO : "",
         ACIKLAMA: payload.description,
         OLUSTURAN: rootState.signalRStore.myUser.erpUserName,
         CALISMA_TIPI: payload.workType,
@@ -692,7 +722,6 @@ export default {
       });
     },
     async addDokumanProject({ state }, payload) {
-      console.log("payload :>> ", payload);
       const jsonValue = {
         EVRAKNO: payload.EVRAKNO,
         dokumanlar: state.dokumanlar[payload.EVRAKNO],
@@ -709,7 +738,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then((response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -752,7 +780,6 @@ export default {
       });
     },
     async fetchDokumanProject({ commit, dispatch, state }, payload) {
-      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "ProjeTakipDokumanBilgileri",
         metin1: payload,
@@ -801,7 +828,6 @@ export default {
         await fetchAx
           .post("v1/Dynamic/GetQueryReplaceData", kriterler)
           .then((response) => {
-            console.log("response :>> ", response);
             resolve(response);
           })
           .catch((error) => {

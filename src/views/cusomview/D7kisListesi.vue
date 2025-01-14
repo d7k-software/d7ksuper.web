@@ -112,6 +112,7 @@
               <div class="flex flex-row gap-x-6 mt-2 mb-2">
                 <vs-radio v-model="selected.isHelp" vs-value="Proje">Proje Çalışması</vs-radio>
                 <vs-radio v-model="selected.isHelp" vs-value="Destek">Destek Hizmeti</vs-radio>
+                <vs-radio v-model="selected.isHelp" vs-value="Geliştirme Talebi">Geliştirme Talebi</vs-radio>
               </div>
               <div v-if="selected.isHelp == 'Proje'">
                 <div v-if="selected.project">
@@ -173,10 +174,13 @@
         id="projectRows">
         <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;">İş
+            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-if="!addSelectedProject">İş
+            Listesine Dön</vs-button>
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="addSelectedProject = null"
+            :color="colorx" :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-else>Proje
             Listesine Dön</vs-button>
 
-          <div v-if="addSelectedProject" class="w-1/3">
+          <!-- <div v-if="addSelectedProject" class="w-1/3">
             <label for="" class="vs-select--label input-select-label-primary--active">Proje</label>
             <div class="font-bold p-3 text-primary flex justify-between items-center "
               style="border-radius:5px;border:solid 1px rgba(var(--vs-primary), 1);">
@@ -186,7 +190,7 @@
               <feather-icon icon="XIcon" svgClasses="h-5 w-5" class="cursor-pointer"
                 @click="addSelectedProject = null" />
             </div>
-          </div>
+          </div> -->
           <div>
             <vs-button color="danger" type="gradient" icon="add" @click="subComponent = 'addProject'"
               v-if="subComponent == 'selectProject' && !addSelectedProject">Proje
@@ -198,7 +202,7 @@
             :color="colorx" :gradient-color-secondary="colorx2" type="gradient">Proje Seçimine Dön</vs-button>
         </div>
 
-        <div class="flex justify-center w-full items-center mb-16" v-if="subComponent == 'selectProject'">
+        <div class="flex justify-center w-full items-center" v-if="subComponent == 'selectProject'">
           <div class="flex flex-col w-full gap-y-4" v-if="!addSelectedProject">
             <!-- <label for="" class="w-full text-center vs-select--label input-select-label-primary--active">Proje
               Seç</label>
@@ -222,38 +226,38 @@
               <tr>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.EVRAKNO" :noData="'Veri Yok'"
-                    placeholder="Evrak No Filtrele" max-selected="1" multiple>
+                    placeholder="Evrak No Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.EVRAKNO))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.MUSTERIKODU_AD" :noData="'Veri Yok'"
-                    placeholder="Müşteri Adı Filtrele" max-selected="1" multiple>
+                    placeholder="Müşteri Adı Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.MUSTERIKODU_AD))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.PROJE_ADI" :noData="'Veri Yok'"
-                    placeholder="Proje Adı Filtrele" max-selected="1" multiple>
+                    placeholder="Proje Adı Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.PROJE_ADI))]" />
                   </vs-select>
                 </td>
                 <td>
-
+                  <vs-input class="w-full" placeholder="Açıklama Ara" v-model="filterProject.PROJE_ACIKLAMASI" />
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.PROJE_SORUMLUSU" :noData="'Veri Yok'"
-                    placeholder="Proje Sorumlusu Filtrele" max-selected="1" multiple>
+                    placeholder="Proje Sorumlusu Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.PROJE_SORUMLUSU))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.TALEP_EDEN_KISI" :noData="'Veri Yok'"
-                    placeholder="Talep Eden Kişi Filtrele" max-selected="1" multiple>
+                    placeholder="Talep Eden Kişi Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.TALEP_EDEN_KISI))]" />
                   </vs-select>
@@ -356,15 +360,7 @@
               <th>Dosya Yükle</th>
               <th>Sil</th>
             </tr>
-            <tr>
-              <td colspan="12" style="padding:0px">
-                <vs-button icon="add" @click="addRow" class="w-full" :color="'#FF5900'"
-                  :gradient-color-secondary="'#CC0505'" type="gradient">
-                  Aşama Ekle
-                </vs-button>
-              </td>
-            </tr>
-            <tr v-for="row, index in rows">
+            <tr v-for="row, index in rows" :class="getClassForStatus(row.ASAMA_DURUMU)">
               <td>
                 {{ row.TRNUM }}
               </td>
@@ -416,7 +412,6 @@
                       <iframe class="w-full" style="height: 70vh;" :src="fileUrl" frameborder="0"></iframe>
                     </div>
                   </vs-popup>
-
                   <div class="docTd gap-y-2 " style="height: 100px;max-height: 100px;">
                     <div
                       v-if="(dokumanlar[projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == row.TRNUM })).length > 0">
@@ -446,8 +441,8 @@
               <td>
                 <div class="flex justify-center">
                   <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-upload"
-                    id="uploadButton" class="vs-con-loading__container" @click="triggerFileInput(index)"
-                    :disabled="uploadButton"></vs-button>
+                    @paste="handlePaste(index, $event)" id="uploadButton" class="vs-con-loading__container"
+                    @click="triggerFileInput(index)" :disabled="uploadButton"></vs-button>
                   <input type="file" @change="handleFileChange($event, row.TRNUM)" style="display: none;"
                     :ref="'uploadInput' + index" />
                 </div>
@@ -458,6 +453,13 @@
               </td>
             </tr>
           </table>
+          <vs-button radius
+            style="bottom:100px;right:30px;position:fixed;width:50px;height:50px;z-index: 1000;padding: 0px;"
+            class="items-center rightButton" @click="addRow" :color="'#FF5900'" :gradient-color-secondary="'#CC0505'"
+            type="gradient">
+            <feather-icon icon="PlusIcon" svgClasses="text-white stroke-current w-5 h-5" class="asamaIcon" />
+            <span class="asama">Aşama Ekle</span>
+          </vs-button>
           <div class="flex w-full justify-end mt-2">
             <vs-button color="primary" type="gradient" icon="save" @click="saveRows()">Kaydet</vs-button>
           </div>
@@ -817,6 +819,7 @@ export default {
         PROJE_SORUMLUSU: [],
         TALEP_EDEN_KISI: [],
         TARIH: [],
+        PROJE_ACIKLAMASI: ""
       },
       fileUrl: null,
       fileType: null,
@@ -874,7 +877,8 @@ export default {
       pageSizes: [50, 100, 200, 500],
       selectedItemKeys: [],
       component: 'main',
-      uploadButton: false
+      uploadButton: false,
+      activeButtonIndex: null,
     };
   },
 
@@ -882,6 +886,54 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    getClassForStatus(status) {
+      status = status.trim()
+      console.log(status == "TEKLİF");
+      switch (status) {
+        case 'BASLADI':
+          return 'started-class'
+        case 'PLANLANDI':
+          return 'planned-class'
+        case 'TAMAMLANDI':
+          return 'completed-class'; // Hafif tatlı yeşil
+        case 'IPTAL EDILDI':
+          return 'cancelled-class'; // Hafif tatlı kırmızı
+        case 'ERTELENDI':
+          return 'postponed-class'; // Hafif tatlı sarı
+        case 'TEKLİF':
+          return 'offer-class'; // Tatlı gri
+        case 'TEST EDILIYOR':
+          return 'tested-class'
+        default:
+          return ''; // Diğer durumlar için sınıf eklenmez
+      }
+    },
+    async handlePaste(index, event) {
+      const clipboardItems = await navigator.clipboard.read();; // Panodaki öğeleri al
+      for (const item of clipboardItems) {
+        for (const type of item.types) {
+          if (type.startsWith("image/")) {
+            const blob = await item.getType(type);
+
+            // Blob'u bir File nesnesine dönüştür
+            const file = new File([blob], "clipboard-image.png", { type });
+
+            // File input'a ekle
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            const refName = 'uploadInput' + index;
+            const fileInput = this.$refs[refName];
+            fileInput[0].files = dataTransfer.files;
+
+            // @change eventini tetikle
+            const changeEvent = new Event('change', { bubbles: true });
+            fileInput[0].dispatchEvent(changeEvent);
+
+            break;
+          }
+        }
+      }
+    },
     deleteFile(filePath, trnum, orTrnum) {
       this.$vs.dialog({
         type: 'confirm',
@@ -1111,7 +1163,7 @@ export default {
           this.project.date && this.project.name && this.project.description && this.project.priority && this.project.platform && this.project.plannedTime > 0 && this.project.responsible && this.project.deadLine && this.project.endDate && this.project.startDate && this.project.requester
         ) { return false } else { return true }
       } else {
-        if (this.selected.customer && this.selected.system && this.selected.description && ((this.selected.isHelp == 'Proje' && this.selected.project) || this.selected.isHelp == 'Destek') && this.selected.workHour && this.selected.date && this.selected.workType) {
+        if (this.selected.customer && this.selected.system && this.selected.description && ((this.selected.isHelp == 'Proje' && this.selected.project) || this.selected.isHelp !== 'Proje') && this.selected.workHour && this.selected.date && this.selected.workType) {
           return false
         } else {
           return true
@@ -1310,6 +1362,59 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+.started-class {
+  background-color: #87ceeb57;
+}
+
+.planned-class {
+  background-color: antiquewhite
+}
+
+.completed-class {
+  background-color: #b1e3ac69;
+}
+
+.cancelled-class {
+  background-color: #ff000021;
+}
+
+.postponed-class {
+  background-color: #f9e58e73;
+}
+
+.offer-class {
+  background-color: #d3d3d35c
+}
+
+.tested-class {
+  background-color: #e2ade670;
+}
+
+.rightButton .asama {
+  display: none;
+}
+
+.rightButton:hover .asama {
+  display: flex;
+}
+
+.rightButton:hover .asamaIcon {
+  display: none;
+}
+
+.rightButton:hover {
+  width: 70px !important;
+  height: 70px !important;
+  right: 20px !important;
+  bottom: 90px !important;
+}
+
+.rightButton .vs-button--text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .docDiv {
   font-weight: bold;
   border-radius: 5px;
@@ -1398,7 +1503,7 @@ export default {
   overflow: hidden;
   font-family: Arial, sans-serif;
   color: #333;
-  margin: 20px auto;
+  margin: 0px auto 20px auto;
 }
 
 .card-header {

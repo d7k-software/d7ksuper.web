@@ -872,7 +872,6 @@ export default {
       });
     },
     async addOperator({ rootState }, payload) {
-      console.log("payload :>> ", payload);
       const { OPERATOR_NUMBER, plcCode } = payload;
       const sectionCode = rootState.scadaBildirimStore.selectedSection.PLC_KOD;
       await plc

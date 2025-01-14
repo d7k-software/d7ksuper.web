@@ -1223,7 +1223,6 @@ export default {
       this.deleteTeklifEvrakNo = null
     },
     deleteTeklif(item) {
-      console.log('item :>> ', item);
       this.deleteTeklifEvrakNo = item.EVRAKNO
       this.deleteTeklifDialog = true
     },

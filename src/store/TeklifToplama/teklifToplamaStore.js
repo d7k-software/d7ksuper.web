@@ -176,7 +176,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then(async (response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -679,7 +678,6 @@ export default {
             `files/generate-presigned-url?filePath=${payload}`
           );
           commit("fileUploadStore/setUrl", response.data.url, { root: true });
-          console.log("repsonse.data.url :>> ", response.data.url);
           resolve(response.data.url);
         } catch (error) {
           reject();
@@ -698,7 +696,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then(async (response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
