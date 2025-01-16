@@ -988,6 +988,11 @@
       v-if="type == 0 && comp.key == 'AylaraGoreYillikTanimlar'"
       :comp="comp"
     />
+    <sevk-emri-2 v-if="type == 0 && comp.key == 'SevkEmri2'" :comp="comp" />
+    <olusturulmus-sevk-emri-2
+      v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri2'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1120,6 +1125,13 @@ export default {
   components: {
     // D7K Sayfaları
     //OnayTakipEkrani
+    "olusturulmus-sevk-emri-2": () =>
+      import(
+        /*webpackChunkName:"OlusturulmusSevkEmirleri2"*/ "../cusomview/OlusturulmusSevkEmirleri2.vue"
+      ),
+
+    "sevk-emri-2": () =>
+      import(/*webpackChunkName:"SevkEmri2"*/ "../cusomview/SevkEmri2.vue"),
 
     "aylara-gore-yillik-tanimlar": () =>
       import(
