@@ -5,60 +5,156 @@
       <div v-if="component == 'main'" :key="'main'">
         <div class="flex w-full justify-between mb-4">
           <div class="flex gap-x-1">
-            <vs-button @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
-              icon-pack="feather" icon="icon-list">
+            <vs-button v-if="!isEditable" @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2"
+              type="gradient" icon-pack="feather" icon="icon-list">
               Listele
             </vs-button>
-            <vs-button v-if="listVisible" @click="isEditable = !isEditable" :color="colorx"
-              :gradient-color-secondary="colorx2" type="gradient" icon-pack="feather" icon="icon-list">
+            <vs-button v-if="listVisible" @click="isEditable = !isEditable" :color="isEditable ? colorx : '#FA9E00'"
+              :gradient-color-secondary="isEditable ? colorx2 : '#D44E4E'" type="gradient" icon-pack="feather"
+              icon="icon-list">
               {{ isEditable ? 'Tüm Liste' : 'Seçilenleri Getir' }}
             </vs-button>
           </div>
-          <div class="flex flex-row gap-x-2">
+          <div class="flex flex-row gap-x-2" v-if="!isEditable">
             <vs-button @click="component = 'project'" :color="colorx" :gradient-color-secondary="colorx2"
               type="gradient" icon-pack="feather" icon="icon-plus">
               Proje / Aşama Ekle
             </vs-button>
-            <vs-button @click="component = 'add'" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
-              icon-pack="feather" icon="icon-plus">
+            <vs-button @click="component = 'add'" color="danger" type="gradient" icon-pack="feather" icon="icon-plus">
               İş Ekle
             </vs-button>
           </div>
         </div>
-        <DxDataGrid :data-source="!isEditable ? dataSource : selectedList" :show-borders="true"
-          :remote-operations="false" :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true"
-          :column-auto-width="true" :allow-column-resizing="true" @selection-changed="onSelectionChanged"
-          @context-menu-preparing="adminMenu">
-          <DxSelection v-if="!isEditable && listVisible" mode="multiple" :allowSelectAll="true" :width="40" />
-          <DxColumnChooser :enabled="true" />
-          <DxLoadPanel :enabled="true" />
-          <DxPaging :page-size="50" />
-          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
-
-          <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
-            :use-icons="false" />
-          <DxColumnFixing :enabled="true" />
-          <DxFilterRow :visible="true" />
-
-          <DxHeaderFilter :visible="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxColumn data-field="EVRAKNO" caption="Evrak No" />
-          <DxColumn data-field="CH_ADI" caption="Müşteri Adı" />
-          <DxColumn data-field="PROJE_ADI" caption="Proje" />
-          <DxColumn data-field="ASAMA_TANIMI" caption="Aşama" />
-          <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
-          <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
-          <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
-          <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
-          <DxColumn data-field="ISTYPE" caption="Çalışma Tipi" data-type="string" />
-          <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" data-type="number" v-if="isEditable" />
-          <DxColumn data-field="SumWorkTime" caption="Toplam Çalışma Saati" data-type="number" v-if="isEditable" />
-          <DxColumn data-field="MASRAF_SAAT" caption="Masraf" data-type="number" v-if="isEditable" />
-          <DxColumn data-field="CalcWorkTime" caption="Hesaplanan Saat" data-type="number" v-if="isEditable" />
-          <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="isEditable" />
-          <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="isEditable" />
-          <DxColumn data-field="STATU" caption="Onay Durumu" v-if="isEditable" />
-        </DxDataGrid>
+        <div v-if="!isEditable">
+          <div class="flex flex-row gap-x-2">
+            <vs-button color="dark" size="small" @click="listType = 'A'"
+              :type="listType == 'A' ? 'filled' : 'line'">Açık</vs-button>
+            <vs-button color="dark" size="small" @click="listType = 'K'"
+              :type="listType == 'K' ? 'filled' : 'line'">Kapalı</vs-button>
+            <vs-button color="dark" size="small" @click="listType = ''"
+              :type="listType == '' ? 'filled' : 'line'">Tümü</vs-button>
+          </div>
+          <DxDataGrid :data-source="dataSource" :show-borders="true" :remote-operations="false" ref="adminDataGrid"
+            :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
+            :allow-column-resizing="true" @selection-changed="onSelectionChanged" @context-menu-preparing="adminMenu">
+            <DxSelection v-if="!isEditable && listVisible" mode="multiple" :allowSelectAll="true" :width="40" />
+            <DxColumnChooser :enabled="true" />
+            <DxLoadPanel :enabled="true" />
+            <DxPaging :page-size="50" />
+            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+            <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
+              :use-icons="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxFilterRow :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+            <DxColumn data-field="CH_ADI" caption="Müşteri Adı" />
+            <DxColumn data-field="PROJE_ADI" caption="Proje" />
+            <DxColumn data-field="ASAMA_TANIMI" caption="Aşama" />
+            <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
+            <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
+            <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
+            <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
+            <DxColumn data-field="ISTYPE" caption="Çalışma Tipi" data-type="string" />
+            <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" data-type="number" v-if="listVisible" />
+            <DxColumn data-field="SumWorkTime" caption="Toplam Çalışma Saati" data-type="number" v-if="listVisible" />
+            <DxColumn data-field="MASRAF_SAAT" caption="Masraf" data-type="number" v-if="listVisible" />
+            <DxColumn data-field="CalcWorkTime" caption="Hesaplanan Saat" data-type="number" v-if="listVisible" />
+            <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="listVisible" />
+            <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
+            <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="listVisible" />
+            <DxColumn data-field="STATU" caption="Statü" v-if="listVisible" />
+            <!-- Summary Ekleme -->
+            <DxSummary>
+              <DxTotalItem column="PERSONEL_SAAT" summary-type="sum" display-format="Çalışma Saati: {0}" />
+              <DxTotalItem column="REVIZE_SAAT" summary-type="sum" display-format="Revize Saat: {0}"
+                v-if="listVisible" />
+              <DxTotalItem column="MASRAF_SAAT" summary-type="sum" display-format="Masraf: {0}" v-if="listVisible" />
+              <DxTotalItem column="SumWorkTime" summary-type="sum" display-format="Toplam Çalışma Saati: {0}"
+                v-if="listVisible" />
+              <DxTotalItem column="CalcWorkTime" summary-type="sum" display-format="Hesaplanan Saat: {0}"
+                v-if="listVisible" />
+            </DxSummary>
+          </DxDataGrid>
+        </div>
+        <div v-else>
+          <DxDataGrid :data-source="selectedList" :show-borders="true" :remote-operations="false" ref="normalDataGrid"
+            :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
+            :allow-column-resizing="true" @selection-changed="adminSelectionChanged"
+            @context-menu-preparing="adminMenu">
+            <DxColumnChooser :enabled="true" />
+            <DxLoadPanel :enabled="true" />
+            <DxPaging :page-size="50" />
+            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+            <DxSelection v-if="listVisible" mode="multiple" :allowSelectAll="true" :width="40" />
+            <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
+              :use-icons="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxFilterRow :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+            <DxColumn data-field="CH_ADI" caption="Müşteri Adı" />
+            <DxColumn data-field="PROJE_ADI" caption="Proje" />
+            <DxColumn data-field="ASAMA_TANIMI" caption="Aşama" />
+            <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
+            <DxColumn data-field="OLUSTURAN" caption="Oluşturan" />
+            <DxColumn data-field="BASTARIH" caption="Tarih" data-type="date" sort-order="desc" format="dd.MM.yyyy" />
+            <DxColumn data-field="PERSONEL_SAAT" caption="Çalışma Saati" data-type="number" />
+            <DxColumn data-field="ISTYPE" caption="Çalışma Tipi" data-type="string" />
+            <DxColumn data-field="REVIZE_SAAT" caption="Revize Saat" data-type="number" v-if="isEditable" />
+            <DxColumn data-field="SumWorkTime" caption="Toplam Çalışma Saati" data-type="number" v-if="isEditable" />
+            <DxColumn data-field="MASRAF_SAAT" caption="Masraf" data-type="number" v-if="isEditable" />
+            <DxColumn data-field="CalcWorkTime" caption="Hesaplanan Saat" data-type="number" v-if="isEditable" />
+            <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="isEditable" />
+            <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
+            <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="isEditable" />
+            <DxColumn data-field="STATU" caption="Statü" v-if="isEditable" />
+            <!-- Summary Ekleme -->
+            <DxSummary>
+              <DxTotalItem column="PERSONEL_SAAT" summary-type="sum" display-format="Çalışma Saati: {0}" />
+              <DxTotalItem column="REVIZE_SAAT" summary-type="sum" display-format="Revize Saat: {0}" />
+              <DxTotalItem column="MASRAF_SAAT" summary-type="sum" display-format="Masraf: {0}" />
+              <DxTotalItem column="SumWorkTime" summary-type="sum" display-format="Toplam Çalışma Saati: {0}" />
+              <DxTotalItem column="CalcWorkTime" summary-type="sum" display-format="Hesaplanan Saat: {0}" />
+            </DxSummary>
+          </DxDataGrid>
+          <div class="flex adminWidget" style="position: fixed;bottom:100px;right:30px;z-index: 1000;cursor:pointer">
+            <div class="flex adminWdgButton">
+              <vs-button radius color="danger" type="gradient" icon-pack="feather"
+                style="width: 75px;height: 75px;z-index: 2;">
+                İşlemler
+              </vs-button>
+            </div>
+            <div class="flex adminWdgButton">
+              <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
+                style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
+                Faturalandır
+              </vs-button>
+            </div>
+            <div class="flex adminWdgButton">
+              <div class="statu">
+                <vs-button class="wdgBtn" radius color="primary" type="gradient" icon-pack="feather"
+                  style="width: 75px;height: 75px;z-index:1;" @click="adminProccess('Onay')">
+                  Statü
+                </vs-button>
+                <div class="statu3">
+                  <vs-button class="statusOptions" radius icon-pack="feather" style="width: 75px;height: 75px;"
+                    @click="adminStatuUpload(statu)" v-for="statu, index in adminStatuList" :key="index">
+                    {{ statu.KOD }}
+                  </vs-button>
+                </div>
+              </div>
+            </div>
+            <div class="flex adminWdgButton">
+              <vs-button class="wdgBtn" radius :color="'#FA9E00'" :gradient-color-secondary="'#D44E4E'" type="gradient"
+                icon-pack="feather" style="width: 75px;height: 75px;" @click="adminProccess('Ödeme')">
+                Ödemesi Yapıldı
+              </vs-button>
+            </div>
+          </div>
+        </div>
       </div>
       <!-- İş Listesi -->
 
@@ -191,7 +287,13 @@
                 @click="addSelectedProject = null" />
             </div>
           </div> -->
-          <div>
+          <div class="flex flex-row gap-x-4">
+            <vs-button @click="clearAllFilter" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+              icon-pack="feather" icon="icon-filter">
+            </vs-button>
+            <vs-button @click="refreshList" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+              icon-pack="feather" icon="icon-refresh-cw">
+            </vs-button>
             <vs-button color="danger" type="gradient" icon="add" @click="subComponent = 'addProject'"
               v-if="subComponent == 'selectProject' && !addSelectedProject">Proje
               Ekle</vs-button>
@@ -211,7 +313,11 @@
               <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI"
                 v-for="item, index in projectNameList" />
             </vs-select> -->
-
+            <div class="flex flex-row gap-x-2">
+              <vs-button color="dark" size="small" @click="selectedStatu = statu.KOD.trim()"
+                v-for="statu, index in statuList" :type="selectedStatu.includes(statu.KOD.trim()) ? 'filled' : 'line'"
+                :key="index">{{ statu.KOD }}</vs-button>
+            </div>
             <table class="w-full tableProjectList">
               <colgroup>
                 <col style="width: 150px;">
@@ -256,6 +362,13 @@
                   </vs-select>
                 </td>
                 <td>
+                  <vs-select autocomplete class="w-full" v-model="filterProject.PROJE_DURUMU" :noData="'Veri Yok'"
+                    placeholder="Proje Durumu Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(allProjectList.map(evrak => evrak.PROJE_DURUMU))]" />
+                  </vs-select>
+                </td>
+                <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.TALEP_EDEN_KISI" :noData="'Veri Yok'"
                     placeholder="Talep Eden Kişi Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
@@ -268,6 +381,7 @@
                   </datepicker>
                 </td>
                 <td></td>
+
               </tr>
               <tr>
                 <th>
@@ -284,6 +398,9 @@
                 </th>
                 <th>
                   Proje Sorumlusu
+                </th>
+                <th>
+                  Proje Durumu
                 </th>
                 <th>
                   Talep Eden Kişi
@@ -312,6 +429,9 @@
                 </td>
                 <td>
                   {{ project.PROJE_SORUMLUSU }}
+                </td>
+                <td>
+                  {{ project.PROJE_DURUMU }}
                 </td>
                 <td>
                   {{ project.TALEP_EDEN_KISI }}
@@ -597,6 +717,16 @@
         </div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Tipi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full gap-x-4 flex">
+            <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Proje">Proje Çalışması</vs-radio>
+            <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Destek">Destek Hizmeti</vs-radio>
+            <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Geliştirme Talebi">Geliştirme Talebi</vs-radio>
+          </div>
+        </div>
+        <div class="vx-row mb-6" v-if="editedWork[0].ISTYPE == 'Proje'">
+          <div class="vx-col sm:w-1/3 w-full">
             <span>Proje</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
@@ -680,6 +810,109 @@
         </div>
       </div>
     </vs-popup>
+    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="normalEditPopUp" v-if="normalEditedWork[0]">
+      <div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Firma</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select autocomplete @input-change="search" class="selectExample" v-model="normalEditedWork[0].CH_KODU"
+              label width="100%">
+              <vs-select-item :value="normalEditedWork[0].CH_KODU" :text="normalEditedWork[0].CH_ADI" />
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in customerOption" />
+            </vs-select>
+          </div>
+        </div>
+
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>D7K Sistemi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select autocomplete v-model="normalEditedWork[0].SISTEM" class="selectExample" label width="100%">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in systemList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Tipi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full gap-x-4 flex">
+            <vs-radio v-model="normalEditedWork[0].ISTYPE" vs-value="Proje">Proje Çalışması</vs-radio>
+            <vs-radio v-model="normalEditedWork[0].ISTYPE" vs-value="Destek">Destek Hizmeti</vs-radio>
+            <vs-radio v-model="normalEditedWork[0].ISTYPE" vs-value="Geliştirme Talebi">Geliştirme Talebi</vs-radio>
+          </div>
+        </div>
+        <div class="vx-row mb-6" v-if="normalEditedWork[0].ISTYPE == 'Proje'">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Proje</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select @input-change="searchProject" autocomplete v-model="normalEditedWork[0].PROJE"
+              class="selectExample" label width="100%">
+              <vs-select-item :key="index" :value="item.ARTNO" :text="item.PROJE_ADI_ASAMA_TANIMI"
+                v-for="item, index in projectList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Tarih</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <datepicker style="margin-bottom: 20px" v-model="normalEditedWork[0].TARIH" :language="tr"
+              :format="'dd/MM/yyyy'" monday-first>
+            </datepicker>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Oluşturan</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select v-model="normalEditedWork[0].OLUSTURAN" autocomplete class="selectExample" label width="100%">
+              <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                v-for="(item, index) in erpUserList" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Açıklama</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-textarea v-model="normalEditedWork[0].ACIKLAMA" placeholder="Açıklama" />
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Tipi</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-select v-model="normalEditedWork[0].CALISMA_TIPI" autocomplete class="selectExample w-full"
+              style="margin-bottom: 30px">
+              <vs-select-item class="selectExample w-full" :key="index" :value="item.KOD.trim()" :text="item.AD"
+                v-for="(item, index) in workType" />
+            </vs-select>
+          </div>
+        </div>
+        <div class="vx-row mb-6">
+          <div class="vx-col sm:w-1/3 w-full">
+            <span>Çalışma Saati</span>
+          </div>
+          <div class="vx-col sm:w-2/3 w-full">
+            <vs-input class="w-full" v-model="normalEditedWork[0].PERSONEL_SAAT" />
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col sm:w-2/3 w-full ml-auto">
+            <vs-button class="mr-3 mb-2" width="100%" @click="saveNormalUpdateWork()">Düzenlemeyi Kaydet</vs-button>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -749,6 +982,7 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import d7kWorkListStore from "../../store/D7KisListesi/d7kWorkListStore";
 
 export default {
   props: ["url", "comp"],
@@ -812,6 +1046,7 @@ export default {
   },
   data() {
     return {
+      adminSelectedList: [],
       filterProject: {
         EVRAKNO: [],
         MUSTERIKODU_AD: [],
@@ -819,6 +1054,7 @@ export default {
         PROJE_SORUMLUSU: [],
         TALEP_EDEN_KISI: [],
         TARIH: [],
+        PROJE_DURUMU: [],
         PROJE_ACIKLAMASI: ""
       },
       fileUrl: null,
@@ -827,7 +1063,9 @@ export default {
       fileUploadPopUp: false,
       selectedTr: "",
       editedWork: [],
+      normalEditedWork: [],
       editPopUp: false,
+      normalEditPopUp: false,
       selectedRowsData: [],
       listVisible: false,
       isEditable: false,
@@ -847,9 +1085,9 @@ export default {
         platform: null,
         plannedTime: 0,
         responsible: null,
-        deadLine: null,
-        endDate: null,
-        startDate: null,
+        deadLine: new Date(),
+        endDate: new Date(),
+        startDate: new Date(),
         statu: null
       },
       period: [
@@ -886,6 +1124,73 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    processForList(statu) {
+      console.log('statu :>> ', statu);
+    },
+    clearAllFilter() {
+      this.filterProject.EVRAKNO = [];
+      this.filterProject.MUSTERIKODU_AD = [];
+      this.filterProject.PROJE_ADI = [];
+      this.filterProject.PROJE_SORUMLUSU = [];
+      this.filterProject.TALEP_EDEN_KISI = [];
+      this.filterProject.TARIH = [];
+      this.filterProject.PROJE_ACIKLAMASI = "";
+    },
+    async adminProccess(buton) {
+      if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
+        const evrakNoDizisi = this.adminSelectedList._store._array.map(item => item.EVRAKNO);
+        if (buton == 'Fatura') {
+          this.$store.dispatch('d7kWorkListStore/updateFatura', evrakNoDizisi)
+        }
+        else if (buton == 'Ödeme') {
+          this.$store.dispatch('d7kWorkListStore/updateOdeme', evrakNoDizisi).then((res) => {
+            this.$vs.notify(res)
+          }).catch((e) => {
+            console.log('e :>> ', e);
+            this.$vs.notify(e)
+          })
+        }
+      } else {
+        this.$vs.notify({
+          title: "Seçim Yapınız",
+          text: "Seçili iş Bulunanamadı",
+          iconPack: "feather",
+          icon: "icon-alert-circle",
+          color: "warning",
+          position: "bottom-center"
+        });
+      }
+    },
+    async adminStatuUpload(statu) {
+      console.log('statu :>> ', statu);
+
+      if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
+        const evrakNoDizisi = this.adminSelectedList._store._array.map(item => item.EVRAKNO);
+        this.$store.dispatch('d7kWorkListStore/adminStatuUpload', { evrakList: evrakNoDizisi, statu: statu.KOD }).then((res) => {
+          console.log('res.data :>> ', res.data);
+          this.adminSelectedList._store._array.forEach(item1 => {
+            const item2 = res.data.find(item => item.EVRAKNO === item1.EVRAKNO);
+            if (item2) {
+              Object.assign(item1, item2); // dizi1'in elemanını dizi2 ile güncelle
+            }
+          });
+          this.$vs.notify(res.success)
+        })
+      } else {
+        this.$vs.notify({
+          title: "Seçim Yapınız",
+          text: "Seçili iş Bulunanamadı",
+          iconPack: "feather",
+          icon: "icon-alert-circle",
+          color: "warning",
+          position: "bottom-center"
+        });
+      }
+    },
+    async refreshList() {
+      await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
+    },
+    saveNormalUpdateWork() { },
     getClassForStatus(status) {
       status = status.trim()
       console.log(status == "TEKLİF");
@@ -1021,24 +1326,41 @@ export default {
       }
     },
     saveUpdateWork() {
-      this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0])
+      this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0]).then((res) => {
+        this.$vs.notify(res)
+      }).catch((e) => {
+        this.$vs.notify(e)
+      })
     },
     adminMenu(e) {
-      // Sağ tıklanan hücreyi kontrol et
-      if (e.row && e.row.rowType === 'data') {
-        // Sadece 'CustomerName' sütunu için özel menü oluştur
-        if (this.listVisible && this.isEditable) {
+      if (this.listVisible) {
+        if (e.row && e.row.rowType === 'data') {
+          // Sadece 'CustomerName' sütunu için özel menü oluştur
+          if (this.listVisible && this.isEditable) {
+            e.items = [
+              {
+                text: "Düzenle",
+                onItemClick: () => {
+                  this.editWork(e.row.data.EVRAKNO)
+                }
+              },
+              {
+                text: "Listeden Kaldır",
+                onItemClick: () => {
+                  this.deleteWork(e.row.data.EVRAKNO)
+                }
+              },
+            ];
+          }
+        }
+      } else {
+        console.log('e :>> ', e);
+        if (e.row && e.row.rowType === 'data') {
           e.items = [
             {
               text: "Düzenle",
               onItemClick: () => {
-                this.editWork(e.row.data.EVRAKNO)
-              }
-            },
-            {
-              text: "Listeden Kaldır",
-              onItemClick: () => {
-                this.deleteWork(e.row.data.EVRAKNO)
+                this.normalEditWork(e.row.data.EVRAKNO)
               }
             },
           ];
@@ -1049,8 +1371,32 @@ export default {
       this.editedWork = this.selectedRowsData = this.selectedRowsData.filter((rows) => {
         return rows.EVRAKNO == data
       })
+      console.log('this.editedWork :>> ', this.editedWork);
+      this.editedWork = this.editedWork.map(item => {
+        const trimmedItem = {};
+        Object.keys(item).forEach(key => {
+          if (typeof item[key] === 'string') {
+            trimmedItem[key] = item[key].trim();
+          } else {
+            trimmedItem[key] = item[key];
+          }
+        });
+        return trimmedItem;
+      });
+      console.log('this.editedWork :>> ', this.editedWork);
+
+      // this.editedWork[0].CALISMA_TIPI = this.editedWork[0].CALISMA_TIPI.trim()
       this.$store.commit("d7kWorkListStore/addProject", { ARTNO: this.editedWork[0].PROJE, PROJE_ADI_ASAMA_TANIMI: this.editedWork[0].PROJE_ADI + " / " + this.editedWork[0].ASAMA_TANIMI })
       this.editPopUp = true
+    },
+    async normalEditWork(data) {
+
+      this.normalEditedWork = this.workList.filter((rows) => {
+        return rows.EVRAKNO == data
+      })
+      this.normalEditedWork[0].CALISMA_TIPI = this.normalEditedWork[0].CALISMA_TIPI.trim()
+      this.$store.commit("d7kWorkListStore/addProject", { ARTNO: this.normalEditedWork[0].PROJE, PROJE_ADI_ASAMA_TANIMI: this.normalEditedWork[0].PROJE_ADI + " / " + this.normalEditedWork[0].ASAMA_TANIMI })
+      this.normalEditPopUp = true
     },
     deleteWork(data) {
       this.selectedRowsData = this.selectedRowsData.filter((rows) => {
@@ -1093,6 +1439,15 @@ export default {
           })
         });
       }
+    },
+    adminSelectionChanged(e) {
+      this.selectedRowsData = e.selectedRowsData;
+      this.adminSelectedList = new DataSource({
+        store: new ArrayStore({
+          data: [...e.selectedRowsData],
+          key: "EVRAKNO"
+        })
+      });
     },
     async saveRows() {
       this.$vs.loading({
@@ -1296,6 +1651,7 @@ export default {
     this.$store.dispatch("d7kWorkListStore/fetchPlatformList")
     this.$store.dispatch("d7kWorkListStore/fetchRowPlatformList")
     this.$store.dispatch("d7kWorkListStore/fetchRowStageList")
+    this.$store.dispatch("d7kWorkListStore/fetchAdminStatuList")
     await this.$store.dispatch("signalRStore/startUploadHub");
     await this.$store.dispatch("signalRStore/listenUpload");
     await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
@@ -1317,7 +1673,8 @@ export default {
       fileUrlList: "getFileUrlList",
       dokumanlar: "getDokumanlar",
       allProjectList: "getAllProject",
-      filteredAllProject: "getFilteredAllProject"
+      filteredAllProject: "getFilteredAllProject",
+      adminStatuList: "getAdminStatuList"
     }),
 
     dataSource() {
@@ -1328,8 +1685,65 @@ export default {
         })
       });
     },
+    selectedStatu: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getSelectedStatu"
+        ];
+      },
+      set(newValue) {
+        this.$store.commit(
+          "d7kWorkListStore/setSelectedStatu",
+          newValue
+        );
+      },
+    },
+    listType: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getListType"
+        ];
+      },
+      set(newValue) {
+        this.$store.commit(
+          "d7kWorkListStore/setListType",
+          newValue
+        );
+      },
+    },
   },
   watch: {
+    selectedStatu() {
+      this.$store.dispatch("d7kWorkListStore/fetchAllProjectList")
+    },
+    isEditable(value) {
+      if (value) {
+        this.$refs.adminDataGrid.instance.clearSelection();
+      } else {
+        this.$refs.normalDataGrid.instance.clearSelection();
+      }
+    },
+    "selected.isHelp": function (newVal, oldVal) {
+      console.log(`items[0].name değişti: ${oldVal} -> ${newVal}`);
+      if (newVal !== "Proje") {
+        this.selected.project = null
+      }
+    },
+    editedWork: {
+      handler(newVal) {
+        if (newVal[0].ISTYPE !== 'Proje') {
+          this.editedWork[0].PROJE = ""
+          this.editedWork[0].ASAMA_TANIMI = ""
+          this.editedWork[0].PROJE_ADI = ""
+        }
+      },
+      deep: true
+    },
+    normalEditPopUp(value) {
+      if (!value) {
+        this.normalEditedWork = []
+      }
+    },
     filterProject: {
       handler(newValue) {
         this.$store.commit("d7kWorkListStore/updateFilterProject", newValue);
@@ -1362,6 +1776,193 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+.statusOptions {
+  position: absolute;
+  font-size: 10px
+}
+
+
+.adminWdgButton {
+  width: 75px;
+  height: 75px;
+}
+
+.statu2 {
+  transition: transform ease-in-out 0.3s;
+}
+
+.wdgBtn {
+  font-size: 10px
+}
+
+.adminWdgButton,
+.statu {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  transition: transform ease-in-out 0.3s;
+}
+
+.statu3 {
+  display: flex;
+  justify-content: flex-end;
+  width: 75px;
+  display: flex;
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  height: 75px;
+  transition: transform ease-in-out 0.3s;
+}
+
+.statu:hover .statu3 {
+  width: 460px;
+  height: 90px;
+}
+
+
+.statu {
+  z-index: 1;
+}
+
+.statu:hover {
+  display: flex;
+  height: 150px;
+  width: 150px;
+  z-index: 1;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.adminWidget {
+  width: 75px;
+  height: 75px;
+  transition: width 0.3s ease-in-out, height 0.3s ease-in-out;
+}
+
+.adminWidget:hover {
+  height: 155px;
+  width: 155px;
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(2) {
+
+  transform: translateY(-85px);
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu {
+  transform: translate(-75px, -50px);
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu2 {
+  transform: translate(-75px, -50px);
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu:hover+.statu2 {
+  transform: translate(-150px, -100px);
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu:hover .statu3 button:first-child {
+  transform: translateX(-80px);
+  background-color: #317a1e !important;
+  width: 100px !important;
+  height: 100px !important;
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu:hover .statu3 button:nth-child(2) {
+  transform: translateX(-185px);
+  background-color: #955301 !important;
+  width: 100px !important;
+  height: 100px !important;
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu:hover .statu3 button:nth-child(3) {
+  transform: translateX(-290px);
+  background-color: #157997 !important;
+  width: 100px !important;
+  height: 100px !important;
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(3) .statu:hover .statu3 button:nth-child(4) {
+  background-color: black !important;
+  transform: translateX(-395px);
+  width: 100px !important;
+  height: 100px !important;
+}
+
+.statu2:hover {
+  transform: translate(-150px, -100px);
+}
+
+.adminWidget:hover .adminWdgButton:nth-child(4) {
+  transform: translate(-75px, 30px);
+
+}
+
+/* .adminWidget:hover {
+  width: 160px;
+  height: 160px;
+}
+
+.adminWidgButton:not(:first-child) {
+  font-size: 10px;
+  z-index: 100
+}
+
+.statusOptions {
+  font-size: 7px;
+}
+
+
+.adminWidget:hover .statusOptions {
+  width: 80px !important;
+  height: 80px !important;
+  bottom: 40px !important;
+  right: 85px !important;
+}
+
+.adminWidgButton:nth-child(3):hover+.opt1 {
+  width: 60px !important;
+  height: 60px !important;
+  bottom: 120px !important;
+  right: 150px !important;
+} */
+
+/* .adminWidgButton:nth-child(3):hover+.statusOptions:nth-child(2) {
+  width: 60px !important;
+  height: 60px !important;
+  bottom: 80px !important;
+  right: 150px !important;
+}
+
+.adminWidgButton:nth-child(3):hover+.statusOptions:nth-child(3) {
+  width: 60px !important;
+  height: 60px !important;
+  bottom: 40px !important;
+  right: 150px !important;
+} */
+
+/* .adminWidget:hover .adminWidgButton:nth-child(2) {
+  width: 80px !important;
+  height: 80px !important;
+  bottom: 85px !important;
+}
+
+.adminWidget:hover .adminWidgButton:nth-child(3) {
+  width: 80px !important;
+  height: 80px !important;
+  bottom: 40px !important;
+  right: 75px !important;
+  z-index: 100;
+}
+
+.adminWidget:hover .adminWidgButton:last-child {
+  width: 80px !important;
+  height: 80px !important;
+  bottom: -50px !important;
+  right: 71px !important;
+} */
+
 .started-class {
   background-color: #87ceeb57;
 }

@@ -22,10 +22,31 @@ export default {
     PROJE_ADI: [],
     PROJE_SORUMLUSU: [],
     TALEP_EDEN_KISI: [],
+    PROJE_DURUMU: [],
     TARIH: [],
     PROJE_ACIKLAMASI: "",
+    listType: "A",
+    selectedStatu: ["PLANLANDI", "BASLADI", "TEST EDILIYOR"],
+    adminStatuList: [],
   },
   mutations: {
+    setAdminStatuList(state, payload) {
+      state.adminStatuList = payload;
+    },
+    setSelectedStatu(state, payload) {
+      if (state.selectedStatu.includes(payload)) {
+        if (state.selectedStatu.length !== 1) {
+          state.selectedStatu = state.selectedStatu.filter(
+            (statu) => statu !== payload
+          );
+        }
+      } else {
+        state.selectedStatu.push(payload);
+      }
+    },
+    setListType(state, payload) {
+      state.listType = payload;
+    },
     updateFilterProject(state, payload) {
       state.EVRAKNO = payload.EVRAKNO || "";
       state.MUSTERIKODU_AD = payload.MUSTERIKODU_AD || "";
@@ -34,6 +55,7 @@ export default {
       state.TALEP_EDEN_KISI = payload.TALEP_EDEN_KISI || "";
       state.TARIH = payload.TARIH || "";
       state.PROJE_ACIKLAMASI = payload.PROJE_ACIKLAMASI;
+      state.PROJE_DURUMU = payload.PROJE_DURUMU;
     },
     setAllProject(state, payload) {
       state.allProject = payload;
@@ -129,6 +151,7 @@ export default {
     },
   },
   getters: {
+    getSelectedStatu: (state) => state.selectedStatu,
     getAllProject(state) {
       return state.allProject;
     },
@@ -144,6 +167,7 @@ export default {
           PROJE_SORUMLUSU: state.PROJE_SORUMLUSU.map((item) =>
             item.toLowerCase()
           ),
+          PROJE_DURUMU: state.PROJE_DURUMU.map((item) => item.toLowerCase()),
           TALEP_EDEN_KISI: state.TALEP_EDEN_KISI.map((item) =>
             item.toLowerCase()
           ),
@@ -168,6 +192,10 @@ export default {
           (filters.PROJE_SORUMLUSU.length === 0 ||
             filters.PROJE_SORUMLUSU.some((filter) =>
               project.PROJE_SORUMLUSU.toLowerCase().includes(filter)
+            )) &&
+          (filters.PROJE_DURUMU.length === 0 ||
+            filters.PROJE_DURUMU.some((filter) =>
+              project.PROJE_DURUMU.toLowerCase().includes(filter)
             )) &&
           (filters.TALEP_EDEN_KISI.length === 0 ||
             filters.TALEP_EDEN_KISI.some((filter) =>
@@ -218,11 +246,14 @@ export default {
     getRowStageList: (state) => state.rowStageList,
     getProjectNameList: (state) => state.projectNameList,
     getProjectRow: (state) => state.projectRows,
+    getListType: (state) => state.listType,
+    getAdminStatuList: (state) => state.adminStatuList,
   },
   actions: {
-    async fetchWorkList({ commit }) {
+    async fetchWorkList({ state, commit }) {
       let kriterler = {
         queryKey: "D7kIsListesiGetir",
+        metin1: state.listType,
       };
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
@@ -286,6 +317,7 @@ export default {
         TARIH: payload.TARIH,
         TARIH_SAAT: payload.TARIH_SAAT,
         UCRET: payload.UCRET,
+        ISTYPE: payload.ISTYPE,
       };
       var jsonconvert = JSON.stringify(jsonValue);
       let request = {
@@ -408,6 +440,69 @@ export default {
         }
       });
     },
+    async adminStatuUpload({}, payload) {
+      console.log("payload :>> ", payload);
+      const sqlFriendlyString = payload.evrakList
+        .map((status) => `'${status}'`)
+        .join(",");
+      let kriterler = {
+        queryKey: "D7KisListesi_STATU_Update",
+        metin1: sqlFriendlyString,
+        metin2: payload.statu,
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then(async (response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let kriterler = {
+                    queryKey: "D7kIsListesiGetir",
+                    metin1: "",
+                  };
+                  await fetchAx
+                    .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+                    .then((response) => {
+                      let success = {
+                        color: "success",
+                        text: "İşlem Başarılı...",
+                        position: "bottom-center",
+                      };
+                      resolve({
+                        success: success,
+                        data: JSON.parse(response.data.data.dataJson),
+                      });
+                    })
+                    .catch((error) => {
+                      console.error("Error fetching data:", error);
+                    });
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          // reject(e);
+
+          reject();
+        }
+      });
+    },
     async fetchSystemList({ commit }) {
       const kriterler = {
         metin1: "GECOUST",
@@ -418,6 +513,21 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
           commit("setSystemList", JSON.parse(response.data.data.dataJson));
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async fetchAdminStatuList({ commit }) {
+      const kriterler = {
+        metin1: "GECOUST",
+        metin2: "!ISL000003",
+        queryKey: "DinamikGrupDataGetir",
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          commit("setAdminStatuList", JSON.parse(response.data.data.dataJson));
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
@@ -836,9 +946,13 @@ export default {
           });
       });
     },
-    async fetchAllProjectList({ commit }) {
+    async fetchAllProjectList({ state, commit }) {
+      const sqlFriendlyString = state.selectedStatu
+        .map((status) => `'${status}'`)
+        .join(",");
       let kriterler = {
-        queryKey: "D7kProjeleriGetirProjeAdlari",
+        queryKey: "D7kProjeListele",
+        metin1: sqlFriendlyString,
       };
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
@@ -848,6 +962,151 @@ export default {
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async updateFatura({}, payload) {
+      const sqlFriendlyString = payload
+        .map((status) => `'${status}'`)
+        .join(",");
+      let kriterler = {
+        queryKey: "IsListesiFaturaKaydet ",
+        metin1: sqlFriendlyString,
+        metin2: "1",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          // reject(e);
+          console.log("e :>> ", e);
+          reject();
+        }
+      });
+    },
+    async updateOnay({}, payload) {
+      const sqlFriendlyString = payload
+        .map((status) => `'${status}'`)
+        .join(",");
+      let kriterler = {
+        queryKey: "D7KisListesi_YANSITILACAKMI_Update",
+        metin1: sqlFriendlyString,
+        metin2: "1",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          // reject(e);
+          clo(e);
+          reject();
+        }
+      });
+    },
+    async updateOdeme({}, payload) {
+      console.log("payload :>> ", payload);
+      const sqlFriendlyString = payload
+        .map((status) => `'${status}'`)
+        .join(",");
+      let kriterler = {
+        queryKey: "D7KisListesi_ODEMESI_YAPILDIMI_Update",
+        metin1: sqlFriendlyString,
+        metin2: "1",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          // reject(e);
+          clo(e);
+          reject();
+        }
+      });
     },
   },
 };
