@@ -4,6 +4,15 @@
       <!-- İş Listesi -->
       <div v-if="component == 'main'" :key="'main'">
         <div class="flex w-full justify-between mb-4">
+          <div class="flex flex-row gap-x-2" v-if="!isEditable">
+            <vs-button @click="component = 'project'" :color="colorx" :gradient-color-secondary="colorx2"
+              type="gradient" icon-pack="feather" icon="icon-plus">
+              Proje / Aşama Ekle
+            </vs-button>
+            <vs-button @click="component = 'add'" color="danger" type="gradient" icon-pack="feather" icon="icon-plus">
+              İş Ekle
+            </vs-button>
+          </div>
           <div class="flex gap-x-1">
             <vs-button v-if="!isEditable" @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2"
               type="gradient" icon-pack="feather" icon="icon-list">
@@ -13,15 +22,6 @@
               :gradient-color-secondary="isEditable ? colorx2 : '#D44E4E'" type="gradient" icon-pack="feather"
               icon="icon-list">
               {{ isEditable ? 'Tüm Liste' : 'Seçilenleri Getir' }}
-            </vs-button>
-          </div>
-          <div class="flex flex-row gap-x-2" v-if="!isEditable">
-            <vs-button @click="component = 'project'" :color="colorx" :gradient-color-secondary="colorx2"
-              type="gradient" icon-pack="feather" icon="icon-plus">
-              Proje / Aşama Ekle
-            </vs-button>
-            <vs-button @click="component = 'add'" color="danger" type="gradient" icon-pack="feather" icon="icon-plus">
-              İş Ekle
             </vs-button>
           </div>
         </div>
@@ -524,9 +524,17 @@
               </td>
               <td>
                 <div class="file-upload">
-                  <vs-popup title="Dosya Yükle" :active.sync="fileUploadPopUp">
-                    <div v-if="fileType == 'image'">
-                      <img :src="fileUrl" alt="" class="w-full" />
+                  <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
+                    <div v-if="fileType == 'image'" class="flex flex-row w-full justify-between">
+                      <button @click="surfImage('prev')" style="border:none;background-color: none;">
+                        <feather-icon icon="ArrowLeftIcon" svgClasses="h-8 w-8" class="" />
+                      </button>
+                      <img :src="fileUrl" alt="" class="" style="width: min-content;" @click="handleZoom"
+                        :style="{ transform: `scale(${scale})`, transition: 'transform 0.3s' }" />
+                      <button @click="surfImage('next')" style="border:none;background-color: none;">
+                        <feather-icon icon="ArrowRightIcon" svgClasses="h-8 w-8" class="" />
+                      </button>
+
                     </div>
                     <div v-if="fileType == 'pdf'" class="d-flex w-full justify-center">
                       <iframe class="w-full" style="height: 70vh;" :src="fileUrl" frameborder="0"></iframe>
@@ -542,7 +550,7 @@
                           <div style="width:70px" class="flex flex-row">
                             <vs-button size="small" radius color="primary" type="gradient" icon-pack="feather"
                               class="ml-2" style="cursor: pointer;" icon="icon-eye"
-                              @click="openFileUpload(doc.FULLFILENAME)"></vs-button>
+                              @click="openFileUpload(doc.FULLFILENAME, doc)"></vs-button>
                             <vs-button size="small" radius color="dark" type="gradient" icon-pack="feather" class="ml-2"
                               style="cursor: pointer;" icon="icon-x-circle"
                               @click="deleteFile(doc.FULLFILENAME, doc.TRNUM, doc.OR_TRNUM)"></vs-button>
@@ -1046,6 +1054,11 @@ export default {
   },
   data() {
     return {
+      scale: 1, // Başlangıç ölçeği
+      zoomCount: 0, // Yakınlaştırma sayacı
+      filePath: null,
+      fileIndex: 0,
+      filteredImages: null,
       adminSelectedList: [],
       filterProject: {
         EVRAKNO: [],
@@ -1124,8 +1137,38 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    handleZoom() {
+      if (this.zoomCount < 2) {
+        this.scale += 0.5; // Yakınlaştırmayı artır
+        this.zoomCount++;
+      } else {
+        this.scale = 1; // Orijinal boyuta dön
+        this.zoomCount = 0;
+      }
+    },
+    surfImage(proccess) {
+
+      if (proccess == 'next') {
+        this.fileIndex = this.filteredImages.findIndex(item =>
+          item.FULLFILENAME.trim() === this.filePath.trim()
+        );
+        if (this.fileIndex < this.filteredImages.length - 1 && this.fileIndex >= 0) {
+          this.fileIndex += 1;
+          const veri = this.filteredImages[this.fileIndex];
+          if (veri) {
+            this.openFileUpload(veri.FULLFILENAME, veri)
+          }
+        }
+      } else {
+        this.fileIndex = this.fileIndex - 1
+        const veri = this.filteredImages[this.fileIndex];
+        if (veri) {
+          this.openFileUpload(veri.FULLFILENAME, veri)
+        }
+      }
+
+    },
     processForList(statu) {
-      console.log('statu :>> ', statu);
     },
     clearAllFilter() {
       this.filterProject.EVRAKNO = [];
@@ -1162,12 +1205,9 @@ export default {
       }
     },
     async adminStatuUpload(statu) {
-      console.log('statu :>> ', statu);
-
       if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
         const evrakNoDizisi = this.adminSelectedList._store._array.map(item => item.EVRAKNO);
         this.$store.dispatch('d7kWorkListStore/adminStatuUpload', { evrakList: evrakNoDizisi, statu: statu.KOD }).then((res) => {
-          console.log('res.data :>> ', res.data);
           this.adminSelectedList._store._array.forEach(item1 => {
             const item2 = res.data.find(item => item.EVRAKNO === item1.EVRAKNO);
             if (item2) {
@@ -1193,7 +1233,6 @@ export default {
     saveNormalUpdateWork() { },
     getClassForStatus(status) {
       status = status.trim()
-      console.log(status == "TEKLİF");
       switch (status) {
         case 'BASLADI':
           return 'started-class'
@@ -1267,12 +1306,22 @@ export default {
       }
       event.target.value = "";
     },
-    async openFileUpload(fileName) {
+    async openFileUpload(fileName, docs) {
+      const dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == docs.OR_TRNUM });
+      const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'];
+
+      this.filteredImages = dokumanlar.filter(item =>
+        imageExtensions.some(ext => item.FULLFILENAME.trim().toLowerCase().endsWith(ext))
+      );
+
+
       this.fileUrl = null
+      this.filePath = null
       this.$store.commit("d7kWorkListStore/resetFileUrl")
       await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
       this.$store.dispatch("teklifToplamaStore/fetchFileUrl", fileName).then((res) => {
         this.fileUrl = res
+        this.filePath = fileName
         const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase().trim();
         if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension)) {
           this.fileType = 'image'
@@ -1371,7 +1420,6 @@ export default {
       this.editedWork = this.selectedRowsData = this.selectedRowsData.filter((rows) => {
         return rows.EVRAKNO == data
       })
-      console.log('this.editedWork :>> ', this.editedWork);
       this.editedWork = this.editedWork.map(item => {
         const trimmedItem = {};
         Object.keys(item).forEach(key => {
@@ -1383,7 +1431,6 @@ export default {
         });
         return trimmedItem;
       });
-      console.log('this.editedWork :>> ', this.editedWork);
 
       // this.editedWork[0].CALISMA_TIPI = this.editedWork[0].CALISMA_TIPI.trim()
       this.$store.commit("d7kWorkListStore/addProject", { ARTNO: this.editedWork[0].PROJE, PROJE_ADI_ASAMA_TANIMI: this.editedWork[0].PROJE_ADI + " / " + this.editedWork[0].ASAMA_TANIMI })
@@ -1713,6 +1760,11 @@ export default {
     },
   },
   watch: {
+    fileUploadPopUp(value) {
+      if (!value) {
+        this.fileIndex = 0
+      }
+    },
     selectedStatu() {
       this.$store.dispatch("d7kWorkListStore/fetchAllProjectList")
     },
@@ -1724,7 +1776,6 @@ export default {
       }
     },
     "selected.isHelp": function (newVal, oldVal) {
-      console.log(`items[0].name değişti: ${oldVal} -> ${newVal}`);
       if (newVal !== "Proje") {
         this.selected.project = null
       }

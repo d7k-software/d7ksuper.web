@@ -1054,7 +1054,7 @@ export default {
 
         if (jobOrder.CARPAN_MIKTAR > 1) {
           const erpUnit = new Intl.NumberFormat("tr-TR").format(Math.ceil(this.getUnitsProduced / jobOrder.CARPAN_MIKTAR))
-          const erpBakiye = erpUnit - jobOrder.ERP_MIKTAR
+          const erpBakiye = jobOrder.ERP_MIKTAR - erpUnit
           // eski hali
           // const erpBakiye = new Intl.NumberFormat("tr-TR").format(Math.ceil((this.productionQuantity - this.getUnitsProduced) / jobOrder.CARPAN_MIKTAR))
           return `${production} ${jobOrder.SCADA_BIRIM} <br /> ${erpBakiye} ${jobOrder.ERP_BIRIM}`;

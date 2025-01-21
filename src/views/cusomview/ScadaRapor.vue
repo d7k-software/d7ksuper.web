@@ -1,10 +1,44 @@
-<template>
+getRaporDatabo<template>
   <div>
-    <vs-button @click="generatePDF" class="w-full" color="danger" type="gradient">PDF Oluştur</vs-button>
+    <div class="flex w-full mb-2 p-2" style="background-color:beige">
+      <div class="flex flex-row gap-x-2 w-11/12 items-end">
+        <vs-button @click="generatePDF" color="danger" type="gradient" class="w-1/12 self-end">PDF Oluştur</vs-button>
+        <Datepicker input-class="" text-format="short" placeholder="Başlangıç Tarihi Seç" show-clear-button
+          :date-format="{
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          }" v-model="startDate" />
+        <vs-select autocomplete class="w-2/12" label="Başlangıç Vardiyası Seç" v-model="startShift">
+          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaList" />
+        </vs-select>
+        <Datepicker input-class="" text-format="short" placeholder="Bitiş Tarihi Seç" show-clear-button :date-format="{
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }" v-model="endDate" />
+        <vs-select autocomplete class="w-1/12" label="Bitiş Vardiyası Seç" v-model="endShift">
+          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaList" />
+        </vs-select>
+        <vs-select autocomplete class="w-1/12" label="Bölüm Seç" v-model="selectedSection">
+          <vs-select-item :key="index" :value="item" :text="item.BOLUM" v-for="item, index in sectionList" />
+        </vs-select>
+        <vs-select autocomplete class="w-1/12" label="Tezgah Seç" v-model="selectedStand" v-if="standList.length > 0">
+          <vs-select-item :key="index" :value="item" :text="item.TEZGAH_AD" v-for="item, index in standList" />
+        </vs-select>
+      </div>
+      <div class="flex items-end w-1/12 justify-end">
+        <vs-button @click="listele" :color="'#8652FF'" :gradient-color-secondary="'#3EC9D6'" type="gradient"
+          icon-pack="feather" icon="icon-list">
+          Listele
+        </vs-button>
+      </div>
+    </div>
 
-    <div ref="pdfContent" class="flex flex-col p-2 pl-4" id="table1">
+    <div ref="pdfContent" class="flex flex-col p-2 pl-4" id="table1" v-if="workList">
 
-      <div class="w-full flex justify-between px-8" style="font-size: 12px; color: black; font-weight: 700">
+      <div class="w-full flex justify-between px-8" style="font-size: 12px; color: black; font-weight: 700"
+        v-if="getCustomer">
         <div>
           <img :src="getCustomer.logoUrl" alt="logo" width="200" height="50" crossOrigin="185.92.2.89:443">
         </div>
@@ -12,11 +46,11 @@
           <span style="font-size: 16px">
             {{ getCustomer.description.split(" ").slice(0, 2).join(" ") }} - Oyuncak Tezgahı
           </span>
-          <span style="font-size:11px;font-weight: normal;">26.11.2024 </span>
+          <span style="font-size:11px;font-weight: normal;">{{ formattedDate }} </span>
         </div>
         <div class="text-right">
           <img :src="scadaLogo" alt="logo" height="40" crossOrigin="185.92.2.89:443">
-          <span style="font-size:11px;font-weight: normal;"> Yazdırma Tarihi : 26.11.2024 </span>
+          <span style="font-size:11px;font-weight: normal;"> Yazdırma Tarihi : {{ formattedDate }} </span>
         </div>
       </div>
       <div class="flex flex-row mb-2 mx-8" style="background-color: #fbfbfb;">
@@ -46,62 +80,64 @@
                 <div class="spanStyle">Analizler</div>
               </td>
               <td>Toplam Çalışma Zamanı</td>
-              <td colspan="2" class="text-right brn">1,440</td>
+              <td colspan="2" class="text-right brn">{{ workList.toplamCalismaZamani.toLocaleString('tr-TR')
+                }}
+              </td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Planlı Duruşlar</td>
-              <td colspan="2" class="text-right brn">1,078</td>
+              <td colspan="2" class="text-right brn">{{ workList.planliDuruslar.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Plansız Duruşlar</td>
-              <td colspan="2" class="text-right brn">14</td>
+              <td colspan="2" class="text-right brn">{{ workList.plansizDuruslar.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Toplam Duruş</td>
-              <td colspan="2" class="text-right brn">1,092</td>
+              <td colspan="2" class="text-right brn">{{ workList.toplamDurus.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Net Çalışma Süresi</td>
-              <td colspan="2" class="text-right brn">348</td>
+              <td colspan="2" class="text-right brn">{{ workList.netCalismaSuresi }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Toplam Üretim</td>
-              <td colspan="2" class="text-right brn">49,908</td>
+              <td colspan="2" class="text-right brn">{{ workList.toplamUretim.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Net Üretim</td>
-              <td colspan="2" class="text-right brn">49,908</td>
+              <td colspan="2" class="text-right brn">{{ workList.netUretim.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Planlanan Üretim</td>
-              <td colspan="2" class="text-right brn">54,307</td>
+              <td colspan="2" class="text-right brn">{{ workList.planlananUretim.toLocaleString('tr-TR') }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
               <td>Kullanılabilirlik</td>
-              <td colspan="2" class="text-right brn">96,18</td>
+              <td colspan="2" class="text-right brn">{{ workList.kullanilabilirlik }}</td>
               <td colspan="2" class="bln">%</td>
             </tr>
             <tr>
               <td>Kalite</td>
-              <td colspan="2" class="text-right brn">100,00</td>
+              <td colspan="2" class="text-right brn">{{ workList.kalite }}</td>
               <td colspan="2" class="bln">%</td>
             </tr>
             <tr>
               <td>Performans</td>
-              <td colspan="2" class="text-right brn">91,90</td>
+              <td colspan="2" class="text-right brn">{{ this.workList.performans }}</td>
               <td colspan="2" class="bln">%</td>
             </tr>
             <tr>
               <td>OEE</td>
-              <td colspan="2" class="text-right brn">88,39</td>
+              <td colspan="2" class="text-right brn">{{ this.workList.oee }}</td>
               <td colspan="2" class="bln">%</td>
             </tr>
             <tr>
@@ -121,44 +157,44 @@
             </tr>
             <tr class="greenPlanned">
               <td>Vardiya Yok</td>
-              <td class="text-right brn">3,17</td>
+              <td class="text-right brn">{{ workList.vardiyaYokYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">46</td>
+              <td class="text-right brn">{{ workList.vardiyaYokSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr class="greenPlanned">
               <td>Hazırlık</td>
-              <td class="text-right brn">2,21</td>
+              <td class="text-right brn">{{ workList.hazirlikYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">32</td>
+              <td class="text-right brn">{{ workList.hazirlikSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr class="greenPlanned">
               <td>Yemek Molası</td>
-              <td class="text-right brn">1,40</td>
+              <td class="text-right brn">{{ workList.yemekMolasiYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">20</td>
+              <td class="text-right brn">{{ workList.yemekMolasiSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr class="greenPlanned">
               <td>Bobin Değişimi</td>
-              <td class="text-right brn">0,19</td>
+              <td class="text-right brn">{{ workList.bobinDegisimiYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">16</td>
+              <td class="text-right brn">{{ workList.bobinDegisimiSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr class="greenPlanned">
               <td>Ürün Değişimi</td>
-              <td class="text-right brn">0,31</td>
+              <td class="text-right brn">{{ workList.urunDegisimiYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">5</td>
+              <td class="text-right brn">{{ workList.urunDegisimiSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr class="greenPlanned">
               <td>Temizlik</td>
-              <td class="text-right brn">0,31</td>
+              <td class="text-right brn">{{ workList.temizlikYuzde }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">5</td>
+              <td class="text-right brn">{{ workList.temizlikSure }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr>
@@ -179,16 +215,16 @@
             </tr>
             <tr>
               <td class="cell-gray">Bobin Kayması</td>
-              <td class="cell-gray text-right brn">0,67</td>
+              <td class="cell-gray text-right brn">{{ workList.bobinKaymasiYuzde }}</td>
               <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">10</td>
+              <td class="cell-gray text-right brn">{{ workList.bobinKaymasiSure }}</td>
               <td class="cell-gray bln">dk</td>
             </tr>
             <tr>
               <td class="cell-gray">Kaşık Makine Arızası</td>
-              <td class="cell-gray text-right brn">0,29</td>
+              <td class="cell-gray text-right brn">{{ workList.kasikMakineArizasi1Yuzde }}</td>
               <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">4</td>
+              <td class="cell-gray text-right brn">{{ workList.kasikMakineArizasi1Sure }}</td>
               <td class="cell-gray bln">dk</td>
             </tr>
             <tr>
@@ -212,15 +248,15 @@
           <div class="flex flex-row w-9/12 justify-between px-4 pt-6 gap-x-2">
             <div class="flex flex-col w-4/12 py-4 rightScreen">
               <span> Net Üretim </span>
-              <span> 49,908 </span>
+              <span> {{ workList.netUretim.toLocaleString('tr-TR') }} </span>
             </div>
             <div class="flex flex-col w-4/12 py-4 rightScreen">
               <span> Toplam Üretim </span>
-              <span> 49,908 </span>
+              <span> {{ workList.toplamUretim.toLocaleString('tr-TR') }} </span>
             </div>
             <div class="flex flex-col w-4/12 py-4 rightScreen">
               <span> Planlanan Üretim </span>
-              <span> 54,307 </span>
+              <span> {{ workList.planlananUretim.toLocaleString('tr-TR') }} </span>
             </div>
           </div>
           <div class="w-full px-2">
@@ -230,8 +266,9 @@
         </div>
       </div>
     </div>
-    <div ref="pdfContent2" class="flex flex-col p-2 pl-4" id="table2" style="min-height: 1000px;">
-      <div class="w-full flex justify-between px-8 mb-2" style="font-size: 12px; color: black; font-weight: 700">
+    <div ref="pdfContent2" class="flex flex-col p-2 pl-4" id="table2" style="min-height: 1000px;" v-if="workList">
+      <div class="w-full flex justify-between px-8 mb-2" style="font-size: 12px; color: black; font-weight: 700"
+        v-if="getCustomer">
         <div>
           <img :src="getCustomer.logoUrl" alt="logo" width="200" height="50" crossOrigin="185.92.2.89:443">
         </div>
@@ -267,115 +304,115 @@
             </tr>
             <tr>
               <td>Üretim</td>
-              <td>11,499,637</td>
-              <td>3,158,323</td>
-              <td>774,246</td>
-              <td>1,287,467</td>
-              <td>3,269,707</td>
-              <td>1,736,739</td>
-              <td>1,273,155</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
+              <td>{{ workList.uretim_toplam.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay1.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay2.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay3.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay4.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay5.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay6.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay7.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay8.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay9.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay10.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay11.toLocaleString('tr-TR') }}</td>
+              <td>{{ workList.uretim_ay12.toLocaleString('tr-TR') }}</td>
             </tr>
             <tr>
               <td>Kullanılabilirlik</td>
-              <td>33.93%</td>
-              <td>57.26%</td>
-              <td>10.75%</td>
-              <td>16.50%</td>
-              <td>54.70%</td>
-              <td>35.34%</td>
-              <td>38.51%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
+              <td>{{ workList.Kullanilabilirlik_toplam }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay1 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay2 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay3 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay4 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay5 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay6 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay7 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay8 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay9 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay10 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay11 }}</td>
+              <td>{{ workList.Kullanilabilirlik_ay12 }}</td>
             </tr>
             <tr>
               <td>Kalite</td>
-              <td>77.89%</td>
-              <td>81.72%</td>
-              <td>0.00%</td>
-              <td>100.00%</td>
-              <td>100.00%</td>
-              <td>100.00%</td>
-              <td>100.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
+              <td>{{ workList.Kalite_toplam }}</td>
+              <td>{{ workList.Kalite_ay1 }}</td>
+              <td>{{ workList.Kalite_ay2 }}</td>
+              <td>{{ workList.Kalite_ay3 }}</td>
+              <td>{{ workList.Kalite_ay4 }}</td>
+              <td>{{ workList.Kalite_ay5 }}</td>
+              <td>{{ workList.Kalite_ay6 }}</td>
+              <td>{{ workList.Kalite_ay7 }}</td>
+              <td>{{ workList.Kalite_ay8 }}</td>
+              <td>{{ workList.Kalite_ay9 }}</td>
+              <td>{{ workList.Kalite_ay10 }}</td>
+              <td>{{ workList.Kalite_ay11 }}</td>
+              <td>{{ workList.Kalite_ay12 }}</td>
             </tr>
             <tr>
               <td>Performans</td>
-              <td>105.04%</td>
-              <td>96.55%</td>
-              <td>126.97%</td>
-              <td>90.99%</td>
-              <td>93.02%</td>
-              <td>122.66%</td>
-              <td>176.39%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
+              <td>{{ workList.Performans_toplam }}</td>
+              <td>{{ workList.Performans_ay1 }}</td>
+              <td>{{ workList.Performans_ay2 }}</td>
+              <td>{{ workList.Performans_ay3 }}</td>
+              <td>{{ workList.Performans_ay4 }}</td>
+              <td>{{ workList.Performans_ay5 }}</td>
+              <td>{{ workList.Performans_ay6 }}</td>
+              <td>{{ workList.Performans_ay7 }}</td>
+              <td>{{ workList.Performans_ay8 }}</td>
+              <td>{{ workList.Performans_ay9 }}</td>
+              <td>{{ workList.Performans_ay10 }}</td>
+              <td>{{ workList.Performans_ay11 }}</td>
+              <td>{{ workList.Performans_ay12 }}</td>
             </tr>
             <tr>
               <td>Hedef OEE min</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
-              <td>65.00%</td>
+              <td>{{ workList.Hedef_OEE_min_toplam }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay1 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay2 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay3 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay4 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay5 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay6 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay7 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay8 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay9 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay10 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay11 }}</td>
+              <td>{{ workList.Hedef_OEE_min_ay12 }}</td>
             </tr>
             <tr>
               <td>Hedef OEE max</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
-              <td>85.00%</td>
+              <td>{{ workList.Hedef_OEE_max_toplam }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay1 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay2 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay3 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay4 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay5 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay6 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay7 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay8 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay9 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay10 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay11 }}</td>
+              <td>{{ workList.Hedef_OEE_max_ay12 }}</td>
             </tr>
             <tr>
               <td>OEE</td>
-              <td>27.76%</td>
-              <td>45.18%</td>
-              <td>0.00%</td>
-              <td>15.01%</td>
-              <td>50.88%</td>
-              <td>43.35%</td>
-              <td>67.92%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
-              <td>0.00%</td>
+              <td>{{ workList.OEE_toplam }}</td>
+              <td>{{ workList.OEE_ay1 }}</td>
+              <td>{{ workList.OEE_ay2 }}</td>
+              <td>{{ workList.OEE_ay3 }}</td>
+              <td>{{ workList.OEE_ay4 }}</td>
+              <td>{{ workList.OEE_ay5 }}</td>
+              <td>{{ workList.OEE_ay6 }}</td>
+              <td>{{ workList.OEE_ay7 }}</td>
+              <td>{{ workList.OEE_ay8 }}</td>
+              <td>{{ workList.OEE_ay9 }}</td>
+              <td>{{ workList.OEE_ay10 }}</td>
+              <td>{{ workList.OEE_ay11 }}</td>
+              <td>{{ workList.OEE_ay12 }}</td>
             </tr>
           </tbody>
         </table>
@@ -396,20 +433,32 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import logo from "@/assets/images/logo.png";
 import scadaLogo from "@/assets/images/scadalogo.png"
+import "vue-datepicker-ui/lib/vuedatepickerui.css";
+import VueDatepickerUi from "vue-datepicker-ui";
+import moment from "moment";
 
 export default {
   components: {
     VueApexCharts,
     logo,
     scadaLogo,
+    moment,
+    Datepicker: VueDatepickerUi,
   },
   data() {
     return {
+      selectedStand: null,
+      startDate: null,
+      endDate: null,
+      startShift: null,
+      endShift: null,
+      selectedSection: null,
+      formattedDate: moment().format("DD.MM.YYYY"),
       scadaLogo: scadaLogo,
       base64Image: null,
       logo: logo,
       oee: {
-        series: [88.39],
+        series: [0],
         chartOptions: {
           chart: {
             height: 280,
@@ -460,7 +509,7 @@ export default {
         },
       },
       kullanilabilirlik: {
-        series: [96.18],
+        series: [0],
         chartOptions: {
           chart: {
             height: 280,
@@ -511,7 +560,7 @@ export default {
         },
       },
       kalite: {
-        series: [100],
+        series: [0],
         chartOptions: {
           chart: {
             height: 280,
@@ -562,7 +611,7 @@ export default {
         },
       },
       performans: {
-        series: [91.9],
+        series: [0],
         chartOptions: {
           chart: {
             height: 280,
@@ -613,7 +662,7 @@ export default {
         },
       },
       kayip: {
-        series: [76, 67, 61],
+        series: [0, 0, 0],
         chartOptions: {
           chart: {
             height: 280,
@@ -668,7 +717,7 @@ export default {
       verticalGraph: {
         series: [
           {
-            data: [66.67, 3.17, 2.21, 1.4, 1.09, 0.31, 0.67, 0.29],
+            data: [0, 0, 0, 0, 0, 0, 0, 0],
           },
         ],
         chartOptions: {
@@ -721,19 +770,18 @@ export default {
         },
       },
       monthGraph: {
-
         series: [{
           name: 'OEE',
-          data: [44, 55.55, 57, 56, 61, 58, 63, 60, 66, 88, 99, 78]
+          data: [15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         }, {
           name: 'Kullanılabilirlik',
-          data: [76, 85, 101, 98, 87, 105, 91, 114, 94, 58, 45, 21]
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         }, {
           name: 'Performans',
-          data: [35, 41, 36, 26, 45, 48, 52, 53, 41, 96, 84, 78]
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         }, {
           name: 'Kalite',
-          data: [85, 96, 64, 100, 85, 14, 26, 62, 97, 79, 95, 85]
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         }],
         chartOptions: {
           chart: {
@@ -794,6 +842,11 @@ export default {
     ...mapGetters("signalRStore", ["getCustomer"]),
     ...mapGetters("scadaRaporStore", {
       workList: "getRaporData",
+      vardiyaList: "getVardiyaList",
+    }),
+    ...mapGetters("scadaBildirimStore", {
+      sectionList: "getSection",
+      standList: "getStand"
     }),
   },
   methods: {
@@ -842,9 +895,110 @@ export default {
       }
     }
   },
-  mounted() {
-    this.$store.dispatch("scadaRaporStore/fetchRaporData")
+  async mounted() {
+    await this.$store.dispatch("scadaRaporStore/fetchRaporData")
+    await this.$store.dispatch("scadaRaporStore/fetchScadaVardiya")
+    await this.$store.dispatch("scadaBildirimStore/fetchScada")
+    console.log('this.kalite :>> ', this.kalite.series);
+    console.log('this.workList :>> ', this.workList);
+    this.kalite.series = [this.workList.kalite];
+    this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]
+    this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
+    this.oee.series = [this.workList.oee]
+    this.performans.series = [this.workList.performans]
+    this.verticalGraph.series = [{
+      data: [
+        this.workList.vardiyaYokYuzde,
+        this.workList.hazirlikYuzde,
+        this.workList.yemekMolasiYuzde,
+        this.workList.bobinDegisimiYuzde,
+        this.workList.urunDegisimiYuzde,
+        this.workList.temizlikYuzde,
+        this.workList.bobinKaymasiYuzde,
+        this.workList.kasikMakineArizasi1Yuzde
+      ]
+    }]
+
+    this.monthGraph.series = [
+      {
+        name: 'OEE',
+        data: [
+          this.workList.OEE_ay1,
+          this.workList.OEE_ay2,
+          this.workList.OEE_ay3,
+          this.workList.OEE_ay4,
+          this.workList.OEE_ay5,
+          this.workList.OEE_ay6,
+          this.workList.OEE_ay7,
+          this.workList.OEE_ay8,
+          this.workList.OEE_ay9,
+          this.workList.OEE_ay10,
+          this.workList.OEE_ay11,
+          this.workList.OEE_ay12,]
+      },
+      {
+        name: 'Kullanılabilirlik',
+        data: [
+          this.workList.Kullanilabilirlik_ay1,
+          this.workList.Kullanilabilirlik_ay2,
+          this.workList.Kullanilabilirlik_ay3,
+          this.workList.Kullanilabilirlik_ay4,
+          this.workList.Kullanilabilirlik_ay5,
+          this.workList.Kullanilabilirlik_ay6,
+          this.workList.Kullanilabilirlik_ay7,
+          this.workList.Kullanilabilirlik_ay8,
+          this.workList.Kullanilabilirlik_ay9,
+          this.workList.Kullanilabilirlik_ay10,
+          this.workList.Kullanilabilirlik_ay11,
+          this.workList.Kullanilabilirlik_ay12,
+        ]
+      },
+      {
+        name: 'Performans',
+        data: [
+          this.workList.Performans_ay1,
+          this.workList.Performans_ay2,
+          this.workList.Performans_ay3,
+          this.workList.Performans_ay4,
+          this.workList.Performans_ay5,
+          this.workList.Performans_ay6,
+          this.workList.Performans_ay7,
+          this.workList.Performans_ay8,
+          this.workList.Performans_ay9,
+          this.workList.Performans_ay10,
+          this.workList.Performans_ay11,
+          this.workList.Performans_ay12,
+        ]
+      },
+      {
+        name: 'Kalite',
+        data: [
+          this.workList.Kalite_ay1,
+          this.workList.Kalite_ay2,
+          this.workList.Kalite_ay3,
+          this.workList.Kalite_ay4,
+          this.workList.Kalite_ay5,
+          this.workList.Kalite_ay6,
+          this.workList.Kalite_ay7,
+          this.workList.Kalite_ay8,
+          this.workList.Kalite_ay9,
+          this.workList.Kalite_ay10,
+          this.workList.Kalite_ay11,
+          this.workList.Kalite_ay12,
+        ]
+      },
+    ]
   },
+  watch: {
+    selectedSection(value) {
+      if (value) {
+        this.selectedStand = null
+        this.$store.commit("scadaBildirimStore/resetStand")
+        this.$store.commit("scadaBildirimStore/setStand", value);
+        this.$store.commit("scadaBildirimStore/setSelectedSection", value);
+      }
+    }
+  }
 
 };
 </script>

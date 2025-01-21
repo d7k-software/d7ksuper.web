@@ -192,6 +192,9 @@ export default {
     setSebepKodAd(state, payload) {
       state.sebepKodAd = payload;
     },
+    resetStand(state) {
+      state.stand = [];
+    },
   },
   getters: {
     getFireList: (state) => state.fireList,
