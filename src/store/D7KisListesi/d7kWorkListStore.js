@@ -2,6 +2,8 @@ import fetchAx from "@/axios.js";
 export default {
   namespaced: true,
   state: {
+    asamaList: [],
+    asamaUser: null,
     workList: [],
     project: [],
     customerList: [],
@@ -30,6 +32,12 @@ export default {
     adminStatuList: [],
   },
   mutations: {
+    setAsamaList(state, payload) {
+      state.asamaList = payload;
+    },
+    setAsamaUser(state, payload) {
+      state.asamaUser = payload;
+    },
     setAdminStatuList(state, payload) {
       state.adminStatuList = payload;
     },
@@ -151,6 +159,8 @@ export default {
     },
   },
   getters: {
+    getAsamaList: (state) => state.asamaList,
+    getAsamaUser: (state) => state.asamaUser,
     getSelectedStatu: (state) => state.selectedStatu,
     getAllProject(state) {
       return state.allProject;
@@ -1107,6 +1117,48 @@ export default {
           reject();
         }
       });
+    },
+    async fetchDiscordId({}, payload) {
+      console.log("payload :>> ", payload);
+      let kriterler = {
+        queryKey: "D7KisListesi_Discord_Id_Getir",
+        metin1: payload,
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          // commit("setAllProject", JSON.parse(response.data.data.dataJson));
+          console.log(
+            "JSON.parse(response.data.data.dataJson) :>> ",
+            JSON.parse(response.data.data.dataJson)
+          );
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async fetchAllAsamaList({ state, commit }, payload) {
+      const sqlFriendlyString = state.selectedStatu
+        .map((status) => `'${status}'`)
+        .join(",");
+      let kriterler = {
+        queryKey: "D7kAsamalariGetir",
+        metin1: state.asamaUser,
+        metin2: sqlFriendlyString,
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          // commit("setAllProject", JSON.parse(response.data.data.dataJson));
+          commit("setAsamaList", JSON.parse(response.data.data.dataJson));
+          console.log(
+            "JSON.parse(response.data.data.dataJson) :>> ",
+            JSON.parse(response.data.data.dataJson)
+          );
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
     },
   },
 };

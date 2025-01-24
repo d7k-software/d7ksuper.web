@@ -14,19 +14,19 @@
             </vs-button>
           </div>
           <div class="flex gap-x-1">
-            <vs-button v-if="!isEditable" @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2"
-              type="gradient" icon-pack="feather" icon="icon-list">
-              Listele
-            </vs-button>
             <vs-button v-if="listVisible" @click="isEditable = !isEditable" :color="isEditable ? colorx : '#FA9E00'"
               :gradient-color-secondary="isEditable ? colorx2 : '#D44E4E'" type="gradient" icon-pack="feather"
               icon="icon-list">
               {{ isEditable ? 'Tüm Liste' : 'Seçilenleri Getir' }}
             </vs-button>
+            <vs-button v-if="!isEditable" @click="fetchList" :color="colorx" :gradient-color-secondary="colorx2"
+              type="gradient" icon-pack="feather" icon="icon-list">
+              Listele
+            </vs-button>
           </div>
         </div>
         <div v-if="!isEditable">
-          <div class="flex flex-row gap-x-2">
+          <div class="flex flex-row gap-x-2 w-full justify-end mb-2">
             <vs-button color="dark" size="small" @click="listType = 'A'"
               :type="listType == 'A' ? 'filled' : 'line'">Açık</vs-button>
             <vs-button color="dark" size="small" @click="listType = 'K'"
@@ -268,6 +268,7 @@
       <!-- Proje Ekleme -->
       <div v-if="component == 'project'" :key="'project'" style="min-height: 90vh;" class="vs-con-loading__container"
         id="projectRows">
+
         <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
             :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-if="!addSelectedProject">İş
@@ -313,12 +314,18 @@
               <vs-select-item :key="index" :value="item" :text="item.PROJE_ADI"
                 v-for="item, index in projectNameList" />
             </vs-select> -->
-            <div class="flex flex-row gap-x-2">
+            <div class="flex flex-row gap-x-2 items-end">
+              <vs-button color="danger" size="small" @click="asamaGoster = !asamaGoster">
+                {{ !asamaGoster ? 'Aşama Listesini Görüntüle' : 'Proje Listesini Görüntüle' }}</vs-button>
+              <vs-select autocomplete v-model="asamaUser" :noData="'Veri Yok'" v-if="asamaGoster">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
+                  v-for="item, index in erpUserList" />
+              </vs-select>
               <vs-button color="dark" size="small" @click="selectedStatu = statu.KOD.trim()"
                 v-for="statu, index in statuList" :type="selectedStatu.includes(statu.KOD.trim()) ? 'filled' : 'line'"
                 :key="index">{{ statu.KOD }}</vs-button>
             </div>
-            <table class="w-full tableProjectList">
+            <table class="w-full tableProjectList" v-if="!asamaGoster">
               <colgroup>
                 <col style="width: 150px;">
                 <col style="width: 200px;">
@@ -444,7 +451,113 @@
                 </td>
               </tr>
             </table>
+            <table class="w-full tableProjectList" v-else>
+              <colgroup>
+                <col style="width: 150px;">
+                <col style="width: 200px;">
+                <col style="width: 200px;">
+                <col style="min-width: 350px;">
+                <col style="width: 150px;">
+                <col style="width: 150px;">
+                <col style="width: min-content;">
+                <col style="width: auto;">
+                <col style="width: auto;">
+              </colgroup>
+              <tr>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.EVRAKNO" :noData="'Veri Yok'"
+                    placeholder="Evrak No Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.EVRAKNO))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.MUSTERIKODU_AD" :noData="'Veri Yok'"
+                    placeholder="Müşteri Adı Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.MUSTERIKODU_AD))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.PROJE_ADI" :noData="'Veri Yok'"
+                    placeholder="Proje Adı Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.PROJE_ADI))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-input class="w-full" placeholder="Açıklama Ara" v-model="asamaFilter.ASAMA_TANIMI" />
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.ASAMA_DURUMU" :noData="'Veri Yok'"
+                    placeholder="Proje Sorumlusu Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.ASAMA_DURUMU))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.ATANAN_KISI" :noData="'Veri Yok'"
+                    placeholder="Proje Durumu Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.ATANAN_KISI))]" />
+                  </vs-select>
+                </td>
+                <td>
+                  <vs-select autocomplete class="w-full" v-model="asamaFilter.TAHMINI_SURE" :noData="'Veri Yok'"
+                    placeholder="Talep Eden Kişi Filtrele" multiple>
+                    <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
+                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.TAHMINI_SURE))]" />
+                  </vs-select>
+                </td>
+                <td style="align-content: start;">
+                  <datepicker class=" datePick" placeholder="Tarih Seçin" :language="tr" monday-first
+                    :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" position="right">
+                  </datepicker>
+                </td>
+                <td></td>
 
+              </tr>
+              <tr>
+                <th>
+                  Evrak No
+                </th>
+                <th>
+                  Muşeri Adı
+                </th>
+                <th>
+                  Proje Adı
+                </th>
+                <th>
+                  Aşama Tanımı
+                </th>
+                <th>
+                  Aşama Durumu
+                </th>
+                <th>
+                  Atanan Kişi
+                </th>
+                <th>
+                  Tahmini Süre
+                </th>
+                <th>
+                  Atama Tarihi
+                </th>
+                <th>
+                  iş <br>
+                  Ekle
+                </th>
+              </tr>
+              <tr v-for="asama, index in asamaList" :key="index">
+                <td>{{ asama.EVRAKNO }}</td>
+                <td>{{ asama.MUSTERIKODU_AD }}</td>
+                <td>{{ asama.PROJE_ADI }}</td>
+                <td>{{ asama.ASAMA_TANIMI }}</td>
+                <td>{{ asama.ASAMA_DURUMU }}</td>
+                <td>{{ asama.ATANAN_KISI }}</td>
+                <td>{{ asama.TAHMINI_SURE }}</td>
+                <td>{{ asama.ATAMA_TARIHI }}</td>
+              </tr>
+            </table>
 
           </div>
         </div>
@@ -990,7 +1103,7 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
-import d7kWorkListStore from "../../store/D7KisListesi/d7kWorkListStore";
+
 
 export default {
   props: ["url", "comp"],
@@ -1054,6 +1167,7 @@ export default {
   },
   data() {
     return {
+      asamaGoster: false,
       scale: 1, // Başlangıç ölçeği
       zoomCount: 0, // Yakınlaştırma sayacı
       filePath: null,
@@ -1070,6 +1184,16 @@ export default {
         PROJE_DURUMU: [],
         PROJE_ACIKLAMASI: ""
       },
+      asamaFilter: {
+        EVRAKNO: [],
+        MUSTERIKODU_AD: [],
+        PROJE_ADI: [],
+        ASAMA_TANIMI: [],
+        ASAMA_DURUMU: [],
+        ATANAN_KISI: [],
+        TAHMINI_SURE: [],
+        ATAMA_TARIHI: ""
+      },
       fileUrl: null,
       fileType: null,
       selectedFile: null,
@@ -1080,7 +1204,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: false,
+      listVisible: true,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1228,7 +1352,12 @@ export default {
       }
     },
     async refreshList() {
-      await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
+
+      if (this.asamaGoster) {
+        await this.$store.dispatch("d7kWorkListStore/fetchAllAsamaList")
+      } else {
+        await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
+      }
     },
     saveNormalUpdateWork() { },
     getClassForStatus(status) {
@@ -1702,6 +1831,7 @@ export default {
     await this.$store.dispatch("signalRStore/startUploadHub");
     await this.$store.dispatch("signalRStore/listenUpload");
     await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
+    this.asamaUser = this.myUser.erpUserName
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
@@ -1721,7 +1851,12 @@ export default {
       dokumanlar: "getDokumanlar",
       allProjectList: "getAllProject",
       filteredAllProject: "getFilteredAllProject",
-      adminStatuList: "getAdminStatuList"
+      adminStatuList: "getAdminStatuList",
+      asamaList: "getAsamaList"
+    }),
+
+    ...mapGetters("signalRStore", {
+      myUser: "getMyUser",
     }),
 
     dataSource() {
@@ -1745,6 +1880,19 @@ export default {
         );
       },
     },
+    asamaUser: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getAsamaUser"
+        ];
+      },
+      set(newValue) {
+        this.$store.commit(
+          "d7kWorkListStore/setAsamaUser",
+          newValue
+        );
+      },
+    },
     listType: {
       get() {
         return this.$store.getters[
@@ -1760,6 +1908,16 @@ export default {
     },
   },
   watch: {
+    asamaGoster(value) {
+      if (value) {
+        this.$store.dispatch('d7kWorkListStore/fetchAllAsamaList')
+      }
+    },
+    component(value) {
+      if (value == 'add') {
+        this.$store.dispatch("d7kWorkListStore/fetchDiscordId", this.myUser.email)
+      }
+    },
     fileUploadPopUp(value) {
       if (!value) {
         this.fileIndex = 0
