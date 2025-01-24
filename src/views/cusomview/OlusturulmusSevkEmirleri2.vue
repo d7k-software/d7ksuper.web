@@ -5,21 +5,44 @@
         <vs-input
           class="w-full"
           label="Evrak No"
+          style="color: red"
           disabled
           v-model="seciliSevkEmri.EVRAKNO"
         />
       </div>
-      <div class="vx-col w-full lg:w-2/12">
+      <div class="vx-col w-full lg:w-1/12">
         <vs-input
           class="w-full"
           label="Tarih"
+          style="color: red"
           disabled
           v-model="seciliSevkEmri.TARIH"
         />
       </div>
-
+      <div class="vx-col w-full lg:w-1/12 mt-6">
+        <vs-button
+          :disabled="seciliSevkEmri.EVRAKNO == ''"
+          class="w-full mt-2"
+          color="danger"
+          @click="evrakSil()"
+          icon-pack="feather"
+          icon="icon-trash"
+          >Evrak Sil
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-1/12 mt-6">
+        <vs-button
+          :disabled="seciliSevkEmri.EVRAKNO == ''"
+          class="w-full mt-2"
+          color="success"
+          @click="kaydet()"
+          icon-pack="feather"
+          icon="icon-save"
+          >Kaydet
+        </vs-button>
+      </div>
       <div class="vx-col w-full lg:w-4/12"></div>
-      <div class="vx-col w-full lg:w-2/12 mt-6">
+      <div class="vx-col w-full lg:w-1/12 mt-6">
         <vs-button
           class="w-full"
           color="danger"
@@ -44,7 +67,7 @@
         <vs-input
           class="w-full"
           label="Açıklama"
-          disabled
+          style="color: red"
           v-model="seciliSevkEmri.ACIKLAMA"
         />
       </div>
@@ -52,6 +75,7 @@
         <vs-input
           class="w-full"
           label="Oluşturan"
+          style="color: red"
           disabled
           v-model="seciliSevkEmri.OLUSTURAN"
         />
@@ -65,7 +89,7 @@
           :word-wrap-enabled="true"
           :show-borders="true"
           :show-row-lines="true"
-          :row-alternation-enabled="true"
+          :row-alternation-enabled="false"
           :allow-column-reordering="true"
           :allow-column-resizing="true"
           :column-auto-width="true"
@@ -80,7 +104,12 @@
           <DxHeaderFilter :visible="true" />
           <DxGrouping :auto-expand-all="false" />
 
-          <DxEditing :allow-adding="false" mode="widget" />
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+          />
           <DxColumn
             :width="180"
             data-field="KOD"
@@ -95,6 +124,8 @@
             alignment="right"
             format="#,##0.###"
             dataType="number"
+            :allow-editing="true"
+            cssClass="ColumnsAutomatic"
           />
           <DxColumn
             :width="180"
@@ -123,6 +154,7 @@
                     type="filled"
                     icon-pack="feather"
                     icon="icon-trash"
+                    @click="satirSil(data.data)"
                   ></vs-button>
                 </vx-tooltip>
               </div>
@@ -331,6 +363,156 @@ export default {
     //this.selectList();
   },
   methods: {
+    async kaydet() {
+      var sendSatirlar = this.dataSourceRows.store()._array;
+      var req = [];
+      if (sendSatirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Emri Boş Kaydedilemez..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.loading();
+      sendSatirlar.forEach((or) => {
+        const reqItem = {
+          ACIKKAPALI: "A",
+          ARTNO: or.ARTNO,
+          STOK00_KOD: or.KOD,
+          SF_MIKTAR: or.SF_MIKTAR,
+          TRNUM: or.TRNUM,
+        };
+        req.push(reqItem);
+      });
+
+      var jsonmodel = {
+        TARIH: this.seciliSevkEmri.TARIH,
+        ACIKLAMA: this.seciliSevkEmri.ACIKLAMA,
+        EVRAKNO: this.seciliSevkEmri.EVRAKNO,
+        OLUSTURAN: this.seciliSevkEmri.OLUSTURAN,
+        satirlar: req,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "SevkEmri2Olustur",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı.",
+              color: "success",
+              position: "top-center",
+            });
+            await this.selectedSevk(this.seciliSevkEmri);
+            this.$vs.loading.close();
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async evrakSil() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var JsonParams = {
+            ModulName: "ZU_SEVK00",
+            DocNo: this.seciliSevkEmri.EVRAKNO,
+          };
+          var jsonconvert = JSON.stringify(JsonParams);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil",
+          };
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+                await this.temizle();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    async satirSil(satir) {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Sevk Satırını`,
+        text: "Satırı Silmek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.dataSourceRows
+            .store()
+            .remove(satir.ID)
+            .then(() => this.dataSourceRows.reload());
+        },
+      });
+    },
     async selectedSevk(satir) {
       this.dataSourceRows = new DataSource({
         store: new ArrayStore({
@@ -432,4 +614,8 @@ export default {
 };
 </script>
 
-<style></style>
+<style>
+.ColumnsAutomatic {
+  background-color: #f8f8ff;
+}
+</style>
