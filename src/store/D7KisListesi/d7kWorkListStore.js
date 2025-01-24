@@ -19,6 +19,14 @@ export default {
     dokumanlar: {},
     fileUrl: [],
     allProject: [],
+    asamaEvrakNo: [],
+    asamaMusteriAdi: [],
+    asamaProjeAdi: [],
+    asamaTanimi: [],
+    asamaDurumu: [],
+    asamaAtananKisi: [],
+    asamaTahminSure: [],
+    asamaAtamaTarihi: [],
     EVRAKNO: [],
     MUSTERIKODU_AD: [],
     PROJE_ADI: [],
@@ -32,6 +40,17 @@ export default {
     adminStatuList: [],
   },
   mutations: {
+    updateAsamaFilter(state, payload) {
+      console.log("payload :>> ", payload);
+      state.asamaEvrakNo = payload.EVRAKNO || "";
+      state.asamaMusteriAdi = payload.MUSTERIKODU_AD || "";
+      state.asamaProjeAdi = payload.PROJE_ADI || "";
+      state.asamaTanimi = payload.ASAMA_TANIMI || "";
+      state.asamaDurumu = payload.ASAMA_DURUMU || "";
+      state.asamaAtananKisi = payload.ATANAN_KISI || "";
+      state.asamaTahminSure = payload.TAHMINI_SURE;
+      state.asamaAtamaTarihi = payload.ATAMA_TARIHI;
+    },
     setAsamaList(state, payload) {
       state.asamaList = payload;
     },
@@ -160,6 +179,52 @@ export default {
   },
   getters: {
     getAsamaList: (state) => state.asamaList,
+    getFilteredAsamaList() {
+      return state.asamaList.filter((asama) => {
+        // Filtrelerin dizileri
+        const filters = {
+          EVRAKNO: state.asamaEvrakNo.map((item) => item.toLowerCase()),
+          MUSTERIKODU_AD: state.asamaMusteriAdi.map((item) =>
+            item.toLowerCase()
+          ),
+          PROJE_ADI: state.asamaProjeAdi.map((item) => item.toLowerCase()),
+          ASAMA_DURUMU: state.asamaDurumu.map((item) => item.toLowerCase()),
+          ATANAN_KISI: state.asamaAtananKisi.map((item) => item.toLowerCase()),
+          TAHMINI_SURE: (state.asamaTahminSure || "").toLowerCase(),
+          ATAMA_TARIH: state.asamaAtamaTarihi.map((item) => item.toLowerCase()),
+          ASAMA_TANIMI: state.asamaTanimi.map((item) => item.toLowerCase()),
+        };
+
+        // Filtrelerin her elemanıyla projeyi kontrol et
+        return (
+          (filters.EVRAKNO.length === 0 ||
+            filters.EVRAKNO.some((filter) =>
+              asama.EVRAKNO.toLowerCase().includes(filter)
+            )) &&
+          (filters.MUSTERIKODU_AD.length === 0 ||
+            filters.MUSTERIKODU_AD.some((filter) =>
+              asama.MUSTERIKODU_AD.toLowerCase().includes(filter)
+            )) &&
+          (filters.PROJE_ADI.length === 0 ||
+            filters.PROJE_ADI.some((filter) =>
+              asama.PROJE_ADI.toLowerCase().includes(filter)
+            )) &&
+          (filters.ASAMA_DURUMU.length === 0 ||
+            filters.ASAMA_DURUMU.some((filter) =>
+              asama.ASAMA_DURUMU.toLowerCase().includes(filter)
+            )) &&
+          (filters.ATANAN_KISI.length === 0 ||
+            filters.ATANAN_KISI.some((filter) =>
+              asama.ATANAN_KISI.toLowerCase().includes(filter)
+            )) &&
+          (filters.TAHMINI_SURE.length === 0 ||
+            filters.TAHMINI_SURE.some((filter) =>
+              asama.TAHMINI_SURE.toLowerCase().includes(filter)
+            )) &&
+          asama.ASAMA_TANIMI.toLowerCase().includes(filters.ASAMA_TANIMI)
+        );
+      });
+    },
     getAsamaUser: (state) => state.asamaUser,
     getSelectedStatu: (state) => state.selectedStatu,
     getAllProject(state) {

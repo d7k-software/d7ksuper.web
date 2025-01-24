@@ -468,21 +468,21 @@
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.EVRAKNO" :noData="'Veri Yok'"
                     placeholder="Evrak No Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.EVRAKNO))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.EVRAKNO))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.MUSTERIKODU_AD" :noData="'Veri Yok'"
                     placeholder="Müşteri Adı Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.MUSTERIKODU_AD))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.MUSTERIKODU_AD))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.PROJE_ADI" :noData="'Veri Yok'"
                     placeholder="Proje Adı Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.PROJE_ADI))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.PROJE_ADI))]" />
                   </vs-select>
                 </td>
                 <td>
@@ -492,21 +492,21 @@
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.ASAMA_DURUMU" :noData="'Veri Yok'"
                     placeholder="Proje Sorumlusu Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.ASAMA_DURUMU))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.ASAMA_DURUMU))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.ATANAN_KISI" :noData="'Veri Yok'"
                     placeholder="Proje Durumu Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.ATANAN_KISI))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.ATANAN_KISI))]" />
                   </vs-select>
                 </td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.TAHMINI_SURE" :noData="'Veri Yok'"
                     placeholder="Talep Eden Kişi Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
-                      v-for="evrakNo, index in [...new Set(filteredAllProject.map(evrak => evrak.TAHMINI_SURE))]" />
+                      v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.TAHMINI_SURE))]" />
                   </vs-select>
                 </td>
                 <td style="align-content: start;">
@@ -1956,6 +1956,13 @@ export default {
     filterProject: {
       handler(newValue) {
         this.$store.commit("d7kWorkListStore/updateFilterProject", newValue);
+      },
+      deep: true, // Derin izleme aktif
+    },
+    asamaFilter: {
+      handler(newValue) {
+        console.log('newValue :>> ', newValue);
+        this.$store.commit("d7kWorkListStore/updateAsamaFilter", newValue);
       },
       deep: true, // Derin izleme aktif
     },
