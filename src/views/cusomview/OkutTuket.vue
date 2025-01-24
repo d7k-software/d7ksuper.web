@@ -1085,13 +1085,13 @@
                 :width="120"
                 data-field="URT_TARIH"
                 caption="Üretim Tarih"
-                :allow-editing="true"
+                :allow-editing="false"
               ></DxColumn>
               <DxColumn
                 :width="120"
                 data-field="SKT_TARIH"
                 caption="SKT Tarih"
-                :allow-editing="true"
+                :allow-editing="false"
               ></DxColumn>
               <DxColumn
                 :width="130"
