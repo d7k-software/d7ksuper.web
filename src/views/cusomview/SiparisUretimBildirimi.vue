@@ -76,7 +76,7 @@
               icon="icon-list"
               icon-pack="feather"
               class="w-full"
-              style="margin-top: 19px; padding: 15px"
+              style="margin-top: 30px; padding: 15px"
               @click="sipGetir()"
             ></vs-button>
           </div>
@@ -166,7 +166,7 @@
           :allow-column-resizing="true"
           :selected-row-keys="selectedItemKeys"
           @selection-changed="selectionChanged"
-          height="550"
+          height="67vh"
           @cell-prepared="onCellPrepared"
           @context-menu-preparing="onContextMenuPreparing"
         >
@@ -710,11 +710,10 @@
                 <vs-select-item
                   :key="index"
                   :value="item"
-                  :text="
-                    item.KOD +
-                    ' | ' +
-                    item.AD +
-                    ' - ' +
+                  :text="item.KOD + ' | ' + item.AD"
+                  v-for="(item, index) in alternatifKodlar"
+                />
+                <!-- +' - ' +
                     ' | Sip Miktarı: ' +
                     item.SF_MIKTAR +
                     ' | Urt Miktari: ' +
@@ -722,10 +721,7 @@
                     ' | Urt Bakiye: ' +
                     item.URETIMBAKIYE +
                     ' | Birim: ' +
-                    item.IUNIT
-                  "
-                  v-for="(item, index) in alternatifKodlar"
-                />
+                    item.IUNIT -->
               </vs-select>
             </div>
           </div>
@@ -1302,10 +1298,15 @@ export default {
         notify("Satır bulunamadı..!", "error", 2000);
         return;
       }
-      this.$vs.loading();
-      var etiket = await this.etiketGetir("KoliEtiketi");
-      var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
 
+      var etiket = await this.etiketGetir("KoliEtiketi");
+
+      if (etiket == null) {
+        notify("Etiket bulunamadı..!", "error", 2000);
+        return;
+      }
+      var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
+      this.$vs.loading();
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         this.zplGetir(etiketLabel);
       } else if (
@@ -1578,6 +1579,12 @@ export default {
         notify("Toplam Miktar Kontrol Ediniz..", "error", 2000);
         return;
       }
+      var varyant = "";
+      if (this.selectedRow.KOD.trim() != this.alternatifKod.KOD.trim()) {
+        if (this.selectedRow.SF_VRI_VR_R3 != undefined) {
+          varyant = this.selectedRow.SF_VRI_VR_R3;
+        }
+      }
 
       var jsonmodel = {
         EVRAKNO: this.selectedRow.EVRAKNO,
@@ -1591,7 +1598,7 @@ export default {
         IMALATAMBCODE: this.imalatDepo.KOD,
         ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
         VARDIYA: this.seciliVardiya,
-        SF_VRI_VR_R3: this.selectedRow.SF_VRI_VR_R3,
+        SF_VRI_VR_R3: varyant,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1704,7 +1711,12 @@ export default {
       var axiosPromises = [];
 
       for (var i = 0; i < satirlar.length; i++) {
-        var etiket = await this.etiketGetir("GetStok20T");
+        if (satirlar[i].Etiket != undefined && satirlar[i].Etiket != "") {
+          var etiket = await this.etiketGetir(satirlar[i].Etiket);
+        } else {
+          var etiket = await this.etiketGetir("GetStok20T");
+        }
+
         var etiketLabel = await this.etiketiDuzenle(
           etiket.labelData,
           satirlar[i]
@@ -1819,6 +1831,12 @@ export default {
         notify("Ürün Seçimi Boş Olamaz..!", "error", 2000);
         return;
       }
+      var varyant = "";
+      if (this.selectedRow.KOD.trim() != this.alternatifKod.KOD.trim()) {
+        if (this.selectedRow.SF_VRI_VR_R3 != undefined) {
+          varyant = this.selectedRow.SF_VRI_VR_R3;
+        }
+      }
 
       var jsonmodel = {
         EVRAKNO: this.selectedRow.EVRAKNO,
@@ -1832,7 +1850,7 @@ export default {
         IMALATAMBCODE: this.imalatDepo.KOD,
         ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
         VARDIYA: this.seciliVardiya,
-        SF_VRI_VR_R3: this.selectedRow.SF_VRI_VR_R3,
+        SF_VRI_VR_R3: varyant,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -2629,6 +2647,39 @@ export default {
         etiket = etiket.replaceAll("@MusteriAd01", "");
         etiket = etiket.replaceAll("@MusteriAd02", "");
       }
+
+      if (satir.FasonTedarikci != undefined) {
+        if (satir.FasonTedarikci.length > 50) {
+          var ilk = satir.FasonTedarikci.substring(0, 50);
+          var ikinci = satir.FasonTedarikci.substring(50);
+          etiket = etiket.replaceAll(
+            "@FasonTedarikci1",
+            ilk == undefined ? "" : ilk
+          );
+          etiket = etiket.replaceAll(
+            "@FasonTedarikci2",
+            ikinci == undefined ? "" : ikinci
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@FasonTedarikci1",
+            satir.MusteriAd == undefined ? "" : satir.MusteriAd
+          );
+          etiket = etiket.replaceAll("@FasonTedarikci2", "");
+        }
+      } else {
+        etiket = etiket.replaceAll("@FasonTedarikci1", "");
+        etiket = etiket.replaceAll("@FasonTedarikci2", "");
+      }
+
+      etiket = etiket.replaceAll(
+        "@FasonEvrakNo",
+        satir.FasonEvrakNo == undefined ? "" : satir.FasonEvrakNo
+      );
+      etiket = etiket.replaceAll(
+        "@FasonSipiAlan",
+        satir.FasonSipiAlan == undefined ? "" : satir.FasonSipiAlan
+      );
 
       etiket = etiket.replaceAll(
         "@MusteriSipNo",

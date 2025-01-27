@@ -1,62 +1,129 @@
 <template>
   <li :class="{ activeChild: tab.active }" class="vs-tabs--li" ref="satirim">
     <a href="javascript:void(0)" :class="{ disabled: !tab.checked }">
-      <div class="wizard-icon-circle md" role="tab" :tabindex="tab.checked ? 0 : ''" :id="`step-${tab.tabId}`"
-        :aria-controls="tab.tabId" :aria-disabled="tab.active" :aria-selected="tab.active" :class="{
+      <div
+        class="wizard-icon-circle md"
+        role="tab"
+        :tabindex="tab.checked ? 0 : ''"
+        :id="`step-${tab.tabId}`"
+        :aria-controls="tab.tabId"
+        :aria-disabled="tab.active"
+        :aria-selected="tab.active"
+        :class="{
           checked: tab.checked,
           square_shape: isStepSquare,
           tab_shape: isTabShape,
-        }" :style="[
+        }"
+        :style="[
           tab.checked ? stepCheckedStyle : {},
           tab.validationError ? errorStyle : {},
-        ]">
+        ]"
+      >
         <transition :name="transition" mode="out-in">
-          <div v-if="tab.active" id="ttt" class="wizard-icon-container"
-            :class="{ square_shape: isStepSquare, tab_shape: isTabShape }" :style="[
+          <div
+            v-if="tab.active"
+            id="ttt"
+            class="wizard-icon-container"
+            :class="{ square_shape: isStepSquare, tab_shape: isTabShape }"
+            :style="[
               tab.active ? iconActiveStyle : {},
               tab.validationError ? errorStyle : {},
-            ]">
-            <slot name="active-step" style="background-color: transparent !important">
+            ]"
+          >
+            <slot
+              name="active-step"
+              style="background-color: transparent !important"
+            >
               <slot name="title">
                 <span :style="aktifSitil">{{ tab.title }}</span>
-                <vs-dropdown vs-trigger-click v-if="$platformSettings('COMPONENTTAB')">
-                  <vs-icon icon-pack="feather" icon="icon-align-justify" color="primary" size="25px"
-                    style="margin-right: 10px"></vs-icon>
+                <vs-dropdown
+                  vs-trigger-click
+                  v-if="$platformSettings('COMPONENTTAB')"
+                >
+                  <vs-icon
+                    icon-pack="feather"
+                    icon="icon-align-justify"
+                    color="primary"
+                    size="25px"
+                    style="margin-right: 10px"
+                  ></vs-icon>
 
                   <vs-dropdown-menu style="width: 220px">
-                    <vs-dropdown-item @click="EvrakGoruntule('')">Önceki Evrakları Görüntüle</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakGoruntule('')"
+                      >Önceki Evrakları Görüntüle</vs-dropdown-item
+                    >
                     <vs-divider style="margin: 0; padding: 0" />
-                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)">Form ve Komutlar</vs-dropdown-item>
+                    <vs-dropdown-item @click="EvrakYazdir(tab.icon)"
+                      >Form ve Komutlar</vs-dropdown-item
+                    >
                     <vs-divider style="margin: 0; padding: 0" />
 
-                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)">Grid Ayarlarını
-                      Temizle</vs-dropdown-item>
+                    <vs-dropdown-item @click="GridAyarlariniTemizle(tab.icon)"
+                      >Grid Ayarlarını Temizle</vs-dropdown-item
+                    >
 
-                    <vs-dropdown-item @click="DinamikTabloDuzenle(tab.icon)" v-if="oturumSahibi.isDemo == true">Tablo
-                      Ayarları Düzenle</vs-dropdown-item>
+                    <vs-dropdown-item
+                      @click="DinamikTabloDuzenle(tab.icon)"
+                      v-if="oturumSahibi.isDemo == true"
+                      >Tablo Ayarları Düzenle</vs-dropdown-item
+                    >
                   </vs-dropdown-menu>
                 </vs-dropdown>
 
-                <etiket-secme-popup class="holamundo" title="Yazıcı Formları" :compKey="tab.icon" :veriler="etiketler"
-                  :active.sync="aktifPopupAc" />
+                <etiket-secme-popup
+                  class="holamundo"
+                  title="Yazıcı Formları"
+                  :compKey="tab.icon"
+                  :veriler="etiketler"
+                  :active.sync="aktifPopupAc"
+                />
 
-                <onceki-evrak-popup class="holamundo" title="Önceki Evrakları Görüntüle" :compKey="tab.icon"
-                  :veriler="evraklar" :active.sync="oncekiEvrakPopup" />
+                <onceki-evrak-popup
+                  class="holamundo"
+                  title="Önceki Evrakları Görüntüle"
+                  :compKey="tab.icon"
+                  :veriler="evraklar"
+                  :active.sync="oncekiEvrakPopup"
+                />
 
-                <stok-kodu-detay class="holamundo" title="Stok Detay" :compKey="tab.icon"
-                  :active.sync="stokKoduDetayPopup" />
+                <stok-kodu-detay
+                  class="holamundo"
+                  title="Stok Detay"
+                  :compKey="tab.icon"
+                  :active.sync="stokKoduDetayPopup"
+                />
 
-                <depo-mevcutlari-detayli class="holamundo" title="Detaylı Depo Mevcutları" :compKey="tab.icon"
-                  :active.sync="depoMevcutlariPopup" />
-                <stok-hareketleri-detayli class="holamundo" title="Stok Hareketleri Raporu" :compKey="tab.icon"
-                  :active.sync="stokHareketleriPopup" />
-                <alis-hareketleri-detay class="holamundo" title="Alış Hareketleri Raporu" :compKey="tab.icon"
-                  :active.sync="alisHareketleriPopup" />
-                <satis-hareketleri-detay class="holamundo" title="Satış Hareketleri Raporu" :compKey="tab.icon"
-                  :active.sync="satisHareketleriPopup" />
+                <depo-mevcutlari-detayli
+                  class="holamundo"
+                  title="Detaylı Depo Mevcutları"
+                  :compKey="tab.icon"
+                  :active.sync="depoMevcutlariPopup"
+                />
+                <stok-hareketleri-detayli
+                  class="holamundo"
+                  title="Stok Hareketleri Raporu"
+                  :compKey="tab.icon"
+                  :active.sync="stokHareketleriPopup"
+                />
+                <alis-hareketleri-detay
+                  class="holamundo"
+                  title="Alış Hareketleri Raporu"
+                  :compKey="tab.icon"
+                  :active.sync="alisHareketleriPopup"
+                />
+                <satis-hareketleri-detay
+                  class="holamundo"
+                  title="Satış Hareketleri Raporu"
+                  :compKey="tab.icon"
+                  :active.sync="satisHareketleriPopup"
+                />
 
-                <stok-karti-duzenle-popup class="holamundo" title="Stok Detay" :compKey="tab.icon"
-                  :active.sync="stokKartiDuzenlePopup" />
+                <stok-karti-duzenle-popup
+                  class="holamundo"
+                  title="Stok Detay"
+                  :compKey="tab.icon"
+                  :active.sync="stokKartiDuzenlePopup"
+                />
                 <!-- TODO -->
               </slot>
             </slot>
@@ -64,18 +131,28 @@
           </div>
 
           <slot v-if="!tab.active">
-            <span v-if="!tab.active" style="
+            <span
+              v-if="!tab.active"
+              style="
                 color: #626262;
                 font-size: 1rem;
                 font-weight: 500;
                 margin: auto;
-              ">{{ tab.title }}</span>
+              "
+              >{{ tab.title }}</span
+            >
           </slot>
         </transition>
-        <vs-popup class="fullscreen" title="Evrak Satırları" :active.sync="detayPopup">
+        <vs-popup
+          class="fullscreen"
+          title="Evrak Satırları"
+          :active.sync="detayPopup"
+        >
           <div class="vx-row" style="margin-top: 20px">
             <div class="vx-col w-full lg:w-3/12">
-              <vs-button @click="TumTabloAyarlariniSil()" color="danger">Müşteri Tüm Ayarlarını Sıfırla</vs-button>
+              <vs-button @click="TumTabloAyarlariniSil()" color="danger"
+                >Müşteri Tüm Ayarlarını Sıfırla</vs-button
+              >
             </div>
             <div class="vx-col w-full lg:w-7/12"></div>
             <div class="vx-col w-full lg:w-2/12">
@@ -84,22 +161,40 @@
           </div>
           <div class="vx-row">
             <div class="vx-col w-full lg:w-6/12">
-              <AceEditor style="margin-left: 10px; margin-top: 1%; font-size: 15px" v-model="userSettingText"
-                height="600px" width="98%" lang="html" :theme="themeSelect" :options="{
+              <AceEditor
+                style="margin-left: 10px; margin-top: 1%; font-size: 15px"
+                v-model="userSettingText"
+                height="600px"
+                width="98%"
+                lang="html"
+                :theme="themeSelect"
+                :options="{
                   tabSize: 4,
                   showPrintMargin: false,
                   wrap: true,
-                }" />
+                }"
+              />
             </div>
             <div class="vx-col w-full lg:w-6/12">
-              <vue-json-pretty v-model="userSettingJson" :deep="4" :show-double-quotes="true" :show-line="true"
-                :show-line-number="true" :editable="true" editable-trigger="click" />
+              <vue-json-pretty
+                v-model="userSettingJson"
+                :deep="4"
+                :show-double-quotes="true"
+                :show-line="true"
+                :show-line-number="true"
+                :editable="true"
+                editable-trigger="click"
+              />
             </div>
           </div>
         </vs-popup>
       </div>
     </a>
-    <grup-kodlari-duzenle class="holamundo" title="Grup Kodları Düzenle" :active.sync="grupKodlariDuzenle" />
+    <grup-kodlari-duzenle
+      class="holamundo"
+      title="Grup Kodları Düzenle"
+      :active.sync="grupKodlariDuzenle"
+    />
   </li>
 </template>
 <script>
@@ -142,7 +237,7 @@ export default {
   props: {
     tab: {
       type: Object,
-      default: () => { },
+      default: () => {},
     },
     transition: {
       type: String,
@@ -265,7 +360,7 @@ export default {
 
           await services.get(
             `Component/AllUserSettingsRemove?componentKey=${this.sendComponentKey}&customerId=` +
-            uData.companies[0].customerId,
+              uData.companies[0].customerId,
             this
           );
 
@@ -402,9 +497,17 @@ export default {
           evrakBilgileri[i].satirSorgu = dataModel.satirSorgu;
           evrakBilgileri[i].evrakEtiket = dataModel.evrakEtiket;
           evrakBilgileri[i].satirEtiket = dataModel.satirEtiket;
+          if (
+            evrakBilgileri[i].Etiket != undefined &&
+            evrakBilgileri[i].Etiket != ""
+          ) {
+            evrakBilgileri[i].satirEtiket = evrakBilgileri[i].Etiket;
+          }
         }
         this.evraklar = evrakBilgileri;
         this.oncekiEvrakPopup = true;
+        //console.log("EVRAKLAR");
+        //console.log(this.evraklar);
         return;
       }
 
@@ -418,6 +521,7 @@ export default {
       // Bu kısımda Otomatik yazdırma mı manuel mi kontrol ediyorum
       // Pasif ise popup açıp bırakıyorum
       // aktif ise devam edicem emitter ile model tetiklemeye
+
       if (dataModel.kontrol == "aktif") {
         if (this.evraklar.length > 0) {
           this.oncekiEvrakPopup = true;
@@ -475,7 +579,7 @@ export default {
       return sorguSonucu;
     },
   },
-  mounted() { },
+  mounted() {},
   computed: {
     stylex() {
       return {
