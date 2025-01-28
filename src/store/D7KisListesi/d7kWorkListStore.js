@@ -1,4 +1,5 @@
 import fetchAx from "@/axios.js";
+import moment from "moment";
 export default {
   namespaced: true,
   state: {
@@ -22,26 +23,36 @@ export default {
     asamaEvrakNo: [],
     asamaMusteriAdi: [],
     asamaProjeAdi: [],
-    asamaTanimi: [],
+    asamaTanimi: "",
     asamaDurumu: [],
     asamaAtananKisi: [],
     asamaTahminSure: [],
-    asamaAtamaTarihi: [],
+    asamaAtamaTarihi: "",
     EVRAKNO: [],
     MUSTERIKODU_AD: [],
     PROJE_ADI: [],
     PROJE_SORUMLUSU: [],
     TALEP_EDEN_KISI: [],
     PROJE_DURUMU: [],
-    TARIH: [],
+    TARIH: "",
     PROJE_ACIKLAMASI: "",
     listType: "A",
     selectedStatu: ["PLANLANDI", "BASLADI", "TEST EDILIYOR"],
     adminStatuList: [],
+    filteredAsamaList: [],
   },
   mutations: {
+    resetSelectedStatu(state, payload) {
+      state.selectedStatu = ["PLANLANDI", "BASLADI", "TEST EDILIYOR"];
+    },
+    setFilterAsamaList(state, payload) {
+      // state.filteredAsamaList = payload;
+      state.filteredAsamaList = payload.map((item, index) => ({
+        ...item,
+        SIRANO: index,
+      }));
+    },
     updateAsamaFilter(state, payload) {
-      console.log("payload :>> ", payload);
       state.asamaEvrakNo = payload.EVRAKNO || "";
       state.asamaMusteriAdi = payload.MUSTERIKODU_AD || "";
       state.asamaProjeAdi = payload.PROJE_ADI || "";
@@ -49,10 +60,62 @@ export default {
       state.asamaDurumu = payload.ASAMA_DURUMU || "";
       state.asamaAtananKisi = payload.ATANAN_KISI || "";
       state.asamaTahminSure = payload.TAHMINI_SURE;
-      state.asamaAtamaTarihi = payload.ATAMA_TARIHI;
+      state.asamaAtamaTarihi =
+        payload.ATAMA_TARIHI !== ""
+          ? moment(payload.ATAMA_TARIHI).format("DD/MM/YYYY")
+          : "";
+
+      state.filteredAsamaList = state.asamaList.filter((asama) => {
+        // Filtrelerin dizileri
+        const filters = {
+          EVRAKNO: state.asamaEvrakNo.map((item) => item.toLowerCase()),
+          MUSTERIKODU_AD: state.asamaMusteriAdi.map((item) =>
+            item.toLowerCase()
+          ),
+          PROJE_ADI: state.asamaProjeAdi.map((item) => item.toLowerCase()),
+          ASAMA_DURUMU: state.asamaDurumu.map((item) => item.toLowerCase()),
+          ATANAN_KISI: state.asamaAtananKisi.map((item) => item.toLowerCase()),
+          TAHMINI_SURE: state.asamaTahminSure.map((item) => item.toLowerCase()),
+          ATAMA_TARIH: state.asamaAtamaTarihi,
+          ASAMA_TANIMI: (state.asamaTanimi || "").toLowerCase(),
+        };
+
+        // Filtrelerin her elemanıyla projeyi kontrol et
+        return (
+          (filters.EVRAKNO.length === 0 ||
+            filters.EVRAKNO.some((filter) =>
+              asama.EVRAKNO.toLowerCase().includes(filter)
+            )) &&
+          (filters.MUSTERIKODU_AD.length === 0 ||
+            filters.MUSTERIKODU_AD.some((filter) =>
+              asama.MUSTERIKODU_AD.toLowerCase().includes(filter)
+            )) &&
+          (filters.PROJE_ADI.length === 0 ||
+            filters.PROJE_ADI.some((filter) =>
+              asama.PROJE_ADI.toLowerCase().includes(filter)
+            )) &&
+          (filters.ASAMA_DURUMU.length === 0 ||
+            filters.ASAMA_DURUMU.some((filter) =>
+              asama.ASAMA_DURUMU.toLowerCase().includes(filter)
+            )) &&
+          (filters.ATANAN_KISI.length === 0 ||
+            filters.ATANAN_KISI.some((filter) =>
+              asama.ATANAN_KISI.toLowerCase().includes(filter)
+            )) &&
+          (filters.TAHMINI_SURE.length === 0 ||
+            filters.TAHMINI_SURE.some((filter) =>
+              asama.TAHMINI_SURE.toLowerCase().includes(filter)
+            )) &&
+          (filters.ATAMA_TARIH == "" ||
+            filters.ATAMA_TARIH ==
+              moment(asama.ATAMA_TARIHI).format("DD/MM/YYYY")) &&
+          asama.ASAMA_TANIMI.toLowerCase().includes(filters.ASAMA_TANIMI)
+        );
+      });
     },
     setAsamaList(state, payload) {
       state.asamaList = payload;
+      state.filteredAsamaList = payload;
     },
     setAsamaUser(state, payload) {
       state.asamaUser = payload;
@@ -80,7 +143,8 @@ export default {
       state.PROJE_ADI = payload.PROJE_ADI || "";
       state.PROJE_SORUMLUSU = payload.PROJE_SORUMLUSU || "";
       state.TALEP_EDEN_KISI = payload.TALEP_EDEN_KISI || "";
-      state.TARIH = payload.TARIH || "";
+      state.TARIH =
+        payload.TARIH !== "" ? moment(payload.TARIH).format("DD/MM/YYYY") : "";
       state.PROJE_ACIKLAMASI = payload.PROJE_ACIKLAMASI;
       state.PROJE_DURUMU = payload.PROJE_DURUMU;
     },
@@ -179,51 +243,8 @@ export default {
   },
   getters: {
     getAsamaList: (state) => state.asamaList,
-    getFilteredAsamaList() {
-      return state.asamaList.filter((asama) => {
-        // Filtrelerin dizileri
-        const filters = {
-          EVRAKNO: state.asamaEvrakNo.map((item) => item.toLowerCase()),
-          MUSTERIKODU_AD: state.asamaMusteriAdi.map((item) =>
-            item.toLowerCase()
-          ),
-          PROJE_ADI: state.asamaProjeAdi.map((item) => item.toLowerCase()),
-          ASAMA_DURUMU: state.asamaDurumu.map((item) => item.toLowerCase()),
-          ATANAN_KISI: state.asamaAtananKisi.map((item) => item.toLowerCase()),
-          TAHMINI_SURE: (state.asamaTahminSure || "").toLowerCase(),
-          ATAMA_TARIH: state.asamaAtamaTarihi.map((item) => item.toLowerCase()),
-          ASAMA_TANIMI: state.asamaTanimi.map((item) => item.toLowerCase()),
-        };
-
-        // Filtrelerin her elemanıyla projeyi kontrol et
-        return (
-          (filters.EVRAKNO.length === 0 ||
-            filters.EVRAKNO.some((filter) =>
-              asama.EVRAKNO.toLowerCase().includes(filter)
-            )) &&
-          (filters.MUSTERIKODU_AD.length === 0 ||
-            filters.MUSTERIKODU_AD.some((filter) =>
-              asama.MUSTERIKODU_AD.toLowerCase().includes(filter)
-            )) &&
-          (filters.PROJE_ADI.length === 0 ||
-            filters.PROJE_ADI.some((filter) =>
-              asama.PROJE_ADI.toLowerCase().includes(filter)
-            )) &&
-          (filters.ASAMA_DURUMU.length === 0 ||
-            filters.ASAMA_DURUMU.some((filter) =>
-              asama.ASAMA_DURUMU.toLowerCase().includes(filter)
-            )) &&
-          (filters.ATANAN_KISI.length === 0 ||
-            filters.ATANAN_KISI.some((filter) =>
-              asama.ATANAN_KISI.toLowerCase().includes(filter)
-            )) &&
-          (filters.TAHMINI_SURE.length === 0 ||
-            filters.TAHMINI_SURE.some((filter) =>
-              asama.TAHMINI_SURE.toLowerCase().includes(filter)
-            )) &&
-          asama.ASAMA_TANIMI.toLowerCase().includes(filters.ASAMA_TANIMI)
-        );
-      });
+    getFilteredAsamaList(state) {
+      return state.filteredAsamaList;
     },
     getAsamaUser: (state) => state.asamaUser,
     getSelectedStatu: (state) => state.selectedStatu,
@@ -246,7 +267,7 @@ export default {
           TALEP_EDEN_KISI: state.TALEP_EDEN_KISI.map((item) =>
             item.toLowerCase()
           ),
-          TARIH: state.TARIH.map((item) => item.toLowerCase()),
+          TARIH: state.TARIH,
           PROJE_ACIKLAMASI: (state.PROJE_ACIKLAMASI || "").toLowerCase(),
         };
 
@@ -276,10 +297,9 @@ export default {
             filters.TALEP_EDEN_KISI.some((filter) =>
               project.TALEP_EDEN_KISI.toLowerCase().includes(filter)
             )) &&
-          (filters.TARIH.length === 0 ||
-            filters.TARIH.some((filter) =>
-              project.TARIH.toLowerCase().includes(filter)
-            )) &&
+          (filters.TARIH == "" ||
+            filters.TARIH.trim() ==
+              moment(project.TARIH).format("DD/MM/YYYY")) &&
           project.PROJE_ACIKLAMASI.toLowerCase().includes(
             filters.PROJE_ACIKLAMASI
           )
@@ -516,7 +536,6 @@ export default {
       });
     },
     async adminStatuUpload({}, payload) {
-      console.log("payload :>> ", payload);
       const sqlFriendlyString = payload.evrakList
         .map((status) => `'${status}'`)
         .join(",");
@@ -1135,7 +1154,6 @@ export default {
       });
     },
     async updateOdeme({}, payload) {
-      console.log("payload :>> ", payload);
       const sqlFriendlyString = payload
         .map((status) => `'${status}'`)
         .join(",");
@@ -1184,7 +1202,6 @@ export default {
       });
     },
     async fetchDiscordId({}, payload) {
-      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "D7KisListesi_Discord_Id_Getir",
         metin1: payload,
@@ -1193,16 +1210,12 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
           // commit("setAllProject", JSON.parse(response.data.data.dataJson));
-          console.log(
-            "JSON.parse(response.data.data.dataJson) :>> ",
-            JSON.parse(response.data.data.dataJson)
-          );
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
     },
-    async fetchAllAsamaList({ state, commit }, payload) {
+    async fetchAllAsamaList({ state, commit, dispatch }, payload) {
       const sqlFriendlyString = state.selectedStatu
         .map((status) => `'${status}'`)
         .join(",");
@@ -1216,14 +1229,75 @@ export default {
         .then((response) => {
           // commit("setAllProject", JSON.parse(response.data.data.dataJson));
           commit("setAsamaList", JSON.parse(response.data.data.dataJson));
-          console.log(
-            "JSON.parse(response.data.data.dataJson) :>> ",
-            JSON.parse(response.data.data.dataJson)
-          );
+          dispatch("fetchFilterAsamaList", state.filteredAsamaList);
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async fetchFilterAsamaList({ state, commit }, payload) {
+      commit("setFilterAsamaList", payload);
+      let jsonValue = {
+        satirlar: state.filteredAsamaList.map((asama) => {
+          return {
+            EVRAKNO: asama.EVRAKNO,
+            TRNUM: asama.TRNUM,
+            SIRANO: asama.SIRANO,
+          };
+        }),
+      };
+
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(jsonValue),
+        MacroKey: "ProjeAsamaSiraNoUpdate",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
+        }
+      });
     },
   },
 };

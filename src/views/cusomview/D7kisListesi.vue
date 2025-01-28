@@ -10,7 +10,7 @@
               Proje / Aşama Ekle
             </vs-button>
             <vs-button @click="component = 'add'" color="danger" type="gradient" icon-pack="feather" icon="icon-plus">
-              İş Ekle
+              Çalışma Ekle
             </vs-button>
           </div>
           <div class="flex gap-x-1">
@@ -162,7 +162,7 @@
       <div v-if="component == 'add'" :key="'ekle'" id="div-with-loading" class="vs-con-loading__container">
         <div class="flex w-full justify-start mb-4">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient">İş
+            :gradient-color-secondary="colorx2" type="gradient">Çalışma
             Listesine Dön</vs-button>
         </div>
         <div>
@@ -271,7 +271,8 @@
 
         <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-if="!addSelectedProject">İş
+            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;"
+            v-if="!addSelectedProject">Çalışma
             Listesine Dön</vs-button>
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="addSelectedProject = null"
             :color="colorx" :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-else>Proje
@@ -288,10 +289,13 @@
                 @click="addSelectedProject = null" />
             </div>
           </div> -->
+          <div>
+            <h2 class="text-primary">
+              {{ asamaGoster ? 'Aşama Listesi' : 'Proje Listesi' }}
+            </h2>
+
+          </div>
           <div class="flex flex-row gap-x-4">
-            <vs-button @click="clearAllFilter" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
-              icon-pack="feather" icon="icon-filter">
-            </vs-button>
             <vs-button @click="refreshList" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
               icon-pack="feather" icon="icon-refresh-cw">
             </vs-button>
@@ -317,13 +321,18 @@
             <div class="flex flex-row gap-x-2 items-end">
               <vs-button color="danger" size="small" @click="asamaGoster = !asamaGoster">
                 {{ !asamaGoster ? 'Aşama Listesini Görüntüle' : 'Proje Listesini Görüntüle' }}</vs-button>
-              <vs-select autocomplete v-model="asamaUser" :noData="'Veri Yok'" v-if="asamaGoster">
+              <vs-select autocomplete v-model="asamaUser" :noData="'Veri Yok'" v-if="asamaGoster" class="kisiSec">
                 <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
                   v-for="item, index in erpUserList" />
               </vs-select>
-              <vs-button color="dark" size="small" @click="selectedStatu = statu.KOD.trim()"
-                v-for="statu, index in statuList" :type="selectedStatu.includes(statu.KOD.trim()) ? 'filled' : 'line'"
-                :key="index">{{ statu.KOD }}</vs-button>
+              <div class="flex flex-row items-center gap-x-2 h-full p-2 pb-0" style="background-color:floralwhite;">
+                <vs-button color="dark" size="small" @click="selectedStatu = statu.KOD.trim()"
+                  v-for="statu, index in statuList" :type="selectedStatu.includes(statu.KOD.trim()) ? 'filled' : 'line'"
+                  :key="index">{{ statu.KOD
+                  }}</vs-button>
+                <feather-icon icon="XCircleIcon" svgClasses="h-8 w-8 cursor-pointer" style="color:red" class=""
+                  v-if="!canISeeDrag()" @click="resetStatu" />
+              </div>
             </div>
             <table class="w-full tableProjectList" v-if="!asamaGoster">
               <colgroup>
@@ -336,7 +345,7 @@
                 <col style="width: min-content;">
                 <col style="width: auto;">
               </colgroup>
-              <tr>
+              <tr class="firstTr">
                 <td>
                   <vs-select autocomplete class="w-full" v-model="filterProject.EVRAKNO" :noData="'Veri Yok'"
                     placeholder="Evrak No Filtrele" multiple>
@@ -384,10 +393,15 @@
                 </td>
                 <td style="align-content: start;">
                   <datepicker class=" datePick" placeholder="Tarih Seçin" :language="tr" monday-first
-                    :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" position="right">
+                    v-model="filterProject.TARIH" :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }"
+                    position="right" :showClearButton="true" @reset="filterProject.TARIH = ''">
                   </datepicker>
                 </td>
-                <td></td>
+                <td>
+                  <vs-button @click="clearAllFilter" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+                    icon-pack="feather" icon="icon-filter">
+                  </vs-button>
+                </td>
 
               </tr>
               <tr>
@@ -444,7 +458,7 @@
                   {{ project.TALEP_EDEN_KISI }}
                 </td>
                 <td>
-                  {{ project.TARIH }}
+                  {{ getTarih(project.TARIH) }}
                 </td>
                 <td>
                   <vs-button icon="list" @click="addSelectedProject = project">Detaylar</vs-button>
@@ -453,6 +467,7 @@
             </table>
             <table class="w-full tableProjectList" v-else>
               <colgroup>
+                <col style="width: auto;">
                 <col style="width: 150px;">
                 <col style="width: 200px;">
                 <col style="width: 200px;">
@@ -463,7 +478,8 @@
                 <col style="width: auto;">
                 <col style="width: auto;">
               </colgroup>
-              <tr>
+              <tr class="firstTr">
+                <td v-if="canISeeDrag() && dragVisible()"></td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.EVRAKNO" :noData="'Veri Yok'"
                     placeholder="Evrak No Filtrele" multiple>
@@ -503,23 +519,30 @@
                   </vs-select>
                 </td>
                 <td>
-                  <vs-select autocomplete class="w-full" v-model="asamaFilter.TAHMINI_SURE" :noData="'Veri Yok'"
+                  <!-- <vs-select autocomplete class="w-full" v-model="asamaFilter.TAHMINI_SURE" :noData="'Veri Yok'"
                     placeholder="Talep Eden Kişi Filtrele" multiple>
                     <vs-select-item :key="index" :value="evrakNo" :text="evrakNo"
                       v-for="evrakNo, index in [...new Set(asamaList.map(evrak => evrak.TAHMINI_SURE))]" />
-                  </vs-select>
+                  </vs-select> -->
                 </td>
                 <td style="align-content: start;">
                   <datepicker class=" datePick" placeholder="Tarih Seçin" :language="tr" monday-first
-                    :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" position="right">
+                    v-model="asamaFilter.ATAMA_TARIHI"
+                    :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" position="right"
+                    :showClearButton="true" @reset="asamaFilter.ATAMA_TARIHI = ''">
                   </datepicker>
                 </td>
-                <td></td>
+                <td>
+                  <vs-button @click="clearAllFilter" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
+                    icon-pack="feather" icon="icon-filter">
+                  </vs-button>
+                </td>
 
               </tr>
               <tr>
+                <th v-if="canISeeDrag() && dragVisible()">Sırala</th>
                 <th>
-                  Evrak No
+                  Prj.Evrak No
                 </th>
                 <th>
                   Muşeri Adı
@@ -543,20 +566,32 @@
                   Atama Tarihi
                 </th>
                 <th>
-                  iş <br>
+                  Çalışma <br>
                   Ekle
                 </th>
               </tr>
-              <tr v-for="asama, index in asamaList" :key="index">
-                <td>{{ asama.EVRAKNO }}</td>
-                <td>{{ asama.MUSTERIKODU_AD }}</td>
-                <td>{{ asama.PROJE_ADI }}</td>
-                <td>{{ asama.ASAMA_TANIMI }}</td>
-                <td>{{ asama.ASAMA_DURUMU }}</td>
-                <td>{{ asama.ATANAN_KISI }}</td>
-                <td>{{ asama.TAHMINI_SURE }}</td>
-                <td>{{ asama.ATAMA_TARIHI }}</td>
-              </tr>
+              <draggable v-model="filteredAsamaList" tag="tbody" :handle="'.handle'" ghost-class="ghost"
+                @end="onDragEnd">
+                <tr v-for="asama, index in filteredAsamaList" :key="index">
+                  <td class="handle" v-if="canISeeDrag() && dragVisible()">
+                    ☰ &nbsp;
+                    {{ asama.SIRANO }}
+                  </td>
+                  <td>{{ asama.EVRAKNO }}</td>
+                  <td>{{ asama.MUSTERIKODU_AD }}</td>
+                  <td>{{ asama.PROJE_ADI }}</td>
+                  <td>{{ asama.ASAMA_TANIMI }}</td>
+                  <td>{{ asama.ASAMA_DURUMU }}</td>
+                  <td>{{ asama.ATANAN_KISI }}</td>
+                  <td>{{ asama.TAHMINI_SURE }}</td>
+                  <td>{{ getTarih(asama.ATAMA_TARIHI) }}</td>
+                  <td>
+                    <vs-button style="font-size:10px" type="gradient" @click="addWork(asama)" color="danger">
+                      Çalışma Ekle
+                    </vs-button>
+                  </td>
+                </tr>
+              </draggable>
             </table>
 
           </div>
@@ -863,8 +898,8 @@
             <span>Tarih</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <datepicker style="margin-bottom: 20px" v-model="editedWork[0].TARIH" :language="tr" :format="'dd/MM/yyyy'"
-              monday-first>
+            <datepicker style="margin-bottom: 20px" v-model="editedWork[0].BASTARIH" :language="tr"
+              :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" monday-first>
             </datepicker>
           </div>
         </div>
@@ -1103,11 +1138,13 @@ import {
   DxAsyncRule
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import draggable from "vuedraggable";
 
 
 export default {
   props: ["url", "comp"],
   components: {
+    draggable,
     moment,
     tr,
     DxCheckBox,
@@ -1167,7 +1204,7 @@ export default {
   },
   data() {
     return {
-      asamaGoster: false,
+      asamaGoster: true,
       scale: 1, // Başlangıç ölçeği
       zoomCount: 0, // Yakınlaştırma sayacı
       filePath: null,
@@ -1180,7 +1217,7 @@ export default {
         PROJE_ADI: [],
         PROJE_SORUMLUSU: [],
         TALEP_EDEN_KISI: [],
-        TARIH: [],
+        TARIH: "",
         PROJE_DURUMU: [],
         PROJE_ACIKLAMASI: ""
       },
@@ -1188,7 +1225,7 @@ export default {
         EVRAKNO: [],
         MUSTERIKODU_AD: [],
         PROJE_ADI: [],
-        ASAMA_TANIMI: [],
+        ASAMA_TANIMI: "",
         ASAMA_DURUMU: [],
         ATANAN_KISI: [],
         TAHMINI_SURE: [],
@@ -1204,7 +1241,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: true,
+      listVisible: false,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1261,6 +1298,46 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    addWork(asama) {
+
+      this.component = 'add'
+      this.$store.commit("d7kWorkListStore/addProject", { ARTNO: asama.EVRAKNO + "" + asama.TRNUM, PROJE_ADI_ASAMA_TANIMI: asama.PROJE_ADI + " / " + asama.ASAMA_TANIMI })
+      this.$nextTick(() => {
+        this.selected.project = { ARTNO: asama.EVRAKNO + "" + asama.TRNUM, PROJE_ADI_ASAMA_TANIMI: asama.PROJE_ADI + " / " + asama.ASAMA_TANIMI }
+      });
+    },
+
+    onDragEnd(event) {
+      console.log('Sürükleme işlemi tamamlandı:', event);
+    },
+    resetStatu() {
+      this.$store.commit("d7kWorkListStore/resetSelectedStatu")
+    },
+    canISeeDrag() {
+      const allowedStatuses = ["PLANLANDI", "BASLADI", "TEST EDILIYOR"];
+      const selectedStatuses = this.selectedStatu.map(status => status.trim());
+
+      // Tüm allowedStatuses'in seçildiğinden emin olun
+      const isValid = allowedStatuses.every(status => selectedStatuses.includes(status))
+        && selectedStatuses.length === allowedStatuses.length;
+
+      return isValid;
+    },
+    dragVisible() {
+      if (this.asamaFilter.EVRAKNO.length == 0 &&
+        this.asamaFilter.MUSTERIKODU_AD.length == 0 &&
+        this.asamaFilter.PROJE_ADI.length == 0 &&
+        this.asamaFilter.ASAMA_TANIMI.length == 0 &&
+        this.asamaFilter.ASAMA_DURUMU.length == 0 &&
+        this.asamaFilter.ATANAN_KISI.length == 0 &&
+        this.asamaFilter.TAHMINI_SURE.length == 0 &&
+        this.asamaFilter.ATAMA_TARIHI == "") {
+        return true
+      }
+      else {
+        return false
+      }
+    },
     handleZoom() {
       if (this.zoomCount < 2) {
         this.scale += 0.5; // Yakınlaştırmayı artır
@@ -1300,8 +1377,16 @@ export default {
       this.filterProject.PROJE_ADI = [];
       this.filterProject.PROJE_SORUMLUSU = [];
       this.filterProject.TALEP_EDEN_KISI = [];
-      this.filterProject.TARIH = [];
+      this.filterProject.TARIH = "";
       this.filterProject.PROJE_ACIKLAMASI = "";
+      this.asamaFilter.EVRAKNO = [];
+      this.asamaFilter.MUSTERIKODU_AD = [];
+      this.asamaFilter.PROJE_ADI = [];
+      this.asamaFilter.ASAMA_TANIMI = "";
+      this.asamaFilter.ASAMA_DURUMU = [];
+      this.asamaFilter.ATANAN_KISI = [];
+      this.asamaFilter.TAHMINI_SURE = [];
+      this.asamaFilter.ATAMA_TARIHI = "";
     },
     async adminProccess(buton) {
       if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
@@ -1313,7 +1398,6 @@ export default {
           this.$store.dispatch('d7kWorkListStore/updateOdeme', evrakNoDizisi).then((res) => {
             this.$vs.notify(res)
           }).catch((e) => {
-            console.log('e :>> ', e);
             this.$vs.notify(e)
           })
         }
@@ -1359,7 +1443,13 @@ export default {
         await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
       }
     },
-    saveNormalUpdateWork() { },
+    saveNormalUpdateWork() {
+      this.$store.dispatch("d7kWorkListStore/editWork", this.normalEditedWork[0]).then((res) => {
+        this.$vs.notify(res)
+      }).catch((e) => {
+        this.$vs.notify(e)
+      })
+    },
     getClassForStatus(status) {
       status = status.trim()
       switch (status) {
@@ -1504,6 +1594,10 @@ export default {
       }
     },
     saveUpdateWork() {
+
+      this.editedWork[0].BASTARIH = moment(this.editedWork[0].BASTARIH).format("DD/MM/YYYY");
+
+
       this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0]).then((res) => {
         this.$vs.notify(res)
       }).catch((e) => {
@@ -1532,7 +1626,6 @@ export default {
           }
         }
       } else {
-        console.log('e :>> ', e);
         if (e.row && e.row.rowType === 'data') {
           e.items = [
             {
@@ -1759,6 +1852,7 @@ export default {
           statu: null,
           customer: null
         }
+        this.$store.dispatch('d7kWorkListStore/fetchAllProjectList')
       }).catch((response) => {
         this.$vs.notify(response);
         this.$vs.loading.close('#projectAdd > .con-vs-loading')
@@ -1832,6 +1926,8 @@ export default {
     await this.$store.dispatch("signalRStore/listenUpload");
     await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
     this.asamaUser = this.myUser.erpUserName
+    await this.$store.dispatch("d7kWorkListStore/fetchAllAsamaList")
+
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
@@ -1852,7 +1948,8 @@ export default {
       allProjectList: "getAllProject",
       filteredAllProject: "getFilteredAllProject",
       adminStatuList: "getAdminStatuList",
-      asamaList: "getAsamaList"
+      asamaList: "getAsamaList",
+      filteredAsamaList: "getFilteredAsamaList"
     }),
 
     ...mapGetters("signalRStore", {
@@ -1876,6 +1973,19 @@ export default {
       set(newValue) {
         this.$store.commit(
           "d7kWorkListStore/setSelectedStatu",
+          newValue
+        );
+      },
+    },
+    filteredAsamaList: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getFilteredAsamaList"
+        ];
+      },
+      set(newValue) {
+        this.$store.dispatch(
+          "d7kWorkListStore/fetchFilterAsamaList",
           newValue
         );
       },
@@ -1906,6 +2016,11 @@ export default {
         );
       },
     },
+    getTarih() {
+      return (tarih) => {
+        return moment(tarih).format("DD/MM/YYYY");
+      }
+    }
   },
   watch: {
     asamaGoster(value) {
@@ -1961,7 +2076,6 @@ export default {
     },
     asamaFilter: {
       handler(newValue) {
-        console.log('newValue :>> ', newValue);
         this.$store.commit("d7kWorkListStore/updateAsamaFilter", newValue);
       },
       deep: true, // Derin izleme aktif
@@ -2427,7 +2541,11 @@ export default {
   color: black;
 }
 
-.tableProjectList tr:nth-child(2) td {
+/* .tableProjectList tr:nth-child(1) td {
+  background-color: #d3d3d3;
+} */
+
+.tableProjectList .firstTr td {
   background-color: #d3d3d3;
   padding: 5px 10px 10px 5px
 }
@@ -2436,6 +2554,12 @@ export default {
 .tableList tr:not(:first-child) td {
   padding: 15px 8px;
   border-bottom: 1px solid #d5d2d2
+}
+
+.tableProjectList tbody tr td {
+  background-color: white;
+  padding: 15px 8px;
+  border-bottom: 1px solid #d5d2d2;
 }
 
 .tableList tr:not(:first-child) td:not(:last-child) {
@@ -2452,5 +2576,17 @@ export default {
 
 .isListesi .dx-datagrid-rowsview tbody tr:nth-child(odd) {
   background-color: #8b95c33b;
+}
+
+.handle {
+  cursor: move;
+}
+
+.ghost td {
+  background-color: rgb(230, 230, 253) !important;
+}
+
+.kisiSec input {
+  height: 32px;
 }
 </style>

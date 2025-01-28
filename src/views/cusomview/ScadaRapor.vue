@@ -899,8 +899,6 @@ export default {
     await this.$store.dispatch("scadaRaporStore/fetchRaporData")
     await this.$store.dispatch("scadaRaporStore/fetchScadaVardiya")
     await this.$store.dispatch("scadaBildirimStore/fetchScada")
-    console.log('this.kalite :>> ', this.kalite.series);
-    console.log('this.workList :>> ', this.workList);
     this.kalite.series = [this.workList.kalite];
     this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]
     this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
