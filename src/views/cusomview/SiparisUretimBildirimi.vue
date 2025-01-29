@@ -1306,7 +1306,7 @@ export default {
         return;
       }
       var etiketLabel = await this.etiketiDuzenle(etiket.labelData, satir[0]);
-      this.$vs.loading();
+
       if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
         this.zplGetir(etiketLabel);
       } else if (
@@ -1580,7 +1580,7 @@ export default {
         return;
       }
       var varyant = "";
-      if (this.selectedRow.KOD.trim() != this.alternatifKod.KOD.trim()) {
+      if (this.selectedRow.KOD != this.alternatifKod.KOD) {
         if (this.selectedRow.SF_VRI_VR_R3 != undefined) {
           varyant = this.selectedRow.SF_VRI_VR_R3;
         }
