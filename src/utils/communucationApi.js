@@ -8,7 +8,7 @@ function comAxiosWithToken(token = localStorage.getItem("UserToken")) {
   const comAxios = axios.create({
     baseURL: defaultUrl, // API'nin temel URL'si
 
-    timeout: 10000, // İstek zaman aşımı (ms cinsinden)
+    timeout: 160000, // İstek zaman aşımı (ms cinsinden)
   });
   comAxios.interceptors.request.use(
     (config) => {

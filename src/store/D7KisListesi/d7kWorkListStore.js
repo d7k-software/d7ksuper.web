@@ -474,7 +474,10 @@ export default {
         SISTEM: payload.system.KOD,
         PROJE: payload.project ? payload.project.ARTNO : "",
         ACIKLAMA: payload.description,
-        OLUSTURAN: rootState.signalRStore.myUser.erpUserName,
+        OLUSTURAN:
+          payload.user == ""
+            ? rootState.signalRStore.myUser.erpUserName
+            : payload.user,
         CALISMA_TIPI: payload.workType,
         PERSONEL_SAAT: payload.workHour,
         BASTARIH: payload.date.toString(),

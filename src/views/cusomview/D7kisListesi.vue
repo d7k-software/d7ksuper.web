@@ -45,6 +45,7 @@
             <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
               :use-icons="false" />
             <DxColumnFixing :enabled="true" />
+            <DxFilterPanel :visible="true" />
             <DxFilterRow :visible="true" />
             <DxHeaderFilter :visible="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
@@ -92,6 +93,7 @@
               :use-icons="false" />
             <DxColumnFixing :enabled="true" />
             <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
             <DxHeaderFilter :visible="true" />
             <DxExport :enabled="true" :allow-export-selected-data="true" />
             <DxColumn data-field="EVRAKNO" caption="Evrak No" />
@@ -230,6 +232,11 @@
               </div>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
+              <div class="mb-2" v-if="listVisible">
+                <vs-select autocomplete class="w-full" label="Personel" v-model="selected.user">
+                  <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in erpUserList" />
+                </vs-select>
+              </div>
               <label for="" class="text-center vs-select--label input-select-label-primary--active">Çalışma
                 Saati</label>
               <vs-input-number color="danger" v-model="selected.workHour" />
@@ -435,7 +442,8 @@
                 </th>
               </tr>
 
-              <tr v-for="project in filteredAllProject" :key="project.EVRAKNO">
+              <tr v-for="project in filteredAllProject" :key="project.EVRAKNO"
+                :class="getClassForStatus(project.PROJE_DURUMU)">
                 <td>
                   {{ project.EVRAKNO }}
                 </td>
@@ -572,7 +580,8 @@
               </tr>
               <draggable v-model="filteredAsamaList" tag="tbody" :handle="'.handle'" ghost-class="ghost"
                 @end="onDragEnd">
-                <tr v-for="asama, index in filteredAsamaList" :key="index">
+                <tr v-for="asama, index in filteredAsamaList" :key="index"
+                  :class="getClassForStatus(asama.ASAMA_DURUMU)">
                   <td class="handle" v-if="canISeeDrag() && dragVisible()">
                     ☰ &nbsp;
                     {{ asama.SIRANO }}
@@ -1025,17 +1034,6 @@
         </div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
-            <span>Oluşturan</span>
-          </div>
-          <div class="vx-col sm:w-2/3 w-full">
-            <vs-select v-model="normalEditedWork[0].OLUSTURAN" autocomplete class="selectExample" label width="100%">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.AD || item.KOD"
-                v-for="(item, index) in erpUserList" />
-            </vs-select>
-          </div>
-        </div>
-        <div class="vx-row mb-6">
-          <div class="vx-col sm:w-1/3 w-full">
             <span>Açıklama</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
@@ -1273,6 +1271,7 @@ export default {
       tr: tr.Turkish,
       hours: 8,
       selected: {
+        user: "",
         customer: null,
         system: null,
         description: null,
@@ -1308,20 +1307,25 @@ export default {
     },
 
     onDragEnd(event) {
-      console.log('Sürükleme işlemi tamamlandı:', event);
     },
     resetStatu() {
       this.$store.commit("d7kWorkListStore/resetSelectedStatu")
     },
     canISeeDrag() {
-      const allowedStatuses = ["PLANLANDI", "BASLADI", "TEST EDILIYOR"];
-      const selectedStatuses = this.selectedStatu.map(status => status.trim());
+      if (this.listVisible || this.asamaUser == this.myUser.erpUserName) {
 
-      // Tüm allowedStatuses'in seçildiğinden emin olun
-      const isValid = allowedStatuses.every(status => selectedStatuses.includes(status))
-        && selectedStatuses.length === allowedStatuses.length;
+        const allowedStatuses = ["PLANLANDI", "BASLADI", "TEST EDILIYOR"];
+        const selectedStatuses = this.selectedStatu.map(status => status.trim());
 
-      return isValid;
+        // Tüm allowedStatuses'in seçildiğinden emin olun
+        const isValid = allowedStatuses.every(status => selectedStatuses.includes(status))
+          && selectedStatuses.length === allowedStatuses.length;
+
+        return isValid;
+      }
+      else {
+        return false
+      }
     },
     dragVisible() {
       if (this.asamaFilter.EVRAKNO.length == 0 &&
@@ -1874,11 +1878,12 @@ export default {
         this.$vs.notify(response);
         this.selected.customer = null;
         this.selected.workHour = 0;
-        this.selected.workType = null;
+        this.selected.workType = "101";
         this.selected.system = null;
         this.selected.description = null;
         this.selected.project = null;
-        this.selected.date = null;
+        this.selected.date = Date.now();
+        this.selected.user = "";
         this.$vs.loading.close('#div-with-loading > .con-vs-loading')
       }).catch((e) => {
         this.$vs.notify(e);
@@ -2293,32 +2298,39 @@ export default {
   right: 71px !important;
 } */
 
-.started-class {
-  background-color: #87ceeb57;
+.started-class,
+.started-class td {
+  background-color: #87ceeb57 !important;
 }
 
-.planned-class {
-  background-color: antiquewhite
+.planned-class,
+.planned-class td {
+  background-color: antiquewhite !important
 }
 
-.completed-class {
-  background-color: #b1e3ac69;
+.completed-class,
+.completed-class td {
+  background-color: #b1e3ac69 !important;
 }
 
-.cancelled-class {
-  background-color: #ff000021;
+.cancelled-class,
+.cancelled-class td {
+  background-color: #ff000021 !important;
 }
 
-.postponed-class {
-  background-color: #f9e58e73;
+.postponed-class,
+.postponed-class td {
+  background-color: #f9e58e73 !important;
 }
 
-.offer-class {
-  background-color: #d3d3d35c
+.offer-class,
+.offer-class td {
+  background-color: #d3d3d35c !important
 }
 
-.tested-class {
-  background-color: #e2ade670;
+.tested-class,
+.tested-class td {
+  background-color: #e2ade670 !important;
 }
 
 .rightButton .asama {
