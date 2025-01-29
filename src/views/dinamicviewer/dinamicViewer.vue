@@ -993,6 +993,10 @@
       v-if="type == 0 && comp.key == 'OlusturulmusSevkEmirleri2'"
       :comp="comp"
     />
+    <palet-miktar-duzenle
+      v-if="type == 0 && comp.key == 'PaletMiktarDuzenle'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1128,6 +1132,11 @@ export default {
     "olusturulmus-sevk-emri-2": () =>
       import(
         /*webpackChunkName:"OlusturulmusSevkEmirleri2"*/ "../cusomview/OlusturulmusSevkEmirleri2.vue"
+      ),
+
+    "palet-miktar-duzenle": () =>
+      import(
+        /*webpackChunkName:"PaletMiktarDuzenle"*/ "../cusomview/PaletMiktarDuzenle.vue"
       ),
 
     "sevk-emri-2": () =>
