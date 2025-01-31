@@ -2,14 +2,16 @@
   <div class="min-h-max isListesi">
     <TransitionGroup name="list">
       <!-- İş Listesi -->
-      <div v-if="component == 'main'" :key="'main'">
-        <div class="flex w-full justify-between mb-4">
+      <!-- <div v-if="component == 'main'" :key="'main'"> -->
+      <div v-if="routePath == 'workList'" :key="'main'">
+        <div :class="['flex w-full mb-4', !isEditable ? 'justify-between' : 'justify-end']">
           <div class="flex flex-row gap-x-2" v-if="!isEditable">
-            <vs-button @click="component = 'project'" :color="colorx" :gradient-color-secondary="colorx2"
-              type="gradient" icon-pack="feather" icon="icon-plus">
+            <vs-button @click="routeList.push({ name: 'Proje / Aşama Ekle', path: 'project' })" :color="colorx"
+              :gradient-color-secondary="colorx2" type="gradient" icon-pack="feather" icon="icon-plus">
               Proje / Aşama Ekle
             </vs-button>
-            <vs-button @click="component = 'add'" color="danger" type="gradient" icon-pack="feather" icon="icon-plus">
+            <vs-button @click="routeList.push({ name: 'Çalışma Ekle', path: 'addWork' })" color="danger" type="gradient"
+              icon-pack="feather" icon="icon-plus">
               Çalışma Ekle
             </vs-button>
           </div>
@@ -65,7 +67,32 @@
             <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="listVisible" />
             <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
             <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="listVisible" />
-            <DxColumn data-field="STATU" caption="Statü" v-if="listVisible" />
+            <DxColumn cell-template="statu" caption="Statü" v-if="listVisible" />
+            <template #statu="{ data }">
+              <div>
+                <span v-if="data.data.STATU.trim() == 'Yansıtılmayacak'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #955301;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'Yansıtılacak'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #317a1e;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'Proje Kapsamında'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #157997;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'İptal'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: red;"></div>{{ data.data.STATU }}
+                </span>
+
+              </div>
+            </template>
+            <DxColumn caption="Fatura" width="50px" :fixed="true" fixedPosition="right" cell-template="fatura"
+              v-if="listVisible" />
+            <template #fatura="{ data }">
+              <div>
+                <feather-icon icon="FileTextIcon" svgClasses="h-5 w-5"
+                  :style="{ color: data.data.YANSITILDIMI === 1 ? 'green' : 'red' }" />
+              </div>
+            </template>
             <!-- Summary Ekleme -->
             <DxSummary>
               <DxTotalItem column="PERSONEL_SAAT" summary-type="sum" display-format="Çalışma Saati: {0}" />
@@ -112,7 +139,31 @@
             <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="isEditable" />
             <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
             <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="isEditable" />
-            <DxColumn data-field="STATU" caption="Statü" v-if="isEditable" />
+            <DxColumn cell-template="statu" caption="Statü" v-if="isEditable" />
+            <template #statu="{ data }">
+              <div>
+                <span v-if="data.data.STATU.trim() == 'Yansıtılmayacak'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #955301;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'Yansıtılacak'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #317a1e;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'Proje Kapsamında'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: #157997;"></div>{{ data.data.STATU }}
+                </span>
+                <span v-if="data.data.STATU.trim() == 'İptal'" class="flex items-center px-2 py-1 rounded">
+                  <div class="h-3 w-3 rounded-full mr-2 " style="background-color: red;"></div>{{ data.data.STATU }}
+                </span>
+
+              </div>
+            </template>
+            <DxColumn caption="Fatura" width="50px" :fixed="true" fixedPosition="right" cell-template="fatura" />
+            <template #fatura="{ data }">
+              <div>
+                <feather-icon icon="FileTextIcon" svgClasses="h-5 w-5"
+                  :style="{ color: data.data.YANSITILDIMI === 1 ? 'green' : 'red' }" />
+              </div>
+            </template>
             <!-- Summary Ekleme -->
             <DxSummary>
               <DxTotalItem column="PERSONEL_SAAT" summary-type="sum" display-format="Çalışma Saati: {0}" />
@@ -161,11 +212,10 @@
       <!-- İş Listesi -->
 
       <!-- İş Ekleme -->
-      <div v-if="component == 'add'" :key="'ekle'" id="div-with-loading" class="vs-con-loading__container">
+      <div v-if="routePath == 'addWork'" :key="'ekle'" id="div-with-loading" class="vs-con-loading__container">
         <div class="flex w-full justify-start mb-4">
-          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient">Çalışma
-            Listesine Dön</vs-button>
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="routeList.pop()" :color="colorx"
+            :gradient-color-secondary="colorx2" type="gradient">{{ routeList[routeList.length - 2].name }}</vs-button>
         </div>
         <div>
           <div class="vx-row">
@@ -234,7 +284,7 @@
             <div class="vx-col sm:w-1/2 w-full mb-2 flex flex-col justify-end">
               <div class="mb-2" v-if="listVisible">
                 <vs-select autocomplete class="w-full" label="Personel" v-model="selected.user">
-                  <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in erpUserList" />
+                  <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in erpUserList" />
                 </vs-select>
               </div>
               <label for="" class="text-center vs-select--label input-select-label-primary--active">Çalışma
@@ -248,6 +298,9 @@
               <datepicker class="datePick w-full" v-model="selected.date" placeholder="Tarih Seçin" :language="tr"
                 :format="'dd/MM/yyyy'" monday-first>
               </datepicker>
+              <vs-select autocomplete class="w-full mt-4" label="Aşama Durumu" v-model="selected.asama_durum">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="item, index in statuList" />
+              </vs-select>
               <label for="" class="vs-select--label input-select-label-primary--active mt-8">Çalışma Tipi</label>
               <div class="flex gap-x-6">
                 <vs-radio v-for="(work, index) in workType" :key="index" v-model="selected.workType" vs-name="radios1"
@@ -256,6 +309,7 @@
                 <!-- <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
                 <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio> -->
               </div>
+
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-6">
               <label for="" class="vs-select--label input-select-label-primary--active">Müşteri İçin Açıklama</label>
@@ -273,14 +327,13 @@
       <!-- İş Ekleme -->
 
       <!-- Proje Ekleme -->
-      <div v-if="component == 'project'" :key="'project'" style="min-height: 90vh;" class="vs-con-loading__container"
+      <div v-if="routePath == 'project'" :key="'project'" style="min-height: 90vh;" class="vs-con-loading__container"
         id="projectRows">
 
         <div class="flex w-full justify-between mb-4" v-if="subComponent == 'selectProject'">
-          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="component = 'main'" :color="colorx"
-            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;"
-            v-if="!addSelectedProject">Çalışma
-            Listesine Dön</vs-button>
+          <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="routeList.pop()" :color="colorx"
+            :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-if="!addSelectedProject">{{
+              routeList[routeList.length - 2].name }}</vs-button>
           <vs-button icon-pack="feather" icon="icon-arrow-left-circle" @click="addSelectedProject = null"
             :color="colorx" :gradient-color-secondary="colorx2" type="gradient" style="align-self: start;" v-else>Proje
             Listesine Dön</vs-button>
@@ -1202,6 +1255,9 @@ export default {
   },
   data() {
     return {
+      routeList: [
+        { name: 'Çalışma Listesi', path: 'workList' },
+      ],
       asamaGoster: true,
       scale: 1, // Başlangıç ölçeği
       zoomCount: 0, // Yakınlaştırma sayacı
@@ -1279,7 +1335,8 @@ export default {
         workHour: 0,
         date: new Date(),
         workType: "101",
-        isHelp: "Proje"
+        isHelp: "Proje",
+        asama_durum: ""
       },
       selectedPeriod: null,
       customerOption: [],
@@ -1299,7 +1356,9 @@ export default {
   methods: {
     addWork(asama) {
 
-      this.component = 'add'
+      // this.component = 'add'
+      this.routeList.push({ name: 'Çalışma Ekle', path: 'addWork' })
+      this.selected.asama_durum = asama.ASAMA_DURUMU
       this.$store.commit("d7kWorkListStore/addProject", { ARTNO: asama.EVRAKNO + "" + asama.TRNUM, PROJE_ADI_ASAMA_TANIMI: asama.PROJE_ADI + " / " + asama.ASAMA_TANIMI })
       this.$nextTick(() => {
         this.selected.project = { ARTNO: asama.EVRAKNO + "" + asama.TRNUM, PROJE_ADI_ASAMA_TANIMI: asama.PROJE_ADI + " / " + asama.ASAMA_TANIMI }
@@ -1396,7 +1455,7 @@ export default {
       if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
         const evrakNoDizisi = this.adminSelectedList._store._array.map(item => item.EVRAKNO);
         if (buton == 'Fatura') {
-          this.$store.dispatch('d7kWorkListStore/updateFatura', evrakNoDizisi)
+          this.$store.dispatch('d7kWorkListStore/updateFatura', this.adminSelectedList._store._array)
         }
         else if (buton == 'Ödeme') {
           this.$store.dispatch('d7kWorkListStore/updateOdeme', evrakNoDizisi).then((res) => {
@@ -1627,6 +1686,15 @@ export default {
                 }
               },
             ];
+          } else {
+            e.items = [
+              {
+                text: "Sil",
+                onItemClick: () => {
+                  this.deleteWorkApi(e.row.data.EVRAKNO)
+                }
+              },
+            ];
           }
         }
       } else {
@@ -1641,6 +1709,25 @@ export default {
           ];
         }
       }
+    },
+    deleteWorkApi(evrak) {
+      console.log('evrak :>> ', evrak);
+      this.$vs.dialog({
+        type: 'confirm',
+        color: 'danger',
+        title: `Çalışma Silme`,
+        text: 'Çalışma silinecek devam edilsin mi?',
+        acceptText: "Sil",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$store.dispatch("d7kWorkListStore/deleteWork", evrak).then((res) => {
+            this.$vs.notify(res)
+            this.$store.dispatch("d7kWorkListStore/fetchWorkList")
+          }).catch((e) => {
+            this.$vs.notify(e)
+          })
+        }
+      })
     },
     async editWork(data) {
       this.editedWork = this.selectedRowsData = this.selectedRowsData.filter((rows) => {
@@ -1668,6 +1755,7 @@ export default {
         return rows.EVRAKNO == data
       })
       this.normalEditedWork[0].CALISMA_TIPI = this.normalEditedWork[0].CALISMA_TIPI.trim()
+      this.normalEditedWork[0].ISTYPE = this.normalEditedWork[0].ISTYPE.trim()
       this.$store.commit("d7kWorkListStore/addProject", { ARTNO: this.normalEditedWork[0].PROJE, PROJE_ADI_ASAMA_TANIMI: this.normalEditedWork[0].PROJE_ADI + " / " + this.normalEditedWork[0].ASAMA_TANIMI })
       this.normalEditPopUp = true
     },
@@ -1884,6 +1972,7 @@ export default {
         this.selected.project = null;
         this.selected.date = Date.now();
         this.selected.user = "";
+        this.selected.asama_durum = ""
         this.$vs.loading.close('#div-with-loading > .con-vs-loading')
       }).catch((e) => {
         this.$vs.notify(e);
@@ -2025,6 +2114,9 @@ export default {
       return (tarih) => {
         return moment(tarih).format("DD/MM/YYYY");
       }
+    },
+    routePath() {
+      return this.routeList[this.routeList.length - 1].path
     }
   },
   watch: {
@@ -2033,8 +2125,8 @@ export default {
         this.$store.dispatch('d7kWorkListStore/fetchAllAsamaList')
       }
     },
-    component(value) {
-      if (value == 'add') {
+    routePath(value) {
+      if (value == 'addWork') {
         this.$store.dispatch("d7kWorkListStore/fetchDiscordId", this.myUser.email)
       }
     },

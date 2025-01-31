@@ -484,6 +484,7 @@ export default {
         REVIZE_SAAT: "",
         MASRAF_SAAT: "",
         ISTYPE: payload.isHelp,
+        ASAMA_DURUMU: payload.asama_durum,
       };
       var jsonconvert = JSON.stringify(jsonValue);
       let request = {
@@ -1061,19 +1062,22 @@ export default {
         });
     },
     async updateFatura({}, payload) {
-      const sqlFriendlyString = payload
-        .map((status) => `'${status}'`)
-        .join(",");
-      let kriterler = {
-        queryKey: "IsListesiFaturaKaydet ",
-        metin1: sqlFriendlyString,
-        metin2: "1",
+      let jsonValue = {
+        satirlar: payload,
+      };
+      var jsonconvert = JSON.stringify(jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "IsListesiFaturaKaydet",
       };
       return new Promise(async (resolve, reject) => {
         try {
           await fetchAx
-            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .post("Com/RunMacroWithAuth", request)
             .then((response) => {
+              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -1102,9 +1106,16 @@ export default {
               }
             });
         } catch (e) {
-          // reject(e);
-          console.log("e :>> ", e);
-          reject();
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
         }
       });
     },
@@ -1255,6 +1266,64 @@ export default {
         MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(jsonValue),
         MacroKey: "ProjeAsamaSiraNoUpdate",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
+        }
+      });
+    },
+    async deleteWork({}, payload) {
+      var kriterler2 = {
+        ModulName: "ZU_ISL",
+        DocNo: payload,
+      };
+
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: JSON.stringify(kriterler2),
+        MacroKey: "EvrakSil",
       };
       return new Promise(async (resolve, reject) => {
         try {
