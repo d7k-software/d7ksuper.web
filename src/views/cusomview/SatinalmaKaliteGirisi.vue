@@ -1021,7 +1021,7 @@ export default {
     },
     async onRowSelected(items) {
       this.selectedQuality = items[0];
-      // console.log("selectedQuality ()=>", this.selectedQuality);
+      //console.log("selectedQuality ()=>", this.selectedQuality);
       //console.log("fisDetay ()=>", this.fisDetay);
 
       this.dataSource = new DataSource({
@@ -1037,6 +1037,7 @@ export default {
           metin1: this.fisDetay.FICHEREF.toString(),
           metin2: this.selectedQuality.LINEREF.toString(),
           metin3: this.selectedQuality.ITEMREF.toString(),
+          metin4: this.fisDetay.STLINEREF.toString(),
           queryKey: "SatinalmaKaliteGirisleriGetir",
         };
         await this.$http

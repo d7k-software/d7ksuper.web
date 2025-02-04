@@ -16,7 +16,84 @@
         </div>
         <div class="vx-row mt-4">
           <div class="vx-col w-full">
-            <vs-card> </vs-card>
+            <!-- <b-table
+              :items="sevkSatirlar"
+              :fields="Columns"
+              bordered
+              striped
+              hover
+            >
+            </b-table> -->
+            <DxDataGrid
+              :data-source="paletSource"
+              height="60vh"
+              :word-wrap-enabled="true"
+              :show-borders="true"
+              :show-row-lines="true"
+              :row-alternation-enabled="false"
+              :allow-column-reordering="true"
+              :allow-column-resizing="true"
+              :column-auto-width="true"
+              :remote-operations="false"
+              :column-min-width="50"
+              @row-updated="editRecord"
+            >
+              <DxPaging :enabled="true" />
+
+              <DxPager
+                :show-page-size-selector="true"
+                :allowed-page-sizes="pageSizes"
+                :show-info="true"
+              />
+              <DxColumnFixing :enabled="true" />
+              <DxColumnChooser :enabled="true" />
+              <DxFilterPanel :visible="true" />
+              <DxHeaderFilter :visible="true" />
+              <DxGroupPanel :visible="false" />
+              <DxGrouping :auto-expand-all="false" />
+
+              <DxFilterRow :visible="true" />
+
+              <DxExport :enabled="true" :allow-export-selected-data="true" />
+              <DxEditing
+                :allow-updating="true"
+                :allow-adding="false"
+                :allow-deleting="false"
+                mode="cell"
+              />
+
+              <DxColumn
+                data-field="KOD"
+                caption="Stok Kodu"
+                :allow-editing="false"
+              />
+
+              <DxColumn
+                :width="140"
+                data-field="SF_MIKTAR"
+                caption="Sevk Miktarı"
+                cssClass="ColumnsColor"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+              ></DxColumn>
+              <DxColumn
+                :width="140"
+                data-field="PALET_MIKTAR"
+                caption="Palete Eklenen Miktar"
+                alignment="right"
+                format="#,##0.###"
+                data-type="number"
+                :allow-editing="false"
+              ></DxColumn>
+
+              <DxColumn
+                data-field="BIRIM"
+                caption="Birim"
+                :allow-editing="false"
+              ></DxColumn>
+            </DxDataGrid>
           </div>
         </div>
       </div>
@@ -48,7 +125,17 @@
               >Paletler
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-5/12"></div>
+          <div class="vx-col w-full lg:w-3/12"></div>
+          <div class="vx-col w-full lg:w-2/12 mt-2">
+            <vs-button
+              class="w-full mt-6"
+              @click="clearPage()"
+              icon-pack="feather"
+              icon="icon-trash"
+              color="danger"
+              >Temizle
+            </vs-button>
+          </div>
           <div class="vx-col w-full lg:w-2/12 mt-2">
             <vs-button
               class="w-full mt-6"
@@ -70,8 +157,84 @@
           </div>
         </div>
         <div class="vx-row mt-3">
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-button
+              class="w-full mt-6"
+              @click="paletEkle()"
+              icon-pack="feather"
+              icon="icon-plus"
+              >Palet Ekle
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-3">
           <div class="vx-col w-full">
-            <b-card style="height: 60vh"> </b-card>
+            <b-card style="height: 60vh">
+              <draggable v-model="pallets" group="pallets" class="row">
+                <b-col
+                  v-for="(palet, index) in pallets"
+                  :key="index"
+                  md="4"
+                  class="mt-3"
+                >
+                  <b-card>
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-8/12">
+                        <h5>{{ palet.PALET }} - Palet</h5>
+                      </div>
+                      <div class="vx-col w-full lg:w-2/12">
+                        <vs-button
+                          class="w-full"
+                          color="success"
+                          @click="satirEkle(palet)"
+                          icon-pack="feather"
+                          icon="icon-plus"
+                        >
+                        </vs-button>
+                      </div>
+                      <div class="vx-col w-full lg:w-2/12">
+                        <vs-button
+                          class="w-full"
+                          color="danger"
+                          @click="paletSil(palet)"
+                          icon-pack="feather"
+                          icon="icon-trash"
+                        >
+                        </vs-button>
+                      </div>
+                    </div>
+                    <div class="vx-row mt-2">
+                      <div class="vx-col w-full">
+                        <b-table
+                          :items="palet.DATA"
+                          :fields="palletHead"
+                          bordered
+                          striped
+                          hover
+                          small
+                          sticky-header
+                          height="200px"
+                        >
+                          <template #table-action>
+                            <div class="vx-row">
+                              <div class="vx-col w-full">
+                                <vs-button
+                                  color="danger"
+                                  size="small"
+                                  icon-pack="feather"
+                                  icon="icon-trash"
+                                >
+                                </vs-button>
+                              </div>
+                            </div>
+                          </template>
+                        </b-table>
+                      </div>
+                    </div>
+                  </b-card>
+                </b-col>
+              </draggable>
+            </b-card>
           </div>
         </div>
       </div>
@@ -255,6 +418,110 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Palet Dağıtım"
+      :active.sync="paletEklePopup"
+      style="z-index: 9 !important"
+    >
+      <div class="vx-row w-full mt-6">
+        <div class="vx-col w-full lg:w-9/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button
+            class="w-full"
+            color="success"
+            @click="addRowPalet()"
+            icon-pack="feather"
+            icon="icon-save"
+            >Palete Ekle
+          </vs-button>
+        </div>
+      </div>
+      <div class="vx-row w-full mt-6">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="paletSource"
+            height="60vh"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="false"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            :column-min-width="50"
+            @row-updated="editRecord"
+          >
+            <DxPaging :enabled="true" />
+
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="false" />
+            <DxFilterPanel :visible="true" />
+            <DxHeaderFilter :visible="true" />
+            <DxGroupPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" />
+
+            <DxFilterRow :visible="true" />
+
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+
+            <DxColumn
+              data-field="KOD"
+              caption="Stok Kodu"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              :width="140"
+              data-field="SF_MIKTAR"
+              caption="Sevk Miktarı"
+              cssClass="ColumnsColor"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+            <DxColumn
+              :width="140"
+              data-field="PALET_MIKTAR"
+              caption="Palete Eklenen Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="false"
+            ></DxColumn>
+
+            <DxColumn
+              :width="140"
+              data-field="EDIT_MIKTAR"
+              caption="Palete Eklenecek Miktar"
+              cssClass="ColumnsAutomatic"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="true"
+            ></DxColumn>
+            <DxColumn
+              data-field="BIRIM"
+              caption="Birim"
+              :allow-editing="false"
+            ></DxColumn>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -352,8 +619,15 @@ export default {
           key: "ID",
         }),
       }),
+      paletSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
       sevkPopup: false,
       paletlerPopup: false,
+      paletEklePopup: false,
       stickyHeader: true,
       selectMode: "single",
       sevkSatirlar: [],
@@ -364,38 +638,144 @@ export default {
           sortable: true,
         },
         {
-          key: "AD",
-          label: "Ad",
-          sortable: false,
-        },
-        {
           key: "SF_MIKTAR",
           label: "Miktar",
           sortable: false,
         },
+
         {
           key: "BIRIM",
           label: "Birim",
           sortable: false,
         },
+        {
+          key: "PALET_MIKTAR",
+          label: "Paletteki Miktar",
+          sortable: false,
+        },
       ],
-
+      palletHead: [
+        { key: "STOK00_KOD", label: "Kod" },
+        { key: "SF_MIKTAR", label: "Miktar" },
+        { key: "ACTION", label: "İşlemler" },
+      ],
       isBusy: false,
       pallets: [],
-      selectedPalet: {
-        EVRAKNO: "",
-        TARIH: "",
-        ACIKLAMA: "",
-      },
+      selectedPalet: "",
     };
   },
   methods: {
+    async editRecord(e) {
+      console.log(e);
+      var satir = e.data;
+      if (satir.PALET_MIKTAR + satir.EDIT_MIKTAR > satir.SF_MIKTAR) {
+        satir.EDIT_MIKTAR = 0;
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Miktarından büyük Olamaz..!",
+          color: "red",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    async addRowPalet() {
+      var satirlar = this.paletSource.store()._array;
+      var ekleSatir = this.pallets.filter(
+        (s) => s.PALET == this.selectedPalet.PALET
+      );
+      if (ekleSatir != null) {
+        ekleSatir = ekleSatir[0];
+      }
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        if (satir.EDIT_MIKTAR > 0) {
+          var row = {
+            ARTNO: satir.ARTNO,
+            SF_MIKTAR: satir.EDIT_MIKTAR,
+            STOK00_KOD: satir.KOD,
+          };
+          ekleSatir.DATA.push(row);
+          satir.PALET_MIKTAR = satir.PALET_MIKTAR + satir.EDIT_MIKTAR;
+          satir.EDIT_MIKTAR = 0;
+        }
+      }
+      this.paletEklePopup = false;
+
+      console.log(this.pallets);
+    },
+    async satirEkle(satir) {
+      this.selectedPalet = satir;
+      if (this.paletSource.store()._array == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sevk Emri Satırları Boş Olamaz..!",
+          color: "red",
+          position: "top-center",
+        });
+        return;
+      }
+      this.paletEklePopup = true;
+      this.paletSource.reload();
+    },
+    async rowClear(satir) {
+      console.log(satir);
+    },
+    async paletSil(palet) {
+      console.log(palet);
+
+      if (palet.DATA.length > 0) {
+        var satirlar = palet.DATA;
+        for (var i = 0; i < satirlar.length; i++) {
+          var satir = satirlar[i];
+
+          var select = this.paletSource
+            .store()
+            ._array.filter((s) => s.ARTNO == satir.ARTNO);
+          if (select != null) {
+            select[0].PALET_MIKTAR = select[0].PALET_MIKTAR - satir.SF_MIKTAR;
+            this.paletSource.reload();
+          }
+        }
+      }
+
+      let index = this.pallets.findIndex((p) => p.PALET === palet.PALET);
+      if (index !== -1) {
+        this.pallets.splice(index, 1);
+      }
+    },
+    async paletEkle() {
+      let maxPaletNo =
+        this.pallets.length > 0
+          ? Math.max(...this.pallets.map((p) => p.PALET)) + 1
+          : 1;
+
+      let palet = {
+        PALET: maxPaletNo,
+        DATA: [],
+      };
+      this.pallets.push(palet);
+    },
+
     async paletKaydet() {
       console.log(this.selectedPalet);
       console.log(this.pallets);
+
+      var satir = {
+        ARTNO: "",
+        MIKTAR: 0,
+        STOK00_KOD: "",
+      };
     },
     async selectedSevk(satir) {
-      this.sevkSatirlar = [];
+      this.$vs.loading();
+      this.paletSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
       this.kriterler1 = {
         metin1: satir.EVRAKNO,
         queryKey: "OlusturulmusSevkEmirleriniSatirlariniGetir2",
@@ -403,9 +783,15 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
+          this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-            this.sevkSatirlar = satirlar;
+            satirlar.forEach((or) => {
+              this.paletSource
+                .store()
+                .insert(or)
+                .then(() => this.paletSource.reload());
+            });
             this.sevkPopup = false;
           }
         })
@@ -420,6 +806,7 @@ export default {
         });
     },
     async selectList() {
+      this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -432,6 +819,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
+          this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach((or) => {
@@ -489,6 +877,15 @@ export default {
             position: "top-center",
           });
         });
+    },
+    async clearPage() {
+      this.sevkSatirlar = [];
+      this.pallets = [];
+      this.selectedPalet = {
+        EVRAKNO: "",
+        TARIH: "",
+        ACIKLAMA: "",
+      };
     },
   },
 };
