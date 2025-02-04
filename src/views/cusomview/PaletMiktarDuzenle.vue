@@ -16,14 +16,6 @@
         </div>
         <div class="vx-row mt-4">
           <div class="vx-col w-full">
-            <!-- <b-table
-              :items="sevkSatirlar"
-              :fields="Columns"
-              bordered
-              striped
-              hover
-            >
-            </b-table> -->
             <DxDataGrid
               :data-source="paletSource"
               height="60vh"
@@ -46,7 +38,7 @@
                 :show-info="true"
               />
               <DxColumnFixing :enabled="true" />
-              <DxColumnChooser :enabled="true" />
+              <DxColumnChooser :enabled="false" />
               <DxFilterPanel :visible="true" />
               <DxHeaderFilter :visible="true" />
               <DxGroupPanel :visible="false" />
@@ -54,7 +46,6 @@
 
               <DxFilterRow :visible="true" />
 
-              <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxEditing
                 :allow-updating="true"
                 :allow-adding="false"
@@ -70,7 +61,7 @@
 
               <DxColumn
                 :width="140"
-                data-field="SF_MIKTAR"
+                data-field="MIKTAR"
                 caption="Sevk Miktarı"
                 cssClass="ColumnsColor"
                 alignment="right"
@@ -110,7 +101,17 @@
           </div>
           <div class="vx-col w-full lg:w-2/12">
             <vs-input
+              disabled
               style="color: red"
+              class="w-full"
+              label="Sevk Emri No"
+              v-model="selectedPalet.SEVKEMRINO"
+            />
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <vs-input
+              style="color: red"
+              disabled
               class="w-full"
               label="Tarih"
               v-model="selectedPalet.TARIH"
@@ -125,7 +126,7 @@
               >Paletler
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-3/12"></div>
+          <div class="vx-col w-full lg:w-1/12"></div>
           <div class="vx-col w-full lg:w-2/12 mt-2">
             <vs-button
               class="w-full mt-6"
@@ -321,7 +322,7 @@
                       type="filled"
                       icon-pack="feather"
                       icon="icon-send"
-                      @click="selectedSevk(data.data)"
+                      @click="selectSevkEmri(data.data)"
                     ></vs-button>
                   </vx-tooltip>
                 </div>
@@ -485,7 +486,7 @@
 
             <DxColumn
               :width="140"
-              data-field="SF_MIKTAR"
+              data-field="MIKTAR"
               caption="Sevk Miktarı"
               cssClass="ColumnsColor"
               alignment="right"
@@ -638,7 +639,7 @@ export default {
           sortable: true,
         },
         {
-          key: "SF_MIKTAR",
+          key: "MIKTAR",
           label: "Miktar",
           sortable: false,
         },
@@ -655,20 +656,24 @@ export default {
         },
       ],
       palletHead: [
-        { key: "STOK00_KOD", label: "Kod" },
-        { key: "SF_MIKTAR", label: "Miktar" },
-        { key: "ACTION", label: "İşlemler" },
+        { key: "KOD", label: "Kod" },
+        { key: "MIKTAR", label: "Miktar" },
       ],
       isBusy: false,
       pallets: [],
-      selectedPalet: "",
+      selectedPalet: {
+        EVRAKNO: "",
+        TARIH: "",
+        ACIKLAMA: "",
+        SEVKEMRINO: "",
+      },
+      selectedRow: "",
     };
   },
   methods: {
     async editRecord(e) {
-      console.log(e);
       var satir = e.data;
-      if (satir.PALET_MIKTAR + satir.EDIT_MIKTAR > satir.SF_MIKTAR) {
+      if (satir.PALET_MIKTAR + satir.EDIT_MIKTAR > satir.MIKTAR) {
         satir.EDIT_MIKTAR = 0;
         this.$vs.notify({
           title: "Hata",
@@ -682,7 +687,7 @@ export default {
     async addRowPalet() {
       var satirlar = this.paletSource.store()._array;
       var ekleSatir = this.pallets.filter(
-        (s) => s.PALET == this.selectedPalet.PALET
+        (s) => s.PALET == this.selectedRow.PALET
       );
       if (ekleSatir != null) {
         ekleSatir = ekleSatir[0];
@@ -693,8 +698,8 @@ export default {
         if (satir.EDIT_MIKTAR > 0) {
           var row = {
             ARTNO: satir.ARTNO,
-            SF_MIKTAR: satir.EDIT_MIKTAR,
-            STOK00_KOD: satir.KOD,
+            MIKTAR: satir.EDIT_MIKTAR,
+            KOD: satir.KOD,
           };
           ekleSatir.DATA.push(row);
           satir.PALET_MIKTAR = satir.PALET_MIKTAR + satir.EDIT_MIKTAR;
@@ -702,11 +707,10 @@ export default {
         }
       }
       this.paletEklePopup = false;
-
-      console.log(this.pallets);
     },
     async satirEkle(satir) {
-      this.selectedPalet = satir;
+      this.selectedRow = satir;
+
       if (this.paletSource.store()._array == 0) {
         this.$vs.notify({
           title: "Hata",
@@ -719,12 +723,7 @@ export default {
       this.paletEklePopup = true;
       this.paletSource.reload();
     },
-    async rowClear(satir) {
-      console.log(satir);
-    },
     async paletSil(palet) {
-      console.log(palet);
-
       if (palet.DATA.length > 0) {
         var satirlar = palet.DATA;
         for (var i = 0; i < satirlar.length; i++) {
@@ -734,7 +733,7 @@ export default {
             .store()
             ._array.filter((s) => s.ARTNO == satir.ARTNO);
           if (select != null) {
-            select[0].PALET_MIKTAR = select[0].PALET_MIKTAR - satir.SF_MIKTAR;
+            select[0].PALET_MIKTAR = select[0].PALET_MIKTAR - satir.MIKTAR;
             this.paletSource.reload();
           }
         }
@@ -757,19 +756,221 @@ export default {
       };
       this.pallets.push(palet);
     },
-
+    // palet evrakı kaydet makrosu
     async paletKaydet() {
-      console.log(this.selectedPalet);
-      console.log(this.pallets);
+      if (this.pallets.length > 0) {
+        var req = [];
+        for (var i = 0; i < this.pallets.length; i++) {
+          if (this.pallets[i].DATA.length == 0) {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Lütfen paletlerin yüklemesini tamamlayınız..!",
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          } else {
+            this.pallets[i].DATA.forEach((or) => {
+              const reqItem = {
+                ARTNO: or.ARTNO,
+                KOD: or.KOD,
+                MIKTAR: or.MIKTAR,
+                TRNUM: or.TRNUM !== undefined ? or.TRNUM : "",
+                PALETNO: this.pallets[i].PALET,
+              };
 
-      var satir = {
-        ARTNO: "",
-        MIKTAR: 0,
-        STOK00_KOD: "",
-      };
+              req.push(reqItem);
+            });
+          }
+        }
+      } else {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Lütfen paletlerin yüklemesini tamamlayınız..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Palet Dağıtımı Oluştur`,
+        text: "Palet Evraki Oluşturmak İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TARIH: moment(new Date()).format("YYYY/MM/DD"),
+            ACIKLAMA: this.selectedPalet.ACIKLAMA,
+            SEVKEMRINO: this.selectedPalet.SEVKEMRINO,
+            EVRAKNO: this.selectedPalet.EVRAKNO,
+            satirlar: req,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "PaletDagitimOlustur",
+          };
+
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center",
+                });
+
+                var row = {
+                  EVRAKNO: response.data,
+                };
+                var item = {
+                  EVRAKNO: response.data,
+                  TARIH: moment(new Date()).format("YYYY/MM/DD"),
+                  ACIKLAMA: this.selectedPalet.ACIKLAMA,
+                  SEVKEMRINO: this.selectedPalet.SEVKEMRINO,
+                };
+                await this.clearPage();
+                await this.selectingPalet(item);
+
+                this.$vs.loading.close();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
     },
-    async selectedSevk(satir) {
+    // Seçili sevk emrinden palet evrak satirlarini varsa getir...
+    async sevktenPaletSatirlariGetir(satir) {
       this.$vs.loading();
+      this.kriterler1 = {
+        metin1: satir.EVRAKNO,
+        queryKey: "OlusturulmusPaletSatirlariSevkEmrindenGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.pallets = [];
+
+            satirlar.forEach((item) => {
+              let existingPallet = this.pallets.find(
+                (p) => p.PALET === item.PALETNO
+              );
+
+              if (existingPallet) {
+                existingPallet.DATA.push(item);
+              } else {
+                this.pallets.push({
+                  PALET: item.PALETNO,
+                  DATA: [item],
+                });
+              }
+            });
+
+            var rows = this.paletSource.store()._array;
+            // satirlar içindeki KOD'lara göre PALET_MIKTAR hesapla ve rows içine yaz
+            rows.forEach((row) => {
+              row.PALET_MIKTAR = satirlar
+                .filter((satir) => satir.KOD === row.KOD) // KOD eşleşenleri al
+                .reduce((toplam, satir) => toplam + satir.MIKTAR, 0); // MIKTAR'ları topla
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    // Seçili sevk emrinden palet evrağı varsa getir...
+    async sevktenPaletGetir(satir) {
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: satir.EVRAKNO,
+        queryKey: "OlusturulmusPaletEvrakiSevkEmrinden",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar != null && satirlar.length > 0) {
+              this.selectedPalet = {
+                EVRAKNO: satirlar[0].EVRAKNO,
+                TARIH: satirlar[0].TARIH,
+                ACIKLAMA: satirlar[0].ACIKLAMA,
+                SEVKEMRINO: satirlar[0].SEVKEMRINO,
+              };
+              await this.sevktenPaletSatirlariGetir(satir);
+            } else {
+              this.$vs.notify({
+                title: "Uyarı",
+                text: "Sevk Emri için herhangi bir dağıtım oluşturulmamış..!!",
+                color: "warning",
+                position: "top-center",
+              });
+              this.pallets = [];
+              this.selectedPalet = {
+                EVRAKNO: "",
+                TARIH: "",
+                ACIKLAMA: "",
+                SEVKEMRINO: satir.EVRAKNO,
+              };
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    // Sevk emri seçerek evrak aç
+    async selectSevkEmri(satir) {
+      this.$vs.loading();
+      this.selectedPalet.SEVKEMRINO = satir.EVRAKNO;
       this.paletSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -778,11 +979,51 @@ export default {
       });
       this.kriterler1 = {
         metin1: satir.EVRAKNO,
-        queryKey: "OlusturulmusSevkEmirleriniSatirlariniGetir2",
+        queryKey: "OlusturulmusSevkEmirleriniSatirlariniGetirPalet",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((or) => {
+              this.paletSource
+                .store()
+                .insert(or)
+                .then(() => this.paletSource.reload());
+            });
+            this.sevkPopup = false;
+            await this.sevktenPaletGetir(satir);
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    // Seçili sevk emir satırları
+    async selectedSevk(satir) {
+      this.$vs.loading();
+      this.selectedPalet.SEVKEMRINO = satir.EVRAKNO;
+      this.paletSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.kriterler1 = {
+        metin1: satir.EVRAKNO,
+        queryKey: "OlusturulmusSevkEmirleriniSatirlariniGetirPalet",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -805,6 +1046,7 @@ export default {
           });
         });
     },
+    //OlusturulmusSevkEmirleriniGetir2
     async selectList() {
       this.$vs.loading();
       this.dataSource = new DataSource({
@@ -841,10 +1083,74 @@ export default {
           });
         });
     },
+    // Palet Satırlarını getir
+    async selectedPaletGetir(satir) {
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: satir.EVRAKNO,
+        queryKey: "OlusturulmusPaletSatirlariGetir",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.pallets = [];
+
+            satirlar.forEach((item) => {
+              let existingPallet = this.pallets.find(
+                (p) => p.PALET === item.PALETNO
+              );
+
+              if (existingPallet) {
+                existingPallet.DATA.push(item);
+              } else {
+                this.pallets.push({
+                  PALET: item.PALETNO,
+                  DATA: [item],
+                });
+              }
+            });
+
+            var rows = this.paletSource.store()._array;
+            // satirlar içindeki KOD'lara göre PALET_MIKTAR hesapla ve rows içine yaz
+            rows.forEach((row) => {
+              row.PALET_MIKTAR = satirlar
+                .filter((satir) => satir.KOD === row.KOD) // KOD eşleşenleri al
+                .reduce((toplam, satir) => toplam + satir.MIKTAR, 0); // MIKTAR'ları topla
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    // Palet Seçimi
     async selectingPalet(item) {
-      console.log(item);
+      this.selectedPalet = {
+        EVRAKNO: item.EVRAKNO,
+        TARIH: item.TARIH,
+        ACIKLAMA: item.ACIKLAMA,
+        SEVKEMRINO: item.SEVKEMRINO,
+      };
+      this.paletlerPopup = false;
+
+      var satir = {
+        EVRAKNO: item.SEVKEMRINO,
+      };
+      await this.selectedSevk(satir);
+      await this.selectedPaletGetir(item);
     },
     async getPalets() {
+      this.$vs.loading();
       this.detaySource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -857,6 +1163,7 @@ export default {
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
+          this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
             satirlar.forEach((or) => {
@@ -881,10 +1188,18 @@ export default {
     async clearPage() {
       this.sevkSatirlar = [];
       this.pallets = [];
+      this.selectedRow = "";
+      this.paletSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
       this.selectedPalet = {
         EVRAKNO: "",
         TARIH: "",
         ACIKLAMA: "",
+        SEVKEMRINO: "",
       };
     },
   },

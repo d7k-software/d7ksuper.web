@@ -536,7 +536,7 @@ export default {
               OLUSTURAN: satir.OLUSTURAN,
               TARIH: satir.TARIH,
             };
-            console.log(satir);
+
             satirlar.forEach((or) => {
               this.dataSourceRows
                 .store()

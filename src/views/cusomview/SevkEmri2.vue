@@ -558,7 +558,6 @@ export default {
         accept: async () => {
           this.$vs.loading();
 
-          console.log(req);
           var jsonmodel = {
             TARIH: moment(new Date()).format("YYYY/MM/DD"),
             ACIKLAMA: this.createSevkEmri.ACIKLAMA,
@@ -567,7 +566,7 @@ export default {
             satirlar: req,
           };
           var jsonconvert = JSON.stringify(jsonmodel);
-          console.log(jsonmodel);
+
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
@@ -625,6 +624,7 @@ export default {
           key: "ID",
         }),
       });
+      await this.temizle();
       this.$vs.loading();
       this.kriterler1 = {
         // metin1: this.sevkStatu == true ? "A" : "K",
