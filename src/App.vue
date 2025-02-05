@@ -179,7 +179,10 @@ export default {
     document.documentElement.style.setProperty("--vh", `${vh}px`);
 
     var user = JSON.parse(localStorage.getItem("UserData"));
-    this.$analytics.setUserId(user.email);
+    if (user && user.email) {
+      this.$analytics.setUserId(user.email);
+    }
+
     this.$analytics.setUserProperties(user);
 
     if (isMobile) {

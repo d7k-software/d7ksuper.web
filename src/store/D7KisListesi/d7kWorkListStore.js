@@ -38,12 +38,20 @@ export default {
     PROJE_ACIKLAMASI: "",
     listType: "A",
     selectedStatu: ["PLANLANDI", "BASLADI", "TEST EDILIYOR"],
+    selectedAsamaStatu: ["PLANLANDI", "BASLADI", "TEST EDILIYOR", ""],
     adminStatuList: [],
     filteredAsamaList: [],
+    workAddStatus: false,
   },
   mutations: {
+    setWorkAddStatus(state, payload) {
+      state.workAddStatus = payload;
+    },
     resetSelectedStatu(state, payload) {
       state.selectedStatu = ["PLANLANDI", "BASLADI", "TEST EDILIYOR"];
+    },
+    resetSelectedAsamaStatu(state, payload) {
+      state.selectedAsamaStatu = ["PLANLANDI", "BASLADI", "TEST EDILIYOR", ""];
     },
     setFilterAsamaList(state, payload) {
       // state.filteredAsamaList = payload;
@@ -132,6 +140,17 @@ export default {
         }
       } else {
         state.selectedStatu.push(payload);
+      }
+    },
+    setSelectedAsamaStatu(state, payload) {
+      if (state.selectedAsamaStatu.includes(payload)) {
+        if (state.selectedAsamaStatu.length !== 1) {
+          state.selectedAsamaStatu = state.selectedAsamaStatu.filter(
+            (statu) => statu !== payload
+          );
+        }
+      } else {
+        state.selectedAsamaStatu.push(payload);
       }
     },
     setListType(state, payload) {
@@ -242,12 +261,24 @@ export default {
     },
   },
   getters: {
+    getWorkAddStatus(state) {
+      return state.workAddStatus;
+    },
     getAsamaList: (state) => state.asamaList,
     getFilteredAsamaList(state) {
-      return state.filteredAsamaList;
+      return state.filteredAsamaList.map((item, index) => {
+        {
+          console.log(item);
+          return {
+            ...item,
+            ASAMA_DURUMU: item.ASAMA_DURUMU.trim(),
+          };
+        }
+      });
     },
     getAsamaUser: (state) => state.asamaUser,
     getSelectedStatu: (state) => state.selectedStatu,
+    getSelectedAsamaStatu: (state) => state.selectedAsamaStatu,
     getAllProject(state) {
       return state.allProject;
     },
@@ -341,6 +372,11 @@ export default {
     getRowStageList: (state) => state.rowStageList,
     getProjectNameList: (state) => state.projectNameList,
     getProjectRow: (state) => state.projectRows,
+    getFilteredAsamaRow(state) {
+      return state.projectRows.filter((item) =>
+        state.selectedAsamaStatu.includes(item.ASAMA_DURUMU.trim())
+      );
+    },
     getListType: (state) => state.listType,
     getAdminStatuList: (state) => state.adminStatuList,
   },
@@ -387,7 +423,7 @@ export default {
           console.error("Error fetching data:", error);
         });
     },
-    async editWork({}, payload) {
+    async editWork({ dispatch }, payload) {
       const jsonValue = {
         ACIKLAMA: payload.ACIKLAMA,
         ASAMA_TANIMI: payload.ASAMA_TANIMI,
@@ -436,11 +472,78 @@ export default {
                   };
                   reject(error);
                 } else {
+                  dispatch("fetchWorkList");
                   let success = {
                     color: "success",
                     text: "İşlem Başarılı...",
                     position: "bottom-center",
                   };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
+        }
+      });
+    },
+    async normalEditWork({ dispatch }, payload) {
+      const jsonValue = {
+        SISTEM: payload.SISTEM,
+        CH_KODU: payload.CH_KODU,
+        ISTYPE: payload.ISTYPE,
+        PROJE: payload.PROJE,
+        ACIKLAMA: payload.ACIKLAMA,
+        CALISMA_TIPI: payload.CALISMA_TIPI,
+        PERSONEL_SAAT: payload.PERSONEL_SAAT,
+        BASTARIH: payload.BASTARIH,
+        EVRAKNO: payload.EVRAKNO,
+      };
+      var jsonconvert = JSON.stringify(jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "IsListesiKaydetPersonel",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  dispatch("fetchWorkList");
                   resolve(success);
                 }
               } else {
@@ -1368,6 +1471,80 @@ export default {
           reject(error);
 
           // commit("setErrorStatus", error);
+        }
+      });
+    },
+    async setWorkStatus({ dispatch, commit }, payload) {
+      console.log("payload :>> ", payload);
+      commit("setWorkAddStatus", payload);
+      let deger = 1;
+      payload ? (deger = 0) : "";
+      let kriterler = {
+        queryKey: "IsListesiKullanimaAcKapa",
+        metin1: "!ISLIST01",
+        metin2: String(deger),
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          console.log("response :>> ", response);
+          dispatch("fethWorkStatus");
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async fethWorkStatus({ commit }) {
+      let kriterler = {
+        queryKey: "IsListesiKullanimDurumu",
+        metin1: "!ISLIST01",
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          console.log(
+            "response :>> ",
+            JSON.parse(response.data.data.dataJson)[0].DURUM
+          );
+          let deger = false;
+          JSON.parse(response.data.data.dataJson)[0].DURUM == 0
+            ? (deger = true)
+            : "";
+          commit("setWorkAddStatus", deger);
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+        });
+    },
+    async asamaUpdateList({ dispatch }, payload) {
+      console.log("payload :>> ", payload);
+      let kriterler = {
+        queryKey: "ProjeAsamaDurumUpdate",
+        metin1: payload.asama.EVRAKNO,
+        metin2: payload.asama.TRNUM,
+        metin3: payload.durum,
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                } else {
+                  dispatch("fetchAllAsamaList");
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+              }
+            });
+        } catch (e) {
+          reject(error);
         }
       });
     },

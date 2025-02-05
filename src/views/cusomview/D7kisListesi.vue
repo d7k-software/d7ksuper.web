@@ -10,11 +10,14 @@
               :gradient-color-secondary="colorx2" type="gradient" icon-pack="feather" icon="icon-plus">
               Proje / Aşama Ekle
             </vs-button>
-            <vs-button @click="routeList.push({ name: 'Çalışma Ekle', path: 'addWork' })" color="danger" type="gradient"
-              icon-pack="feather" icon="icon-plus">
-              Çalışma Ekle
+            <vs-button @click="() => {
+              routeList.push({ name: 'Çalışma Ekle', path: 'addWork' });
+              resetAddWork();
+            }" color="danger" type="gradient" icon-pack="feather" icon="icon-plus" :disabled="!canAddWork">
+              {{ canAddWork ? 'Çalışma Ekle' : 'Çalışma Ekleme Pasif' }}
             </vs-button>
           </div>
+
           <div class="flex gap-x-1">
             <vs-button v-if="listVisible" @click="isEditable = !isEditable" :color="isEditable ? colorx : '#FA9E00'"
               :gradient-color-secondary="isEditable ? colorx2 : '#D44E4E'" type="gradient" icon-pack="feather"
@@ -28,13 +31,23 @@
           </div>
         </div>
         <div v-if="!isEditable">
-          <div class="flex flex-row gap-x-2 w-full justify-end mb-2">
-            <vs-button color="dark" size="small" @click="listType = 'A'"
-              :type="listType == 'A' ? 'filled' : 'line'">Açık</vs-button>
-            <vs-button color="dark" size="small" @click="listType = 'K'"
-              :type="listType == 'K' ? 'filled' : 'line'">Kapalı</vs-button>
-            <vs-button color="dark" size="small" @click="listType = ''"
-              :type="listType == '' ? 'filled' : 'line'">Tümü</vs-button>
+          <div class="flex flex-row gap-x-2">
+            <div class="w-1/2">
+              <label for="" class="vs-select--label input-select-label-primary--active" v-if="listVisible">Çalışma
+                Girişi Aç / Kapa</label>
+              <vs-switch v-model="canAddWork" v-if="listVisible">
+                <span slot="on">Açık</span>
+                <span slot="off">Kapalı</span>
+              </vs-switch>
+            </div>
+            <div class="flex flex-row gap-x-2 w-1/2 justify-end mb-2">
+              <vs-button color="dark" size="small" @click="listType = 'A'"
+                :type="listType == 'A' ? 'filled' : 'line'">Açık</vs-button>
+              <vs-button color="dark" size="small" @click="listType = 'K'"
+                :type="listType == 'K' ? 'filled' : 'line'">Kapalı</vs-button>
+              <vs-button color="dark" size="small" @click="listType = ''"
+                :type="listType == '' ? 'filled' : 'line'">Tümü</vs-button>
+            </div>
           </div>
           <DxDataGrid :data-source="dataSource" :show-borders="true" :remote-operations="false" ref="adminDataGrid"
             :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
@@ -67,7 +80,8 @@
             <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="listVisible" />
             <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
             <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="listVisible" />
-            <DxColumn cell-template="statu" caption="Statü" v-if="listVisible" />
+            <DxColumn data-field="STATU" width="200px" cell-template="statu" caption="Statü" v-if="listVisible"
+              :calculate-filter-expression="calculateFilterExpression" />
             <template #statu="{ data }">
               <div>
                 <span v-if="data.data.STATU.trim() == 'Yansıtılmayacak'" class="flex items-center px-2 py-1 rounded">
@@ -139,7 +153,8 @@
             <DxColumn data-field="0" caption="Toplam Ücret" data-type="number" v-if="isEditable" />
             <DxColumn data-field="YANSITILACAKMI" caption="Onay Durumu" data-type="string" />
             <DxColumn data-field="ODEMESI_YAPILDIMI" caption="Ödeme" v-if="isEditable" />
-            <DxColumn cell-template="statu" caption="Statü" v-if="isEditable" />
+            <DxColumn data-field="STATU" width="200px" cell-template="statu" caption="Statü" v-if="listVisible"
+              :calculate-filter-expression="calculateFilterExpression" />
             <template #statu="{ data }">
               <div>
                 <span v-if="data.data.STATU.trim() == 'Yansıtılmayacak'" class="flex items-center px-2 py-1 rounded">
@@ -181,10 +196,22 @@
               </vs-button>
             </div>
             <div class="flex adminWdgButton">
-              <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
-                style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
-                Faturalandır
-              </vs-button>
+              <div class="fatura">
+                <vs-button class="wdgBtn fats" radius color="dark" type="gradient" icon-pack="feather"
+                  style="width: 75px;height: 75px;">
+                  Fatura
+                </vs-button>
+                <div class="fatura2">
+                  <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
+                    style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
+                    Mail Gönder
+                  </vs-button>
+                  <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
+                    style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
+                    Faturalandır
+                  </vs-button>
+                </div>
+              </div>
             </div>
             <div class="flex adminWdgButton">
               <div class="statu">
@@ -643,7 +670,17 @@
                   <td>{{ asama.MUSTERIKODU_AD }}</td>
                   <td>{{ asama.PROJE_ADI }}</td>
                   <td>{{ asama.ASAMA_TANIMI }}</td>
-                  <td>{{ asama.ASAMA_DURUMU }}</td>
+                  <td>
+                    <select name="" id="" @change="changeAsamaDurumInLıst(asama, $event)"
+                      style="border:none;padding:5px 7px">
+                      <option v-for="item, index in statuList" :key="index" :value="item.KOD.trim()"
+                        :selected="asama.ASAMA_DURUMU == item.KOD.trim()">{{ item.KOD.trim() }}</option>
+                    </select>
+                    <!-- <vs-select autocomplete class="w-full mt-4" @change="deneme" v-model="asama.ASAMA_DURUMU">
+                      <vs-select-item :key="index" :value="item.KOD.trim()" :text="item.KOD"
+                        v-for="item, index in statuList" />
+                    </vs-select> -->
+                  </td>
                   <td>{{ asama.ATANAN_KISI }}</td>
                   <td>{{ asama.TAHMINI_SURE }}</td>
                   <td>{{ getTarih(asama.ATAMA_TARIHI) }}</td>
@@ -675,6 +712,14 @@
         <!-- satır ekle -->
         <div class="flex flex-col vs-con-loading__container"
           v-if="subComponent == 'selectProject' && addSelectedProject" style="padding-bottom: 20vh;">
+          <div class="flex flex-row items-center gap-x-2 h-full p-2 pb-0 mb-2" style="background-color:floralwhite;">
+            <vs-button color="dark" size="small" @click="selectedAsamaStatu = statu.KOD.trim()"
+              v-for="statu, index in statuList"
+              :type="selectedAsamaStatu.includes(statu.KOD.trim()) ? 'filled' : 'line'" :key="index">{{ statu.KOD
+              }}</vs-button>
+            <feather-icon icon="XCircleIcon" svgClasses="h-8 w-8 cursor-pointer" style="color:red" class=""
+              @click="() => { $store.commit('d7kWorkListStore/resetSelectedAsamaStatu') }" />
+          </div>
           <table class="w-full tableList">
             <tr>
               <th>TrNum</th>
@@ -690,7 +735,7 @@
               <th>Dosya Yükle</th>
               <th>Sil</th>
             </tr>
-            <tr v-for="row, index in rows" :class="getClassForStatus(row.ASAMA_DURUMU)">
+            <tr v-for="row, index in filteredAsamaStatu" :class="getClassForStatus(row.ASAMA_DURUMU)">
               <td>
                 {{ row.TRNUM }}
               </td>
@@ -1080,8 +1125,8 @@
             <span>Tarih</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full">
-            <datepicker style="margin-bottom: 20px" v-model="normalEditedWork[0].TARIH" :language="tr"
-              :format="'dd/MM/yyyy'" monday-first>
+            <datepicker style="margin-bottom: 20px" v-model="normalEditedWork[0].BASTARIH" :language="tr"
+              :date-format="{ day: '2-digit', month: '2-digit', year: 'numeric' }" monday-first>
             </datepicker>
           </div>
         </div>
@@ -1295,7 +1340,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: false,
+      listVisible: true,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1354,6 +1399,35 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    calculateFilterExpression(value, selectedFilterOperations, target) {
+      if (!value) return null;
+
+      if (target === "headerFilter") {
+        return [["STATU", "=", value.trim()]];
+      }
+
+      return [["STATU", "contains", value.trim()]];
+    },
+    changeAsamaDurumInLıst(asama, event) {
+      console.log('asama :>> ', asama);
+      console.log('a :>> ', event.target.value);
+      this.$store.dispatch('d7kWorkListStore/asamaUpdateList', { asama: asama, durum: event.target.value }).then((res) => {
+        this.$vs.notify(res)
+      })
+    },
+    resetAddWork() {
+      this.selected.user = "";
+      this.selected.customer = null;
+      this.selected.system = null;
+      this.selected.description = null;
+      this.selected.project = null;
+      this.selected.workHour = 0;
+      this.selected.date = new Date();
+      this.selected.workType = "101";
+      this.selected.isHelp = "Proje";
+      this.selected.asama_durum = "";
+
+    },
     addWork(asama) {
 
       // this.component = 'add'
@@ -1455,7 +1529,11 @@ export default {
       if (this.adminSelectedList._store && this.adminSelectedList._store._array.length > 0) {
         const evrakNoDizisi = this.adminSelectedList._store._array.map(item => item.EVRAKNO);
         if (buton == 'Fatura') {
-          this.$store.dispatch('d7kWorkListStore/updateFatura', this.adminSelectedList._store._array)
+          this.$store.dispatch('d7kWorkListStore/updateFatura', this.adminSelectedList._store._array).then((res) => {
+            this.$vs.notify(res)
+          }).catch((e) => {
+            this.$vs.notify(e)
+          })
         }
         else if (buton == 'Ödeme') {
           this.$store.dispatch('d7kWorkListStore/updateOdeme', evrakNoDizisi).then((res) => {
@@ -1506,12 +1584,16 @@ export default {
         await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
       }
     },
-    saveNormalUpdateWork() {
-      this.$store.dispatch("d7kWorkListStore/editWork", this.normalEditedWork[0]).then((res) => {
+    async saveNormalUpdateWork() {
+      this.normalEditedWork[0].BASTARIH = moment(this.normalEditedWork[0].BASTARIH).format("DD/MM/YYYY")
+      this.$store.dispatch("d7kWorkListStore/normalEditWork", this.normalEditedWork[0]).then((res) => {
         this.$vs.notify(res)
-      }).catch((e) => {
+      }).catch(async (e) => {
         this.$vs.notify(e)
       })
+
+      this.normalEditPopUp = false
+
     },
     getClassForStatus(status) {
       status = status.trim()
@@ -1656,16 +1738,18 @@ export default {
         }
       }
     },
-    saveUpdateWork() {
+    async saveUpdateWork() {
 
-      this.editedWork[0].BASTARIH = moment(this.editedWork[0].BASTARIH).format("DD/MM/YYYY");
+
 
 
       this.$store.dispatch("d7kWorkListStore/editWork", this.editedWork[0]).then((res) => {
         this.$vs.notify(res)
-      }).catch((e) => {
+      }).catch(async (e) => {
         this.$vs.notify(e)
       })
+
+      this.editPopUp = false
     },
     adminMenu(e) {
       if (this.listVisible) {
@@ -1687,7 +1771,14 @@ export default {
               },
             ];
           } else {
+
             e.items = [
+              {
+                text: "Düzenle",
+                onItemClick: () => {
+                  this.editWork(e.row.data.EVRAKNO)
+                }
+              },
               {
                 text: "Sil",
                 onItemClick: () => {
@@ -1698,15 +1789,17 @@ export default {
           }
         }
       } else {
-        if (e.row && e.row.rowType === 'data') {
-          e.items = [
-            {
-              text: "Düzenle",
-              onItemClick: () => {
-                this.normalEditWork(e.row.data.EVRAKNO)
-              }
-            },
-          ];
+        if (this.canAddWork) {
+          if (e.row && e.row.rowType === 'data') {
+            e.items = [
+              {
+                text: "Düzenle",
+                onItemClick: () => {
+                  this.normalEditWork(e.row.data.EVRAKNO)
+                }
+              },
+            ];
+          }
         }
       }
     },
@@ -2021,6 +2114,7 @@ export default {
     await this.$store.dispatch("d7kWorkListStore/fetchAllProjectList");
     this.asamaUser = this.myUser.erpUserName
     await this.$store.dispatch("d7kWorkListStore/fetchAllAsamaList")
+    this.$store.dispatch("d7kWorkListStore/fethWorkStatus")
 
   },
   computed: {
@@ -2043,7 +2137,7 @@ export default {
       filteredAllProject: "getFilteredAllProject",
       adminStatuList: "getAdminStatuList",
       asamaList: "getAsamaList",
-      filteredAsamaList: "getFilteredAsamaList"
+      filteredAsamaStatu: "getFilteredAsamaRow"
     }),
 
     ...mapGetters("signalRStore", {
@@ -2058,6 +2152,10 @@ export default {
         })
       });
     },
+    asamaDurumuChange(asamaDurumu) {
+      return (asamaDurumu) => {
+      }
+    },
     selectedStatu: {
       get() {
         return this.$store.getters[
@@ -2071,6 +2169,19 @@ export default {
         );
       },
     },
+    selectedAsamaStatu: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getSelectedAsamaStatu"
+        ];
+      },
+      set(newValue) {
+        this.$store.commit(
+          "d7kWorkListStore/setSelectedAsamaStatu",
+          newValue
+        );
+      },
+    },
     filteredAsamaList: {
       get() {
         return this.$store.getters[
@@ -2080,6 +2191,19 @@ export default {
       set(newValue) {
         this.$store.dispatch(
           "d7kWorkListStore/fetchFilterAsamaList",
+          newValue
+        );
+      },
+    },
+    canAddWork: {
+      get() {
+        return this.$store.getters[
+          "d7kWorkListStore/getWorkAddStatus"
+        ];
+      },
+      set(newValue) {
+        this.$store.dispatch(
+          "d7kWorkListStore/setWorkStatus",
           newValue
         );
       },
@@ -2323,7 +2447,29 @@ export default {
 
 .adminWidget:hover .adminWdgButton:nth-child(4) {
   transform: translate(-75px, 30px);
+}
 
+.fatura2 button {
+  position: absolute;
+  z-index: 0;
+}
+
+.fatura .fats {
+  z-index: 1;
+}
+
+.fatura2 {
+  transition: transform ease-in-out 0.3s;
+  top: 0px;
+  position: absolute;
+}
+
+.fatura:hover .fatura2 {
+  transform: translateY(-80px)
+}
+
+.fatura:hover .fatura2 button:last-child {
+  transform: translateY(-80px)
 }
 
 /* .adminWidget:hover {

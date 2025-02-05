@@ -247,11 +247,11 @@
             </div>
           </template>
           <DxColumn :width="70" data-field="TOPLAMKG" caption="Toplam KG" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="false"></DxColumn>
+            data-type="number" :allow-editing="true"></DxColumn>
           <DxColumn :width="70" data-field="TOPLAMADET" caption="Toplam Adet" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="false"></DxColumn>
+            data-type="number" :allow-editing="true"></DxColumn>
           <DxColumn :width="70" data-field="TOPLAMKL" caption="Toplam Koli" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="false"></DxColumn>
+            data-type="number" :allow-editing="true"></DxColumn>
 
           <DxColumn :width="70" :fixed="true" caption="İşlemler" fixedPosition="right" cellTemplate="KartTemplate">
           </DxColumn>
@@ -1092,6 +1092,9 @@ export default {
           OR_KDVTUT_EFEKTIF: (or.KDV_ORANI * or.OR_TUTAR) / 100,
           OR_KDVDAHILTUTAR: (or.KDV_ORANI * or.OR_TUTAR) / 100 + or.OR_TUTAR,
           SIRANO: or.SIRANO,
+          TOPLAMADET: or.TOPLAMADET,
+          TOPLAMKL: or.TOPLAMKL,
+          TOPLAMKG: or.TOPLAMKG
         };
         req.push(reqItem);
       });
