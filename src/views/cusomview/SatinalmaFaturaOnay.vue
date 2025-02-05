@@ -106,16 +106,27 @@
           />
 
           <DxColumn
-            data-field="DURUM"
-            caption="Durum"
+            data-field="ONAY"
+            caption="Onay"
             cellTemplate="statuTemplate"
             :allow-editing="false"
           />
           <template #statuTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
-                <vs-chip transparent color="warning">
-                  {{ data.data.DURUM }}
+                <vs-chip
+                  transparent
+                  color="warning"
+                  v-if="data.data.ONAY == '1'"
+                >
+                  1. Onay Bekleniyor
+                </vs-chip>
+                <vs-chip
+                  transparent
+                  color="warning"
+                  v-if="data.data.ONAY == '2'"
+                >
+                  2. Onay Bekleniyor
                 </vs-chip>
               </div>
             </div>
@@ -296,6 +307,7 @@ export default {
           this.$vs.loading();
           var jsonmodel = {
             ID: data.ID,
+            ONAY: data.ONAY,
           };
           var jsonconvert = JSON.stringify(jsonmodel);
           var request = {
@@ -365,6 +377,7 @@ export default {
         .then((response) => {
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
+            console.log(satirlar);
             this.dataSource = new DataSource({
               store: new ArrayStore({
                 data: satirlar, // Tüm veriyi doğrudan burada ver
