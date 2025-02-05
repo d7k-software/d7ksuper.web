@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-4/12">
+      <div class="vx-col w-full lg:w-3/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-8/12 mt-6"></div>
           <div class="vx-col w-full lg:w-4/12 mt-6">
@@ -88,7 +88,7 @@
           </div>
         </div>
       </div>
-      <div class="vx-col w-full lg:w-8/12">
+      <div class="vx-col w-full lg:w-9/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-2/12">
             <vs-input
@@ -170,18 +170,35 @@
         </div>
         <div class="vx-row mt-3">
           <div class="vx-col w-full">
-            <b-card style="height: 60vh">
+            <b-card style="height: 60vh; overflow-y: auto">
               <draggable v-model="pallets" group="pallets" class="row">
                 <b-col
                   v-for="(palet, index) in pallets"
                   :key="index"
-                  md="4"
+                  md="3"
                   class="mt-3"
                 >
                   <b-card>
                     <div class="vx-row">
-                      <div class="vx-col w-full lg:w-8/12">
-                        <h5>{{ palet.PALET }} - Palet</h5>
+                      <div class="vx-col w-full lg:w-4/12">
+                        <label class="mt-3">
+                          <b> {{ palet.PALET }} - Palet</b>
+                        </label>
+                      </div>
+
+                      <div class="vx-col w-full lg:w-4/12">
+                        <div class="vx-row">
+                          <div class="vx-col w-full lg:w-4/12">
+                            <label class="mt-3">KG</label>
+                          </div>
+                          <div class="vx-col w-full lg:w-8/12">
+                            <vs-input
+                              style="color: red"
+                              class="w-full"
+                              v-model="palet.PALETKG"
+                            />
+                          </div>
+                        </div>
                       </div>
                       <div class="vx-col w-full lg:w-2/12">
                         <vs-button
@@ -752,6 +769,7 @@ export default {
 
       let palet = {
         PALET: maxPaletNo,
+        PALETKG: 0,
         DATA: [],
       };
       this.pallets.push(palet);
@@ -777,6 +795,7 @@ export default {
                 MIKTAR: or.MIKTAR,
                 TRNUM: or.TRNUM !== undefined ? or.TRNUM : "",
                 PALETNO: this.pallets[i].PALET,
+                PALETKG: this.pallets[i].PALETKG,
               };
 
               req.push(reqItem);
@@ -1109,6 +1128,7 @@ export default {
               } else {
                 this.pallets.push({
                   PALET: item.PALETNO,
+                  PALETKG: item.PALETKG,
                   DATA: [item],
                 });
               }
