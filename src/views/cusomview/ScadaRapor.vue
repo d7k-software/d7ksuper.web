@@ -904,7 +904,6 @@ export default {
 
       console.log(formattedDate);
 
-      console.log(formattedDate);
 
       // await this.$store.dispatch("scadaRaporStore/fetchRaporData", {
       //   startDate: this.startDate,
