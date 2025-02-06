@@ -20,8 +20,13 @@ export default {
   },
   actions: {
     fetchRaporData({ commit }, payload) {
+      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "ScadaOEEListele",
+        metin1: payload.BASTARIH,
+        metin2: payload.BITTARIH,
+        metin3: payload.BOLUMNO,
+        metin4: payload.TEZGAHNO,
       };
       return new Promise(async (resolve, reject) => {
         await fetchAx

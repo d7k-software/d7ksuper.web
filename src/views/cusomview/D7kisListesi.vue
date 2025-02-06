@@ -206,8 +206,10 @@
                     style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
                     Mail Gönder
                   </vs-button>
+                  <!-- <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
+                    style="width: 75px;height: 75px;" @click="adminProccess('Fatura')"> -->
                   <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
-                    style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
+                    style="width: 75px;height: 75px;" @click="faturaPopup = true">
                     Faturalandır
                   </vs-button>
                 </div>
@@ -568,6 +570,7 @@
               </colgroup>
               <tr class="firstTr">
                 <td v-if="canISeeDrag() && dragVisible()"></td>
+                <td v-else></td>
                 <td>
                   <vs-select autocomplete class="w-full" v-model="asamaFilter.EVRAKNO" :noData="'Veri Yok'"
                     placeholder="Evrak No Filtrele" multiple>
@@ -629,6 +632,7 @@
               </tr>
               <tr>
                 <th v-if="canISeeDrag() && dragVisible()">Sırala</th>
+                <th v-else></th>
                 <th>
                   Prj.Evrak No
                 </th>
@@ -666,6 +670,7 @@
                     ☰ &nbsp;
                     {{ asama.SIRANO }}
                   </td>
+                  <td v-else></td>
                   <td>{{ asama.EVRAKNO }}</td>
                   <td>{{ asama.MUSTERIKODU_AD }}</td>
                   <td>{{ asama.PROJE_ADI }}</td>
@@ -735,7 +740,7 @@
               <th>Dosya Yükle</th>
               <th>Sil</th>
             </tr>
-            <tr v-for="row, index in filteredAsamaStatu" :class="getClassForStatus(row.ASAMA_DURUMU)">
+            <tr v-for="row, index in filteredAsamaRow" :class="getClassForStatus(row.ASAMA_DURUMU)">
               <td>
                 {{ row.TRNUM }}
               </td>
@@ -953,7 +958,7 @@
       </div>
       <!-- Proje Ekleme -->
     </TransitionGroup>
-    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="editPopUp" v-if="editedWork[0]">
+    <vs-popup title="DÜZENLE" :active.sync="editPopUp" v-if="editedWork[0]">
       <div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
@@ -1073,7 +1078,7 @@
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="DÜZENLE" :active.sync="normalEditPopUp" v-if="normalEditedWork[0]">
+    <vs-popup title="DÜZENLE" :active.sync="normalEditPopUp" v-if="normalEditedWork[0]">
       <div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
@@ -1164,6 +1169,9 @@
           </div>
         </div>
       </div>
+    </vs-popup>
+    <vs-popup title="Fatura" :active.sync="faturaPopup">
+
     </vs-popup>
   </div>
 </template>
@@ -1300,6 +1308,7 @@ export default {
   },
   data() {
     return {
+      faturaPopup: false,
       routeList: [
         { name: 'Çalışma Listesi', path: 'workList' },
       ],
@@ -1392,6 +1401,7 @@ export default {
       component: 'main',
       uploadButton: false,
       activeButtonIndex: null,
+      filteredAsamaRow: []
     };
   },
 
@@ -1908,6 +1918,11 @@ export default {
         container: '#projectRows',
         scale: 0.6
       })
+      this.rows = this.rows.map(row => {
+        const match = this.filteredAsamaRow.find(asama => asama.TRNUM === row.TRNUM);
+        return match ? match : row;
+      });
+
       this.rows.forEach((row) => {
         const workDate = new Date(row.ATAMA_TARIHI); // Tarih nesnesi oluştur
         const formattedDate = moment(workDate).format("DD/MM/YYYY");
@@ -1935,7 +1950,9 @@ export default {
         cancelText: "İptal",
         accept: async () => {
           await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { EVRAKNO: this.projectRowInfo[0].EVRAKNO, OR_TRNUM: TRNUM, TRNUM: "" })
-          this.rows.splice(index, 1)
+          // this.filteredAsamaRow = this.rows.filter(row => row.TRNUM !== TRNUM);
+          this.$store.commit("d7kWorkListStore/deleteRow", TRNUM)
+          this.rows = this.rows.filter(row => row.TRNUM !== TRNUM);
         }
       })
     },
@@ -2115,7 +2132,7 @@ export default {
     this.asamaUser = this.myUser.erpUserName
     await this.$store.dispatch("d7kWorkListStore/fetchAllAsamaList")
     this.$store.dispatch("d7kWorkListStore/fethWorkStatus")
-
+    // this.filteredAsamaRow = { ...this.filteredAsamaStatu }
   },
   computed: {
     ...mapGetters("d7kWorkListStore", {
@@ -2244,6 +2261,9 @@ export default {
     }
   },
   watch: {
+    filteredAsamaStatu() {
+      this.filteredAsamaRow = JSON.parse(JSON.stringify(this.filteredAsamaStatu));
+    },
     asamaGoster(value) {
       if (value) {
         this.$store.dispatch('d7kWorkListStore/fetchAllAsamaList')

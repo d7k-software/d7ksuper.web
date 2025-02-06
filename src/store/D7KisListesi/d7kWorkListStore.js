@@ -259,6 +259,12 @@ export default {
         state.dokumanlar[payload.EVRAKNO].splice(index, 1);
       }
     },
+    deleteRow(state, payload) {
+      console.log(payload);
+      state.projectRows = state.projectRows.filter(
+        (item) => item.TRNUM !== payload
+      );
+    },
   },
   getters: {
     getWorkAddStatus(state) {
@@ -373,6 +379,9 @@ export default {
     getProjectNameList: (state) => state.projectNameList,
     getProjectRow: (state) => state.projectRows,
     getFilteredAsamaRow(state) {
+      // return state.projectRows.filter((item) =>
+      //   state.selectedAsamaStatu.includes(item.ASAMA_DURUMU.trim())
+      // );
       return state.projectRows.filter((item) =>
         state.selectedAsamaStatu.includes(item.ASAMA_DURUMU.trim())
       );
