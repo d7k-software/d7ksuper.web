@@ -171,87 +171,108 @@
         <div class="vx-row mt-3">
           <div class="vx-col w-full">
             <b-card style="height: 60vh; overflow-y: auto">
-              <draggable v-model="pallets" group="pallets" class="row">
+              <div class="row">
                 <b-col
                   v-for="(palet, index) in pallets"
                   :key="index"
-                  md="3"
+                  md="4"
                   class="mt-3"
                 >
-                  <b-card>
-                    <div class="vx-row">
-                      <div class="vx-col w-full lg:w-4/12">
-                        <label class="mt-3">
-                          <b> {{ palet.PALET }} - Palet</b>
-                        </label>
-                      </div>
-
-                      <div class="vx-col w-full lg:w-4/12">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <b-card>
                         <div class="vx-row">
                           <div class="vx-col w-full lg:w-4/12">
-                            <label class="mt-3">KG</label>
+                            <label class="mt-3">
+                              <b> {{ palet.PALET }} - Palet</b>
+                            </label>
                           </div>
-                          <div class="vx-col w-full lg:w-8/12">
-                            <vs-input
-                              style="color: red"
-                              class="w-full"
-                              v-model="palet.PALETKG"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div class="vx-col w-full lg:w-2/12">
-                        <vs-button
-                          class="w-full"
-                          color="success"
-                          @click="satirEkle(palet)"
-                          icon-pack="feather"
-                          icon="icon-plus"
-                        >
-                        </vs-button>
-                      </div>
-                      <div class="vx-col w-full lg:w-2/12">
-                        <vs-button
-                          class="w-full"
-                          color="danger"
-                          @click="paletSil(palet)"
-                          icon-pack="feather"
-                          icon="icon-trash"
-                        >
-                        </vs-button>
-                      </div>
-                    </div>
-                    <div class="vx-row mt-2">
-                      <div class="vx-col w-full">
-                        <b-table
-                          :items="palet.DATA"
-                          :fields="palletHead"
-                          bordered
-                          striped
-                          hover
-                          small
-                          sticky-header
-                          height="200px"
-                        >
-                          <template #table-action>
+
+                          <div class="vx-col w-full lg:w-4/12">
                             <div class="vx-row">
-                              <div class="vx-col w-full">
-                                <vs-button
-                                  color="danger"
-                                  size="small"
-                                  icon-pack="feather"
-                                  icon="icon-trash"
-                                >
-                                </vs-button>
+                              <div class="vx-col w-full lg:w-4/12">
+                                <label class="mt-3">KG</label>
+                              </div>
+                              <div class="vx-col w-full lg:w-8/12">
+                                <vs-input
+                                  style="color: red"
+                                  class="w-full"
+                                  v-model="palet.PALETKG"
+                                />
                               </div>
                             </div>
-                          </template>
-                        </b-table>
-                      </div>
+                          </div>
+                          <div class="vx-col w-full lg:w-2/12">
+                            <vs-button
+                              class="w-full"
+                              color="success"
+                              @click="satirEkle(palet)"
+                              icon-pack="feather"
+                              icon="icon-plus"
+                            >
+                            </vs-button>
+                          </div>
+                          <div class="vx-col w-full lg:w-2/12">
+                            <vs-button
+                              class="w-full"
+                              color="danger"
+                              @click="paletSil(palet)"
+                              icon-pack="feather"
+                              icon="icon-trash"
+                            >
+                            </vs-button>
+                          </div>
+                        </div>
+                        <div class="vx-row mt-2">
+                          <div class="vx-col w-full">
+                            <b-table
+                              :items="palet.DATA"
+                              :fields="palletHead"
+                              bordered
+                              striped
+                              hover
+                              small
+                              sticky-header
+                              style="
+                                height: 250px;
+                                overflow-y: auto;
+                                overflow-x: hidden;
+                              "
+                            >
+                              <template #cell(KARTONS)="data">
+                                <div class="vx-row">
+                                  <div class="vx-col w-full">
+                                    <vs-input
+                                      size="small"
+                                      class="w-full"
+                                      v-model="data.item.KARTONS"
+                                    />
+                                  </div>
+                                </div>
+                              </template>
+                              <template #cell(ACTION)="data">
+                                <div class="vx-row">
+                                  <div class="vx-col w-full">
+                                    <vs-button
+                                      class="w-full"
+                                      color="danger"
+                                      size="small"
+                                      @click="paletSatirSil(data.item)"
+                                      icon-pack="feather"
+                                      icon="icon-trash"
+                                    >
+                                    </vs-button>
+                                  </div>
+                                </div>
+                              </template>
+                            </b-table>
+                          </div>
+                        </div>
+                      </b-card>
                     </div>
-                  </b-card>
+                  </div>
                 </b-col>
-              </draggable>
+              </div>
             </b-card>
           </div>
         </div>
@@ -329,7 +350,6 @@
 
             <template #islem="{ data }">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-6/12"></div>
                 <div class="vx-col w-full lg:w-6/12">
                   <vx-tooltip text="Evrak Aç">
                     <vs-button
@@ -343,6 +363,7 @@
                     ></vs-button>
                   </vx-tooltip>
                 </div>
+                <div class="vx-col w-full lg:w-6/12"></div>
               </div>
             </template>
           </DxDataGrid>
@@ -416,7 +437,6 @@
 
             <template #islem="{ data }">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-6/12"></div>
                 <div class="vx-col w-full lg:w-6/12">
                   <vx-tooltip text="Evrak Aç">
                     <vs-button
@@ -427,6 +447,19 @@
                       icon-pack="feather"
                       icon="icon-send"
                       @click="selectingPalet(data.data)"
+                    ></vs-button>
+                  </vx-tooltip>
+                </div>
+                <div class="vx-col w-full lg:w-6/12">
+                  <vx-tooltip text="Evrak Sil">
+                    <vs-button
+                      radius
+                      size="small"
+                      color="danger"
+                      type="filled"
+                      icon-pack="feather"
+                      icon="icon-trash"
+                      @click="selectPaletSil(data.data)"
                     ></vs-button>
                   </vx-tooltip>
                 </div>
@@ -675,7 +708,14 @@ export default {
       ],
       palletHead: [
         { key: "KOD", label: "Kod" },
-        { key: "MIKTAR", label: "Miktar" },
+        {
+          key: "MIKTAR",
+          label: "Miktar",
+          thClass: "text-right",
+          tdClass: "text-right",
+        },
+        { key: "KARTONS", label: "Karton" },
+        { key: "ACTION", label: "İşlem" },
       ],
       isBusy: false,
       pallets: [],
@@ -689,6 +729,83 @@ export default {
     };
   },
   methods: {
+    async selectPaletSil(satir) {
+      this.paletlerPopup = false;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Evrak Sil`,
+        text: "Silmek istediğinizden eminmisiniz.",
+        acceptText: "Sil",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var JsonParams = {
+            ModulName: "ZU_PALET00",
+            DocNo: satir.EVRAKNO,
+          };
+          var jsonconvert = JSON.stringify(JsonParams);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "EvrakSil",
+          };
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı.",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+                await this.clearPage();
+              } else {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text:
+                    "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
+                    response.message,
+                  color: "danger",
+                  position: "top-center",
+                });
+                return;
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text:
+                  "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    async paletSatirSil(satir) {
+      var paletArray = this.pallets.filter((s) => s.PALET == satir.PALETNO);
+
+      paletArray[0].DATA = paletArray[0].DATA.filter(
+        (item) => JSON.stringify(item) !== JSON.stringify(satir)
+      );
+
+      var select = this.paletSource
+        .store()
+        ._array.filter((s) => s.ARTNO == satir.ARTNO);
+      if (select != null) {
+        select[0].PALET_MIKTAR = select[0].PALET_MIKTAR - satir.MIKTAR;
+        this.paletSource.reload();
+      }
+    },
+    //
     async editRecord(e) {
       var satir = e.data;
       if (satir.PALET_MIKTAR + satir.EDIT_MIKTAR > satir.MIKTAR) {
@@ -718,6 +835,7 @@ export default {
             ARTNO: satir.ARTNO,
             MIKTAR: satir.EDIT_MIKTAR,
             KOD: satir.KOD,
+            KARTONS: "",
           };
           ekleSatir.DATA.push(row);
           satir.PALET_MIKTAR = satir.PALET_MIKTAR + satir.EDIT_MIKTAR;
@@ -797,6 +915,7 @@ export default {
                 TRNUM: or.TRNUM !== undefined ? or.TRNUM : "",
                 PALETNO: this.pallets[i].PALET,
                 PALETKG: this.pallets[i].PALETKG,
+                KARTONS: or.KARTONS,
               };
 
               req.push(reqItem);
@@ -914,6 +1033,7 @@ export default {
               } else {
                 this.pallets.push({
                   PALET: item.PALETNO,
+                  PALETKG: item.PALETKG,
                   DATA: [item],
                 });
               }
