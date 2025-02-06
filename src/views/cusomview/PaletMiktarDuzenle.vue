@@ -582,8 +582,9 @@ import notify from "devextreme/ui/notify";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
-
+import yaziciServisi from "../../yaziciServisi";
 export default {
+  props: ["url", "comp"],
   components: {
     DxDateBox,
     DxPopup,
@@ -958,6 +959,11 @@ export default {
                 ACIKLAMA: satirlar[0].ACIKLAMA,
                 SEVKEMRINO: satirlar[0].SEVKEMRINO,
               };
+              yaziciServisi.evrakSec(
+                this.selectedPalet.EVRAKNO,
+                this.comp.key,
+                this.$http
+              );
               await this.sevktenPaletSatirlariGetir(satir);
             } else {
               this.$vs.notify({
@@ -1110,6 +1116,8 @@ export default {
         metin1: satir.EVRAKNO,
         queryKey: "OlusturulmusPaletSatirlariGetir",
       };
+      yaziciServisi.evrakSec(satir.EVRAKNO, this.comp.key, this.$http);
+
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
