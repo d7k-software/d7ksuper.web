@@ -767,8 +767,8 @@
                   size="large"
                   class="w-full"
                   style="float: right"
-                  >Üretim Tamamlandı / Bitti</vs-button
-                >
+                  >Üretim Tamamlandı / Bitti
+                </vs-button>
               </div>
             </div>
 
@@ -785,7 +785,17 @@
                   class="w-full"
                 />
               </div>
-              <div class="vx-col sm:w-8/12 w-full"></div>
+              <div class="vx-col sm:w-6/12 w-full"></div>
+              <div class="vx-col sm:w-2/12 w-full mt-6">
+                <vs-button
+                  v-if="topluStokIndirmeYetkisi == 'var'"
+                  @click="topluStokGetir()"
+                  color="danger"
+                  class="w-full mt-4"
+                  style="float: right"
+                  >Toplu Stok İndir
+                </vs-button>
+              </div>
             </div>
             <div class="vx-row" style="margin-top: 15px">
               <div class="vx-col w-full">
@@ -3053,6 +3063,104 @@
       </div>
     </vs-popup>
 
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Stok İndir"
+      height="auto"
+      :active.sync="topluStokPopup"
+      style="z-index: 90 !important"
+    >
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="topluStokDataSource"
+            :remote-operations="false"
+            :column-min-width="50"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :show-row-lines="true"
+            :show-column-lines="true"
+            :show-borders="true"
+            height="650px"
+          >
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxEditing
+              :allow-updating="true"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxPaging :enabled="false" />
+            <DxColumn data-field="KOD" caption="Kod" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn
+              data-field="SERINO"
+              caption="SeriNo"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="LOTNUMBER"
+              caption="LotNo"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="VRI_NUM1"
+              caption="Urt Tarih"
+              type="date"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="VRI_NUM2"
+              caption="Skt Tarih"
+              type="date"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="true"
+            ></DxColumn>
+
+            <DxColumn
+              data-field="SF_UNIT"
+              caption="Birim"
+              :allow-editing="false"
+            />
+
+            <!-- <DxColumn
+              caption="İşlem"
+              :width="100"
+              alignment="center"
+              :fixed="true"
+              fixedPosition="right"
+              cell-template="settingTemplate"
+            /> -->
+          </DxDataGrid>
+        </div>
+      </div>
+      <div class="vx-row mt-4">
+        <div class="vx-col w-full sm:w-4/12"></div>
+        <div class="vx-col w-full sm:w-4/12"></div>
+        <div class="vx-col w-full sm:w-4/12">
+          <vs-button
+            color="success"
+            class="w-full"
+            @click="topluStokIndirSend()"
+          >
+            Tümünü İndir
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
     <div class="vx-row" style="display: none">
       <div class="vx-col w-full">
         <qr-code
@@ -3465,6 +3573,13 @@ export default {
           data: null,
         }),
       }),
+      topluStokIndirmeYetkisi: "yok",
+      topluStokPopup: false,
+      topluStokDataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
     };
   },
 
@@ -3478,11 +3593,154 @@ export default {
     this.malzemeYuklemeYetkisi();
     this.araNedenleriGetir();
     this.fazlaUretimYuzdesi();
+    this.topluStokindirme();
     var user = JSON.parse(localStorage.getItem("UserData"));
     this.username = user.email;
   },
 
   methods: {
+    async topluStokIndirSend() {
+      // Buraya kontrol Eminmisiz ? ve Yenile aktif edicek...
+      var satirlar = this.topluStokDataSource.store()._array;
+      if (satirlar.length == 0) {
+        notify("Stok Listesi Boş..!", "error", 1500);
+        return;
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Stok İndir`,
+        text: "Tüm Stokları İndirmek istediğinizden eminmisiniz ?",
+        acceptText: "Onayla",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            KARSILAMA_AMBARI: this.seciliSatir.KARSILAMA_AMBARI,
+            IS_ISTASYONU: this.seciliSatir.IS_ISTASYONU,
+            KODLAR: satirlar,
+            TIP: "INDIR",
+            OPERASYON: this.seciliSatir.OPERASYON,
+          };
+          this.$vs.loading();
+          try {
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(jsonmodel),
+              MacroKey: "OperasyonBildirimStokYukleIndir",
+            };
+
+            await this.$http
+              .post("Com/RunMacroWithAuth", request)
+              .then(async (response) => {
+                if (response.data.succeeded == false) {
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata",
+                    text: response.data.message,
+                    acceptText: "Kapat",
+                    accept: null,
+                  });
+                  this.$vs.loading.close();
+                  return;
+                }
+                this.topluStokPopup = false;
+                await this.operasyonYenile();
+                this.$vs.loading.close();
+              });
+          } catch {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata",
+              text: "bir sorun oluştu lütfen tekrar deneyin.!",
+              acceptText: "Kapat",
+              accept: null,
+            });
+          }
+        },
+      });
+    },
+    //Toplu Stokları getirme
+    async topluStokGetir() {
+      this.topluStokDataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      var dataArray = this.operasyondataSource.store()._array;
+      //this.operasyondataSource.store()._array
+      if (!dataArray || dataArray.length === 0) {
+        notify("Stok Listesi Boş..!", "error", 1500);
+        return;
+      } else {
+        var karsiAmbarSet = new Set();
+        var kodlar = [];
+
+        dataArray.forEach((item) => {
+          karsiAmbarSet.add(item.KARSILAMA_AMBARI);
+          kodlar.push(item.KOD);
+        });
+
+        if (karsiAmbarSet.size === 1) {
+          var karsiAmbar = [...karsiAmbarSet][0]; // Tek değer olduğu için alıyoruz
+
+          var request = {
+            queryKey: "OperasyonBildirimTopluStokYukleIndir",
+            args: [
+              {
+                key: "@KRITER1",
+                value: karsiAmbar.toString(),
+              },
+              {
+                key: "@KRITER2",
+                value: "'" + kodlar.join("', '") + "'",
+              },
+              {
+                key: "@KRITER3",
+                value: this.seciliSatir.IS_ISTASYONU,
+              },
+              {
+                key: "@KRITER4",
+                value: this.seciliSatir.OPERASYON,
+              },
+            ],
+          };
+          this.$vs.loading();
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", request)
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                notify("Listeleme Başarılı", "success", 1500);
+                var satirlar = JSON.parse(response.data.data.dataJson);
+
+                satirlar.forEach((or) => {
+                  this.topluStokDataSource
+                    .store()
+                    .insert(or)
+                    .then(() => this.topluStokDataSource.reload());
+                });
+                this.$vs.loading.close();
+                this.topluStokPopup = true;
+              }
+            })
+            .catch((error) => {
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+              this.$vs.loading.close();
+            });
+        } else {
+          console.error("Hata: KARSILAMA_AMBARI değerleri farklı!");
+        }
+      }
+      return;
+    },
     async vardiyaBitirKontrol() {
       this.popupVardiyaBitir = true;
     },
@@ -8857,6 +9115,28 @@ export default {
           yetkiKontrol.forEach((or) => {
             if (or.key == "FazlaUretimToleransMiktariYuzdesi") {
               this.uretimToleransYuzdesi = Number(or.value);
+            }
+          });
+        });
+
+      return;
+    },
+    async topluStokindirme() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "TopluStokIndirmeYetkisi") {
+              if (or.value.includes(userData.email)) {
+                this.topluStokIndirmeYetkisi = "var";
+              }
+              if (or.value == userData.email) {
+                this.topluStokIndirmeYetkisi = "var";
+              }
             }
           });
         });
