@@ -1354,7 +1354,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: true,
+      listVisible: false,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],

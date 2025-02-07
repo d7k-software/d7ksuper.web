@@ -829,8 +829,10 @@ export default {
     },
     async listele() {
       this.$vs.loading()
+      this.workList = null
+
       try {
-        this.workList = null
+
         const startDate = this.startDate;
         const startShift = this.startShift.SAAT;
         const tarihEEkle = this.startShift.TARIH_E_EKLE; // Gün ekleme değeri
@@ -892,22 +894,10 @@ export default {
         this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
         this.oee.series = [this.workList.oee]
         this.performans.series = [this.workList.performans]
-        this.workList.planli.forEach((item) => {
-          this.verticalGraph.series[0].data.push(item.YUZDE);
-          this.verticalGraph.chartOptions.xaxis.categories.push(item.AD);
-        });
-        // this.verticalGraph.series = [{
-        //   data: [
-        //     this.workList.vardiyaYokYuzde,
-        //     this.workList.hazirlikYuzde,
-        //     this.workList.yemekMolasiYuzde,
-        //     this.workList.bobinDegisimiYuzde,
-        //     this.workList.urunDegisimiYuzde,
-        //     this.workList.temizlikYuzde,
-        //     this.workList.bobinKaymasiYuzde,
-        //     this.workList.kasikMakineArizasi1Yuzde
-        //   ]
-        // }]
+
+        this.verticalGraph.series[0].data = this.workList.planli.map(item => item.YUZDE);
+        this.verticalGraph.chartOptions.xaxis.categories = this.workList.planli.map(item => item.AD);
+
 
         this.monthGraph.series = [
           {
