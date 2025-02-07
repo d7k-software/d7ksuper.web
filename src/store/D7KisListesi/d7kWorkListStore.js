@@ -177,6 +177,7 @@ export default {
       state.fileUrl = [];
     },
     setDokumanlar(state, payload) {
+      console.log("setDok :>> ", payload);
       if (
         !Object.prototype.hasOwnProperty.call(state.dokumanlar, payload.EVRAKNO)
       ) {
@@ -187,7 +188,7 @@ export default {
         };
       }
       state.dokumanlar[payload.EVRAKNO].push({
-        TRNUM: "",
+        TRNUM: payload.ID,
         FULLFILENAME: payload.DOKUMAN.filePath,
         OR_TRNUM: payload.TRNUM,
       });
@@ -264,6 +265,27 @@ export default {
       state.projectRows = state.projectRows.filter(
         (item) => item.TRNUM !== payload
       );
+    },
+    setAsamaListDoc(state, payload) {
+      console.log("payload :>> ", payload);
+      const evrakNo = payload.EVRAKNO;
+      payload.DOKUMAN.forEach((doc) => {
+        const trNum = doc.reftexT03;
+        const filepath = doc.reftexT04;
+        const id = doc.id;
+        state.filteredAsamaList.forEach((item) => {
+          console.log("item :>> ", item);
+          console.log("evrakNo :>> ", evrakNo);
+          console.log("trNum :>> ", trNum);
+          if (item.EVRAKNO === evrakNo && item.TRNUM === trNum) {
+            if (!item.dosya) {
+              Vue.set(item, "DOSYA", []);
+            }
+            // item.DOSYA.push({ FULLFILENAME: filepath, TRNUM: id });
+            item.DOSYA = [...item.DOSYA, { FULLFILENAME: filepath, TRNUM: id }]; // Yeni dizi atama
+          }
+        });
+      });
     },
   },
   getters: {
@@ -379,9 +401,6 @@ export default {
     getProjectNameList: (state) => state.projectNameList,
     getProjectRow: (state) => state.projectRows,
     getFilteredAsamaRow(state) {
-      // return state.projectRows.filter((item) =>
-      //   state.selectedAsamaStatu.includes(item.ASAMA_DURUMU.trim())
-      // );
       return state.projectRows.filter((item) =>
         state.selectedAsamaStatu.includes(item.ASAMA_DURUMU.trim())
       );
@@ -1042,89 +1061,119 @@ export default {
       });
     },
     async addDokumanProject({ state }, payload) {
-      const jsonValue = {
-        EVRAKNO: payload.EVRAKNO,
-        dokumanlar: state.dokumanlar[payload.EVRAKNO],
-      };
-      var jsonconvert = JSON.stringify(jsonValue);
-      let request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "D7KProjeDokumanKaydet",
-      };
+      console.log("payload :>> ", payload);
+      // // const jsonValue = {
+      // //   EVRAKNO: payload.EVRAKNO,
+      // //   dokumanlar: state.dokumanlar[payload.EVRAKNO],
+      // // };
+      // // var jsonconvert = JSON.stringify(jsonValue);
+      // // let request = {
+      // //   FunctionName: "d7kRun",
+      // //   MacroName: "D7KSUP007",
+      // //   JsonParams: jsonconvert,
+      // //   MacroKey: "D7KProjeDokumanKaydet",
+      // // };
+      // // return new Promise(async (resolve, reject) => {
+      // //   try {
+      // //     await fetchAx
+      // //       .post("Com/RunMacroWithAuth", request)
+      // //       .then((response) => {
+      // //         if (response.status == 200) {
+      // //           if (response.data.succeeded == false) {
+      // //             let error = {
+      // //               color: "danger",
+      // //               title: "Api Hatası",
+      // //               text: response.data.message,
+      // //               position: "top-center",
+      // //             };
+      // //             reject(error);
+      // //           } else {
+      // //             let success = {
+      // //               color: "success",
+      // //               text: "İşlem Başarılı...",
+      // //               position: "bottom-center",
+      // //             };
+      // //             resolve(success);
+      // //           }
+      // //         } else {
+      // //           let error = {
+      // //             color: "danger",
+      // //             title: "Api Hatası",
+      // //             text: response.data.message,
+      // //             position: "top-center",
+      // //           };
+      // //           reject(error);
+      // //         }
+      // //       });
+      // //   } catch (e) {
+      // //     let error = {
+      // //       color: "danger",
+      // //       title: "Web Hatası",
+      // //       text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+      // //       acceptText: "Kapat",
+      // //       accept: null,
+      // //     };
+      // //     reject(error);
+
+      // //     // commit("setErrorStatus", error);
+      // //   }
+      // // });
+
       return new Promise(async (resolve, reject) => {
         try {
-          await fetchAx
-            .post("Com/RunMacroWithAuth", request)
+          let newRecordRequest = {
+            REFTEXT01: "isListesiDokuman",
+            REFTEXT02: payload.EVRAKNO,
+            REFTEXT03: payload.TRNUM,
+            REFTEXT04: payload.DOKUMAN.filePath,
+            REFTEXT05: "",
+            REFTEXT06: "",
+            REFTEXT07: "",
+            REFTEXT08: "",
+            REFTEXT09: "",
+            REFTEXT10: "",
+          };
+
+          fetchAx
+            .post("GenelAmacli/Create", newRecordRequest)
             .then((response) => {
-              if (response.status == 200) {
-                if (response.data.succeeded == false) {
-                  let error = {
-                    color: "danger",
-                    title: "Api Hatası",
-                    text: response.data.message,
-                    position: "top-center",
-                  };
-                  reject(error);
-                } else {
-                  let success = {
-                    color: "success",
-                    text: "İşlem Başarılı...",
-                    position: "bottom-center",
-                  };
-                  resolve(success);
-                }
-              } else {
-                let error = {
-                  color: "danger",
-                  title: "Api Hatası",
-                  text: response.data.message,
-                  position: "top-center",
-                };
-                reject(error);
-              }
+              console.log("response :>> ", response);
+              resolve(response);
+            })
+            .catch((e) => {
+              let error = {
+                title: "Hata",
+                text: e.response.data,
+                color: "danger",
+                position: "top-center",
+              };
+              reject(error);
             });
         } catch (e) {
-          let error = {
-            color: "danger",
-            title: "Web Hatası",
-            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-            acceptText: "Kapat",
-            accept: null,
-          };
-          reject(error);
-
-          // commit("setErrorStatus", error);
+          console.log("e :>> ", e);
         }
       });
     },
     async fetchDokumanProject({ commit, dispatch, state }, payload) {
-      let kriterler = {
-        queryKey: "ProjeTakipDokumanBilgileri",
-        metin1: payload,
-      };
-      return new Promise(async (resolve, reject) => {
-        try {
-          await fetchAx
-            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
-            .then((response) => {
-              if (response.status == 200) {
-                if (response.data.succeeded == false) {
-                } else {
-                  resolve(JSON.parse(response.data.data.dataJson));
-                  commit("setDokumanlarList", {
-                    EVRAKNO: payload,
-                    DOKUMAN: JSON.parse(response.data.data.dataJson),
-                  });
-                }
-              } else {
-              }
-            });
-        } catch (e) {
-          reject(e);
-        }
-      });
+      let params = new URLSearchParams();
+      params.append("ref01", "isListesiDokuman");
+      params.append("ref02", payload);
+      try {
+        var response = await fetchAx.get(
+          `GenelAmacli/GetByRef02?${params.toString()}`
+        );
+        console.log("response :>> ", response.data);
+        const transformed = response.data.map((item) => ({
+          FULLFILENAME: item.reftexT04,
+          OR_TRNUM: item.reftexT03,
+          TRNUM: item.id,
+        }));
+        commit("setDokumanlarList", {
+          EVRAKNO: payload,
+          DOKUMAN: transformed,
+        });
+        console.log(transformed);
+      } catch (error) {}
     },
     async deleteAllDoc({ state }, payload) {},
     async deleteApiDoc({ dispatch, state }, payload) {
@@ -1137,22 +1186,31 @@ export default {
       });
     },
     async deleteSelectedDoc({ commit }, payload) {
+      console.log(payload);
       return new Promise(async (resolve, reject) => {
-        let kriterler = {
-          queryKey: "ATCDelete",
-          metin1: "ZU_PRJ10",
-          metin2: payload.EVRAKNO,
-          metin3: payload.OR_TRNUM,
-          metin4: payload.TRNUM,
-        };
-        await fetchAx
-          .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        const params = new URLSearchParams();
+
+        if (payload.ID) params.append("id", payload.ID);
+        console.log(params);
+        fetchAx
+          .delete(`GenelAmacli/Delete?${params.toString()}`)
           .then((response) => {
-            resolve(response);
+            let success = {
+              title: "Başarılı",
+              text: "İşlem Tipi silindi.",
+              color: "success",
+              position: "top-center",
+            };
+            resolve(success);
           })
           .catch((error) => {
-            console.error("Error fetching data:", error);
-            reject(error);
+            let e = {
+              title: "Hata",
+              text: error,
+              color: "danger",
+              position: "top-center",
+            };
+            reject(e);
           });
       });
     },
@@ -1355,11 +1413,34 @@ export default {
         .then((response) => {
           // commit("setAllProject", JSON.parse(response.data.data.dataJson));
           commit("setAsamaList", JSON.parse(response.data.data.dataJson));
+          dispatch("fetchAsamaListDoc");
           dispatch("fetchFilterAsamaList", state.filteredAsamaList);
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
         });
+    },
+    async fetchAsamaListDoc({ state, commit }) {
+      const evrakNoList = [
+        ...new Set(state.asamaList.map((item) => item.EVRAKNO)),
+      ];
+      console.log("evrakNoList :>> ", evrakNoList);
+      evrakNoList.forEach((evrakNo) => {
+        fetchAx
+          .get(`GenelAmacli/GetByRef02?ref01=isListesiDokuman&ref02=${evrakNo}`)
+          .then((response) => {
+            console.log("response :>> ", response);
+            if (response.data.length > 0) {
+              commit("setAsamaListDoc", {
+                EVRAKNO: evrakNo,
+                DOKUMAN: response.data,
+              });
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching data:", error);
+          });
+      });
     },
     async fetchFilterAsamaList({ state, commit }, payload) {
       commit("setFilterAsamaList", payload);

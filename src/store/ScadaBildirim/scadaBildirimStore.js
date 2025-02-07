@@ -31,8 +31,16 @@ export default {
     plcBuzzer: [],
     allStands: [],
     fireList: [],
+    shiftTotalUnit: 0,
+    lastReadTime: null,
   },
   mutations: {
+    setLastReadTime(state, payload) {
+      state.lastReadTime = payload;
+    },
+    setShiftTotalUnit(state, payload) {
+      state.shiftTotalUnit = payload || 0;
+    },
     setFireList(state, payload) {
       state.fireList = payload;
     },
@@ -197,6 +205,7 @@ export default {
     },
   },
   getters: {
+    getLastReadTime: (state) => state.lastReadTime,
     getFireList: (state) => state.fireList,
     getSebepKodAd: (state) => state.sebepKodAd,
     getOperatorNumber: (state) => state.operatorNumber,
@@ -211,10 +220,11 @@ export default {
         return stand.TEZGAH_KOD == state.selectedStand;
       }).TEZGAH_AD;
     },
+    getShiftTotalUnit: (state) => state.shiftTotalUnit,
     getShiftTotalCycleTime: (state) => state.shiftTotalCycleTime,
     getShiftStopTime: (state) => state.shiftStopTime,
     getShiftTime: (state) => state.shiftTime,
-    getShiftUnitsProduced: (state) => state.shiftUnitsProduced,
+    getShiftUnitsProduced: (state) => state.shiftTotalUnit,
     getShiftName: (state) => state.shiftName,
     getSectionConnectStatus: (state) => state.sectionConnectStatus,
     getStand: (state) => state.stand,

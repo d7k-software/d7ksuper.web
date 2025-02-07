@@ -1,4 +1,4 @@
-getRaporDatabo<template>
+<template>
   <div style="min-height:50vh ;">
     <div class="flex w-full mb-2 p-2 scadaRapor" style="background-color:#fbfbfb;">
       <div class="flex flex-row gap-x-2 w-11/12 items-end">
@@ -9,8 +9,8 @@ getRaporDatabo<template>
             month: '2-digit',
             year: 'numeric'
           }" v-model="startDate" />
-        <vs-select autocomplete class="w-2/12" placeholder="Başlangıç Vardiyası Seç" v-model="startShift">
-          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaList" />
+        <vs-select autocomplete class="w-1/12" placeholder="Başlangıç Vardiyası Seç" v-model="startShift">
+          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaListBas" />
         </vs-select>
         <Datepicker input-class="" text-format="short" placeholder="Bitiş Tarihi Seç" show-clear-button :date-format="{
           day: '2-digit',
@@ -18,19 +18,20 @@ getRaporDatabo<template>
           year: 'numeric'
         }" v-model="endDate" />
         <vs-select autocomplete class="w-1/12" placeholder="Bitiş Vardiyası Seç" v-model="endShift">
-          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaList" />
+          <vs-select-item :key="index" :value="item" :text="item.AD" v-for="item, index in vardiyaListBit" />
         </vs-select>
         <vs-select autocomplete class="w-1/12" placeholder="Bölüm Seç" v-model="selectedSection">
           <vs-select-item :key="index" :value="item" :text="item.BOLUM" v-for="item, index in sectionList" />
         </vs-select>
-        <vs-select autocomplete class="w-1/12" placeholder="Tezgah Seç" v-model="selectedStand"
+        <vs-select autocomplete class="w-2/12" placeholder="Tezgah Seç" v-model="selectedStand"
           v-if="standList.length > 0">
           <vs-select-item :key="index" :value="item" :text="item.TEZGAH_AD" v-for="item, index in standList" />
         </vs-select>
       </div>
       <div class="flex items-end w-1/12 justify-end">
-        <vs-button @click="listele" :color="'#8652FF'" :gradient-color-secondary="'#3EC9D6'" type="gradient"
-          icon-pack="feather" icon="icon-list">
+        <vs-button :disabled="!startDate || !endDate || !startShift || !endShift || !selectedSection || !selectedStand"
+          @click="listele" :color="'#8652FF'" :gradient-color-secondary="'#3EC9D6'" type="gradient" icon-pack="feather"
+          icon="icon-list">
           Listele
         </vs-button>
       </div>
@@ -145,7 +146,7 @@ getRaporDatabo<template>
               <td colspan="5" height="10" style="background-color: white; border-left: none"></td>
             </tr>
             <tr>
-              <td rowspan="7" class="cellStyle" style="
+              <td :rowspan="workList.planli.length + 1" class="cellStyle" style="
                   color: white;
                   font-weight: 600;
                   background: #38b000;
@@ -156,53 +157,18 @@ getRaporDatabo<template>
                 <div class="spanStyle">Planlı Duruş</div>
               </td>
             </tr>
-            <tr class="greenPlanned">
-              <td>Vardiya Yok</td>
-              <td class="text-right brn">{{ workList.vardiyaYokYuzde }}</td>
+            <tr class="greenPlanned" v-for="item, index in workList.planli" :key="index">
+              <td>{{ item.AD }}</td>
+              <td class="text-right brn">{{ item.YUZDE }}</td>
               <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.vardiyaYokSure }}</td>
-              <td class="bln">dk</td>
-            </tr>
-            <tr class="greenPlanned">
-              <td>Hazırlık</td>
-              <td class="text-right brn">{{ workList.hazirlikYuzde }}</td>
-              <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.hazirlikSure }}</td>
-              <td class="bln">dk</td>
-            </tr>
-            <tr class="greenPlanned">
-              <td>Yemek Molası</td>
-              <td class="text-right brn">{{ workList.yemekMolasiYuzde }}</td>
-              <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.yemekMolasiSure }}</td>
-              <td class="bln">dk</td>
-            </tr>
-            <tr class="greenPlanned">
-              <td>Bobin Değişimi</td>
-              <td class="text-right brn">{{ workList.bobinDegisimiYuzde }}</td>
-              <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.bobinDegisimiSure }}</td>
-              <td class="bln">dk</td>
-            </tr>
-            <tr class="greenPlanned">
-              <td>Ürün Değişimi</td>
-              <td class="text-right brn">{{ workList.urunDegisimiYuzde }}</td>
-              <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.urunDegisimiSure }}</td>
-              <td class="bln">dk</td>
-            </tr>
-            <tr class="greenPlanned">
-              <td>Temizlik</td>
-              <td class="text-right brn">{{ workList.temizlikYuzde }}</td>
-              <td class="bln">%</td>
-              <td class="text-right brn">{{ workList.temizlikSure }}</td>
+              <td class="text-right brn">{{ item.SURE }}</td>
               <td class="bln">dk</td>
             </tr>
             <tr>
               <td colspan="6" height="10" style="background-color: white; border-left: none"></td>
             </tr>
             <tr>
-              <td rowspan="5" class="cellStyle" style="
+              <td :rowspan="workList.plansiz.length + 1" class="cellStyle" style="
                   font-weight: 600;
                   color: white;
                   background-color: #787676;
@@ -214,32 +180,11 @@ getRaporDatabo<template>
                 <div class="spanStyle">Plansız Duruş</div>
               </td>
             </tr>
-            <tr>
-              <td class="cell-gray">Bobin Kayması</td>
-              <td class="cell-gray text-right brn">{{ workList.bobinKaymasiYuzde }}</td>
+            <tr v-for="item, index in workList.plansiz" :key="'plansiz' + index">
+              <td class="cell-gray">{{ item.AD }}</td>
+              <td class="cell-gray text-right brn">{{ item.YUZDE }}</td>
               <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">{{ workList.bobinKaymasiSure }}</td>
-              <td class="cell-gray bln">dk</td>
-            </tr>
-            <tr>
-              <td class="cell-gray">Kaşık Makine Arızası</td>
-              <td class="cell-gray text-right brn">{{ workList.kasikMakineArizasi1Yuzde }}</td>
-              <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">{{ workList.kasikMakineArizasi1Sure }}</td>
-              <td class="cell-gray bln">dk</td>
-            </tr>
-            <tr>
-              <td class="cell-gray">Kaşık Makine Arızası</td>
-              <td class="cell-gray text-right brn">0,29</td>
-              <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">4</td>
-              <td class="cell-gray bln">dk</td>
-            </tr>
-            <tr>
-              <td class="cell-gray">Kaşık Makine Arızası</td>
-              <td class="cell-gray text-right brn">0,29</td>
-              <td class="cell-gray bln">%</td>
-              <td class="cell-gray text-right brn">4</td>
+              <td class="cell-gray text-right brn">{{ item.SURE }}</td>
               <td class="cell-gray bln">dk</td>
             </tr>
           </tbody>
@@ -448,9 +393,10 @@ export default {
   },
   data() {
     return {
+      workList: null,
       selectedStand: null,
-      startDate: null,
-      endDate: null,
+      startDate: Date.now(),
+      endDate: Date.now(),
       startShift: null,
       endShift: null,
       selectedSection: null,
@@ -718,7 +664,7 @@ export default {
       verticalGraph: {
         series: [
           {
-            data: [0, 0, 0, 0, 0, 0, 0, 0],
+            data: [],
           },
         ],
         chartOptions: {
@@ -748,16 +694,7 @@ export default {
             },
           },
           xaxis: {
-            categories: [
-              "Vardiya Yok",
-              "Hazırlık",
-              "Yemek Molası",
-              "Bobin Değişimi",
-              "Ürün Değişimi",
-              "Temizlik",
-              "Bobin Kayması",
-              "Kaşık Makine Arıza",
-            ],
+            categories: [],
           },
           yaxis: {
             labels: {
@@ -842,8 +779,9 @@ export default {
   computed: {
     ...mapGetters("signalRStore", ["getCustomer"]),
     ...mapGetters("scadaRaporStore", {
-      workList: "getRaporData",
-      vardiyaList: "getVardiyaList",
+      getRaporData: "getRaporData",
+      vardiyaListBas: "getVardiyaListBas",
+      vardiyaListBit: "getVardiyaListBit",
     }),
     ...mapGetters("scadaBildirimStore", {
       sectionList: "getSection",
@@ -890,120 +828,171 @@ export default {
       }
     },
     async listele() {
-      const startDate = this.startDate;
-      const startShift = this.startShift.SAAT;
-      const tarihEEkle = this.startShift.TARIH_E_EKLE; // Saat ekleme değeri
+      this.$vs.loading()
+      try {
+        this.workList = null
+        const startDate = this.startDate;
+        const startShift = this.startShift.SAAT;
+        const tarihEEkle = this.startShift.TARIH_E_EKLE; // Gün ekleme değeri
 
-      const formattedDate = moment(startDate)
-        .set({
-          hour: parseInt(startShift.split(":")[0], 10),
-          minute: parseInt(startShift.split(":")[1], 10),
+        const bastarih = moment(startDate)
+          .set({
+            hour: parseInt(startShift.split(":")[0], 10),
+            minute: parseInt(startShift.split(":")[1], 10),
+          })
+          .add(tarihEEkle, "days") // Gün ekleme işlemi
+          .format("YYYY-MM-DD HH:mm");
+
+        const endDate = this.endDate;
+        const endShift = this.endShift.SAAT;
+        const endTarihEkle = this.endShift.TARIH_E_EKLE; // Gün ekleme değeri
+
+        const endTarih = moment(endDate)
+          .set({
+            hour: parseInt(endShift.split(":")[0], 10),
+            minute: parseInt(endShift.split(":")[1], 10),
+          })
+          .add(endTarihEkle, "days") // Gün ekleme işlemi
+          .format("YYYY-MM-DD HH:mm");
+
+
+
+        await this.$store.dispatch("scadaRaporStore/fetchRaporData", {
+          startDate: bastarih,
+          endDate: endTarih,
+          selectedStand: this.selectedStand,
+          selectedSection: this.selectedSection
         })
-        .add(tarihEEkle, "hours") // Saat ekleme işlemi
-        .format("DD/MM/YYYY HH:mm");
+          .then((res) => {
+            console.log('res :>> ', res[0]);
+            this.workList = JSON.parse(JSON.stringify(res[0]));
+          });
 
-      console.log(formattedDate);
+        // Kullanılabilirlik fetch
+        await this.$store.dispatch("scadaRaporStore/fetchKullanılabilirlik", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
+          this.workList.kullanilabilirlik = res
+        });
+        await this.$store.dispatch("scadaRaporStore/fetchPerformans", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
+          this.workList.performans = res
+        });
+        await this.$store.dispatch("scadaRaporStore/fetchKalite", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
+          this.workList.kalite = res
+        });
+        await this.$store.dispatch("scadaRaporStore/fetchPlanliDuruslar", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
+          this.workList.planli = res
+          console.log('res :>> ', res);
+        });
+        await this.$store.dispatch("scadaRaporStore/fetchPlansizDuruslar", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
+          this.workList.plansiz = res
+          console.log('res :>> ', res);
+        });
+        this.workList.oee = (((Number(this.workList.kullanilabilirlik) / 100) * (Number(this.workList.performans) / 100) * (Number(this.workList.kalite) / 100)) * 100).toString().match(/^\d+\.\d{2}/)[0];
+        this.kalite.series = [this.workList.kalite];
+        this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]
+        this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
+        this.oee.series = [this.workList.oee]
+        this.performans.series = [this.workList.performans]
+        this.workList.planli.forEach((item) => {
+          this.verticalGraph.series[0].data.push(item.YUZDE);
+          this.verticalGraph.chartOptions.xaxis.categories.push(item.AD);
+        });
+        // this.verticalGraph.series = [{
+        //   data: [
+        //     this.workList.vardiyaYokYuzde,
+        //     this.workList.hazirlikYuzde,
+        //     this.workList.yemekMolasiYuzde,
+        //     this.workList.bobinDegisimiYuzde,
+        //     this.workList.urunDegisimiYuzde,
+        //     this.workList.temizlikYuzde,
+        //     this.workList.bobinKaymasiYuzde,
+        //     this.workList.kasikMakineArizasi1Yuzde
+        //   ]
+        // }]
 
+        this.monthGraph.series = [
+          {
+            name: 'OEE',
+            data: [
+              this.workList.OEE_ay1,
+              this.workList.OEE_ay2,
+              this.workList.OEE_ay3,
+              this.workList.OEE_ay4,
+              this.workList.OEE_ay5,
+              this.workList.OEE_ay6,
+              this.workList.OEE_ay7,
+              this.workList.OEE_ay8,
+              this.workList.OEE_ay9,
+              this.workList.OEE_ay10,
+              this.workList.OEE_ay11,
+              this.workList.OEE_ay12,]
+          },
+          {
+            name: 'Kullanılabilirlik',
+            data: [
+              this.workList.Kullanilabilirlik_ay1,
+              this.workList.Kullanilabilirlik_ay2,
+              this.workList.Kullanilabilirlik_ay3,
+              this.workList.Kullanilabilirlik_ay4,
+              this.workList.Kullanilabilirlik_ay5,
+              this.workList.Kullanilabilirlik_ay6,
+              this.workList.Kullanilabilirlik_ay7,
+              this.workList.Kullanilabilirlik_ay8,
+              this.workList.Kullanilabilirlik_ay9,
+              this.workList.Kullanilabilirlik_ay10,
+              this.workList.Kullanilabilirlik_ay11,
+              this.workList.Kullanilabilirlik_ay12,
+            ]
+          },
+          {
+            name: 'Performans',
+            data: [
+              this.workList.Performans_ay1,
+              this.workList.Performans_ay2,
+              this.workList.Performans_ay3,
+              this.workList.Performans_ay4,
+              this.workList.Performans_ay5,
+              this.workList.Performans_ay6,
+              this.workList.Performans_ay7,
+              this.workList.Performans_ay8,
+              this.workList.Performans_ay9,
+              this.workList.Performans_ay10,
+              this.workList.Performans_ay11,
+              this.workList.Performans_ay12,
+            ]
+          },
+          {
+            name: 'Kalite',
+            data: [
+              this.workList.Kalite_ay1,
+              this.workList.Kalite_ay2,
+              this.workList.Kalite_ay3,
+              this.workList.Kalite_ay4,
+              this.workList.Kalite_ay5,
+              this.workList.Kalite_ay6,
+              this.workList.Kalite_ay7,
+              this.workList.Kalite_ay8,
+              this.workList.Kalite_ay9,
+              this.workList.Kalite_ay10,
+              this.workList.Kalite_ay11,
+              this.workList.Kalite_ay12,
+            ]
+          },
+        ]
+        this.$vs.loading.close()
+      } catch (error) {
+        console.log('error :>> ', error);
+        this.$vs.loading.close()
+      }
 
-      // await this.$store.dispatch("scadaRaporStore/fetchRaporData", {
-      //   startDate: this.startDate,
-      //   endDate: this.endDate,
-      //   startShift: this.startShift,
-      //   endShift: this.endShift,
-      //   selectedStand: this.selectedStand,
-      // });
-      // this.kalite.series = [this.workList.kalite];
-      // this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]
-      // this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
-      // this.oee.series = [this.workList.oee]
-      // this.performans.series = [this.workList.performans]
-      // this.verticalGraph.series = [{
-      //   data: [
-      //     this.workList.vardiyaYokYuzde,
-      //     this.workList.hazirlikYuzde,
-      //     this.workList.yemekMolasiYuzde,
-      //     this.workList.bobinDegisimiYuzde,
-      //     this.workList.urunDegisimiYuzde,
-      //     this.workList.temizlikYuzde,
-      //     this.workList.bobinKaymasiYuzde,
-      //     this.workList.kasikMakineArizasi1Yuzde
-      //   ]
-      // }]
-
-      // this.monthGraph.series = [
-      //   {
-      //     name: 'OEE',
-      //     data: [
-      //       this.workList.OEE_ay1,
-      //       this.workList.OEE_ay2,
-      //       this.workList.OEE_ay3,
-      //       this.workList.OEE_ay4,
-      //       this.workList.OEE_ay5,
-      //       this.workList.OEE_ay6,
-      //       this.workList.OEE_ay7,
-      //       this.workList.OEE_ay8,
-      //       this.workList.OEE_ay9,
-      //       this.workList.OEE_ay10,
-      //       this.workList.OEE_ay11,
-      //       this.workList.OEE_ay12,]
-      //   },
-      //   {
-      //     name: 'Kullanılabilirlik',
-      //     data: [
-      //       this.workList.Kullanilabilirlik_ay1,
-      //       this.workList.Kullanilabilirlik_ay2,
-      //       this.workList.Kullanilabilirlik_ay3,
-      //       this.workList.Kullanilabilirlik_ay4,
-      //       this.workList.Kullanilabilirlik_ay5,
-      //       this.workList.Kullanilabilirlik_ay6,
-      //       this.workList.Kullanilabilirlik_ay7,
-      //       this.workList.Kullanilabilirlik_ay8,
-      //       this.workList.Kullanilabilirlik_ay9,
-      //       this.workList.Kullanilabilirlik_ay10,
-      //       this.workList.Kullanilabilirlik_ay11,
-      //       this.workList.Kullanilabilirlik_ay12,
-      //     ]
-      //   },
-      //   {
-      //     name: 'Performans',
-      //     data: [
-      //       this.workList.Performans_ay1,
-      //       this.workList.Performans_ay2,
-      //       this.workList.Performans_ay3,
-      //       this.workList.Performans_ay4,
-      //       this.workList.Performans_ay5,
-      //       this.workList.Performans_ay6,
-      //       this.workList.Performans_ay7,
-      //       this.workList.Performans_ay8,
-      //       this.workList.Performans_ay9,
-      //       this.workList.Performans_ay10,
-      //       this.workList.Performans_ay11,
-      //       this.workList.Performans_ay12,
-      //     ]
-      //   },
-      //   {
-      //     name: 'Kalite',
-      //     data: [
-      //       this.workList.Kalite_ay1,
-      //       this.workList.Kalite_ay2,
-      //       this.workList.Kalite_ay3,
-      //       this.workList.Kalite_ay4,
-      //       this.workList.Kalite_ay5,
-      //       this.workList.Kalite_ay6,
-      //       this.workList.Kalite_ay7,
-      //       this.workList.Kalite_ay8,
-      //       this.workList.Kalite_ay9,
-      //       this.workList.Kalite_ay10,
-      //       this.workList.Kalite_ay11,
-      //       this.workList.Kalite_ay12,
-      //     ]
-      //   },
-      // ]
     }
   },
   async mounted() {
     // await this.$store.dispatch("scadaRaporStore/fetchRaporData")
-    await this.$store.dispatch("scadaRaporStore/fetchScadaVardiya")
+    await this.$store.dispatch("scadaRaporStore/fetchScadaVardiya").then((res) => {
+      console.log('res :>> ', res);
+      this.startShift = res.find((item) => { return item.TIP === "BAS" }) || ""
+      this.endShift = res.find((item) => { return item.TIP === "BIT" }) || ""
+    })
     await this.$store.dispatch("scadaBildirimStore/fetchScada")
     this.kalite.series = [this.workList.kalite];
     this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]

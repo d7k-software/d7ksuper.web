@@ -209,7 +209,7 @@
                   <!-- <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
                     style="width: 75px;height: 75px;" @click="adminProccess('Fatura')"> -->
                   <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
-                    style="width: 75px;height: 75px;" @click="faturaPopup = true">
+                    style="width: 75px;height: 75px;" @click="openFatura">
                     Faturalandır
                   </vs-button>
                 </div>
@@ -623,6 +623,7 @@
                     :showClearButton="true" @reset="asamaFilter.ATAMA_TARIHI = ''">
                   </datepicker>
                 </td>
+                <td></td>
                 <td>
                   <vs-button @click="clearAllFilter" :color="colorx" :gradient-color-secondary="colorx2" type="gradient"
                     icon-pack="feather" icon="icon-filter">
@@ -658,6 +659,9 @@
                   Atama Tarihi
                 </th>
                 <th>
+                  Bağlı Dosyalar
+                </th>
+                <th>
                   Çalışma <br>
                   Ekle
                 </th>
@@ -689,6 +693,7 @@
                   <td>{{ asama.ATANAN_KISI }}</td>
                   <td>{{ asama.TAHMINI_SURE }}</td>
                   <td>{{ getTarih(asama.ATAMA_TARIHI) }}</td>
+                  <td>{{ asama.DOSYA }}</td>
                   <td>
                     <vs-button style="font-size:10px" type="gradient" @click="addWork(asama)" color="danger">
                       Çalışma Ekle
@@ -1349,7 +1354,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: false,
+      listVisible: true,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1409,6 +1414,9 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    openFatura() {
+      this.faturaPopup = true
+    },
     calculateFilterExpression(value, selectedFilterOperations, target) {
       if (!value) return null;
 
@@ -1652,7 +1660,10 @@ export default {
         }
       }
     },
-    deleteFile(filePath, trnum, orTrnum) {
+    async deleteFile(filePath, trnum, orTrnum) {
+      console.log('filePath :>> ', filePath);
+      console.log('trnum :>> ', trnum);
+      console.log('orTrnum :>> ', orTrnum);
       this.$vs.dialog({
         type: 'confirm',
         color: 'danger',
@@ -1661,8 +1672,9 @@ export default {
         acceptText: "Sil",
         cancelText: "İptal",
         accept: async () => {
-          await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { EVRAKNO: this.projectRowInfo[0].EVRAKNO, TRNUM: trnum, OR_TRNUM: orTrnum })
-          this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+          await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { ID: trnum })
+          await this.$store.dispatch("fileUploadStore/deleteFile", filePath)
+          await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
         }
       })
     },
@@ -1730,18 +1742,23 @@ export default {
               event.target.value = ""
               this.uploadButton = false
               this.$vs.loading.close("#uploadButton > .con-vs-loading")
-              this.$store.commit("d7kWorkListStore/setDokumanlar", {
-                TRNUM: index,
-                EVRAKNO: this.projectRowInfo[0].EVRAKNO,
-                DOKUMAN: res
-              })
               await this.$store.dispatch("d7kWorkListStore/addDokumanProject", {
                 TRNUM: index,
                 EVRAKNO: this.projectRowInfo[0].EVRAKNO,
                 DOKUMAN: res
+              }).then((res) => {
+                // this.$vs.notify(res)
+                console.log('res :>> ', res);
+                this.$store.commit("d7kWorkListStore/setDokumanlar", {
+                  TRNUM: index,
+                  EVRAKNO: this.projectRowInfo[0].EVRAKNO,
+                  DOKUMAN: res,
+                  ID: res.data.id
+                })
+              }).catch((e) => {
+                this.$vs.notify(e)
               })
               this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
-
             });
         } catch (error) {
           console.error("Upload failed:", error);
@@ -1764,7 +1781,6 @@ export default {
     adminMenu(e) {
       if (this.listVisible) {
         if (e.row && e.row.rowType === 'data') {
-          // Sadece 'CustomerName' sütunu için özel menü oluştur
           if (this.listVisible && this.isEditable) {
             e.items = [
               {
@@ -1781,7 +1797,6 @@ export default {
               },
             ];
           } else {
-
             e.items = [
               {
                 text: "Düzenle",
@@ -1949,7 +1964,15 @@ export default {
         acceptText: "Sil",
         cancelText: "İptal",
         accept: async () => {
-          await this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { EVRAKNO: this.projectRowInfo[0].EVRAKNO, OR_TRNUM: TRNUM, TRNUM: "" })
+          this.dokumanlar[this.projectRowInfo[0].EVRAKNO].forEach((doc) => {
+            console.log('doc :>> ', doc);
+            console.log('TRNUM :>> ', TRNUM);
+            if (doc.OR_TRNUM == String(TRNUM)) {
+              this.$store.dispatch("fileUploadStore/deleteFile", doc.FULLFILENAME)
+              this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { ID: doc.TRNUM })
+            }
+          })
+          await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
           // this.filteredAsamaRow = this.rows.filter(row => row.TRNUM !== TRNUM);
           this.$store.commit("d7kWorkListStore/deleteRow", TRNUM)
           this.rows = this.rows.filter(row => row.TRNUM !== TRNUM);

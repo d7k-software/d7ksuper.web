@@ -683,7 +683,32 @@ export default {
             URETIM_ZAMAN: data.urT_ZAMAN,
             ZAMAN: data.zaman,
             OPERATOR_NUMBER: data.operatoR_NUMBER,
+            VARDIYA_TOTAL_ADET: data.vardiyA_TOTAL_ADET,
+            SON_OKUTMA_ZAMANI: data.soN_OKUTMA_ZAMANI,
           };
+          if (
+            rootState.scadaBildirimStore.lastReadTime !== veri.SON_OKUTMA_ZAMANI
+          ) {
+            commit(
+              "scadaBildirimStore/setLastReadTime",
+              veri.SON_OKUTMA_ZAMANI,
+              {
+                root: true,
+              }
+            );
+          }
+          if (
+            rootState.scadaBildirimStore.shiftTotalUnit !==
+            veri.VARDIYA_TOTAL_ADET
+          ) {
+            commit(
+              "scadaBildirimStore/setShiftTotalUnit",
+              veri.VARDIYA_TOTAL_ADET,
+              {
+                root: true,
+              }
+            );
+          }
           if (
             rootState.scadaBildirimStore.shiftUnitsProduced !==
             veri.VARDIYA_ADET
