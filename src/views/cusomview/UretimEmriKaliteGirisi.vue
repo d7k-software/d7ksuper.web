@@ -550,11 +550,15 @@ export default {
         });
         return;
       }
-
-      if (this.QType1.qcvalref == this.selectedQuality.QCVALREF) {
-        this.QType1.confirmed = 1; // Aralıktaysa 1
-      } else {
-        this.QType1.confirmed = 0; // Aralıkta değilse 0
+      var statu = this.QtypeRequestList.filter(
+        (s) => s.LOGICALREF == this.QType1.qcvalref
+      );
+      if (statu != null) {
+        if (statu[0].QCLVALKOD == "RED") {
+          this.QType1.confirmed = 0;
+        } else {
+          this.QType1.confirmed = 1;
+        }
       }
 
       var request = {
