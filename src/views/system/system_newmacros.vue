@@ -785,6 +785,7 @@ export default {
       this.searchQueryModel.selectQueryComponent = null;
 
       this.searchQueryModel.selectQueryInSearch = "";
+      this.searchQueryModel.runType = null;
     },
     async listeleAra() {
       if (this.searchQueryModel.selectQueryErpType == null) {
