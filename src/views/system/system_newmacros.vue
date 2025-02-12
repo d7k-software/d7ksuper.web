@@ -7,7 +7,8 @@
       icon-pack="feather"
       icon="icon-plus"
       @click="yeniMakroEkle"
-    >Yeni Makro Ekle</vs-button>
+      >Yeni Makro Ekle</vs-button
+    >
     <vx-card style="margin-top: -7px; float: right">
       <div class="vx-row w-full">
         <div class="vx-col lg:w-1/12">
@@ -29,7 +30,7 @@
           />
         </div>
 
-        <div class="vx-col lg:w-2/12">
+        <div class="vx-col lg:w-1/12">
           <vs-select
             autocomplete
             class="selectExample w-full"
@@ -41,6 +42,18 @@
             <vs-select-item :value="2" text="AKINSOFT" />
             <vs-select-item :value="3" text="LOGO ERP" />
             <vs-select-item :value="4" text="D7KSUPER" />
+          </vs-select>
+        </div>
+        <div class="vx-col lg:w-1/12">
+          <vs-select
+            autocomplete
+            class="selectExample w-full"
+            label="Run Tipi"
+            v-model="searchQueryModel.runType"
+          >
+            <vs-select-item :value="0" text="MACRO" />
+            <vs-select-item :value="1" text="MEDIATORCODE" />
+            <vs-select-item :value="2" text="UCCODE" />
           </vs-select>
         </div>
 
@@ -75,7 +88,8 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%; padding: 11px"
             @click="kriterTemizle"
-          >Kriter Temizle</vs-button>
+            >Kriter Temizle</vs-button
+          >
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-button
@@ -84,7 +98,8 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%"
             @click="listeleAra"
-          >Ara Listele</vs-button>
+            >Ara Listele</vs-button
+          >
         </div>
         <div class="vx-col lg:w-1/12">
           <vs-button
@@ -93,7 +108,8 @@
             icon-pack="feather"
             style="margin-top: 15px; width: 100%; padding: 11px"
             @click="listeleFull"
-          >Tümünü Listele</vs-button>
+            >Tümünü Listele</vs-button
+          >
         </div>
       </div>
       <div class="vx-row w-full" style="margin-top: 2%">
@@ -115,17 +131,23 @@
             <DxColumn data-field="id" caption="Id" align="center" :width="50" />
 
             <DxColumn data-field="caption" caption="Makro Adı" :width="300" />
-            <DxColumn data-field="macroKey" caption="Makro Anahtarı" :width="300" />
+            <DxColumn
+              data-field="macroKey"
+              caption="Makro Anahtarı"
+              :width="300"
+            />
             <DxColumn data-field="component.caption" caption="Bağlı Modül" />
 
-            <DxColumn data-field="customer.caption" cell-template="caption" caption="Müşteri" />
+            <DxColumn
+              data-field="customer.caption"
+              cell-template="caption"
+              caption="Müşteri"
+            />
             <template #caption="{ data }">
               <div>
                 <span v-if="data.data.customer == null">Genel</span>
                 <span v-if="data.data.customer != null">
-                  {{
-                  data.data.customer.caption
-                  }}
+                  {{ data.data.customer.caption }}
                 </span>
               </div>
             </template>
@@ -134,13 +156,16 @@
               <div>
                 <span v-if="data.data.user == null"></span>
                 <span v-if="data.data.user != null">
-                  {{
-                  data.data.user.email
-                  }}
+                  {{ data.data.user.email }}
                 </span>
               </div>
             </template>
-            <DxColumn :width="120" data-field="erpType" caption="Erp Tipi" cell-template="type" />
+            <DxColumn
+              :width="120"
+              data-field="erpType"
+              caption="Erp Tipi"
+              cell-template="type"
+            />
             <template #type="{ data }">
               <div>
                 <span v-if="data.data.erpType == 0">Dinamo ERP</span>
@@ -148,6 +173,20 @@
                 <span v-if="data.data.erpType == 2">AKINSOFT</span>
                 <span v-if="data.data.erpType == 3">LOGO ERP</span>
                 <span v-if="data.data.erpType == 4">D7KSUPER</span>
+              </div>
+            </template>
+
+            <DxColumn
+              :width="140"
+              data-field="runType"
+              caption="Run Tipi"
+              cell-template="typeRun"
+            />
+            <template #typeRun="{ data }">
+              <div>
+                <span v-if="data.data.runType == 0">Macro</span>
+                <span v-if="data.data.runType == 1">Mediator Code</span>
+                <span v-if="data.data.runType == 2">Uc Code</span>
               </div>
             </template>
 
@@ -209,14 +248,22 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </div>
       </div>
 
-      <vs-popup fullscreen class="holamundo" title="Yeni Makro Ekle" :active.sync="addQueryPopup">
-        <div class="vx-row w-full" style="margin-top:-10px">
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Yeni Makro Ekle"
+        :active.sync="addQueryPopup"
+      >
+        <div class="vx-row w-full" style="margin-top: -10px">
           <div class="vx-col lg:w-4/12">
             <vs-input
               label="Başlık"
@@ -246,7 +293,8 @@
               style="width: 100%; margin-top: 20px"
               color="success"
               @click="addQuery()"
-            >Ekle</vs-button>
+              >Ekle</vs-button
+            >
           </div>
         </div>
         <div class="vx-row" margin-top="2%">
@@ -266,7 +314,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -281,7 +329,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -293,6 +341,18 @@
               <vs-select-item :value="2" text="AKINSOFT" />
               <vs-select-item :value="3" text="LOGO ERP" />
               <vs-select-item :value="4" text="D7KSUPER" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Run Tipi"
+              v-model="requestQueryAdd.runType"
+            >
+              <vs-select-item :value="0" text="MACRO" />
+              <vs-select-item :value="1" text="MEDIATORCODE" />
+              <vs-select-item :value="2" text="UCCODE" />
             </vs-select>
           </div>
         </div>
@@ -329,15 +389,28 @@
 
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="requestQueryAdd.reftexT01" label="Açıklama Alanı" height="60px" />
+            <vs-textarea
+              v-model="requestQueryAdd.reftexT01"
+              label="Açıklama Alanı"
+              height="60px"
+            />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="requestQueryAdd.reftexT02" label="Yedek Alanı" height="60px" />
+            <vs-textarea
+              v-model="requestQueryAdd.reftexT02"
+              label="Yedek Alanı"
+              height="60px"
+            />
           </div>
         </div>
       </vs-popup>
-      <vs-popup fullscreen class="holamundo" title="Makro Düzenle" :active.sync="detailsQueryPopup">
-        <div class="vx-row w-full" style="margin-top:-10px">
+      <vs-popup
+        fullscreen
+        class="holamundo"
+        title="Makro Düzenle"
+        :active.sync="detailsQueryPopup"
+      >
+        <div class="vx-row w-full" style="margin-top: -10px">
           <div class="vx-col lg:w-4/12">
             <vs-input
               label="Başlık"
@@ -367,7 +440,8 @@
               style="width: 100%; margin-top: 20px"
               color="success"
               @click="updateQuery()"
-            >Güncelle</vs-button>
+              >Güncelle</vs-button
+            >
           </div>
         </div>
         <div class="vx-row" margin-top="2%">
@@ -388,7 +462,7 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -403,7 +477,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full lg:w-6/12">
+          <div class="vx-col w-full lg:w-4/12">
             <vs-select
               autocomplete
               class="selectExample w-full"
@@ -415,6 +489,18 @@
               <vs-select-item :value="2" text="AKINSOFT" />
               <vs-select-item :value="3" text="LOGO ERP" />
               <vs-select-item :value="4" text="D7KSUPER" />
+            </vs-select>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <vs-select
+              autocomplete
+              class="selectExample w-full"
+              label="Run Tipi"
+              v-model="selectedQuery.runType"
+            >
+              <vs-select-item :value="0" text="MACRO" />
+              <vs-select-item :value="1" text="MEDIATORCODE" />
+              <vs-select-item :value="2" text="UCCODE" />
             </vs-select>
           </div>
         </div>
@@ -451,14 +537,27 @@
 
         <div class="vx-row" style="margin-top: 20px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="selectedQuery.reftexT01" label="Açıklama Alanı" height="60px" />
+            <vs-textarea
+              v-model="selectedQuery.reftexT01"
+              label="Açıklama Alanı"
+              height="60px"
+            />
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-textarea v-model="selectedQuery.reftexT02" label="Yedek Alanı" height="60px" />
+            <vs-textarea
+              v-model="selectedQuery.reftexT02"
+              label="Yedek Alanı"
+              height="60px"
+            />
           </div>
         </div>
       </vs-popup>
-      <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="popupDeleteQueries">
+      <vs-popup
+        class="holamundo"
+        title="Uyarı"
+        height="auto"
+        :active.sync="popupDeleteQueries"
+      >
         <div class="text" style="margin: 5% !important">
           <p style="text-align: center !important">
             <b>Silme İşlemi Yapmak İstediğinize Emin Misiniz?</b>
@@ -467,10 +566,22 @@
 
         <div class="vx-row" style="margin: 5% !important">
           <div class="vx-col sm:w-1/2 w-full">
-            <vs-button color="success" type="border" class="w-full" @click="deleteQuery()">Evet</vs-button>
+            <vs-button
+              color="success"
+              type="border"
+              class="w-full"
+              @click="deleteQuery()"
+              >Evet</vs-button
+            >
           </div>
           <div class="vx-col sm:w-1/2 w-full">
-            <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+            <vs-button
+              class="w-full"
+              color="danger"
+              type="border"
+              @click="closePopup()"
+              >Hayır</vs-button
+            >
           </div>
         </div>
       </vs-popup>
@@ -502,18 +613,20 @@
             <vs-button
               class="w-full"
               color="success"
-              style="margin-top:17px"
+              style="margin-top: 17px"
               @click="macroTextEdit()"
-            >Düzelt</vs-button>
+              >Düzelt</vs-button
+            >
           </div>
 
           <div class="vx-col sm:w-1/3 w-full">
             <vs-button
               class="w-full"
               color="danger"
-              style="margin-top:17px"
+              style="margin-top: 17px"
               @click="sorguKopyala()"
-            >Kopyala</vs-button>
+              >Kopyala</vs-button
+            >
           </div>
         </div>
         <div class="vx-row">
@@ -538,7 +651,6 @@
   </div>
 </template>
 
-
 <script>
 import vSelect from "vue-select";
 import {
@@ -554,7 +666,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import AceEditor from "vue2-ace-editor";
 import "brace/theme/monokai";
@@ -586,7 +698,7 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     "v-select": vSelect,
-    AceEditor
+    AceEditor,
   },
   data() {
     return {
@@ -610,7 +722,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       customers: [],
       requestQueryAdd: {
@@ -623,7 +735,8 @@ export default {
         componentId: null,
         reftexT01: "",
         reftexT02: "",
-        reftexT03: ""
+        reftexT03: "",
+        runType: 0,
       },
       detailsQueryPopup: false,
       addQueryPopup: false,
@@ -636,13 +749,14 @@ export default {
         selectQueryNameKey: "",
         selectQueryErpType: 99999,
         selectQueryComponent: 99999,
-        selectQueryInSearch: ""
-      }
+        selectQueryInSearch: "",
+        runType: 99999,
+      },
     };
   },
   metaInfo() {
     return {
-      title: "Makro İşlemleri"
+      title: "Makro İşlemleri",
     };
   },
   methods: {
@@ -662,6 +776,7 @@ export default {
       this.requestQueryAdd.macroKey = "";
       this.requestQueryAdd.macroText = "";
       this.requestQueryAdd.erpType = null;
+      this.requestQueryAdd.runType = null;
     },
     async kriterTemizle() {
       this.searchQueryModel.selectQueryName = "";
@@ -670,6 +785,7 @@ export default {
       this.searchQueryModel.selectQueryComponent = null;
 
       this.searchQueryModel.selectQueryInSearch = "";
+      this.searchQueryModel.runType = null;
     },
     async listeleAra() {
       if (this.searchQueryModel.selectQueryErpType == null) {
@@ -681,10 +797,13 @@ export default {
       if (this.searchQueryModel.selectQueryComponent == null) {
         this.searchQueryModel.selectQueryComponent = 99999;
       }
+      if (this.searchQueryModel.runType == null) {
+        this.searchQueryModel.runType = 99999;
+      }
 
       await services
         .post("newMacro/SearchMacroEkstra", this.searchQueryModel, this)
-        .then(async response => {
+        .then(async (response) => {
           this.tempQuerys = response;
 
           if (response != 0) {
@@ -698,6 +817,9 @@ export default {
       }
       if (this.searchQueryModel.selectQueryErpType == 99999) {
         this.searchQueryModel.selectQueryErpType = null;
+      }
+      if (this.searchQueryModel.runType == null) {
+        this.searchQueryModel.runType = 99999;
       }
 
       //SearchQueriesEkstra
@@ -746,14 +868,13 @@ export default {
 
       await services
         .post("NewMacro/AddMacro", this.requestQueryAdd, this)
-        .then(async response => {
+        .then(async (response) => {
           if (response == null) {
             this.$vs.notify({
               title: "Hata",
-              text:
-                "Bir Hata Oluştu. Key, Erp Tipi, Firma Bilgisini Kontrol Edin..",
+              text: "Bir Hata Oluştu. Key, Erp Tipi, Firma Bilgisini Kontrol Edin..",
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
             return;
           } else {
@@ -763,7 +884,7 @@ export default {
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
 
             this.requestQueryAdd.macroAccessType = 0;
@@ -776,15 +897,16 @@ export default {
             this.requestQueryAdd.macroKey = "";
             this.requestQueryAdd.macroText = "";
             this.requestQueryAdd.erpType = null;
+            this.requestQueryAdd.runType = null;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -817,7 +939,7 @@ export default {
 
       await services
         .post("NewMacro/UpdateMacro", this.selectedQuery, this)
-        .then(async response => {
+        .then(async (response) => {
           this.detailsQueryPopup = false;
           await this.getData();
           notify(response.data.message, "success", 1500);
@@ -827,8 +949,8 @@ export default {
       this.$router.push({
         name: "system_pageview",
         params: {
-          moduleId: this.selectedModul.id
-        }
+          moduleId: this.selectedModul.id,
+        },
       });
     },
     async getUsers() {
@@ -848,7 +970,7 @@ export default {
     closePopup() {
       this.popupDeleteQueries = false;
       this.copyPopup = false;
-    }
+    },
   },
 
   mounted() {
@@ -872,8 +994,6 @@ export default {
   },
   beforeDestroy() {
     if (!this.wasSidebarOpen) this.$store.commit("TOGGLE_REDUCE_BUTTON", false);
-  }
+  },
 };
 </script>
- 
- 
