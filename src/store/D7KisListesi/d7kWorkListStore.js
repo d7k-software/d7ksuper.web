@@ -42,6 +42,7 @@ export default {
     adminStatuList: [],
     filteredAsamaList: [],
     workAddStatus: false,
+    asamaListDoc: [],
   },
   mutations: {
     setWorkAddStatus(state, payload) {
@@ -269,26 +270,38 @@ export default {
     setAsamaListDoc(state, payload) {
       console.log("payload :>> ", payload);
       const evrakNo = payload.EVRAKNO;
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          state.asamaListDoc,
+          payload.EVRAKNO
+        )
+      ) {
+        // Dinamik anahtar eklemek için
+        state.asamaListDoc = {
+          ...state.asamaListDoc,
+          [payload.EVRAKNO]: [],
+        };
+      }
       payload.DOKUMAN.forEach((doc) => {
-        const trNum = doc.reftexT03;
-        const filepath = doc.reftexT04;
-        const id = doc.id;
-        state.filteredAsamaList.forEach((item) => {
-          console.log("item :>> ", item);
-          console.log("evrakNo :>> ", evrakNo);
-          console.log("trNum :>> ", trNum);
-          if (item.EVRAKNO === evrakNo && item.TRNUM === trNum) {
-            if (!item.dosya) {
-              Vue.set(item, "DOSYA", []);
-            }
-            // item.DOSYA.push({ FULLFILENAME: filepath, TRNUM: id });
-            item.DOSYA = [...item.DOSYA, { FULLFILENAME: filepath, TRNUM: id }]; // Yeni dizi atama
-          }
+        state.asamaListDoc[payload.EVRAKNO].push({
+          TRNUM: doc.id,
+          FULLFILENAME: doc.reftexT04,
+          OR_TRNUM: doc.reftexT03,
         });
       });
+
+      // payload.DOKUMAN.forEach((doc) => {
+      //   const trNum = doc.reftexT03;
+      //   const filepath = doc.reftexT04;
+      //   const id = doc.id;
+      // });
+    },
+    resetAsamaListDoc(state) {
+      state.asamaListDoc = [];
     },
   },
   getters: {
+    getAsamaListDoc: (state) => state.asamaListDoc,
     getWorkAddStatus(state) {
       return state.workAddStatus;
     },
@@ -1413,6 +1426,7 @@ export default {
         .then((response) => {
           // commit("setAllProject", JSON.parse(response.data.data.dataJson));
           commit("setAsamaList", JSON.parse(response.data.data.dataJson));
+          commit("resetAsamaListDoc");
           dispatch("fetchAsamaListDoc");
           dispatch("fetchFilterAsamaList", state.filteredAsamaList);
         })
@@ -1623,6 +1637,34 @@ export default {
                 if (response.data.succeeded == false) {
                 } else {
                   dispatch("fetchAllAsamaList");
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+              }
+            });
+        } catch (e) {
+          reject(error);
+        }
+      });
+    },
+    async fetchAllFatura({}) {
+      let kriterler = {
+        queryKey: "D7K_IsListesi_Olusturulmus_Faturalar",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                } else {
+                  console.log("response :>> ", response);
                   let success = {
                     color: "success",
                     text: "İşlem Başarılı...",

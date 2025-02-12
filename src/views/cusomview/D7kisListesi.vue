@@ -693,7 +693,20 @@
                   <td>{{ asama.ATANAN_KISI }}</td>
                   <td>{{ asama.TAHMINI_SURE }}</td>
                   <td>{{ getTarih(asama.ATAMA_TARIHI) }}</td>
-                  <td>{{ asama.DOSYA }}</td>
+                  <td>
+                    <div v-if="getDocs(asama).length > 0">
+                      <div v-for="doc in getDocs(asama)">
+                        <div class="p-2 flex flex-row items-center justify-between docDiv">
+                          <u>DOC{{ doc.TRNUM }}</u>
+                          <div style="width:70px" class="flex flex-row">
+                            <vs-button size="small" radius color="primary" type="gradient" icon-pack="feather"
+                              class="ml-2" style="cursor: pointer;" icon="icon-eye"
+                              @click="openFileUpload(doc.FULLFILENAME, doc, asama)"></vs-button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
                   <td>
                     <vs-button style="font-size:10px" type="gradient" @click="addWork(asama)" color="danger">
                       Çalışma Ekle
@@ -789,22 +802,7 @@
               </td>
               <td>
                 <div class="file-upload">
-                  <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
-                    <div v-if="fileType == 'image'" class="flex flex-row w-full justify-between">
-                      <button @click="surfImage('prev')" style="border:none;background-color: none;">
-                        <feather-icon icon="ArrowLeftIcon" svgClasses="h-8 w-8" class="" />
-                      </button>
-                      <img :src="fileUrl" alt="" class="" style="width: min-content;" @click="handleZoom"
-                        :style="{ transform: `scale(${scale})`, transition: 'transform 0.3s' }" />
-                      <button @click="surfImage('next')" style="border:none;background-color: none;">
-                        <feather-icon icon="ArrowRightIcon" svgClasses="h-8 w-8" class="" />
-                      </button>
 
-                    </div>
-                    <div v-if="fileType == 'pdf'" class="d-flex w-full justify-center">
-                      <iframe class="w-full" style="height: 70vh;" :src="fileUrl" frameborder="0"></iframe>
-                    </div>
-                  </vs-popup>
                   <div class="docTd gap-y-2 " style="height: 100px;max-height: 100px;">
                     <div
                       v-if="(dokumanlar[projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == row.TRNUM })).length > 0">
@@ -1178,6 +1176,25 @@
     <vs-popup title="Fatura" :active.sync="faturaPopup">
 
     </vs-popup>
+    <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
+      <div v-if="fileType == 'image' && !asamaGoster" class="flex flex-row w-full justify-between">
+        <button @click="surfImage('prev')" style="border:none;background-color: none;">
+          <feather-icon icon="ArrowLeftIcon" svgClasses="h-8 w-8" class="" />
+        </button>
+
+        <button @click="surfImage('next')" style="border:none;background-color: none;">
+          <feather-icon icon="ArrowRightIcon" svgClasses="h-8 w-8" class="" />
+        </button>
+
+      </div>
+      <div v-else class="d-flex w-full justify-center">
+        <img :src="fileUrl" alt="" class="" style="width: min-content;" @click="handleZoom"
+          :style="{ transform: `scale(${scale})`, transition: 'transform 0.3s' }" />
+      </div>
+      <div v-if="fileType == 'pdf'" class="d-flex w-full justify-center">
+        <iframe class="w-full" style="height: 70vh;" :src="fileUrl" frameborder="0"></iframe>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1354,7 +1371,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: false,
+      listVisible: true,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1414,8 +1431,20 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    getDocs(asama) {
+      if (
+        Object.prototype.hasOwnProperty.call(
+          this.asamaListDoc,
+          asama.EVRAKNO
+        )) {
+        return this.asamaListDoc[asama.EVRAKNO].filter((doc) => { return doc.OR_TRNUM == asama.TRNUM }) || []
+      } else {
+        return []
+      }
+    },
     openFatura() {
       this.faturaPopup = true
+      this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
     },
     calculateFilterExpression(value, selectedFilterOperations, target) {
       if (!value) return null;
@@ -1427,8 +1456,6 @@ export default {
       return [["STATU", "contains", value.trim()]];
     },
     changeAsamaDurumInLıst(asama, event) {
-      console.log('asama :>> ', asama);
-      console.log('a :>> ', event.target.value);
       this.$store.dispatch('d7kWorkListStore/asamaUpdateList', { asama: asama, durum: event.target.value }).then((res) => {
         this.$vs.notify(res)
       })
@@ -1661,9 +1688,6 @@ export default {
       }
     },
     async deleteFile(filePath, trnum, orTrnum) {
-      console.log('filePath :>> ', filePath);
-      console.log('trnum :>> ', trnum);
-      console.log('orTrnum :>> ', orTrnum);
       this.$vs.dialog({
         type: 'confirm',
         color: 'danger',
@@ -1692,8 +1716,15 @@ export default {
       }
       event.target.value = "";
     },
-    async openFileUpload(fileName, docs) {
-      const dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == docs.OR_TRNUM });
+    async openFileUpload(fileName, docs, asama = []) {
+      console.log('asama :>> ', asama);
+      let dokumanlar = [];
+      if (asama.EVRAKNO) {
+        dokumanlar = this.asamaListDoc[asama.EVRAKNO].filter((doc) => { return doc.OR_TRNUM == asama.TRNUM });
+      } else {
+        dokumanlar = this.dokumanlar[this.projectRowInfo[0].EVRAKNO].filter((doc) => { return doc.OR_TRNUM == docs.OR_TRNUM });
+      }
+
       const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'];
 
       this.filteredImages = dokumanlar.filter(item =>
@@ -1704,7 +1735,13 @@ export default {
       this.fileUrl = null
       this.filePath = null
       this.$store.commit("d7kWorkListStore/resetFileUrl")
-      await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+      if (asama.EVRAKNO) {
+        await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", asama.EVRAKNO)
+      }
+      else {
+        await this.$store.dispatch("d7kWorkListStore/fetchDokumanProject", this.projectRowInfo[0].EVRAKNO)
+      }
+
       this.$store.dispatch("teklifToplamaStore/fetchFileUrl", fileName).then((res) => {
         this.fileUrl = res
         this.filePath = fileName
@@ -1748,7 +1785,6 @@ export default {
                 DOKUMAN: res
               }).then((res) => {
                 // this.$vs.notify(res)
-                console.log('res :>> ', res);
                 this.$store.commit("d7kWorkListStore/setDokumanlar", {
                   TRNUM: index,
                   EVRAKNO: this.projectRowInfo[0].EVRAKNO,
@@ -1829,7 +1865,6 @@ export default {
       }
     },
     deleteWorkApi(evrak) {
-      console.log('evrak :>> ', evrak);
       this.$vs.dialog({
         type: 'confirm',
         color: 'danger',
@@ -1965,8 +2000,6 @@ export default {
         cancelText: "İptal",
         accept: async () => {
           this.dokumanlar[this.projectRowInfo[0].EVRAKNO].forEach((doc) => {
-            console.log('doc :>> ', doc);
-            console.log('TRNUM :>> ', TRNUM);
             if (doc.OR_TRNUM == String(TRNUM)) {
               this.$store.dispatch("fileUploadStore/deleteFile", doc.FULLFILENAME)
               this.$store.dispatch("d7kWorkListStore/deleteSelectedDoc", { ID: doc.TRNUM })
@@ -2177,7 +2210,8 @@ export default {
       filteredAllProject: "getFilteredAllProject",
       adminStatuList: "getAdminStatuList",
       asamaList: "getAsamaList",
-      filteredAsamaStatu: "getFilteredAsamaRow"
+      filteredAsamaStatu: "getFilteredAsamaRow",
+      asamaListDoc: "getAsamaListDoc"
     }),
 
     ...mapGetters("signalRStore", {

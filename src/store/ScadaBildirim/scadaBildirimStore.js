@@ -224,7 +224,7 @@ export default {
     getShiftTotalCycleTime: (state) => state.shiftTotalCycleTime,
     getShiftStopTime: (state) => state.shiftStopTime,
     getShiftTime: (state) => state.shiftTime,
-    getShiftUnitsProduced: (state) => state.shiftTotalUnit,
+    getShiftUnitsProduced: (state) => state.shiftUnitsProduced,
     getShiftName: (state) => state.shiftName,
     getSectionConnectStatus: (state) => state.sectionConnectStatus,
     getStand: (state) => state.stand,

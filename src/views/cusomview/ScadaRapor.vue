@@ -1,8 +1,8 @@
 <template>
   <div style="min-height:50vh ;">
-    <div class="flex w-full mb-2 p-2 scadaRapor" style="background-color:#fbfbfb;">
+    <div class="flex w-full mb-2 p-2 scadaRapor" style="padding: 0px 33px 0px 50px !important;">
       <div class="flex flex-row gap-x-2 w-11/12 items-end">
-        <vs-button @click="generatePDF" color="danger" type="gradient" class="w-1/12 self-end">PDF Oluştur</vs-button>
+        <vs-button @click="generatePDF" color="danger" type="gradient" class="w-2/12 self-end">PDF Oluştur</vs-button>
         <Datepicker input-class="" text-format="short" placeholder="Başlangıç Tarihi Seç" show-clear-button
           :date-format="{
             day: '2-digit',
@@ -51,27 +51,28 @@
           <span style="font-size:11px;font-weight: normal;">{{ formattedDate }} </span>
         </div>
         <div class="text-right">
-          <img :src="scadaLogo" alt="logo" height="40" crossOrigin="185.92.2.89:443">
+          <!-- <img :src="scadaLogo" alt="logo" height="40" crossOrigin="185.92.2.89:443"> -->
+          <img :src="'https://link.d7ksuper.com/logo/d7k.png'" alt="logo" height="40" />
           <span style="font-size:11px;font-weight: normal;"> Yazdırma Tarihi : {{ formattedDate }} </span>
         </div>
       </div>
       <div class="flex flex-row mb-2 mx-8" style="background-color: #fbfbfb;">
-        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
+        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/4 flex justify-center"
           :options="oee.chartOptions" :series="oee.series"></vue-apex-charts>
-        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
+        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/4 flex justify-center"
           :options="kullanilabilirlik.chartOptions" :series="kullanilabilirlik.series"></vue-apex-charts>
-        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
+        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/4 flex justify-center"
           :options="kalite.chartOptions" :series="kalite.series"></vue-apex-charts>
-        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
+        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/4 flex justify-center"
           :options="performans.chartOptions" :series="performans.series"></vue-apex-charts>
-        <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
-          :options="kayip.chartOptions" :series="kayip.series"></vue-apex-charts>
+        <!-- <vue-apex-charts type="radialBar" height="280" width="280" class="w-1/5 flex justify-center"
+          :options="kayip.chartOptions" :series="kayip.series"></vue-apex-charts> -->
       </div>
       <div class="flex px-8">
         <table class="listTable pl-3">
           <tbody>
             <tr>
-              <td rowspan="12" class="cellStyle" style="
+              <td rowspan="13" class="cellStyle" style="
                   font-weight: 600;
                   color: white;
                   background-color: rgb(227 226 226) !important;
@@ -120,6 +121,11 @@
             <tr>
               <td>Planlanan Üretim</td>
               <td colspan="2" class="text-right brn">{{ workList.planlananUretim.toLocaleString('tr-TR') }}</td>
+              <td colspan="2" class="bln"></td>
+            </tr>
+            <tr>
+              <td>Fire Miktar</td>
+              <td colspan="2" class="text-right brn">{{ workList.fireMiktar.toLocaleString('tr-TR') || 0 }}</td>
               <td colspan="2" class="bln"></td>
             </tr>
             <tr>
@@ -206,7 +212,7 @@
             </div>
           </div>
           <div class="w-full px-2">
-            <vue-apex-charts type="bar" height="450" :options="verticalGraph.chartOptions"
+            <vue-apex-charts type="bar" ref="chart" height="450" :options="verticalGraph.chartOptions"
               :series="verticalGraph.series"></vue-apex-charts>
           </div>
         </div>
@@ -225,7 +231,7 @@
           <span style="font-size:11px;font-weight: normal;">26.11.2024 </span>
         </div>
         <div class="text-right">
-          <img :src="scadaLogo" alt="logo" height="40" crossOrigin="185.92.2.89:443">
+          <img :src="'https://link.d7ksuper.com/logo/d7k.png'" alt="logo" height="40" />
           <span style="font-size:11px;font-weight: normal;"> Yazdırma Tarihi : 26.11.2024 </span>
         </div>
       </div>
@@ -235,135 +241,31 @@
             <tr>
               <td></td>
               <td>Toplam</td>
-              <td>Ocak</td>
-              <td>Şubat</td>
-              <td>Mart</td>
-              <td>Nisan</td>
-              <td>Mayıs</td>
-              <td>Haziran</td>
-              <td>Temmuz</td>
-              <td>Ağustos</td>
-              <td>Eylül</td>
-              <td>Ekim</td>
-              <td>Kasım</td>
-              <td>Aralık</td>
+              <td
+                v-for="(month, index) in ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']"
+                :key="index">{{ month }}</td>
             </tr>
-            <tr>
-              <td>Üretim</td>
-              <td>{{ workList.uretim_toplam.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay1.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay2.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay3.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay4.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay5.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay6.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay7.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay8.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay9.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay10.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay11.toLocaleString('tr-TR') }}</td>
-              <td>{{ workList.uretim_ay12.toLocaleString('tr-TR') }}</td>
-            </tr>
-            <tr>
-              <td>Kullanılabilirlik</td>
-              <td>{{ workList.Kullanilabilirlik_toplam }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay1 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay2 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay3 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay4 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay5 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay6 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay7 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay8 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay9 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay10 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay11 }}</td>
-              <td>{{ workList.Kullanilabilirlik_ay12 }}</td>
-            </tr>
-            <tr>
-              <td>Kalite</td>
-              <td>{{ workList.Kalite_toplam }}</td>
-              <td>{{ workList.Kalite_ay1 }}</td>
-              <td>{{ workList.Kalite_ay2 }}</td>
-              <td>{{ workList.Kalite_ay3 }}</td>
-              <td>{{ workList.Kalite_ay4 }}</td>
-              <td>{{ workList.Kalite_ay5 }}</td>
-              <td>{{ workList.Kalite_ay6 }}</td>
-              <td>{{ workList.Kalite_ay7 }}</td>
-              <td>{{ workList.Kalite_ay8 }}</td>
-              <td>{{ workList.Kalite_ay9 }}</td>
-              <td>{{ workList.Kalite_ay10 }}</td>
-              <td>{{ workList.Kalite_ay11 }}</td>
-              <td>{{ workList.Kalite_ay12 }}</td>
-            </tr>
-            <tr>
-              <td>Performans</td>
-              <td>{{ workList.Performans_toplam }}</td>
-              <td>{{ workList.Performans_ay1 }}</td>
-              <td>{{ workList.Performans_ay2 }}</td>
-              <td>{{ workList.Performans_ay3 }}</td>
-              <td>{{ workList.Performans_ay4 }}</td>
-              <td>{{ workList.Performans_ay5 }}</td>
-              <td>{{ workList.Performans_ay6 }}</td>
-              <td>{{ workList.Performans_ay7 }}</td>
-              <td>{{ workList.Performans_ay8 }}</td>
-              <td>{{ workList.Performans_ay9 }}</td>
-              <td>{{ workList.Performans_ay10 }}</td>
-              <td>{{ workList.Performans_ay11 }}</td>
-              <td>{{ workList.Performans_ay12 }}</td>
-            </tr>
-            <tr>
-              <td>Hedef OEE min</td>
-              <td>{{ workList.Hedef_OEE_min_toplam }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay1 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay2 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay3 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay4 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay5 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay6 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay7 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay8 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay9 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay10 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay11 }}</td>
-              <td>{{ workList.Hedef_OEE_min_ay12 }}</td>
-            </tr>
-            <tr>
-              <td>Hedef OEE max</td>
-              <td>{{ workList.Hedef_OEE_max_toplam }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay1 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay2 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay3 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay4 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay5 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay6 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay7 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay8 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay9 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay10 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay11 }}</td>
-              <td>{{ workList.Hedef_OEE_max_ay12 }}</td>
-            </tr>
-            <tr>
-              <td>OEE</td>
-              <td>{{ workList.OEE_toplam }}</td>
-              <td>{{ workList.OEE_ay1 }}</td>
-              <td>{{ workList.OEE_ay2 }}</td>
-              <td>{{ workList.OEE_ay3 }}</td>
-              <td>{{ workList.OEE_ay4 }}</td>
-              <td>{{ workList.OEE_ay5 }}</td>
-              <td>{{ workList.OEE_ay6 }}</td>
-              <td>{{ workList.OEE_ay7 }}</td>
-              <td>{{ workList.OEE_ay8 }}</td>
-              <td>{{ workList.OEE_ay9 }}</td>
-              <td>{{ workList.OEE_ay10 }}</td>
-              <td>{{ workList.OEE_ay11 }}</td>
-              <td>{{ workList.OEE_ay12 }}</td>
+            <tr
+              v-for="(key, index) in ['toplam_uretim', 'kullanilabilirlik', 'kalite', 'performans', 'Hedef_OEE_min', 'Hedef_OEE_max', 'OEE']"
+              :key="index">
+              <td>
+                <span style="text-transform: capitalize;">
+                  {{ key.replace(/_/g, ' ').replace(/uretimi?/gi, 'Üretim').replace(/calisma?/gi,
+                    'Çalışma').replace(/suresi?/gi, 'Süresi').replace(/planli?/gi, 'Planlı').replace(/durus?/gi,
+                      'Duruş').replace(/plansiz?/gi, 'Plansız').replace(/Planlıanan?/gi, 'Planlanan')
+                  }}
+                </span>
+              </td>
+              <td>{{ key == 'toplam_uretim' ? workList[key + '_toplam'].toLocaleString('tr-TR') : workList[key +
+                '_toplam'] }}</td>
+              <td v-for="monthIndex in 12" :key="monthIndex">
+                {{ key == 'toplam_uretim' ? workList[key + '_ay' + monthIndex].toLocaleString('tr-TR') : workList[key +
+                  '_ay' + monthIndex] }}
+              </td>
             </tr>
           </tbody>
         </table>
         <div style="background-color: rgb(251, 251, 251);">
-
           <vue-apex-charts type="bar" height="350" :options="monthGraph.chartOptions"
             :series="monthGraph.series"></vue-apex-charts>
         </div>
@@ -732,7 +634,7 @@ export default {
           plotOptions: {
             bar: {
               horizontal: false,
-              columnWidth: '70%',
+              columnWidth: '90%',
               borderRadiusApplication: 'end'
             },
           },
@@ -755,7 +657,7 @@ export default {
           },
           yaxis: {
             title: {
-              text: '2023'
+              text: ''
             }
           },
           fill: {
@@ -763,13 +665,7 @@ export default {
           },
           colors: ['#C15146', '#FEBE2A', '#03BDAE', '#0277BD']
           ,
-          tooltip: {
-            y: {
-              formatter: function (val) {
-                return "$ " + val + " thousands"
-              }
-            }
-          }
+
         },
 
 
@@ -829,157 +725,159 @@ export default {
     },
     async listele() {
       this.$vs.loading()
-      this.workList = null
+      this.workList = JSON.parse(JSON.stringify(this.getRaporData[0]))
 
       try {
-
         const startDate = this.startDate;
         const startShift = this.startShift.SAAT;
-        const tarihEEkle = this.startShift.TARIH_E_EKLE; // Gün ekleme değeri
+        const tarihEEkle = this.startShift.TARIH_E_EKLE;
 
         const bastarih = moment(startDate)
           .set({
             hour: parseInt(startShift.split(":")[0], 10),
             minute: parseInt(startShift.split(":")[1], 10),
           })
-          .add(tarihEEkle, "days") // Gün ekleme işlemi
+          .add(tarihEEkle, "days")
           .format("YYYY-MM-DD HH:mm");
 
         const endDate = this.endDate;
         const endShift = this.endShift.SAAT;
-        const endTarihEkle = this.endShift.TARIH_E_EKLE; // Gün ekleme değeri
+        const endTarihEkle = this.endShift.TARIH_E_EKLE;
 
         const endTarih = moment(endDate)
           .set({
             hour: parseInt(endShift.split(":")[0], 10),
             minute: parseInt(endShift.split(":")[1], 10),
           })
-          .add(endTarihEkle, "days") // Gün ekleme işlemi
+          .add(endTarihEkle, "days")
           .format("YYYY-MM-DD HH:mm");
 
+        const fetchPromises = [
+          this.$store.dispatch("scadaRaporStore/fetchKullanılabilirlik", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchPerformans", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchKalite", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchPlanliDuruslar", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchPlansizDuruslar", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchOEEAlanlar", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD }),
+          this.$store.dispatch("scadaRaporStore/fetchOEEaylar", { bastarih, endTarih, tezgah: this.selectedStand.TEZGAH_KOD })
+        ];
 
+        const [
+          kullanilabilirlikRes,
+          performansRes,
+          kaliteRes,
+          planliDuruslarRes,
+          plansizDuruslarRes,
+          oeeAlanlarRes,
+          oeeAylarRes
+        ] = await Promise.all(fetchPromises);
 
-        await this.$store.dispatch("scadaRaporStore/fetchRaporData", {
-          startDate: bastarih,
-          endDate: endTarih,
-          selectedStand: this.selectedStand,
-          selectedSection: this.selectedSection
-        })
-          .then((res) => {
-            console.log('res :>> ', res[0]);
-            this.workList = JSON.parse(JSON.stringify(res[0]));
-          });
+        this.workList.kullanilabilirlik = kullanilabilirlikRes;
+        this.kullanilabilirlik.series = [this.workList.kullanilabilirlik];
 
-        // Kullanılabilirlik fetch
-        await this.$store.dispatch("scadaRaporStore/fetchKullanılabilirlik", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
-          this.workList.kullanilabilirlik = res
-        });
-        await this.$store.dispatch("scadaRaporStore/fetchPerformans", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
-          this.workList.performans = res
-        });
-        await this.$store.dispatch("scadaRaporStore/fetchKalite", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
-          this.workList.kalite = res
-        });
-        await this.$store.dispatch("scadaRaporStore/fetchPlanliDuruslar", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
-          this.workList.planli = res
-          console.log('res :>> ', res);
-        });
-        await this.$store.dispatch("scadaRaporStore/fetchPlansizDuruslar", { bastarih: bastarih, endTarih: endTarih, tezgah: this.selectedStand.TEZGAH_KOD }).then((res) => {
-          this.workList.plansiz = res
-          console.log('res :>> ', res);
-        });
-        this.workList.oee = (((Number(this.workList.kullanilabilirlik) / 100) * (Number(this.workList.performans) / 100) * (Number(this.workList.kalite) / 100)) * 100).toString().match(/^\d+\.\d{2}/)[0];
+        this.workList.performans = performansRes;
+        this.performans.series = [this.workList.performans];
+
+        this.workList.kalite = kaliteRes;
         this.kalite.series = [this.workList.kalite];
-        this.kullanilabilirlik.series = [this.workList.kullanilabilirlik]
-        this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
-        this.oee.series = [this.workList.oee]
-        this.performans.series = [this.workList.performans]
 
-        this.verticalGraph.series[0].data = this.workList.planli.map(item => item.YUZDE);
-        this.verticalGraph.chartOptions.xaxis.categories = this.workList.planli.map(item => item.AD);
+        this.workList.planli = planliDuruslarRes;
+        this.verticalGraph.series[0].data = this.workList.planli.map(item => item.YUZDE) || 0;
+        // this.verticalGraph.chartOptions.xaxis.categories = this.workList.planli.map(item => item.AD) || "";
+        this.verticalGraph.chartOptions = { ...this.verticalGraph.chartOptions, ...{ xaxis: { categories: this.workList.planli.map(item => item.AD) } } };
+        this.$nextTick(() => {
+          this.$refs.chart.update();  // veya chart.refresh() gibi bir yöntem
+        });
 
+        this.workList.plansiz = plansizDuruslarRes;
 
+        this.workList.toplamCalismaZamani = oeeAlanlarRes.TOPLAM_CALISMA_ZAMANI;
+        this.workList.planliDuruslar = oeeAlanlarRes.PLANLI_DURUSLAR;
+        this.workList.plansizDuruslar = oeeAlanlarRes.PLANSIZ_DURUSLAR;
+        this.workList.toplamDurus = oeeAlanlarRes.TOPLAM_DURUS;
+        this.workList.toplamUretim = oeeAlanlarRes.TOPLAM_URETIM;
+        this.workList.netUretim = oeeAlanlarRes.NET_URETIM;
+        this.workList.netCalismaSuresi = oeeAlanlarRes.NET_CALISMA_SURESI;
+        this.workList.fireMiktar = oeeAlanlarRes.FIRE_MIKTAR;
+        this.workList.planlananUretim = oeeAlanlarRes.PLANLANAN_URETIM;
+        this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi];
+
+        // OEE Aylar verilerini işleyin
+        oeeAylarRes.forEach((item) => {
+          this.workList[`fire_miktar_ay${item.AY}`] = item.FIRE_MIKTAR;
+          this.workList[`kalite_ay${item.AY}`] = item.KALITE;
+          this.workList[`kullanilabilirlik_ay${item.AY}`] = item.KULLANABILIRLIK;
+          this.workList[`net_calisma_suresi_ay${item.AY}`] = item.NET_CALISMA_SURESI;
+          this.workList[`net_uretim_ay${item.AY}`] = item.NET_URETIM;
+          this.workList[`OEE_ay${item.AY}`] = item.OEE;
+          this.workList[`Hedef_OEE_max_ay${item.AY}`] = item.OEE_MAX;
+          this.workList[`Hedef_OEE_min_ay${item.AY}`] = item.OEE_MIN;
+          this.workList[`performans_ay${item.AY}`] = item.PERFORMANS;
+          this.workList[`planlanan_uretim_ay${item.AY}`] = item.PLANLANAN_URETIM;
+          this.workList[`planli_durus_suresi_ay${item.AY}`] = item.PLANLI_DURUS_SURESI;
+          this.workList[`plansiz_durus_suresi_ay${item.AY}`] = item.PLANSIZ_DURUS_SURESI;
+          this.workList[`toplam_durus_ay${item.AY}`] = item.TOPLAM_DURUS;
+          this.workList[`toplam_sure_ay${item.AY}`] = item.TOPLAM_SURE;
+          this.workList[`toplam_uretim_ay${item.AY}`] = item.TOPLAM_URETIM;
+          this.workList.toplam_uretim_toplam += this.workList[`toplam_uretim_ay${item.AY}`];
+          this.workList.kullanilabilirlik_toplam += this.workList[`kullanilabilirlik_ay${item.AY}`];
+          this.workList.kalite_toplam += this.workList[`kalite_ay${item.AY}`];
+          this.workList.performans_toplam += this.workList[`performans_ay${item.AY}`];
+          this.workList.Hedef_OEE_min_toplam += this.workList[`Hedef_OEE_min_ay${item.AY}`];
+          this.workList.Hedef_OEE_max_toplam += this.workList[`Hedef_OEE_max_ay${item.AY}`];
+          this.workList.OEE_toplam += this.workList[`OEE_ay${item.AY}`];
+          this.workList.fire_miktar_toplam += this.workList[`fire_miktar_ay${item.AY}`];
+          this.workList.net_calisma_suresi_toplam += this.workList[`net_calisma_suresi_ay${item.AY}`];
+          this.workList.net_uretim_toplam += this.workList[`net_uretim_ay${item.AY}`];
+          this.workList.planlanan_uretim_toplam += this.workList[`planlanan_uretim_ay${item.AY}`];
+          this.workList.planli_durus_suresi_toplam += this.workList[`planli_durus_suresi_ay${item.AY}`];
+          this.workList.plansiz_durus_suresi_toplam += this.workList[`plansiz_durus_suresi_ay${item.AY}`];
+          this.workList.toplam_durus_toplam += this.workList[`toplam_durus_ay${item.AY}`];
+          this.workList.toplam_sure_toplam += this.workList[`toplam_sure_ay${item.AY}`];
+          this.monthGraph.chartOptions = {
+            ...this.monthGraph.chartOptions,
+            yaxis: {
+              ...this.monthGraph.chartOptions.yaxis,
+              title: {
+                ...this.monthGraph.chartOptions.yaxis.title,
+                text: String(item.YIL)
+              }
+            }
+          };
+        });
+        // Aylar bazında grafikleri güncelle
         this.monthGraph.series = [
           {
             name: 'OEE',
-            data: [
-              this.workList.OEE_ay1,
-              this.workList.OEE_ay2,
-              this.workList.OEE_ay3,
-              this.workList.OEE_ay4,
-              this.workList.OEE_ay5,
-              this.workList.OEE_ay6,
-              this.workList.OEE_ay7,
-              this.workList.OEE_ay8,
-              this.workList.OEE_ay9,
-              this.workList.OEE_ay10,
-              this.workList.OEE_ay11,
-              this.workList.OEE_ay12,]
+            data: [this.workList.OEE_ay1, this.workList.OEE_ay2, this.workList.OEE_ay3, this.workList.OEE_ay4, this.workList.OEE_ay5, this.workList.OEE_ay6, this.workList.OEE_ay7, this.workList.OEE_ay8, this.workList.OEE_ay9, this.workList.OEE_ay10, this.workList.OEE_ay11, this.workList.OEE_ay12]
           },
           {
             name: 'Kullanılabilirlik',
-            data: [
-              this.workList.Kullanilabilirlik_ay1,
-              this.workList.Kullanilabilirlik_ay2,
-              this.workList.Kullanilabilirlik_ay3,
-              this.workList.Kullanilabilirlik_ay4,
-              this.workList.Kullanilabilirlik_ay5,
-              this.workList.Kullanilabilirlik_ay6,
-              this.workList.Kullanilabilirlik_ay7,
-              this.workList.Kullanilabilirlik_ay8,
-              this.workList.Kullanilabilirlik_ay9,
-              this.workList.Kullanilabilirlik_ay10,
-              this.workList.Kullanilabilirlik_ay11,
-              this.workList.Kullanilabilirlik_ay12,
-            ]
+            data: [this.workList.kullanilabilirlik_ay1, this.workList.kullanilabilirlik_ay2, this.workList.kullanilabilirlik_ay3, this.workList.kullanilabilirlik_ay4, this.workList.kullanilabilirlik_ay5, this.workList.kullanilabilirlik_ay6, this.workList.kullanilabilirlik_ay7, this.workList.kullanilabilirlik_ay8, this.workList.kullanilabilirlik_ay9, this.workList.kullanilabilirlik_ay10, this.workList.kullanilabilirlik_ay11, this.workList.kullanilabilirlik_ay12]
           },
           {
             name: 'Performans',
-            data: [
-              this.workList.Performans_ay1,
-              this.workList.Performans_ay2,
-              this.workList.Performans_ay3,
-              this.workList.Performans_ay4,
-              this.workList.Performans_ay5,
-              this.workList.Performans_ay6,
-              this.workList.Performans_ay7,
-              this.workList.Performans_ay8,
-              this.workList.Performans_ay9,
-              this.workList.Performans_ay10,
-              this.workList.Performans_ay11,
-              this.workList.Performans_ay12,
-            ]
+            data: [this.workList.performans_ay1, this.workList.performans_ay2, this.workList.performans_ay3, this.workList.performans_ay4, this.workList.performans_ay5, this.workList.performans_ay6, this.workList.performans_ay7, this.workList.performans_ay8, this.workList.performans_ay9, this.workList.performans_ay10, this.workList.performans_ay11, this.workList.performans_ay12]
           },
           {
             name: 'Kalite',
-            data: [
-              this.workList.Kalite_ay1,
-              this.workList.Kalite_ay2,
-              this.workList.Kalite_ay3,
-              this.workList.Kalite_ay4,
-              this.workList.Kalite_ay5,
-              this.workList.Kalite_ay6,
-              this.workList.Kalite_ay7,
-              this.workList.Kalite_ay8,
-              this.workList.Kalite_ay9,
-              this.workList.Kalite_ay10,
-              this.workList.Kalite_ay11,
-              this.workList.Kalite_ay12,
-            ]
+            data: [this.workList.kalite_ay1, this.workList.kalite_ay2, this.workList.kalite_ay3, this.workList.kalite_ay4, this.workList.kalite_ay5, this.workList.kalite_ay6, this.workList.kalite_ay7, this.workList.kalite_ay8, this.workList.kalite_ay9, this.workList.kalite_ay10, this.workList.kalite_ay11, this.workList.kalite_ay12]
           },
-        ]
-        this.$vs.loading.close()
+        ];
+        this.workList.oee = (((Number(this.workList.kullanilabilirlik) / 100) * (Number(this.workList.performans) / 100) * (Number(this.workList.kalite) / 100)) * 100).toString().match(/^\d+\.\d{2}/)[0];
+        this.oee.series = [this.workList.oee]
       } catch (error) {
         console.log('error :>> ', error);
-        this.$vs.loading.close()
+      } finally {
+        this.$vs.loading.close(); // loading'i burada kapat
       }
-
     }
+
   },
   async mounted() {
     // await this.$store.dispatch("scadaRaporStore/fetchRaporData")
+    this.workList = JSON.parse(JSON.stringify(this.getRaporData[0]))
     await this.$store.dispatch("scadaRaporStore/fetchScadaVardiya").then((res) => {
-      console.log('res :>> ', res);
       this.startShift = res.find((item) => { return item.TIP === "BAS" }) || ""
       this.endShift = res.find((item) => { return item.TIP === "BIT" }) || ""
     })
@@ -989,18 +887,18 @@ export default {
     this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi]
     this.oee.series = [this.workList.oee]
     this.performans.series = [this.workList.performans]
-    this.verticalGraph.series = [{
-      data: [
-        this.workList.vardiyaYokYuzde,
-        this.workList.hazirlikYuzde,
-        this.workList.yemekMolasiYuzde,
-        this.workList.bobinDegisimiYuzde,
-        this.workList.urunDegisimiYuzde,
-        this.workList.temizlikYuzde,
-        this.workList.bobinKaymasiYuzde,
-        this.workList.kasikMakineArizasi1Yuzde
-      ]
-    }]
+    // this.verticalGraph.series = [{
+    //   data: [
+    //     this.workList.vardiyaYokYuzde,
+    //     this.workList.hazirlikYuzde,
+    //     this.workList.yemekMolasiYuzde,
+    //     this.workList.bobinDegisimiYuzde,
+    //     this.workList.urunDegisimiYuzde,
+    //     this.workList.temizlikYuzde,
+    //     this.workList.bobinKaymasiYuzde,
+    //     this.workList.kasikMakineArizasi1Yuzde
+    //   ]
+    // }]
 
     this.monthGraph.series = [
       {
@@ -1157,12 +1055,12 @@ export default {
 }
 
 /* 6-9 arasındaki satırlar */
-.listTable tr:nth-child(n + 6):nth-child(-n + 9) td {
+.listTable tr:nth-child(n + 6):nth-child(-n + 10) td {
   background-color: rgb(245, 245, 245) !important;
 }
 
 /* 10-12 arasındaki satırlar */
-.listTable tr:nth-child(n + 10):nth-child(-n + 12) td {
+.listTable tr:nth-child(n + 11):nth-child(-n + 13) td {
   background-color: rgb(245, 245, 245) !important;
 }
 
@@ -1181,12 +1079,12 @@ export default {
   font-weight: 600;
 }
 
-.listTable tr:nth-child(n + 8):nth-child(-n + 9) td {
+.listTable tr:nth-child(n + 8):nth-child(-n + 10) td {
   color: rgb(37, 37, 37) !important;
 }
 
 /* 10-12 arasındaki satırlar */
-.listTable tr:nth-child(n + 10):nth-child(-n + 12) td {
+.listTable tr:nth-child(n + 11):nth-child(-n + 13) td {
   color: rgb(38, 38, 104) !important;
   font-weight: 600;
 }
