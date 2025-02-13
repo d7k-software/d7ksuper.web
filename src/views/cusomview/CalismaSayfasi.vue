@@ -1,16 +1,23 @@
 <template>
   <div>
-    <div class="vx-row" style="margin-top:20px">
+    <div class="vx-row" style="margin-top: 20px">
       <div class="vx-col w-full lg:w-1/2">
-        <vs-button color="dark" @click="listele()" class="w-full mt-6">Duruşları Düzenle</vs-button>
+        <vs-button color="dark" @click="listele()" class="w-full mt-6"
+          >Test</vs-button
+        >
       </div>
       <div class="vx-col w-full lg:w-1/2">
-        <vs-button color="danger" @click="iptal()" class="w-full mt-6">İptal</vs-button>
+        <vs-button color="danger" @click="iptal()" class="w-full mt-6"
+          >İptal</vs-button
+        >
       </div>
     </div>
-    <div class="vx-row" style="margin-top:20px">
+    <div class="vx-row" style="margin-top: 20px">
       <div class="vx-col w-full">
-        <uretim-hareketleri :tezgahObject="tezgahObject" :style="{ display: showDurusDuzenle }"></uretim-hareketleri>
+        <uretim-hareketleri
+          :tezgahObject="tezgahObject"
+          :style="{ display: showDurusDuzenle }"
+        ></uretim-hareketleri>
       </div>
     </div>
   </div>
@@ -45,7 +52,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
   DxTotalItem,
-  DxSummary
+  DxSummary,
 } from "devextreme-vue/data-grid";
 import moment from "moment";
 import notify from "devextreme/ui/notify";
@@ -88,12 +95,12 @@ export default {
     DataSource,
     ArrayStore,
     vSelect,
-    UretimHareketleri
+    UretimHareketleri,
   },
   data() {
     return {
       tezgahObject: null,
-      showDurusDuzenle: "none"
+      showDurusDuzenle: "none",
     };
   },
 
@@ -104,15 +111,49 @@ export default {
     },
     // Test makrosu
     async listele() {
-      this.tezgahObject = {
-        TezgahKod: "TP.OYN.01",
-        Mps: "U.40414.145 - 0001"
-      };
-      this.showDurusDuzenle = "block";
-    }
-  }
+      var tezgahObject = { Ad: "Ahmet Emin", Soyad: "Yılmaz", Yas: 30 };
+      var js = JSON.stringify(tezgahObject);
+      console.log(js);
+      try {
+        var request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: js,
+          MacroKey: "MediatorKodTesti",
+        };
+
+        console.log(request);
+
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then(async (response) => {
+            if (response.data.succeeded == false) {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null,
+              });
+              this.$vs.loading.close();
+              return;
+            }
+
+            this.$vs.loading.close();
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
+    },
+  },
 };
 </script>
 
-<style>
-</style>
+<style></style>

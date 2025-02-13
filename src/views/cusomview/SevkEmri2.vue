@@ -260,6 +260,11 @@
                   :allow-editing="false"
                 />
                 <DxColumn
+                  data-field="CARI_AD"
+                  caption="Müşteri Adı"
+                  :allow-editing="false"
+                />
+                <DxColumn
                   :width="140"
                   data-field="SF_MIKTAR"
                   caption="Sipariş Miktarı"
@@ -464,6 +469,24 @@ export default {
     },
     async sevkSelect(e) {
       var satir = e.data;
+      var satirlar = this.selectedRows;
+      if (satirlar.length > 0) {
+        // satırlardan herhangi birinde CARI_KOD yeni satırınkine eşit değilse
+        const farkliCariVarMi = satirlar.some(
+          (s) => s.CARI_KOD !== satir.CARI_KOD
+        );
+
+        if (farkliCariVarMi) {
+          satir.EDIT_SEVK_MIKTAR = 0;
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Aynı Sevk Emrinde Farklı Müşteriler Olamaz...!",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      }
 
       // Eğer bakiye miktarı 0'dan büyükse işlemi yap
       if (satir.SEVK_EMRI_BAKIYE_MIKTAR > 0) {
