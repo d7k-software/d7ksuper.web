@@ -91,42 +91,42 @@
             <tr>
               <td>Planlı Duruşlar</td>
               <td colspan="2" class="text-right brn">{{ workList.planliDuruslar.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.planliDuruslarBirim || "" }}</td>
             </tr>
             <tr>
               <td>Plansız Duruşlar</td>
               <td colspan="2" class="text-right brn">{{ workList.plansizDuruslar.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.plansizDuruslarBirim || "" }}</td>
             </tr>
             <tr>
               <td>Toplam Duruş</td>
               <td colspan="2" class="text-right brn">{{ workList.toplamDurus.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.toplamDurusBirim || "" }}</td>
             </tr>
             <tr>
               <td>Net Çalışma Süresi</td>
               <td colspan="2" class="text-right brn">{{ workList.netCalismaSuresi }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.netCalismaSuresiBirim || "" }}</td>
             </tr>
             <tr>
               <td>Toplam Üretim</td>
               <td colspan="2" class="text-right brn">{{ workList.toplamUretim.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.toplamUretimBirim || "" }}</td>
             </tr>
             <tr>
               <td>Net Üretim</td>
               <td colspan="2" class="text-right brn">{{ workList.netUretim.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.netUretimBirim || "" }}</td>
             </tr>
             <tr>
               <td>Planlanan Üretim</td>
               <td colspan="2" class="text-right brn">{{ workList.planlananUretim.toLocaleString('tr-TR') }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.planlananUretimBirim || "" }}</td>
             </tr>
             <tr>
               <td>Fire Miktar</td>
               <td colspan="2" class="text-right brn">{{ workList.fireMiktar.toLocaleString('tr-TR') || 0 }}</td>
-              <td colspan="2" class="bln"></td>
+              <td colspan="2" class="bln">{{ workList.fireMiktarBirim || "" }}</td>
             </tr>
             <tr>
               <td>Kullanılabilirlik</td>
@@ -257,10 +257,10 @@
                 </span>
               </td>
               <td>{{ key == 'toplam_uretim' ? workList[key + '_toplam'].toLocaleString('tr-TR') : workList[key +
-                '_toplam'] }}</td>
+                '_toplam'] + "%" }}</td>
               <td v-for="monthIndex in 12" :key="monthIndex">
                 {{ key == 'toplam_uretim' ? workList[key + '_ay' + monthIndex].toLocaleString('tr-TR') : workList[key +
-                  '_ay' + monthIndex] }}
+                  '_ay' + monthIndex] + "%" }}
               </td>
             </tr>
           </tbody>
@@ -793,17 +793,29 @@ export default {
 
         this.workList.toplamCalismaZamani = oeeAlanlarRes.TOPLAM_CALISMA_ZAMANI;
         this.workList.planliDuruslar = oeeAlanlarRes.PLANLI_DURUSLAR;
+        this.workList.planliDuruslarBirim = oeeAlanlarRes.PLANLI_DURUSLAR_BIRIM
         this.workList.plansizDuruslar = oeeAlanlarRes.PLANSIZ_DURUSLAR;
+        this.workList.plansizDuruslarBirim = oeeAlanlarRes.PLANSIZ_DURUSLAR_BIRIM
         this.workList.toplamDurus = oeeAlanlarRes.TOPLAM_DURUS;
+        this.workList.toplamDurusBirim = oeeAlanlarRes.TOPLAM_DURUS_BIRIM
         this.workList.toplamUretim = oeeAlanlarRes.TOPLAM_URETIM;
+        this.workList.toplamUretimBirim = oeeAlanlarRes.TOPLAM_URETIM_BIRIM
         this.workList.netUretim = oeeAlanlarRes.NET_URETIM;
+        this.workList.netUretimBirim = oeeAlanlarRes.NET_URETIM_BIRIM
         this.workList.netCalismaSuresi = oeeAlanlarRes.NET_CALISMA_SURESI;
+        this.workList.netCalismaSuresiBirim = oeeAlanlarRes.NET_CALISMA_SURESI_BIRIM
         this.workList.fireMiktar = oeeAlanlarRes.FIRE_MIKTAR;
+        this.workList.fireMiktarBirim = oeeAlanlarRes.FIRE_MIKTAR_BIRIM
         this.workList.planlananUretim = oeeAlanlarRes.PLANLANAN_URETIM;
+        this.workList.planlananUretimBirim = oeeAlanlarRes.PLANLANAN_URETIM_BIRIM
         this.kayip.series = [this.workList.planliDuruslar, this.workList.plansizDuruslar, this.workList.netCalismaSuresi];
 
         // OEE Aylar verilerini işleyin
+        let sayac = 0;
         oeeAylarRes.forEach((item) => {
+          if (item.NET_URETIM !== 0) {
+            sayac += 1
+          }
           this.workList[`fire_miktar_ay${item.AY}`] = item.FIRE_MIKTAR;
           this.workList[`kalite_ay${item.AY}`] = item.KALITE;
           this.workList[`kullanilabilirlik_ay${item.AY}`] = item.KULLANABILIRLIK;
@@ -845,6 +857,20 @@ export default {
             }
           };
         });
+        this.workList.kullanilabilirlik_toplam = Math.round(this.workList.kullanilabilirlik_toplam / sayac)
+        this.workList.kalite_toplam = Math.round(this.workList.kalite_toplam / sayac)
+        this.workList.performans_toplam = Math.round(this.workList.performans_toplam / sayac)
+        this.workList.Hedef_OEE_min_toplam = Math.round(this.workList.Hedef_OEE_min_toplam / sayac)
+        this.workList.Hedef_OEE_max_toplam = Math.round(this.workList.Hedef_OEE_max_toplam / sayac)
+        this.workList.OEE_toplam = Math.round(this.workList.OEE_toplam / sayac)
+        this.workList.fire_miktar_toplam = Math.round(this.workList.fire_miktar_toplam / sayac)
+        this.workList.net_calisma_suresi_toplam = Math.round(this.workList.net_calisma_suresi_toplam / sayac)
+        this.workList.net_uretim_toplam = Math.round(this.workList.net_uretim_toplam / sayac)
+        this.workList.planlanan_uretim_toplam = Math.round(this.workList.planlanan_uretim_toplam / sayac)
+        this.workList.planli_durus_suresi_toplam = Math.round(this.workList.planli_durus_suresi_toplam / sayac)
+        this.workList.plansiz_durus_suresi_toplam = Math.round(this.workList.plansiz_durus_suresi_toplam / sayac)
+        this.workList.toplam_durus_toplam = Math.round(this.workList.toplam_durus_toplam / sayac)
+        this.workList.toplam_sure_toplam = Math.round(this.workList.toplam_sure_toplam / sayac)
         // Aylar bazında grafikleri güncelle
         this.monthGraph.series = [
           {

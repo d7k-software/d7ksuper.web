@@ -1174,7 +1174,34 @@
       </div>
     </vs-popup>
     <vs-popup title="Fatura" :active.sync="faturaPopup">
-
+      <vs-button color="success" class="w-full" type="gradient" @click="addFatura('')">Fatura Oluştur</vs-button>
+      <DxDataGrid :data-source="faturalar" :show-borders="true" :remote-operations="false" ref="adminDataGrid"
+        :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
+        :allow-column-resizing="true">
+        <!-- <DxSelection mode="multiple" :allowSelectAll="true" :width="40" /> -->
+        <DxColumnChooser :enabled="true" />
+        <DxLoadPanel :enabled="true" />
+        <DxPaging :page-size="50" />
+        <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+        <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
+          :use-icons="false" />
+        <DxColumnFixing :enabled="true" />
+        <DxFilterPanel :visible="true" />
+        <DxFilterRow :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+        <DxColumn data-field="MUSTERI" caption="Müşteri" />
+        <DxColumn data-field="ORJ_TARIH" caption="Orjinal Tarih" />
+        <DxColumn data-field="SAAT" caption="Saat" data-type="number" format="#,##0.##" />
+        <DxColumn data-field="TARIH" caption="Tarih" />
+        <DxColumn caption="Fatura" width="auto" :fixed="true" fixedPosition="right" cell-template="fatura" />
+        <template #fatura="{ data }">
+          <div>
+            <vs-button color="danger" type="gradient" @click="addFatura(data.data.EVRAKNO)">Faturaya Ekle</vs-button>
+          </div>
+        </template>
+      </DxDataGrid>
     </vs-popup>
     <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
       <div v-if="fileType == 'image' && !asamaGoster" class="flex flex-row w-full justify-between">
@@ -1431,6 +1458,15 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    addFatura(evrakNo) {
+      console.log('data.data :>> ', evrakNo);
+      this.$store.dispatch("d7kWorkListStore/addFatura", { evrakNo: evrakNo, satirlar: this.adminSelectedList._store._array }).then((res) => {
+        this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
+        this.$vs.notify(res)
+      }).catch((err) => {
+        this.$vs.notify(err)
+      })
+    },
     getDocs(asama) {
       if (
         Object.prototype.hasOwnProperty.call(
@@ -2211,7 +2247,8 @@ export default {
       adminStatuList: "getAdminStatuList",
       asamaList: "getAsamaList",
       filteredAsamaStatu: "getFilteredAsamaRow",
-      asamaListDoc: "getAsamaListDoc"
+      asamaListDoc: "getAsamaListDoc",
+      faturalar: "getFaturalar"
     }),
 
     ...mapGetters("signalRStore", {

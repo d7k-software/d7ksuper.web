@@ -1,4 +1,5 @@
 import fetchAx from "@/axios.js";
+import { set } from "core-js/core/dict";
 import moment from "moment";
 export default {
   namespaced: true,
@@ -43,8 +44,12 @@ export default {
     filteredAsamaList: [],
     workAddStatus: false,
     asamaListDoc: [],
+    faturalar: [],
   },
   mutations: {
+    setFaturalar(state, payload) {
+      state.faturalar = payload;
+    },
     setWorkAddStatus(state, payload) {
       state.workAddStatus = payload;
     },
@@ -301,6 +306,7 @@ export default {
     },
   },
   getters: {
+    getFaturalar: (state) => state.faturalar,
     getAsamaListDoc: (state) => state.asamaListDoc,
     getWorkAddStatus(state) {
       return state.workAddStatus;
@@ -1652,7 +1658,7 @@ export default {
         }
       });
     },
-    async fetchAllFatura({}) {
+    async fetchAllFatura({ commit }) {
       let kriterler = {
         queryKey: "D7K_IsListesi_Olusturulmus_Faturalar",
       };
@@ -1664,7 +1670,14 @@ export default {
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                 } else {
-                  console.log("response :>> ", response);
+                  console.log(
+                    "response :>> ",
+                    JSON.parse(response.data.data.dataJson)
+                  );
+                  commit(
+                    "setFaturalar",
+                    JSON.parse(response.data.data.dataJson)
+                  );
                   let success = {
                     color: "success",
                     text: "İşlem Başarılı...",
@@ -1677,6 +1690,64 @@ export default {
             });
         } catch (e) {
           reject(error);
+        }
+      });
+    },
+    async addFatura({}, payload) {
+      let jsonValue = {
+        evrakno: payload.evrakNo,
+        satirlar: payload.satirlar,
+      };
+      var jsonconvert = JSON.stringify(jsonValue);
+      let request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "IsListesiFaturaKaydet",
+      };
+      return new Promise(async (resolve, reject) => {
+        try {
+          await fetchAx
+            .post("Com/RunMacroWithAuth", request)
+            .then((response) => {
+              if (response.status == 200) {
+                if (response.data.succeeded == false) {
+                  let error = {
+                    color: "danger",
+                    title: "Api Hatası",
+                    text: response.data.message,
+                    position: "top-center",
+                  };
+                  reject(error);
+                } else {
+                  let success = {
+                    color: "success",
+                    text: "İşlem Başarılı...",
+                    position: "bottom-center",
+                  };
+                  resolve(success);
+                }
+              } else {
+                let error = {
+                  color: "danger",
+                  title: "Api Hatası",
+                  text: response.data.message,
+                  position: "top-center",
+                };
+                reject(error);
+              }
+            });
+        } catch (e) {
+          let error = {
+            color: "danger",
+            title: "Web Hatası",
+            text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+            acceptText: "Kapat",
+            accept: null,
+          };
+          reject(error);
+
+          // commit("setErrorStatus", error);
         }
       });
     },
