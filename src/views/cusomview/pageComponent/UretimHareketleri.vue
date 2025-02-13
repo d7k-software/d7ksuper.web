@@ -157,6 +157,16 @@
             :allow-editing="false"
           />
           <DxColumn
+            data-field="DURSEBEPKOD"
+            caption="Dur Kod"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="DURSEBEPAD"
+            caption="Dur Ad"
+            :allow-editing="false"
+          />
+          <DxColumn
             :width="180"
             data-field="ZAMAN"
             caption="Zaman"

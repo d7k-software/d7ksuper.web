@@ -1252,7 +1252,6 @@ export default {
     },
     // devextreme row color satır rengi değiştirme alternate olması zor
     onCellPreparedPopUp(e) {
-      console.log("e :>> ", e);
       if (e.rowType === "data") {
         if (e.data.ACIKKAPALI == "K") {
           e.cellElement.style.backgroundColor = "#E7B9C0";
