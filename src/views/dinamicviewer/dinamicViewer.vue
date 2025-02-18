@@ -997,6 +997,10 @@
       v-if="type == 0 && comp.key == 'PaletMiktarDuzenle'"
       :comp="comp"
     />
+    <scada-aktarim
+      v-if="type == 0 && comp.key == 'ScadaAktarim'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1128,7 +1132,11 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 export default {
   components: {
     // D7K Sayfaları
-    //OnayTakipEkrani
+
+    "scada-aktarim": () =>
+      import(
+        /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/ScadaAktarim.vue"
+      ),
     "olusturulmus-sevk-emri-2": () =>
       import(
         /*webpackChunkName:"OlusturulmusSevkEmirleri2"*/ "../cusomview/OlusturulmusSevkEmirleri2.vue"

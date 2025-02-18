@@ -606,7 +606,10 @@ export default {
       });
     },
     async hesapla() {
-      if (this.sureHesapla.sure > this.selected.DAKIKA) {
+      if (
+        this.sureHesapla.sure > this.selected.DAKIKA ||
+        this.sureHesapla.sure == this.selected.DAKIKA
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Bölünmek istenen süreden fazla olamaz..!",
