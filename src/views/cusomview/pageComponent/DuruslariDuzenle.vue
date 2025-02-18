@@ -482,7 +482,7 @@ export default {
         color: "danger",
         title: `Duruş Bölme`,
         text: "Duruş Bölme İşlemini Yapmak İstediğinizden Eminmisiniz ?",
-        acceptText: "Sil",
+        acceptText: "Evet",
         cancelText: "Vazgeç",
         accept: async () => {
           if (this.selectedRow != null) {
@@ -561,7 +561,18 @@ export default {
                       color: "success",
                       position: "top-center",
                     });
-                    await this.clearKriter();
+                    this.dataSource = new DataSource({
+                      store: new ArrayStore({
+                        data: null,
+                        key: "ID",
+                      }),
+                    });
+                    this.selected = null;
+                    this.selectedRowOld = [];
+                    this.selectedRow = [];
+                    this.sureHesapla = {
+                      sure: 0,
+                    };
                   }
                 })
                 .catch((error) => {
@@ -595,6 +606,15 @@ export default {
       });
     },
     async hesapla() {
+      if (this.sureHesapla.sure > this.selected.DAKIKA) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Bölünmek istenen süreden fazla olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
       this.selectedRow = [];
       // Eski ve yeni satırları kopyala (Orijinal nesneyi değiştirmemek için)
       var newRow = { ...this.selected };
