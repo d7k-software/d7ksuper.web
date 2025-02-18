@@ -828,7 +828,7 @@ export default {
       this.durusPopup = true;
     },
     async onSelectionChanged(e) {
-      this.seciliSatirlar = e.seciliSatirlarData;
+      this.seciliSatirlar = e.selectedRowsData;
     },
 
     async tezgahKodListele() {
