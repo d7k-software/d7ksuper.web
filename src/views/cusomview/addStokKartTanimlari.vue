@@ -6,90 +6,249 @@
       <div class="vx-col w-full lg:w-6/12"></div>
 
       <div class="vx-col w-full lg:w-2/12">
-        <vs-button v-if="yeniStokEkleYetkisi == 'HAYIR'" style="margin-top: 20px" color="dark" class="w-full"
-          icon-pack="feather" icon="icon-plus" @click="stokEkle()">Yeni Stok Kart Ekle</vs-button>
+        <vs-button
+          v-if="yeniStokEkleYetkisi == 'HAYIR'"
+          style="margin-top: 20px"
+          color="dark"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-plus"
+          @click="stokEkle()"
+          >Yeni Stok Kart Ekle</vs-button
+        >
       </div>
 
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
-        <vs-button style="margin-left: 5px; margin-top: 20px" color="success" class="w-full" icon-pack="feather"
-          icon="icon-refresh-ccw" @click="Listele()">Listele</vs-button>
+        <vs-button
+          style="margin-left: 5px; margin-top: 20px"
+          color="success"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-refresh-ccw"
+          @click="Listele()"
+          >Listele</vs-button
+        >
       </div>
     </div>
 
     <div class="vx-row mt-3">
       <div class="vx-col w-full">
-        <DxDataGrid :data-source="dataSource" :show-row-lines="true" :show-borders="true" :column-auto-width="true"
-          :word-wrap-enabled="true" :selected-row-keys="selectedItemKeys" @selection-changed="selectionChanged"
-          @context-menu-preparing="onContextMenuPreparing" :allow-column-resizing="true" column-resizing-mode="widget">
-          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+        <DxDataGrid
+          :data-source="dataSource"
+          :show-row-lines="true"
+          :show-borders="true"
+          :column-auto-width="true"
+          :word-wrap-enabled="true"
+          :selected-row-keys="selectedItemKeys"
+          @selection-changed="selectionChanged"
+          @context-menu-preparing="onContextMenuPreparing"
+          :allow-column-resizing="true"
+          column-resizing-mode="widget"
+        >
+          <DxPager
+            :show-page-size-selector="true"
+            :allowed-page-sizes="pageSizes"
+            :show-info="true"
+          />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxEditing :allow-updating="false" :allow-adding="false" mode="cell" :allow-deleting="false"
-            :use-icons="true" />
+          <DxEditing
+            :allow-updating="false"
+            :allow-adding="false"
+            mode="cell"
+            :allow-deleting="false"
+            :use-icons="true"
+          />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
 
           <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn :width="80" data-field="PICTURE" caption="Resim" :allow-editing="false"
-            cellTemplate="pictureTemplate" :visible="true"></DxColumn>
+          <DxColumn
+            :width="80"
+            data-field="PICTURE"
+            caption="Resim"
+            :allow-editing="false"
+            cellTemplate="pictureTemplate"
+            :visible="true"
+          ></DxColumn>
           <template #pictureTemplate="{ data }">
-            <div class="row">
+            <div class="vx-row">
               <div class="vx-col w-full">
                 <!-- :src="data.data.PICTURE" -->
-                <img :src="getImageUrl(data.data.PICTURE)" style="height:50px;float:center" @error="setDefaultIcon"
-                  @click="viewImage(data.data.PICTURE)" />
+                <img
+                  class="ml-1"
+                  :src="getImageUrl(data.data.PICTURE)"
+                  style="max-height: 50px; max-width: 50px"
+                  @error="setDefaultIcon"
+                  @click="viewImage(data.data.PICTURE)"
+                />
               </div>
             </div>
           </template>
           <DxColumn data-field="CODETYPE" caption="A/D" alignment="left" />
 
-          <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
+          <DxColumn
+            width="150px"
+            data-field="KOD"
+            caption="Stok Kodu"
+            alignment="left"
+          />
 
-          <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
-          <DxColumn data-field="AD2" caption="Stok Adı2" :width="160" :allow-editing="false" />
-          <DxColumn data-field="REFTEXT01" caption="Ing Ad" :width="160" :allow-editing="false" />
-          <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
+          <DxColumn
+            data-field="AD"
+            caption="Stok Adı"
+            :width="160"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="AD2"
+            caption="Stok Adı2"
+            :width="160"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="REFTEXT01"
+            caption="Ing Ad"
+            :width="160"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="IUNIT"
+            caption="Birim"
+            alignment="right"
+            data-type="number"
+          />
           <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
           <DxColumn data-field="SON_KUL" caption="SKT" />
-          <DxColumn width="160px" data-field="GK_1_AD" caption="Grup Kodu 1" alignment="left" />
-          <DxColumn width="160px" data-field="GK_2_AD" caption="Grup Kodu 2" alignment="left" />
-          <DxColumn width="160px" data-field="GK_3_AD" caption="Grup Kodu 3" alignment="left" />
-          <DxColumn width="160px" data-field="GK_4_AD" caption="Grup Kodu 4" alignment="left" />
-          <DxColumn width="160px" data-field="GK_5_AD" caption="Grup Kodu 5" alignment="left" />
+          <DxColumn
+            width="160px"
+            data-field="GK_1_AD"
+            caption="Grup Kodu 1"
+            alignment="left"
+          />
+          <DxColumn
+            width="160px"
+            data-field="GK_2_AD"
+            caption="Grup Kodu 2"
+            alignment="left"
+          />
+          <DxColumn
+            width="160px"
+            data-field="GK_3_AD"
+            caption="Grup Kodu 3"
+            alignment="left"
+          />
+          <DxColumn
+            width="160px"
+            data-field="GK_4_AD"
+            caption="Grup Kodu 4"
+            alignment="left"
+          />
+          <DxColumn
+            width="160px"
+            data-field="GK_5_AD"
+            caption="Grup Kodu 5"
+            alignment="left"
+          />
           <DxColumn data-field="KDV" caption="KDV Oranı" alignment="left" />
           <DxColumn data-field="ORT_GUN" caption="Ort Gün" alignment="left" />
-          <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
-          <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
+          <DxColumn
+            data-field="EN"
+            caption="En"
+            :width="80"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="BOY"
+            caption="Boy"
+            :width="80"
+            :allow-editing="false"
+          />
 
-          <DxColumn data-field="YUKSEKLIK" caption="Yükseklik" :width="80" :allow-editing="false" />
-          <DxColumn data-field="HACIM" caption="Hacim" :width="80" :allow-editing="false" />
-          <DxColumn data-field="AGIRLIK" caption="Ağırlık" :width="80" :allow-editing="false" />
-          <DxColumn data-field="ADETMIKTAR" caption="Adet\Miktar" :width="110" :allow-editing="false" />
-          <DxColumn data-field="MASRAFKATSAYI" caption="Masraf Dağıtım Katsayısı" :width="140" :allow-editing="false" />
+          <DxColumn
+            data-field="YUKSEKLIK"
+            caption="Yükseklik"
+            :width="80"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="HACIM"
+            caption="Hacim"
+            :width="80"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="AGIRLIK"
+            caption="Ağırlık"
+            :width="80"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="ADETMIKTAR"
+            caption="Adet\Miktar"
+            :width="110"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="MASRAFKATSAYI"
+            caption="Masraf Dağıtım Katsayısı"
+            :width="140"
+            :allow-editing="false"
+          />
 
-          <DxColumn width="180px" caption="İşlemler" :fixed="true" fixedPosition="right" cell-template="stokDetay" />
+          <DxColumn
+            width="180px"
+            caption="İşlemler"
+            :fixed="true"
+            fixedPosition="right"
+            cell-template="stokDetay"
+          />
 
           <template #stokDetay="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <!-- Stok Düzenle -->
-              <vx-tooltip text="Düzenle" style="margin-left: 5px; margin-right: 5px">
-                <vs-button radius size="small" color="warning" @click="() => {
-                  stokDuzenle(data);
-                  popupOpen = true;
-                }
-                  " type="filled" icon-pack="feather" icon="icon-settings"></vs-button>
+              <vx-tooltip
+                text="Düzenle"
+                style="margin-left: 5px; margin-right: 5px"
+              >
+                <vs-button
+                  radius
+                  size="small"
+                  color="warning"
+                  @click="
+                    () => {
+                      stokDuzenle(data);
+                      popupOpen = true;
+                    }
+                  "
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-settings"
+                ></vs-button>
               </vx-tooltip>
 
               <!-- Stok Sil -->
-              <vx-tooltip text="Sil" style="margin-left: 5px; margin-right: 5px">
-                <vs-button radius size="small" color="danger" @click="() => {
-                  silStok = data.data;
-                  silPopup = true;
-                }
-                  " type="filled" icon-pack="feather" icon="icon-trash"></vs-button>
+              <vx-tooltip
+                text="Sil"
+                style="margin-left: 5px; margin-right: 5px"
+              >
+                <vs-button
+                  radius
+                  size="small"
+                  color="danger"
+                  @click="
+                    () => {
+                      silStok = data.data;
+                      silPopup = true;
+                    }
+                  "
+                  type="filled"
+                  icon-pack="feather"
+                  icon="icon-trash"
+                ></vs-button>
               </vx-tooltip>
             </div>
           </template>
@@ -98,46 +257,109 @@
     </div>
 
     <!-- popup area -->
-    <grup-popup class="holamundo" :title="aktifPopupBaslik" :tabloAdi="aktifPopupTablo" :kosul="aktifPopupEvrakNo"
-      :veriler="aktifPopupVeriler" :active.sync="aktifPopupAc" @veridegisimiemit="veridegisimi" />
+    <grup-popup
+      class="holamundo"
+      :title="aktifPopupBaslik"
+      :tabloAdi="aktifPopupTablo"
+      :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler"
+      :active.sync="aktifPopupAc"
+      @veridegisimiemit="veridegisimi"
+    />
 
-    <vs-popup fullscreen title="Stok Kartı Düzenle" :active.sync="popupOpen" height="auto">
+    <vs-popup
+      fullscreen
+      title="Stok Kartı Düzenle"
+      :active.sync="popupOpen"
+      height="auto"
+    >
       <vs-card>
         <div class="vx-row">
           <div class="vx-col w-full sm:w-1/6">
-            <vs-select class="w-full" :options="codetypelar" width="100%" autocomplete label="A/D"
-              v-model="stoklar.CODETYPE">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in codetypelar" />
+            <vs-select
+              class="w-full"
+              :options="codetypelar"
+              width="100%"
+              autocomplete
+              label="A/D"
+              v-model="stoklar.CODETYPE"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in codetypelar"
+              />
             </vs-select>
           </div>
 
           <div class="vx-col w-full sm:w-1/6">
-            <vs-select class="w-full" autocomplete label="Birim" v-model="stoklar.IUNIT" :options="Iunit">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in Iunit" />
+            <vs-select
+              class="w-full"
+              autocomplete
+              label="Birim"
+              v-model="stoklar.IUNIT"
+              :options="Iunit"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD"
+                v-for="(item, index) in Iunit"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-select class="w-full" autocomplete label="Kart Tipi" v-model="stoklar.KARTTIPI" :options="cardTypes">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in cardTypes" />
+            <vs-select
+              class="w-full"
+              autocomplete
+              label="Kart Tipi"
+              v-model="stoklar.KARTTIPI"
+              :options="cardTypes"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in cardTypes"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-select autocomplete class="w-full" label="SKT" v-model="stoklar.SON_KUL">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in sktBilgileri" />
+            <vs-select
+              autocomplete
+              class="w-full"
+              label="SKT"
+              v-model="stoklar.SON_KUL"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in sktBilgileri"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input class="w-full" label="Ortalama Gün" v-model="stoklar.ORT_GUN" type="number" />
+            <vs-input
+              class="w-full"
+              label="Ortalama Gün"
+              v-model="stoklar.ORT_GUN"
+              type="number"
+            />
           </div>
         </div>
       </vs-card>
       <vs-card>
         <div class="vx-row mt-3">
           <div class="vx-col w-full lg:w-1/12">
-            <vs-input class="w-full" placeholder="KOD" label="Stok Kodu" :disabled="stokKoduDisable == true"
-              v-model="stoklar.KOD" />
+            <vs-input
+              class="w-full"
+              placeholder="KOD"
+              label="Stok Kodu"
+              :disabled="stokKoduDisable == true"
+              v-model="stoklar.KOD"
+            />
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <vs-input class="w-full" label="Stok Adı" v-model="stoklar.AD" />
@@ -146,7 +368,11 @@
             <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
           </div>
           <div class="vx-col w-full lg:w-3/12">
-            <vs-input class="w-full" label="İngilizce Ad" v-model="stoklar.REFTEXT01" />
+            <vs-input
+              class="w-full"
+              label="İngilizce Ad"
+              v-model="stoklar.REFTEXT01"
+            />
           </div>
         </div>
       </vs-card>
@@ -156,23 +382,44 @@
           <!--grup kodu 1 -->
           <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >GK_1</span
+              >
             </div>
             <div class="w-full">
-              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
                 <template slot="prepend">
                   <div class="prepend-text">
-                    <a href="#" @click="
-                      popupAc('GRUP KODLARI 1', 'GECOUST', 'STKGK1', grup1ler)
-                      " class="flex items-center text-sm">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('GRUP KODLARI 1', 'GECOUST', 'STKGK1', grup1ler)
+                      "
+                      class="flex items-center text-sm"
+                    >
                       <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                     </a>
                   </div>
                 </template>
-                <vs-select :options="grup1ler" autocomplete class="selectExample" label v-model="grupKOD.GK_1"
-                  width="100%">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                    v-for="(item, index) in grup1ler" />
+                <vs-select
+                  :options="grup1ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_1"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD + ' - ' + item.AD"
+                    v-for="(item, index) in grup1ler"
+                  />
                 </vs-select>
               </vx-input-group>
             </div>
@@ -181,23 +428,44 @@
           <!--grup kodu 2 -->
           <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_2</span>
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >GK_2</span
+              >
             </div>
             <div class="w-full">
-              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
                 <template slot="prepend">
                   <div class="prepend-text">
-                    <a href="#" @click="
-                      popupAc('GRUP KODLARI 2', 'GECOUST', 'STKGK2', grup2ler)
-                      " class="flex items-center text-sm">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('GRUP KODLARI 2', 'GECOUST', 'STKGK2', grup2ler)
+                      "
+                      class="flex items-center text-sm"
+                    >
                       <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                     </a>
                   </div>
                 </template>
-                <vs-select :options="grup2ler" autocomplete class="selectExample" label v-model="grupKOD.GK_2"
-                  width="100%">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                    v-for="(item, index) in grup2ler" />
+                <vs-select
+                  :options="grup2ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_2"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD + ' - ' + item.AD"
+                    v-for="(item, index) in grup2ler"
+                  />
                 </vs-select>
               </vx-input-group>
             </div>
@@ -205,23 +473,44 @@
           <!-- grup kodu 3 -->
           <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_3</span>
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >GK_3</span
+              >
             </div>
             <div class="w-full">
-              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
                 <template slot="prepend">
                   <div class="prepend-text">
-                    <a href="#" @click="
-                      popupAc('GRUP KODLARI 3', 'GECOUST', 'STKGK3', grup3ler)
-                      " class="flex items-center text-sm">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('GRUP KODLARI 3', 'GECOUST', 'STKGK3', grup3ler)
+                      "
+                      class="flex items-center text-sm"
+                    >
                       <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                     </a>
                   </div>
                 </template>
-                <vs-select :options="grup3ler" autocomplete class="selectExample" label v-model="grupKOD.GK_3"
-                  width="100%">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                    v-for="(item, index) in grup3ler" />
+                <vs-select
+                  :options="grup3ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_3"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD + ' - ' + item.AD"
+                    v-for="(item, index) in grup3ler"
+                  />
                 </vs-select>
               </vx-input-group>
             </div>
@@ -229,23 +518,44 @@
           <!-- grup kodu 4 -->
           <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_4</span>
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >GK_4</span
+              >
             </div>
             <div class="w-full">
-              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
                 <template slot="prepend">
                   <div class="prepend-text">
-                    <a href="#" @click="
-                      popupAc('GRUP KODLARI 4', 'GECOUST', 'STKGK4', grup4ler)
-                      " class="flex items-center text-sm">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('GRUP KODLARI 4', 'GECOUST', 'STKGK4', grup4ler)
+                      "
+                      class="flex items-center text-sm"
+                    >
                       <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                     </a>
                   </div>
                 </template>
-                <vs-select :options="grup4ler" autocomplete class="selectExample" label v-model="grupKOD.GK_4"
-                  width="100%">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                    v-for="(item, index) in grup4ler" />
+                <vs-select
+                  :options="grup4ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_4"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD + ' - ' + item.AD"
+                    v-for="(item, index) in grup4ler"
+                  />
                 </vs-select>
               </vx-input-group>
             </div>
@@ -254,23 +564,44 @@
           <!-- grup kodu 5 -->
           <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
             <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_5</span>
+              <span
+                style="font-size: 12px; margin-left: 3px"
+                class="text-danger"
+                >GK_5</span
+              >
             </div>
             <div class="w-full">
-              <vx-input-group class="mb-base" prependClasses="border border-solid border-grey border-r-0">
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
                 <template slot="prepend">
                   <div class="prepend-text">
-                    <a href="#" @click="
-                      popupAc('GRUP KODLARI 5', 'GECOUST', 'STKGK5', grup5ler)
-                      " class="flex items-center text-sm">
+                    <a
+                      href="#"
+                      @click="
+                        popupAc('GRUP KODLARI 5', 'GECOUST', 'STKGK5', grup5ler)
+                      "
+                      class="flex items-center text-sm"
+                    >
                       <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
                     </a>
                   </div>
                 </template>
-                <vs-select :options="grup5ler" autocomplete class="selectExample" label v-model="grupKOD.GK_5"
-                  width="100%">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                    v-for="(item, index) in grup5ler" />
+                <vs-select
+                  :options="grup5ler"
+                  autocomplete
+                  class="selectExample"
+                  label
+                  v-model="grupKOD.GK_5"
+                  width="100%"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD + ' - ' + item.AD"
+                    v-for="(item, index) in grup5ler"
+                  />
                 </vs-select>
               </vx-input-group>
             </div>
@@ -280,43 +611,96 @@
       <vs-card>
         <div class="vx-row mt-3">
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="En" type="number" v-model="stokEkstra.en" class="w-full" />
+            <vs-input
+              label="En"
+              type="number"
+              v-model="stokEkstra.en"
+              class="w-full"
+            />
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="Boy" type="number" v-model="stokEkstra.boy" class="w-full" />
+            <vs-input
+              label="Boy"
+              type="number"
+              v-model="stokEkstra.boy"
+              class="w-full"
+            />
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="Yükseklik" type="number" v-model="stokEkstra.yukseklik" class="w-full" />
+            <vs-input
+              label="Yükseklik"
+              type="number"
+              v-model="stokEkstra.yukseklik"
+              class="w-full"
+            />
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="Hacim" type="number" v-model="stokEkstra.hacim" class="w-full" />
+            <vs-input
+              label="Hacim"
+              type="number"
+              v-model="stokEkstra.hacim"
+              class="w-full"
+            />
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="Ağırlık" type="number" v-model="stokEkstra.agirlik" class="w-full" />
+            <vs-input
+              label="Ağırlık"
+              type="number"
+              v-model="stokEkstra.agirlik"
+              class="w-full"
+            />
           </div>
           <div class="vx-col w-full sm:w-1/6">
-            <vs-input label="Adet\Miktar" type="number" v-model="stokEkstra.adetMiktar" class="w-full" />
+            <vs-input
+              label="Adet\Miktar"
+              type="number"
+              v-model="stokEkstra.adetMiktar"
+              class="w-full"
+            />
           </div>
         </div>
       </vs-card>
       <vs-card>
         <div class="vx-row mt-3">
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Masraf Dağıtım Katsayısı" type="number" v-model="stokEkstra.masrafDagitim"
-              class="w-full" />
+            <vs-input
+              label="Masraf Dağıtım Katsayısı"
+              type="number"
+              v-model="stokEkstra.masrafDagitim"
+              class="w-full"
+            />
           </div>
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Güvenlik Stoğu" type="number" v-model="stokEkstra.guvenlikStogu" class="w-full" />
+            <vs-input
+              label="Güvenlik Stoğu"
+              type="number"
+              v-model="stokEkstra.guvenlikStogu"
+              class="w-full"
+            />
           </div>
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Minimum Sipariş Miktarı" type="number" v-model="stokEkstra.minimumSipMiktari"
-              class="w-full" />
+            <vs-input
+              label="Minimum Sipariş Miktarı"
+              type="number"
+              v-model="stokEkstra.minimumSipMiktari"
+              class="w-full"
+            />
           </div>
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Ortalama Temin Süresi" type="number" v-model="stokEkstra.ortTeminSuresi" class="w-full" />
+            <vs-input
+              label="Ortalama Temin Süresi"
+              type="number"
+              v-model="stokEkstra.ortTeminSuresi"
+              class="w-full"
+            />
           </div>
           <div class="vx-col sm:w-1/5">
-            <vs-input label="Kdv Oranı" type="number" v-model="stokEkstra.kdv" class="w-full" />
+            <vs-input
+              label="Kdv Oranı"
+              type="number"
+              v-model="stokEkstra.kdv"
+              class="w-full"
+            />
           </div>
         </div>
       </vs-card>
@@ -325,13 +709,25 @@
         <div class="vx-col sm:w-3/4"></div>
 
         <div class="vx-col sm:w-1/4">
-          <vs-button color="success" style="float right !important" icon-pack="feather" icon="icon-plus"
-            class="lg:w-full mt-6" @click="yeniStokekleKaydet()">Kaydet</vs-button>
+          <vs-button
+            color="success"
+            style="float right !important"
+            icon-pack="feather"
+            icon="icon-plus"
+            class="lg:w-full mt-6"
+            @click="yeniStokekleKaydet()"
+            >Kaydet</vs-button
+          >
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="silPopup"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
@@ -340,18 +736,39 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="stokSil()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="stokSil()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup class="holamundo" title="Ürün Resmi" height="auto" :active.sync="popupImage">
+    <vs-popup
+      class="holamundo"
+      title="Ürün Resmi"
+      height="auto"
+      :active.sync="popupImage"
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full flex justify-center">
-          <img :src="getImageUrl(Image)" @error="setDefaultIcon" style="height:auto;max-height:600px" />
+          <img
+            :src="getImageUrl(Image)"
+            @error="setDefaultIcon"
+            style="height: auto; max-height: 600px"
+          />
         </div>
         <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
@@ -371,7 +788,7 @@ import {
   DxFilterPanel,
   DxPager,
   DxPaging,
-  DxEditing
+  DxEditing,
 } from "devextreme-vue/data-grid";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
@@ -399,7 +816,7 @@ export default {
     DxPager,
     DxPaging,
     DatePicker,
-    DxEditing
+    DxEditing,
   },
   data() {
     return {
@@ -407,8 +824,8 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       popupOpen: false,
       silPopup: false,
@@ -430,7 +847,7 @@ export default {
         GK_2: "",
         GK_3: "",
         GK_4: "",
-        GK_5: ""
+        GK_5: "",
       },
       grup1ler: null,
       grup2ler: null,
@@ -449,7 +866,7 @@ export default {
         KARTTIPI: "",
         SON_KUL: 0,
         ORT_GUN: 0,
-        REFTEXT01: ""
+        REFTEXT01: "",
       },
       silStok: "",
       codetypelar: null,
@@ -469,14 +886,14 @@ export default {
         guvenlikStogu: 0,
         minimumSipMiktari: 0,
         ortTeminSuresi: 0,
-        kdv: 0
+        kdv: 0,
       },
       selectedItemKeys: [],
-      selectionChanged: data => {
+      selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
       Image: "",
-      popupImage: false
+      popupImage: false,
     };
   },
 
@@ -500,24 +917,24 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "StokKartTanimlariListesi"
+        queryKey: "StokKartTanimlariListesi",
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           if (response.status == 200) {
             this.$vs.notify({
               color: "success",
               title: "Başarılı",
-              text: "İşlem Başarılı"
+              text: "İşlem Başarılı",
             });
             // SATİRLARA BASMA İÇİN dataSource
             var satirlar = JSON.parse(response.data.data.dataJson);
@@ -531,13 +948,13 @@ export default {
             this.$vs.loading.close();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -554,7 +971,7 @@ export default {
         KARTTIPI: "",
         SON_KUL: 0,
         ORT_GUN: 0,
-        REFTEXT01: ""
+        REFTEXT01: "",
       };
       this.grupKOD = { GK_1: "", GK_2: "", GK_3: "", GK_4: "", GK_5: "" };
       this.stokEkstra = {
@@ -567,7 +984,7 @@ export default {
         masrafDagitim: 0,
         guvenlikStogu: 0,
         minimumSipMiktari: 0,
-        ortTeminSuresi: 0
+        ortTeminSuresi: 0,
       };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
@@ -600,7 +1017,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STKGK1",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
 
         var response = await this.$http.post(
@@ -610,7 +1027,7 @@ export default {
         this.grup1ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.grupKOD.GK_1 = this.grup1ler.filter(s => s.KOD == x)[0].KOD;
+        this.grupKOD.GK_1 = this.grup1ler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
     /* grup2 kodları */
@@ -619,7 +1036,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STKGK2",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -628,7 +1045,7 @@ export default {
         this.grup2ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.grupKOD.GK_2 = this.grup2ler.filter(s => s.KOD == x)[0].KOD;
+        this.grupKOD.GK_2 = this.grup2ler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
     /* grup3 kodları */
@@ -637,7 +1054,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STKGK3",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -646,7 +1063,7 @@ export default {
         this.grup3ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.grupKOD.GK_3 = this.grup3ler.filter(s => s.KOD == x)[0].KOD;
+        this.grupKOD.GK_3 = this.grup3ler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
     /* grup4 kodları */
@@ -655,7 +1072,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STKGK4",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -664,7 +1081,7 @@ export default {
         this.grup4ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.grupKOD.GK_4 = this.grup4ler.filter(s => s.KOD == x)[0].KOD;
+        this.grupKOD.GK_4 = this.grup4ler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
     /* grup5 kodları */
@@ -673,7 +1090,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STKGK5",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -682,7 +1099,7 @@ export default {
         this.grup5ler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.grupKOD.GK_5 = this.grup5ler.filter(s => s.KOD == x)[0].KOD;
+        this.grupKOD.GK_5 = this.grup5ler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
 
@@ -691,7 +1108,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOSST",
           metin2: "|ANADETAY",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
 
         var response = await this.$http.post(
@@ -705,7 +1122,7 @@ export default {
 
         if (deger !== null) {
           this.stoklar.CODETYPE = this.codetypelar.filter(
-            s => s.KOD == deger
+            (s) => s.KOD == deger
           )[0].KOD;
         }
       }
@@ -716,7 +1133,7 @@ export default {
         this.kriterler1 = {
           metin1: "GECOUST",
           metin2: "STUNIT",
-          queryKey: "DinamikGrupDataGetir"
+          queryKey: "DinamikGrupDataGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -728,7 +1145,7 @@ export default {
         }
 
         if (deger !== null) {
-          this.stoklar.IUNIT = this.Iunit.filter(s => s.KOD == deger)[0].KOD;
+          this.stoklar.IUNIT = this.Iunit.filter((s) => s.KOD == deger)[0].KOD;
         }
       }
     },
@@ -877,19 +1294,19 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "StokKartOlusturKlasik"
+        MacroKey: "StokKartOlusturKlasik",
       };
 
       await this.$http
         .post("Com/RunMacroWithAuth", request)
-        .then(response0 => {
+        .then((response0) => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
 
             this.popupOpen = false;
@@ -923,14 +1340,14 @@ export default {
                   MASRAFKATSAYI: this.stokEkstra.masrafDagitim,
                   GUVENLIKSTOKU: this.stokEkstra.guvenlikStogu,
                   MINIMUMSIPMIKTARI: this.stokEkstra.minimumSipMiktari,
-                  ORTTEMINSURESI: this.stokEkstra.ortTeminSuresi
+                  ORTTEMINSURESI: this.stokEkstra.ortTeminSuresi,
                 })
                 .then(() => this.dataSource.reload());
             }
             if (this.nerden == "DUZENLE") {
               var satirlar = this.dataSource.store()._array;
 
-              var satir = satirlar.filter(s => s.ID == this.stoklar.ID);
+              var satir = satirlar.filter((s) => s.ID == this.stoklar.ID);
               if (satir != null) {
                 satir[0].CODETYPE = this.stoklar.CODETYPE;
                 satir[0].KOD = this.stoklar.KOD;
@@ -967,17 +1384,17 @@ export default {
               text:
                 "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
               color: "danger",
-              position: "top-center"
+              position: "top-center",
             });
           }
         })
-        .catch(response => {
+        .catch((response) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -1023,14 +1440,14 @@ export default {
 
       var kriterler2 = {
         ModulName: "STOK00",
-        DocNo: satir.KOD
+        DocNo: satir.KOD,
       };
 
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(kriterler2),
-        MacroKey: "EvrakSil"
+        MacroKey: "EvrakSil",
       };
 
       this.$vs.loading();
@@ -1041,7 +1458,7 @@ export default {
           this.$vs.notify({
             color: "success",
             title: "Başarılı",
-            text: "Silme başarılı"
+            text: "Silme başarılı",
           });
           this.silPopup = false;
           this.dataSource.store().remove(satir.ID);
@@ -1054,7 +1471,7 @@ export default {
             title: "Hata",
             text: response.message,
             acceptText: "Kapat",
-            accept: null
+            accept: null,
           });
         }
       } catch {
@@ -1064,7 +1481,7 @@ export default {
           title: "Hata",
           text: "bir sorun oluştu lütfen tekrar deneyin.!",
           acceptText: "Kapat",
-          accept: null
+          accept: null,
         });
       }
     },
@@ -1076,14 +1493,14 @@ export default {
         KOD: "",
         IUNIT: "",
         AD2: "",
-        KARTTIPI: ""
+        KARTTIPI: "",
       };
       this.grupKOD = {
         GK_1: "",
         GK_2: "",
         GK_3: "",
         GK_4: "",
-        GK_5: ""
+        GK_5: "",
       };
       this.stokEkstra = {
         en: 0,
@@ -1095,13 +1512,13 @@ export default {
         masrafDagitim: 0,
         guvenlikStogu: 0,
         minimumSipMiktari: 0,
-        ortTeminSuresi: 0
+        ortTeminSuresi: 0,
       };
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
     },
     async stokKartiEklemeButonuYetkisi() {
@@ -1109,9 +1526,9 @@ export default {
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach(or => {
+          yetkiKontrol.forEach((or) => {
             if (or.key == "YeniStokKartiEkleKapali") {
               if (or.value == "EVET") {
                 this.yeniStokEkleYetkisi = "EVET";
@@ -1124,7 +1541,7 @@ export default {
     },
     async kartTipleriniGetir() {
       this.kriterler1 = {
-        queryKey: "StokKartiKartTipiGetir"
+        queryKey: "StokKartiKartTipiGetir",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1134,7 +1551,7 @@ export default {
     },
     async getSktBilgileri() {
       this.kriterler1 = {
-        queryKey: "SKTBilgileriGetir"
+        queryKey: "SKTBilgileriGetir",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1142,7 +1559,7 @@ export default {
       );
 
       this.sktBilgileri = JSON.parse(response.data.data.dataJson);
-    }
+    },
   },
   created() {
     this.stokKartiEklemeButonuYetkisi();
@@ -1155,6 +1572,6 @@ export default {
     this.getGrupkod4(null);
     this.getGrupkod5(null);
     this.getSktBilgileri();
-  }
+  },
 };
 </script>

@@ -687,11 +687,11 @@
           >
         </div>
       </div>
-      <div class="wx-row" style="height: 650px; margin-top: 10px">
+      <div class="wx-row mt-3">
         <div class="vx-col w-full">
           <DxDataGrid
             :data-source="talepSource"
-            height="75vh"
+            height="65vh"
             :word-wrap-enabled="false"
             :show-borders="true"
             :show-row-lines="true"

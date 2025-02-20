@@ -150,7 +150,7 @@
       </div>
     </div>
 
-    <div class="vx-row" style="margin-top: 10px !important">
+    <div class="vx-row mt-3">
       <div class="vx-col w-full">
         <DxDataGrid
           id="gridContainer"
@@ -281,10 +281,42 @@
 
     <vs-popup
       class="holamundo"
-      title="Üretim Bildirim Ekranı"
+      title="Üretim Bildirim Ekranı B"
       :active.sync="popupAdd"
+      style="z-index: 10 !important"
     >
-      <div class="vx-row">
+      <div class="vx-row mt-4" v-if="sktYetkisi == 'var'">
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Üretim Tarihi</label>
+          <datepicker
+            v-model="urtSktModel.urtTarih"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+            @input="changeDateUrt()"
+          ></datepicker>
+        </div>
+        <div class="vx-col w-full lg:w-3/12 mt-3">
+          <vs-input-number
+            class="mt-5"
+            label="Raf Ömrü (Ay):"
+            color="danger"
+            v-model="urtSktModel.rafOmru"
+            @input="changeDate()"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Son Kullanma Tarihi</label>
+          <datepicker
+            v-model="urtSktModel.sktTarih"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+        <vs-divider></vs-divider>
+      </div>
+      <div class="vx-row mt-5">
         <div class="vx-col w-full lg:w-6/12">
           <label>Ürün Deposu</label>
           <vs-select
@@ -352,36 +384,46 @@
         </div>-->
       </div>
 
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row mt-4">
         <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
             :disabled="masaustu == true || musteriBazliKontrol == true"
             v-model="request.paketMiktar"
+            :max="10"
             label="Paket Miktarı"
           />
+          <label>10 Palet/Koli vb.</label>
         </div>
-        <div class="vx-col lg:w-3/12">
+        <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
             v-model="request.paketIcerikMiktar"
             label="Paket İçerik Miktarı"
           />
         </div>
-        <div class="vx-col lg:w-3/12">
+        <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
             v-model="toplamMik"
             disabled
             label="Toplam Miktar"
           />
         </div>
-        <div class="vx-col lg:w-3/12">
-          <vs-input v-model="selectedRow.SF_SF_UNIT" disabled label="Birim" />
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            v-model="selectedRow.SF_SF_UNIT"
+            disabled
+            label="Birim"
+            class="w-full"
+          />
         </div>
       </div>
 
-      <div class="vx-row" style="margin-top: 30px">
+      <div class="vx-row">
         <div class="vx-col lg:w-4/12">
           <vs-select
             autocomplete
@@ -403,13 +445,13 @@
         <div class="vx-col lg:w-4/12">
           <vs-button
             color="success"
-            style="margin-bottom: 10px;float right !important"
+            style="margin-bottom: 10px"
             icon-pack="feather"
             icon="icon-plus"
             class="w-full mt-5"
             @click="urtKaydet()"
-            >Kaydet</vs-button
-          >
+            >Kaydet
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -728,32 +770,42 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row mt-4">
         <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
-            :disabled="masaustu == true || musteriBazliKontrol == true"
+            :disabled="masaustu || musteriBazliKontrol"
             v-model="request.paketMiktar"
+            :max="10"
             label="Paket Miktarı"
           />
+          <label>10 Palet/Koli vb.</label>
         </div>
-        <div class="vx-col lg:w-3/12">
+        <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
             v-model="request.paketIcerikMiktar"
             label="Paket İçerik Miktarı"
           />
         </div>
-        <div class="vx-col lg:w-3/12">
+        <div class="vx-col w-full lg:w-3/12">
           <vs-input
+            class="w-full"
             type="number"
             v-model="toplamMik"
             disabled
             label="Toplam Miktar"
           />
         </div>
-        <div class="vx-col lg:w-3/12">
-          <vs-input v-model="selectedRow.SF_SF_UNIT" disabled label="Birim" />
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-input
+            class="w-full"
+            v-model="selectedRow.SF_SF_UNIT"
+            disabled
+            label="Birim"
+          />
         </div>
       </div>
 
@@ -827,7 +879,6 @@ import DxButton from "devextreme-vue/button";
 import DxCheckBox from "devextreme-vue/check-box";
 import * as lang from "vuejs-datepicker/src/locale";
 import "flatpickr/dist/flatpickr.css";
-import DxDateBox from "devextreme-vue/date-box";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import DateBox from "devextreme/ui/date_box";
@@ -861,10 +912,13 @@ import {
 import vSelect from "vue-select";
 import { Base64 } from "js-base64";
 import axios from "axios";
+import DxDateBox from "devextreme-vue/date-box";
+import Datepicker from "vuejs-datepicker";
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
   components: {
+    Datepicker,
     DxList,
     DxCheckBox,
     DxPopup,
@@ -920,6 +974,8 @@ export default {
   },
   data() {
     return {
+      format: "yyyy/MM/dd",
+      kriterDateFormat: { year: "numeric", month: "2-digit", day: "2-digit" },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -1153,7 +1209,22 @@ export default {
       butonyetkiBilgisi: "yok",
       alternatifKodlar: [],
       alternatifKod: "",
+      sktYetkisi: "yok",
+      urtSktModel: {
+        urtTarih: new Date(),
+        sktTarih: new Date(),
+        rafOmru: 0,
+      },
     };
+  },
+  watch: {
+    "request.paketMiktar"(newValue) {
+      if (newValue > 10) {
+        this.request.paketMiktar = 10;
+      } else if (newValue < 0) {
+        this.request.paketMiktar = 0; // Negatif değerleri de engelle
+      }
+    },
   },
   computed: {
     gelenImage() {
@@ -1179,6 +1250,7 @@ export default {
     this.vardiyaSecimvarmi();
     this.autoYazdirVarmi();
     this.butonGormeYetkisi();
+    this.sktYetki();
     var self = this;
     var evrakNo = "";
     emitter.on("EvragiYukleSTOK46", function (evrakNo) {
@@ -1224,6 +1296,35 @@ export default {
     window.chrome.webview.addEventListener("message", this.iframeEvent, false);
   },
   methods: {
+    changeDateUrt() {
+      this.urtSktModel.sktTarih = new Date(this.urtSktModel.urtTarih);
+      this.urtSktModel.sktTarih.setMonth(
+        this.urtSktModel.sktTarih.getMonth() + Number(this.urtSktModel.rafOmru)
+      );
+    },
+    changeDate() {
+      this.urtSktModel.sktTarih = new Date(this.urtSktModel.urtTarih);
+      this.urtSktModel.sktTarih.setMonth(
+        this.urtSktModel.sktTarih.getMonth() + Number(this.urtSktModel.rafOmru)
+      );
+    },
+    async sktYetki() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+          //console.log(this.butonyetkiBilgisi);
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "URTveSKTHesaplamaOlacakmı") {
+              if (or.value == "Evet") {
+                this.sktYetkisi = "var";
+              }
+            }
+          });
+        });
+    },
     async butonGormeYetkisi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
@@ -1539,6 +1640,7 @@ export default {
       }
       this.uretimSource.reload();
     },
+    // besler kaydet methodu..
     async urtKaydet() {
       if (this.vardiyaZorunlu == "EVET") {
         if (this.seciliVardiya == "") {
@@ -1585,20 +1687,64 @@ export default {
         }
       }
 
-      var jsonmodel = {
-        EVRAKNO: this.selectedRow.EVRAKNO,
-        AD: this.selectedRow.AD,
-        KOD: this.selectedRow.KOD,
-        PAKETMIKTAR: this.request.paketMiktar,
-        PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
-        TOPLAMMIKTAR: this.toplamMik,
-        IUNIT: this.selectedRow.IUNIT,
-        AMBCODE: this.urunDepo.KOD,
-        IMALATAMBCODE: this.imalatDepo.KOD,
-        ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
-        VARDIYA: this.seciliVardiya,
-        SF_VRI_VR_R3: varyant,
-      };
+      //URT_TARIH
+      //RAF_OMRU
+      //SKT_TARIH
+      if (this.sktYetkisi == "var") {
+        if (this.urtSktModel.rafOmru == 0) {
+          notify("Lütfen Raf Ömrü Giriniz..!", "error", 2000);
+          return;
+        }
+        if (this.urtSktModel.urtTarih > this.urtSktModel.sktTarih) {
+          notify(
+            "Üretim Tarihi ve Son Kullanma Tarihinden Büyük Olamaz...!!",
+            "error",
+            2000
+          );
+          return;
+        }
+        var jsonmodel = {
+          EVRAKNO: this.selectedRow.EVRAKNO,
+          AD: this.selectedRow.AD,
+          KOD: this.selectedRow.KOD,
+          PAKETMIKTAR: this.request.paketMiktar,
+          PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
+          TOPLAMMIKTAR: this.toplamMik,
+          IUNIT: this.selectedRow.IUNIT,
+          AMBCODE: this.urunDepo.KOD,
+          IMALATAMBCODE: this.imalatDepo.KOD,
+          ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+          VARDIYA: this.seciliVardiya,
+          SF_VRI_VR_R3: varyant,
+          URT_TARIH: moment(this.urtSktModel.urtTarih).format("YYYY/MM/DD"),
+          SKT_TARIH: moment(this.urtSktModel.sktTarih).format("YYYY/MM/DD"),
+          RAF_OMRU: this.urtSktModel.rafOmru,
+        };
+
+        if (jsonmodel.URT_TARIH == jsonmodel.SKT_TARIH) {
+          notify(
+            "Üretim Tarihi ve Son Kullanma Tarihiyle Aynı Olamaz...",
+            "error",
+            2000
+          );
+          return;
+        }
+      } else {
+        var jsonmodel = {
+          EVRAKNO: this.selectedRow.EVRAKNO,
+          AD: this.selectedRow.AD,
+          KOD: this.selectedRow.KOD,
+          PAKETMIKTAR: this.request.paketMiktar,
+          PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
+          TOPLAMMIKTAR: this.toplamMik,
+          IUNIT: this.selectedRow.IUNIT,
+          AMBCODE: this.urunDepo.KOD,
+          IMALATAMBCODE: this.imalatDepo.KOD,
+          ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+          VARDIYA: this.seciliVardiya,
+          SF_VRI_VR_R3: varyant,
+        };
+      }
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -1679,6 +1825,43 @@ export default {
               position: "top-center",
             });
           });
+      }
+    },
+    async urtBildir(data) {
+      if (this.sktYetkisi == "var") {
+        this.urtSktModel = {
+          urtTarih: new Date(), // Üretim tarihini al
+          rafOmru: data.RAF_OMRU,
+        };
+
+        this.urtSktModel.sktTarih = new Date(this.urtSktModel.urtTarih);
+
+        this.urtSktModel.sktTarih.setMonth(
+          this.urtSktModel.sktTarih.getMonth() +
+            Number(this.urtSktModel.rafOmru)
+        );
+      }
+      this.selectedRow = data;
+      if (this.masaustu == true) {
+        this.request.paketMiktar = 1;
+        if (this.tartimSonucu == "" || this.tartimSonucu == null) {
+          notify("Önce Tartım Yapmalısınız!!!", "error", 2000);
+          return;
+        }
+        this.request.paketIcerikMiktar = this.tartimSonucu;
+        this.seciliVardiya = "";
+        this.popupAdd = true;
+      } else {
+        this.selectedRow = data;
+        this.popupAdd = true;
+
+        if (this.musteriBazliKontrol == true) {
+          this.request.paketMiktar = this.zorunluPaketMiktari;
+        } else {
+          this.request.paketMiktar = 0;
+        }
+        this.request.paketIcerikMiktar = 0;
+        this.seciliVardiya = "";
       }
     },
     async basariliSiparisGetir(evrakNo) {
@@ -2001,30 +2184,7 @@ export default {
           });
         });
     },
-    async urtBildir(data) {
-      this.selectedRow = data;
-      if (this.masaustu == true) {
-        this.request.paketMiktar = 1;
-        if (this.tartimSonucu == "" || this.tartimSonucu == null) {
-          notify("Önce Tartım Yapmalısınız!!!", "error", 2000);
-          return;
-        }
-        this.request.paketIcerikMiktar = this.tartimSonucu;
-        this.seciliVardiya = "";
-        this.popupAdd = true;
-      } else {
-        this.selectedRow = data;
-        this.popupAdd = true;
 
-        if (this.musteriBazliKontrol == true) {
-          this.request.paketMiktar = this.zorunluPaketMiktari;
-        } else {
-          this.request.paketMiktar = 0;
-        }
-        this.request.paketIcerikMiktar = 0;
-        this.seciliVardiya = "";
-      }
-    },
     async yazdir(data) {
       var artNo = data.EVRAKNO + data.TRNUM;
       var evrakNo = data.EVRAKNO;

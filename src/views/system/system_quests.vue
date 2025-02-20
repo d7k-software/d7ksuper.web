@@ -639,6 +639,7 @@ export default {
         { id: 19, text: "Sorgu Çek Sonucunu Apiye Gonder" },
         { id: 20, text: "Sorgu Çalıştır" },
         { id: 21, text: "Logları Temizle Günlük" },
+        { id: 22, text: "Sorgu Çalıştır Data Yoksa Uyarı Maili Gönder" },
       ],
       specialTypes: [
         { id: 0, text: "Tekrar Eden" },
