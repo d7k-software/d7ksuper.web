@@ -30,9 +30,9 @@
               />
             </vx-input-group>
           </div>
-          <div class="vx-col w-full lg:w-3/12">
+          <div class="vx-col w-full lg:w-3/12 mt-3">
             <vs-button
-              class="mt-6"
+              class="mt-5"
               color="success"
               @click="listele('ACIKISLER')"
               >Açık Olan İşleri Listele</vs-button
@@ -363,22 +363,7 @@
                       >Yenile</vs-button
                     >
                   </div>
-                  <div class="vx-col w-full lg:w-4/12">
-                    <!-- <vs-button
-                      class="w-full"
-                      v-if="
-                        (seciliSatir.LINESTATUS == 0 &&
-                          seciliSatir.STATU == 'U') ||
-                        (seciliSatir.LINESTATUS == 1 &&
-                          seciliSatir.STATU == 'U') ||
-                        (seciliSatir.LINESTATUS == 2 &&
-                          seciliSatir.STATU == 'U')
-                      "
-                      color="warning"
-                      @click="calisanlariGetir()"
-                      >Personel Güncelle</vs-button
-                    >  -->
-                  </div>
+                  <div class="vx-col w-full lg:w-4/12"></div>
                   <div
                     class="vx-col w-full lg:w-6/12"
                     style="text-align: center !important"
@@ -734,24 +719,7 @@
                   seciliSatir.LINESTATUS == 1 ||
                   seciliSatir.LINESTATUS == 2
                 "
-              >
-                <!-- <vs-button
-                  v-if="seciliSatir.STATU!='B'&&seciliSatir.STATU=='U'&&seciliSatir.VARDIYA_STATU == ''"
-                  @click="uretimeAravermethod()"
-                  color="#F3686D"
-                  size="large"
-                  class="w-full"
-                  style="float: right"
-                >Üretime Ara Ver</vs-button>-->
-                <!-- <vs-button
-                  v-if="seciliSatir.STATU=='B'"
-                  @click="uretimiYenidenBaslat()"
-                  color="success"
-                  size="large"
-                  class="w-full"
-                  style="float: right"
-                >Üretimi Yeniden Başlat</vs-button>-->
-              </div>
+              ></div>
               <div
                 class="vx-col sm:w-3/12 w-full"
                 v-if="
@@ -990,17 +958,19 @@
         :disabled="yazdirtab"
         @click="urtKayitlariClick()"
       >
-        <div class="vx-row w-full" style="margin-top: 15px">
-          <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
-          <div class="vx-col w-full lg:w-1/12" style="float: right">
-            <vs-button @click="etiketlistele()">LİSTELE</vs-button>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-11/12"></div>
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button @click="etiketlistele()" class="w-full">
+              LİSTELE
+            </vs-button>
           </div>
         </div>
-        <div class="vx-row" style="margin-top: 15px">
+        <div class="vx-row mt-3">
           <div class="vx-col w-full">
             <DxDataGrid
               :data-source="dataSourceEtiket"
-              height="650px"
+              height="60vh"
               :word-wrap-enabled="true"
               :show-borders="true"
               :show-row-lines="true"
@@ -1112,26 +1082,28 @@
               ></DxColumn>
 
               <template #cariKartTemplate="{ data }">
-                <div class="row">
-                  <vs-button
-                    style="
-                      padding: 0.15rem 2rem !important;
-                      padding-left: 0px !important;
-                      width: 40px;
-                    "
-                    @click="paletYazdir(data)"
-                  >
-                    <vx-tooltip
-                      text="Palet Yazdır"
-                      style="text-align: center; margin: auto"
+                <div class="vx-row">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      style="
+                        padding: 0.15rem 2rem !important;
+                        padding-left: 0px !important;
+                        width: 40px;
+                      "
+                      @click="paletYazdir(data)"
                     >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-printer"
-                      />
-                    </vx-tooltip>
-                  </vs-button>
+                      <vx-tooltip
+                        text="Palet Yazdır"
+                        style="text-align: center; margin: auto"
+                      >
+                        <vs-avatar
+                          style="height: 100%"
+                          icon-pack="feather"
+                          icon="icon-printer"
+                        />
+                      </vx-tooltip>
+                    </vs-button>
+                  </div>
                 </div>
               </template>
             </DxDataGrid>
@@ -1144,17 +1116,19 @@
         title-item-class="mytab"
         :disabled="yazdirtab"
       >
-        <div class="vx-row w-full" style="margin-top: 15px">
+        <div class="vx-row mt-2">
           <div class="vx-col w-full lg:w-11/12" style="float: right"></div>
           <div class="vx-col w-full lg:w-1/12" style="float: right">
-            <vs-button @click="tuketimlistele()">LİSTELE</vs-button>
+            <vs-button @click="tuketimlistele()" class="w-full"
+              >LİSTELE</vs-button
+            >
           </div>
         </div>
-        <div class="vx-row" style="margin-top: 15px">
+        <div class="vx-row mt-3">
           <div class="vx-col w-full">
             <DxDataGrid
               :data-source="dataSourceTuketim"
-              height="650px"
+              height="60vh"
               :word-wrap-enabled="true"
               :show-borders="true"
               :show-row-lines="true"
@@ -3148,10 +3122,18 @@
       </div>
       <div class="vx-row mt-4">
         <div class="vx-col w-full sm:w-4/12"></div>
-        <div class="vx-col w-full sm:w-4/12"></div>
         <div class="vx-col w-full sm:w-4/12">
           <vs-button
             color="success"
+            class="w-full"
+            @click="topluIndirEtiketCikar()"
+          >
+            Tümünü Etiket Çıkar
+          </vs-button>
+        </div>
+        <div class="vx-col w-full sm:w-4/12">
+          <vs-button
+            color="danger"
             class="w-full"
             @click="topluStokIndirSend()"
           >
@@ -3599,6 +3581,94 @@ export default {
   },
 
   methods: {
+    async topluIndirEtiketCikar() {
+      var satirlar = this.topluStokDataSource.store()._array;
+      if (satirlar.length == 0) {
+        notify("Stok Listesi Boş..!", "error", 1500);
+        return;
+      }
+
+      var etiket = await this.etiketGetir("GetStok25T");
+      var prints = [];
+      var data = {
+        width: 100,
+        height: 70,
+      };
+      var imageUrls = [];
+      this.$vs.loading();
+
+      for (var i = 0; i < satirlar.length; i++) {
+        var printContent = await this.indirEtiketDuzenle(etiket, satirlar[i]);
+        var zplimageLink = await this.zplGetir(printContent);
+        imageUrls.push(zplimageLink); // Resimleri listeye ekle
+
+        var htmlticket =
+          "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:" +
+          data.width +
+          "mm;height:" +
+          data.height +
+          "mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:" +
+          data.width +
+          "mm;min-height:" +
+          data.height +
+          "mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:" +
+          data.height +
+          "mm;outline:1mm #fff solid}@media print{body,html{width:" +
+          data.width +
+          "mm;height:" +
+          data.height +
+          "mm}}</style></html>";
+
+        htmlticket = htmlticket.replaceAll("@TICKET", zplimageLink);
+        prints.push(htmlticket);
+      }
+
+      if (satirlar.length === prints.length) {
+        notify("Etiketler Hazırlanıyor..!", "warning", 2000);
+
+        async function loadImage(url, retries = 3) {
+          return new Promise((resolve) => {
+            const attemptLoad = (attempt) => {
+              const img = new Image();
+              img.src = url;
+              img.onload = () => resolve(url);
+              img.onerror = () => {
+                console.warn(
+                  `Hata! Resim yüklenemedi (Deneme: ${attempt}): ${url}`
+                );
+                if (attempt < retries) {
+                  setTimeout(() => attemptLoad(attempt + 1), 1000); // 1 saniye bekleyip tekrar dene
+                } else {
+                  console.error(`Resim yüklenemedi, denemeler bitti: ${url}`);
+                  resolve(null); // Tüm denemeler başarısız olursa null döndür
+                }
+              };
+            };
+
+            attemptLoad(1); // İlk deneme
+          });
+        }
+
+        // Tüm resimleri yüklemeyi dene, hata alanları yeniden dene
+        await Promise.all(imageUrls.map((url) => loadImage(url)));
+        this.$vs.loading.close();
+        notify(
+          "Etiketler Hazır Yazdırma Penceresi Açılıyor..!",
+          "success",
+          2000
+        );
+
+        // Tüm resimler yüklendiğinde pencereyi aç
+        var disp_setting =
+          "toolbar=no,location=no,directories=no,menubar=no,scrollbars=no,width=1000,height=1000";
+        const myWindow = window.open("", "_blank", disp_setting);
+        const htmlContent = `${prints.join("")}`;
+
+        myWindow.document.open();
+        myWindow.document.write(htmlContent);
+        myWindow.document.close();
+      }
+    },
     async topluStokIndirSend() {
       // Buraya kontrol Eminmisiz ? ve Yenile aktif edicek...
       var satirlar = this.topluStokDataSource.store()._array;
@@ -5657,15 +5727,27 @@ export default {
             notify("Listeleme Başarılı", "success", 1500);
             var satirlar = JSON.parse(response.data.data.dataJson);
 
+            if (satirlar.length == 0) {
+              notify("Üretim Emirleri Bulunamadı..!", "warning", 3000);
+            } else {
+              this.dataSource = new DataSource({
+                store: new ArrayStore({
+                  data: satirlar,
+                  key: "SATIRID",
+                }),
+              });
+            }
+
             this.barcodeCode = "";
             this.lotformatgetir();
 
-            satirlar.forEach((or) => {
-              this.dataSource
-                .store()
-                .insert(or)
-                .then(() => this.dataSource.reload());
-            });
+            // satirlar.forEach((or) => {
+
+            //   this.dataSource
+            //     .store()
+            //     .insert(or)
+            //     .then(() => this.dataSource.reload());
+            // });
             this.$vs.loading.close();
           }
         })
@@ -8926,12 +9008,23 @@ export default {
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
 
-            satirlar.forEach((or) => {
-              this.dataSourceEtiket
-                .store()
-                .insert(or)
-                .then(() => this.dataSourceEtiket.reload());
-            });
+            if (satirlar.length == 0) {
+              notify("Üretim Kayıtları Mevcut Değil..!", "warning", 3000);
+            } else {
+              this.dataSourceEtiket = new DataSource({
+                store: new ArrayStore({
+                  data: satirlar,
+                  key: "SIRANO",
+                }),
+              });
+            }
+
+            // satirlar.forEach((or) => {
+            //   this.dataSourceEtiket
+            //     .store()
+            //     .insert(or)
+            //     .then(() => this.dataSourceEtiket.reload());
+            // });
           }
         })
         .catch((error) => {
@@ -8952,7 +9045,6 @@ export default {
       this.dataSourceTuketim = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
         }),
       });
       this.$vs.loading();
@@ -8972,13 +9064,22 @@ export default {
               position: "top-center",
             });
             var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length == 0) {
+              notify("Tüketim Kayıtları Mevcut Değil..!", "warning", 3000);
+            } else {
+              this.dataSourceTuketim = new DataSource({
+                store: new ArrayStore({
+                  data: satirlar,
+                }),
+              });
+            }
 
-            satirlar.forEach((or) => {
-              this.dataSourceTuketim
-                .store()
-                .insert(or)
-                .then(() => this.dataSourceTuketim.reload());
-            });
+            // satirlar.forEach((or) => {
+            //   this.dataSourceTuketim
+            //     .store()
+            //     .insert(or)
+            //     .then(() => this.dataSourceTuketim.reload());
+            // });
           }
         })
         .catch((error) => {
@@ -9174,6 +9275,7 @@ export default {
 }
 .flex-tab-row ul li:nth-child(3) {
   float: left;
+  display: none;
 }
 .flex-tab-row ul li:nth-child(4) {
   float: left;
@@ -9190,17 +9292,18 @@ export default {
 }
 
 .nav-pills .mytab .nav-link {
-  background-color: #4caf50;
-  border-radius: 10px;
+  background-color: #28c76f;
+  border-radius: 5px;
   border: none;
   color: white;
-  padding: 10px;
+  padding: 8px;
   text-align: center;
   text-decoration: none;
   display: inline-block;
-  font-size: 16px;
+  font-size: 15px;
   margin: 4px 2px;
   cursor: pointer;
+  width: 200px;
 }
 .nav .nav-pills {
   position: relative !important;

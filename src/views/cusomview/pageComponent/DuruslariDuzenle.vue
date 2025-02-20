@@ -696,9 +696,6 @@ export default {
       var sendBastarih = basTarih + " " + this.searcKriter.basVardiya.SAAT;
       var sendBittarih = bitTarih + " " + this.searcKriter.bitVardiya.SAAT;
       this.$vs.loading();
-      console.log(this.vardiyaTip);
-      console.log(sendBastarih);
-      console.log(sendBittarih);
       //TezgahinDuruslariniGetirKriterli
       //{
       //   "queryKey": "OEE_Planli_Duruslar",
