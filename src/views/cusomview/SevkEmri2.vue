@@ -423,6 +423,7 @@ export default {
       rowCount: 0,
       selectedRows: [],
       createSevkEmri: {
+        CARI_KOD: "",
         ACIKLAMA: "",
         OLUSTURAN: "",
         TARIH: "",
@@ -449,6 +450,7 @@ export default {
         ACIKLAMA: "",
         OLUSTURAN: this.olusturanEmail,
         TARIH: moment(new Date()).format("YYYY/MM/DD"),
+        CARI_KOD: "",
       };
 
       for (var i = 0; i < this.selectedRows.length; i++) {
@@ -543,7 +545,6 @@ export default {
 
     async sevkOlustur() {
       var satirlar = this.detaySource.store()._array;
-
       var sendSatirlar = [];
       for (var i = 0; i < satirlar.length; i++) {
         if (satirlar[i].EDIT_SEVK_MIKTAR > 0) {
@@ -553,6 +554,9 @@ export default {
       var req = [];
       if (sendSatirlar.length > 0) {
         sendSatirlar.forEach((or) => {
+          if (this.createSevkEmri.CARI_KOD == "") {
+            this.createSevkEmri.CARI_KOD = or.CARI_KOD;
+          }
           const reqItem = {
             ACIKKAPALI: "A",
             ARTNO: or.ARTNO,
@@ -586,6 +590,7 @@ export default {
             ACIKLAMA: this.createSevkEmri.ACIKLAMA,
             OLUSTURAN: this.olusturanEmail,
             EVRAKNO: "",
+            CARI_KOD: this.createSevkEmri.CARI_KOD,
             satirlar: req,
           };
           var jsonconvert = JSON.stringify(jsonmodel);

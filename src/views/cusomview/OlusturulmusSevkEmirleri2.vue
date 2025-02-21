@@ -19,6 +19,7 @@
           v-model="seciliSevkEmri.TARIH"
         />
       </div>
+
       <div class="vx-col w-full lg:w-1/12 mt-6">
         <vs-button
           :disabled="seciliSevkEmri.EVRAKNO == ''"
@@ -41,7 +42,16 @@
           >Kaydet
         </vs-button>
       </div>
-      <div class="vx-col w-full lg:w-4/12"></div>
+      <div class="vx-col w-full lg:w-4/12">
+        <vs-input
+          class="w-full"
+          label="Müşteri Adı"
+          style="color: red"
+          disabled
+          v-model="seciliSevkEmri.CARI_AD"
+        />
+      </div>
+
       <div class="vx-col w-full lg:w-1/12 mt-6">
         <vs-button
           class="w-full"
@@ -216,6 +226,16 @@
               :allow-editing="false"
             />
             <DxColumn
+              data-field="CARI_KOD"
+              caption="Müşteri Kod"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="CARI_AD"
+              caption="Müşteri Ad"
+              :allow-editing="false"
+            />
+            <DxColumn
               data-field="ACIKLAMA"
               caption="Açıklama"
               :allow-editing="false"
@@ -356,6 +376,8 @@ export default {
         EVRAKNO: "",
         OLUSTURAN: "",
         TARIH: "",
+        CARI_KOD: "",
+        CARI_AD: "",
       },
     };
   },
@@ -392,6 +414,7 @@ export default {
         ACIKLAMA: this.seciliSevkEmri.ACIKLAMA,
         EVRAKNO: this.seciliSevkEmri.EVRAKNO,
         OLUSTURAN: this.seciliSevkEmri.OLUSTURAN,
+        CARI_KOD: this.seciliSevkEmri.CARI_KOD,
         satirlar: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -535,6 +558,8 @@ export default {
               EVRAKNO: satir.EVRAKNO,
               OLUSTURAN: satir.OLUSTURAN,
               TARIH: satir.TARIH,
+              CARI_AD: satir.CARI_AD,
+              CARI_KOD: satir.CARI_KOD,
             };
 
             satirlar.forEach((or) => {
@@ -596,6 +621,8 @@ export default {
         EVRAKNO: "",
         OLUSTURAN: "",
         TARIH: "",
+        CARI_AD: "",
+        CARI_KOD: "",
       };
       this.dataSource = new DataSource({
         store: new ArrayStore({
