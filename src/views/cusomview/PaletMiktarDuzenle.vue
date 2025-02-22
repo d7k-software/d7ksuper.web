@@ -3,8 +3,8 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-3/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-8/12 mt-6"></div>
-          <div class="vx-col w-full lg:w-4/12 mt-6">
+          <div class="vx-col w-full lg:w-6/12 mt-6"></div>
+          <div class="vx-col w-full lg:w-6/12 mt-6">
             <vs-button
               class="w-full"
               @click="selectList()"
@@ -148,7 +148,16 @@
           </div>
         </div>
         <div class="vx-row mt-3">
-          <div class="vx-col w-full">
+          <div class="vx-col lg:w-4/12 w-full">
+            <vs-input
+              style="color: red"
+              class="w-full"
+              disabled
+              label="Müşteri Adı"
+              v-model="selectedPalet.CARI_AD"
+            />
+          </div>
+          <div class="vx-col lg:w-8/12 w-full">
             <vs-input
               style="color: red"
               class="w-full"
@@ -330,6 +339,16 @@
               :allow-editing="false"
             />
             <DxColumn
+              data-field="CARI_KOD"
+              caption="Müşteri Kod"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="CARI_AD"
+              caption="Müşteri Ad"
+              :allow-editing="false"
+            />
+            <DxColumn
               data-field="ACIKLAMA"
               caption="Açıklama"
               :allow-editing="false"
@@ -419,6 +438,16 @@
             <DxColumn
               data-field="TARIH"
               caption="Tarih"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="CARI_KOD"
+              caption="Müşteri Kod"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="CARI_AD"
+              caption="Müşteri Ad"
               :allow-editing="false"
             />
             <DxColumn
@@ -724,6 +753,7 @@ export default {
         TARIH: "",
         ACIKLAMA: "",
         SEVKEMRINO: "",
+        CARI_AD: "",
       },
       selectedRow: "",
     };
@@ -977,6 +1007,7 @@ export default {
                   TARIH: moment(new Date()).format("YYYY/MM/DD"),
                   ACIKLAMA: this.selectedPalet.ACIKLAMA,
                   SEVKEMRINO: this.selectedPalet.SEVKEMRINO,
+                  CARI_AD: this.selectedPalet.CARI_AD,
                 };
                 await this.clearPage();
                 await this.selectingPalet(item);
@@ -1078,6 +1109,7 @@ export default {
                 TARIH: satirlar[0].TARIH,
                 ACIKLAMA: satirlar[0].ACIKLAMA,
                 SEVKEMRINO: satirlar[0].SEVKEMRINO,
+                CARI_AD: satirlar[0].CARI_AD,
               };
               yaziciServisi.evrakSec(
                 this.selectedPalet.EVRAKNO,
@@ -1098,6 +1130,7 @@ export default {
                 TARIH: "",
                 ACIKLAMA: "",
                 SEVKEMRINO: satir.EVRAKNO,
+                CARI_AD: satir.CARI_AD,
               };
             }
           }
@@ -1288,6 +1321,7 @@ export default {
         TARIH: item.TARIH,
         ACIKLAMA: item.ACIKLAMA,
         SEVKEMRINO: item.SEVKEMRINO,
+        CARI_AD: item.CARI_AD,
       };
       this.paletlerPopup = false;
 
@@ -1348,6 +1382,7 @@ export default {
         TARIH: "",
         ACIKLAMA: "",
         SEVKEMRINO: "",
+        CARI_AD: "",
       };
     },
   },
