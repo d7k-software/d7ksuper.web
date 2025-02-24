@@ -1001,6 +1001,7 @@
       v-if="type == 0 && comp.key == 'ScadaAktarim'"
       :comp="comp"
     />
+    <gekap-raporu v-if="type == 0 && comp.key == 'GekapRaporu'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1132,6 +1133,11 @@ import SisnetSatislari from "../cusomview/SisnetSatislari";
 export default {
   components: {
     // D7K Sayfaları
+
+    "gekap-raporu": () =>
+      import(
+        /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/GekapRaporu.vue"
+      ),
 
     "scada-aktarim": () =>
       import(
