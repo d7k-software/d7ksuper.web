@@ -1001,7 +1001,10 @@
       v-if="type == 0 && comp.key == 'ScadaAktarim'"
       :comp="comp"
     />
-    <gekap-raporu v-if="type == 0 && comp.key == 'GekapRaporu'" :comp="comp" />
+    <satislarin-dibb-tuketimi
+      v-if="type == 0 && comp.key == 'SatislarinDIBBTuketimi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1134,9 +1137,9 @@ export default {
   components: {
     // D7K Sayfaları
 
-    "gekap-raporu": () =>
+    "satislarin-dibb-tuketimi": () =>
       import(
-        /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/GekapRaporu.vue"
+        /*webpackChunkName:"SatislarinDIBBTuketimi"*/ "../cusomview/SatislarinDIBBTuketimi.vue"
       ),
 
     "scada-aktarim": () =>
