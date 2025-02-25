@@ -802,7 +802,7 @@ export default {
           ACIKKAPALI: "A",
           ARTNO: or.ARTNO,
           STOK00_KOD: or.KOD,
-          SF_MIKTAR: or.SF_MIKTAR,
+          SF_MIKTAR: or.EDIT_MIKTAR,
           TRNUM: or.TRNUM,
         };
         req.push(reqItem);
