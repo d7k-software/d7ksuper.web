@@ -203,7 +203,7 @@
                 </vs-button>
                 <div class="fatura2">
                   <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
-                    style="width: 75px;height: 75px;" @click="adminProccess('Fatura')">
+                    style="width: 75px;height: 75px;" @click="openMail">
                     Mail Gönder
                   </vs-button>
                   <!-- <vs-button class="wdgBtn" radius color="dark" type="gradient" icon-pack="feather"
@@ -1203,6 +1203,36 @@
         </template>
       </DxDataGrid>
     </vs-popup>
+    <vs-popup title="Mail" :active.sync="mailPopup">
+      <DxDataGrid :data-source="faturalar" :show-borders="true" :remote-operations="false" ref="adminDataGrid"
+        :word-wrap-enabled="true" :column-min-width="50" :allow-column-reordering="true" :column-auto-width="true"
+        :allow-column-resizing="true">
+        <!-- <DxSelection mode="multiple" :allowSelectAll="true" :width="40" /> -->
+        <DxColumnChooser :enabled="true" />
+        <DxLoadPanel :enabled="true" />
+        <DxPaging :page-size="50" />
+        <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+        <DxEditing :allow-updating="false" :allow-adding="false" mode="grid" :allow-deleting="false"
+          :use-icons="false" />
+        <DxColumnFixing :enabled="true" />
+        <DxFilterPanel :visible="true" />
+        <DxFilterRow :visible="true" />
+        <DxHeaderFilter :visible="true" />
+        <DxExport :enabled="true" :allow-export-selected-data="true" />
+        <DxColumn data-field="EVRAKNO" caption="Evrak No" />
+        <DxColumn data-field="MUSTERI" caption="Müşteri" />
+        <DxColumn data-field="ORJ_TARIH" caption="Orjinal Tarih" />
+        <DxColumn data-field="SAAT" caption="Saat" data-type="number" format="#,##0.##" />
+        <DxColumn data-field="TARIH" caption="Tarih" />
+        <DxColumn caption="Fatura" width="auto" :fixed="true" fixedPosition="right" cell-template="fatura" />
+        <template #fatura="{ data }">
+          <div class="flex gap-x-2">
+            <vs-button color="success" type="gradient" @click="testMail(data.data.EVRAKNO)">Test</vs-button>
+            <vs-button color="danger" type="gradient" @click="sendMail(data.data.EVRAKNO)">Mail</vs-button>
+          </div>
+        </template>
+      </DxDataGrid>
+    </vs-popup>
     <vs-popup title="Dosya Görüntüle" :active.sync="fileUploadPopUp">
       <div v-if="fileType == 'image' && !asamaGoster" class="flex flex-row w-full justify-between">
         <button @click="surfImage('prev')" style="border:none;background-color: none;">
@@ -1398,7 +1428,7 @@ export default {
       editPopUp: false,
       normalEditPopUp: false,
       selectedRowsData: [],
-      listVisible: false,
+      listVisible: true,
       isEditable: false,
       selectedList: [],
       projectRowInfo: [],
@@ -1450,7 +1480,8 @@ export default {
       component: 'main',
       uploadButton: false,
       activeButtonIndex: null,
-      filteredAsamaRow: []
+      filteredAsamaRow: [],
+      mailPopup: false
     };
   },
 
@@ -1458,8 +1489,27 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    testMail(evrakNo) {
+      this.$store.dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 1 }).then((res) => {
+        this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
+        this.$vs.notify(res)
+      }).catch((err) => {
+        // this.$vs.notify(err)
+      })
+    },
+    sendMail(evrakNo) {
+      this.$store.dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 0 }).then((res) => {
+        this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
+        this.$vs.notify(res)
+      }).catch((err) => {
+        // this.$vs.notify(err)
+      })
+    },
+    openMail() {
+      this.mailPopup = true
+      this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
+    },
     addFatura(evrakNo) {
-      console.log('data.data :>> ', evrakNo);
       this.$store.dispatch("d7kWorkListStore/addFatura", { evrakNo: evrakNo, satirlar: this.adminSelectedList._store._array }).then((res) => {
         this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
         this.$vs.notify(res)
@@ -1622,6 +1672,9 @@ export default {
           }).catch((e) => {
             this.$vs.notify(e)
           })
+        }
+        else if (buton == 'Mail') {
+          th
         }
       } else {
         this.$vs.notify({
