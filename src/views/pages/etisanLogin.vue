@@ -76,7 +76,7 @@
             <div class="vx-col w-full sm:w-4/12"></div>
             <div class="vx-col w-full sm:w-4/12">
               <vs-button class="w-full" style="margin-top: 10px" color="primary" type="border" disabled>{{ screenCount
-                }}</vs-button>
+              }}</vs-button>
             </div>
             <div class="vx-col w-full sm:w-4/12"></div>
           </div>
@@ -161,10 +161,10 @@ export default {
     },
     LoginUser() {
       this.$vs.loading();
-      this.$store.dispatch("signalRStore/fetchPlcToken", {
-        email: this.email.trim(),
-        password: this.password.trim(),
-      });
+      // this.$store.dispatch("signalRStore/fetchPlcToken", {
+      //   email: this.email.trim(),
+      //   password: this.password.trim(),
+      // });
 
       this.$http
         .post("v1/Account/NewAuthenticate", {
@@ -173,6 +173,8 @@ export default {
           PlatformId: this.platformId,
         })
         .then((data) => {
+          this.$store.commit("signalRStore/setMiniAuth", data.data.data.miniJWToken);
+          localStorage.setItem("miniAuth", data.data.data.miniJWToken);
           this.cariCode = data.data.data.b2BCariCode || null;
           this.kanal = data.data.data.kanal || null;
           this.cariName = data.data.data.b2BCariName || null;

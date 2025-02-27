@@ -1,6 +1,7 @@
 import fetchAx from "@/axios.js";
-import { set } from "core-js/core/dict";
 import moment from "moment";
+import { discAx } from "@/axiosInstance.js";
+
 export default {
   namespaced: true,
   state: {
@@ -45,8 +46,13 @@ export default {
     workAddStatus: false,
     asamaListDoc: [],
     faturalar: [],
+    discordId: null,
+    calisilanSaat: 0,
   },
   mutations: {
+    setDiscordId(state, payload) {
+      state.discordId = payload;
+    },
     setFaturalar(state, payload) {
       state.faturalar = payload;
     },
@@ -1404,7 +1410,7 @@ export default {
         }
       });
     },
-    async fetchDiscordId({}, payload) {
+    async fetchDiscordId({ commit }, payload) {
       let kriterler = {
         queryKey: "D7KisListesi_Discord_Id_Getir",
         metin1: payload,
@@ -1412,7 +1418,10 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          // commit("setAllProject", JSON.parse(response.data.data.dataJson));
+          commit(
+            "setDiscordId",
+            JSON.parse(response.data.data.dataJson)[0].DISCORD_ID
+          );
         })
         .catch((error) => {
           console.error("Error fetching data:", error);
@@ -1627,7 +1636,6 @@ export default {
         });
     },
     async asamaUpdateList({ dispatch }, payload) {
-      console.log("payload :>> ", payload);
       let kriterler = {
         queryKey: "ProjeAsamaDurumUpdate",
         metin1: payload.asama.EVRAKNO,
@@ -1807,6 +1815,42 @@ export default {
           reject(error);
         }
       });
+    },
+    async fetchDiscord({ state, dispatch }, payload) {
+      return new Promise(async (resolve, reject) => {
+        const url = `filter?GetActivities=${payload.GetActivities}&StartDate=${payload.StartDate}&EndDate=${payload.EndDate}&UserId=${state.discordId}`;
+        dispatch("fetchWorkHour", { tarih: payload.tarih });
+        discAx
+          .get(url)
+          .then((response) => resolve(response.data))
+          .catch((error) => {
+            console.error("Error fetching Discord data:", error);
+            reject(error);
+          });
+      });
+    },
+    async fetchWorkHour({ state, commit }, payload) {
+      let kriterler = {
+        queryKey: "ZU_ISL10T_GirilenCalismaSaatiGetir",
+        metin1: payload.tarih,
+      };
+      await fetchAx
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler)
+        .then((response) => {
+          console.log("response :>> ", response);
+          if (response.status == 200) {
+            if (response.data.succeeded == false) {
+            } else {
+              let success = {
+                color: "success",
+                text: "İşlem Başarılı...",
+                position: "bottom-center",
+              };
+              resolve(success);
+            }
+          } else {
+          }
+        });
     },
   },
 };

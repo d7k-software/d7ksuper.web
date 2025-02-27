@@ -5,6 +5,7 @@ export const plcHubUrl = "https://plcreaderapi.d7ksuper.com/plchub";
 export const fileURL = "https://storage.d7ksuper.com/api/";
 export const fileSignalR = "https://storage.d7ksuper.com/";
 export const fileWithProgress = "https://storage.d7ksuper.com/api/files/";
+export const discordApi = "https://dcbotapi.d7ksuper.com/api/Report/";
 
 let signalRUrl;
 

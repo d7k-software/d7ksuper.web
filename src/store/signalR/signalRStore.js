@@ -595,17 +595,17 @@ export default {
         localStorage.setItem("traceID", response);
       });
     },
-    async fetchPlcToken({ commit, dispatch }, payload) {
-      await fetchAx
-        .post("v1/Account/MiniAuth", payload)
-        .then((response) => {
-          commit("setMiniAuth", response.data.data.jwToken);
-          localStorage.setItem("miniAuth", response.data.data.jwToken);
-        })
-        .catch((error) => {
-          console.error("Error fetching data:", error);
-        });
-    },
+    // async fetchPlcToken({ commit, dispatch }, payload) {
+    //   await fetchAx
+    //     .post("v1/Account/MiniAuth", payload)
+    //     .then((response) => {
+    //       commit("setMiniAuth", response.data.data.jwToken);
+    //       localStorage.setItem("miniAuth", response.data.data.jwToken);
+    //     })
+    //     .catch((error) => {
+    //       console.error("Error fetching data:", error);
+    //     });
+    // },
     async startPlcHub({ state, dispatch }) {
       if (!plc) {
         await plcHub(state.miniAuth);

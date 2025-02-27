@@ -338,7 +338,32 @@
                 <!-- <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
                 <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio> -->
               </div>
-
+              <div class="time-container">
+                <vx-tooltip text="Toplam Çevrimdışı Süre" position="top">
+                  <div class="time-box">
+                    <span class="material-icons offline">schedule</span>
+                    <span>{{ formatTime(totalOfflineTime) }}</span>
+                  </div>
+                </vx-tooltip>
+                <vx-tooltip text="Sadece Çevrimdışı Süre" position=" top">
+                  <div class="time-box">
+                    <span class="material-icons only-offline">power_off</span>
+                    <span>{{ formatTime(onlyTotalOfflineTime) }}</span>
+                  </div>
+                </vx-tooltip>
+                <vx-tooltip text="Toplam Çevrimiçi Süre" position=" top">
+                  <div class="time-box">
+                    <span class="material-icons online">wifi</span>
+                    <span>{{ formatTime(totalOnlineTime) }}</span>
+                  </div>
+                </vx-tooltip>
+                <vx-tooltip text="Toplam Geçen Süre" position=" top">
+                  <div class="time-box">
+                    <span class="material-icons total">hourglass_bottom</span>
+                    <span>{{ formatTime(totalTime) }}</span>
+                  </div>
+                </vx-tooltip>
+              </div>
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-6">
               <label for="" class="vs-select--label input-select-label-primary--active">Müşteri İçin Açıklama</label>
@@ -1387,6 +1412,10 @@ export default {
   },
   data() {
     return {
+      totalOfflineTime: 0,
+      onlyTotalOfflineTime: 0,
+      totalOnlineTime: 0,
+      totalTime: 0,
       faturaPopup: false,
       routeList: [
         { name: 'Çalışma Listesi', path: 'workList' },
@@ -1489,6 +1518,11 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    formatTime(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      return `${h}h ${m}m`;
+    },
     testMail(evrakNo) {
       this.$store.dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 1 }).then((res) => {
         this.$store.dispatch("d7kWorkListStore/fetchAllFatura")
@@ -2416,9 +2450,35 @@ export default {
         this.$store.dispatch('d7kWorkListStore/fetchAllAsamaList')
       }
     },
-    routePath(value) {
+    async routePath(value) {
       if (value == 'addWork') {
-        this.$store.dispatch("d7kWorkListStore/fetchDiscordId", this.myUser.email)
+        await this.$store.dispatch("d7kWorkListStore/fetchDiscordId", this.myUser.email)
+        await this.$store.dispatch("d7kWorkListStore/fetchDiscord", {
+          GetActivities: false, StartDate: moment(this.inputDate)
+            .subtract(1, "day")
+            .format("YYYY-MM-DDT23:59:59"), EndDate: moment(this.inputDate).format("YYYY-MM-DDT23:59:59"), tarih: moment(this.inputDate).format("YYYY/MM/DD")
+        }).then((response) => {
+          console.log('response :>> ', response);
+          this.totalOfflineTime = response.totalOfflineTime
+          this.onlyTotalOfflineTime = response.onlyTotalOfflineTime
+          this.totalOnlineTime = response.totalOnlineTime
+          this.totalTime = response.totalTime
+          this.$vs.notify({
+            color: "success",
+            text: "İşlem Başarılı...",
+            position: "bottom-right",
+          })
+        }).catch((e) => {
+          this.$vs.notify({
+            color: "danger",
+            text: "Bir hata oluştu",
+            position: "bottom-right",
+          })
+          this.totalOfflineTime = 0
+          this.onlyTotalOfflineTime = 0
+          this.totalOnlineTime = 0
+          this.totalTime = 0
+        })
       }
     },
     fileUploadPopUp(value) {
@@ -2440,6 +2500,33 @@ export default {
       if (newVal !== "Proje") {
         this.selected.project = null
       }
+    },
+    "selected.date": function (newVal, oldVal) {
+      this.$store.dispatch("d7kWorkListStore/fetchDiscord", {
+        GetActivities: false, StartDate: moment(newVal)
+          .subtract(1, "day")
+          .format("YYYY-MM-DDT23:59:59"), EndDate: moment(newVal).format("YYYY-MM-DDT23:59:59"), tarih: moment(newVal).format("YYYY/MM/DD")
+      }).then((response) => {
+        this.totalOfflineTime = response.totalOfflineTime
+        this.onlyTotalOfflineTime = response.onlyTotalOfflineTime
+        this.totalOnlineTime = response.totalOnlineTime
+        this.totalTime = response.totalTime
+        this.$vs.notify({
+          color: "success",
+          text: "İşlem Başarılı...",
+          position: "bottom-right",
+        })
+      }).catch((e) => {
+        this.$vs.notify({
+          color: "danger",
+          text: "Bir hata oluştu",
+          position: "bottom-right",
+        })
+        this.totalOfflineTime = 0
+        this.onlyTotalOfflineTime = 0
+        this.totalOnlineTime = 0
+        this.totalTime = 0
+      })
     },
     editedWork: {
       handler(newVal) {
@@ -2494,6 +2581,46 @@ export default {
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
 <style>
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+.time-container {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+}
+
+.time-box {
+  display: flex;
+  align-items: center;
+  background: #222;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.time-box .material-icons {
+  margin-right: 8px;
+  font-size: 1.5em;
+}
+
+.offline {
+  color: red;
+}
+
+.only-offline {
+  color: orange;
+}
+
+.online {
+  color: green;
+}
+
+.total {
+  color: blue;
+}
+
 .statusOptions {
   position: absolute;
   font-size: 10px
