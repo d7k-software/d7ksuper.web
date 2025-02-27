@@ -50,6 +50,9 @@ export default {
     calisilanSaat: 0,
   },
   mutations: {
+    setCalisilanSaat(state, payload) {
+      state.calisilanSaat = payload;
+    },
     setDiscordId(state, payload) {
       state.discordId = payload;
     },
@@ -189,7 +192,6 @@ export default {
       state.fileUrl = [];
     },
     setDokumanlar(state, payload) {
-      console.log("setDok :>> ", payload);
       if (
         !Object.prototype.hasOwnProperty.call(state.dokumanlar, payload.EVRAKNO)
       ) {
@@ -273,13 +275,11 @@ export default {
       }
     },
     deleteRow(state, payload) {
-      console.log(payload);
       state.projectRows = state.projectRows.filter(
         (item) => item.TRNUM !== payload
       );
     },
     setAsamaListDoc(state, payload) {
-      console.log("payload :>> ", payload);
       const evrakNo = payload.EVRAKNO;
       if (
         !Object.prototype.hasOwnProperty.call(
@@ -312,6 +312,7 @@ export default {
     },
   },
   getters: {
+    getCalisilanSaat: (state) => state.calisilanSaat,
     getFaturalar: (state) => state.faturalar,
     getAsamaListDoc: (state) => state.asamaListDoc,
     getWorkAddStatus(state) {
@@ -321,7 +322,6 @@ export default {
     getFilteredAsamaList(state) {
       return state.filteredAsamaList.map((item, index) => {
         {
-          console.log(item);
           return {
             ...item,
             ASAMA_DURUMU: item.ASAMA_DURUMU.trim(),
@@ -1086,7 +1086,6 @@ export default {
       });
     },
     async addDokumanProject({ state }, payload) {
-      console.log("payload :>> ", payload);
       // // const jsonValue = {
       // //   EVRAKNO: payload.EVRAKNO,
       // //   dokumanlar: state.dokumanlar[payload.EVRAKNO],
@@ -1162,7 +1161,6 @@ export default {
           fetchAx
             .post("GenelAmacli/Create", newRecordRequest)
             .then((response) => {
-              console.log("response :>> ", response);
               resolve(response);
             })
             .catch((e) => {
@@ -1187,7 +1185,6 @@ export default {
         var response = await fetchAx.get(
           `GenelAmacli/GetByRef02?${params.toString()}`
         );
-        console.log("response :>> ", response.data);
         const transformed = response.data.map((item) => ({
           FULLFILENAME: item.reftexT04,
           OR_TRNUM: item.reftexT03,
@@ -1197,7 +1194,6 @@ export default {
           EVRAKNO: payload,
           DOKUMAN: transformed,
         });
-        console.log(transformed);
       } catch (error) {}
     },
     async deleteAllDoc({ state }, payload) {},
@@ -1211,12 +1207,10 @@ export default {
       });
     },
     async deleteSelectedDoc({ commit }, payload) {
-      console.log(payload);
       return new Promise(async (resolve, reject) => {
         const params = new URLSearchParams();
 
         if (payload.ID) params.append("id", payload.ID);
-        console.log(params);
         fetchAx
           .delete(`GenelAmacli/Delete?${params.toString()}`)
           .then((response) => {
@@ -1272,7 +1266,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then((response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -1453,12 +1446,10 @@ export default {
       const evrakNoList = [
         ...new Set(state.asamaList.map((item) => item.EVRAKNO)),
       ];
-      console.log("evrakNoList :>> ", evrakNoList);
       evrakNoList.forEach((evrakNo) => {
         fetchAx
           .get(`GenelAmacli/GetByRef02?ref01=isListesiDokuman&ref02=${evrakNo}`)
           .then((response) => {
-            console.log("response :>> ", response);
             if (response.data.length > 0) {
               commit("setAsamaListDoc", {
                 EVRAKNO: evrakNo,
@@ -1594,7 +1585,6 @@ export default {
       });
     },
     async setWorkStatus({ dispatch, commit }, payload) {
-      console.log("payload :>> ", payload);
       commit("setWorkAddStatus", payload);
       let deger = 1;
       payload ? (deger = 0) : "";
@@ -1606,7 +1596,6 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("response :>> ", response);
           dispatch("fethWorkStatus");
         })
         .catch((error) => {
@@ -1621,10 +1610,6 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log(
-            "response :>> ",
-            JSON.parse(response.data.data.dataJson)[0].DURUM
-          );
           let deger = false;
           JSON.parse(response.data.data.dataJson)[0].DURUM == 0
             ? (deger = true)
@@ -1678,10 +1663,6 @@ export default {
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                 } else {
-                  console.log(
-                    "response :>> ",
-                    JSON.parse(response.data.data.dataJson)
-                  );
                   commit(
                     "setFaturalar",
                     JSON.parse(response.data.data.dataJson)
@@ -1776,7 +1757,6 @@ export default {
           await fetchAx
             .post("Com/RunMacroWithAuth", request)
             .then((response) => {
-              console.log("response :>> ", response);
               if (response.status == 200) {
                 if (response.data.succeeded == false) {
                   let error = {
@@ -1837,16 +1817,15 @@ export default {
       await fetchAx
         .post("v1/Dynamic/GetQueryReplaceData", kriterler)
         .then((response) => {
-          console.log("response :>> ", response);
+          if (JSON.parse(response.data.data.dataJson)[0].SAAT !== null) {
+            commit(
+              "setCalisilanSaat",
+              JSON.parse(response.data.data.dataJson)[0].SAAT
+            );
+          }
           if (response.status == 200) {
             if (response.data.succeeded == false) {
             } else {
-              let success = {
-                color: "success",
-                text: "İşlem Başarılı...",
-                position: "bottom-center",
-              };
-              resolve(success);
             }
           } else {
           }

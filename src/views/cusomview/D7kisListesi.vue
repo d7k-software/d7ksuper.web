@@ -316,6 +316,31 @@
                   <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="item, index in erpUserList" />
                 </vs-select>
               </div>
+              <div class="w-full flex">
+                <div class="w-1/3 mx-1 justify-center align-center flex flex-col" style="border:1px solid #8080808c">
+                  <div class="flex p-3 gap-x-2 justify-center align-center">
+                    <span class="material-icons offline">schedule</span>
+                    <span>Çevrimdışı Zaman</span>
+                  </div>
+                  <span style="font-size:19px; font-weight: bold;text-align: center;">{{ formatTime(totalOfflineTime)
+                  }}</span>
+                </div>
+                <div class="w-1/3 mx-1 justify-center align-center flex flex-col" style="border:1px solid #8080808c">
+                  <div class="flex p-3 gap-x-2 justify-center align-center">
+                    <span style="color:green" class="material-icons total">adjust</span>
+                    <span>Çalışma Girilen Saat</span>
+                  </div>
+                  <span style="font-size:19px; font-weight: bold;text-align: center;">{{ calisilanSaat }}s</span>
+                </div>
+                <div class="w-1/3 mx-1 justify-center align-center flex flex-col" style="border:1px solid #8080808c">
+                  <div class="flex p-3 gap-x-2 justify-center align-center">
+                    <span style="color:green" class="material-icons total py-1">hourglass_bottom</span>
+                    <span>Kalan Süre</span>
+                  </div>
+                  <span style="font-size:19px; font-weight: bold;text-align: center;">{{
+                    kalanCalismaSuresi(formatTime(totalOfflineTime), calisilanSaat) }}</span>
+                </div>
+              </div>
               <label for="" class="text-center vs-select--label input-select-label-primary--active">Çalışma
                 Saati</label>
               <vs-input-number color="danger" v-model="selected.workHour" />
@@ -324,9 +349,15 @@
           <div class="vx-row">
             <div class="vx-col sm:w-1/2 w-full mb-2 z-10">
               <label for="" class="vs-select--label input-select-label-primary--active">Tarih</label>
-              <datepicker class="datePick w-full" v-model="selected.date" placeholder="Tarih Seçin" :language="tr"
-                :format="'dd/MM/yyyy'" monday-first>
-              </datepicker>
+              <div class="flex gap-x-1  items-center">
+                <vs-button @click="changeTarih('azalt')" color="success" type="filled" icon-pack="feather"
+                  icon="icon-chevron-left"></vs-button>
+                <datepicker class="datePick w-10/12" v-model="selected.date" placeholder="Tarih Seçin" :language="tr"
+                  :format="'dd/MM/yyyy'" monday-first>
+                </datepicker>
+                <vs-button @click="changeTarih('artır')" class="" color="success" type="filled" icon-pack="feather"
+                  icon="icon-chevron-right"></vs-button>
+              </div>
               <vs-select autocomplete class="w-full mt-4" label="Aşama Durumu" v-model="selected.asama_durum">
                 <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="item, index in statuList" />
               </vs-select>
@@ -338,32 +369,7 @@
                 <!-- <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Mesai Dışı">Mesai Dışı</vs-radio>
                 <vs-radio v-model="selected.workType" vs-name="radios1" vs-value="Freelance">Freelance</vs-radio> -->
               </div>
-              <div class="time-container">
-                <vx-tooltip text="Toplam Çevrimdışı Süre" position="top">
-                  <div class="time-box">
-                    <span class="material-icons offline">schedule</span>
-                    <span>{{ formatTime(totalOfflineTime) }}</span>
-                  </div>
-                </vx-tooltip>
-                <vx-tooltip text="Sadece Çevrimdışı Süre" position=" top">
-                  <div class="time-box">
-                    <span class="material-icons only-offline">power_off</span>
-                    <span>{{ formatTime(onlyTotalOfflineTime) }}</span>
-                  </div>
-                </vx-tooltip>
-                <vx-tooltip text="Toplam Çevrimiçi Süre" position=" top">
-                  <div class="time-box">
-                    <span class="material-icons online">wifi</span>
-                    <span>{{ formatTime(totalOnlineTime) }}</span>
-                  </div>
-                </vx-tooltip>
-                <vx-tooltip text="Toplam Geçen Süre" position=" top">
-                  <div class="time-box">
-                    <span class="material-icons total">hourglass_bottom</span>
-                    <span>{{ formatTime(totalTime) }}</span>
-                  </div>
-                </vx-tooltip>
-              </div>
+
             </div>
             <div class="vx-col sm:w-1/2 w-full mb-6">
               <label for="" class="vs-select--label input-select-label-primary--active">Müşteri İçin Açıklama</label>
@@ -1518,10 +1524,23 @@ export default {
     this.listeYetkisi()
   },
   methods: {
+    changeTarih(params) {
+      this.selected.date = new Date(this.selected.date.setDate(this.selected.date.getDate() + (params === 'artır' ? 1 : -1)));
+    },
+    kalanCalismaSuresi(cevrimdisiZaman, calismaGirilenSaat) {
+      const [saat, dakika] = cevrimdisiZaman.split("s ").map(v => parseInt(v)) || [0, 0];
+      const cevrimdisiToplamDakika = (saat * 60) + dakika;
+      const kalanDakika = (8 * 60) - (cevrimdisiToplamDakika + (calismaGirilenSaat * 60));
+
+      const kalanSaat = Math.floor(kalanDakika / 60);
+      const kalanDakikaSon = kalanDakika % 60;
+
+      return `${kalanSaat}s ${kalanDakikaSon}dk`;
+    },
     formatTime(seconds) {
       const h = Math.floor(seconds / 3600);
       const m = Math.floor((seconds % 3600) / 60);
-      return `${h}h ${m}m`;
+      return `${h}s ${m}dk`;
     },
     testMail(evrakNo) {
       this.$store.dispatch("d7kWorkListStore/sendMail", { evrakNo: evrakNo, kontrol: 1 }).then((res) => {
@@ -1840,7 +1859,6 @@ export default {
       event.target.value = "";
     },
     async openFileUpload(fileName, docs, asama = []) {
-      console.log('asama :>> ', asama);
       let dokumanlar = [];
       if (asama.EVRAKNO) {
         dokumanlar = this.asamaListDoc[asama.EVRAKNO].filter((doc) => { return doc.OR_TRNUM == asama.TRNUM });
@@ -2335,7 +2353,8 @@ export default {
       asamaList: "getAsamaList",
       filteredAsamaStatu: "getFilteredAsamaRow",
       asamaListDoc: "getAsamaListDoc",
-      faturalar: "getFaturalar"
+      faturalar: "getFaturalar",
+      calisilanSaat: "getCalisilanSaat",
     }),
 
     ...mapGetters("signalRStore", {
@@ -2458,7 +2477,6 @@ export default {
             .subtract(1, "day")
             .format("YYYY-MM-DDT23:59:59"), EndDate: moment(this.inputDate).format("YYYY-MM-DDT23:59:59"), tarih: moment(this.inputDate).format("YYYY/MM/DD")
         }).then((response) => {
-          console.log('response :>> ', response);
           this.totalOfflineTime = response.totalOfflineTime
           this.onlyTotalOfflineTime = response.onlyTotalOfflineTime
           this.totalOnlineTime = response.totalOnlineTime
@@ -2469,11 +2487,6 @@ export default {
             position: "bottom-right",
           })
         }).catch((e) => {
-          this.$vs.notify({
-            color: "danger",
-            text: "Bir hata oluştu",
-            position: "bottom-right",
-          })
           this.totalOfflineTime = 0
           this.onlyTotalOfflineTime = 0
           this.totalOnlineTime = 0
@@ -2517,11 +2530,6 @@ export default {
           position: "bottom-right",
         })
       }).catch((e) => {
-        this.$vs.notify({
-          color: "danger",
-          text: "Bir hata oluştu",
-          position: "bottom-right",
-        })
         this.totalOfflineTime = 0
         this.onlyTotalOfflineTime = 0
         this.totalOnlineTime = 0
@@ -2598,6 +2606,7 @@ export default {
   padding: 10px;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  flex-direction: column;
 }
 
 .time-box .material-icons {
