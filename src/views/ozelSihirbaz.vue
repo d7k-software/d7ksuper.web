@@ -418,6 +418,7 @@ export default {
       this.activateTabAndCheckStep(this.activeTabIndex);
       return true;
     },
+
     tryChangeRoute(tab) {
       if (this.$router && tab.route) {
         this.$router.push(tab.route);
@@ -472,6 +473,9 @@ export default {
       }
     },
   },
+  created() {
+    this.$store.commit("platformSettingsStore/setTabs", this.tabs);
+  },
   mounted() {
     this.initializeTabs();
 
@@ -487,4 +491,3 @@ export default {
   },
 };
 </script>
-

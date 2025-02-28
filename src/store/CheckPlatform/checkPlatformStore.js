@@ -40,7 +40,7 @@ export default {
 
       await axios
         .post(
-          "https://api.d7ksuper.com/api/v1/Account/GetPlatformKey?platform=" +
+          "https://dev-api.d7ksuper.com/api/v1/Account/GetPlatformKey?platform=" +
             currentDomain
         )
         .then((response) => {

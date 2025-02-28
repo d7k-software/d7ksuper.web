@@ -645,6 +645,18 @@ export default {
     },
   },
   computed: {},
+  created() {
+    this.getParaBirimleri();
+    this.getYuklemeSekilleri();
+    this.getLotFormatlari();
+    this.getPaketlemeSekilleri();
+    this.getSktBilgileri();
+    this.getPersoneller();
+    var self = this;
+    emitter.on("EvragiYukleSTOK46", function (evrakno) {
+      self.EvrakYukle(evrakno, "");
+    });
+  },
   methods: {
     onEditorPreparing(e) {
       if (e.parentType === "dataRow") {
@@ -1491,18 +1503,7 @@ export default {
       this.sktBilgileri = JSON.parse(response.data.data.dataJson);
     },
   },
-  created() {
-    this.getParaBirimleri();
-    this.getYuklemeSekilleri();
-    this.getLotFormatlari();
-    this.getPaketlemeSekilleri();
-    this.getSktBilgileri();
-    this.getPersoneller();
-    var self = this;
-    emitter.on("EvragiYukleSTOK46", function (evrakno) {
-      self.EvrakYukle(evrakno, "");
-    });
-  },
+  
 };
 </script>
 <style type="text/css">

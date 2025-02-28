@@ -5,7 +5,10 @@
         title-color="primary"
         style="z-index: 6 !important; background-color: white !important"
       >
-        <fullscreen :fullscreen.sync="fullscreen" style="background-color: white !important">
+        <fullscreen
+          :fullscreen.sync="fullscreen"
+          style="background-color: white !important"
+        >
           <vs-button
             type="flat"
             style="margin-bottom: -30px !important; padding: 0px !important"
@@ -77,25 +80,25 @@ export default {
     FormWizard,
     TabContent,
     OzelTab,
-    OzelSihirbaz
+    OzelSihirbaz,
   },
   data() {
     return {
       reRender: true,
       active_pages: {
         caption: "",
-        components: []
+        components: [],
       },
       components: [],
       fullscreen: false,
       isFullscreen: true,
-      classFull: ""
+      classFull: "",
     };
   },
   metaInfo() {
     return {
       title: this.active_pages.caption,
-      subTitle: this.active_pages.caption
+      subTitle: this.active_pages.caption,
     };
   },
   methods: {
@@ -119,12 +122,12 @@ export default {
       var menus = JSON.parse(localStorage.getItem("UserMenu"));
       var extractMenus = JSON.parse(localStorage.getItem("D7kExtractMenus"));
 
-      extractMenus.forEach(extractMenu => {
+      extractMenus.forEach((extractMenu) => {
         menus.push(extractMenu);
       });
 
       var mapped = [];
-      menus.forEach(menu => {
+      menus.forEach((menu) => {
         if (menu.pages) {
           mapped.push(...menu.pages);
         } else {
@@ -134,13 +137,13 @@ export default {
 
       var params_id = this.$route.params.paramsId;
 
-      this.active_pages = mapped.filter(x => {
+      this.active_pages = mapped.filter((x) => {
         return x.key == params_id;
       })[0];
 
       if (this.active_pages == null) {
         this.$router.push({
-          name: "page-error-403"
+          name: "page-error-403",
         });
       }
       //this.metaInfo(this.active_pages.caption);
@@ -156,7 +159,7 @@ export default {
     navigateToTabHard(index) {
       var wizard = this.$refs.sihirbaz;
       wizard.changeTab(wizard.activeTabIndex, index);
-    }
+    },
   },
   mounted() {
     var wizard = this.$refs.sihirbaz;
@@ -165,7 +168,10 @@ export default {
   created() {
     this.getData();
     var self = this;
-    emitter.on("SayfaDegis", function(index) {
+    emitter.on("SayfaDegis", function (index) {
+      self.navigateToTabHard(index);
+    });
+    emitter.on("SayfaDegis", function (index) {
       self.navigateToTabHard(index);
     });
   },
@@ -176,21 +182,21 @@ export default {
       this.$nextTick(() => {
         this.reRender = true;
       });
-    }
+    },
   },
   computed: {
     getActivePages() {
       return () => {
         if (this.active_pages.components) {
           return this.active_pages.components.filter(
-            x => x.componentType != 8 && x.componentType != 9
+            (x) => x.componentType != 8 && x.componentType != 9
           );
         } else {
           return [this.active_pages];
         }
       };
-    }
-  }
+    },
+  },
 };
 </script>
 <style>

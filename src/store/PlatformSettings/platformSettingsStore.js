@@ -5,6 +5,7 @@ export default {
     platformSettings: [],
     isLoad: true,
     mainPage: null,
+    tabs: [],
   },
   mutations: {
     setPlatformSettings(state, payload) {
@@ -12,6 +13,9 @@ export default {
     },
     setIsLoad(state, payload) {
       state.isLoad = payload;
+    },
+    setTabs(state, tabs) {
+      state.tabs = tabs;
     },
     setMainPage(state, payload) {
       state.mainPage = payload.find((settings) => {
@@ -21,6 +25,7 @@ export default {
     },
   },
   getters: {
+    getTabs: (state) => state.tabs,
     getIsLoad: (state) => state.isLoad,
     getPlatformSettingByKey: (state) => (key) => {
       const platformSettings = state.platformSettings.find((settings) => {
@@ -33,6 +38,15 @@ export default {
     },
   },
   actions: {
+    async tabFind({ state }, compKey) {
+      return new Promise(async (resolve, reject) => {
+        console.log(state.tabs);
+        var tabIndex = state.tabs.findIndex(
+          (s) => s.tabId.slice(0, -1) == compKey
+        );
+        resolve(tabIndex);
+      });
+    },
     async fetchPlatformSettings({ rootState, commit }) {
       let url =
         "v2/Element/GetPlatformElements?platformId=" +

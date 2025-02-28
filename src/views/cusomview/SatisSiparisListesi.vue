@@ -4,27 +4,65 @@
     <div class="vx-row">
       <!-- COL 2 -->
       <div class="vx-col w-full sm:w-3/12">
-        <vs-radio color="success" v-model="acikkapali" vs-value="A" style="width: 70px">Açık</vs-radio>
-        <vs-radio color="danger" v-model="acikkapali" vs-value="K" style="width: 80px">Kapalı</vs-radio>
-        <vs-radio color="dark" v-model="acikkapali" vs-value="T" style="width: 70px">Tümü</vs-radio>
+        <vs-radio
+          color="success"
+          v-model="acikkapali"
+          vs-value="A"
+          style="width: 70px"
+          >Açık</vs-radio
+        >
+        <vs-radio
+          color="danger"
+          v-model="acikkapali"
+          vs-value="K"
+          style="width: 80px"
+          >Kapalı</vs-radio
+        >
+        <vs-radio
+          color="dark"
+          v-model="acikkapali"
+          vs-value="T"
+          style="width: 70px"
+          >Tümü</vs-radio
+        >
       </div>
       <div class="vx-col w-full sm:w-7/12"></div>
       <div class="vx-col w-full sm:w-2/12">
-        <vs-button class="w-full" width="100%" @click="ListeleClick()">LİSTELE</vs-button>
+        <vs-button class="w-full" width="100%" @click="ListeleClick()"
+          >LİSTELE</vs-button
+        >
       </div>
     </div>
     <!-- COL 2 -->
-    <div class="vx-row" style="margin-top:15px">
+    <div class="vx-row" style="margin-top: 15px">
       <!-- COL 2 -->
       <div class="vx-col w-full">
-        <DxDataGrid :data-source="dataSource" :word-wrap-enabled="false" :remote-operations="false"
-          column-resizing-mode="widget" :column-min-width="50" :columns="columns" :show-borders="true"
-          :show-row-lines="true" :row-alternation-enabled="true" :allow-column-reordering="true"
-          :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting" height="650px">
+        <DxDataGrid
+          :data-source="dataSource"
+          :word-wrap-enabled="false"
+          :remote-operations="false"
+          column-resizing-mode="widget"
+          :column-min-width="50"
+          :columns="columns"
+          :show-borders="true"
+          :show-row-lines="true"
+          :row-alternation-enabled="true"
+          :allow-column-reordering="true"
+          :allow-column-resizing="true"
+          :column-auto-width="true"
+          @exporting="onExporting"
+          height="650px"
+        >
           <DxPaging :page-size="50" />
 
-          <DxPager :visible="true" :allowed-page-sizes="pageSizes" display-mode="full" :show-page-size-selector="true"
-            :show-info="true" :show-navigation-buttons="true" />
+          <DxPager
+            :visible="true"
+            :allowed-page-sizes="pageSizes"
+            display-mode="full"
+            :show-page-size-selector="true"
+            :show-info="true"
+            :show-navigation-buttons="true"
+          />
           <DxColumnFixing :enabled="true" />
 
           <DxColumnChooser :enabled="true" />
@@ -37,22 +75,45 @@
 
           <template #cariKartTemplate="{ data }">
             <div class="flex flex-wrap">
-              <vs-button color="warning" @click="siparisiAc(data)" style="
+              <vs-button
+                color="warning"
+                @click="siparisiAc(data)"
+                style="
                   padding: 0.15rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                ">
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+                "
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                />
               </vs-button>
             </div>
           </template>
           <DxSummary>
-            <DxTotalItem column="SF_MIKTAR" value-format="#,##0.###" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="OR_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="TL_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
           </DxSummary>
         </DxDataGrid>
       </div>
@@ -78,7 +139,7 @@ import {
   DxPager,
   DxPaging,
   DxSummary,
-  DxTotalItem
+  DxTotalItem,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -120,7 +181,7 @@ export default {
     DxPager,
     DxPaging,
     DxSummary,
-    DxTotalItem
+    DxTotalItem,
   },
   data() {
     return {
@@ -130,56 +191,56 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           visibleIndex: 1,
           caption: "Sipariş No",
           dataField: "EVRAKNO",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 2,
           caption: "Tedarikçi Kodu",
           dataField: "MUSTERIKODU",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 3,
           caption: "Tedarikçi Adı",
           dataField: "MUSTERIKODU_AD",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 4,
           caption: "Not 1",
           dataField: "SIPLEILGILINOTLAR_1",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 5,
           caption: "Not 2",
           dataField: "SIPLEILGILINOTLAR_2",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 6,
           caption: "Siparişi Alan",
           dataField: "SIPIALAN",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 7,
           caption: "Siparişi Veren",
           dataField: "SIPIVEREN",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 8,
@@ -187,7 +248,7 @@ export default {
           dataField: "SF_MIKTAR",
           format: "#,##0.###",
           dataType: "number",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 9,
@@ -195,7 +256,7 @@ export default {
           dataField: "SF_NETKAPANANMIK",
           format: "#,##0.###",
           dataType: "number",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 10,
@@ -203,7 +264,7 @@ export default {
           dataField: "BAKIYE",
           format: "#,##0.###",
           dataType: "number",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 11,
@@ -211,14 +272,14 @@ export default {
           dataField: "OR_TUTAR",
           format: "#,##0.####",
           dataType: "number",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 12,
           caption: "Para Birimi",
           dataField: "PRICEUNIT",
           dataType: "string",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 13,
@@ -226,7 +287,7 @@ export default {
           dataField: "TL_TUTAR",
           format: "#,##0.####",
           dataType: "number",
-          visible: true
+          visible: true,
         },
         {
           visibleIndex: 14,
@@ -237,14 +298,14 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "cariKartTemplate"
-        }
+          cellTemplate: "cariKartTemplate",
+        },
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       acikkapali: "A",
       dataSub: null,
@@ -265,7 +326,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       firmaTipleri: null,
       ulkeler: null,
@@ -293,7 +354,7 @@ export default {
         muhasebeCode: "",
         odemeTuru: {},
         paraBirimi: {},
-        veritipi: ""
+        veritipi: "",
       },
       popupActivo: false,
       popupAdd: false,
@@ -302,7 +363,7 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
-      aktifPopupAc: false
+      aktifPopupAc: false,
     };
   },
 
@@ -313,12 +374,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true
+        autoFilterEnabled: true,
       }).then(function () {
         workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream"
+              type: "application/octet-stream",
             }),
             "DataGrid.xlsx"
           );
@@ -327,9 +388,18 @@ export default {
       e.cancel = true;
     },
     async siparisiAc(data) {
+      var tabs = this.$store.getters["platformSettingsStore/getTabs"];
+      // console.log("ta", tabs);
+
+      // console.log("comp", this.comp);
+
+      var tabIndex = tabs.findIndex(
+        (s) => s.tabId.slice(0, -1) == "SatışSiparişi"
+      );
       var evrakno = data.data.EVRAKNO;
+
       emitter.emit("EvragiYukleSTOK46", evrakno);
-      emitter.emit("SayfaDegis", 1);
+      emitter.emit("SayfaDegis", tabIndex);
     },
 
     async ListeleClick() {
@@ -349,7 +419,7 @@ export default {
       }
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "Stok40eSiparisEvrakGetirListele"
+        queryKey: "Stok40eSiparisEvrakGetirListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -358,8 +428,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.$vs.loading.close();
@@ -372,11 +442,11 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    }
+    },
   },
   created() {
     this.initTable();
-  }
+  },
 };
 </script>
 <style lang="scss">
