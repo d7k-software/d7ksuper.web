@@ -51,7 +51,7 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
-          height="650px"
+          height="65vh"
         >
           <DxPaging :page-size="50" />
 

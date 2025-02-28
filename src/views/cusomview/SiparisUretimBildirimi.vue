@@ -702,9 +702,40 @@
 
     <vs-popup
       class="holamundo"
-      title="Üretim Bildirim Ekranı"
+      title="Üretim Bildirim Ekranı A"
       :active.sync="popupAddNew"
     >
+      <div class="vx-row mt-4" v-if="sktYetkisi == 'var'">
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Üretim Tarihi</label>
+          <datepicker
+            v-model="urtSktModel.urtTarih"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+            @input="changeDateUrt()"
+          ></datepicker>
+        </div>
+        <div class="vx-col w-full lg:w-3/12 mt-3">
+          <vs-input-number
+            class="mt-5"
+            label="Raf Ömrü (Ay):"
+            color="danger"
+            v-model="urtSktModel.rafOmru"
+            @input="changeDate()"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <label>Son Kullanma Tarihi</label>
+          <datepicker
+            v-model="urtSktModel.sktTarih"
+            :language="languages.tr"
+            :format="format"
+            monday-first
+          ></datepicker>
+        </div>
+        <vs-divider></vs-divider>
+      </div>
       <div class="vx-row">
         <div class="vx-col w-full lg:w-6/12">
           <label>Ürün Deposu</label>
@@ -739,7 +770,7 @@
           </vs-select>
         </div>
       </div>
-      <div class="vx-row" style="margin-top: 10px">
+      <div class="vx-row mt-3">
         <div class="vx-col w-full lg:w-12/12">
           <div class="vx-row">
             <div class="vx-col w-full">
@@ -809,7 +840,7 @@
         </div>
       </div>
 
-      <div class="vx-row" style="margin-top: 30px">
+      <div class="vx-row mt-5">
         <div class="vx-col lg:w-4/12">
           <vs-select
             autocomplete
@@ -831,7 +862,6 @@
         <div class="vx-col lg:w-4/12">
           <vs-button
             color="success"
-            style="margin-bottom: 10px;float right !important"
             icon-pack="feather"
             icon="icon-plus"
             class="w-full mt-5"
@@ -1369,7 +1399,6 @@ export default {
         }
       }
     },
-
     async autoYazdirVarmi() {
       var userData = JSON.parse(localStorage.getItem("UserData"));
       var customerIdCode = userData.companies[0].customerId;
@@ -1452,7 +1481,6 @@ export default {
       myWindow.focus();
       this.sayfaSayisiPopup = false;
     },
-
     async etiketGetir(selectedEtiket) {
       var etiketAdi = selectedEtiket;
       var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
@@ -2020,20 +2048,61 @@ export default {
         }
       }
 
-      var jsonmodel = {
-        EVRAKNO: this.selectedRow.EVRAKNO,
-        AD: this.alternatifKod.AD,
-        KOD: this.alternatifKod.KOD,
-        PAKETMIKTAR: this.request.paketMiktar,
-        PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
-        TOPLAMMIKTAR: this.toplamMik,
-        IUNIT: this.alternatifKod.IUNIT,
-        AMBCODE: this.urunDepo.KOD,
-        IMALATAMBCODE: this.imalatDepo.KOD,
-        ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
-        VARDIYA: this.seciliVardiya,
-        SF_VRI_VR_R3: varyant,
-      };
+      if (this.sktYetkisi == "var") {
+        if (this.urtSktModel.rafOmru == 0) {
+          notify("Lütfen Raf Ömrü Giriniz..!", "error", 2000);
+          return;
+        }
+        if (this.urtSktModel.urtTarih > this.urtSktModel.sktTarih) {
+          notify(
+            "Üretim Tarihi ve Son Kullanma Tarihinden Büyük Olamaz...!!",
+            "error",
+            2000
+          );
+          return;
+        }
+        var jsonmodel = {
+          EVRAKNO: this.selectedRow.EVRAKNO,
+          AD: this.alternatifKod.AD,
+          KOD: this.alternatifKod.KOD,
+          PAKETMIKTAR: this.request.paketMiktar,
+          PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
+          TOPLAMMIKTAR: this.toplamMik,
+          IUNIT: this.alternatifKod.IUNIT,
+          AMBCODE: this.urunDepo.KOD,
+          IMALATAMBCODE: this.imalatDepo.KOD,
+          ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+          VARDIYA: this.seciliVardiya,
+          SF_VRI_VR_R3: varyant,
+          URT_TARIH: moment(this.urtSktModel.urtTarih).format("YYYY/MM/DD"),
+          SKT_TARIH: moment(this.urtSktModel.sktTarih).format("YYYY/MM/DD"),
+          RAF_OMRU: this.urtSktModel.rafOmru,
+        };
+
+        if (jsonmodel.URT_TARIH == jsonmodel.SKT_TARIH) {
+          notify(
+            "Üretim Tarihi ve Son Kullanma Tarihiyle Aynı Olamaz...",
+            "error",
+            2000
+          );
+          return;
+        }
+      } else {
+        var jsonmodel = {
+          EVRAKNO: this.selectedRow.EVRAKNO,
+          AD: this.alternatifKod.AD,
+          KOD: this.alternatifKod.KOD,
+          PAKETMIKTAR: this.request.paketMiktar,
+          PAKETICERIKMIKTAR: this.request.paketIcerikMiktar,
+          TOPLAMMIKTAR: this.toplamMik,
+          IUNIT: this.alternatifKod.IUNIT,
+          AMBCODE: this.urunDepo.KOD,
+          IMALATAMBCODE: this.imalatDepo.KOD,
+          ARTNO: this.selectedRow.EVRAKNO + this.selectedRow.TRNUM,
+          VARDIYA: this.seciliVardiya,
+          SF_VRI_VR_R3: varyant,
+        };
+      }
 
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -2115,6 +2184,19 @@ export default {
       }
     },
     async urtBildirYeni(data) {
+      if (this.sktYetkisi == "var") {
+        this.urtSktModel = {
+          urtTarih: new Date(), // Üretim tarihini al
+          rafOmru: data.RAF_OMRU,
+        };
+
+        this.urtSktModel.sktTarih = new Date(this.urtSktModel.urtTarih);
+
+        this.urtSktModel.sktTarih.setMonth(
+          this.urtSktModel.sktTarih.getMonth() +
+            Number(this.urtSktModel.rafOmru)
+        );
+      }
       this.selectedRow = data;
       //AlternatifUrunKodGetir
       this.alternatifKod = "";

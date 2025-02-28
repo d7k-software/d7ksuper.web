@@ -6,52 +6,106 @@
           <div class="vx-col w-full sm:w-4/12">
             <div class="vx-row">
               <div class="vx-col w-full sm:w-6/12" style="padding-right: 3px">
-                <vs-button color="orange" icon="icon-chevrons-left" icon-pack="feather" class="w-full"
-                  @click="IlkEvrakaGit"></vs-button>
+                <vs-button
+                  color="orange"
+                  icon="icon-chevrons-left"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="IlkEvrakaGit"
+                ></vs-button>
               </div>
               <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px">
-                <vs-button color="orange" icon="icon-chevrons-right" icon-pack="feather" class="w-full"
-                  @click="SonEvrakaGit"></vs-button>
+                <vs-button
+                  color="orange"
+                  icon="icon-chevrons-right"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="SonEvrakaGit"
+                ></vs-button>
               </div>
             </div>
             <div class="vx-row mt-2">
               <div class="vx-col w-full lg:w-6/12" style="padding-right: 3px">
-                <vs-button color="#ff7c00" icon="icon-chevron-left" icon-pack="feather" class="w-full"
-                  @click="BirOncekiEvrakaGit"></vs-button>
+                <vs-button
+                  color="#ff7c00"
+                  icon="icon-chevron-left"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="BirOncekiEvrakaGit"
+                ></vs-button>
               </div>
               <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px">
-                <vs-button color="#ff7c00" icon="icon-chevron-right" icon-pack="feather" class="w-full"
-                  @click="BirSonrakiEvrakaGit"></vs-button>
+                <vs-button
+                  color="#ff7c00"
+                  icon="icon-chevron-right"
+                  icon-pack="feather"
+                  class="w-full"
+                  @click="BirSonrakiEvrakaGit"
+                ></vs-button>
               </div>
             </div>
           </div>
-          <div class="vx-col w-full sm:w-2/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button color="success" class="w-full" id="vsinputMethod" style="height: 83px; padding: 0"
-              @click="yeniSiparis">
+          <div
+            class="vx-col w-full sm:w-2/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
+            <vs-button
+              color="success"
+              class="w-full"
+              id="vsinputMethod"
+              style="height: 83px; padding: 0"
+              @click="yeniSiparis"
+            >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />Yeni Sipariş
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button color="orange" class="w-full" id="vsinputMethod" style="height: 83px; padding: 0"
-              @click="satirEkle(''), (popupAdd = true)">
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
+            <vs-button
+              color="orange"
+              class="w-full"
+              id="vsinputMethod"
+              style="height: 83px; padding: 0"
+              @click="satirEkle(''), (popupAdd = true)"
+            >
               <feather-icon icon="PlusCircleIcon"></feather-icon>
               <br />Satır Ekle
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button color="success" class="w-full" id="vsinputMethod" style="height: 83px; padding: 0"
-              @click="kaydet()">
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
+            <vs-button
+              color="success"
+              class="w-full"
+              id="vsinputMethod"
+              style="height: 83px; padding: 0"
+              @click="kaydet()"
+            >
               <feather-icon icon="SaveIcon"></feather-icon>
               <br />Kaydet
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-2/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button :disabled="STOK40E.EVRAKNO == ''" color="danger" class="w-full" id="vsinputMethod"
-              style="height: 83px !important; padding: 0" @click="() => {
-                silPopup = true;
-              }
-                ">
+          <div
+            class="vx-col w-full lg:w-2/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
+            <vs-button
+              :disabled="STOK40E.EVRAKNO == ''"
+              color="danger"
+              class="w-full"
+              id="vsinputMethod"
+              style="height: 83px !important; padding: 0"
+              @click="
+                () => {
+                  silPopup = true;
+                }
+              "
+            >
               <feather-icon icon="Trash2Icon"></feather-icon>
               <br />Sil
             </vs-button>
@@ -62,23 +116,47 @@
       <div class="vx-col w-full sm:w-9/12">
         <div class="vx-row" style="margin-top: -15px">
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Sipariş No" class="w-full" id="vsinputMethod" v-model="STOK40E.EVRAKNO" />
+            <vs-input
+              disabled
+              label="Sipariş No"
+              class="w-full"
+              id="vsinputMethod"
+              v-model="STOK40E.EVRAKNO"
+            />
           </div>
           <div class="vx-col w-full lg:w-2/12">
-            <vs-input disabled label="Tarih" class="w-full" v-model="STOK40E.TARIHG" id="vsinputMethod" />
+            <vs-input
+              disabled
+              label="Tarih"
+              class="w-full"
+              v-model="STOK40E.TARIHG"
+              id="vsinputMethod"
+            />
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label style="color: red; fontsize: 12px">Müşteri Seçiniz</label>
-            <v-select :style="{ fontSize: '11px', padding: '0px' }" @input="musteriCikis()" :filterable="false"
-              :options="musteriler" v-model="secilenMusteri" :getOptionLabel="(musteriler) => musteriler.AD"
-              @search="musterionSearch">
-              <template slot="no-options" style="padding: 0px">Müşteri ara..</template>
+            <v-select
+              :style="{ fontSize: '11px', padding: '0px' }"
+              @input="musteriCikis()"
+              :filterable="false"
+              :options="musteriler"
+              v-model="secilenMusteri"
+              :getOptionLabel="(musteriler) => musteriler.AD"
+              @search="musterionSearch"
+            >
+              <template slot="no-options" style="padding: 0px"
+                >Müşteri ara..</template
+              >
               <template slot="option" slot-scope="option" style="padding: 0px">
                 <div class="d-center" style="padding: 0px">
                   {{ option["KOD"] + " - " + option["AD"] }}
                 </div>
               </template>
-              <template slot="selected-option" slot-scope="option" style="padding: 0px">
+              <template
+                slot="selected-option"
+                slot-scope="option"
+                style="padding: 0px"
+              >
                 <div class="selected d-center">
                   {{ option["KOD"] + " - " + option["AD"] }}
                 </div>
@@ -88,15 +166,30 @@
 
           <div class="vx-col w-full lg:w-1/12">
             <label style="color: red; fontsize: 12px">Kur</label>
-            <vs-input class="w-full" @input="kurCikis()" type="number" v-model="STOK40E.KUR" id="vsinputMethod" />
+            <vs-input
+              class="w-full"
+              @input="kurCikis()"
+              type="number"
+              v-model="STOK40E.KUR"
+              id="vsinputMethod"
+            />
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <div class="vx-col w-full">
               <label style="color: red; fontsize: 12px">Para Birimi</label>
-              <vs-select id="vsselectMethod" autocomplete class="w-full" v-model="STOK40E.PRICEUNIT"
-                @input="parabirimDegis()">
-                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD"
-                  v-for="(item, index) in parabirimleri" />
+              <vs-select
+                id="vsselectMethod"
+                autocomplete
+                class="w-full"
+                v-model="STOK40E.PRICEUNIT"
+                @input="parabirimDegis()"
+              >
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD"
+                  v-for="(item, index) in parabirimleri"
+                />
               </vs-select>
             </div>
           </div>
@@ -104,23 +197,50 @@
         <div class="vx-row mt-0">
           <div class="vx-col w-full lg:w-3/12">
             <label style="color: red; fontsize: 12px">Paketleme Şekli</label>
-            <vs-select autocomplete class="w-full" v-model="STOK40E.PAKSEKLI" id="vsselectMethod">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in paketlemeSekilleri" />
+            <vs-select
+              autocomplete
+              class="w-full"
+              v-model="STOK40E.PAKSEKLI"
+              id="vsselectMethod"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in paketlemeSekilleri"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-3/12">
             <label style="color: red; fontsize: 12px">Yükleme Şekli</label>
-            <vs-select autocomplete class="w-full" v-model="STOK40E.YUKSEKLI" id="vsselectMethod">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in yuklemesekilleri" />
+            <vs-select
+              autocomplete
+              class="w-full"
+              v-model="STOK40E.YUKSEKLI"
+              id="vsselectMethod"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in yuklemesekilleri"
+              />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label style="color: red; fontsize: 12px">Lot Format</label>
-            <vs-select autocomplete class="w-full" v-model="STOK40E.LOTFORMAT" id="vsselectMethod">
-              <vs-select-item :key="index" :value="item.KOD" :text="item.KOD + ' - ' + item.AD"
-                v-for="(item, index) in lotformatlari" />
+            <vs-select
+              autocomplete
+              class="w-full"
+              v-model="STOK40E.LOTFORMAT"
+              id="vsselectMethod"
+            >
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in lotformatlari"
+              />
             </vs-select>
           </div>
         </div>
@@ -129,50 +249,104 @@
 
     <div class="vx-row mt-0">
       <div class="vx-col w-full sm:w-4/12">
-        <vs-input v-model="STOK40E.SIPLEILGILINOTLAR_1" label="Not 1" class="w-full" autocomplete="nope"
-          id="vsinputMethod" />
+        <vs-input
+          v-model="STOK40E.SIPLEILGILINOTLAR_1"
+          label="Not 1"
+          class="w-full"
+          autocomplete="nope"
+          id="vsinputMethod"
+        />
       </div>
       <div class="vx-col w-full sm:w-4/12">
-        <vs-input v-model="STOK40E.SIPLEILGILINOTLAR_2" label="Not 2" class="w-full" autocomplete="nope"
-          id="vsinputMethod" />
+        <vs-input
+          v-model="STOK40E.SIPLEILGILINOTLAR_2"
+          label="Not 2"
+          class="w-full"
+          autocomplete="nope"
+          id="vsinputMethod"
+        />
       </div>
       <div class="vx-col w-full sm:w-2/12">
-        <vs-input v-model="STOK40E.SIPIVEREN" label="Siparişi Veren" class="w-full" autocomplete="nope"
-          id="vsinputMethod" />
+        <vs-input
+          v-model="STOK40E.SIPIVEREN"
+          label="Siparişi Veren"
+          class="w-full"
+          autocomplete="nope"
+          id="vsinputMethod"
+        />
       </div>
       <div class="vx-col w-full sm:w-2/12">
         <label style="color: red; fontsize: 12px">Siparişi Alan</label>
 
-        <vs-select autocomplete class="w-full" v-model="STOK40E.SIPIALAN" id="vsselectMethod">
-          <vs-select-item :key="index" :value="item.KOD" :text="item.AD" v-for="(item, index) in sipialanlar" />
+        <vs-select
+          autocomplete
+          class="w-full"
+          v-model="STOK40E.SIPIALAN"
+          id="vsselectMethod"
+        >
+          <vs-select-item
+            :key="index"
+            :value="item.KOD"
+            :text="item.AD"
+            v-for="(item, index) in sipialanlar"
+          />
         </vs-select>
       </div>
     </div>
 
     <div class="vx-row mt-2">
       <div class="vx-col w-full">
-        <DxDataGrid id="gridContainer" :data-source="dataSource" :show-borders="true" :remote-operations="false"
-          column-resizing-mode="widget" :column-min-width="50" :row-alternation-enabled="false"
-          :allow-column-reordering="true" :allow-column-resizing="true" :selected-row-keys="selectedItemKeys"
-          @context-menu-preparing="onContextMenuPreparing" :word-wrap-enabled="true" height="80vh"
-          @row-updated="editRecord" @editor-preparing="onEditorPreparing"
-          :editing="{ mode: 'row', allowUpdating: true }">
-          <DxRowDragging :allow-reordering="true" :on-reorder="onReorder" :show-drag-icons="showDragIcons" />
-          <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="false" mode="cell"
-            :select-text-on-edit-start="selectTextOnEditStart" />
+        <DxDataGrid
+          id="gridContainer"
+          :data-source="dataSource"
+          :columns="columns"
+          :show-borders="true"
+          :remote-operations="false"
+          :column-min-width="60"
+          :row-alternation-enabled="false"
+          :selected-row-keys="selectedItemKeys"
+          @context-menu-preparing="onContextMenuPreparing"
+          height="70vh"
+          @row-updated="editRecord"
+          @editor-preparing="onEditorPreparing"
+          :word-wrap-enabled="true"
+          :allow-column-resizing="true"
+          :allow-column-reordering="true"
+        >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
+
+          <DxRowDragging
+            :allow-reordering="true"
+            :on-reorder="onReorder"
+            :show-drag-icons="showDragIcons"
+          />
+
+          <DxColumnChooser :enabled="true" />
+          <DxEditing
+            :allow-updating="true"
+            :allow-adding="false"
+            :allow-deleting="false"
+            mode="cell"
+            :select-text-on-edit-start="selectTextOnEditStart"
+          />
           <DxPaging :enabled="false" />
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-
           <DxColumnFixing :enabled="true" />
-          <DxColumn data-field="SIRANO" :fixed="true" caption="SN" :allow-editing="false" :visible="true"></DxColumn>
 
-          <DxColumn caption=" A/K" :fixed="true" cell-template="settingTemplate" :width="75" id="statu"
-            cssClass="ColumnsColor" />
           <template #settingTemplate="{ data }">
-            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
-              <div class="w-full" style="padding: 0px; margin: 0px">
-                <vs-select id="vsselectMethod" autocomplete class="w-full" v-model="data.data.ACIKKAPALI"
-                  @change="satirstatuSec(data.data)">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select
+                  id="vsselectMethod"
+                  autocomplete
+                  class="w-full"
+                  v-model="data.data.ACIKKAPALI"
+                  @change="satirstatuSec(data.data)"
+                >
                   <vs-select-item :value="'A'" text="A" />
                   <vs-select-item :value="'K'" text="K" />
                 </vs-select>
@@ -180,49 +354,26 @@
             </div>
           </template>
 
-          <DxColumn :width="95" data-field="KOD" caption="Stok Kodu" :allow-editing="false" :visible="true"></DxColumn>
-
-          <DxColumn data-field="AD" :width="250" caption="Stok Adı" :allow-editing="false" />
-          <DxColumn :width="250" cssClass="ColumnsColor" data-field="NOTE0" caption="Açıklama" :allow-editing="true" />
-          <DxColumn cssClass="ColumnsColor" :width="85" data-field="SF_MIKTAR" caption="Miktar" alignment="right"
-            format="#,##0.###" data-type="number" :allowEditing="true" :start-edit-action="startEditAction"></DxColumn>
-
-          <DxColumn :width="55" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false" />
-          <DxColumn cssClass="ColumnsColor" :width="85" data-field="OR_FIYAT" format="#,##0.####" alignment="right"
-            data-type="number" caption="Birim Fiyat" />
-          <DxColumn :width="80" data-field="OR_TUTAR" format="#,##0.##" alignment="right" data-type="number"
-            caption="Orj Tutar" :allow-editing="false" />
-          <DxColumn cssClass="ColumnsColor" :width="70" data-field="KDV_ORANI" alignment="right" data-type="number"
-            caption="KDV Oranı %" />
-          <DxColumn :width="70" data-field="OR_KDVTUT_EFEKTIF" alignment="right" data-type="number" format="#,##0.####"
-            :allow-editing="false" caption="KDV Tutar" />
-          <DxColumn :width="85" data-field="OR_KDVDAHILTUTAR" alignment="right" data-type="number" format="#,##0.####"
-            :allow-editing="false" caption="KDV Dahil Tutar" />
-
-          <DxColumn :width="90" data-field="TL_TUTAR" format="#,##0.##" alignment="right" data-type="number"
-            caption="TL Tutar" :allow-editing="false" />
-          <DxColumn :width="80" data-field="KUR" format="#,##0.####" alignment="right" data-type="number" caption="Kur"
-            :allow-editing="false" />
-
-          <DxColumn :width="90" data-field="PRICEUNIT" :allow-editing="false" caption="Para Birimi"></DxColumn>
-
-          <DxColumn cssClass="ColumnsColor" :width="90" data-field="RTESTARIH" data-type="date"
-            caption="Teslim Tarihi" />
-          <DxColumn :width="80" data-field="KAPANAN" caption="İrsaliye Girişi" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="false"></DxColumn>
-          <DxColumn caption="SKT" cell-template="sktTemplate" :width="75" id="statu" cssClass="ColumnsColor" />
           <template #sktTemplate="{ data }">
-            <div class="vx-row w-full" style="padding: 0px; margin: 0px">
-              <div class="w-full" style="padding: 0px; margin: 0px">
-                <vs-select autocomplete class="w-full" v-model="data.data.SON_KUL" id="vsselectMethod">
-                  <vs-select-item :key="index" :value="item.KOD" :text="item.KOD"
-                    v-for="(item, index) in sktBilgileri" />
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <vs-select
+                  autocomplete
+                  class="w-full"
+                  v-model="data.data.SON_KUL"
+                  id="vsselectMethod"
+                >
+                  <vs-select-item
+                    :key="index"
+                    :value="item.KOD"
+                    :text="item.KOD"
+                    v-for="(item, index) in sktBilgileri"
+                  />
                 </vs-select>
               </div>
             </div>
           </template>
 
-          <DxColumn :width="70" caption="Brm Etk" cellTemplate="birimTemplate"></DxColumn>
           <template #birimTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
@@ -230,7 +381,7 @@
               </div>
             </div>
           </template>
-          <DxColumn :width="70" caption="Kutu Etk" cellTemplate="kutuTemplate"></DxColumn>
+
           <template #kutuTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
@@ -238,7 +389,7 @@
               </div>
             </div>
           </template>
-          <DxColumn :width="70" caption="Koli Etk" cellTemplate="koliTemplate"></DxColumn>
+
           <template #koliTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
@@ -246,65 +397,113 @@
               </div>
             </div>
           </template>
-          <DxColumn :width="70" data-field="TOPLAMKG" caption="Toplam KG" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="true"></DxColumn>
-          <DxColumn :width="70" data-field="TOPLAMADET" caption="Toplam Adet" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="true"></DxColumn>
-          <DxColumn :width="70" data-field="TOPLAMKL" caption="Toplam Koli" alignment="right" format="#,##0.###"
-            data-type="number" :allow-editing="true"></DxColumn>
 
-          <DxColumn :width="70" :fixed="true" caption="İşlemler" fixedPosition="right" cellTemplate="KartTemplate">
-          </DxColumn>
           <template #KartTemplate="{ data }">
             <div class="flex flex-wrap" v-if="data.data.KAPANAN === 0">
-              <vs-button color="danger" @click="removeTip(data)" style="
+              <vs-button
+                color="danger"
+                @click="removeTip(data)"
+                style="
                   padding: 0.2rem 2rem !important;
                   padding-left: 0px !important;
                   width: 40px;
-                ">
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash" />
+                "
+              >
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-trash"
+                />
               </vs-button>
             </div>
           </template>
           <DxSummary>
-            <DxTotalItem column="SF_MIKTAR" value-format="#,##0.###" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="OR_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="TL_TUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="OR_KDVDAHILTUTAR" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
+            <DxTotalItem
+              column="SF_MIKTAR"
+              value-format="#,##0.###"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TL_TUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="OR_KDVDAHILTUTAR"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
 
-            <DxTotalItem column="TOPLAMKG" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="TOPLAMADET" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
-            <DxTotalItem column="TOPLAMKL" value-format="#,##0.##" summary-type="sum" display-format="{0}"
-              alignment="right" />
+            <DxTotalItem
+              column="TOPLAMKG"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TOPLAMADET"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
+            <DxTotalItem
+              column="TOPLAMKL"
+              value-format="#,##0.##"
+              summary-type="sum"
+              display-format="{0}"
+              alignment="right"
+            />
           </DxSummary>
         </DxDataGrid>
       </div>
     </div>
 
-    <vs-popup style="z-index: 10 !important" class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
+    <vs-popup
+      style="z-index: 10 !important"
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
       <div class="vx-row mt-3">
         <div class="vx-col w-full lg:w-6/12">
           <div class="flex w-1/2 flex-col">
             <label>{{
-              secileniGoster ? "Listeyi Göster" : "Seçilenleri Göster " + selectedRows.length }}</label>
+              secileniGoster
+                ? "Listeyi Göster"
+                : "Seçilenleri Göster " + selectedRows.length
+            }}</label>
             <vs-switch v-model="secileniGoster" />
           </div>
         </div>
 
         <div class="vx-col w-full lg:w-6/12">
-          <vs-button color="success" icon-pack="feather" class="w-full" @click="popupUrunGoster">Ekle</vs-button>
+          <vs-button
+            color="success"
+            icon-pack="feather"
+            class="w-full"
+            @click="popupUrunGoster"
+            >Ekle</vs-button
+          >
         </div>
         <div class="vx-col w-full lg:w-6/12"></div>
         <div class="vx-col w-full lg:w-6/12">
           <!-- <vs-button color="success" icon-pack="feather" class="w-full" @click="secileniGoster = !secileniGoster">{{
             secileniGoster ? "Listeyi Göster" : "Seçilenleri Göster " + selectedRows.length }}</vs-button> -->
-
         </div>
       </div>
       <div class="vx-row mt-3" v-if="!secileniGoster">
@@ -314,41 +513,102 @@
       </div>
       <div class="vx-row mt-3">
         <div class="vx-col w-full" v-if="!secileniGoster">
-          <DxDataGrid id="gridContainer" :data-source="urunler" :show-borders="true" :show-row-lines="true"
-            :remote-operations="false" :column-min-width="80" :row-alternation-enabled="true"
-            :allow-column-resizing="true" :column-auto-width="true" column-resizing-mode="widget"
-            @selection-changed="onSelectionChanged" height="65vh" :keyExpr="'KOD'">
-            <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" mode="cell" />
+          <DxDataGrid
+            id="gridContainer"
+            :data-source="urunler"
+            :show-borders="true"
+            :show-row-lines="true"
+            :remote-operations="false"
+            :column-min-width="80"
+            :row-alternation-enabled="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
+            @selection-changed="onSelectionChanged"
+            height="65vh"
+            :keyExpr="'KOD'"
+          >
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
             <DxSelection mode="multiple" :allowSelectAll="true" :width="40" />
             <DxPaging :enabled="true" />
             <DxHeaderFilter :visible="false" />
             <DxFilterRow :visible="true" />
-            <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
+            <DxPager
+              :show-page-size-selector="true"
+              :allowed-page-sizes="pageSizes"
+              :show-info="true"
+            />
             <DxColumn data-field="ID" caption="ID" :visible="false" />
 
             <DxColumnFixing :enabled="true" />
-            <DxColumn :width="80" data-field="PICTURE" caption="Resim" :allow-editing="false"
-              cellTemplate="pictureTemplate" :visible="true"></DxColumn>
+            <DxColumn
+              :width="130"
+              data-field="PICTURE"
+              caption="Resim"
+              :allow-editing="false"
+              cellTemplate="pictureTemplate"
+              :visible="true"
+            ></DxColumn>
             <template #pictureTemplate="{ data }">
               <div class="row">
                 <div class="vx-col w-full">
-                  <!-- :src="data.data.PICTURE" -->
-                  <img :src="getImageUrl(data.data.PICTURE)" style="height: 50px; float: center" @error="setDefaultIcon"
-                    @click="viewImage(data.data.PICTURE)" />
+                  <img
+                    class="ml-2"
+                    :src="getImageUrl(data.data.PICTURE)"
+                    style="height: 50px; float: center; max-height: 50px"
+                    @error="setDefaultIcon"
+                    @click="viewImage(data.data.PICTURE)"
+                  />
                 </div>
               </div>
             </template>
 
-            <DxColumn cssClass="ColumnsColor" :width="110" data-field="KOD" caption="Kod" alignment="right"></DxColumn>
+            <DxColumn
+              cssClass="ColumnsColor"
+              :width="110"
+              data-field="KOD"
+              caption="Kod"
+              alignment="right"
+            ></DxColumn>
 
-            <DxColumn :width="200" data-field="AD" caption="Ad" :allow-editing="false" />
+            <DxColumn data-field="AD" caption="Ad" :allow-editing="false" />
             <DxColumn data-field="AD2" caption="Ad2" :allow-editing="false" />
-            <DxColumn :width="90" data-field="IUNIT" :allow-editing="false" caption="Birim"></DxColumn>
+            <DxColumn
+              :width="90"
+              data-field="IUNIT"
+              :allow-editing="false"
+              caption="Birim"
+            ></DxColumn>
 
-            <DxColumn :width="90" data-field="GK_4_AD" :allow-editing="false" caption="GK4"></DxColumn>
-            <DxColumn :width="90" data-field="GK_1_AD" :allow-editing="false" caption="GK1"></DxColumn>
-            <DxColumn :width="90" data-field="GK_2_AD" :allow-editing="false" caption="GK2"></DxColumn>
-            <DxColumn :width="90" data-field="GK_3_AD" :allow-editing="false" caption="GK3"></DxColumn>
+            <DxColumn
+              :width="90"
+              data-field="GK_4_AD"
+              :allow-editing="false"
+              caption="GK4"
+            ></DxColumn>
+            <DxColumn
+              :width="90"
+              data-field="GK_1_AD"
+              :allow-editing="false"
+              caption="GK1"
+            ></DxColumn>
+            <DxColumn
+              :width="90"
+              data-field="GK_2_AD"
+              :allow-editing="false"
+              caption="GK2"
+            ></DxColumn>
+            <DxColumn
+              :width="90"
+              data-field="GK_3_AD"
+              :allow-editing="false"
+              caption="GK3"
+            ></DxColumn>
           </DxDataGrid>
         </div>
         <div v-else class="flex w-full px-4">
@@ -365,10 +625,16 @@
               <td>GK3</td>
               <td>Kaldır</td>
             </tr>
-            <tr v-for="row, index in selectedRows" :key="index">
+            <tr v-for="(row, index) in selectedRows" :key="index">
               <td>{{ row.KOD }}</td>
-              <td> <img :src="getImageUrl(row.PICTURE)" style="height: 50px; float: center" @error="setDefaultIcon"
-                  @click="viewImage(row.PICTURE)" /></td>
+              <td>
+                <img
+                  :src="getImageUrl(row.PICTURE)"
+                  style="height: 50px; float: center"
+                  @error="setDefaultIcon"
+                  @click="viewImage(row.PICTURE)"
+                />
+              </td>
               <td>{{ row.AD }}</td>
               <td>{{ row.AD2 }}</td>
               <td>{{ row.IUNIT }}</td>
@@ -377,9 +643,15 @@
               <td>{{ row.GK_2_AD }}</td>
               <td>{{ row.GK_3_AD }}</td>
               <td>
-                <vs-button color="danger" @click="selectedRows.splice(index, 1)"
-                  class="w-1/2 flex justify-center items-center">
-                  <feather-icon icon="Trash2Icon" svg-classes="w-4 h-4"></feather-icon>
+                <vs-button
+                  color="danger"
+                  @click="selectedRows.splice(index, 1)"
+                  class="w-1/2 flex justify-center items-center"
+                >
+                  <feather-icon
+                    icon="Trash2Icon"
+                    svg-classes="w-4 h-4"
+                  ></feather-icon>
                 </vs-button>
               </td>
             </tr>
@@ -388,7 +660,12 @@
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
+    <vs-popup
+      class="holamundo"
+      title="Uyarı"
+      height="auto"
+      :active.sync="silPopup"
+    >
       <div class="text" style="margin: 5% !important">
         <p style="text-align: center !important">
           <b>Evrakı Silmek İstediğinize Eminmisiniz ?</b>
@@ -397,19 +674,40 @@
 
       <div class="vx-row" style="margin: 5% !important">
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button color="success" type="border" class="w-full" @click="EvrakSil()">Evet</vs-button>
+          <vs-button
+            color="success"
+            type="border"
+            class="w-full"
+            @click="EvrakSil()"
+            >Evet</vs-button
+          >
         </div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="closePopup()">Hayır</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="closePopup()"
+            >Hayır</vs-button
+          >
         </div>
       </div>
     </vs-popup>
-    <vs-popup style="z-index: 100 !important" class="holamundo" title="Ürün Resmi" height="auto"
-      :active.sync="popupImage">
+    <vs-popup
+      style="z-index: 100 !important"
+      class="holamundo"
+      title="Ürün Resmi"
+      height="auto"
+      :active.sync="popupImage"
+    >
       <div class="vx-row">
         <div class="vx-col sm:w-3/12 w-full"></div>
         <div class="vx-col sm:w-6/12 w-full flex justify-center">
-          <img :src="getImageUrl(Image)" @error="setDefaultIcon" style="height: auto; max-height: 600px" />
+          <img
+            :src="getImageUrl(Image)"
+            @error="setDefaultIcon"
+            style="height: auto; max-height: 600px"
+          />
         </div>
         <div class="vx-col sm:w-3/12 w-full"></div>
       </div>
@@ -443,7 +741,7 @@ import {
   DxLookup,
   DxToolbar,
   DxItem,
-  DxRowDragging
+  DxRowDragging,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -547,7 +845,7 @@ export default {
       secileniGoster: false,
       eklenecekSatir: [],
       selectTextOnEditStart: true,
-      startEditAction: 'click',
+      startEditAction: "click",
       showDragIcons: true,
       pageSizes: [20, 50, 100, 500],
       dataSource: new DataSource({
@@ -635,6 +933,251 @@ export default {
       selectedRows: [],
       Image: "",
       popupImage: false,
+      columns: [
+        {
+          visibleIndex: 0,
+          caption: "ID",
+          dataField: "ID",
+          dataType: "string",
+          visible: false,
+        },
+        {
+          visibleIndex: 1,
+          caption: "SN",
+          dataField: "SIRANO",
+          dataType: "string",
+          width: 75,
+          allowEditing: true,
+          visible: true,
+        },
+        {
+          visibleIndex: 2,
+          caption: "A/K",
+          dataField: "ACIKKAPALI",
+          dataType: "string",
+          width: 75,
+          cssClass: "ColumnsColor",
+          cellTemplate: "settingTemplate",
+        },
+        {
+          visibleIndex: 3,
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          allowEditing: false,
+          visible: true,
+        },
+        {
+          visibleIndex: 4,
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          allowEditing: false,
+        },
+        {
+          visibleIndex: 5,
+          caption: "Açıklama",
+          dataField: "NOTE0",
+          dataType: "string",
+          cssClass: "ColumnsColor",
+        },
+        {
+          visibleIndex: 6,
+          caption: "Miktar",
+          dataField: "SF_MIKTAR",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: true,
+          cssClass: "ColumnsColor",
+        },
+        {
+          visibleIndex: 7,
+          caption: "Birim",
+          dataField: "SF_SF_UNIT",
+          dataType: "string",
+          allowEditing: false,
+          width: 55,
+        },
+        {
+          visibleIndex: 8,
+          caption: "Birim Fiyat",
+          dataField: "OR_FIYAT",
+          dataType: "number",
+          format: "#,##0.####",
+          alignment: "right",
+          cssClass: "ColumnsColor",
+          width: 85,
+        },
+        {
+          visibleIndex: 9,
+          caption: "Orj Tutar",
+          dataField: "OR_TUTAR",
+          dataType: "number",
+          format: "#,##0.##",
+          alignment: "right",
+          allowEditing: false,
+          width: 80,
+        },
+        {
+          visibleIndex: 10,
+          caption: "KDV Oranı %",
+          dataField: "KDV_ORANI",
+          dataType: "number",
+          alignment: "right",
+          cssClass: "ColumnsColor",
+          width: 70,
+        },
+        {
+          visibleIndex: 11,
+          caption: "KDV Tutar",
+          dataField: "OR_KDVTUT_EFEKTIF",
+          dataType: "number",
+          format: "#,##0.####",
+          alignment: "right",
+          allowEditing: true,
+          width: 70,
+        },
+        {
+          visibleIndex: 12,
+          caption: "KDV Dahil Tutar",
+          dataField: "OR_KDVDAHILTUTAR",
+          dataType: "number",
+          format: "#,##0.####",
+          alignment: "right",
+          allowEditing: false,
+          width: 85,
+        },
+        {
+          visibleIndex: 13,
+          caption: "TL Tutar",
+          dataField: "TL_TUTAR",
+          dataType: "number",
+          format: "#,##0.##",
+          alignment: "right",
+          allowEditing: false,
+          width: 90,
+        },
+        {
+          visibleIndex: 14,
+          caption: "Kur",
+          dataField: "KUR",
+          dataType: "number",
+          format: "#,##0.####",
+          alignment: "right",
+          allowEditing: false,
+          width: 80,
+        },
+        {
+          visibleIndex: 15,
+          caption: "Para Birimi",
+          dataField: "PRICEUNIT",
+          dataType: "string",
+          allowEditing: false,
+          width: 90,
+        },
+        {
+          visibleIndex: 16,
+          caption: "Teslim Tarihi",
+          dataField: "RTESTARIH",
+          dataType: "date",
+          cssClass: "ColumnsColor",
+          width: 90,
+        },
+        {
+          visibleIndex: 17,
+          caption: "İrsaliye Girişi",
+          dataField: "KAPANAN",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: false,
+          width: 80,
+        },
+        {
+          visibleIndex: 18,
+          caption: "SKT",
+          dataField: "SON_KUL",
+          dataType: "string",
+          cssClass: "ColumnsColor",
+          width: 75,
+          cellTemplate: "sktTemplate",
+        },
+        {
+          visibleIndex: 19,
+          caption: "Brm Etk",
+          dataField: "BRM_ETK",
+          dataType: "boolean",
+          width: 70,
+          cellTemplate: "birimTemplate",
+        },
+        {
+          visibleIndex: 20,
+          caption: "Kutu Etk",
+          dataField: "KUT_ETK",
+          dataType: "boolean",
+          width: 70,
+          cellTemplate: "kutuTemplate",
+        },
+        {
+          visibleIndex: 21,
+          caption: "Koli Etk",
+          dataField: "KOL_ETK",
+          dataType: "boolean",
+          width: 70,
+          cellTemplate: "koliTemplate",
+        },
+        {
+          visibleIndex: 22,
+          caption: "Koli İçi Adet",
+          dataField: "KOLIICIADET",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: true,
+          width: 70,
+        },
+        {
+          visibleIndex: 23,
+          caption: "Toplam KG",
+          dataField: "TOPLAMKG",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: true,
+          width: 70,
+        },
+        {
+          visibleIndex: 24,
+          caption: "Toplam Adet",
+          dataField: "TOPLAMADET",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: true,
+          width: 70,
+        },
+        {
+          visibleIndex: 25,
+          caption: "Toplam Koli",
+          dataField: "TOPLAMKL",
+          dataType: "number",
+          format: "#,##0.###",
+          alignment: "right",
+          allowEditing: true,
+          width: 70,
+        },
+        {
+          visibleIndex: 26,
+          caption: "İşlemler",
+          dataField: "actions",
+          dataType: "string",
+          fixed: true,
+          fixedPosition: "right",
+          width: 70,
+          cellTemplate: "KartTemplate",
+        },
+      ],
     };
   },
   watch: {
@@ -646,6 +1189,7 @@ export default {
   },
   computed: {},
   created() {
+    this.initTable();
     this.getParaBirimleri();
     this.getYuklemeSekilleri();
     this.getLotFormatlari();
@@ -664,25 +1208,27 @@ export default {
           e.editorOptions.onContentReady = (x) => {
             x.component.registerKeyHandler("upArrow", ($event) => {
               e.setValue(x.component.option("text"));
-              const visibleRows = e.component.getVisibleRows()
-              const curRowArrayIndex = e.row.rowIndex
-              const prevRowIndex = visibleRows[curRowArrayIndex - 1].rowIndex
+              const visibleRows = e.component.getVisibleRows();
+              const curRowArrayIndex = e.row.rowIndex;
+              const prevRowIndex = visibleRows[curRowArrayIndex - 1].rowIndex;
               setTimeout(() => {
-                e.component.focus(e.component.getCellElement(prevRowIndex, e.visibleIndex))
-                e.component.editCell(prevRowIndex, e.visibleIndex)
-              }, 50)
+                e.component.focus(
+                  e.component.getCellElement(prevRowIndex, e.visibleIndex)
+                );
+                e.component.editCell(prevRowIndex, e.visibleIndex);
+              }, 50);
             });
             x.component.registerKeyHandler("downArrow", ($event) => {
               e.setValue(x.component.option("text"));
-              const visibleRows = e.component.getVisibleRows()
-              const curRowArrayIndex = e.row.rowIndex
-              const nextRowIndex = visibleRows[curRowArrayIndex + 1].rowIndex
+              const visibleRows = e.component.getVisibleRows();
+              const curRowArrayIndex = e.row.rowIndex;
+              const nextRowIndex = visibleRows[curRowArrayIndex + 1].rowIndex;
               setTimeout(() => {
-                e.component.focus(e.component.getCellElement(nextRowIndex, e.visibleIndex))
-                e.component.editCell(nextRowIndex, e.visibleIndex)
-
-              }, 50)
-
+                e.component.focus(
+                  e.component.getCellElement(nextRowIndex, e.visibleIndex)
+                );
+                e.component.editCell(nextRowIndex, e.visibleIndex);
+              }, 50);
             });
           };
         }
@@ -691,7 +1237,7 @@ export default {
     async onReorder(e) {
       const visibleRows = e.component.getVisibleRows();
       const toIndex = this.dataSource._store._array.findIndex((item) => {
-        return item.KOD === visibleRows[e.toIndex].data.KOD
+        return item.KOD === visibleRows[e.toIndex].data.KOD;
       });
       const fromIndex = this.dataSource._store._array.findIndex(
         (item) => item.KOD === e.itemData.KOD
@@ -699,7 +1245,7 @@ export default {
       const newTasks = [...this.dataSource._store._array];
       newTasks.splice(fromIndex, 1);
       newTasks.splice(toIndex, 0, e.itemData);
-      this.dataSource._store._array = newTasks
+      this.dataSource._store._array = newTasks;
       this.dataSource._store._array.forEach((item, index) => {
         item.SIRANO = index + 1;
       });
@@ -721,7 +1267,9 @@ export default {
     },
     async onSelectionChanged(e) {
       if (e.currentSelectedRowKeys.length > 0) {
-        const find = this.selectedRows.find((s) => s.KOD == e.currentSelectedRowKeys[0].KOD)
+        const find = this.selectedRows.find(
+          (s) => s.KOD == e.currentSelectedRowKeys[0].KOD
+        );
         if (!find) {
           const data = e.currentSelectedRowKeys[0];
           this.selectedRows = [...this.selectedRows, data];
@@ -779,7 +1327,10 @@ export default {
     // yeni satır ürün eklediği yer
     async popupUrunGoster() {
       var satirlar = this.selectedRows;
-      const maxSiraNo = Math.max(...this.dataSource._store._array.map(item => item.SIRANO), 0);
+      const maxSiraNo = Math.max(
+        ...this.dataSource._store._array.map((item) => item.SIRANO),
+        0
+      );
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
         this.dataSource.store().insert({
@@ -804,6 +1355,7 @@ export default {
           BRM_ETK: false,
           KUT_ETK: false,
           KOL_ETK: false,
+          KOLIICIADET: 0,
           TOPLAMKL: 0,
           TOPLAMKG: 0,
           TOPLAMADET: 0,
@@ -1106,7 +1658,8 @@ export default {
           SIRANO: or.SIRANO,
           TOPLAMADET: or.TOPLAMADET,
           TOPLAMKL: or.TOPLAMKL,
-          TOPLAMKG: or.TOPLAMKG
+          TOPLAMKG: or.TOPLAMKG,
+          KOLIICIADET: or.KOLIICIADET,
         };
         req.push(reqItem);
       });
@@ -1427,8 +1980,10 @@ export default {
                       .insert(or)
                       .then(() => this.dataSource.reload());
                   });
-                  this.dataSource._store._array.sort((a, b) => a.SIRANO - b.SIRANO);
-                  this.dataSource.reload()
+                  this.dataSource._store._array.sort(
+                    (a, b) => a.SIRANO - b.SIRANO
+                  );
+                  this.dataSource.reload();
                 })
                 .catch((er) => {
                   this.$vs.loading.close();
@@ -1502,21 +2057,91 @@ export default {
 
       this.sktBilgileri = JSON.parse(response.data.data.dataJson);
     },
+
+    /// Grid ayarları kaydet
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
+    async saveLayout(state) {
+      state.columns.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+        if (this.columns[i].alignment != undefined) {
+          var satiraling = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satiraling != null) {
+            satiraling[0].alignment = this.columns[i].alignment;
+          }
+        }
+      }
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns),
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
   },
-  
 };
 </script>
 <style type="text/css">
 .tableForSelected tr td {
   padding: 7px 9px;
 
-
-  font-size: 12px
+  font-size: 12px;
 }
 
 .tableForSelected tr:first-child td {
   background-color: rgba(var(--vs-success), 1) !important;
-  color: white
+  color: white;
 }
 
 .tableForSelected tr:not(:first-child):nth-child(odd) td {
@@ -1550,5 +2175,4 @@ export default {
   font-size: 14px !important;
   padding: 7px !important;
 }
-</style>
 </style>
