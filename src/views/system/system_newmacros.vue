@@ -54,6 +54,8 @@
             <vs-select-item :value="0" text="MACRO" />
             <vs-select-item :value="1" text="MEDIATORCODE" />
             <vs-select-item :value="2" text="UCCODE" />
+            <vs-select-item :value="3" text="BATMACRO" />
+            <vs-select-item :value="4" text="OFFMACRO" />
           </vs-select>
         </div>
 
@@ -354,6 +356,8 @@
               <vs-select-item :value="0" text="MACRO" />
               <vs-select-item :value="1" text="MEDIATORCODE" />
               <vs-select-item :value="2" text="UCCODE" />
+              <vs-select-item :value="3" text="BATMACRO" />
+              <vs-select-item :value="4" text="OFFMACRO" />
             </vs-select>
           </div>
         </div>
@@ -503,6 +507,8 @@
               <vs-select-item :value="0" text="MACRO" />
               <vs-select-item :value="1" text="MEDIATORCODE" />
               <vs-select-item :value="2" text="UCCODE" />
+              <vs-select-item :value="3" text="BATMACRO" />
+              <vs-select-item :value="4" text="OFFMACRO" />
             </vs-select>
           </div>
         </div>
