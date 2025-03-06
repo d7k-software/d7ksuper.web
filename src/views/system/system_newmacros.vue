@@ -190,6 +190,8 @@
                 <span v-if="data.data.runType == 0">Macro</span>
                 <span v-if="data.data.runType == 1">Mediator Code</span>
                 <span v-if="data.data.runType == 2">Uc Code</span>
+                <span v-if="data.data.runType == 3">Bat Macro</span>
+                <span v-if="data.data.runType == 4">Off Macro</span>
               </div>
             </template>
 
