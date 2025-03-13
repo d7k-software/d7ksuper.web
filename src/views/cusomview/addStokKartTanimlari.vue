@@ -1,7 +1,16 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button
+          color="dark"
+          class="w-full"
+          icon-pack="feather"
+          icon="icon-plus"
+          @click="load()"
+          >load</vs-button
+        >
+      </div>
 
       <div class="vx-col w-full lg:w-6/12"></div>
 
@@ -43,13 +52,13 @@
           @selection-changed="selectionChanged"
           @context-menu-preparing="onContextMenuPreparing"
           :allow-column-resizing="true"
-          column-resizing-mode="widget"
         >
           <DxPager
             :show-page-size-selector="true"
             :allowed-page-sizes="pageSizes"
             :show-info="true"
           />
+          <DxColumnFixing :enabled="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
           <DxHeaderFilter :visible="true" />
@@ -58,9 +67,7 @@
           <DxEditing
             :allow-updating="false"
             :allow-adding="false"
-            mode="cell"
             :allow-deleting="false"
-            :use-icons="true"
           />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
@@ -81,7 +88,7 @@
                 <img
                   class="ml-1"
                   :src="getImageUrl(data.data.PICTURE)"
-                  style="max-height: 50px; max-width: 50px"
+                  style="max-height: 30px; max-width: 30px"
                   @error="setDefaultIcon"
                   @click="viewImage(data.data.PICTURE)"
                 />
@@ -200,7 +207,7 @@
           />
 
           <DxColumn
-            width="180px"
+            width="130px"
             caption="İşlemler"
             :fixed="true"
             fixedPosition="right"
@@ -208,12 +215,8 @@
           />
 
           <template #stokDetay="{ data }">
-            <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <!-- Stok Düzenle -->
-              <vx-tooltip
-                text="Düzenle"
-                style="margin-left: 5px; margin-right: 5px"
-              >
+            <div class="flex items-center justify-center space-x-2">
+              <vx-tooltip text="Düzenle">
                 <vs-button
                   radius
                   size="small"
@@ -230,11 +233,7 @@
                 ></vs-button>
               </vx-tooltip>
 
-              <!-- Stok Sil -->
-              <vx-tooltip
-                text="Sil"
-                style="margin-left: 5px; margin-right: 5px"
-              >
+              <vx-tooltip text="Sil">
                 <vs-button
                   radius
                   size="small"
@@ -789,8 +788,10 @@ import {
   DxPager,
   DxPaging,
   DxEditing,
+  DxColumnFixing,
 } from "devextreme-vue/data-grid";
 import DatePicker from "vue2-datepicker";
+import "devextreme/dist/css/dx.light.css";
 import "vue2-datepicker/index.css";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -803,6 +804,7 @@ export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
   components: {
+    DxColumnFixing,
     DxDataGrid,
     DxColumn,
     DxPopup,
@@ -898,6 +900,9 @@ export default {
   },
 
   methods: {
+    async load() {
+      console.log(this.dataSource);
+    },
     getImageUrl(imagePath) {
       const timestamp = new Date().getTime(); // Zaman damgası
       return `${imagePath}?t=${timestamp}`;
@@ -1575,3 +1580,4 @@ export default {
   },
 };
 </script>
+<style scoped></style>

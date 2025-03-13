@@ -4,7 +4,10 @@
     <div class="vx-row">
       <div class="vx-col w-full lg:w-2/12">
         <div class="vx-row">
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               icon="icon-chevrons-left"
@@ -13,7 +16,10 @@
               @click="IlkEvrakaGit"
             ></vs-button>
           </div>
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               icon="icon-chevrons-right"
@@ -24,7 +30,10 @@
           </div>
         </div>
         <div class="vx-row" style="margin-top: 3% !important">
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-left"
@@ -33,7 +42,10 @@
               @click="BirOncekiEvrakaGit"
             ></vs-button>
           </div>
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-6/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="#ff7c00"
               icon="icon-chevron-right"
@@ -47,7 +59,10 @@
 
       <div class="vx-col w-full lg:w-3/12">
         <div class="vx-row" style>
-          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="success"
               class="lg:w-full"
@@ -58,7 +73,10 @@
               <br />Yeni Evrak
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="orange"
               class="lg:w-full"
@@ -69,7 +87,10 @@
               <br />Satır Ekle
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="success"
               class="lg:w-full"
@@ -80,7 +101,10 @@
               <br />Kaydet
             </vs-button>
           </div>
-          <div class="vx-col w-full lg:w-3/12" style="padding-left: 3px; padding-right: 3px">
+          <div
+            class="vx-col w-full lg:w-3/12"
+            style="padding-left: 3px; padding-right: 3px"
+          >
             <vs-button
               color="danger"
               class="lg:w-full"
@@ -145,10 +169,18 @@
           <div class="vx-col w-full lg:w-2/12">
             <div class="vx-col w-full">
               <label>İrsaliye Sıra No</label>
-              <vs-input placeholder="İrsaliye Sıra No" class="w-full" v-model="STOK29E.OREVRAKSN" />
+              <vs-input
+                placeholder="İrsaliye Sıra No"
+                class="w-full"
+                v-model="STOK29E.OREVRAKSN"
+              />
             </div>
             <label>İrsaliye Seri No</label>
-            <vs-input placeholder="İrsaliye Seri No" class="w-full" v-model="STOK29E.XIRSALIYENO" />
+            <vs-input
+              placeholder="İrsaliye Seri No"
+              class="w-full"
+              v-model="STOK29E.XIRSALIYENO"
+            />
           </div>
           <div class="vx-col w-full lg:w-6/12">
             <label>Tedarikçi Seçiniz</label>
@@ -191,10 +223,20 @@
         <!-- <DxSummary>
                 <DxTotalItem column="TUTAR" summary-type="sum" />
         </DxSummary>-->
-        <DxEditing :allow-updating="true" :allow-adding="false" :allow-deleting="true" mode="cell" />
+        <DxEditing
+          :allow-updating="true"
+          :allow-adding="false"
+          :allow-deleting="true"
+          mode="cell"
+        />
         <DxPaging :enabled="false" />
         <DxColumn data-field="ID" caption="ID" :visible="false" />
-        <DxColumn :width="100" data-field="SIPARISNO" caption="Sipariş No" :allow-editing="false"></DxColumn>
+        <DxColumn
+          :width="100"
+          data-field="SIPARISNO"
+          caption="Sipariş No"
+          :allow-editing="false"
+        ></DxColumn>
         <DxColumn
           :width="120"
           data-field="KOD"
@@ -204,7 +246,12 @@
         ></DxColumn>
 
         <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-        <DxColumn data-field="SERINO" :width="130" caption="Seri No" :allow-editing="false" />
+        <DxColumn
+          data-field="SERINO"
+          :width="130"
+          caption="Seri No"
+          :allow-editing="false"
+        />
         <DxColumn
           :width="120"
           data-field="SF_MIKTAR"
@@ -214,7 +261,12 @@
           data-type="number"
         ></DxColumn>
 
-        <DxColumn :width="60" data-field="SF_SF_UNIT" caption="Birim" :allow-editing="false"></DxColumn>
+        <DxColumn
+          :width="60"
+          data-field="SF_SF_UNIT"
+          caption="Birim"
+          :allow-editing="false"
+        ></DxColumn>
         <DxSummary>
           <DxTotalItem
             column="SF_MIKTAR"
@@ -226,7 +278,11 @@
         </DxSummary>
       </DxDataGrid>
     </div>
-    <vs-popup class="holamundo" title="Stok Kartı Seçim Ekranı" :active.sync="popupAdd">
+    <vs-popup
+      class="holamundo"
+      title="Stok Kartı Seçim Ekranı"
+      :active.sync="popupAdd"
+    >
       <div class="vx-col w-full">
         <div class="vx-col w-full">
           <div class="vx-row full">
@@ -240,7 +296,8 @@
                 icon-pack="feather"
                 class="lg:w-full"
                 @click="popupUrunGoster"
-              >Ekle</vs-button>
+                >Ekle</vs-button
+              >
             </div>
           </div>
         </div>
@@ -254,10 +311,14 @@
         >
           <template slot="no-options">Ürün ara..</template>
           <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["KOD"] + ' - '+option["AD"]}}</div>
+            <div class="d-center">
+              {{ option["KOD"] + " - " + option["AD"] }}
+            </div>
           </template>
           <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["KOD"] + ' - '+option["AD"] }}</div>
+            <div class="selected d-center">
+              {{ option["KOD"] + " - " + option["AD"] }}
+            </div>
           </template>
         </v-select>
       </div>
@@ -291,7 +352,7 @@ import {
   DxFormat,
   DxLookup,
   DxToolbar,
-  DxItem
+  DxItem,
 } from "devextreme-vue/data-grid";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -332,7 +393,7 @@ import {
   DxPatternRule,
   DxStringLengthRule,
   DxRangeRule,
-  DxAsyncRule
+  DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
 import ozelTab from "../ozelTab.vue";
@@ -391,28 +452,28 @@ export default {
     DxPatternRule,
     DxStringLengthRule,
     DxRangeRule,
-    DxAsyncRule
+    DxAsyncRule,
   },
   data() {
     return {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay()
+        day: new Date().getDay(),
       },
       STOK29E: {
         EVRAKNO: "",
         TARIH: null,
         AMBCODE: {},
         XIRSALIYENO: "",
-        OREVRAKSN: ""
+        OREVRAKSN: "",
       },
       AMBCODEler: null,
 
@@ -426,8 +487,8 @@ export default {
           SF_SF_UNIT: "",
           CH_KODU_AD: "",
           SIPARTNO: "",
-          SIPARISNO: ""
-        }
+          SIPARISNO: "",
+        },
       ],
       popupAdd: false,
       kriterler1: {},
@@ -438,23 +499,23 @@ export default {
       selected: "",
       kriterler: {
         barkod: "",
-        kodAdSource: {}
+        kodAdSource: {},
       },
 
       options: [],
       languages: lang,
       secilenUrun: null,
       selectedItemKeys: [],
-      selectionChanged: data => {
+      selectionChanged: (data) => {
         this.selectedItemKeys = data.selectedRowKeys;
       },
       deleteRecords: () => {
-        this.selectedItemKeys.forEach(key => {
+        this.selectedItemKeys.forEach((key) => {
           this.dataSource.store().remove(key);
         });
         this.selectedItemKeys = [];
         this.dataSource.reload();
-      }
+      },
     };
   },
 
@@ -468,11 +529,11 @@ export default {
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSource"
+        queryKey: "CarikodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.musteriler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -480,7 +541,7 @@ export default {
     async getAMBCODE(x) {
       if (this.AMBCODEler == null) {
         this.kriterler1 = {
-          queryKey: "STOK29AMBCODEGetir"
+          queryKey: "STOK29AMBCODEGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -489,7 +550,7 @@ export default {
         this.AMBCODEler = JSON.parse(response.data.data.dataJson);
       }
       if (x != null) {
-        this.STOK29E.AMBCODE = this.AMBCODEler.filter(s => s.KOD == x)[0].KOD;
+        this.STOK29E.AMBCODE = this.AMBCODEler.filter((s) => s.KOD == x)[0].KOD;
       }
     },
 
@@ -502,11 +563,11 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource"
+        queryKey: "UrunkodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -517,7 +578,7 @@ export default {
     async kaydet() {
       var satirdata = this.dataSource.store()._array;
       const req = [];
-      satirdata.forEach(or => {
+      satirdata.forEach((or) => {
         const reqItem = {
           ID: or.ID,
           KOD: or.KOD,
@@ -525,7 +586,7 @@ export default {
           SF_MIKTAR: or.SF_MIKTAR,
           SF_SF_UNIT: or.SF_SF_UNIT,
           SIPARTNO: or.SIPARTNO,
-          SERINO: or.SERINO
+          SERINO: or.SERINO,
         };
         req.push(reqItem);
       });
@@ -537,7 +598,7 @@ export default {
         CH_KODU: this.secilenMusteri.KOD,
         XIRSALIYENO: this.STOK29E.XIRSALIYENO,
         OREVRAKSN: this.STOK29E.OREVRAKSN,
-        data: req
+        data: req,
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
@@ -545,19 +606,19 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "YeniSatinalmaFisiOlustur"
+        MacroKey: "YeniSatinalmaFisiOlustur",
       };
 
       await this.$http
         .post("Com/RunMacroWithAuth", request)
-        .then(response0 => {
+        .then((response0) => {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             this.$vs.notify({
               title: "Başarılı",
               text: "İşlem Başarılı.",
               color: "success",
-              position: "top-center"
+              position: "top-center",
             });
             this.EkranTemizle();
             this.$vs.loading.close();
@@ -568,19 +629,19 @@ export default {
               text:
                 "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
               color: "danger",
-              position: "top-center"
+              position: "top-center",
             });
 
             return;
           }
         })
-        .catch(response => {
+        .catch((response) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
             color: "danger",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -595,14 +656,14 @@ export default {
         accept: async () => {
           var kriterler2 = {
             ModulName: "STOK29",
-            DocNo: this.STOK29E.EVRAKNO
+            DocNo: this.STOK29E.EVRAKNO,
           };
 
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler2),
-            MacroKey: "EvrakSil"
+            MacroKey: "EvrakSil",
           };
           this.$vs.loading();
           var response0 = await this.$http.post(
@@ -619,11 +680,11 @@ export default {
               title: "Hata",
               text: response.message,
               acceptText: "Kapat",
-              accept: null
+              accept: null,
             });
           }
           this.dataSource.reload();
-        }
+        },
       });
     },
     async EkranTemizle() {
@@ -633,13 +694,13 @@ export default {
         (this.STOK29E.OREVRAKSN = ""),
         (this.secilenMusteri = {
           AD: "",
-          KOD: ""
+          KOD: "",
         });
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
     },
     async IlkEvrakaGit() {
@@ -668,14 +729,14 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
           metin1: "STOK29E WHERE IADEMI = 0",
-          queryKey: "SonEvrakNoGetir"
+          queryKey: "SonEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -690,7 +751,7 @@ export default {
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
           metin1: "STOK29E WHERE IADEMI = 0",
-          queryKey: "IlkEvrakNoGetir"
+          queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -706,7 +767,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK29E WHERE IADEMI = 0 AND",
           metin2: evrakno,
-          queryKey: "BirOncekiEvrakNoGetir"
+          queryKey: "BirOncekiEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -722,7 +783,7 @@ export default {
         this.kriterler1 = {
           metin1: "STOK29E WHERE IADEMI = 0 AND",
           metin2: evrakno,
-          queryKey: "BirSonrakiEvrakNoGetir"
+          queryKey: "BirSonrakiEvrakNoGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -745,7 +806,7 @@ export default {
       if (this.STOK29E.EVRAKNO != "") {
         this.kriterler1 = {
           metin1: this.STOK29E.EVRAKNO,
-          queryKey: "STOK29EEvrakBilgileriniGetir"
+          queryKey: "STOK29EEvrakBilgileriniGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -761,12 +822,12 @@ export default {
         this.STOK29E.OREVRAKSN = degerE[0].OREVRAKSN;
         this.secilenMusteri = {
           AD: degerE[0].CH_KODU_AD,
-          KOD: degerE[0].CH_KODU
+          KOD: degerE[0].CH_KODU,
         };
 
         this.kriterler1 = {
           metin1: this.STOK29E.EVRAKNO,
-          queryKey: "STOK29TEvrakBilgileriniGetir"
+          queryKey: "STOK29TEvrakBilgileriniGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -774,7 +835,7 @@ export default {
         );
 
         var degerT = JSON.parse(response.data.data.dataJson);
-        degerT.forEach(or => {
+        degerT.forEach((or) => {
           this.dataSource
             .store()
             .insert(or)
@@ -844,24 +905,28 @@ export default {
           SF_SF_UNIT: this.secilenUrun.IUNIT,
           CH_KODU_AD: "",
           SIPARTNO: "",
-          SERINO: ""
+          SERINO: "",
         })
         .then(() => this.dataSource.reload());
       this.popupAdd = false;
     },
     formatDate(newDate) {
       return moment(newDate).format("YYYY/MM/DD");
-    }
+    },
   },
   created() {
     this.getAMBCODE();
-  }
+    var self = this;
+    emitter.on("EvragiYukleSTOK29", function (evrakno) {
+      self.EvrakYukle(evrakno, "");
+    });
+  },
 };
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
- 
+
 <style scoped>
 .options {
   padding: 20px;
@@ -949,7 +1014,3 @@ export default {
   display: inline-block;
 }
 </style>
-
-
-
-
