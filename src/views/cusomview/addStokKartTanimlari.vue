@@ -1,16 +1,7 @@
 <template>
   <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-2/12">
-        <vs-button
-          color="dark"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-plus"
-          @click="load()"
-          >load</vs-button
-        >
-      </div>
+      <div class="vx-col w-full lg:w-2/12"></div>
 
       <div class="vx-col w-full lg:w-6/12"></div>
 
