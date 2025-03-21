@@ -1005,6 +1005,7 @@
       v-if="type == 0 && comp.key == 'SatislarinDIBBTuketimi'"
       :comp="comp"
     />
+    <uts-1 v-if="type == 0 && comp.key == 'Uts1'" :comp="comp" />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1141,6 +1142,8 @@ export default {
       import(
         /*webpackChunkName:"SatislarinDIBBTuketimi"*/ "../cusomview/SatislarinDIBBTuketimi.vue"
       ),
+
+    "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
 
     "scada-aktarim": () =>
       import(

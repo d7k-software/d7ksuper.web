@@ -1,0 +1,832 @@
+<template>
+  <div
+    class="vx-row"
+    :style="`margin:0px;border-radius: 10px
+    ;border: 10px solid ${getBorderColor(requestModel.DURUM)};`"
+  >
+    <div class="vx-col w-full p-3">
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-10/12">
+          <div class="vx-row">
+            <div class="vx-col w-full lg:w-4/12">
+              <small for="">Barkod Okut</small>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text" @click="listele()">
+                    <a class="flex items-center text-sm">
+                      <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-input
+                  placeholder="Barkod"
+                  v-model="barcodeCode"
+                  icon-no-border
+                  class="w-full"
+                  @keyup.enter="listele()"
+                />
+              </vx-input-group>
+            </div>
+            <div class="vx-col w-full lg:w-2/12">
+              <small for="">İstasyon</small>
+              <vs-input
+                disabled
+                style="color: red"
+                placeholder="İstasyon"
+                v-model="requestModel.TEZGAHKOD"
+                icon-no-border
+                class="w-full"
+              />
+            </div>
+            <div class="vx-col w-full lg:w-2/12">
+              <small for="">Vardiya</small>
+              <vs-input
+                style="color: red"
+                disabled
+                placeholder="Vardiya"
+                v-model="requestModel.VARD"
+                icon-no-border
+                class="w-full"
+              />
+            </div>
+            <div class="vx-col w-full lg:w-2/12">
+              <small for="">Operator</small>
+              <vs-input
+                style="color: red"
+                disabled
+                placeholder="Operator"
+                v-model="requestModel.PERSKOD"
+                icon-no-border
+                class="w-full"
+              />
+            </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <small for="">Operator Sayı</small>
+              <vs-input
+                style="color: red"
+                disabled
+                type="number"
+                v-model="requestModel.OPRTSAYI"
+                icon-no-border
+                class="w-full"
+              />
+            </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <small for="">MPS Sayı</small>
+              <vs-input
+                style="color: red"
+                disabled
+                type="number"
+                v-model="requestModel.MPSSAYI"
+                icon-no-border
+                class="w-full"
+              />
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <DxDataGrid
+                :data-source="dataSource"
+                :show-borders="true"
+                :remote-operations="false"
+                :column-min-width="50"
+                :show-row-lines="true"
+                :word-wrap-enabled="true"
+                :row-alternation-enabled="true"
+                :allow-column-reordering="false"
+                :allow-column-resizing="false"
+                :column-auto-width="true"
+                column-resizing-mode="widget"
+                height="55vh"
+              >
+                <DxEditing
+                  :allow-updating="false"
+                  :allow-adding="false"
+                  mode="cell"
+                  :allow-deleting="false"
+                  :use-icons="true"
+                />
+
+                <DxPaging :enabled="false" />
+
+                <DxExport
+                  :enabled="false"
+                  :allow-export-selected-data="false"
+                />
+                <DxColumnFixing :enabled="true" />
+                <DxColumnChooser :enabled="false" />
+                <DxGroupPanel :visible="false" />
+                <DxHeaderFilter :visible="false" />
+                <DxFilterRow :visible="false" />
+                <DxFilterPanel :visible="false" />
+                <DxGrouping :auto-expand-all="false" />
+                <DxColumn
+                  :width="110"
+                  data-field="EVRAKNO"
+                  caption="Evrak No"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="110"
+                  data-field="KOD"
+                  caption="Kod"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  data-field="AD"
+                  caption="Ad"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+
+                <DxColumn
+                  :width="160"
+                  data-field="SASENO"
+                  caption="Şase No"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="100"
+                  data-field="TOPLAM"
+                  caption="Toplam"
+                  data-type="number"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="100"
+                  data-field="TOPURT"
+                  caption="Üretim"
+                  data-type="number"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="100"
+                  data-field="TOPFIRE"
+                  caption="Fire"
+                  data-type="number"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+                <DxColumn
+                  :width="100"
+                  data-field="BAKIYE"
+                  caption="Bakiye"
+                  data-type="number"
+                  :allow-editing="false"
+                  :visible="true"
+                />
+
+                <DxColumn
+                  :width="140"
+                  :fixed="true"
+                  caption="İşlemler"
+                  fixedPosition="right"
+                  cellTemplate="KartTemplate"
+                ></DxColumn>
+
+                <template #KartTemplate="{ data }">
+                  <div class="flex flex-wrap">
+                    <vx-tooltip text="Durdur">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        size="sm"
+                        color="danger"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-pause"
+                        @click="rowChangeStatu(data.data, 'DUR')"
+                      ></vs-button>
+                    </vx-tooltip>
+                    <vx-tooltip text="Başlat">
+                      <vs-button
+                        style="margin-left: 5px"
+                        radius
+                        size="sm"
+                        color="success"
+                        type="filled"
+                        icon-pack="feather"
+                        icon="icon-play"
+                        @click="rowChangeStatu(data.data, 'BASLA')"
+                      ></vs-button>
+                    </vx-tooltip>
+                  </div>
+                </template>
+              </DxDataGrid>
+            </div>
+          </div>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <div class="vx-row mt-4">
+            <div class="vx-col w-full">
+              <vs-card>
+                <h6>Durum:</h6>
+                <vs-textarea
+                  style="color: red"
+                  disabled
+                  v-model="requestModel.STATU"
+                />
+              </vs-card>
+            </div>
+          </div>
+          <div class="vx-row mt-4">
+            <div class="vx-col w-full mt-1">
+              <vs-button
+                style="height: 100px"
+                color="#5AA3EF"
+                class="w-full"
+                @click="isEmriBaslatBitir()"
+              >
+                İş Emri Başlat / Bitir
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-4">
+            <div class="vx-col w-full">
+              <vs-button
+                style="height: 100px"
+                class="w-full"
+                color="warning"
+                @click="vardiyaBaslatBitir()"
+              >
+                Vardiya Başlat / Bitir
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-4">
+            <div class="vx-col w-full">
+              <vs-button
+                style="height: 100px"
+                color="success"
+                class="w-full"
+                @click="uretimGiris()"
+              >
+                Üretim Giriş
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-4">
+            <div class="vx-col w-full">
+              <vs-button
+                style="height: 100px"
+                color="black"
+                class="w-full"
+                @click="uretimFireRapor()"
+              >
+                Üretim / Fire Raporu
+              </vs-button>
+            </div>
+          </div>
+
+          <div class="vx-row mt-6">
+            <div class="vx-col w-full">
+              <vs-button
+                style="height: 100px"
+                color="danger"
+                class="w-full"
+                @click="ekranTemizle()"
+              >
+                Ekranı Temizle
+              </vs-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <vs-popup
+      style="z-index: 50 !important"
+      class="holamundo"
+      title="Operator Sayısı"
+      :active.sync="operatorPop"
+    >
+      <div class="vx-row mb-5">
+        <div class="vx-col w-full lg:w-9/12">
+          <vs-input
+            class="w-full"
+            type="number"
+            label="Operator Sayısı"
+            v-model="requestModel.OPRTSAYI"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-3/12 mt-2">
+          <vs-button
+            color="danger"
+            icon="icon-print"
+            icon-pack="feather"
+            class="w-full mt-5"
+            @click="isEmriBaslatBitir()"
+            >Devam Et
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+  </div>
+</template>
+
+<script>
+import {
+  DxDataGrid,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxEditing,
+  DxPopup,
+  DxLookup,
+  DxForm,
+  DxPaging,
+  DxSearchPanel,
+  DxFilterBuilderPopup,
+  DxScrolling,
+  DxRequiredRule,
+  DxEmailRule,
+  DxPatternRule,
+  DxAsyncRule,
+} from "devextreme-vue/data-grid";
+import moment from "moment";
+import notify from "devextreme/ui/notify";
+import { BTabs, BTab, BButton } from "bootstrap-vue";
+import DxButton from "devextreme-vue/button";
+import { DxItem } from "devextreme-vue/form";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
+
+export default {
+  components: {
+    BTabs,
+    BTab,
+    DxDataGrid,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxEditing,
+    DxPopup,
+    DxLookup,
+    DxForm,
+    DxPaging,
+    DxSearchPanel,
+    DxFilterBuilderPopup,
+    DxScrolling,
+    DxRequiredRule,
+    DxEmailRule,
+    DxPatternRule,
+    DxAsyncRule,
+    ArrayStore,
+    DataSource,
+    DxItem,
+    DxButton,
+    notify,
+    moment,
+  },
+  data() {
+    return {
+      pageSizes: [50, 100, 200, 500],
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
+      user: null,
+      barcodeCode: "",
+      requestModel: {
+        SAYAC: "",
+        TEZGAHKOD: "",
+        TEZGAHAD: "",
+        PERSKOD: "",
+        PERSAD: "",
+        VARD: "",
+        VARDAD: "",
+        OPRTSAYI: 0,
+        MPSSAYI: 0,
+        DURUM: "",
+        STATU: "",
+      },
+
+      operatorPop: false,
+    };
+  },
+  created() {
+    this.user = JSON.parse(localStorage.getItem("UserData"));
+  },
+  methods: {
+    async sayac() {
+      var response = await this.$http.get(
+        "Sayac/Generate?count=1&name=UTSSAYAC"
+      );
+      return response.data[0];
+    },
+    // Aktivite Methodları
+    async isEmriBaslatBitir() {
+      console.log(this.dataSource.store()._array);
+      if (this.requestModel.OPRTSAYI == 0) {
+        this.operatorPop = true;
+        return;
+      } else {
+        this.operatorPop = false;
+      }
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.PERSKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.VARD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Vardiya Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.OPRTSAYI == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Operator Sayısı Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      var satirlar = this.dataSource.store()._array;
+      var syc = await this.sayac();
+      this.requestModel.SAYAC = syc.toString();
+
+      var req = {
+        queryKey: "UtsIsemriBaslat",
+        args: [
+          {
+            key: "@SAYAC",
+            value: this.requestModel.SAYAC,
+          },
+          {
+            key: "@VARDIYAKOD",
+            value: this.requestModel.VARD,
+          },
+          {
+            key: "@ILKISEMRI",
+            value: satirlar[0].EVRAKNO.trim(),
+          },
+          {
+            key: "@ILKISJOBNO",
+            value: satirlar[0].JOBNO.trim(),
+          },
+          {
+            key: "@TEZGAH",
+            value: this.requestModel.TEZGAHKOD,
+          },
+          {
+            key: "@OPERASYONKOD",
+            value: satirlar[0].OPKOD.trim(),
+          },
+          {
+            key: "@OPERATORKOD",
+            value: this.requestModel.PERSKOD,
+          },
+          {
+            key: "@ERPUSER",
+            value: this.user.erpUserName,
+          },
+          {
+            key: "@OPERATORSAYISI",
+            value: this.requestModel.OPRTSAYI.toString(),
+          },
+          {
+            key: "@SATIRSAYISI",
+            value: satirlar.length.toString(),
+          },
+          {
+            key: "@SATIRLAR",
+            value: JSON.stringify(satirlar),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", req)
+        .then((response) => {
+          if (response.status == 200) {
+            this.requestModel.DURUM = "OB";
+            console.log(response);
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async vardiyaBaslatBitir() {
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.PERSKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.VARD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Vardiya Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    async uretimGiris() {
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.PERSKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.VARD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Vardiya Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    async uretimFireRapor() {
+      if (this.requestModel.TEZGAHKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.PERSKOD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Personel Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.requestModel.VARD == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Vardiya Bilgisi Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+
+    async rowChangeStatu(item, statu) {
+      console.log(item);
+      if (statu == "DUR") {
+      } else if (statu == "BASLA") {
+      }
+    },
+
+    // Sorgulama istekleri Altta
+    async listele() {
+      this.$vs.loading();
+      var vardiyaBilgileri = await this.selectVardiya(this.barcodeCode);
+      if (vardiyaBilgileri.length > 0) {
+        this.requestModel.VARD = vardiyaBilgileri[0].KOD;
+        this.requestModel.VARDAD = vardiyaBilgileri[0].AD;
+      }
+
+      var personelBilgileri = await this.selectPersonel(this.barcodeCode);
+      if (personelBilgileri.length > 0) {
+        this.requestModel.PERSKOD = personelBilgileri[0].KOD;
+        this.requestModel.PERSAD = personelBilgileri[0].AD;
+      }
+
+      var tezgahBilgileri = await this.selectTezgah(this.barcodeCode);
+      if (tezgahBilgileri.length > 0) {
+        this.requestModel.TEZGAHKOD = tezgahBilgileri[0].KOD;
+        this.requestModel.TEZGAHAD = tezgahBilgileri[0].AD;
+      }
+
+      var mpsBilgileri = await this.selectMPS(this.barcodeCode);
+      if (mpsBilgileri.length > 0) {
+        if (this.requestModel.TEZGAHKOD != "") {
+          if (mpsBilgileri[0].ACIK_KAPALI == "K") {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Kapalı İş Emrini Okutamazsınız..!",
+              color: "danger",
+              position: "top-center",
+            });
+          } else {
+            await this.operasyonKontrol(
+              this.barcodeCode,
+              this.requestModel.TEZGAHKOD
+            );
+          }
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Önce Tezgah Okutmanız Gerekiyor...!",
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      }
+
+      this.barcodeCode = "";
+      this.$vs.loading.close();
+    },
+    async selectPersonel(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1PersonelKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async selectVardiya(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1VardiyaKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async selectTezgah(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1TezgahKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async selectMPS(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1MpsKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async operasyonKontrol(barcodeCode, tezgah) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        metin2: tezgah,
+        queryKey: "Uts1GetMpstTable",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+
+          satirlar.forEach((or) => {
+            or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+            this.dataSource
+              .store()
+              .insert(or)
+              .then(() => this.dataSource.reload());
+          });
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    //
+    async ekranTemizle() {
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.barcodeCode = "";
+      this.requestModel = {
+        TEZGAHKOD: "",
+        TEZGAHAD: "",
+        PERSKOD: "",
+        PERSAD: "",
+        VARD: "",
+        VARDAD: "",
+        OPRTSAYI: 0,
+        MPSSAYI: 0,
+        DURUM: "",
+        STATU: "",
+      };
+    },
+
+    // Dinamik CSS için methodlar
+    getBorderColor(durum) {
+      switch (durum) {
+        case "OB":
+          return "#3FCD7E";
+        case "DB":
+          return "#db4747";
+        default:
+          return "#fff";
+      }
+    },
+  },
+};
+</script>
+
+<style></style>
