@@ -440,15 +440,8 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
-    async sayac() {
-      var response = await this.$http.get(
-        "Sayac/Generate?count=1&name=UTSSAYAC"
-      );
-      return response.data[0];
-    },
     // Aktivite Methodları
     async isEmriBaslatBitir() {
-      console.log(this.dataSource.store()._array);
       if (this.requestModel.OPRTSAYI == 0) {
         this.operatorPop = true;
         return;
@@ -492,78 +485,90 @@ export default {
         return;
       }
 
-      var satirlar = this.dataSource.store()._array;
-      var syc = await this.sayac();
-      this.requestModel.SAYAC = syc.toString();
+      if (this.requestModel.DURUM == "") {
+        this.$vs.dialog({
+          type: "confirm",
+          color: "Success",
+          title: `İş Emri Başlat`,
+          text: "İş Emirlerini Başlatmak İstediğinizden Emin misiniz ?",
+          acceptText: "Başlat",
+          cancelText: "İptal",
+          accept: async () => {
+            this.$vs.loading();
+            var satirlar = this.dataSource.store()._array;
+            var syc = await this.sayac();
+            this.requestModel.SAYAC = syc.toString();
 
-      var req = {
-        queryKey: "UtsIsemriBaslat",
-        args: [
-          {
-            key: "@SAYAC",
-            value: this.requestModel.SAYAC,
-          },
-          {
-            key: "@VARDIYAKOD",
-            value: this.requestModel.VARD,
-          },
-          {
-            key: "@ILKISEMRI",
-            value: satirlar[0].EVRAKNO.trim(),
-          },
-          {
-            key: "@ILKISJOBNO",
-            value: satirlar[0].JOBNO.trim(),
-          },
-          {
-            key: "@TEZGAH",
-            value: this.requestModel.TEZGAHKOD,
-          },
-          {
-            key: "@OPERASYONKOD",
-            value: satirlar[0].OPKOD.trim(),
-          },
-          {
-            key: "@OPERATORKOD",
-            value: this.requestModel.PERSKOD,
-          },
-          {
-            key: "@ERPUSER",
-            value: this.user.erpUserName,
-          },
-          {
-            key: "@OPERATORSAYISI",
-            value: this.requestModel.OPRTSAYI.toString(),
-          },
-          {
-            key: "@SATIRSAYISI",
-            value: satirlar.length.toString(),
-          },
-          {
-            key: "@SATIRLAR",
-            value: JSON.stringify(satirlar),
-          },
-        ],
-      };
+            var req = {
+              queryKey: "UtsIsemriBaslat",
+              args: [
+                {
+                  key: "@SAYAC",
+                  value: this.requestModel.SAYAC,
+                },
+                {
+                  key: "@VARDIYAKOD",
+                  value: this.requestModel.VARD,
+                },
+                {
+                  key: "@ILKISEMRI",
+                  value: satirlar[0].EVRAKNO.trim(),
+                },
+                {
+                  key: "@ILKISJOBNO",
+                  value: satirlar[0].JOBNO.trim(),
+                },
+                {
+                  key: "@TEZGAH",
+                  value: this.requestModel.TEZGAHKOD,
+                },
+                {
+                  key: "@OPERASYONKOD",
+                  value: satirlar[0].OPKOD.trim(),
+                },
+                {
+                  key: "@OPERATORKOD",
+                  value: this.requestModel.PERSKOD,
+                },
+                {
+                  key: "@ERPUSER",
+                  value: this.user.erpUserName,
+                },
+                {
+                  key: "@OPERATORSAYISI",
+                  value: this.requestModel.OPRTSAYI.toString(),
+                },
+                {
+                  key: "@SATIRSAYISI",
+                  value: satirlar.length.toString(),
+                },
+                {
+                  key: "@SATIRLAR",
+                  value: JSON.stringify(satirlar),
+                },
+              ],
+            };
 
-      this.$http
-        .post("v1/Dynamic/GetAllWithParams", req)
-        .then((response) => {
-          if (response.status == 200) {
-            this.requestModel.DURUM = "OB";
-            console.log(response);
-          }
-        })
-        .catch((error) => {
-          this.$vs.loading.close();
-
-          this.$vs.notify({
-            title: "Hata",
-            text: error.response.data,
-            color: "danger",
-            position: "top-center",
-          });
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", req)
+              .then((response) => {
+                if (response.status == 200) {
+                  this.requestModel.DURUM = "OB";
+                  this.$vs.loading.close();
+                }
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+              });
+          },
         });
+      }
     },
     async vardiyaBaslatBitir() {
       if (this.requestModel.TEZGAHKOD == "") {
@@ -812,6 +817,12 @@ export default {
         DURUM: "",
         STATU: "",
       };
+    },
+    async sayac() {
+      var response = await this.$http.get(
+        "Sayac/Generate?count=1&name=UTSSAYAC"
+      );
+      return response.data[0];
     },
 
     // Dinamik CSS için methodlar
