@@ -6884,10 +6884,33 @@ export default {
       this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
 
       // Ayları gün bazında hesaplayarak ekle
-      const daysToAdd = this.uretimBildir.rafomur * 30.4375; // Ortalama bir ayın gün sayısı
-      this.uretimBildir.sktDate.setDate(
-        this.uretimBildir.sktDate.getDate() + daysToAdd
-      );
+      // const daysToAdd = this.uretimBildir.rafomur * 30.4375; // Ortalama bir ayın gün sayısı
+      // this.uretimBildir.sktDate.setDate(
+      //   this.uretimBildir.sktDate.getDate() + daysToAdd
+      // );
+
+      this.uretimBildir.sktDate = new Date(this.uretimBildir.urtDate);
+
+      if (Number.isInteger(this.uretimBildir.rafomur)) {
+        // Tam sayı ise sadece ayları ekle
+        this.uretimBildir.sktDate.setMonth(
+          this.uretimBildir.sktDate.getMonth() + this.uretimBildir.rafomur
+        );
+      } else {
+        // Ondalıklı sayı ise ay ve gün olarak ayır
+        const months = Math.floor(this.uretimBildir.rafomur);
+        const days = (this.uretimBildir.rafomur - months) * 30; // Ortalama ay uzunluğu olarak 30 gün kullanılıyor
+
+        // Ayları ekle
+        this.uretimBildir.sktDate.setMonth(
+          this.uretimBildir.sktDate.getMonth() + months
+        );
+
+        // Günleri ekle
+        this.uretimBildir.sktDate.setDate(
+          this.uretimBildir.sktDate.getDate() + days
+        );
+      }
 
       // console.log("sktDate güncellenmiş: ", this.uretimBildir.sktDate);
 
