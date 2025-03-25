@@ -1,40 +1,21 @@
 <template>
   <div>
-    <vs-button
-      style="margin-left: 5px; float: right"
-      color="success"
-      type="filled"
-      icon-pack="feather"
-      icon="icon-plus"
-      @click="yeniSorguEkle"
-    >Yeni Sorgu Ekle</vs-button>
+
+    <vs-button style="margin-left: 5px; float: right" color="success" type="filled" icon-pack="feather" icon="icon-plus"
+      @click="yeniSorguEkle">Yeni Sorgu Ekle</vs-button>
     <vx-card style="margin-top: -7px; float: right">
       <div class="vx-row">
         <div class="vx-col lg:w-1/12">
-          <vs-input
-            label="Adı ile Arama"
-            placeholder="Adı ile Arama"
-            v-model="searchQueryModel.selectQueryName"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Adı ile Arama" placeholder="Adı ile Arama" v-model="searchQueryModel.selectQueryName"
+            icon-no-border class="w-full" />
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-input
-            label="Key ile Arama"
-            placeholder="Key ile Arama"
-            v-model="searchQueryModel.selectQueryNameKey"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Key ile Arama" placeholder="Key ile Arama" v-model="searchQueryModel.selectQueryNameKey"
+            icon-no-border class="w-full" />
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Veritabanı Tipi"
-            v-model="searchQueryModel.selectQueryErpDb"
-          >
+          <vs-select autocomplete class="selectExample w-full" label="Veritabanı Tipi"
+            v-model="searchQueryModel.selectQueryErpDb">
             <vs-select-item :value="0" text="MSSQL" />
             <vs-select-item :value="1" text="ORACLE" />
             <vs-select-item :value="2" text="IBMDB2" />
@@ -46,12 +27,8 @@
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="ERP Tipi"
-            v-model="searchQueryModel.selectQueryErpType"
-          >
+          <vs-select autocomplete class="selectExample w-full" label="ERP Tipi"
+            v-model="searchQueryModel.selectQueryErpType">
             <vs-select-item :value="0" text="DİNAMO ERP" />
             <vs-select-item :value="1" text="FREEDOM ERP" />
             <vs-select-item :value="2" text="AKINSOFT" />
@@ -60,110 +37,56 @@
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-select
-            class="selectExample w-full"
-            label="Firma"
-            v-model="searchQueryModel.selectQueryCompany"
-          >
-            <vs-select-item
-              :value="customer.id"
-              :text="customer.caption"
-              v-for="(customer, index) in customers"
-              :key="index"
-            />
+          <vs-select class="selectExample w-full" label="Firma" v-model="searchQueryModel.selectQueryCompany">
+            <vs-select-item :value="customer.id" :text="customer.caption" v-for="(customer, index) in customers"
+              :key="index" />
+          </vs-select>
+        </div>
+
+
+        <div class="vx-col lg:w-2/12">
+          <vs-select autocomplete class="selectExample w-full" label="Bağlı Komponent"
+            v-model="searchQueryModel.selectQueryComponent">
+
+            <vs-select-item :value="compo.id" :text="compo.caption + ' - ' + compo.componentKey"
+              v-for="compo in components" :key="compo.id" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-2/12">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Bağlı Komponent"
-            v-model="searchQueryModel.selectQueryComponent"
-          >
-            <vs-select-item
-              :value="compo.id"
-              :text="compo.caption"
-              v-for="compo in components"
-              :key="compo.id"
-            />
-          </vs-select>
-        </div>
-        <div class="vx-col lg:w-2/12">
-          <vs-input
-            label="Sorgu İçinde Arama"
-            placeholder="Sorgu İçinde Arama"
-            v-model="searchQueryModel.selectQueryInSearch"
-            icon-no-border
-            class="w-full"
-          />
+          <vs-input label="Sorgu İçinde Arama" placeholder="Sorgu İçinde Arama"
+            v-model="searchQueryModel.selectQueryInSearch" icon-no-border class="w-full" />
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-button
-            color="warning"
-            icon="icon-print"
-            icon-pack="feather"
-            style="margin-top: 15px; width: 100%; padding: 11px"
-            @click="kriterTemizle"
-          >Kriter Temizle</vs-button>
+          <vs-button color="warning" icon="icon-print" icon-pack="feather"
+            style="margin-top: 15px; width: 100%; padding: 11px" @click="kriterTemizle">Kriter Temizle</vs-button>
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-button
-            color="primary"
-            icon="icon-print"
-            icon-pack="feather"
-            style="margin-top: 15px; width: 100%"
-            @click="listeleAra"
-          >Ara Listele</vs-button>
+          <vs-button color="primary" icon="icon-print" icon-pack="feather" style="margin-top: 15px; width: 100%"
+            @click="listeleAra">Ara Listele</vs-button>
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-button
-            color="danger"
-            icon="icon-print"
-            icon-pack="feather"
-            style="margin-top: 15px; width: 100%; padding: 11px"
-            @click="listeleFull"
-          >Tümünü Listele</vs-button>
+          <vs-button color="danger" icon="icon-print" icon-pack="feather"
+            style="margin-top: 15px; width: 100%; padding: 11px" @click="listeleFull">Tümünü Listele</vs-button>
         </div>
       </div>
       <div class="vx-row">
         <div class="vx-col lg:w-2/12">
-          <vs-select
-            autocomplete
-            class="selectExample w-full"
-            label="Kullanıcı"
-            v-model="selectedUser"
-          >
-            <vs-select-item
-              :value="user.id"
-              :text="user.firstName + ' ' + user.lastName"
-              v-for="(user, index) in users"
-              :key="index"
-            />
+          <vs-select autocomplete class="selectExample w-full" label="Kullanıcı" v-model="selectedUser">
+            <vs-select-item :value="user.id" :text="user.firstName + ' ' + user.lastName" v-for="(user, index) in users"
+              :key="index" />
           </vs-select>
         </div>
         <div class="vx-col lg:w-1/12">
-          <vs-button
-            color="warning"
-            icon="icon-print"
-            icon-pack="feather"
-            style="margin-top: 20px; width: 100%; padding: 11px"
-            @click="roleSearch()"
-          >Rolün Sorguları</vs-button>
+          <vs-button color="warning" icon="icon-print" icon-pack="feather"
+            style="margin-top: 20px; width: 100%; padding: 11px" @click="roleSearch()">Rolün Sorguları</vs-button>
         </div>
         <div class="vx-col lg:w-9/12"></div>
       </div>
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
-          <DxDataGrid
-            :data-source="tempQuerys"
-            :remote-operations="false"
-            :allow-column-resizing="true"
-            :allow-column-reordering="true"
-            column-resizing-mode="widget"
-            :row-alternation-enabled="true"
-            :column-min-width="50"
-            :show-borders="true"
-          >
+          <DxDataGrid :data-source="tempQuerys" :remote-operations="false" :allow-column-resizing="true"
+            :allow-column-reordering="true" column-resizing-mode="widget" :row-alternation-enabled="true"
+            :column-min-width="50" :show-borders="true">
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
@@ -172,13 +95,9 @@
 
             <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
             <DxColumn data-field="queryKey" caption="Sorgu Anahtarı" :width="300" />
-            <DxColumn data-field="component.caption" caption="Bağlı Modül" />
-            <DxColumn
-              data-field="neredeCalissin"
-              caption="Nerede Çalışsın"
-              align="center"
-              :width="100"
-            />
+            <DxColumn caption="Bağlı Modül" data-field="componentText" />
+
+            <DxColumn data-field="neredeCalissin" caption="Nerede Çalışsın" align="center" :width="100" />
 
             <DxColumn data-field="customer.caption" cell-template="caption" caption="Müşteri" />
             <template #caption="{ data }">
@@ -186,7 +105,7 @@
                 <span v-if="data.data.customer == null">Genel</span>
                 <span v-if="data.data.customer != null">
                   {{
-                  data.data.customer.caption
+                    data.data.customer.caption
                   }}
                 </span>
               </div>
@@ -205,18 +124,13 @@
                 }}</span>
               </div>
             </template>-->
-            <DxColumn
-              :width="150"
-              data-field="user.email"
-              cell-template="userEmail"
-              caption="Email"
-            />
+            <DxColumn :width="150" data-field="user.email" cell-template="userEmail" caption="Email" />
             <template #userEmail="{ data }">
               <div>
                 <span v-if="data.data.user == null"></span>
                 <span v-if="data.data.user != null">
                   {{
-                  data.data.user.email
+                    data.data.user.email
                   }}
                 </span>
               </div>
@@ -232,12 +146,7 @@
               </div>
             </template>
 
-            <DxColumn
-              :width="145"
-              data-field="erpDbType"
-              caption="Erp DB Tipi"
-              cell-template="dbType"
-            />
+            <DxColumn :width="145" data-field="erpDbType" caption="Erp DB Tipi" cell-template="dbType" />
             <template #dbType="{ data }">
               <div>
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
@@ -252,66 +161,34 @@
             </template>
 
             <DxColumn data-field="queryText" caption="Sorgu" />
+            <DxColumn data-field="reftexT01" caption="Açıklama" />
 
-            <DxColumn
-              caption="İşlem"
-              :fixed="true"
-              fixedPosition="right"
-              cell-template="settingTemplate"
-              :width="200"
-            />
+            <DxColumn caption="İşlem" :fixed="true" fixedPosition="right" cell-template="settingTemplate"
+              :width="200" />
             <DxColumnFixing :enabled="true" />
 
             <template #settingTemplate="{ data }">
               <div class="flex flex-wrap">
                 <vx-tooltip text="Düzenle">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="primary"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-edit"
-                    @click="queryEdit(data.data)"
-                  ></vs-button>
+                  <vs-button style="margin-left: 5px" radius color="primary" type="filled" icon-pack="feather"
+                    icon="icon-edit" @click="queryEdit(data.data)"></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sorgu Kopyala">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="warning"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-copy"
-                    @click="kopyala(data.data)"
-                  ></vs-button>
+                  <vs-button style="margin-left: 5px" radius color="warning" type="filled" icon-pack="feather"
+                    icon="icon-copy" @click="kopyala(data.data)"></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sorguyu AL">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="black"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-copy"
-                    @click="copyQueryText(data.data)"
-                  ></vs-button>
+                  <vs-button style="margin-left: 5px" radius color="black" type="filled" icon-pack="feather"
+                    icon="icon-copy" @click="copyQueryText(data.data)"></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sorgu Sil">
-                  <vs-button
-                    style="margin-left: 5px"
-                    radius
-                    color="danger"
-                    type="filled"
-                    icon-pack="feather"
-                    icon="icon-trash"
-                    @click="
+                  <vs-button style="margin-left: 5px" radius color="danger" type="filled" icon-pack="feather"
+                    icon="icon-trash" @click="
                       () => {
                         popupDeleteQueries = true;
                         selectedQuery = data.data;
                       }
-                    "
-                  ></vs-button>
+                    "></vs-button>
                 </vx-tooltip>
               </div>
             </template>
@@ -328,171 +205,74 @@
       <vs-popup fullscreen class="holamundo" title="Yeni Sorgu Ekle" :active.sync="addQueryPopup">
         <div class="vx-row w-full">
           <div class="vx-col lg:w-6/12">
-            <vs-input
-              label="Başlık"
-              placeholder="Başlık"
-              v-model="requestQueryAdd.caption"
-              name="email"
-              icon-no-border
-              class="w-full"
-              icon="icon icon-user"
-              icon-pack="feather"
-            />
+            <vs-input label="Başlık" placeholder="Başlık" v-model="requestQueryAdd.caption" name="email" icon-no-border
+              class="w-full" icon="icon icon-user" icon-pack="feather" />
           </div>
           <div class="vx-col lg:w-6/12">
-            <vs-input
-              label="Key"
-              placeholder="Key"
-              v-model="requestQueryAdd.queryKey"
-              name="email"
-              icon-no-border
-              class="w-full"
-              icon="icon icon-user"
-              icon-pack="feather"
-            />
+            <vs-input label="Key" placeholder="Key" v-model="requestQueryAdd.queryKey" name="email" icon-no-border
+              class="w-full" icon="icon icon-user" icon-pack="feather" />
           </div>
         </div>
         <div class="vx-row" margin-top="2%">
           <div class="vx-col w-full">
-            <AceEditor
-              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
-              v-model="requestQueryAdd.queryText"
-              height="350px"
-              width="97%"
-              lang="sql"
-              :theme="themeSelect"
-              :options="{
+            <AceEditor style="margin-left: 10px; margin-top: 1%; font-size: 15px" v-model="requestQueryAdd.queryText"
+              height="350px" width="97%" lang="sql" :theme="themeSelect" :options="{
                 tabSize: 4,
                 showPrintMargin: false,
-              }"
-            />
+              }" />
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-4/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Bağlı Komponent"
-              v-model="requestQueryAdd.componentId"
-            >
-              <vs-select-item
-                :value="compo.id"
-                :text="compo.caption"
-                v-for="compo in components"
-                :key="compo.id"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Bağlı Komponent"
+              v-model="requestQueryAdd.componentId">
+              <vs-select-item :value="compo.id" :text="compo.caption + ' - ' + compo.componentKey"
+                v-for="compo in components" :key="compo.id" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-1/12">
             <label>Lokalde Çalışsın</label>
-            <vs-checkbox
-              label="Lokalde Çalışsın"
-              v-model="requestQueryAdd.neredeCalissin"
-              style="width: 100% !important; margin-top: 10px"
-            >Lokalde Çalışsın</vs-checkbox>
+            <vs-checkbox label="Lokalde Çalışsın" v-model="requestQueryAdd.neredeCalissin"
+              style="width: 100% !important; margin-top: 10px">Lokalde Çalışsın</vs-checkbox>
           </div>
           <div class="vx-col w-full lg:w-7/12">
             <div class="vx-row">
               <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="warning"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full"
-                  style="padding:10px"
-                  @click="addFComKey"
-                  size="small"
-                >F_Company</vs-button>
+                <vs-button color="warning" icon="icon-print" icon-pack="feather" class="w-full" style="padding:10px"
+                  @click="addFComKey" size="small">F_Company</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12">
-                <vs-button
-                  color="primary"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  class="w-full"
-                  style="padding:10px"
-                  @click="addComKey"
-                  size="small"
-                >Şirket</vs-button>
+                <vs-button color="primary" icon="icon-print" icon-pack="feather" class="w-full" style="padding:10px"
+                  @click="addComKey" size="small">Şirket</vs-button>
               </div>
 
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addComYear"
-                  style="padding:10px"
-                  size="small"
-                >Şirket Yılı</vs-button>
+                <vs-button color="success" icon="icon-print" class="w-full" icon-pack="feather" @click="addComYear"
+                  style="padding:10px" size="small">Şirket Yılı</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addCode"
-                  style="padding:10px"
-                  size="small"
-                >CCode</vs-button>
+                <vs-button color="success" icon="icon-print" class="w-full" icon-pack="feather" @click="addCode"
+                  style="padding:10px" size="small">CCode</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addFCode"
-                  style="padding:10px"
-                  size="small"
-                >F_CCode</vs-button>
+                <vs-button color="success" icon="icon-print" class="w-full" icon-pack="feather" @click="addFCode"
+                  style="padding:10px" size="small">F_CCode</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  icon="icon-print"
-                  class="w-full"
-                  icon-pack="feather"
-                  @click="addPeriod"
-                  style="padding:10px"
-                  size="small"
-                >Period</vs-button>
+                <vs-button color="success" icon="icon-print" class="w-full" icon-pack="feather" @click="addPeriod"
+                  style="padding:10px" size="small">Period</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addFPeriod"
-                  style="padding:10px"
-                  size="small"
-                >F_Period</vs-button>
+                <vs-button color="success" class="w-full" icon="icon-print" icon-pack="feather" @click="addFPeriod"
+                  style="padding:10px" size="small">F_Period</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addOYear"
-                  style="padding:10px"
-                  size="small"
-                >O_Year</vs-button>
+                <vs-button color="success" class="w-full" icon="icon-print" icon-pack="feather" @click="addOYear"
+                  style="padding:10px" size="small">O_Year</vs-button>
               </div>
               <div class="vx-col w-full lg:w-1/12" style="height: 100%">
-                <vs-button
-                  color="success"
-                  class="w-full"
-                  icon="icon-print"
-                  icon-pack="feather"
-                  @click="addCName"
-                  style="padding:10px"
-                  size="small"
-                >C_Name</vs-button>
+                <vs-button color="success" class="w-full" icon="icon-print" icon-pack="feather" @click="addCName"
+                  style="padding:10px" size="small">C_Name</vs-button>
               </div>
             </div>
           </div>
@@ -500,12 +280,8 @@
         <!-- Sorgu satırı -->
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Sorgu Erişim Tipi"
-              v-model="requestQueryAdd.queryAccessType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="Sorgu Erişim Tipi"
+              v-model="requestQueryAdd.queryAccessType">
               <vs-select-item :value="0" text="GENEL" />
               <vs-select-item :value="1" text="MÜŞTERİ" />
               <vs-select-item :value="2" text="FİRMA" />
@@ -513,58 +289,26 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Müşteri"
-              v-model="requestQueryAdd.customerId"
-              v-if="requestQueryAdd.queryAccessType == 1"
-            >
-              <vs-select-item
-                :value="customer.id"
-                :text="customer.caption"
-                v-for="(customer, index) in customers"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Müşteri" v-model="requestQueryAdd.customerId"
+              v-if="requestQueryAdd.queryAccessType == 1">
+              <vs-select-item :value="customer.id" :text="customer.caption" v-for="(customer, index) in customers"
+                :key="index" />
             </vs-select>
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Firma"
-              v-model="requestQueryAdd.companyId"
-              v-if="requestQueryAdd.queryAccessType == 2"
-            >
-              <vs-select-item
-                :value="company.id"
-                :text="company.caption"
-                v-for="(company, index) in companys"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Firma" v-model="requestQueryAdd.companyId"
+              v-if="requestQueryAdd.queryAccessType == 2">
+              <vs-select-item :value="company.id" :text="company.caption" v-for="(company, index) in companys"
+                :key="index" />
             </vs-select>
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Kullanıcı"
-              v-model="requestQueryAdd.userId"
-              v-if="requestQueryAdd.queryAccessType == 3"
-            >
-              <vs-select-item
-                :value="user.id"
-                :text="user.firstName + ' ' + user.lastName"
-                v-for="(user, index) in users"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Kullanıcı" v-model="requestQueryAdd.userId"
+              v-if="requestQueryAdd.queryAccessType == 3">
+              <vs-select-item :value="user.id" :text="user.firstName + ' ' + user.lastName"
+                v-for="(user, index) in users" :key="index" />
             </vs-select>
           </div>
         </div>
         <div class="vx-row">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="ERP Tipi"
-              v-model="requestQueryAdd.erpType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="ERP Tipi" v-model="requestQueryAdd.erpType">
               <vs-select-item :value="0" text="DİNAMO ERP" />
               <vs-select-item :value="1" text="FREEDOM ERP" />
               <vs-select-item :value="2" text="AKINSOFT" />
@@ -573,12 +317,8 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Veritabanı Tipi"
-              v-model="requestQueryAdd.erpDbType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="Veritabanı Tipi"
+              v-model="requestQueryAdd.erpDbType">
               <vs-select-item :value="0" text="MSSQL" />
               <vs-select-item :value="1" text="ORACLE" />
               <vs-select-item :value="2" text="IBMDB2" />
@@ -599,95 +339,52 @@
           </div>
         </div>
 
-        <div class="vx-row">
+        <div style="position: fixed; bottom: 30px; right: 50px; z-index: 9999">
           <div class="vx-col w-full">
-            <vs-button
-              style="width: 100%; margin-top: 10px"
-              color="success"
-              type="border"
-              @click="addQuery()"
-            >Ekle</vs-button>
+            <vs-button style="width: 100%; margin-top: 10px" color="success" @click="addQuery()">Ekle</vs-button>
           </div>
         </div>
       </vs-popup>
       <vs-popup fullscreen class="holamundo" title="Sorgu Düzenle" :active.sync="detailsQueryPopup">
         <div class="vx-row w-full">
           <div class="vx-col lg:w-6/12">
-            <vs-input
-              label="Başlık"
-              placeholder="Başlık"
-              v-model="selectedQuery.caption"
-              name="email"
-              icon-no-border
-              class="w-full"
-              icon="icon icon-user"
-              icon-pack="feather"
-            />
+            <vs-input label="Başlık" placeholder="Başlık" v-model="selectedQuery.caption" name="email" icon-no-border
+              class="w-full" icon="icon icon-user" icon-pack="feather" />
           </div>
           <div class="vx-col lg:w-6/12">
-            <vs-input
-              label="Key"
-              placeholder="Key"
-              v-model="selectedQuery.queryKey"
-              name="email"
-              icon-no-border
-              class="w-full"
-              icon="icon icon-user"
-              icon-pack="feather"
-            />
+            <vs-input label="Key" placeholder="Key" v-model="selectedQuery.queryKey" name="email" icon-no-border
+              class="w-full" icon="icon icon-user" icon-pack="feather" />
           </div>
         </div>
         <div class="vx-row" margin-top="2%">
           <div class="vx-col w-full">
-            <AceEditor
-              style="margin-left: 10px; margin-top: 1%; font-size: 15px"
-              v-model="selectedQuery.queryText"
-              height="350px"
-              width="97%"
-              lang="sql"
-              :theme="themeSelect"
-              :options="{
+            <AceEditor style="margin-left: 10px; margin-top: 1%; font-size: 15px" v-model="selectedQuery.queryText"
+              height="350px" width="97%" lang="sql" :theme="themeSelect" :options="{
                 tabSize: 4,
                 showPrintMargin: false,
                 useWorker: true,
-              }"
-            />
+              }" />
           </div>
         </div>
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-8/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Bağlı Komponent"
-              v-model="selectedQuery.componentId"
-            >
-              <vs-select-item
-                :value="compo.id"
-                :text="compo.caption"
-                v-for="compo in components"
-                :key="compo.id"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Bağlı Komponent"
+              v-model="selectedQuery.componentId">
+              <vs-select-item :value="compo.id" :text="compo.caption + ' - ' + compo.componentKey"
+                v-for="compo in components" :key="compo.id" />
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <label>Lokalde Çalışsın</label>
-            <vs-checkbox
-              label="Lokalde Çalışsın"
-              v-model="selectedQuery.neredeCalissin"
-              style="width: 100% !important; margin-top: 10px"
-            >Lokalde Çalışsın</vs-checkbox>
+            <vs-checkbox label="Lokalde Çalışsın" v-model="selectedQuery.neredeCalissin"
+              style="width: 100% !important; margin-top: 10px">Lokalde Çalışsın</vs-checkbox>
           </div>
         </div>
         <!-- Sorgu satırı -->
         <div class="vx-row" style="margin-top: 10px">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Sorgu Erişim Tipi"
-              v-model="selectedQuery.queryAccessType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="Sorgu Erişim Tipi"
+              v-model="selectedQuery.queryAccessType">
               <vs-select-item :value="0" text="GENEL" />
               <vs-select-item :value="1" text="MÜŞTERİ" />
               <vs-select-item :value="2" text="FİRMA" />
@@ -695,58 +392,26 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Müşteri"
-              v-model="selectedQuery.customerId"
-              v-if="selectedQuery.queryAccessType == 1"
-            >
-              <vs-select-item
-                :value="customer.id"
-                :text="customer.caption"
-                v-for="(customer, index) in customers"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Müşteri" v-model="selectedQuery.customerId"
+              v-if="selectedQuery.queryAccessType == 1">
+              <vs-select-item :value="customer.id" :text="customer.caption" v-for="(customer, index) in customers"
+                :key="index" />
             </vs-select>
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Firma"
-              v-model="selectedQuery.companyId"
-              v-if="selectedQuery.queryAccessType == 2"
-            >
-              <vs-select-item
-                :value="company.id"
-                :text="company.caption"
-                v-for="(company, index) in companys"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Firma" v-model="selectedQuery.companyId"
+              v-if="selectedQuery.queryAccessType == 2">
+              <vs-select-item :value="company.id" :text="company.caption" v-for="(company, index) in companys"
+                :key="index" />
             </vs-select>
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Kullanıcı"
-              v-model="selectedQuery.userId"
-              v-if="selectedQuery.queryAccessType == 3"
-            >
-              <vs-select-item
-                :value="user.id"
-                :text="user.firstName + ' ' + user.lastName"
-                v-for="(user, index) in users"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Kullanıcı" v-model="selectedQuery.userId"
+              v-if="selectedQuery.queryAccessType == 3">
+              <vs-select-item :value="user.id" :text="user.firstName + ' ' + user.lastName"
+                v-for="(user, index) in users" :key="index" />
             </vs-select>
           </div>
         </div>
         <div class="vx-row">
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="ERP Tipi"
-              v-model="selectedQuery.erpType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="ERP Tipi" v-model="selectedQuery.erpType">
               <vs-select-item :value="0" text="DİNAMO ERP" />
               <vs-select-item :value="1" text="FREEDOM ERP" />
               <vs-select-item :value="2" text="AKINSOFT" />
@@ -755,12 +420,8 @@
             </vs-select>
           </div>
           <div class="vx-col w-full lg:w-6/12">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Veritabanı Tipi"
-              v-model="selectedQuery.erpDbType"
-            >
+            <vs-select autocomplete class="selectExample w-full" label="Veritabanı Tipi"
+              v-model="selectedQuery.erpDbType">
               <vs-select-item :value="0" text="MSSQL" />
               <vs-select-item :value="1" text="ORACLE" />
               <vs-select-item :value="2" text="IBMDB2" />
@@ -781,14 +442,9 @@
           </div>
         </div>
 
-        <div class="vx-row">
+        <div style="position: fixed; bottom: 30px; right: 50px; z-index: 9999">
           <div class="vx-col w-full">
-            <vs-button
-              style="width: 100%; margin-top: 10px"
-              color="success"
-              type="border"
-              @click="updateQuery()"
-            >Güncelle</vs-button>
+            <vs-button style="width: 100%; margin-top: 10px" color="success" @click="updateQuery()">Güncelle</vs-button>
           </div>
         </div>
       </vs-popup>
@@ -809,62 +465,30 @@
         </div>
       </vs-popup>
 
-      <vs-popup
-        class="holamundo"
-        fullscreen
-        height="auto"
-        title="Sorgu Düzelt"
-        :active.sync="copyPopup"
-      >
+      <vs-popup class="holamundo" fullscreen height="auto" title="Sorgu Düzelt" :active.sync="copyPopup">
         <div class="vx-row">
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-select
-              autocomplete
-              class="selectExample w-full"
-              label="Firma Seç"
-              v-model="copyComp"
-            >
-              <vs-select-item
-                :value="comp"
-                :text="comp.companyKey"
-                v-for="(comp, index) in companys"
-                :key="index"
-              />
+            <vs-select autocomplete class="selectExample w-full" label="Firma Seç" v-model="copyComp">
+              <vs-select-item :value="comp" :text="comp.companyKey" v-for="(comp, index) in companys" :key="index" />
             </vs-select>
           </div>
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button
-              class="w-full"
-              color="success"
-              style="margin-top:17px"
-              @click="queryTextEdit()"
-            >Düzelt</vs-button>
+            <vs-button class="w-full" color="success" style="margin-top:17px"
+              @click="queryTextEdit()">Düzelt</vs-button>
           </div>
 
           <div class="vx-col sm:w-1/3 w-full">
-            <vs-button
-              class="w-full"
-              color="danger"
-              style="margin-top:17px"
-              @click="sorguKopyala()"
-            >Kopyala</vs-button>
+            <vs-button class="w-full" color="danger" style="margin-top:17px" @click="sorguKopyala()">Kopyala</vs-button>
           </div>
         </div>
         <div class="vx-row">
           <div class="vx-col w-full">
-            <AceEditor
-              style="margin-left: 10px; margin-top: 20px; font-size: 15px"
-              v-model="copyQuery"
-              height="750px"
-              width="97%"
-              lang="sql"
-              :theme="themeSelect"
-              :options="{
+            <AceEditor style="margin-left: 10px; margin-top: 20px; font-size: 15px" v-model="copyQuery" height="750px"
+              width="97%" lang="sql" :theme="themeSelect" :options="{
                 tabSize: 4,
                 showPrintMargin: false,
                 useWorker: true,
-              }"
-            />
+              }" />
           </div>
         </div>
       </vs-popup>
@@ -1065,7 +689,6 @@ export default {
         this.copyQuery = this.copyQuery.replaceAll("{Company_OYear}", oyear);
       }
       if (this.copyQuery.includes("{CompName}")) {
-        console.log(this.copyComp);
         this.copyQuery = this.copyQuery.replaceAll(
           "{CompName}",
           this.copyComp.dbName
@@ -1148,6 +771,15 @@ export default {
         this.searchQueryModel.selectQueryCompany = null;
       }
 
+      this.tempQuerys = this.tempQuerys.map(q => {
+  return {
+    ...q,
+    componentText: q.component
+      ? `${q.component.caption} - ${q.component.componentKey}`
+      : ''
+  };
+});
+
       //SearchQueriesEkstra
     },
     async queryEdit(data) {
@@ -1160,6 +792,15 @@ export default {
       this.querys = await services.get("Query/GetQueries", this);
       this.tempQuerys = this.querys;
       //console.log(this.tempQuerys);
+
+      this.tempQuerys = this.querys.map(q => {
+  return {
+    ...q,
+    componentText: q.component
+      ? `${q.component.caption} - ${q.component.componentKey}`
+      : ''
+  };
+});
 
       setTimeout(() => {
         this.$vs.loading.close();
@@ -1257,11 +898,14 @@ export default {
     },
     async getData() {
       this.modules = await services.get("Module/GetModules", this);
+
       this.tempModules = this.modules;
       this.components = await services.get("Component/GetComponents", this);
+      console.log(this.components);
     },
     async getCustomers() {
       this.customers = await services.get("Customer/GetCustomers", this);
+
     },
     async updateQuery() {
       if (this.selectedQuery.queryAccessType == 0) {
@@ -1361,5 +1005,3 @@ export default {
   }
 };
 </script>
- 
- 
