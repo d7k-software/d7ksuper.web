@@ -9,9 +9,7 @@
       </div>
       <div class="timeline-info">
         <p class="font-semibold">{{ item.caption }}</p>
-        <span class="activity-desc">{{
-          item.description.substring(0, 100)
-        }}</span>
+        <span class="activity-desc"> {{ item.description.split('.')[0] + '.' }}</span>
       </div>
       <small class="text-grey activity-e-time">{{
         item.created | moment("DD.MM.YYYY hh:mm")
