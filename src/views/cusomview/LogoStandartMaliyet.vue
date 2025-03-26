@@ -2565,7 +2565,7 @@ export default {
         } else {
           rows[x].SONALIMCOST = rows[x].ORJ_SONALIMCOST;
         }
-        console.log(rows[x]);
+
         if (rows[x].TRUNITCOST > 0) {
           if (rows[x].TRCURR == this.selectedPrice) {
             rows[x].SONALIMCOST = rows[x].TRUNITCOST;
