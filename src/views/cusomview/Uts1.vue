@@ -89,18 +89,20 @@
           <div class="vx-row">
             <div class="vx-col w-full">
               <DxDataGrid
+                ref="dataGridStatu"
                 :data-source="dataSource"
                 :show-borders="true"
                 :remote-operations="false"
                 :column-min-width="50"
                 :show-row-lines="true"
                 :word-wrap-enabled="true"
-                :row-alternation-enabled="true"
+                :row-alternation-enabled="false"
                 :allow-column-reordering="false"
                 :allow-column-resizing="false"
                 :column-auto-width="true"
                 column-resizing-mode="widget"
                 height="55vh"
+                @row-prepared="onRowPrepared"
               >
                 <DxEditing
                   :allow-updating="false"
@@ -194,30 +196,30 @@
 
                 <template #KartTemplate="{ data }">
                   <div class="flex flex-wrap">
-                    <vx-tooltip text="Durdur">
-                      <vs-button
-                        style="margin-left: 5px"
-                        radius
-                        size="sm"
-                        color="danger"
-                        type="filled"
-                        icon-pack="feather"
-                        icon="icon-pause"
-                        @click="rowChangeStatu(data.data, 'DUR')"
-                      ></vs-button>
-                    </vx-tooltip>
-                    <vx-tooltip text="Başlat">
-                      <vs-button
-                        style="margin-left: 5px"
-                        radius
-                        size="sm"
-                        color="success"
-                        type="filled"
-                        icon-pack="feather"
-                        icon="icon-play"
-                        @click="rowChangeStatu(data.data, 'BASLA')"
-                      ></vs-button>
-                    </vx-tooltip>
+                    <vs-button
+                      :disabled="requestModel.DURUM == ''"
+                      v-if="
+                        data.data.SONDURUSRT == 'DS' ||
+                        data.data.SONDURUSRT == ''
+                      "
+                      class="w-full"
+                      style="padding: 5px; height: 40px"
+                      size="sm"
+                      color="danger"
+                      @click="rowChangeStatu(data.data, 'DURUSBASLA')"
+                      >Duruş Başlat
+                    </vs-button>
+
+                    <vs-button
+                      :disabled="requestModel.DURUM == ''"
+                      v-if="data.data.SONDURUSRT == 'DB'"
+                      style="padding: 5px; height: 40px"
+                      class="w-full"
+                      size="sm"
+                      color="success"
+                      @click="rowChangeStatu(data.data, 'DURUSSONLANDIR')"
+                      >Duruş Bitir
+                    </vs-button>
                   </div>
                 </template>
               </DxDataGrid>
@@ -329,6 +331,36 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      style="z-index: 50 !important"
+      class="holamundo"
+      title="Duruş Seçim"
+      :active.sync="durusPop"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full">
+          <label for="">Açıklama</label>
+          <vs-textarea height="120px" placeholder="" v-model="durusAciklama" />
+        </div>
+      </div>
+      <div class="vx-row mb-5">
+        <div class="vx-col w-full">
+          <div class="grid grid-cols-4 gap-2">
+            <div v-for="(item, index) in durusTipleri" :key="index">
+              <vs-button
+                style="height: 90px"
+                color="danger"
+                class="w-full"
+                @click="sendDurus(item)"
+              >
+                {{ item.AD }}
+              </vs-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -431,12 +463,20 @@ export default {
         MPSSAYI: 0,
         DURUM: "",
         STATU: "",
+        ALTID: 0,
+        VRDID: 0,
       },
 
       operatorPop: false,
+      //
+      durusTipleri: [],
+      durusPop: false,
+      durusAciklama: "",
+      durusSatir: null,
     };
   },
   created() {
+    this.duruslariGetir();
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
@@ -484,11 +524,10 @@ export default {
         });
         return;
       }
-
       if (this.requestModel.DURUM == "") {
         this.$vs.dialog({
           type: "confirm",
-          color: "Success",
+          color: "success",
           title: `İş Emri Başlat`,
           text: "İş Emirlerini Başlatmak İstediğinizden Emin misiniz ?",
           acceptText: "Başlat",
@@ -500,7 +539,7 @@ export default {
             this.requestModel.SAYAC = syc.toString();
 
             var req = {
-              queryKey: "UtsIsemriBaslat",
+              queryKey: "Uts1IsemriBaslat",
               args: [
                 {
                   key: "@SAYAC",
@@ -512,11 +551,11 @@ export default {
                 },
                 {
                   key: "@ILKISEMRI",
-                  value: satirlar[0].EVRAKNO.trim(),
+                  value: satirlar[0].EVRAKNO.toString().padStart(10, " "),
                 },
                 {
                   key: "@ILKISJOBNO",
-                  value: satirlar[0].JOBNO.trim(),
+                  value: satirlar[0].JOBNO.toString().padStart(16, " "),
                 },
                 {
                   key: "@TEZGAH",
@@ -554,6 +593,7 @@ export default {
               .then((response) => {
                 if (response.status == 200) {
                   this.requestModel.DURUM = "OB";
+                  this.getForStatus(this.requestModel.DURUM);
                   this.$vs.loading.close();
                 }
               })
@@ -658,62 +698,295 @@ export default {
       }
     },
 
-    async rowChangeStatu(item, statu) {
-      console.log(item);
-      if (statu == "DUR") {
-      } else if (statu == "BASLA") {
+    async sendDurus(item) {
+      if (item.ACIKLAMA == "VAR" && this.durusAciklama == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen açıklama girişi yapınız..!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
       }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Duruş Başlat`,
+        text: "Duruş Başlatmak İstediğinizden Emin misiniz ?",
+        acceptText: "Başlat",
+        cancelText: "İptal",
+        accept: async () => {
+          var req = {
+            queryKey: "Uts1DurusBaslat",
+            args: [
+              {
+                key: "@VARDIYAKOD",
+                value: this.requestModel.VARD,
+              },
+              {
+                key: "@MPSNO",
+                value: this.durusSatir.EVRAKNO,
+              },
+              {
+                key: "@JOBNO",
+                value: this.durusSatir.JOBNO,
+              },
+              {
+                key: "@TEZGAH",
+                value: this.requestModel.TEZGAHKOD,
+              },
+              {
+                key: "@OPERASYON",
+                value: "",
+              },
+              {
+                key: "@DURMASEBEBI",
+                value: item.KOD,
+              },
+              {
+                key: "@ALTID",
+                value: this.durusSatir.ALTID.toString(),
+              },
+              {
+                key: "@GROUPID",
+                value: this.durusSatir.GROUPID.toString(),
+              },
+              {
+                key: "@VRDID",
+                value: this.requestModel.VRDID.toString(),
+              },
+              {
+                key: "@DURUSACIKLAMA",
+                value: this.durusAciklama,
+              },
+              {
+                key: "@ERPUSER",
+                value: this.user.erpUserName,
+              },
+              {
+                key: "@OPERATORSAYISI",
+                value: this.requestModel.OPRTSAYI.toString(),
+              },
+              {
+                key: "@MPSSAYI",
+                value: this.requestModel.MPSSAYI.toString(),
+              },
+              {
+                key: "@OPERATORKOD",
+                value: this.requestModel.PERSKOD,
+              },
+            ],
+          };
+
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then((response) => {
+              if (response.status == 200) {
+                this.durusSatir.SONDURUSRT = "DB";
+                this.durusPop = false;
+                this.dataSource.reload();
+                this.$vs.loading.close();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+
+    async rowChangeStatu(item, statu) {
+      this.durusSatir = item;
+      if (statu == "DURUSBASLA") {
+        // Bu kısım tamam
+        this.dataGridStatu = "";
+        this.durusPop = true;
+        this.durusAciklama = "";
+      } else if (statu == "DURUSSONLANDIR") {
+        this.durusSatir.SONDURUSRT = "DS";
+      }
+      this.dataSource.reload();
     },
 
     // Sorgulama istekleri Altta
     async listele() {
-      this.$vs.loading();
-      var vardiyaBilgileri = await this.selectVardiya(this.barcodeCode);
-      if (vardiyaBilgileri.length > 0) {
-        this.requestModel.VARD = vardiyaBilgileri[0].KOD;
-        this.requestModel.VARDAD = vardiyaBilgileri[0].AD;
-      }
+      try {
+        this.$vs.loading();
+        var vardiyaBilgileri = await this.selectVardiya(this.barcodeCode);
+        if (vardiyaBilgileri.length > 0) {
+          this.requestModel.VARD = vardiyaBilgileri[0].KOD;
+          this.requestModel.VARDAD = vardiyaBilgileri[0].AD;
+        }
 
-      var personelBilgileri = await this.selectPersonel(this.barcodeCode);
-      if (personelBilgileri.length > 0) {
-        this.requestModel.PERSKOD = personelBilgileri[0].KOD;
-        this.requestModel.PERSAD = personelBilgileri[0].AD;
-      }
+        var personelBilgileri = await this.selectPersonel(this.barcodeCode);
+        if (personelBilgileri.length > 0) {
+          this.requestModel.PERSKOD = personelBilgileri[0].KOD;
+          this.requestModel.PERSAD = personelBilgileri[0].AD;
+        }
 
-      var tezgahBilgileri = await this.selectTezgah(this.barcodeCode);
-      if (tezgahBilgileri.length > 0) {
-        this.requestModel.TEZGAHKOD = tezgahBilgileri[0].KOD;
-        this.requestModel.TEZGAHAD = tezgahBilgileri[0].AD;
-      }
+        var tezgahBilgileri = await this.selectTezgah(this.barcodeCode);
+        var tezgahDurumu = await this.selectStatu(this.barcodeCode);
 
-      var mpsBilgileri = await this.selectMPS(this.barcodeCode);
-      if (mpsBilgileri.length > 0) {
-        if (this.requestModel.TEZGAHKOD != "") {
-          if (mpsBilgileri[0].ACIK_KAPALI == "K") {
+        if (tezgahBilgileri.length > 0) {
+          if (tezgahDurumu.length > 0) {
+            var tezgahAktifJob = await this.getRunWork(this.barcodeCode);
+            var tezgahSatirlar = await this.getWorkRows(this.barcodeCode);
+            await this.ekranTemizle();
+
+            if (tezgahAktifJob.length > 0) {
+              this.requestModel = {
+                SAYAC: tezgahAktifJob[0].GROUPID,
+                TEZGAHKOD: tezgahAktifJob[0].TEZGAH,
+                TEZGAHAD: tezgahAktifJob[0].TEZGAHAD,
+                PERSKOD: tezgahAktifJob[0].OPERATOR,
+                PERSAD: tezgahAktifJob[0].OPRTAD,
+                VARD: tezgahAktifJob[0].VARDIYA,
+                VARDAD: "",
+                OPRTSAYI: tezgahAktifJob[0].OPRTSAYI,
+                MPSSAYI: tezgahAktifJob[0].MPSSAYI,
+                DURUM: tezgahAktifJob[0].SONRT,
+                STATU: "",
+                ALTID: tezgahAktifJob[0].ALTID,
+                VRDID: tezgahAktifJob[0].VRDID,
+              };
+              if (tezgahSatirlar.length > 0) {
+                tezgahSatirlar.forEach((or) => {
+                  or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                  this.dataSource
+                    .store()
+                    .insert(or)
+                    .then(() => this.dataSource.reload());
+                });
+              }
+              this.getForStatus(this.requestModel.DURUM);
+
+              console.log("Evrak Bilgileri", this.requestModel);
+              console.log("Satır Bilgileri", this.dataSource.store()._array);
+              // Eğer Durum "VS" Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
+              if (this.requestModel.DURUM == "VS") {
+                this.requestModel.VARDIYA = "";
+                this.requestModel.VARD = "";
+                this.requestModel.PERSKOD = "";
+                this.requestModel.PERSAD = "";
+                this.requestModel.VRDID = 0;
+              }
+            }
+          } else {
+            this.requestModel.TEZGAHKOD = tezgahBilgileri[0].KOD;
+            this.requestModel.TEZGAHAD = tezgahBilgileri[0].AD;
+          }
+        }
+
+        // Burada bir üretim oluştururken satır ekleme mevcut aksi halde satır eklemeye durum herhangi bir şekilde dolu ise izin vermem
+        var mpsBilgileri = await this.selectMPS(this.barcodeCode);
+        if (mpsBilgileri.length > 0) {
+          if (this.requestModel.DURUM == "") {
+            if (this.requestModel.TEZGAHKOD != "") {
+              if (mpsBilgileri[0].ACIK_KAPALI == "K") {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: "Kapalı İş Emrini Okutamazsınız..!",
+                  color: "danger",
+                  position: "top-center",
+                });
+              } else {
+                var satirlar = this.dataSource.store()._array;
+
+                if (satirlar.length > 0) {
+                  var satir = satirlar.filter(
+                    (s) => s.EVRAKNO == this.barcodeCode
+                  );
+
+                  if (satir.length == 0) {
+                    await this.operasyonKontrol(
+                      this.barcodeCode,
+                      this.requestModel.TEZGAHKOD
+                    );
+                  } else {
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: "İş Emri Zaten Mevcut...!!",
+                      color: "danger",
+                      position: "top-center",
+                    });
+                  }
+                } else {
+                  await this.operasyonKontrol(
+                    this.barcodeCode,
+                    this.requestModel.TEZGAHKOD
+                  );
+                }
+              }
+            } else {
+              this.$vs.notify({
+                title: "Uyarı",
+                text: "Önce Tezgah Okutmanız Gerekiyor...!",
+                color: "danger",
+                position: "top-center",
+              });
+            }
+          } else {
             this.$vs.notify({
               title: "Hata",
-              text: "Kapalı İş Emrini Okutamazsınız..!",
+              text: "Sonradan İş Emri Ekleyemezsiniz..!",
               color: "danger",
               position: "top-center",
             });
-          } else {
-            await this.operasyonKontrol(
-              this.barcodeCode,
-              this.requestModel.TEZGAHKOD
-            );
           }
-        } else {
-          this.$vs.notify({
-            title: "Uyarı",
-            text: "Önce Tezgah Okutmanız Gerekiyor...!",
-            color: "danger",
-            position: "top-center",
-          });
         }
-      }
 
-      this.barcodeCode = "";
-      this.$vs.loading.close();
+        this.barcodeCode = "";
+        this.$vs.loading.close();
+      } catch (error) {
+        this.$vs.loading.close();
+        console.log(error);
+      }
+    },
+    async getWorkRows(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1CalisanMpslerGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async getRunWork(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1CalisanIsiGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async selectStatu(barcodeCode) {
+      this.kriterler1 = {
+        metin1: barcodeCode,
+        queryKey: "Uts1TezgahCalismaKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
     },
     async selectPersonel(barcodeCode) {
       this.kriterler1 = {
@@ -796,6 +1069,17 @@ export default {
           });
         });
     },
+    async duruslariGetir() {
+      this.kriterler1 = {
+        queryKey: "Uts1DurusListesi",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.durusTipleri = JSON.parse(response.data.data.dataJson);
+      console.log(this.durusTipleri);
+    },
     //
     async ekranTemizle() {
       this.dataSource = new DataSource({
@@ -816,6 +1100,8 @@ export default {
         MPSSAYI: 0,
         DURUM: "",
         STATU: "",
+        ALTID: 0,
+        VRDID: 0,
       };
     },
     async sayac() {
@@ -834,6 +1120,31 @@ export default {
           return "#db4747";
         default:
           return "#fff";
+      }
+    },
+    getForStatus(status) {
+      switch (status) {
+        case "OB":
+          return (this.requestModel.STATU = "Çalışma Devam Ediyor");
+        case "VB":
+          return (this.requestModel.STATU = "Çalışma Devam Ediyor");
+        case "VS":
+          return (this.requestModel.STATU = "Vardiya Bitti"); // mor çerçeve Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
+
+        default:
+          return (this.requestModel.STATU = ""); // Diğer durumlar için sınıf eklenmez
+      }
+    },
+    onRowPrepared(e) {
+      if (e.rowType === "data") {
+        // Örnek: status alanına göre renk belirleme
+        if (e.data.SONDURUSRT === "") {
+          e.rowElement.style.backgroundColor = "#d4edda";
+        } else if (e.data.SONDURUSRT === "DS") {
+          e.rowElement.style.backgroundColor = "#d4edda"; // Kırmızı
+        } else if (e.data.SONDURUSRT === "DB") {
+          e.rowElement.style.backgroundColor = "#f8d7da";
+        }
       }
     },
   },

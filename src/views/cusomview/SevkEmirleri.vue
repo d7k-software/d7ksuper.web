@@ -1015,91 +1015,108 @@ export default {
     },
 
     async kaydet() {
-      var say = this.detaySource
-        .store()
-        ._array.filter((x) => x.EDIT_SEVK_MIKTAR > 0);
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Sevk Emri`,
+        text: "Seçili satırlara sevk emri vermek istediğinizden eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var say = this.detaySource
+            .store()
+            ._array.filter((x) => x.EDIT_SEVK_MIKTAR > 0);
 
-      if (say.length > 0) {
-        var syc = await this.sayac();
-        syc = "SE" + syc;
-      } else {
-        return;
-      }
-      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
-      this.$vs.loading();
-      // bu kısımda satırda Sevk emri bakiye miktarı kalmadıysa altta kontrol yapıyorum
-      var kontrolStatu = "var";
-      var say = 0;
-      this.detaySource.store()._array.forEach(async (x) => {
-        if (x.EDIT_SEVK_MIKTAR > 0) {
-          var request = {
-            queryKey: "SevkEmriSiparisGir",
-            args: [
-              {
-                key: "@SAYAC",
-                value: syc.toString(),
-              },
-              {
-                key: "@ARTNO",
-                value: x.ARTNO.toString(),
-              },
-              {
-                key: "@MIKTAR",
-                value: x.EDIT_SEVK_MIKTAR.toString(),
-              },
-              {
-                key: "@CREATEDTARIH",
-                value: createDate,
-              },
-              {
-                key: "@OLUSTURAN",
-                value: this.olusturanEmail,
-              },
-            ],
-          };
-          this.$http
-            .post("v1/Dynamic/GetAllWithParams", request)
-            .then((response) => {
-              this.$vs.loading.close();
-              if (response.status == 200) {
-                say = say + 1;
-                x.SF_SEVKEMRIMIK = x.SF_SEVKEMRIMIK + x.EDIT_SEVK_MIKTAR;
-                x.SEVK_EMRI_BAKIYE_MIKTAR =
-                  x.SEVK_EMRI_BAKIYE_MIKTAR - x.EDIT_SEVK_MIKTAR;
-                x.EDIT_SEVK_MIKTAR = 0;
+          if (say.length > 0) {
+            var syc = await this.sayac();
+            syc = "SE" + syc;
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Sevk Emri verilecek satır bulunamadı..!",
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+          var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
+          this.$vs.loading();
+          // bu kısımda satırda Sevk emri bakiye miktarı kalmadıysa altta kontrol yapıyorum
+          var kontrolStatu = "var";
+          var say = 0;
+          this.detaySource.store()._array.forEach(async (x) => {
+            if (x.EDIT_SEVK_MIKTAR > 0) {
+              var request = {
+                queryKey: "SevkEmriSiparisGir",
+                args: [
+                  {
+                    key: "@SAYAC",
+                    value: syc.toString(),
+                  },
+                  {
+                    key: "@ARTNO",
+                    value: x.ARTNO.toString(),
+                  },
+                  {
+                    key: "@MIKTAR",
+                    value: x.EDIT_SEVK_MIKTAR.toString(),
+                  },
+                  {
+                    key: "@CREATEDTARIH",
+                    value: createDate,
+                  },
+                  {
+                    key: "@OLUSTURAN",
+                    value: this.olusturanEmail,
+                  },
+                ],
+              };
+              this.$http
+                .post("v1/Dynamic/GetAllWithParams", request)
+                .then((response) => {
+                  this.$vs.loading.close();
+                  if (response.status == 200) {
+                    this.detayPopup = false;
+                    say = say + 1;
+                    x.SF_SEVKEMRIMIK = x.SF_SEVKEMRIMIK + x.EDIT_SEVK_MIKTAR;
+                    x.SEVK_EMRI_BAKIYE_MIKTAR =
+                      x.SEVK_EMRI_BAKIYE_MIKTAR - x.EDIT_SEVK_MIKTAR;
+                    x.EDIT_SEVK_MIKTAR = 0;
 
-                if (x.SEVK_EMRI_BAKIYE_MIKTAR > 0) {
-                  kontrolStatu = "yok";
-                }
-                //sadece sonuncu satırda yola devam edicek
-                if (this.detaySource.store()._array.length == say) {
-                  if (kontrolStatu == "var") {
-                    var evrak = this.detaySource.store()._array[0].EVRAKNO;
-                    var kontrol = this.dataSource
-                      .store()
-                      ._array.filter((s) => evrak == s.EVRAKNO);
-                    if (kontrol.length > 0) {
-                      this.editTumunuKaydetStatuDegis(kontrol[0]);
+                    if (x.SEVK_EMRI_BAKIYE_MIKTAR > 0) {
+                      kontrolStatu = "yok";
+                    }
+                    //sadece sonuncu satırda yola devam edicek
+                    if (this.detaySource.store()._array.length == say) {
+                      if (kontrolStatu == "var") {
+                        var evrak = this.detaySource.store()._array[0].EVRAKNO;
+                        var kontrol = this.dataSource
+                          .store()
+                          ._array.filter((s) => evrak == s.EVRAKNO);
+                        if (kontrol.length > 0) {
+                          this.editTumunuKaydetStatuDegis(kontrol[0]);
+                        }
+                      }
                     }
                   }
-                }
-              }
-            })
-            .catch((error) => {
+                })
+                .catch((error) => {
+                  this.$vs.loading.close();
+                  this.$vs.notify({
+                    title: "Hata",
+                    text: error.response.data,
+                    color: "danger",
+                    position: "top-center",
+                  });
+                });
+            } else {
               this.$vs.loading.close();
-              this.$vs.notify({
-                title: "Hata",
-                text: error.response.data,
-                color: "danger",
-                position: "top-center",
-              });
-            });
-        } else {
+            }
+          });
+          this.aciklamaEkle(syc);
           this.$vs.loading.close();
-        }
+        },
       });
-      this.aciklamaEkle(syc);
-      this.$vs.loading.close();
     },
     async aciklamaEkle(syc) {
       var request = {
