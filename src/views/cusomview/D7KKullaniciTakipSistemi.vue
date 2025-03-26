@@ -183,17 +183,24 @@ export default {
       today.setHours(0, 0, 0, 0);
       return date > today;
     },
-    fetchFilterLog() {
-      // const [startDate, endDate] = this.date.split(",");
-
+    async fetchFilterLog() {
+      this.$vs.loading();
       const payload = {
         firstDate: this.date ? this.date[0] : null,
         secondDate: this.date ? this.date[1] : null,
         traceID: this.traceID || null,
         userID: this.selectedUser || null,
       };
-      this.$store.dispatch("kullaniciTakipStore/getFilteredLog", payload);
-    },
+
+      try {
+        await this.$store.dispatch("kullaniciTakipStore/getFilteredLog", payload);
+      } catch (error) {
+        console.error("Log çekme hatası:", error);
+      } finally {
+        this.$vs.loading.close();
+      }
+    }
+    ,
   },
 };
 </script>
