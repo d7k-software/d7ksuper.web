@@ -89,7 +89,6 @@
           <div class="vx-row">
             <div class="vx-col w-full">
               <DxDataGrid
-                ref="dataGridStatu"
                 :data-source="dataSource"
                 :show-borders="true"
                 :remote-operations="false"
@@ -195,7 +194,7 @@
                 ></DxColumn>
 
                 <template #KartTemplate="{ data }">
-                  <div class="flex flex-wrap">
+                  <div class="flex flex-wrap" v-if="requestModel.DURUM != 'VS'">
                     <vs-button
                       :disabled="requestModel.DURUM == ''"
                       v-if="
@@ -697,7 +696,102 @@ export default {
         return;
       }
     },
+    // VARDIYA BASLANGIC
+    async vardiyaBitir() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Vardiya Bitir`,
+        text: "Vardiya Bitirmek İstediğinizden Emin misiniz ?",
+        acceptText: "Bitir",
+        cancelText: "İptal",
+        accept: async () => {
+          var req = {
+            queryKey: "Uts1VardiyaBitir",
+            args: [
+              {
+                key: "@VARDIYAKOD",
+                value: this.requestModel.VARD,
+              },
+              {
+                key: "@MPSNO",
+                value: this.durusSatir.EVRAKNO,
+              },
+              {
+                key: "@JOBNO",
+                value: this.durusSatir.JOBNO,
+              },
+              {
+                key: "@TEZGAH",
+                value: this.requestModel.TEZGAHKOD,
+              },
+              {
+                key: "@OPERASYON",
+                value: "",
+              },
+              {
+                key: "@DURUSID",
+                value: this.durusSatir.DURUSID.toString(),
+              },
+              {
+                key: "@DURMASEBEBI",
+                value: this.durusSatir.DURMA_SEBEBI,
+              },
+              {
+                key: "@ALTID",
+                value: this.durusSatir.ALTID.toString(),
+              },
+              {
+                key: "@GROUPID",
+                value: this.durusSatir.GROUPID.toString(),
+              },
+              {
+                key: "@VRDID",
+                value: this.requestModel.VRDID.toString(),
+              },
+              {
+                key: "@ERPUSER",
+                value: this.user.erpUserName,
+              },
+              {
+                key: "@OPERATORSAYISI",
+                value: this.requestModel.OPRTSAYI.toString(),
+              },
+              {
+                key: "@MPSSAYI",
+                value: this.requestModel.MPSSAYI.toString(),
+              },
+              {
+                key: "@OPERATORKOD",
+                value: this.requestModel.PERSKOD,
+              },
+            ],
+          };
 
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then((response) => {
+              if (response.status == 200) {
+                var satir = JSON.parse(response.data.data.dataJson);
+
+                this.requestModel.DURUM = "VS";
+                this.$vs.loading.close();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    // VARDİYA BITIS
+    // DURUS BASLANGIC
     async sendDurus(item) {
       if (item.ACIKLAMA == "VAR" && this.durusAciklama == "") {
         this.$vs.notify({
@@ -783,6 +877,8 @@ export default {
             .post("v1/Dynamic/GetAllWithParams", req)
             .then((response) => {
               if (response.status == 200) {
+                var satir = JSON.parse(response.data.data.dataJson);
+                this.durusSatir.DURUSID = satir[0].DURUSID;
                 this.durusSatir.SONDURUSRT = "DB";
                 this.durusPop = false;
                 this.dataSource.reload();
@@ -801,19 +897,173 @@ export default {
         },
       });
     },
+    async sendDurusBitir() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Duruş Başlat`,
+        text: "Duruş Bitirmek İstediğinizden Emin misiniz ?",
+        acceptText: "Bitir",
+        cancelText: "İptal",
+        accept: async () => {
+          var req = {
+            queryKey: "Uts1DurusBitir",
+            args: [
+              {
+                key: "@VARDIYAKOD",
+                value: this.requestModel.VARD,
+              },
+              {
+                key: "@MPSNO",
+                value: this.durusSatir.EVRAKNO,
+              },
+              {
+                key: "@JOBNO",
+                value: this.durusSatir.JOBNO,
+              },
+              {
+                key: "@TEZGAH",
+                value: this.requestModel.TEZGAHKOD,
+              },
+              {
+                key: "@OPERASYON",
+                value: "",
+              },
+              {
+                key: "@DURUSID",
+                value: this.durusSatir.DURUSID.toString(),
+              },
+              {
+                key: "@DURMASEBEBI",
+                value: this.durusSatir.DURMA_SEBEBI,
+              },
+              {
+                key: "@ALTID",
+                value: this.durusSatir.ALTID.toString(),
+              },
+              {
+                key: "@GROUPID",
+                value: this.durusSatir.GROUPID.toString(),
+              },
+              {
+                key: "@VRDID",
+                value: this.requestModel.VRDID.toString(),
+              },
+              {
+                key: "@ERPUSER",
+                value: this.user.erpUserName,
+              },
+              {
+                key: "@OPERATORSAYISI",
+                value: this.requestModel.OPRTSAYI.toString(),
+              },
+              {
+                key: "@MPSSAYI",
+                value: this.requestModel.MPSSAYI.toString(),
+              },
+              {
+                key: "@OPERATORKOD",
+                value: this.requestModel.PERSKOD,
+              },
+            ],
+          };
 
+          this.$http
+            .post("v1/Dynamic/GetAllWithParams", req)
+            .then((response) => {
+              if (response.status == 200) {
+                var satir = JSON.parse(response.data.data.dataJson);
+                this.durusSatir.DURUSID = satir[0].DURUSID;
+                this.durusSatir.SONDURUSRT = "DS";
+                this.dataSource.reload();
+                this.$vs.loading.close();
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
+    },
+    // buraya gelip başlangıç mı bitiş mi onu ayırıyorum..
     async rowChangeStatu(item, statu) {
       this.durusSatir = item;
-      if (statu == "DURUSBASLA") {
-        // Bu kısım tamam
-        this.dataGridStatu = "";
-        this.durusPop = true;
-        this.durusAciklama = "";
-      } else if (statu == "DURUSSONLANDIR") {
-        this.durusSatir.SONDURUSRT = "DS";
-      }
-      this.dataSource.reload();
+      this.kriterler1 = {
+        metin1: item.EVRAKNO,
+        metin2: this.requestModel.TEZGAHKOD,
+        queryKey: "Uts1DurumOnKontrol",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+
+            // Burada kontrol ettim ve daha hiç kayıt yok yani durum hiç değişmemiş.
+            if (satirlar.length == 0) {
+              if (statu == "DURUSBASLA") {
+                this.durusAciklama = "";
+                this.durusPop = true;
+              } else if (statu == "DURUSSONLANDIR") {
+                this.sendDurusBitir();
+              }
+            } else {
+              var durumID = satirlar[0].SON_DURUM_ID;
+              if (durumID == item.DURUSID) {
+                if (statu == "DURUSBASLA") {
+                  this.durusAciklama = "";
+                  this.durusPop = true;
+                } else if (statu == "DURUSSONLANDIR") {
+                  this.sendDurusBitir();
+                }
+              } else {
+                this.$vs.notify({
+                  title: "Uyarı",
+                  text: "İş Emrinde Değişiklik Yapılmış Satırlar Güncelleniyor..!",
+                  color: "Warning",
+                  position: "top-center",
+                });
+                this.dataSource = new DataSource({
+                  store: new ArrayStore({
+                    data: null,
+                    key: "ID",
+                  }),
+                });
+                var tezgahSatirlar = await this.getWorkRows(
+                  this.requestModel.TEZGAHKOD
+                );
+                if (tezgahSatirlar.length > 0) {
+                  tezgahSatirlar.forEach((or) => {
+                    or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                    this.dataSource
+                      .store()
+                      .insert(or)
+                      .then(() => this.dataSource.reload());
+                  });
+                }
+                return;
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
+    // DURUS BITIS
 
     // Sorgulama istekleri Altta
     async listele() {
@@ -1078,7 +1328,6 @@ export default {
         this.kriterler1
       );
       this.durusTipleri = JSON.parse(response.data.data.dataJson);
-      console.log(this.durusTipleri);
     },
     //
     async ekranTemizle() {
@@ -1103,6 +1352,8 @@ export default {
         ALTID: 0,
         VRDID: 0,
       };
+      this.durusAciklama = "";
+      this.durusSatir = null;
     },
     async sayac() {
       var response = await this.$http.get(
@@ -1118,6 +1369,8 @@ export default {
           return "#3FCD7E";
         case "DB":
           return "#db4747";
+        case "VS":
+          return "#9A32CD";
         default:
           return "#fff";
       }
@@ -1141,10 +1394,14 @@ export default {
         if (e.data.SONDURUSRT === "") {
           e.rowElement.style.backgroundColor = "#d4edda";
         } else if (e.data.SONDURUSRT === "DS") {
-          e.rowElement.style.backgroundColor = "#d4edda"; // Kırmızı
+          e.rowElement.style.backgroundColor = "#69D99B"; // Kırmızı
         } else if (e.data.SONDURUSRT === "DB") {
           e.rowElement.style.backgroundColor = "#f8d7da";
         }
+      }
+
+      if (this.requestModel.DURUM == "VS") {
+        e.rowElement.style.backgroundColor = "#FFFFE1";
       }
     },
   },

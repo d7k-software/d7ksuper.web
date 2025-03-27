@@ -556,7 +556,11 @@
               :allow-deleting="false"
               mode="cell"
             />
-
+            <DxColumn
+              data-field="ARTNO"
+              caption="Artno"
+              :allow-editing="false"
+            />
             <DxColumn
               data-field="KOD"
               caption="Stok Kodu"
@@ -851,6 +855,7 @@ export default {
     },
     async addRowPalet() {
       var satirlar = this.paletSource.store()._array;
+
       var ekleSatir = this.pallets.filter(
         (s) => s.PALET == this.selectedRow.PALET
       );
@@ -866,6 +871,7 @@ export default {
             MIKTAR: satir.EDIT_MIKTAR,
             KOD: satir.KOD,
             KARTONS: "",
+            PALETNO: this.selectedRow.PALET,
           };
           ekleSatir.DATA.push(row);
           satir.PALET_MIKTAR = satir.PALET_MIKTAR + satir.EDIT_MIKTAR;
@@ -886,7 +892,9 @@ export default {
         });
         return;
       }
+
       this.paletEklePopup = true;
+
       this.paletSource.reload();
     },
     async paletSil(palet) {
@@ -1299,7 +1307,9 @@ export default {
             // satirlar içindeki KOD'lara göre PALET_MIKTAR hesapla ve rows içine yaz
             rows.forEach((row) => {
               row.PALET_MIKTAR = satirlar
-                .filter((satir) => satir.KOD === row.KOD) // KOD eşleşenleri al
+                .filter(
+                  (satir) => satir.KOD === row.KOD && satir.ARTNO === row.ARTNO
+                ) // KOD eşleşenleri al
                 .reduce((toplam, satir) => toplam + satir.MIKTAR, 0); // MIKTAR'ları topla
             });
           }
