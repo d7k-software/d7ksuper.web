@@ -67,10 +67,10 @@ async function startHub(hub) {
   if (hub) {
     try {
       await hub.start();
-      console.log(
-        "Connection established. Connection ID:",
-        hub.connection.connectionId
-      );
+      // console.log(
+      //   "Connection established. Connection ID:",
+      //   hub.connection.connectionId
+      // );
       return { connectionId: hub.connection.connectionId };
     } catch (error) {
       console.error("Error starting hub connection:", error);

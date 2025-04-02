@@ -5,58 +5,91 @@
       <!-- 1. sütun: 1 birim -->
       <div class="vx-col w-full md:w-2/12">
         <!-- Tezgah Seçimi - Tezgahlar -->
-        <div
-          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-          Tezgah
-        </div>
+
         <div class="vx-row w-full" style="margin-left: auto; margin-right: auto">
           <!-- vs-select yerleştirildi -->
-          <vs-select ref="tezgahSelect" :options="tezgahlar" autocomplete
+          <!-- <vs-select ref="tezgahSelect" :options="tezgahlar" autocomplete
             class="selectExample flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
             size="small" loading clearable v-model="TBL0.Tezgah" style="width: 100%" @change="TezgahSecimEvent">
             >
             <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in tezgahlar" />
-          </vs-select>
+          </vs-select> -->
+
+          <vx-input-group
+            class=" flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+            style="border-radius: 0 !important;">
+            <div
+              class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
+              style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
+              Tezgah
+            </div>
+            <template slot="prepend">
+              <div class="prepend-text flex items-end justify-center w-10">
+                <a href="#" @click="
+                  secimAc('Tezgah Seçim', 'Uts3TezgahKontrol', 'Tezgah', 'popup-sm')
+                  " class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+                  <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+                </a>
+              </div>
+            </template>
+            <vs-input placeholder="" v-model="TBL0.Tezgah" class="w-full" size="small" @keyup.enter="TezgahSecimEvent"
+              @blur="TezgahSecimEvent" />
+
+          </vx-input-group>
+
         </div>
       </div>
 
       <!-- 2. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12">
-        <!-- Vardiya Seçimi - Vardiyalar -->
-        <div
+      <div class="vx-col w-full md:w-2/12">
+        <vx-input-group
           class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-          Vardiya
-        </div>
-        <div class="vx-row w-full" style="margin-left: auto; margin-right: auto">
-          <vs-select ref="vardiyaSelect" :options="vardiyalar" autocomplete
-            class="selectExample flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-            size="small" loading clearable v-model="TBL0.Vardiya" style="width: 100%">
-            <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in vardiyalar" />
-          </vs-select>
-        </div>
+          style="border-radius: 0 !important;">
+          <div
+            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
+            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
+            Vardiya
+          </div>
+          <template slot="prepend">
+            <div class="prepend-text flex items-end justify-center w-10">
+              <a href="#" @click="secimAc('Vardiya Seçim', 'Uts3VardiyaKontrol', 'Vardiya', 'popup-sm')"
+                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+                <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+              </a>
+            </div>
+          </template>
+          <vs-input placeholder="" v-model="TBL0.Vardiya" class="w-full" size="small" @keyup.enter="VardiyaSecimEvent"
+            @blur="VardiyaSecimEvent" />
+        </vx-input-group>
+
       </div>
 
       <!-- 3. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12">
-        <!-- Operator Seçimi - Operatorler -->
-        <div
+      <div class="vx-col w-full md:w-2/12">
+        <vx-input-group
           class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-          Operator
-        </div>
-        <div class="vx-row w-full" style="margin-left: auto; margin-right: auto">
-          <vs-select ref="operatorSelect" :options="operatorler" autocomplete
-            class="selectExample flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-            size="small" loading clearable v-model="TBL0.Operator" style="width: 100%">
-            <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in operatorler" />
-          </vs-select>
-        </div>
+          style="border-radius: 0 !important;">
+          <div
+            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
+            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
+            Operatör
+          </div>
+          <template slot="prepend">
+            <div class="prepend-text flex items-end justify-center w-10">
+              <a href="#" @click="secimAc('Operatör Seçim', 'Uts3OperatorKontrol', 'Operator', 'popup-sm')"
+                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+                <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+              </a>
+            </div>
+          </template>
+          <vs-input placeholder="" v-model="TBL0.Operator" class="w-full" size="small" @keyup.enter="OperatorSecimEvent"
+            @blur="OperatorSecimEvent" />
+        </vx-input-group>
+
       </div>
 
       <!-- 4. sütun: 3 birim -->
-      <div class="vx-col w-full md:w-5/12"></div>
+      <div class="vx-col w-full md:w-3/12"></div>
 
       <!-- 5. sütun: 1 birim -->
       <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
@@ -155,7 +188,7 @@
       </div>
 
     </div>
-    <div class="vx-row w-full" :style="{
+    <div class="vx-row w-full mt-1" :style="{
       'background-color': selectedOption1 ? '#DFDBE5' : '#F8F8F8'
     }" style="margin-left: auto; margin-right: auto ;">
       <!-- 1. sütun: 1 birim -->
@@ -239,7 +272,7 @@
       </div>
     </div>
 
-    <div class="vx-row w-full" :style="{ 'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8' }"
+    <div class="vx-row w-full mt-1" :style="{ 'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8' }"
       style="margin-left: auto; margin-right: auto ;">
       <!-- 1. sütun: 1 birim -->
       <div class="vx-col w-full md:w-2/12 ">
@@ -321,16 +354,168 @@
         </div>
       </div>
     </div>
+
+    <div class="vx-row w-full mt-1"
+      style="height: 150px ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
+
+    </div>
+    <div class="vx-row w-full mt-1"
+      style="height: 50px ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
+
+    </div>
+
+    <div class="vx-row w-full mt-1"
+      style="height: auto ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
+
+      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+        <vs-button block @click="btnMpsBaslatBitir" color="#675DD8" class="w-full h-full px-1 py-1">
+          <div
+            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
+            Mps<br />Başlat / <br />Bitir
+          </div>
+        </vs-button>
+      </div>
+      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+        <vs-button block @click="btnUrunEtiketiAl" color="#675DD8" class="w-full h-full px-1 py-1">
+          <div
+            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
+            Ürün<br />Etiketi<br />Al
+          </div>
+        </vs-button>
+      </div>
+    </div>
+
+    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="popupKodAd"
+      style="z-index: 10 !important">
+      <div class="vx-row">
+        <div class="popup-grid-container">
+          <DxDataGrid ref="kodAdGrid" :key="dataSourceKodAdKey" :data-source="dataSourceKodAd" :allow-column-reordering="true"
+            :show-borders="true" :show-row-lines="true" :remote-operations="false" column-resizing-mode="widget"
+            :column-min-width="50">
+            <!-- Satır seçimi -->
+            <DxSelection mode="single" />
+            <DxFilterRow :visible="true" />
+
+            <!-- Sayfalama kapalı -->
+            <DxPaging :enabled="false" />
+
+            <!-- Arama paneli -->
+            <DxSearchPanel :visible="true" />
+
+            <!-- Kolonlar -->
+            <DxColumn data-field="ID" caption="KOD" />
+            <DxColumn data-field="AD" caption="AD" />
+
+          </DxDataGrid>
+        </div>
+        <div class="vx-col w-full p-3">
+          <vs-button style="width: 100%;" color="success" @click="popupSecim()">Seç</vs-button>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="popupDigerOp"
+      style="z-index: 9 !important">
+      <div class="vx-row" v-for="op in digerOperatorler" :key="op.kod">
+        <vx-input-group
+          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+          style="border-radius: 0 !important;">
+          <div
+            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
+            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
+            {{ op.label }}
+          </div>
+          <template slot="prepend">
+            <div class="prepend-text flex items-end justify-center w-10">
+              <a href="#" @click="secimAc(op.label + ' Seçim', 'Uts3OperatorKontrol', op.kod, 'popup-sm')"
+                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+                <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+              </a>
+            </div>
+          </template>
+          <vs-input placeholder="" v-model="TBL0[op.kod]" class="w-full" size="small"
+            @keyup.enter="() => checkOperatorValid(op.kod)" @blur="() => checkOperatorValid(op.kod)" />
+
+        </vx-input-group>
+      </div>
+    </vs-popup>
+
   </div>
 </template>
 
 <script>
 import notify from 'devextreme/ui/notify';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import {
+  DxDataGrid,
+  DxCheckBox,
+  DxPopup,
+  DxScrollView,
+  DxButton,
+  VueContext,
+  GrupPopup,
+  DxColumn,
+  DxExport,
+  DxSelection,
+  DxGroupPanel,
+  DxSearchPanel,
+  DxGrouping,
+  DxFilterRow,
+  DxLoadPanel,
+  DxMasterDetail,
+  DxColumnFixing,
+  DxStateStoring,
+  DxHeaderFilter,
+  DxFilterPanel,
+  DxColumnChooser,
+  DxPager,
+  DxPaging,
+  DxScrolling,
+} from "devextreme-vue/data-grid";
 export default {
+  props: ["comp"],
+  components: {
+    DxCheckBox,
+    DxPopup,
+    DxScrollView,
+    DxButton,
+    DxDataGrid,
+    VueContext,
+    GrupPopup,
+    DxColumn,
+    DxExport,
+    DxSelection,
+    DxGroupPanel,
+    DxSearchPanel,
+    DxGrouping,
+    DxFilterRow,
+    DxLoadPanel,
+    DxMasterDetail,
+    DxColumnFixing,
+    DxStateStoring,
+    DxHeaderFilter,
+    DxFilterPanel,
+    DxColumnChooser,
+    DxPager,
+    DxPaging,
+    DxScrolling,
+  },
   data() {
     return {
-      lastSelectedValue: null, // genel amaçlı kullanım
       kriterler1: {},
+      popupKodAd: false,
+      popupBaslik: "",
+      popupNerden: "",
+      popupBoyut: "popup-xl",
+      dataSourceKodAd: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
+      dataSourceKodAdKey: 0,
+      popupDigerOp: false,
       user: null,
       barcodeCode1: "",
       barcodeCode2: "",
@@ -342,7 +527,25 @@ export default {
         Tezgah: null,
         Vardiya: null,
         Operator: null,
+        OperatorYar: null,
+        OperatorKes1: null,
+        OperatorKes2: null,
+        OperatorKes3: null,
+        OperatorMon1: null,
+        OperatorMon2: null,
+        OperatorMon3: null,
       },
+      tumOperatorler: [],
+      digerOperatorler: [
+        { kod: 'OperatorYar', label: 'Yardımcı Operatör' },
+        { kod: 'OperatorKes1', label: 'Kesim Operatör 1' },
+        { kod: 'OperatorKes2', label: 'Kesim Operatör 2' },
+        { kod: 'OperatorKes3', label: 'Kesim Operatör 3' },
+        { kod: 'OperatorMon1', label: 'Montaj Operatör 1' },
+        { kod: 'OperatorMon2', label: 'Montaj Operatör 2' },
+        { kod: 'OperatorMon3', label: 'Montaj Operatör 3' },
+      ],
+
       TBL1: {
         MPSNO_1: "",
         KOD_1: "",
@@ -372,8 +575,7 @@ export default {
   created() {
     this.user = JSON.parse(localStorage.getItem("UserData"));
     this.getTezgahlar(this.user.erpUserName);
-    this.getVardiyalar(null);
-    this.getOperatorler(null);
+    //this.getTezgahlar("TERMO3");
   },
   mounted() { },
   methods: {
@@ -401,12 +603,22 @@ export default {
       };
     },
 
-    async TezgahSecimEvent(value) {
-      if (this.lastSelectedValue !== value) {
-        this.lastSelectedValue = value;
-        this.EkranVerileriniGetir(value);
+    async TezgahSecimEvent() {
+      if (this.TBL0.Tezgah === "" || this.TBL0.Tezgah === null) {
+        return;
       }
+      const value = this.TBL0.Tezgah;
+      this.EkranVerileriniGetir(value);
     },
+
+    async VardiyaSecimEvent() {
+      const value = this.TBL0.Vardiya;
+    },
+
+    async OperatorSecimEvent() {
+      const value = this.TBL0.Operator;
+    },
+
     async handleCheckboxClick(selectedValue) {
       if (selectedValue === 'option1') {
         this.selectedOption2 = null;
@@ -415,6 +627,10 @@ export default {
       }
     },
     async EkranVerileriniGetir(tezgah) {
+
+      if (tezgah === "" || tezgah === null) {
+        return;
+      }
       this.$vs.loading();
       this.clearTBL1();
       this.kriterler1 = {
@@ -428,7 +644,6 @@ export default {
           this.kriterler1
         );
         var result = JSON.parse(response.data.data.dataJson);
-        console.log(result);
         if (result.length > 0) {
 
           result.forEach(row => {
@@ -453,6 +668,7 @@ export default {
             color: "red",
             position: "top-center"
           });
+          this.TBL0.Tezgah = null;
         }
       } catch (error) {
         this.$vs.loading.close(); // Hata durumunda da loading kapanır.
@@ -477,6 +693,9 @@ export default {
 
     },
     async GetIsEmriTek(barkod, x) {
+      if (barkod === "") {
+        return;
+      }
       this.$vs.loading();
       this.kriterler1 = {
         metin1: barkod,
@@ -556,76 +775,185 @@ export default {
       console.log("Butona basıldı, btnKaydet metodu çalıştı!");
     },
     async btnDigerOperatorler() {
-      console.log("Butona basıldı, btnKaydet metodu çalıştı!");
+      this.popupBaslik = "Diğer Operatör Seçimleri";
+      this.popupBoyut = "popup-sm";
+      this.popupDigerOp = true;
+
+      if (this.tumOperatorler.length === 0) {
+        const kriter = { queryKey: "Uts3OperatorKontrol" };
+        const res = await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriter);
+        this.tumOperatorler = JSON.parse(res.data.data.dataJson).map(o => o.ID.trim());
+      }
+    },
+    checkOperatorValid(fieldName) {
+      const operatorKod = this.TBL0[fieldName];
+      if (operatorKod && !this.tumOperatorler.includes(operatorKod.trim())) {
+        this.$vs.notify({
+          title: "Hatalı Operatör",
+          text: `${fieldName} geçerli değil.`,
+          color: "warning",
+          position: "top-center"
+        });
+        this.TBL0[fieldName] = null;
+      }
     },
     async getTezgahlar(userName) {
-      if (!this.tezgahlar || !this.tezgahlar.length) {
-        this.kriterler1 = { queryKey: "Uts3TezgahKontrol" };
-        const response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        this.tezgahlar = JSON.parse(response.data.data.dataJson);
+
+      this.kriterler1 = { queryKey: "Uts3TezgahKontrol", metin1: userName };
+      const response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var tezgahlar = JSON.parse(response.data.data.dataJson);
+      const defaultTezgah = tezgahlar.find(
+        (t) => t.ID.trim() === userName.trim()
+      );
+      if (defaultTezgah) {
+        this.TBL0.Tezgah = defaultTezgah.ID;
+        this.EkranVerileriniGetir(this.TBL0.Tezgah);
       }
-      if (userName && this.tezgahlar && this.tezgahlar.length) {
-        const defaultTezgah = this.tezgahlar.find(
-          (t) => t.KOD.trim() === userName.trim()
-        );
-        if (defaultTezgah) {
-          this.TBL0.Tezgah = defaultTezgah.KOD;
+
+    },
+
+    async secimAc(baslik, queryKey, nerden, popupboyut) {
+      this.$vs.loading(); // 🔄 LOADING BAŞLAT
+
+      this.popupBaslik = baslik;
+      this.popupNerden = nerden;
+      this.popupBoyut = popupboyut;
+      this.popupKodAd = true;
+
+      this.dataSourceKodAd = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      this.dataSourceKodAdKey += 1;
+
+
+      this.kriterler1 = { queryKey: queryKey };
+
+      try {
+        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
+        const data = JSON.parse(response.data.data.dataJson);
+
+        if (data.length > 0) {
+          this.dataSourceKodAd = new DataSource({
+            store: new ArrayStore({
+              data: data,
+              key: "ID",
+            }),
+          });
+        } else {
+          this.popupKodAd = false;
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Veri bulunamadı.",
+            color: "warning",
+            position: "top-center",
+          });
         }
+      } catch (error) {
+        this.popupKodAd = false;
+        this.$vs.notify({
+          title: "Hata",
+          text: "API çağrısı sırasında bir hata oluştu.",
+          color: "red",
+          position: "top-center",
+        });
+        console.error(error);
+      } finally {
+        this.$vs.loading.close(); // ✅ LOADING DURDUR
+      }
+    }
+    ,
+
+    async popupSecim() {
+      const gridInstance = this.$refs.kodAdGrid.instance;
+      const selectedRows = gridInstance.getSelectedRowsData();
+
+      if (selectedRows.length > 0) {
+        const secilenSatir = selectedRows[0];
+        const secilenKod = secilenSatir.ID;
+
+        if (this.popupNerden && this.TBL0.hasOwnProperty(this.popupNerden)) {
+          this.TBL0[this.popupNerden] = secilenKod;
+
+          // Eğer metot varsa çalıştır (örn: Tezgah için TezgahSecimEvent)
+          const metotAdi = this.popupNerden + 'SecimEvent';
+          if (typeof this[metotAdi] === 'function') {
+            this[metotAdi]();
+          }
+        }
+        this.popupBaslik = "Diğer Operatör Seçimleri";
+        this.popupKodAd = false;
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Lütfen bir satır seçiniz.",
+          color: "warning",
+          position: "top-center"
+        });
       }
     },
 
-    async getVardiyalar(x) {
-      if (!this.vardiyalar || !this.vardiyalar.length) {
-        this.kriterler1 = { queryKey: "Uts3VardiyaKontrol" };
-        const response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        this.vardiyalar = JSON.parse(response.data.data.dataJson);
-      }
-      if (x && this.vardiyalar && this.vardiyalar.length) {
-        const defaultVardiya = this.vardiyalar.find(
-          (t) => t.KOD.trim() === x.trim()
-        );
-        if (defaultVardiya) {
-          this.TBL0.Vardiya = defaultVardiya.KOD;
-        }
-      }
+    async btnMpsBaslatBitir() {
+
     },
+    async btnUrunEtiketiAl() {
 
-
-
-    async getOperatorler(x) {
-      if (!this.operatorler || !this.operatorler.length) {
-        this.kriterler1 = { queryKey: "Uts3OperatorKontrol" };
-        const response = await this.$http.post(
-          "v1/Dynamic/GetQueryReplaceData",
-          this.kriterler1
-        );
-        this.operatorler = JSON.parse(response.data.data.dataJson);
-      }
-
-      if (x && this.operatorler && this.operatorler.length) {
-        const defaultOperator = this.operatorler.find(
-          (op) => op.KOD.trim() === x.trim()
-        );
-        if (defaultOperator) {
-          this.TBL0.Operator = defaultOperator.KOD;
-        }
-      }
     },
-
 
   },
 };
 </script>
 
-<style scoped>
+<style>
 .vx-col {
   margin: 0px;
   padding: 2px;
+}
+
+.popup-sm .vs-popup {
+  width: 400px !important;
+  height: 500px !important;
+}
+
+.popup-md .vs-popup {
+  width: 700px !important;
+  height: 600px !important;
+}
+
+.popup-lg .vs-popup {
+  width: 900px !important;
+  height: 700px !important;
+}
+
+.popup-xl .vs-popup {
+  width: 1200px !important;
+  height: 800px !important;
+}
+
+
+.popup-sm .popup-grid-container {
+  height: 380px !important;
+  overflow-y: auto !important;
+}
+
+.popup-md .popup-grid-container {
+  height: 480px !important;
+  overflow-y: auto !important;
+}
+
+.popup-lg .popup-grid-container {
+  height: 580px !important;
+  overflow-y: auto !important;
+}
+
+.popup-xl .popup-grid-container {
+  height: 680px !important;
+  overflow-y: auto !important;
 }
 </style>
