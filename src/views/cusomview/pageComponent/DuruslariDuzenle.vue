@@ -803,7 +803,6 @@ export default {
           }
         })
         .catch((error) => {
-          console.log(error);
           this.$vs.notify({
             title: "Hata",
             text: error.response.data,

@@ -67,17 +67,14 @@ async function startHub(hub) {
   if (hub) {
     try {
       await hub.start();
-      // console.log(
-      //   "Connection established. Connection ID:",
-      //   hub.connection.connectionId
-      // );
+
       return { connectionId: hub.connection.connectionId };
     } catch (error) {
-      console.error("Error starting hub connection:", error);
+      //  console.error("Error starting hub connection:", error);
       throw error;
     }
   } else {
-    console.error("Hub connection is not initialized.");
+    //  console.error("Hub connection is not initialized.");
   }
 }
 
@@ -86,11 +83,11 @@ async function stopHub(hub) {
     try {
       await hub.stop();
     } catch (error) {
-      console.error("Error starting hub connection:", error);
+      //  console.error("Error starting hub connection:", error);
       throw error;
     }
   } else {
-    console.error("Hub connection is not initialized.");
+    // console.error("Hub connection is not initialized.");
   }
 }
 

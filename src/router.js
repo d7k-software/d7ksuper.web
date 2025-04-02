@@ -557,8 +557,6 @@ if (newPath) {
 }
 
 router.afterEach(() => {
-  // Remove initial loading
-
   const appLoading = document.getElementById("loading-bg");
   if (appLoading) {
     appLoading.style.display = "none";
@@ -568,6 +566,8 @@ router.afterEach(() => {
 router.beforeEach(async (to, from, next) => {
   if (to.name != "m-stock") {
     var userToken = localStorage.getItem("UserToken");
+    var isAgent = localStorage.getItem("isAgent");
+
     if (newPath && to.name == "page-login") {
       next({ name: newPath.name });
     } else if (
@@ -588,8 +588,7 @@ router.beforeEach(async (to, from, next) => {
           next("/pages/login");
         }
       } else {
-        if (to.name === "customer_support") {
-          var isAgent = localStorage.getItem("isAgent");
+        if (to.name == "customer_support") {
           if (isAgent === "true") {
             next();
           } else {

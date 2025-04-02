@@ -232,7 +232,7 @@ export default {
         commit("listenMessage");
         dispatch("listenTicket");
       } catch (error) {
-        console.error(error);
+        //  console.error(error);
         if (state.count <= 5) {
           setTimeout(async () => {
             await dispatch("addUserToken", localStorage.getItem("UserToken"));
@@ -318,7 +318,7 @@ export default {
           commit("setOldMessages", response.data);
         })
         .catch((error) => {
-          console.error(error);
+          //  console.error(error);
         });
     },
     async resetState({ commit, dispatch }) {

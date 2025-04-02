@@ -4,20 +4,37 @@
       <div class="vx-row">
         <div class="vx-col lg:w-5/12"></div>
         <div class="vx-col lg:w-3/12">
-          <vs-select label="Firma" autocomplete class="w-full" v-model="selectedCustomer">
+          <vs-select
+            label="Firma"
+            autocomplete
+            class="w-full"
+            v-model="selectedCustomer"
+          >
             <vs-select-item
               :value="customer.companyKey"
-              :text="customer.customer.caption + ' - ' + customer.caption+' - DB: ' + customer.companyKey"
+              :text="
+                customer.customer.caption +
+                ' - ' +
+                customer.caption +
+                ' - DB: ' +
+                customer.companyKey
+              "
               v-for="(customer, index) in customers"
               :key="index"
             />
           </vs-select>
         </div>
         <div class="vx-col lg:w-3/12">
-          <vs-input label="Arama" class="w-full" v-model="searchInput"></vs-input>
+          <vs-input
+            label="Arama"
+            class="w-full"
+            v-model="searchInput"
+          ></vs-input>
         </div>
         <div class="vx-col lg:w-1/12" style="margin-top: 19px">
-          <vs-button color="success" class="w-full" @click="listele">Listele</vs-button>
+          <vs-button color="success" class="w-full" @click="listele"
+            >Listele</vs-button
+          >
         </div>
       </div>
       <!-- COL AREA -->
@@ -79,7 +96,10 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="50" />
           </DxDataGrid>
         </div>
@@ -101,7 +121,7 @@ import {
   DxFilterRow,
   DxFilterPanel,
   DxFilterBuilderPopup,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import axios from "axios";
 import services from "../../adminServices";
@@ -121,15 +141,15 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       kopyaText: "",
-      searchInput: ""
+      searchInput: "",
     };
   },
   metaInfo() {
     return {
-      title: "Home"
+      title: "Home",
     };
   },
   components: {
@@ -145,7 +165,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
-    notify
+    notify,
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -208,16 +228,16 @@ export default {
             {
               headers: {
                 Authorization: `Bearer ${token}`,
-                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-              }
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+              },
             }
           )
-          .then(response => {
+          .then((response) => {
             this.logs = response.data;
             this.$vs.loading.close();
           })
-          .catch(error => {
-            console.log(error);
+          .catch((error) => {
+            //  console.log(error);
           });
       } else {
         this.$vs.loading();
@@ -229,25 +249,25 @@ export default {
             {
               headers: {
                 Authorization: `Bearer ${token}`,
-                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-              }
+                ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+              },
             }
           )
-          .then(response => {
+          .then((response) => {
             this.logs = response.data;
             this.searchInput = "";
             this.$vs.loading.close();
           })
-          .catch(error => {
-            console.log(error);
+          .catch((error) => {
+            //  console.log(error);
           });
       }
     },
     async getCustomers() {
       this.customers = await services.get("Company/GetCompany", this);
       //console.log(this.customers);
-    }
-  }
+    },
+  },
 };
 </script>
 

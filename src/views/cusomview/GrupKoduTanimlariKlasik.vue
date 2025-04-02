@@ -10,7 +10,7 @@
                   color="success"
                   class="w-full"
                   size="small"
-                  style="height: 83px; padding:3px"
+                  style="height: 83px; padding: 3px"
                   @click="ekranTemizle()"
                 >
                   <feather-icon icon="PlusCircleIcon"></feather-icon>
@@ -22,7 +22,7 @@
                   color="warning"
                   class="w-full"
                   size="small"
-                  style="height: 83px; padding:3px"
+                  style="height: 83px; padding: 3px"
                   @click="addProduct()"
                 >
                   <feather-icon icon="PlusIcon"></feather-icon>
@@ -34,7 +34,7 @@
                   color="danger"
                   class="w-full"
                   size="small"
-                  style="height: 83px; padding:3px"
+                  style="height: 83px; padding: 3px"
                   @click="evrakOlustur()"
                 >
                   <feather-icon icon="SaveIcon"></feather-icon>
@@ -49,7 +49,10 @@
       <div class="vx-col w-full lg:w-8/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12">
-            <evraklari-Ac :evrakNo="GECOUSE.EVRAKNO" :module="'GECOUSE'"></evraklari-Ac>
+            <evraklari-Ac
+              :evrakNo="GECOUSE.EVRAKNO"
+              :module="'GECOUSE'"
+            ></evraklari-Ac>
           </div>
 
           <div class="vx-col w-full lg:w-9/12">
@@ -61,18 +64,18 @@
             />
           </div>
         </div>
-        <div class="vx-row" style="margin-top:-25px"></div>
+        <div class="vx-row" style="margin-top: -25px"></div>
       </div>
       <div class="vx-col w-full lg:w-1/12">
         <div class="vx-row">
           <div class="vx-col w-full lg:w-3/12"></div>
           <div class="vx-col w-full lg:w-9/12">
             <vs-button
-              :disabled="GECOUSE.EVRAKNO==''"
+              :disabled="GECOUSE.EVRAKNO == ''"
               color="danger"
               class="w-full"
               size="small"
-              style="height: 83px; padding:3px"
+              style="height: 83px; padding: 3px"
               @click="evrakSil()"
             >
               <feather-icon icon="TrashIcon"></feather-icon>
@@ -129,7 +132,10 @@
 
           <template #duzenleSatir="{ data }">
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
-              <vx-tooltip text="Satır Sil" style="margin-left: 5px; margin-right: 5px">
+              <vx-tooltip
+                text="Satır Sil"
+                style="margin-left: 5px; margin-right: 5px"
+              >
                 <vs-button
                   radius
                   size="small"
@@ -146,14 +152,25 @@
         </DxDataGrid>
       </div>
     </div>
-    <vs-popup class="holamundo" title="Ürün Ekle" height="auto" :active.sync="addPopup">
-      <div class="vx-row" style="height:300px">
+    <vs-popup
+      class="holamundo"
+      title="Ürün Ekle"
+      height="auto"
+      :active.sync="addPopup"
+    >
+      <div class="vx-row" style="height: 300px">
         <div class="vx-col w-full"></div>
       </div>
       <div class="vx-row">
         <div class="vx-col sm:w-1/2 w-full"></div>
         <div class="vx-col sm:w-1/2 w-full">
-          <vs-button class="w-full" color="danger" type="border" @click="addProductSend()">Ekle</vs-button>
+          <vs-button
+            class="w-full"
+            color="danger"
+            type="border"
+            @click="addProductSend()"
+            >Ekle</vs-button
+          >
         </div>
       </div>
     </vs-popup>
@@ -174,7 +191,7 @@ import {
   DxPager,
   DxPaging,
   DxEditing,
-  DxStateStoring
+  DxStateStoring,
 } from "devextreme-vue/data-grid";
 import DxDateBox from "devextreme-vue/date-box";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
@@ -214,7 +231,7 @@ export default {
     DatePicker,
     DxEditing,
     DxStateStoring,
-    evraklariAc
+    evraklariAc,
   },
   data() {
     return {
@@ -222,14 +239,14 @@ export default {
       bugun: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        day: new Date().getDay()
+        day: new Date().getDay(),
       },
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       grup3ler: null,
       aktifPopupBaslik: "",
@@ -248,52 +265,52 @@ export default {
       GECOUSE: {
         EVRAKNO: "",
         ACIKLAMA: "",
-        XLEN: 30 // Max 30 satırlarda kodda 30 karakteri aştırma
+        XLEN: 30, // Max 30 satırlarda kodda 30 karakteri aştırma
       },
 
       GECOUST: {
         KOD: "",
         AD: "",
-        AD_L2: ""
+        AD_L2: "",
       },
       oncekievrakno: "",
       columns: [
         {
           dataField: "ID",
           caption: "ID",
-          visible: false
+          visible: false,
         },
         {
           dataField: "KOD",
           caption: "Kod",
           alignment: "left",
           allowEditing: true,
-          width: 200
+          width: 200,
         },
         {
           dataField: "AD",
           caption: "Açıklama",
-          allowEditing: true
+          allowEditing: true,
         },
         {
           dataField: "AD_L2",
           caption: "Açıklama 2",
-          allowEditing: true
+          allowEditing: true,
         },
         {
           caption: "İşlemler",
           alignment: "left",
           allowEditing: false,
           cellTemplate: "duzenleSatir",
-          width: 160
-        }
-      ]
+          width: 160,
+        },
+      ],
     };
   },
   created() {
     this.initTable();
     var self = this;
-    emitter.on("EvragiYukleGECOUSE", function(evrakno) {
+    emitter.on("EvragiYukleGECOUSE", function (evrakno) {
       self.evrakYukle(evrakno);
     });
   },
@@ -319,9 +336,9 @@ export default {
       } catch (error) {}
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -337,7 +354,7 @@ export default {
       for (var i = 0; i < this.columns.length; i++) {
         if (this.columns[i].allowEditing != undefined) {
           var satir = state.columns.filter(
-            s => s.dataField == this.columns[i].dataField
+            (s) => s.dataField == this.columns[i].dataField
           );
 
           if (satir != null) {
@@ -346,7 +363,7 @@ export default {
         }
         if (this.columns[i].cssClass != undefined) {
           var satircss = state.columns.filter(
-            s => s.dataField == this.columns[i].dataField
+            (s) => s.dataField == this.columns[i].dataField
           );
 
           if (satircss != null) {
@@ -355,7 +372,7 @@ export default {
         }
         if (this.columns[i].alignment != undefined) {
           var satiraling = state.columns.filter(
-            s => s.dataField == this.columns[i].dataField
+            (s) => s.dataField == this.columns[i].dataField
           );
 
           if (satiraling != null) {
@@ -369,7 +386,7 @@ export default {
       var request = {
         userId: userId,
         componentKey: compKey,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -382,18 +399,18 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.kriterler1 = {
         metin1: evrakno,
-        queryKey: "GECOUSEEvrakGetir"
+        queryKey: "GECOUSEEvrakGetir",
       };
 
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(async response => {
+        .then(async (response) => {
           this.$vs.loading.close();
           if (response.status == 200) {
             var evrak = JSON.parse(response.data.data.dataJson);
@@ -404,38 +421,38 @@ export default {
 
             var kriterler1 = {
               metin1: evrak.EVRAKNO,
-              queryKey: "GECOUSTSatirlariGetir"
+              queryKey: "GECOUSTSatirlariGetir",
             };
             await this.$http
               .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
-              .then(resX => {
+              .then((resX) => {
                 var degerT = JSON.parse(resX.data.data.dataJson);
 
-                degerT.forEach(or => {
+                degerT.forEach((or) => {
                   this.dataSource
                     .store()
                     .insert(or)
                     .then(() => this.dataSource.reload());
                 });
               })
-              .catch(er => {
+              .catch((er) => {
                 this.$vs.loading.close();
                 this.$vs.notify({
                   title: "Hata",
                   text: er.response.data.Message,
                   color: "red",
-                  position: "top-center"
+                  position: "top-center",
                 });
               });
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.$vs.loading.close();
           this.$vs.notify({
             title: "Hata",
             text: error.response.data.Message,
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         });
     },
@@ -445,8 +462,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.GECOUSE.EVRAKNO = "";
@@ -461,7 +478,7 @@ export default {
         .insert({
           KOD: "",
           AD: "",
-          AD_L2: ""
+          AD_L2: "",
         })
         .then(() => this.dataSource.reload());
     },
@@ -478,26 +495,26 @@ export default {
         accept: async () => {
           var JsonParams = {
             ModulName: "GECO10",
-            DocNo: this.GECOUSE.EVRAKNO
+            DocNo: this.GECOUSE.EVRAKNO,
           };
           var jsonconvert = JSON.stringify(JsonParams);
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: jsonconvert,
-            MacroKey: "EvrakSil"
+            MacroKey: "EvrakSil",
           };
           this.$vs.loading();
           await this.$http
             .post("Com/RunMacroWithAuth", request)
-            .then(response0 => {
+            .then((response0) => {
               var response = JSON.parse(response0.data.data);
               if (response.result == true) {
                 this.$vs.notify({
                   title: "Başarılı",
                   text: "İşlem Başarılı.",
                   color: "success",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 this.ekranTemizle();
                 this.$vs.loading.close();
@@ -509,22 +526,22 @@ export default {
                     "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" +
                     response.message,
                   color: "danger",
-                  position: "top-center"
+                  position: "top-center",
                 });
                 return;
               }
             })
-            .catch(response => {
+            .catch((response) => {
               this.$vs.loading.close();
               this.$vs.notify({
                 title: "Hata",
                 text:
                   "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
                 color: "danger",
-                position: "top-center"
+                position: "top-center",
               });
             });
-        }
+        },
       });
     },
     //Satır Sil
@@ -542,12 +559,12 @@ export default {
           this.$vs.notify({
             color: "success",
             title: "Başarılı",
-            text: "Silme İşlemi Başarılı"
+            text: "Silme İşlemi Başarılı",
           });
           this.$vs.loading.close();
           this.dataSource.store().remove(satir.ID);
           this.dataSource.reload();
-        }
+        },
       });
     },
     //Kaydet
@@ -576,7 +593,7 @@ export default {
       var json = {
         EVRAKNO: this.GECOUSE.EVRAKNO,
         ACIKLAMA: this.GECOUSE.ACIKLAMA,
-        SATIRLAR: satirlar
+        SATIRLAR: satirlar,
       };
 
       var jsonconvert = JSON.stringify(json);
@@ -584,13 +601,13 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "GrupKoduTanimlariKlasik"
+        MacroKey: "GrupKoduTanimlariKlasik",
       };
 
       try {
         await this.$http
           .post("Com/RunMacroWithAuth", request)
-          .then(response => {
+          .then((response) => {
             if (response.status == 200) {
               if (response.data.succeeded == false) {
                 this.$vs.loading.close();
@@ -599,7 +616,7 @@ export default {
                   title: "Makro Hatası",
                   text: response.data.message,
                   acceptText: "Kapat",
-                  accept: null
+                  accept: null,
                 });
                 return;
               } else {
@@ -607,7 +624,7 @@ export default {
                 this.$vs.notify({
                   color: "success",
                   title: "Başarılı",
-                  text: "İşlem Başarılı"
+                  text: "İşlem Başarılı",
                 });
 
                 var cevap = JSON.parse(response.data.data);
@@ -615,14 +632,14 @@ export default {
                 this.evrakYukle(cevap.data);
               }
             } else {
-              console.log(response);
+              // console.log(response);
               // Api dönüş hatasına bakıcam
               this.$vs.loading.close();
               this.$vs.dialog({
                 color: "danger",
                 title: "Api Hatası",
                 text: response.data.message,
-                position: "top-center"
+                position: "top-center",
               });
             }
           });
@@ -631,17 +648,16 @@ export default {
         this.$vs.dialog({
           color: "danger",
           title: "Web Hatası",
-          text:
-            "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
+          text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
           acceptText: "Kapat",
-          accept: null
+          accept: null,
         });
       }
     },
 
     async parametreGetir() {
       this.kriterler1 = {
-        queryKey: "QVALSCParametreleriGetir"
+        queryKey: "QVALSCParametreleriGetir",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -675,11 +691,11 @@ export default {
     urunsearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "UrunkodAdSource"
+        queryKey: "UrunkodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.urunler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
@@ -693,20 +709,20 @@ export default {
     musterisearch(loading, search, vm) {
       this.kriterler1 = {
         metin1: search,
-        queryKey: "CarikodAdSource"
+        queryKey: "CarikodAdSource",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then(res => {
+        .then((res) => {
           vm.musteriler = JSON.parse(res.data.data.dataJson);
           loading(false);
         });
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style >
+<style>
 .ColumnsAutomatic {
   background-color: #ecf2ff !important;
 }

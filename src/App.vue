@@ -8,7 +8,7 @@
 ========================================================================================== -->
 
 <template>
-  <div id="app" :class="vueAppClasses" v-resize="onResize" style="z-index: 1;">
+  <div id="app" :class="vueAppClasses" v-resize="onResize" style="z-index: 1">
     <router-view @setAppClasses="setAppClasses" />
   </div>
 </template>
@@ -195,7 +195,7 @@ export default {
     }
     var customerJson = await this.$http.get("v1/User/GetUserInfo");
     this.customer = customerJson.data;
-    this.$store.commit("signalRStore/setCustomerDesc", this.customer)
+    this.$store.commit("signalRStore/setCustomerDesc", this.customer);
     if (this.$route.name == "finansHome") {
       this.paraBirimiGoster = true;
     } else {
@@ -227,8 +227,8 @@ export default {
 
             fetch(
               "https://iid.googleapis.com/iid/v1/" +
-              token +
-              "/rel/topics/general",
+                token +
+                "/rel/topics/general",
               {
                 method: "POST",
                 headers: new Headers({
@@ -239,20 +239,20 @@ export default {
             )
               .then((response) => {
                 if (response.status < 200 || response.status >= 400) {
-                  throw (
-                    "Error subscribing to topic: " +
-                    response.status +
-                    " - " +
-                    response.text()
-                  );
+                  // throw (
+                  //   "Error subscribing to topic: " +
+                  //   response.status +
+                  //   " - " +
+                  //   response.text()
+                  // );
                 }
               })
               .catch((error) => {
-                console.error(error);
+                // console.error(error);
               });
           })
           .catch((err) => {
-            console.log("Error", err);
+            // console.log("Error", err);
           });
       });
 

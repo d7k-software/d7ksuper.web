@@ -40,7 +40,7 @@ export default {
   actions: {
     async tabFind({ state }, compKey) {
       return new Promise(async (resolve, reject) => {
-        console.log(state.tabs);
+        //  console.log(state.tabs);
         var tabIndex = state.tabs.findIndex(
           (s) => s.tabId.slice(0, -1) == compKey
         );

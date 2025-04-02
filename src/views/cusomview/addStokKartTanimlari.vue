@@ -892,7 +892,7 @@ export default {
 
   methods: {
     async load() {
-      console.log(this.dataSource);
+      //   console.log(this.dataSource);
     },
     getImageUrl(imagePath) {
       const timestamp = new Date().getTime(); // Zaman damgası

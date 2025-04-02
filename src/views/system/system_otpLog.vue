@@ -9,8 +9,8 @@
             :data-source="logs"
             :remote-operations="false"
             :allow-column-reordering="true"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-resizing="true"
             :row-alternation-enabled="true"
             :show-borders="true"
@@ -98,7 +98,7 @@ export default {
           this.$vs.loading.close();
         })
         .catch((error) => {
-          console.log(error);
+          //  console.log(error);
         });
     },
   },

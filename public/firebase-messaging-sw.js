@@ -9,7 +9,7 @@ try {
     storageBucket: "d7ksuper-panel-72a90.appspot.com",
     messagingSenderId: "932344439468",
     appId: "1:932344439468:web:f933b3034a5de541aa3509",
-    measurementId: "G-VTWBPXBJWS"
+    measurementId: "G-VTWBPXBJWS",
   });
   const messaging = firebase.messaging();
 
@@ -22,10 +22,10 @@ try {
       actions: [{ action: "open_url", title: "Panele Gir" }],
       onclick: new (function () {
         window.location = "https://google.com";
-      })()
+      })(),
     };
     return self.registration.showNotification(title, options);
   });
 } catch (error) {
-  console.log(error);
+  // console.log(error);
 }

@@ -3,25 +3,37 @@
     <vx-card class="mt-base">
       <div class="vx-row">
         <div class="vx-col lg:w-1/12">
-          <datepicker v-model="Tarihi" :format="format" monday-first weekStart="0"></datepicker>
+          <datepicker
+            v-model="Tarihi"
+            :format="format"
+            monday-first
+            weekStart="0"
+          ></datepicker>
         </div>
         <div class="vx-col lg:w-2/12">
-          <vs-button
-            class="w-full"
-            color="danger"
-            @click="getMenuCompany()"
-          >Firma Bazlı Menü Kullanım</vs-button>
+          <vs-button class="w-full" color="danger" @click="getMenuCompany()"
+            >Firma Bazlı Menü Kullanım</vs-button
+          >
         </div>
         <div class="vx-col lg:w-2/12">
-          <vs-button class="w-full" color="warning" @click="getMenu()">Menü Bazlı Kullanım</vs-button>
+          <vs-button class="w-full" color="warning" @click="getMenu()"
+            >Menü Bazlı Kullanım</vs-button
+          >
         </div>
         <div class="vx-col lg:w-2/12"></div>
 
         <div class="vx-col lg:w-1/12">
-          <datepicker v-model="baslangicTarihi" :format="format" monday-first weekStart="0"></datepicker>
+          <datepicker
+            v-model="baslangicTarihi"
+            :format="format"
+            monday-first
+            weekStart="0"
+          ></datepicker>
         </div>
         <div class="vx-col lg:w-2/12">
-          <vs-button class="w-full" color="success" @click="getData()">Tarih Bazlı Listele</vs-button>
+          <vs-button class="w-full" color="success" @click="getData()"
+            >Tarih Bazlı Listele</vs-button
+          >
         </div>
         <div class="vx-col lg:w-2/12">
           <vs-button class="w-full" @click="getList()">Tümünü Getir</vs-button>
@@ -45,7 +57,13 @@
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
-            <DxColumn data-field="id" caption="Id" align="center" :width="50" :visible="false" />
+            <DxColumn
+              data-field="id"
+              caption="Id"
+              align="center"
+              :width="50"
+              :visible="false"
+            />
             <DxColumn data-field="musteri" caption="Müşteri" :width="200" />
             <DxColumn data-field="firma" caption="Firma" :width="200" />
 
@@ -65,7 +83,10 @@
             <DxGroupPanel :visible="true" />
             <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
             <DxGrouping :auto-expand-all="true" />
-            <DxPager :allowed-page-sizes="pageSizes" :show-page-size-selector="true" />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
             <DxPaging :page-size="100" />
           </DxDataGrid>
         </div>
@@ -90,7 +111,7 @@ import {
   DxFilterPanel,
   DxFilterBuilderPopup,
   DxScrolling,
-  DxExport
+  DxExport,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import moment from "moment";
@@ -120,7 +141,7 @@ export default {
     axios,
     moment,
     Datepicker,
-    DxExport
+    DxExport,
   },
   data() {
     return {
@@ -132,21 +153,21 @@ export default {
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       pageSizes: [50, 100, 200, 500],
       filterBuilderPopupPosition: {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
-      }
+        offset: { y: 10 },
+      },
     };
   },
   metaInfo() {
     return {
-      title: "Sorgu İşlemleri"
+      title: "Sorgu İşlemleri",
     };
   },
   methods: {
@@ -154,8 +175,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       var date = moment(this.baslangicTarihi).format("YYYY/MM/DD");
 
@@ -164,10 +185,10 @@ export default {
         .post(
           "https://dev-api.d7ksuper.com/api/Hareket/TimeList?oncesi=" + datetime
         )
-        .then(response => {
+        .then((response) => {
           var satirlar = response.data;
           // console.log(satirlar);
-          satirlar.forEach(or => {
+          satirlar.forEach((or) => {
             this.dataSource
               .store()
               .insert(or)
@@ -176,23 +197,23 @@ export default {
 
           this.$vs.loading.close();
         })
-        .catch(error => {
-          console.log(error);
+        .catch((error) => {
+          // console.log(error);
         });
     },
     async getList() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       axios
         .get("https://dev-api.d7ksuper.com/api/Hareket")
-        .then(response => {
+        .then((response) => {
           var satirlar = response.data;
-          satirlar.forEach(or => {
+          satirlar.forEach((or) => {
             this.dataSource
               .store()
               .insert(or)
@@ -201,25 +222,25 @@ export default {
 
           this.$vs.loading.close();
         })
-        .catch(error => {
-          console.log(error);
+        .catch((error) => {
+          //  console.log(error);
         });
     },
     async getMenu() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       axios
         .get(
           " https://dev-api.d7ksuper.com/api/Hareket/MenuBazliEnCokKullanilan?platform=Hepsi&size=9999"
         )
-        .then(response => {
+        .then((response) => {
           var satirlar = response.data;
-          satirlar.forEach(or => {
+          satirlar.forEach((or) => {
             this.dataSource
               .store()
               .insert(or)
@@ -228,16 +249,16 @@ export default {
 
           this.$vs.loading.close();
         })
-        .catch(error => {
-          console.log(error);
+        .catch((error) => {
+          //  console.log(error);
         });
     },
     async getMenuCompany() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       var date = moment(this.Tarihi).format("YYYY/MM/DD");
       var datetime = date + "T00:00:00.000Z";
@@ -246,9 +267,9 @@ export default {
           " https://dev-api.d7ksuper.com/api/Hareket/FirmaMenuBazliEnCokKullanilan?oncesi=" +
             datetime
         )
-        .then(response => {
+        .then((response) => {
           var satirlar = response.data;
-          satirlar.forEach(or => {
+          satirlar.forEach((or) => {
             this.dataSource
               .store()
               .insert(or)
@@ -257,17 +278,15 @@ export default {
 
           this.$vs.loading.close();
         })
-        .catch(error => {
-          console.log(error);
+        .catch((error) => {
+          //  console.log(error);
         });
-    }
+    },
   },
 
-  mounted() {}
+  mounted() {},
 };
 </script>
 <style lang="scss">
 @import "@/assets/scss/vuexy/components/vxTimeline.scss";
 </style>
- 
- 

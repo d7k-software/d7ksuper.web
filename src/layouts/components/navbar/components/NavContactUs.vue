@@ -1,7 +1,12 @@
 <template>
   <!-- NOTIFICATIONS -->
   <vx-tooltip text="Bize Ulaşın" position="bottom">
-    <feather-icon icon="MailIcon" class="cursor-pointer mt-1 sm:mr-6 mr-2" badge="" @click="contactUsPage" />
+    <feather-icon
+      icon="MailIcon"
+      class="cursor-pointer mt-1 sm:mr-6 mr-2"
+      badge=""
+      @click="contactUsPage"
+    />
   </vx-tooltip>
 </template>
 
@@ -128,7 +133,7 @@ export default {
         })
         .catch((error) => {
           this.errorMessage = error.message;
-          console.error("There was an error!", error);
+          //  console.error("There was an error!", error);
           this.$vs.loading.close();
         });
     },

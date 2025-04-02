@@ -47,7 +47,7 @@ export default {
           commit("setPlatform", response.data.data);
         })
         .catch((error) => {
-          console.error("There was an error!", error);
+          // console.error("There was an error!", error);
         });
     },
   },

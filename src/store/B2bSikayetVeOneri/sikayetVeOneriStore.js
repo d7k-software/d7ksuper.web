@@ -29,7 +29,7 @@ export default {
           commit("setSuggestion", JSON.parse(response.data.data.dataJson));
         })
         .catch((error) => {
-          console.error("Error fetching data:", error);
+          // console.error("Error fetching data:", error);
         });
     },
     async fetchComplaint({ commit }) {
@@ -43,7 +43,7 @@ export default {
           commit("setComplaint", JSON.parse(response.data.data.dataJson));
         })
         .catch((error) => {
-          console.error("Error fetching data:", error);
+          // console.error("Error fetching data:", error);
         });
     },
     async updateDoc({}, payload) {

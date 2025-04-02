@@ -213,7 +213,7 @@ navigator.serviceWorker
     messaging.useServiceWorker(register);
   })
   .catch((err) => {
-    console.log(err);
+    // console.log(err);
   });
 Vue.config.productionTip = true;
 

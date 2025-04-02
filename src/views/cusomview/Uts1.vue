@@ -509,8 +509,13 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    //
+
     // Aktivite Methodları
     async isEmriBaslatBitir() {
+      if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
+        return;
+      }
       if (this.requestModel.OPRTSAYI == 0) {
         this.operatorPop = true;
         return;
@@ -553,7 +558,103 @@ export default {
         });
         return;
       }
-      if (this.requestModel.DURUM == "") {
+
+      var satirlar = this.dataSource.store()._array;
+      var durusKontrol = satirlar.filter((x) => x.SONDURUSRT == "DB");
+      if (durusKontrol.length > 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Önce duruşları bitirmelisiniz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+
+      // iş emri bitirebilme durumuna göre if koyulacak ??
+
+      var tezgahAktifJob = await this.getRunWork(this.requestModel.TEZGAHKOD);
+      if (tezgahAktifJob.length > 0) {
+        this.$vs.dialog({
+          type: "confirm",
+          color: "danger",
+          title: `İş Emri Bitir`,
+          text: "İş Emirlerini Bitirmek İstediğinizden Emin misiniz ?",
+          acceptText: "Bitir",
+          cancelText: "İptal",
+          accept: async () => {
+            this.$vs.loading();
+            var req = {
+              queryKey: "Uts1IsEmriBitir",
+              args: [
+                {
+                  key: "@ALTID",
+                  value: this.requestModel.ALTID.toString(),
+                },
+                {
+                  key: "@VRDID",
+                  value: this.requestModel.VRDID.toString(),
+                },
+                {
+                  key: "@TEZGAH",
+                  value: this.requestModel.TEZGAHKOD,
+                },
+                {
+                  key: "@VARDIYAKOD",
+                  value: this.requestModel.VARD,
+                },
+                {
+                  key: "@OPERATORKOD",
+                  value: this.requestModel.PERSKOD,
+                },
+                {
+                  key: "@OPERATORSAYISI",
+                  value: this.requestModel.OPRTSAYI.toString(),
+                },
+
+                {
+                  key: "@MPSNO",
+                  value: satirlar[0].EVRAKNO,
+                },
+                {
+                  key: "@JOBNO",
+                  value: satirlar[0].JOBNO,
+                },
+                {
+                  key: "@ERPUSER",
+                  value: this.user.erpUserName,
+                },
+                {
+                  key: "@MPSSAYI",
+                  value: this.requestModel.MPSSAYI.toString(),
+                },
+                {
+                  key: "@GROUPID",
+                  value: this.requestModel.SAYAC.toString(),
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", req)
+              .then(async (response) => {
+                if (response.status == 200) {
+                  await this.ekranTemizle();
+                  this.$vs.loading.close();
+                }
+              })
+              .catch((error) => {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+              });
+          },
+        });
+      } else {
         this.$vs.dialog({
           type: "confirm",
           color: "success",
@@ -1627,6 +1728,7 @@ export default {
       this.durusTipleri = JSON.parse(response.data.data.dataJson);
     },
     //
+
     async ekranTemizle() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1636,6 +1738,7 @@ export default {
       });
       this.barcodeCode = "";
       this.requestModel = {
+        SAYAC: "",
         TEZGAHKOD: "",
         TEZGAHAD: "",
         PERSKOD: "",
@@ -1669,6 +1772,8 @@ export default {
           return "#db4747";
         case "VS":
           return "#9A32CD";
+        case "VB":
+          return "#3FCD7E";
         default:
           return "#fff";
       }

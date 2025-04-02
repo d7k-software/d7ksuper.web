@@ -46,7 +46,7 @@ export default {
           commit("setRatingQuestions", response.data);
         })
         .catch((error) => {
-          console.error(error);
+          //  console.error(error);
         });
     },
     async fetchRating({ commit, state }, payload) {
@@ -61,7 +61,7 @@ export default {
           commit("setRateId", response.data.id);
         })
         .catch((error) => {
-          console.error(error);
+          //  console.error(error);
         });
     },
     async addQuestion({ state, getters }, payload) {

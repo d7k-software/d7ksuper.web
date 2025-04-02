@@ -186,7 +186,7 @@ export default {
           dispatch("getData");
         })
         .catch((error) => {
-          console.error(error);
+          // console.error(error);
         });
     },
     async getData({ state, commit }) {
@@ -197,7 +197,7 @@ export default {
             commit("setIdName", response.data);
           })
           .catch((error) => {
-            console.error(error);
+            //  console.error(error);
           });
       }
     },

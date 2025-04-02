@@ -326,7 +326,6 @@ export default {
         )
         .then((response) => {
           var satirlar = response.data;
-          console.log(satirlar);
 
           satirlar.forEach((or) => {
             if (or.refnuM01 == this.selectedYears) {
@@ -445,7 +444,6 @@ export default {
         });
     },
     async degerSil(satir) {
-      console.log(satir);
       this.$vs.dialog({
         type: "confirm",
         color: "danger",

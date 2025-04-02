@@ -1514,10 +1514,10 @@ export default {
     },
     async popupUrunGoster() {
       var satirlar = this.selectedRows;
-      console.log(this.selectedRows);
+      //   console.log(this.selectedRows);
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-        console.log(or);
+        // console.log(or);
         if (or.ORT_GUN == 0) {
           or.ORT_GUN = 3;
         }
@@ -1536,7 +1536,7 @@ export default {
           ORT_GUN: or.ORT_GUN,
         });
       }
-      console.log(this.dataSource.store()._array);
+      // console.log(this.dataSource.store()._array);
       this.dataSource.reload();
       this.selectedRows = [];
       this.popupAdd = false;

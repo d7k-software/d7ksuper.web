@@ -8,8 +8,8 @@
           <DxDataGrid
             :data-source="logs"
             :remote-operations="false"
-          column-resizing-mode="widget"
-          :column-min-width="50"
+            column-resizing-mode="widget"
+            :column-min-width="50"
             :allow-column-reordering="true"
             :allow-column-resizing="true"
             :row-alternation-enabled="true"
@@ -111,7 +111,7 @@ export default {
           this.$vs.loading.close();
         })
         .catch((error) => {
-          console.log(error);
+          //  console.log(error);
         });
     },
   },
