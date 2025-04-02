@@ -1917,7 +1917,6 @@ export default {
           this.$http
             .post("v1/Dynamic/GetAllWithParams", request)
             .then((response) => {
-              this.$vs.loading.close();
               if (response.status == 200) {
               }
             })

@@ -533,7 +533,7 @@
             class="w-full"
             type="number"
             label-placeholder="Maliyet Fiyatı"
-            v-model="seciliSatir.MALIYET"
+            v-model="logoMaliyet"
             disabled
           />
         </div>
@@ -805,7 +805,7 @@ export default {
       }
     },
     async maliyetGetir() {
-      this.logoMaliyet = 0;
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.seciliSatir.KOD,
         queryKey: "FiiliMaliyetGetir",
@@ -875,6 +875,7 @@ export default {
     },
     async maliyetGir(data) {
       this.seciliSatir = data;
+      this.logoMaliyet = 0;
       this.maliyetPopup = true;
     },
     async SenkronizeEt() {
