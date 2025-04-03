@@ -82,8 +82,7 @@
               </a>
             </div>
           </template>
-          <vs-input placeholder="" v-model="TBL0.Operator" class="w-full" size="small" @keyup.enter="OperatorSecimEvent"
-            @blur="OperatorSecimEvent" />
+          <vs-input placeholder="" v-model="TBL0.Operator" class="w-full" size="small" @keyup.enter="() => checkOperatorValid('Operator')" @blur="() => checkOperatorValid('Operator')" />
         </vx-input-group>
 
       </div>
@@ -368,7 +367,7 @@
       style="height: auto ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
 
       <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button block @click="btnMpsBaslatBitir" color="#675DD8" class="w-full h-full px-1 py-1">
+        <vs-button @click="btnMpsBaslatBitir" color="#675DD8" class="w-full h-full px-1 py-1">
           <div
             class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
             Mps<br />Başlat / <br />Bitir
@@ -376,7 +375,7 @@
         </vs-button>
       </div>
       <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button block @click="btnUrunEtiketiAl" color="#675DD8" class="w-full h-full px-1 py-1">
+        <vs-button @click="btnUrunEtiketiAl" color="#675DD8" class="w-full h-full px-1 py-1">
           <div
             class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
             Ürün<br />Etiketi<br />Al
@@ -385,22 +384,23 @@
       </div>
     </div>
 
+
     <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="popupKodAd"
       style="z-index: 10 !important">
       <div class="vx-row">
         <div class="popup-grid-container">
-          <DxDataGrid ref="kodAdGrid" :key="dataSourceKodAdKey" :data-source="dataSourceKodAd" :allow-column-reordering="true"
-            :show-borders="true" :show-row-lines="true" :remote-operations="false" column-resizing-mode="widget"
-            :column-min-width="50">
+          <DxDataGrid ref="kodAdGrid" :key="dataSourceKodAdKey" :data-source="dataSourceKodAd"
+            :allow-column-reordering="true" :show-borders="true" :show-row-lines="true" :remote-operations="false"
+            column-resizing-mode="widget" :column-min-width="50">
             <!-- Satır seçimi -->
             <DxSelection mode="single" />
-            <DxFilterRow :visible="true" />
+            <DxFilterRow :visible="false" />
 
             <!-- Sayfalama kapalı -->
             <DxPaging :enabled="false" />
 
             <!-- Arama paneli -->
-            <DxSearchPanel :visible="true" />
+            <DxSearchPanel :visible="true" :highlight-case-sensitive="true" />
 
             <!-- Kolonlar -->
             <DxColumn data-field="ID" caption="KOD" />
@@ -440,6 +440,12 @@
       </div>
     </vs-popup>
 
+    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="hataPopup" 
+      style="z-index: 9 !important; color:#ea5455  ;">
+      <div v-html="hataMesaji" style="white-space: pre-line;"></div>
+    </vs-popup>
+
+  
   </div>
 </template>
 
@@ -503,6 +509,8 @@ export default {
   },
   data() {
     return {
+          hataPopup: false,
+    hataMesaji: "",
       kriterler1: {},
       popupKodAd: false,
       popupBaslik: "",
@@ -575,10 +583,25 @@ export default {
   created() {
     this.user = JSON.parse(localStorage.getItem("UserData"));
     this.getTezgahlar(this.user.erpUserName);
+    this.getTumOperatorler();
     //this.getTezgahlar("TERMO3");
   },
   mounted() { },
   methods: {
+    async clearTBL0() {
+      this.TBL0 = {
+        Tezgah: null,
+        Vardiya: null,
+        Operator: null,
+        OperatorYar: null,
+        OperatorKes1: null,
+        OperatorKes2: null,
+        OperatorKes3: null,
+        OperatorMon1: null,
+        OperatorMon2: null,
+        OperatorMon3: null,
+      };
+    },
     async clearTBL1() {
       this.TBL1 = {
         MPSNO_1: "",
@@ -615,9 +638,7 @@ export default {
       const value = this.TBL0.Vardiya;
     },
 
-    async OperatorSecimEvent() {
-      const value = this.TBL0.Operator;
-    },
+
 
     async handleCheckboxClick(selectedValue) {
       if (selectedValue === 'option1') {
@@ -662,13 +683,13 @@ export default {
         } else {
           // Eğer gelen veri boşsa
           this.$vs.loading.close();
-          this.$vs.notify({
-            title: "Hata",
-            text: "Veri bulunamadı.",
-            color: "red",
-            position: "top-center"
-          });
-          this.TBL0.Tezgah = null;
+          // this.$vs.notify({
+          //   title: "Hata",
+          //   text: "Veri bulunamadı.",
+          //   color: "red",
+          //   position: "top-center"
+          // });
+          //this.TBL0.Tezgah = null;
         }
       } catch (error) {
         this.$vs.loading.close(); // Hata durumunda da loading kapanır.
@@ -774,16 +795,22 @@ export default {
     async btnVardiyaBitir() {
       console.log("Butona basıldı, btnKaydet metodu çalıştı!");
     },
-    async btnDigerOperatorler() {
-      this.popupBaslik = "Diğer Operatör Seçimleri";
-      this.popupBoyut = "popup-sm";
-      this.popupDigerOp = true;
 
+    async getTumOperatorler()
+    {
       if (this.tumOperatorler.length === 0) {
         const kriter = { queryKey: "Uts3OperatorKontrol" };
         const res = await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriter);
         this.tumOperatorler = JSON.parse(res.data.data.dataJson).map(o => o.ID.trim());
       }
+
+     },
+    async btnDigerOperatorler() {
+      this.popupBaslik = "Diğer Operatör Seçimleri";
+      this.popupBoyut = "popup-sm";
+      this.popupDigerOp = true;
+
+      this.getTumOperatorler();
     },
     checkOperatorValid(fieldName) {
       const operatorKod = this.TBL0[fieldName];
@@ -900,11 +927,110 @@ export default {
     },
 
     async btnMpsBaslatBitir() {
+      console.log("ilk");
+      if (!this.TBL0.Tezgah) {
+        return;
+      }
+
+      const kontrolHatasi = await this.OperatorSayisiKontrol();
+
+      if (kontrolHatasi) {
+        this.hataMesaji = kontrolHatasi;
+        this.popupBaslik = "Operatör Seçim Hatası"
+        this.popupBoyut = "popup-sm"
+        this.hataPopup = true;
+        // this.$vs.dialog({
+        //   color: "#EA5455",
+        //   title: "Hata",
+        //   text: kontrolHatasi,
+        //   acceptText: "Kapat",
+        //   accept: null
+        // });
+
+        return; // Hata varsa işlemi durdur
+      }
+
 
     },
     async btnUrunEtiketiAl() {
 
     },
+    async OperatorSayisiKontrol() {
+
+      let hata = "";
+
+      // Sabit olan operator doluluğu (tezgah bazlı)
+      const anaOpSayisi = [this.TBL0.Operator, this.TBL0.OperatorYar]
+        .filter(x => x && x.trim() !== "").length;
+
+      const kesimOpSayisi = [
+        this.TBL0.OperatorKes1,
+        this.TBL0.OperatorKes3,
+        this.TBL0.OperatorKes2,
+      ].filter(x => x && x.trim() !== "").length;
+
+      const montajOpSayisi = [
+        this.TBL0.OperatorMon1,
+        this.TBL0.OperatorMon2,
+        this.TBL0.OperatorMon3,
+      ].filter(x => x && x.trim() !== "").length;
+
+      console.log("anaOpSayisi : " + anaOpSayisi);
+      console.log("kesimOpSayisi : " + kesimOpSayisi);
+      console.log("montajOpSayisi : " + montajOpSayisi);
+
+      for (let i = 1; i <= 2; i++) {
+        const mpsno = this.TBL1[`MPSNO_${i}`];
+        const kod = this.TBL0.Tezgah;
+
+        console.log("mpsno : " + mpsno);
+        console.log("kod : " + kod);
+        if (!mpsno || !kod) continue;
+
+        this.kriterler1 = {
+          metin1: kod,
+          metin2: mpsno,
+          queryKey: "Uts3GerekliOperatorSayilari"
+        };
+
+        try {
+          const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
+          const result = JSON.parse(response.data.data.dataJson);
+
+          if (result.length > 0) {
+            const op = result[0];
+            console.log("op : " + op);
+
+            let satirHata = "";
+
+            if (anaOpSayisi !== op.ANA_OPRT_SAYI) {
+              satirHata += `Ana Operatör sayısı hatalı. Gerekli: ${op.ANA_OPRT_SAYI}, Seçilen: ${anaOpSayisi}<br>`;
+            }
+
+            if (kesimOpSayisi !== op.KESIM_OPRT_SAYI) {
+              satirHata += `Kesim Operatör sayısı hatalı. Gerekli: ${op.KESIM_OPRT_SAYI}, Seçilen: ${kesimOpSayisi}<br>`;
+            }
+
+            if (montajOpSayisi !== op.MONTAJ_OPRT_SAYI) {
+              satirHata += `Montaj Operatör sayısı hatalı. Gerekli: ${op.MONTAJ_OPRT_SAYI}, Seçilen: ${montajOpSayisi}<br>`;
+            }
+
+            if (satirHata) {
+              hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>` + satirHata + "<br>";
+            }
+          } else {
+            hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>Kontrol için veri bulunamadı.<br>`;
+          }
+
+        } catch (error) {
+          hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>API çağrısı sırasında bir hata oluştu.<br>`;
+        }
+      }
+
+      return hata;
+
+
+    }
 
   },
 };
@@ -956,4 +1082,7 @@ export default {
   height: 680px !important;
   overflow-y: auto !important;
 }
+
+
+
 </style>
