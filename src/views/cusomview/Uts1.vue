@@ -286,7 +286,6 @@
               </vs-button>
             </div>
           </div>
-
           <div class="vx-row mt-6">
             <div class="vx-col w-full">
               <vs-button
@@ -387,6 +386,333 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      style="z-index: 50 !important"
+      class="holamundo"
+      title="Üretim Bildir 1"
+      :active.sync="form1Modal"
+    >
+      <div
+        class="vx-row"
+        :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1Color};`"
+      >
+        <div class="vx-col w-full p-3">
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <small for="">Barkod Okut</small>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text" @click="formSearch()">
+                    <a class="flex items-center text-sm">
+                      <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-input
+                  placeholder="Barkod"
+                  v-model="form1Barcode"
+                  icon-no-border
+                  class="w-full"
+                  @keyup.enter="formSearch()"
+                />
+              </vx-input-group>
+            </div>
+          </div>
+
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <div class="vx-row mb-1">
+                <div class="vx-col lg:w-2/12">
+                  <h4>Ürün:</h4>
+                </div>
+                <div class="vx-col lg:w-3/12">
+                  <h4>{{ form1LastRead.KOD }}</h4>
+                </div>
+                <div class="vx-col lg:w-6/12">
+                  <h4>{{ form1LastRead.AD }}</h4>
+                </div>
+              </div>
+              <div class="vx-row mb-1">
+                <div class="vx-col lg:w-2/12">
+                  <h4>Seri No:</h4>
+                </div>
+                <div class="vx-col lg:w-3/12">
+                  <h4>{{ form1LastRead.SERINO }}</h4>
+                </div>
+              </div>
+              <div class="vx-row mb-1">
+                <div class="vx-col lg:w-2/12">
+                  <h4>Şase No:</h4>
+                </div>
+                <div class="vx-col lg:w-3/12">
+                  <h4>{{ form1LastRead.SASENO }}</h4>
+                </div>
+              </div>
+              <div class="vx-row mb-1">
+                <div class="vx-col lg:w-2/12">
+                  <h4>Miktar:</h4>
+                </div>
+                <div class="vx-col lg:w-3/12">
+                  <h4>{{ form1LastRead.MIK }}</h4>
+                </div>
+              </div>
+              <div class="vx-row mb-1">
+                <div class="vx-col lg:w-2/12">
+                  <h4>Müşteri:</h4>
+                </div>
+                <div class="vx-col lg:w-3/12">
+                  <h4>{{ form1LastRead.CHKODU }}</h4>
+                </div>
+                <div class="vx-col lg:w-6/12">
+                  <h4>{{ form1LastRead.CHADI }}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-row mt-2 mb-2">
+            <div class="vx-col lg:w-4/12">
+              <h2>Okutulanlar: {{ form1List.length }}</h2>
+            </div>
+            <div class="vx-col lg:w-4/12"></div>
+            <div class="vx-col lg:w-2/12">
+              <vs-button color="success" class="w-full" @click="form1Onayla()">
+                ONAYLA
+              </vs-button>
+            </div>
+            <div class="vx-col lg:w-2/12">
+              <vs-button color="danger" class="w-full" @click="closeModal()">
+                ÇIKIŞ
+              </vs-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      style="z-index: 60 !important; background-color: azure"
+      class="holamundo"
+      title="Alt Malzeme Doğrula"
+      :active.sync="form1AltModal"
+    >
+      <div
+        class="vx-row"
+        :style="`margin:0px;border-radius: 10px;border: 10px solid ${form1AltColor};`"
+      >
+        <div class="vx-col w-full p-3">
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <h4>Kodlar: {{ form1AltKodlar }}</h4>
+            </div>
+          </div>
+
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <small for="">Barkod Okut</small>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text" @click="form1AltSearch()">
+                    <a class="flex items-center text-sm">
+                      <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-input
+                  placeholder="Barkod"
+                  v-model="form1AltBarcode"
+                  icon-no-border
+                  class="w-full"
+                  @keyup.enter="form1AltSearch()"
+                />
+              </vx-input-group>
+            </div>
+          </div>
+
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <h2>Okutulacak: {{ form1AltToplam }}</h2>
+            </div>
+          </div>
+          <div class="vx-row mb-2">
+            <div class="vx-col w-full">
+              <h2>Okutulanlar: {{ form1AltToplamOnay }}</h2>
+            </div>
+          </div>
+          <div class="vx-row mt-2 mb-2">
+            <div class="vx-col lg:w-4/12"></div>
+            <div class="vx-col lg:w-4/12"></div>
+            <div class="vx-col lg:w-2/12"></div>
+            <div class="vx-col lg:w-2/12">
+              <vs-button color="danger" class="w-full" @click="closeAltModal()">
+                KAPAT
+              </vs-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      style="z-index: 50 !important"
+      class="holamundo"
+      title="Üretim Bildir 2"
+      :active.sync="form2Modal"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="detaySource"
+            :show-borders="true"
+            :remote-operations="false"
+            :column-min-width="50"
+            :show-row-lines="true"
+            :word-wrap-enabled="true"
+            :row-alternation-enabled="false"
+            :allow-column-reordering="false"
+            :allow-column-resizing="false"
+            :column-auto-width="true"
+            column-resizing-mode="widget"
+            height="45vh"
+            @row-prepared="onRowPrepared"
+          >
+            <DxPaging :enabled="false" />
+
+            <DxExport :enabled="false" :allow-export-selected-data="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="false" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="false" />
+            <DxFilterRow :visible="false" />
+            <DxFilterPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxColumn
+              :width="110"
+              data-field="EVRAKNO"
+              caption="Evrak No"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              :width="110"
+              data-field="KOD"
+              caption="Kod"
+              :allow-editing="false"
+              :visible="true"
+            />
+            <DxColumn
+              data-field="AD"
+              caption="Ad"
+              :allow-editing="false"
+              :visible="true"
+            />
+
+            <DxColumn
+              :width="160"
+              data-field="SASENO"
+              caption="Şase No"
+              :allow-editing="false"
+              :visible="true"
+            />
+
+            <DxColumn
+              :width="110"
+              :fixed="true"
+              caption="İşlemler"
+              fixedPosition="right"
+              cellTemplate="KartTemplate"
+            ></DxColumn>
+
+            <template #KartTemplate="{ data }">
+              <div class="flex flex-wrap">
+                <vs-button
+                  class="w-full"
+                  style="padding: 5px; height: 40px"
+                  size="sm"
+                  color="danger"
+                  @click="form2Selected(data.data)"
+                  >Üretim Yap
+                </vs-button>
+              </div>
+            </template>
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      style="z-index: 50 !important"
+      class="holamundo"
+      title="Üretim Bildir 2"
+      :active.sync="form2SelectModal"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full" style="text-align: center">
+          <h2>Üretim Bilgilerinizi Giriniz..</h2>
+        </div>
+      </div>
+      <div class="vx-row mt-3 mb-5">
+        <div class="vx-col w-full">
+          <div class="vx-row mb-1">
+            <div class="vx-col lg:w-2/12">
+              <h4>MPSNO:</h4>
+            </div>
+            <div class="vx-col lg:w-3/12">
+              <h4>{{ form2SelectedRow.EVRAKNO }}</h4>
+            </div>
+          </div>
+          <hr />
+          <div class="vx-row mb-1">
+            <div class="vx-col lg:w-2/12">
+              <h4>KOD:</h4>
+            </div>
+            <div class="vx-col lg:w-3/12">
+              <h4>{{ form2SelectedRow.KOD }}</h4>
+            </div>
+            <div class="vx-col lg:w-6/12">
+              <h4>{{ form2SelectedRow.AD }}</h4>
+            </div>
+          </div>
+          <hr />
+          <div class="vx-row mb-1">
+            <div class="vx-col lg:w-2/12">
+              <h4>ŞASE:</h4>
+            </div>
+            <div class="vx-col lg:w-3/12">
+              <h4>{{ form2SelectedRow.SASENO }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="vx-row mt-3 mb-5">
+        <div class="vx-col lg:w-4/12">
+          <vs-input
+            label="Miktar"
+            type="number"
+            v-model="form2Miktar"
+            class="w-full"
+          />
+        </div>
+      </div>
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button color="success" class="w-full" @click="form2Onayla()">
+            ONAYLA
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-3/12">
+          <vs-button color="danger" class="w-full" @click="closeModal()">
+            ÇIKIŞ
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -420,7 +746,7 @@ import {
   DxPatternRule,
   DxAsyncRule,
 } from "devextreme-vue/data-grid";
-import moment from "moment";
+import moment, { duration } from "moment";
 import notify from "devextreme/ui/notify";
 import { BTabs, BTab, BButton } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
@@ -502,6 +828,61 @@ export default {
       durusSatir: null,
       //
       vardiyaSatir: null,
+
+      //
+      form1Modal: false,
+      mpsNos: "",
+      form1Barcode: "",
+      form1List: [],
+      form1Color: "#ffffff",
+      form1LastRead: {
+        KOD: "",
+        AD: "",
+        SERINO: "",
+        SASENO: "",
+        MIK: "",
+        CHKODU: "",
+        CHADI: "",
+      },
+      form1AltList: [],
+      readProd: null,
+      form1AltKodlar: "",
+      form1AltToplam: 0,
+      form1AltToplamOnay: 0,
+      form1AltModal: false,
+      form1AltBarcode: "",
+      form1AltColor: "#ffffff",
+      //
+      form2Modal: false,
+      form2SelectModal: false,
+      form2SelectedRow: {
+        EVRAKNO: "",
+        KOD: "",
+        AD: "",
+        OPKOD: "",
+        JOBNO: "",
+        EKRANSIRA: 0,
+        SASENO: "",
+        TOPLAM: 0,
+        TOPURT: 0,
+        TOPFIRE: 0,
+        BAKIYE: 0,
+        SONDURUSRT: "",
+        SONDURUSRT: "",
+        ALTID: 0,
+        GROUPID: 0,
+        VARDIYA: "",
+        DURUSID: 0,
+        DURMA_SEBEBI: "",
+        ID: "",
+      },
+      form2Miktar: 0,
+      detaySource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      }),
     };
   },
   created() {
@@ -509,8 +890,6 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
-    //
-
     // Aktivite Methodları
     async isEmriBaslatBitir() {
       if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
@@ -793,7 +1172,6 @@ export default {
         });
       }
     },
-
     async uretimGiris() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
@@ -822,7 +1200,524 @@ export default {
         });
         return;
       }
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İş Emirleri Bilgisi Bulunamadı...!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.loading();
+      this.mpsNos = "";
+      this.mpsNos = satirlar.map((satir) => satir.EVRAKNO).join("_");
+      var form = await this.formSec(this.mpsNos);
+      if (form != null) {
+        if (form.length > 0) {
+          var tip = form[0].FORM;
+          this.$vs.loading.close();
+          // Form1 başlangıç noktası
+          if (tip == "FORM1") {
+            this.form1Barcode = "";
+            this.form1LastRead = {
+              KOD: "",
+              AD: "",
+              SERINO: "",
+              SASENO: "",
+              MIK: "",
+              CHKODU: "",
+              CHADI: "",
+            };
+            this.form1List = [];
+            this.form1AltList = [];
+            this.form1Color = "#ffffff";
+            this.form1AltColor = "#ffffff";
+            this.form1Modal = true;
+            this.form1AltBarcode = "";
+          }
+          // Form2 başlangıç noktası
+          else if (tip == "FORM2") {
+            this.form2Modal = true;
+            this.detaySource = new DataSource({
+              store: new ArrayStore({
+                data: null,
+                key: "ID",
+              }),
+            });
+
+            this.dataSource.store()._array.forEach((or) => {
+              this.detaySource
+                .store()
+                .insert(or)
+                .then(() => this.detaySource.reload());
+            });
+          }
+        }
+      }
     },
+    // Form 1 Üretim Şekli
+    async formSearch() {
+      var readProds = await this.form1Listele();
+
+      this.form1Barcode = "";
+
+      if (readProds != null) {
+        if (readProds.length > 0) {
+          // Ürün Daha önce okutulmuş mu kontrol ediyorum
+          let item = this.form1List.find(
+            (el) => el.SERINO === readProds[0].SERINO
+          );
+          if (item) {
+            this.form1Color = "#F3686D"; // Kırmızı
+            this.$vs.notify({
+              title: "Hata",
+              text: "Aynı kod daha önce okutulmuş...!",
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+          this.readProd = readProds[0];
+          // Alt Malzeme Kontrolüne gerek yok...
+          if (this.readProd.ALTMLZOKT == 0) {
+            if (this.readProd.SONUC == 1) {
+              this.form1List.push(this.readProd);
+              this.form1LastRead = {
+                KOD: this.readProd.KOD,
+                AD: this.readProd.AD,
+                SERINO: this.readProd.SERINO,
+                SASENO: this.readProd.SASENO,
+                MIK: this.readProd.MIK,
+                CHKODU: this.readProd.CHKODU,
+                CHADI: this.readProd.CHADI,
+              };
+              this.form1Color = "#3FCD7E"; // Yeşil
+            } else if (this.readProd.SONUC == 0) {
+              this.form1Color = "#F3686D"; // Kırmızı
+              this.$vs.notify({
+                title: "Uyarı",
+                text: this.readProd.ACIKLAMA,
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+          } // Alt Malzeme Kontrolü gerekli...
+          else if (this.readProd.ALTMLZOKT == 1) {
+            this.form1AltList = [];
+            var altMalzeme = await this.form1AltMalzemeGetir(this.readProd.KOD);
+            if (altMalzeme != null) {
+              if (altMalzeme.length > 0) {
+                this.form1AltList = altMalzeme;
+                this.form1AltBarcode = "";
+
+                // Burada okutulacak alanları sıfırlıyorum..
+                this.form1AltToplam = 0;
+                this.form1AltToplamOnay = 0;
+                this.form1AltKodlar = "";
+                this.form1AltModal = true;
+                this.form1AltList.forEach((element) => {
+                  element.DURUM = true;
+                  this.form1AltToplam = this.form1AltToplam + element.MIK;
+                  this.form1AltKodlar =
+                    this.form1AltKodlar + element.ALTKOD + ",";
+                });
+              }
+            }
+          }
+        }
+      }
+    },
+    async form1AltSearch() {
+      const parts = this.form1AltBarcode.split("_");
+      const result = parts[1]; // 306672 -- 000239136_306672_1_120 10 01 001_
+      let item = this.form1AltList.find(
+        (el) => el.ALTKOD === result && el.DURUM === true
+      );
+
+      if (item) {
+        item.DURUM = false;
+        this.form1AltToplamOnay = 1 + this.form1AltToplamOnay;
+        this.form1AltColor = "#3FCD7E"; // Yeşil
+        this.form1AltBarcode = "";
+        if (this.form1AltToplam == this.form1AltToplamOnay) {
+          this.form1List.push(this.readProd);
+          this.form1LastRead = {
+            KOD: this.readProd.KOD,
+            AD: this.readProd.AD,
+            SERINO: this.readProd.SERINO,
+            SASENO: this.readProd.SASENO,
+            MIK: this.readProd.MIK,
+            CHKODU: this.readProd.CHKODU,
+            CHADI: this.readProd.CHADI,
+          };
+          this.form1AltModal = false;
+        }
+      } else {
+        this.form1AltBarcode = "";
+        this.form1AltColor = "#F3686D"; // Kırmızı
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hatalı Kod...!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    mergeDataSourceWithRequest(dataSource, reqList) {
+      return reqList
+        .map((req) => {
+          const matched = dataSource.find((item) => item.EVRAKNO === req.MPSNO);
+          if (!matched) return null;
+          return {
+            ALTID: this.requestModel.ALTID,
+            VRDID: this.requestModel.VRDID,
+            TEZGAH: this.requestModel.TEZGAHKOD,
+            VARDIYA: this.requestModel.VARD,
+            MPSNO: req.MPSNO,
+            JOBNO: matched.JOBNO,
+            SF_MIKTAR: req.MIK,
+            FIRE: 0,
+            KOD: req.KOD,
+            SERINO: req.SERINO,
+            URFISNO: "",
+            ERPUSER: this.user.erpUserName,
+            OPERATORKOD: this.requestModel.PERSKOD,
+            OPERATORSAYISI: this.requestModel.OPRTSAYI,
+            MPSSAYI: dataSource.length,
+            GROUPID: matched.GROUPID,
+          };
+        })
+        .filter(Boolean);
+    },
+    async form1insertList(list, fisNo, message) {
+      list.forEach((s) => (s.URFISNO = fisNo));
+      var req = {
+        queryKey: "Uts1Form1UrtBildirListe",
+        args: [
+          {
+            key: "@URFISNO",
+            value: fisNo,
+          },
+          {
+            key: "@SATIRLAR",
+            value: JSON.stringify(list),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", req)
+        .then(async (response) => {
+          if (response.status == 200) {
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: null,
+                key: "ID",
+              }),
+            });
+            var tezgahSatirlar = await this.getWorkRows(
+              this.requestModel.TEZGAHKOD
+            );
+            if (tezgahSatirlar.length > 0) {
+              tezgahSatirlar.forEach((or) => {
+                or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                this.dataSource
+                  .store()
+                  .insert(or)
+                  .then(() => this.dataSource.reload());
+              });
+            }
+            this.form1Modal = false;
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Başarılı",
+              text: message,
+              color: "success",
+              position: "top-center",
+              time: 6000,
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async form1Onayla() {
+      if (this.form1List.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      var list = this.mergeDataSourceWithRequest(
+        this.dataSource.store()._array,
+        this.form1List
+      );
+      if (list.length == 0) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Liste eşleşmiyor..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      const req = [];
+      this.form1List.forEach((or) => {
+        const reqItem = {
+          KOD: or.KOD,
+          SERINO: or.SERINO,
+          MIKTAR: or.MIK,
+          CARIKOD: or.CHKODU,
+          SASENO: or.SASENO,
+          MPSNO: or.MPSNO,
+        };
+        req.push(reqItem);
+      });
+
+      this.$vs.loading();
+      // OktList json içinde bir dizi olarak istiyor
+      var jsonmodel = {
+        TEZGAH: this.requestModel.TEZGAHKOD,
+        JSONMODEL: JSON.stringify({ Oktlist: req }),
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts1UretimYapBarkod",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            var fisNo = "";
+            // Burayı uzatıcam
+            await this.form1insertList(list, fisNo, response.message);
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+              time: 6000,
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    /// Form 2 Üretim Şekli
+    async form2Selected(item) {
+      this.form2SelectedRow = item;
+      this.form2Miktar = 0;
+      this.form2Modal = false;
+      this.form2SelectModal = true;
+    },
+    async form2Onayla() {
+      if (this.form2Miktar == 0 || this.form2Miktar == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Hatalı Miktar Girişi...!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.loading();
+      var jsonmodel = {
+        TEZGAH: this.requestModel.TEZGAHKOD,
+        VARDIYA: this.requestModel.VARD,
+        OPERATOR: this.requestModel.PERSKOD,
+        MPSNO: this.form2SelectedRow.EVRAKNO,
+        MIKTAR: this.form2Miktar,
+      };
+
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts1UretimYap",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            const parts = response.data.split("_");
+            // Örnek böyle geliyor.. 25023944_000240536
+
+            var fisNo = parts[0];
+            var seriNo = parts[1];
+            // parts 1 Üretim Fiş No
+            // Parts 2 Seri No
+            // Burayı uzatıcam
+            await this.form1insert(this.form2SelectedRow, fisNo, seriNo);
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+              time: 6000,
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async form1insert(selectedRow, fisNo, seriNo) {
+      var req = {
+        queryKey: "Uts1Form1UrtBildirTekil",
+        args: [
+          {
+            key: "@ALTID",
+            value: selectedRow.ALTID.toString(),
+          },
+          {
+            key: "@VRDID",
+            value: this.requestModel.VRDID.toString(),
+          },
+          {
+            key: "@URFISNO",
+            value: fisNo.toString(),
+          },
+          {
+            key: "@TEZGAH",
+            value: this.requestModel.TEZGAHKOD,
+          },
+          {
+            key: "@VARDIYA",
+            value: this.requestModel.VARD,
+          },
+          {
+            key: "@MPSNO",
+            value: selectedRow.EVRAKNO,
+          },
+          {
+            key: "@JOBNO",
+            value: selectedRow.JOBNO,
+          },
+          {
+            key: "@SF_MIKTAR",
+            value: this.form2Miktar.toString(),
+          },
+          {
+            key: "@FIRE",
+            value: "0",
+          },
+          {
+            key: "@ERPUSER",
+            value: this.user.erpUserName,
+          },
+          {
+            key: "@MPSSAYI",
+            value: this.requestModel.MPSSAYI.toString(),
+          },
+          {
+            key: "@GROUPID",
+            value: selectedRow.GROUPID.toString(),
+          },
+          {
+            key: "@KOD",
+            value: selectedRow.KOD,
+          },
+          {
+            key: "@SERINO",
+            value: seriNo.toString(),
+          },
+          {
+            key: "@OPERATORKOD",
+            value: this.requestModel.PERSKOD,
+          },
+          {
+            key: "@OPERATORSAYISI",
+            value: this.requestModel.OPRTSAYI.toString(),
+          },
+        ],
+      };
+
+      this.$http
+        .post("v1/Dynamic/GetAllWithParams", req)
+        .then(async (response) => {
+          if (response.status == 200) {
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: null,
+                key: "ID",
+              }),
+            });
+            var tezgahSatirlar = await this.getWorkRows(
+              this.requestModel.TEZGAHKOD
+            );
+            if (tezgahSatirlar.length > 0) {
+              tezgahSatirlar.forEach((or) => {
+                or.BAKIYE = or.TOPLAM - (or.TOPURT + or.TOPFIRE);
+                this.dataSource
+                  .store()
+                  .insert(or)
+                  .then(() => this.dataSource.reload());
+              });
+            }
+            this.form2SelectModal = false;
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Başarılı",
+              text: message,
+              color: "success",
+              position: "top-center",
+              time: 6000,
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    //
     async uretimFireRapor() {
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
@@ -1099,8 +1994,8 @@ export default {
                 var tezgahSatirlar = await this.getWorkRows(
                   this.requestModel.TEZGAHKOD
                 );
-                console.log("Evrak Bilgisi", tezgahAktifJob);
-                console.log("Satır Bilgisi", tezgahSatirlar);
+                //  console.log("Evrak Bilgisi", tezgahAktifJob);
+                // console.log("Satır Bilgisi", tezgahSatirlar);
                 await this.ekranTemizle();
 
                 this.dataSource = new DataSource({
@@ -1441,8 +2336,23 @@ export default {
         });
     },
     // DURUS BITIS
-
     // Sorgulama istekleri Altta
+    // FORM 1 Listele
+
+    async form1AltMalzemeGetir(kod) {
+      this.kriterler1 = {
+        metin1: kod,
+        queryKey: "Uts1AltMlzOkutmaKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    // Barkod Listeleme ve alt kısımdakiler sorgu istekleri
     async listele() {
       try {
         this.$vs.loading();
@@ -1481,9 +2391,6 @@ export default {
                 });
               }
               this.getForStatus(this.requestModel.DURUM);
-
-              console.log("Evrak Bilgileri", this.requestModel);
-              console.log("Satır Bilgileri", this.dataSource.store()._array);
               // Eğer Durum "VS" Operator ve Vardiya alanı boş olacak...! Adam vardiyayı okutup tekrar vardiya başlatacak..
               if (this.requestModel.DURUM == "VS") {
                 this.requestModel.VARDIYA = "";
@@ -1727,8 +2634,35 @@ export default {
       );
       this.durusTipleri = JSON.parse(response.data.data.dataJson);
     },
-    //
+    async formSec(mpsNos) {
+      // Uts1UrtFormSec
+      this.kriterler1 = {
+        metin1: mpsNos,
+        queryKey: "Uts1UrtFormSec",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
 
+      return sorguSonucu;
+    },
+    async form1Listele() {
+      this.kriterler1 = {
+        metin1: this.form1Barcode,
+        metin2: this.mpsNos,
+        queryKey: "Uts1BarkodCozumle",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    //
     async ekranTemizle() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1762,8 +2696,18 @@ export default {
       );
       return response.data[0];
     },
+    async closeModal() {
+      this.form1Modal = false;
+      this.form2Modal = false;
+      this.form1AltModal = false;
+      this.form2SelectModal = false;
+    },
+    async closeAltModal() {
+      this.form1AltModal = false;
+    },
 
     // Dinamik CSS için methodlar
+
     getBorderColor(durum) {
       switch (durum) {
         case "OB":
