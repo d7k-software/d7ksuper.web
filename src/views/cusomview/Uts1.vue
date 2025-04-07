@@ -746,9 +746,9 @@ import {
   DxPatternRule,
   DxAsyncRule,
 } from "devextreme-vue/data-grid";
-import moment, { duration } from "moment";
+import moment from "moment";
 import notify from "devextreme/ui/notify";
-import { BTabs, BTab, BButton } from "bootstrap-vue";
+import { BTabs, BTab } from "bootstrap-vue";
 import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
@@ -892,15 +892,6 @@ export default {
   methods: {
     // Aktivite Methodları
     async isEmriBaslatBitir() {
-      if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
-        return;
-      }
-      if (this.requestModel.OPRTSAYI == 0) {
-        this.operatorPop = true;
-        return;
-      } else {
-        this.operatorPop = false;
-      }
       if (this.requestModel.TEZGAHKOD == "") {
         this.$vs.notify({
           title: "Hata",
@@ -927,6 +918,16 @@ export default {
           position: "top-center",
         });
         return;
+      }
+
+      if (this.requestModel.DURUM == "VS" || this.requestModel.DURUM == "DB") {
+        return;
+      }
+      if (this.requestModel.OPRTSAYI == 0) {
+        this.operatorPop = true;
+        return;
+      } else {
+        this.operatorPop = false;
       }
       if (this.requestModel.OPRTSAYI == "") {
         this.$vs.notify({
@@ -1182,6 +1183,42 @@ export default {
         });
         return;
       }
+
+      var durum = await this.selectStatu(this.requestModel.TEZGAHKOD);
+      if (durum == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İş Emri Bilgisi Bulunamadı...",
+          color: "danger",
+          position: "top-center",
+          time: 3000,
+        });
+        return;
+      } else {
+        if (durum.length == 0) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İş Emri Bilgisi Bulunamadı...",
+            color: "danger",
+            position: "top-center",
+            time: 3000,
+          });
+          return;
+        } else {
+          var xDurum = durum[0].VRDDEVAM;
+          if (xDurum != "1") {
+            this.$vs.notify({
+              title: "Hata",
+              text: "Vardiya Aktif Değil..",
+              color: "danger",
+              position: "top-center",
+              time: 3000,
+            });
+            return;
+          }
+        }
+      }
+
       if (this.requestModel.PERSKOD == "") {
         this.$vs.notify({
           title: "Hata",
@@ -1758,6 +1795,29 @@ export default {
         });
         return;
       }
+      var durum = await this.selectStatu(this.requestModel.TEZGAHKOD);
+      if (durum == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İş Emri Bilgisi Bulunamadı...",
+          color: "danger",
+          position: "top-center",
+          time: 3000,
+        });
+        return;
+      } else {
+        if (durum.length == 0) {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İş Emri Bilgisi Bulunamadı...",
+            color: "danger",
+            position: "top-center",
+            time: 3000,
+          });
+          return;
+        }
+      }
+
       if (this.requestModel.PERSKOD == "") {
         this.$vs.notify({
           title: "Hata",
@@ -2356,6 +2416,10 @@ export default {
     async listele() {
       try {
         this.$vs.loading();
+        if (this.barcodeCode) {
+          this.barcodeCode = this.barcodeCode.toUpperCase();
+        }
+
         var tezgahBilgileri = await this.selectTezgah(this.barcodeCode);
         var tezgahDurumu = await this.selectStatu(this.barcodeCode);
 
