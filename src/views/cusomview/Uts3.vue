@@ -1,226 +1,221 @@
 <template>
-  <div class="flex flex-col overflow-hidden" style="margin: 0px">
+  <div>
     <!-- Ana kapsayıcı -->
-    <div class="vx-row w-full" style="margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
-      <!-- 1. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-2/12">
-        <!-- Tezgah Seçimi - Tezgahlar -->
-
-        <div class="vx-row w-full" style="margin-left: auto; margin-right: auto">
-          <!-- vs-select yerleştirildi -->
-          <!-- <vs-select ref="tezgahSelect" :options="tezgahlar" autocomplete
-            class="selectExample flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-            size="small" loading clearable v-model="TBL0.Tezgah" style="width: 100%" @change="TezgahSecimEvent">
-            >
-            <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in tezgahlar" />
-          </vs-select> -->
-
-          <vx-input-group
-            class=" flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-            style="border-radius: 0 !important;">
-            <div
-              class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
-              style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-              Tezgah
-            </div>
-            <template slot="prepend">
-              <div class="prepend-text flex items-end justify-center w-10">
-                <a href="#" @click="
-                  secimAc('Tezgah Seçim', 'Uts3TezgahKontrol', 'Tezgah', 'popup-sm')
-                  " class="flex items-end text-sm" style="padding-bottom: 2.5px;">
-                  <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
-                </a>
-              </div>
-            </template>
-            <vs-input placeholder="" v-model="TBL0.Tezgah" class="w-full" size="small" @keyup.enter="TezgahSecimEvent"
-              @blur="TezgahSecimEvent" />
-
-          </vx-input-group>
-
-        </div>
-      </div>
-
-      <!-- 2. sütun: 1 birim -->
+    <div class="vx-row p-2" style="background-color: #e2e2e2">
       <div class="vx-col w-full md:w-2/12">
         <vx-input-group
-          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="border-radius: 0 !important;">
-          <div
-            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
-            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-            Vardiya
-          </div>
+          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-left pl-3"
+          style="border-radius: 0 !important"
+        >
           <template slot="prepend">
             <div class="prepend-text flex items-end justify-center w-10">
-              <a href="#" @click="secimAc('Vardiya Seçim', 'Uts3VardiyaKontrol', 'Vardiya', 'popup-sm')"
-                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+              <a
+                href="#"
+                @click="
+                  secimAc(
+                    'Tezgah Seçim',
+                    'Uts3TezgahKontrol',
+                    'Tezgah',
+                    'popup-sm'
+                  )
+                "
+                class="flex items-end text-sm"
+                style="padding-bottom: 2.5px"
+              >
                 <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
               </a>
             </div>
           </template>
-          <vs-input placeholder="" v-model="TBL0.Vardiya" class="w-full" size="small" @keyup.enter="VardiyaSecimEvent"
-            @blur="VardiyaSecimEvent" />
+          <vs-input
+            label="Tezgah"
+            placeholder=""
+            v-model="TBL0.Tezgah"
+            class="w-full"
+            size="small"
+            @keyup.enter="TezgahSecimEvent"
+            @blur="TezgahSecimEvent"
+          />
         </vx-input-group>
-
       </div>
-
-      <!-- 3. sütun: 1 birim -->
       <div class="vx-col w-full md:w-2/12">
         <vx-input-group
-          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="border-radius: 0 !important;">
-          <div
-            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
-            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-            Operatör
-          </div>
+          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-left pl-3"
+          style="border-radius: 0 !important"
+        >
           <template slot="prepend">
             <div class="prepend-text flex items-end justify-center w-10">
-              <a href="#" @click="secimAc('Operatör Seçim', 'Uts3OperatorKontrol', 'Operator', 'popup-sm')"
-                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+              <a
+                href="#"
+                @click="
+                  secimAc(
+                    'Vardiya Seçim',
+                    'Uts3VardiyaKontrol',
+                    'Vardiya',
+                    'popup-sm'
+                  )
+                "
+                class="flex items-end text-sm"
+                style="padding-bottom: 2.5px"
+              >
                 <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
               </a>
             </div>
           </template>
-          <vs-input placeholder="" v-model="TBL0.Operator" class="w-full" size="small" @keyup.enter="() => checkOperatorValid('Operator')" @blur="() => checkOperatorValid('Operator')" />
+          <vs-input
+            label="Vardiya"
+            placeholder=""
+            v-model="TBL0.Vardiya"
+            class="w-full"
+            size="small"
+            @keyup.enter="VardiyaSecimEvent"
+            @blur="VardiyaSecimEvent"
+          />
         </vx-input-group>
-
       </div>
-
-      <!-- 4. sütun: 3 birim -->
+      <div class="vx-col w-full md:w-2/12">
+        <vx-input-group
+          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-left pl-3"
+          style="border-radius: 0 !important"
+        >
+          <template slot="prepend">
+            <div class="prepend-text flex items-end justify-center w-10">
+              <a
+                href="#"
+                @click="
+                  secimAc(
+                    'Operatör Seçim',
+                    'Uts3OperatorKontrol',
+                    'Operator',
+                    'popup-sm'
+                  )
+                "
+                class="flex items-end text-sm"
+                style="padding-bottom: 2.5px"
+              >
+                <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+              </a>
+            </div>
+          </template>
+          <vs-input
+            label="Operatör"
+            placeholder=""
+            v-model="TBL0.Operator"
+            class="w-full"
+            size="small"
+            @keyup.enter="() => checkOperatorValid('Operator')"
+            @blur="() => checkOperatorValid('Operator')"
+          />
+        </vx-input-group>
+      </div>
       <div class="vx-col w-full md:w-3/12"></div>
-
-      <!-- 5. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button block @click="btnVardiyaBaslat" color="#EA5455" class="w-full h-full px-1 py-1">
-          <div
-            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
-            Vardiya<br />Başlat
-          </div>
-        </vs-button>
-      </div>
-
-      <!-- 6. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button block @click="btnVardiyaBitir" color="#EA5455" class="w-full h-full px-1 py-1">
-          <div
-            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
-            Vardiya<br />Bitir
-          </div>
-        </vs-button>
-      </div>
-
-      <!-- 7. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button block @click="btnDigerOperatorler" color="#7367F0" class="w-full h-full px-1 py-1">
-          <div
-            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
-            Diğer<br />Operatörler
-          </div>
-        </vs-button>
-      </div>
-    </div>
-
-    <div class="vx-row w-full mt-1" style="margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
-      <!-- 1. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-2/12 flex flex-wrap gap-1 justify-center p-1">
-
-      </div>
-
-      <!-- 2. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-
-      </div>
-
-      <!-- 3. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          Mps Numarası
-        </div>
-      </div>
-
-      <!-- 4. sütun: 3 birim -->
-      <div class="vx-col w-full md:w-4/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          Ürün Stok Kodu / Adı
-        </div>
-
-      </div>
-
-      <!-- 5. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          Vardiya<br />Üretim Miktarı
-        </div>
-      </div>
-
-      <!-- 6. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          İş Emri<br /> Miktarı
-        </div>
-      </div>
-
-      <!-- 7. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          Üretilen<br /> Miktar
-        </div>
-      </div>
-
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <div
-          class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;">
-          Bakiye <br /> Miktar
-        </div>
-      </div>
-
-    </div>
-    <div class="vx-row w-full mt-1" :style="{
-      'background-color': selectedOption1 ? '#DFDBE5' : '#F8F8F8'
-    }" style="margin-left: auto; margin-right: auto ;">
-      <!-- 1. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-2/12 ">
-        <div class="vx-row w-full flex items-center justify-between"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; flex-wrap: nowrap; height: 100%;">
-          <div
-            class="flex flex-row items-center justify-start leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-            style="flex-shrink: 0;">
-            MPS 1
-          </div>
-          <vs-checkbox class="vs-checkbox-lg" v-model="selectedOption1" label="Seçenek 1" value="option1"
-            color="#7367F0" @change="handleCheckboxClick('option1')" />
-        </div>
-      </div>
-
-      <!-- 2. sütun: 1 birim -->
       <div class="vx-col w-full md:w-1/12">
-        <vx-input-group class="w-full" style="border-radius: 0 !important;">
-          <vs-input placeholder="" v-model="barcodeCode1" class="w-full" size="small" @keyup.enter="BarkodCikis(1)" />
-        </vx-input-group>
+        <vs-button
+          block
+          @click="btnVardiyaBaslat"
+          color="#EA5455"
+          class="w-full px-1 py-1"
+        >
+          <div class="items-center justify-center">Vardiya<br />Başlat</div>
+        </vs-button>
+      </div>
+      <div class="vx-col w-full md:w-1/12">
+        <vs-button
+          @click="btnVardiyaBitir"
+          color="#EA5455"
+          class="w-full px-1 py-1"
+        >
+          <div class="items-center justify-center">Vardiya<br />Bitir</div>
+        </vs-button>
+      </div>
+      <div class="vx-col w-full md:w-1/12">
+        <vs-button
+          block
+          @click="btnDigerOperatorler"
+          color="#7367F0"
+          class="w-full px-1 py-1"
+        >
+          <div class="items-center justify-center">Diğer<br />Operatörler</div>
+        </vs-button>
+      </div>
+    </div>
 
-        <div>
+    <!-- Header -->
+    <div class="vx-row mt-2">
+      <div class="vx-col md:w-2/12"></div>
+      <div class="vx-col md:w-1/12"></div>
+      <div class="vx-col md:w-1/12 items-center justify-center text-center">
+        Mps Numarası
+      </div>
+      <div class="vx-col md:w-4/12 items-center justify-center text-center">
+        Ürün Stok Kodu / Adı
+      </div>
+      <div class="vx-col md:w-1/12 items-center justify-center text-center">
+        Vardiya<br />Üretim Miktarı
+      </div>
 
+      <div class="vx-col md:w-1/12 items-center justify-center text-center">
+        İş Emri<br />
+        Miktarı
+      </div>
+      <div class="vx-col md:w-1/12 items-center justify-center text-center">
+        Üretilen<br />
+        Miktar
+      </div>
+      <div class="vx-col md:w-1/12 items-center justify-center text-center">
+        Bakiye <br />
+        Miktar
+      </div>
+    </div>
+    <!-- MPS 1 -->
+    <div
+      class="vx-row mt-1"
+      :style="{
+        'background-color': selectedOption1 ? '#DFDBE5' : '#F8F8F8',
+      }"
+    >
+      <div class="vx-col w-full md:w-2/12">
+        <div class="vx-row items-center">
+          <div class="vx-col w-full md:w-6/12 text-left">
+            <p class="ml-1">MPS 1</p>
+          </div>
+          <div class="vx-col w-full md:w-6/12 flex justify-end">
+            <vs-checkbox
+              class="vs-checkbox-lg"
+              v-model="selectedOption1"
+              label=""
+              value="option1"
+              color="#7367F0"
+              @change="handleCheckboxClick('option1')"
+            />
+          </div>
         </div>
       </div>
 
+      <div class="vx-col w-full md:w-1/12">
+        <vx-input-group class="w-full" style="border-radius: 0 !important">
+          <vs-input
+            placeholder=""
+            v-model="barcodeCode1"
+            class="w-full"
+            size="small"
+            @keyup.enter="BarkodCikis(1)"
+          />
+        </vx-input-group>
+      </div>
 
       <!-- 3. sütun: 1 birim -->
       <div class="vx-col w-full md:w-1/12">
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; height: 100%; display: flex; align-items: center;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            height: 100%;
+            display: flex;
+            align-items: center;
+          "
+        >
           {{ TBL1.MPSNO_1 }}
         </div>
       </div>
@@ -230,80 +225,134 @@
       <div class="vx-col w-full md:w-4/12">
         <div
           class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; height: 100%; display: flex; align-items: center;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            height: 100%;
+            display: flex;
+            align-items: center;
+          "
+        >
           {{ TBL1.KOD_1 }} - {{ TBL1.AD_1 }}
         </div>
       </div>
 
       <!-- 5. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.VAR_URT_MIK_1 }}
         </div>
       </div>
 
       <!-- 6. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.MPS_MIK_1 }}
         </div>
       </div>
 
       <!-- 7. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.URT_MIK_1 }}
         </div>
       </div>
 
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.MPS_MIK_1 - TBL1.URT_MIK_1 }}
         </div>
       </div>
     </div>
-
-    <div class="vx-row w-full mt-1" :style="{ 'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8' }"
-      style="margin-left: auto; margin-right: auto ;">
-      <!-- 1. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-2/12 ">
-        <div class="vx-row w-full flex items-center justify-between"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; flex-wrap: nowrap; height: 100%;">
-          <div
-            class="flex flex-row items-center justify-start leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-            style="flex-shrink: 0;">
-            MPS 2
+    <!-- MPS 2 -->
+    <div
+      class="vx-row mt-1"
+      :style="{ 'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8' }"
+    >
+      <div class="vx-col w-full md:w-2/12">
+        <div class="vx-row items-center">
+          <div class="vx-col w-full md:w-6/12 text-left">
+            <p class="ml-1">MPS 2</p>
           </div>
-          <vs-checkbox class="vs-checkbox-lg" v-model="selectedOption2" label="Seçenek 2" value="option2"
-            color="#7367F0" @change="handleCheckboxClick('option2')" />
+          <div class="vx-col w-full md:w-6/12 flex justify-end">
+            <vs-checkbox
+              class="vs-checkbox-lg"
+              v-model="selectedOption2"
+              label="Seçenek 2"
+              value="option2"
+              color="#7367F0"
+              @change="handleCheckboxClick('option2')"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- 2. sütun: 1 birim -->
       <div class="vx-col w-full md:w-1/12">
-        <vx-input-group class="w-full" style="border-radius: 0 !important;">
-          <vs-input placeholder="" v-model="barcodeCode2" class="w-full" size="small" @keyup.enter="BarkodCikis(2)" />
+        <vx-input-group class="w-full" style="border-radius: 0 !important">
+          <vs-input
+            placeholder=""
+            v-model="barcodeCode2"
+            class="w-full"
+            size="small"
+            @keyup.enter="BarkodCikis(2)"
+          />
         </vx-input-group>
-
-        <div>
-
-        </div>
       </div>
-
 
       <!-- 3. sütun: 1 birim -->
       <div class="vx-col w-full md:w-1/12">
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; height: 100%; display: flex; align-items: center;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            height: 100%;
+            display: flex;
+            align-items: center;
+          "
+        >
           {{ TBL1.MPSNO_2 }}
         </div>
       </div>
@@ -313,85 +362,167 @@
       <div class="vx-col w-full md:w-4/12">
         <div
           class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C; height: 100%; display: flex; align-items: center;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            height: 100%;
+            display: flex;
+            align-items: center;
+          "
+        >
           {{ TBL1.KOD_2 }} - {{ TBL1.AD_2 }}
         </div>
       </div>
 
       <!-- 5. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.VAR_URT_MIK_2 }}
         </div>
       </div>
 
       <!-- 6. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.MPS_MIK_2 }}
         </div>
       </div>
 
       <!-- 7. sütun: 1 birim -->
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.URT_MIK_2 }}
         </div>
       </div>
 
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
         <div
           class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="margin-left: auto; margin-right: auto; color: #2C2C2C;font-size: 18px !important;">
+          style="
+            margin-left: auto;
+            margin-right: auto;
+            color: #2c2c2c;
+            font-size: 18px !important;
+          "
+        >
           {{ TBL1.MPS_MIK_2 - TBL1.URT_MIK_2 }}
         </div>
       </div>
     </div>
 
-    <div class="vx-row w-full mt-1"
-      style="height: 150px ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
+    <div
+      class="vx-row mt-1"
+      style="
+        height: 150px;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #e2e2e2;
+      "
+    ></div>
+    <div
+      class="vx-row mt-1"
+      style="
+        height: 50px;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #e2e2e2;
+      "
+    ></div>
 
-    </div>
-    <div class="vx-row w-full mt-1"
-      style="height: 50px ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
-
-    </div>
-
-    <div class="vx-row w-full mt-1"
-      style="height: auto ; margin-left: auto; margin-right: auto ; background-color: #E2E2E2;">
-
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button @click="btnMpsBaslatBitir" color="#675DD8" class="w-full h-full px-1 py-1">
+    <div
+      class="vx-row w-full mt-1"
+      style="
+        height: auto;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #e2e2e2;
+      "
+    >
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
+        <vs-button
+          @click="btnMpsBaslatBitir"
+          color="#675DD8"
+          class="w-full h-full px-1 py-1"
+        >
           <div
-            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
+            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
+          >
             Mps<br />Başlat / <br />Bitir
           </div>
         </vs-button>
       </div>
-      <div class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1">
-        <vs-button @click="btnUrunEtiketiAl" color="#675DD8" class="w-full h-full px-1 py-1">
+      <div
+        class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+      >
+        <vs-button
+          @click="btnUrunEtiketiAl"
+          color="#675DD8"
+          class="w-full h-full px-1 py-1"
+        >
           <div
-            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center">
+            class="flex flex-col items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center"
+          >
             Ürün<br />Etiketi<br />Al
           </div>
         </vs-button>
       </div>
     </div>
 
-
-    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="popupKodAd"
-      style="z-index: 10 !important">
+    <vs-popup
+      class="holamundo"
+      :class="popupBoyut"
+      :title="popupBaslik"
+      :active.sync="popupKodAd"
+      style="z-index: 10 !important"
+    >
       <div class="vx-row">
         <div class="popup-grid-container">
-          <DxDataGrid ref="kodAdGrid" :key="dataSourceKodAdKey" :data-source="dataSourceKodAd"
-            :allow-column-reordering="true" :show-borders="true" :show-row-lines="true" :remote-operations="false"
-            column-resizing-mode="widget" :column-min-width="50">
+          <DxDataGrid
+            ref="kodAdGrid"
+            :key="dataSourceKodAdKey"
+            :data-source="dataSourceKodAd"
+            :allow-column-reordering="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
             <!-- Satır seçimi -->
             <DxSelection mode="single" />
             <DxFilterRow :visible="false" />
@@ -405,54 +536,73 @@
             <!-- Kolonlar -->
             <DxColumn data-field="ID" caption="KOD" />
             <DxColumn data-field="AD" caption="AD" />
-
           </DxDataGrid>
         </div>
         <div class="vx-col w-full p-3">
-          <vs-button style="width: 100%;" color="success" @click="popupSecim()">Seç</vs-button>
+          <vs-button style="width: 100%" color="success" @click="popupSecim()"
+            >Seç</vs-button
+          >
         </div>
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="popupDigerOp"
-      style="z-index: 9 !important">
+    <vs-popup
+      class="holamundo"
+      :class="popupBoyut"
+      :title="popupBaslik"
+      :active.sync="popupDigerOp"
+      style="z-index: 9 !important"
+    >
       <div class="vx-row" v-for="op in digerOperatorler" :key="op.kod">
-        <vx-input-group
-          class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-          style="border-radius: 0 !important;">
-          <div
-            class="flex flex-row w-full items-left justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-1"
-            style="margin-left: auto; margin-right: auto ; color: #2C2C2C;">
-            {{ op.label }}
-          </div>
+        <vx-input-group class="w-full" style="border-radius: 0 !important">
           <template slot="prepend">
             <div class="prepend-text flex items-end justify-center w-10">
-              <a href="#" @click="secimAc(op.label + ' Seçim', 'Uts3OperatorKontrol', op.kod, 'popup-sm')"
-                class="flex items-end text-sm" style="padding-bottom: 2.5px;">
+              <a
+                href="#"
+                @click="
+                  secimAc(
+                    op.label + ' Seçim',
+                    'Uts3OperatorKontrol',
+                    op.kod,
+                    'popup-sm'
+                  )
+                "
+                class="flex items-end text-sm"
+                style="padding-bottom: 2.5px"
+              >
                 <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
               </a>
             </div>
           </template>
-          <vs-input placeholder="" v-model="TBL0[op.kod]" class="w-full" size="small"
-            @keyup.enter="() => checkOperatorValid(op.kod)" @blur="() => checkOperatorValid(op.kod)" />
-
+          <vs-input
+            :label="op.label"
+            placeholder=""
+            v-model="TBL0[op.kod]"
+            class="w-full"
+            size="small"
+            @keyup.enter="() => checkOperatorValid(op.kod)"
+            @blur="() => checkOperatorValid(op.kod)"
+          />
         </vx-input-group>
       </div>
     </vs-popup>
 
-    <vs-popup class="holamundo" :class="popupBoyut" :title="popupBaslik" :active.sync="hataPopup" 
-      style="z-index: 9 !important; color:#ea5455  ;">
-      <div v-html="hataMesaji" style="white-space: pre-line;"></div>
+    <vs-popup
+      class="holamundo"
+      :class="popupBoyut"
+      :title="popupBaslik"
+      :active.sync="hataPopup"
+      style="z-index: 9 !important; color: #ea5455"
+    >
+      <div v-html="hataMesaji" style="white-space: pre-line"></div>
     </vs-popup>
-
-  
   </div>
 </template>
 
 <script>
-import notify from 'devextreme/ui/notify';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
+import notify from "devextreme/ui/notify";
+import DataSource from "devextreme/data/data_source";
+import ArrayStore from "devextreme/data/array_store";
 import {
   DxDataGrid,
   DxCheckBox,
@@ -506,11 +656,12 @@ export default {
     DxPager,
     DxPaging,
     DxScrolling,
+    notify,
   },
   data() {
     return {
-          hataPopup: false,
-    hataMesaji: "",
+      hataPopup: false,
+      hataMesaji: "",
       kriterler1: {},
       popupKodAd: false,
       popupBaslik: "",
@@ -545,14 +696,38 @@ export default {
       },
       tumOperatorler: [],
       digerOperatorler: [
-        { kod: 'OperatorYar', label: 'Yardımcı Operatör' },
-        { kod: 'OperatorKes1', label: 'Kesim Operatör 1' },
-        { kod: 'OperatorKes2', label: 'Kesim Operatör 2' },
-        { kod: 'OperatorKes3', label: 'Kesim Operatör 3' },
-        { kod: 'OperatorMon1', label: 'Montaj Operatör 1' },
-        { kod: 'OperatorMon2', label: 'Montaj Operatör 2' },
-        { kod: 'OperatorMon3', label: 'Montaj Operatör 3' },
+        { kod: "OperatorYar", label: "Yardımcı Operatör" },
+        { kod: "OperatorKes1", label: "Kesim Operatör 1" },
+        { kod: "OperatorKes2", label: "Kesim Operatör 2" },
+        { kod: "OperatorKes3", label: "Kesim Operatör 3" },
+        { kod: "OperatorMon1", label: "Montaj Operatör 1" },
+        { kod: "OperatorMon2", label: "Montaj Operatör 2" },
+        { kod: "OperatorMon3", label: "Montaj Operatör 3" },
       ],
+      MPS1: {
+        AD: "",
+        ALTID: 0,
+        EKRANSIRA: 1,
+        KOD: "",
+        MPSNO: "",
+        MPS_MIK: 0,
+        OPR_KOD: "",
+        URT_MIK: 0,
+        VAR_URT_MIK: 0,
+        VRDID: 0,
+      },
+      MPS2: {
+        AD: "",
+        ALTID: 0,
+        EKRANSIRA: 2,
+        KOD: "",
+        MPSNO: "",
+        MPS_MIK: 0,
+        OPR_KOD: "",
+        URT_MIK: 0,
+        VAR_URT_MIK: 0,
+        VRDID: 0,
+      },
 
       TBL1: {
         MPSNO_1: "",
@@ -564,7 +739,6 @@ export default {
         VAR_URT_MIK_1: 0,
         BAK_MIK_1: 0,
         HATA_MESAJI_1: "",
-
         MPSNO_2: "",
         KOD_2: "",
         AD_2: "",
@@ -586,7 +760,7 @@ export default {
     this.getTumOperatorler();
     //this.getTezgahlar("TERMO3");
   },
-  mounted() { },
+  mounted() {},
   methods: {
     async clearTBL0() {
       this.TBL0 = {
@@ -638,17 +812,14 @@ export default {
       const value = this.TBL0.Vardiya;
     },
 
-
-
     async handleCheckboxClick(selectedValue) {
-      if (selectedValue === 'option1') {
+      if (selectedValue === "option1") {
         this.selectedOption2 = null;
-      } else if (selectedValue === 'option2') {
+      } else if (selectedValue === "option2") {
         this.selectedOption1 = null;
       }
     },
     async EkranVerileriniGetir(tezgah) {
-
       if (tezgah === "" || tezgah === null) {
         return;
       }
@@ -656,7 +827,7 @@ export default {
       this.clearTBL1();
       this.kriterler1 = {
         metin1: tezgah,
-        queryKey: "Uts3CalisanMpsler"
+        queryKey: "Uts3CalisanMpsler",
       };
 
       try {
@@ -666,10 +837,10 @@ export default {
         );
         var result = JSON.parse(response.data.data.dataJson);
         if (result.length > 0) {
-
-          result.forEach(row => {
+          result.forEach((row) => {
+            console.log(row);
             const ekranSira = row.EKRANSIRA; // Her satırdaki EKRANSIRA değeri
-            const suffix = ekranSira === 1 ? '_1' : '_2'; // EKRANSIRA'ya göre suffix belirle
+            const suffix = ekranSira === 1 ? "_1" : "_2"; // EKRANSIRA'ya göre suffix belirle
 
             // Dinamik olarak alanları atama
             this.TBL1[`MPSNO${suffix}`] = row.MPSNO.trim();
@@ -697,7 +868,7 @@ export default {
           title: "Hata",
           text: "API çağrısı sırasında bir hata oluştu.",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         console.error(error);
       } finally {
@@ -706,12 +877,10 @@ export default {
       }
     },
     async BarkodCikis(x) {
-
       var barkod = x == 1 ? this.barcodeCode1 : this.barcodeCode2;
       this.GetIsEmriTek(barkod, x);
       this.barcodeCode1 = "";
       this.barcodeCode2 = "";
-
     },
     async GetIsEmriTek(barkod, x) {
       if (barkod === "") {
@@ -720,7 +889,7 @@ export default {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: barkod,
-        queryKey: "Uts3MpsKontrol"
+        queryKey: "Uts3MpsKontrol",
       };
 
       try {
@@ -737,7 +906,7 @@ export default {
               title: "Hata",
               text: result[0].HATA_MESAJI.trim(),
               color: "red",
-              position: "top-center"
+              position: "top-center",
             });
           } else {
             if (x == 1) {
@@ -771,7 +940,7 @@ export default {
             title: "Hata",
             text: "Veri bulunamadı.",
             color: "red",
-            position: "top-center"
+            position: "top-center",
           });
         }
       } catch (error) {
@@ -780,7 +949,7 @@ export default {
           title: "Hata",
           text: "API çağrısı sırasında bir hata oluştu.",
           color: "red",
-          position: "top-center"
+          position: "top-center",
         });
         console.error(error);
       } finally {
@@ -796,15 +965,18 @@ export default {
       console.log("Butona basıldı, btnKaydet metodu çalıştı!");
     },
 
-    async getTumOperatorler()
-    {
+    async getTumOperatorler() {
       if (this.tumOperatorler.length === 0) {
         const kriter = { queryKey: "Uts3OperatorKontrol" };
-        const res = await this.$http.post("v1/Dynamic/GetQueryReplaceData", kriter);
-        this.tumOperatorler = JSON.parse(res.data.data.dataJson).map(o => o.ID.trim());
+        const res = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          kriter
+        );
+        this.tumOperatorler = JSON.parse(res.data.data.dataJson).map((o) =>
+          o.ID.trim()
+        );
       }
-
-     },
+    },
     async btnDigerOperatorler() {
       this.popupBaslik = "Diğer Operatör Seçimleri";
       this.popupBoyut = "popup-sm";
@@ -819,13 +991,12 @@ export default {
           title: "Hatalı Operatör",
           text: `${fieldName} geçerli değil.`,
           color: "warning",
-          position: "top-center"
+          position: "top-center",
         });
         this.TBL0[fieldName] = null;
       }
     },
     async getTezgahlar(userName) {
-
       this.kriterler1 = { queryKey: "Uts3TezgahKontrol", metin1: userName };
       const response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -839,7 +1010,6 @@ export default {
         this.TBL0.Tezgah = defaultTezgah.ID;
         this.EkranVerileriniGetir(this.TBL0.Tezgah);
       }
-
     },
 
     async secimAc(baslik, queryKey, nerden, popupboyut) {
@@ -859,11 +1029,13 @@ export default {
 
       this.dataSourceKodAdKey += 1;
 
-
       this.kriterler1 = { queryKey: queryKey };
 
       try {
-        const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
+        const response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
         const data = JSON.parse(response.data.data.dataJson);
 
         if (data.length > 0) {
@@ -894,9 +1066,7 @@ export default {
       } finally {
         this.$vs.loading.close(); // ✅ LOADING DURDUR
       }
-    }
-    ,
-
+    },
     async popupSecim() {
       const gridInstance = this.$refs.kodAdGrid.instance;
       const selectedRows = gridInstance.getSelectedRowsData();
@@ -909,8 +1079,8 @@ export default {
           this.TBL0[this.popupNerden] = secilenKod;
 
           // Eğer metot varsa çalıştır (örn: Tezgah için TezgahSecimEvent)
-          const metotAdi = this.popupNerden + 'SecimEvent';
-          if (typeof this[metotAdi] === 'function') {
+          const metotAdi = this.popupNerden + "SecimEvent";
+          if (typeof this[metotAdi] === "function") {
             this[metotAdi]();
           }
         }
@@ -921,7 +1091,7 @@ export default {
           title: "Uyarı",
           text: "Lütfen bir satır seçiniz.",
           color: "warning",
-          position: "top-center"
+          position: "top-center",
         });
       }
     },
@@ -936,8 +1106,8 @@ export default {
 
       if (kontrolHatasi) {
         this.hataMesaji = kontrolHatasi;
-        this.popupBaslik = "Operatör Seçim Hatası"
-        this.popupBoyut = "popup-sm"
+        this.popupBaslik = "Operatör Seçim Hatası";
+        this.popupBoyut = "popup-sm";
         this.hataPopup = true;
         // this.$vs.dialog({
         //   color: "#EA5455",
@@ -949,31 +1119,27 @@ export default {
 
         return; // Hata varsa işlemi durdur
       }
-
-
     },
-    async btnUrunEtiketiAl() {
-
-    },
+    async btnUrunEtiketiAl() {},
     async OperatorSayisiKontrol() {
-
       let hata = "";
 
       // Sabit olan operator doluluğu (tezgah bazlı)
-      const anaOpSayisi = [this.TBL0.Operator, this.TBL0.OperatorYar]
-        .filter(x => x && x.trim() !== "").length;
+      const anaOpSayisi = [this.TBL0.Operator, this.TBL0.OperatorYar].filter(
+        (x) => x && x.trim() !== ""
+      ).length;
 
       const kesimOpSayisi = [
         this.TBL0.OperatorKes1,
         this.TBL0.OperatorKes3,
         this.TBL0.OperatorKes2,
-      ].filter(x => x && x.trim() !== "").length;
+      ].filter((x) => x && x.trim() !== "").length;
 
       const montajOpSayisi = [
         this.TBL0.OperatorMon1,
         this.TBL0.OperatorMon2,
         this.TBL0.OperatorMon3,
-      ].filter(x => x && x.trim() !== "").length;
+      ].filter((x) => x && x.trim() !== "").length;
 
       console.log("anaOpSayisi : " + anaOpSayisi);
       console.log("kesimOpSayisi : " + kesimOpSayisi);
@@ -990,11 +1156,14 @@ export default {
         this.kriterler1 = {
           metin1: kod,
           metin2: mpsno,
-          queryKey: "Uts3GerekliOperatorSayilari"
+          queryKey: "Uts3GerekliOperatorSayilari",
         };
 
         try {
-          const response = await this.$http.post("v1/Dynamic/GetQueryReplaceData", this.kriterler1);
+          const response = await this.$http.post(
+            "v1/Dynamic/GetQueryReplaceData",
+            this.kriterler1
+          );
           const result = JSON.parse(response.data.data.dataJson);
 
           if (result.length > 0) {
@@ -1016,32 +1185,26 @@ export default {
             }
 
             if (satirHata) {
-              hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>` + satirHata + "<br>";
+              hata +=
+                `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>` +
+                satirHata +
+                "<br>";
             }
           } else {
             hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>Kontrol için veri bulunamadı.<br>`;
           }
-
         } catch (error) {
           hata += `<br><strong>MPSNO: ${mpsno}, KOD: ${kod}</strong><br>API çağrısı sırasında bir hata oluştu.<br>`;
         }
       }
 
       return hata;
-
-
-    }
-
+    },
   },
 };
 </script>
 
 <style>
-.vx-col {
-  margin: 0px;
-  padding: 2px;
-}
-
 .popup-sm .vs-popup {
   width: 400px !important;
   height: 500px !important;
@@ -1062,7 +1225,6 @@ export default {
   height: 800px !important;
 }
 
-
 .popup-sm .popup-grid-container {
   height: 380px !important;
   overflow-y: auto !important;
@@ -1082,7 +1244,4 @@ export default {
   height: 680px !important;
   overflow-y: auto !important;
 }
-
-
-
 </style>

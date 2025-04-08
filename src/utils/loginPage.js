@@ -29,5 +29,35 @@ const domainList = [
         /*webpackChunkName:"etisanLogin"*/ "@/views/pages/etisanLogin.vue"
       ),
   },
+  {
+    name: "Farhym",
+    path: "panel.farhym.com",
+    localPath: "/farhymLogin",
+    loginPage: "/pages/farhymLogin",
+    component: () =>
+      import(
+        /*webpackChunkName:"farhymLogin"*/ "@/views/pages/farhymLogin.vue"
+      ),
+  },
+  {
+    name: "Faraero",
+    path: "panel.faraero.com",
+    localPath: "/faraeroLogin",
+    loginPage: "/pages/faraeroLogin",
+    component: () =>
+      import(
+        /*webpackChunkName:"faraeroLogin"*/ "@/views/pages/faraeroLogin.vue"
+      ),
+  },
+  {
+    name: "Plasten",
+    path: "panel.plasten.com",
+    localPath: "/plastenLogin",
+    loginPage: "/pages/plastenLogin",
+    component: () =>
+      import(
+        /*webpackChunkName:"plastenLogin"*/ "@/views/pages/plastenLogin.vue"
+      ),
+  },
 ];
 export default domainList;

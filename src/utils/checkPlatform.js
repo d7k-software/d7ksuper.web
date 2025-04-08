@@ -41,6 +41,18 @@ const allPlatforms = [
     name: "Etisan",
     domain: "etisan.d7ksuper.com",
   },
+  {
+    name: "Farhym",
+    domain: "panel.farhym.com",
+  },
+  {
+    name: "Faraero",
+    domain: "panel.faraero.com",
+  },
+  {
+    name: "Plasten",
+    domain: "panel.plasten.com",
+  },
 ];
 function getSelectedPlatform() {
   if (isLocalhost) {
