@@ -356,7 +356,6 @@
         </div>
       </div>
     </vs-popup>
-
     <vs-popup
       style="z-index: 50 !important"
       class="holamundo"
@@ -386,7 +385,6 @@
         </div>
       </div>
     </vs-popup>
-
     <vs-popup
       style="z-index: 50 !important"
       class="holamundo"
@@ -557,7 +555,6 @@
         </div>
       </div>
     </vs-popup>
-
     <vs-popup
       style="z-index: 50 !important"
       class="holamundo"

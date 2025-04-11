@@ -5,497 +5,580 @@
     border: 10px solid ${getBorderColor(EVRAK.VRDDEVAM)};`"
   >
     <div class="vx-col w-full p-3">
-      <!-- Ana kapsayıcı -->
-      <div class="vx-row">
-        <div class="vx-col w-full md:w-2/12">
-          <label for="">Tezgah</label>
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-            style="border-radius: 0 !important"
-          >
-            <template slot="prepend">
-              <div class="prepend-text flex items-end justify-center w-10">
-                <a
-                  href="#"
-                  @click="btnTezgahGetir"
-                  class="flex items-end text-sm"
-                  style="padding-bottom: 2.5px"
-                >
-                  <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
-                </a>
-              </div>
-            </template>
-            <vs-input
-              placeholder=""
-              v-model="EVRAK.TEZGAH"
-              class="w-full"
-              size="small"
-              @keyup.enter="tezgahCikis()"
-            />
-          </vx-input-group>
-        </div>
-        <div class="vx-col w-full md:w-2/12">
-          <label for="">Vardiya</label>
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-            style="border-radius: 0 !important"
-          >
-            <vs-input
-              placeholder=""
-              v-model="EVRAK.VARDIYA"
-              style="color: red; background-color: white !important"
-              disabled
-              class="w-full"
-              size="small"
-            />
-          </vx-input-group>
-        </div>
-        <div class="vx-col w-full md:w-2/12">
-          <label for="">Operatör</label>
-          <vx-input-group
-            class="mb-base"
-            prependClasses="border border-solid border-grey border-r-0"
-            style="border-radius: 0 !important"
-          >
-            <template slot="prepend">
-              <div class="prepend-text flex items-end justify-center w-10">
-                <a
-                  href="#"
-                  @click="cokluOperatorSec('OPERATOR')"
-                  class="flex items-end text-sm"
-                  style="padding-bottom: 2.5px"
-                >
-                  <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
-                </a>
-              </div>
-            </template>
-            <vs-input
-              placeholder=""
-              v-model="EVRAK.OPERATOR"
-              class="w-full"
-              size="small"
-              @keyup.enter="operatorCikis('OPERATOR')"
-            />
-          </vx-input-group>
-        </div>
-        <div class="vx-col w-full md:w-3/12"></div>
-        <div class="vx-col w-full md:w-1/12">
-          <vs-button
-            block
-            @click="btnVardiyaBaslat"
-            color="#EA5455"
-            class="w-full px-1 py-1"
-          >
-            <div class="items-center justify-center">Vardiya<br />Başlat</div>
-          </vs-button>
-        </div>
-        <div class="vx-col w-full md:w-1/12">
-          <vs-button
-            @click="btnVardiyaBitir"
-            color="#EA5455"
-            class="w-full px-1 py-1"
-          >
-            <div class="items-center justify-center">Vardiya<br />Bitir</div>
-          </vs-button>
-        </div>
-        <div class="vx-col w-full md:w-1/12">
-          <vs-button
-            block
-            @click="OperatorlerAc"
-            color="#7367F0"
-            class="w-full px-1 py-1"
-          >
-            <div class="items-center justify-center">
-              Diğer<br />Operatörler
-            </div>
-          </vs-button>
-        </div>
-      </div>
-      <!-- Header -->
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full">
-          <b-card style="background-color: #e2e2e2">
-            <div class="vx-row">
-              <div class="vx-col lg:w-3/12"></div>
-              <div
-                class="vx-col lg:w-1/12 items-center justify-center text-center"
+      <b-tabs v-model="activeTabIndex">
+        <b-tab title="Evrak" active>
+          <!-- Ana kapsayıcı -->
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full md:w-2/12">
+              <label for="">Tezgah</label>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+                style="border-radius: 0 !important"
               >
-                Mps Numarası
-              </div>
-              <div
-                class="vx-col lg:w-4/12 items-center justify-center text-center"
-              >
-                Ürün Stok Kodu / Adı
-              </div>
-              <div
-                class="vx-col lg:w-1/12 items-center justify-center text-center"
-              >
-                Vardiya<br />Üretim Miktarı
-              </div>
-
-              <div
-                class="vx-col lg:w-1/12 items-center justify-center text-center"
-              >
-                İş Emri<br />
-                Miktarı
-              </div>
-              <div
-                class="vx-col lg:w-1/12 items-center justify-center text-center"
-              >
-                Üretilen<br />
-                Miktar
-              </div>
-              <div
-                class="vx-col lg:w-1/12 items-center justify-center text-center"
-              >
-                Bakiye <br />
-                Miktar
-              </div>
-            </div>
-          </b-card>
-        </div>
-      </div>
-      <!-- MPS 1 -->
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full">
-          <b-card
-            :style="{
-              'background-color': selectedOption1 ? '#DFDBE5' : '#F8F8F8',
-            }"
-          >
-            <div class="vx-row">
-              <div class="vx-col w-full md:w-2/12">
-                <div class="vx-row items-center">
-                  <div class="vx-col w-full md:w-6/12 text-left">
-                    <p class="ml-1">MPS 1</p>
+                <template slot="prepend">
+                  <div class="prepend-text flex items-end justify-center w-10">
+                    <a
+                      href="#"
+                      @click="btnTezgahGetir"
+                      class="flex items-end text-sm"
+                      style="padding-bottom: 2.5px"
+                    >
+                      <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+                    </a>
                   </div>
-                  <div class="vx-col w-full md:w-6/12 flex justify-end">
-                    <vs-checkbox
-                      class="vs-checkbox-lg"
-                      v-model="selectedOption1"
-                      label=""
-                      value="option1"
-                      color="#7367F0"
-                      @change="handleCheckboxClick('option1')"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="vx-col w-full md:w-1/12">
-                <vx-input-group
+                </template>
+                <vs-input
+                  placeholder=""
+                  v-model="EVRAK.TEZGAH"
                   class="w-full"
-                  style="border-radius: 0 !important"
-                >
-                  <vs-input
-                    :disabled="mps1Read"
-                    placeholder=""
-                    v-model="mps1Code"
-                    class="w-full"
-                    size="small"
-                    @keyup.enter="mps1CodeCikis()"
-                  />
-                </vx-input-group>
-              </div>
-
-              <!-- 3. sütun: 1 birim -->
-              <div class="vx-col w-full md:w-1/12">
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    height: 100%;
-                    display: flex;
-                    align-items: center;
-                  "
-                >
-                  {{ MPS1.MPSNO }}
-                </div>
-              </div>
-
-              <!-- 4. sütun: 3 birim -->
-
-              <div class="vx-col w-full md:w-4/12">
-                <div
-                  class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    height: 100%;
-                    display: flex;
-                    align-items: center;
-                  "
-                >
-                  {{ MPS1.KOD }} - {{ MPS1.AD }}
-                </div>
-              </div>
-
-              <!-- 5. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS1.VAR_URT_MIK }}
-                </div>
-              </div>
-
-              <!-- 6. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS1.MPS_MIK }}
-                </div>
-              </div>
-
-              <!-- 7. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS1.URT_MIK }}
-                </div>
-              </div>
-
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS1.MPS_MIK - MPS1.URT_MIK }}
-                </div>
-              </div>
+                  size="small"
+                  @keyup.enter="tezgahCikis()"
+                />
+              </vx-input-group>
             </div>
-          </b-card>
-        </div>
-      </div>
-      <!-- MPS 2 -->
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full">
-          <b-card
-            :style="{
-              'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8',
-            }"
-          >
-            <div class="vx-row">
-              <div class="vx-col w-full md:w-2/12">
-                <div class="vx-row items-center">
-                  <div class="vx-col w-full md:w-6/12 text-left">
-                    <p class="ml-1">MPS 2</p>
-                  </div>
-                  <div class="vx-col w-full md:w-6/12 flex justify-end">
-                    <vs-checkbox
-                      class="vs-checkbox-lg"
-                      v-model="selectedOption2"
-                      label="Seçenek 2"
-                      value="option2"
-                      color="#7367F0"
-                      @change="handleCheckboxClick('option2')"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="vx-col w-full md:w-1/12">
-                <vx-input-group
+            <div class="vx-col w-full md:w-2/12">
+              <label for="">Vardiya</label>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+                style="border-radius: 0 !important"
+              >
+                <vs-input
+                  placeholder=""
+                  v-model="EVRAK.VARDIYA"
+                  style="color: red; background-color: white !important"
+                  disabled
                   class="w-full"
-                  style="border-radius: 0 !important"
-                >
-                  <vs-input
-                    :disabled="mps2Read"
-                    placeholder=""
-                    v-model="mps2Code"
-                    class="w-full"
-                    size="small"
-                    @keyup.enter="mps2CodeCikis()"
-                  />
-                </vx-input-group>
-              </div>
-
-              <!-- 3. sütun: 1 birim -->
-              <div class="vx-col w-full md:w-1/12">
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    height: 100%;
-                    display: flex;
-                    align-items: center;
-                  "
-                >
-                  {{ MPS2.MPSNO }}
-                </div>
-              </div>
-
-              <!-- 4. sütun: 3 birim -->
-
-              <div class="vx-col w-full md:w-4/12">
-                <div
-                  class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    height: 100%;
-                    display: flex;
-                    align-items: center;
-                  "
-                >
-                  {{ MPS2.KOD }} - {{ MPS2.AD }}
-                </div>
-              </div>
-
-              <!-- 5. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS2.VAR_URT_MIK }}
-                </div>
-              </div>
-
-              <!-- 6. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS2.MPS_MIK }}
-                </div>
-              </div>
-
-              <!-- 7. sütun: 1 birim -->
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS2.URT_MIK }}
-                </div>
-              </div>
-
-              <div
-                class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
-              >
-                <div
-                  class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
-                  style="
-                    margin-left: auto;
-                    margin-right: auto;
-                    color: #2c2c2c;
-                    font-size: 18px !important;
-                  "
-                >
-                  {{ MPS2.MPS_MIK - MPS2.URT_MIK }}
-                </div>
-              </div>
+                  size="small"
+                />
+              </vx-input-group>
             </div>
-          </b-card>
-        </div>
-      </div>
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full">
-          <b-card style="height: 150px; background-color: #e2e2e2"> </b-card>
-        </div>
-      </div>
-      <div class="vx-row mt-1">
-        <div class="vx-col w-full">
-          <b-card style="height: 50px; background-color: #e2e2e2"> </b-card>
-        </div>
-      </div>
-      <div class="vx-row mt-3">
-        <div class="vx-col w-full lg:w-1/12">
-          <vs-button
-            @click="btnMpsBaslatBitir"
-            color="#675DD8"
-            class="w-full px-1 py-1"
-            style="height: 75px"
-          >
-            Mps<br />Başlat / <br />Bitir
-          </vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-1/12">
-          <vs-button
-            @click="btnUrunEtiketiAl"
-            color="#675DD8"
-            class="w-full"
-            style="height: 75px"
-          >
-            Ürün<br />Etiketi<br />Al
-          </vs-button>
-        </div>
-        <div class="vx-col w-full lg:w-9/12"></div>
-        <div class="vx-col w-full lg:w-1/12">
-          <vs-button
-            class="w-full"
-            @click="ekranTemizle"
-            color="danger"
-            style="height: 75px"
-          >
-            Temizle
-          </vs-button>
-        </div>
-      </div>
+            <div class="vx-col w-full md:w-2/12">
+              <label for="">Operatör</label>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+                style="border-radius: 0 !important"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text flex items-end justify-center w-10">
+                    <a
+                      href="#"
+                      @click="cokluOperatorSec('OPERATOR')"
+                      class="flex items-end text-sm"
+                      style="padding-bottom: 2.5px"
+                    >
+                      <feather-icon icon="ListIcon" svgClasses="w-7 h-7" />
+                    </a>
+                  </div>
+                </template>
+                <vs-input
+                  placeholder=""
+                  v-model="EVRAK.OPERATOR"
+                  class="w-full"
+                  size="small"
+                  @keyup.enter="operatorCikis('OPERATOR')"
+                />
+              </vx-input-group>
+            </div>
+            <div class="vx-col w-full md:w-3/12"></div>
+            <div class="vx-col w-full md:w-1/12">
+              <vs-button
+                block
+                @click="btnVardiyaBaslat"
+                color="success"
+                class="w-full px-1 py-1"
+              >
+                <div class="items-center justify-center">
+                  Vardiya<br />Başlat
+                </div>
+              </vs-button>
+            </div>
+            <div class="vx-col w-full md:w-1/12">
+              <vs-button
+                @click="btnVardiyaBitir"
+                color="danger"
+                class="w-full px-1 py-1"
+              >
+                <div class="items-center justify-center">
+                  Vardiya<br />Bitir
+                </div>
+              </vs-button>
+            </div>
+            <div class="vx-col w-full md:w-1/12">
+              <vs-button
+                block
+                @click="OperatorlerAc"
+                color="#7367F0"
+                class="w-full px-1 py-1"
+              >
+                <div class="items-center justify-center">
+                  Diğer<br />Operatörler
+                </div>
+              </vs-button>
+            </div>
+          </div>
+          <!-- Header -->
+          <div class="vx-row mt-1">
+            <div class="vx-col w-full">
+              <b-card style="background-color: #e2e2e2">
+                <div class="vx-row">
+                  <div class="vx-col lg:w-3/12"></div>
+                  <div
+                    class="vx-col lg:w-1/12 items-center justify-center text-center"
+                  >
+                    <h6>Mps Numarası</h6>
+                  </div>
+                  <div
+                    class="vx-col lg:w-4/12 items-center justify-center text-center"
+                  >
+                    <h6>Ürün Stok Kodu / Adı</h6>
+                  </div>
+                  <div
+                    class="vx-col lg:w-1/12 items-center justify-center text-center"
+                  >
+                    <h6>Vardiya<br />Üretim Miktarı</h6>
+                  </div>
+
+                  <div
+                    class="vx-col lg:w-1/12 items-center justify-center text-center"
+                  >
+                    <h6>
+                      İş Emri<br />
+                      Miktarı
+                    </h6>
+                  </div>
+                  <div
+                    class="vx-col lg:w-1/12 items-center justify-center text-center"
+                  >
+                    <h6>
+                      Üretilen<br />
+                      Miktar
+                    </h6>
+                  </div>
+                  <div
+                    class="vx-col lg:w-1/12 items-center justify-center text-center"
+                  >
+                    <h6>
+                      Bakiye <br />
+                      Miktar
+                    </h6>
+                  </div>
+                </div>
+              </b-card>
+            </div>
+          </div>
+          <!-- MPS 1 -->
+          <div class="vx-row mt-1">
+            <div class="vx-col w-full">
+              <b-card
+                :style="{
+                  'background-color': selectedOption1 ? '#DFDBE5' : '#F8F8F8',
+                }"
+              >
+                <div class="vx-row">
+                  <div class="vx-col w-full md:w-2/12">
+                    <div class="vx-row items-center">
+                      <div class="vx-col w-full md:w-6/12 text-left">
+                        <p class="ml-1">MPS 1</p>
+                      </div>
+                      <div class="vx-col w-full md:w-6/12 flex justify-end">
+                        <vs-checkbox
+                          class="vs-checkbox-lg"
+                          v-model="selectedOption1"
+                          label=""
+                          value="option1"
+                          color="#7367F0"
+                          @change="handleCheckboxClick('option1')"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full md:w-1/12">
+                    <vx-input-group
+                      class="w-full"
+                      style="border-radius: 0 !important"
+                    >
+                      <vs-input
+                        :disabled="mps1Read"
+                        placeholder=""
+                        v-model="mps1Code"
+                        class="w-full"
+                        size="small"
+                        @keyup.enter="mps1CodeCikis()"
+                      />
+                    </vx-input-group>
+                  </div>
+
+                  <!-- 3. sütun: 1 birim -->
+                  <div class="vx-col w-full md:w-1/12">
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                      "
+                    >
+                      {{ MPS1.MPSNO }}
+                    </div>
+                  </div>
+
+                  <!-- 4. sütun: 3 birim -->
+
+                  <div class="vx-col w-full md:w-4/12">
+                    <div
+                      class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                      "
+                    >
+                      {{ MPS1.KOD }} - {{ MPS1.AD }}
+                    </div>
+                  </div>
+
+                  <!-- 5. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS1.VAR_URT_MIK }}
+                    </div>
+                  </div>
+
+                  <!-- 6. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS1.MPS_MIK }}
+                    </div>
+                  </div>
+
+                  <!-- 7. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS1.URT_MIK }}
+                    </div>
+                  </div>
+
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS1.MPS_MIK - MPS1.URT_MIK }}
+                    </div>
+                  </div>
+                </div>
+              </b-card>
+            </div>
+          </div>
+          <!-- MPS 2 -->
+          <div class="vx-row mt-1">
+            <div class="vx-col w-full">
+              <b-card
+                :style="{
+                  'background-color': selectedOption2 ? '#DFDBE5' : '#F8F8F8',
+                }"
+              >
+                <div class="vx-row">
+                  <div class="vx-col w-full md:w-2/12">
+                    <div class="vx-row items-center">
+                      <div class="vx-col w-full md:w-6/12 text-left">
+                        <p class="ml-1">MPS 2</p>
+                      </div>
+                      <div class="vx-col w-full md:w-6/12 flex justify-end">
+                        <vs-checkbox
+                          class="vs-checkbox-lg"
+                          v-model="selectedOption2"
+                          label="Seçenek 2"
+                          value="option2"
+                          color="#7367F0"
+                          @change="handleCheckboxClick('option2')"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="vx-col w-full md:w-1/12">
+                    <vx-input-group
+                      class="w-full"
+                      style="border-radius: 0 !important"
+                    >
+                      <vs-input
+                        :disabled="mps2Read"
+                        placeholder=""
+                        v-model="mps2Code"
+                        class="w-full"
+                        size="small"
+                        @keyup.enter="mps2CodeCikis()"
+                      />
+                    </vx-input-group>
+                  </div>
+
+                  <!-- 3. sütun: 1 birim -->
+                  <div class="vx-col w-full md:w-1/12">
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                      "
+                    >
+                      {{ MPS2.MPSNO }}
+                    </div>
+                  </div>
+
+                  <!-- 4. sütun: 3 birim -->
+
+                  <div class="vx-col w-full md:w-4/12">
+                    <div
+                      class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                      "
+                    >
+                      {{ MPS2.KOD }} - {{ MPS2.AD }}
+                    </div>
+                  </div>
+
+                  <!-- 5. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS2.VAR_URT_MIK }}
+                    </div>
+                  </div>
+
+                  <!-- 6. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS2.MPS_MIK }}
+                    </div>
+                  </div>
+
+                  <!-- 7. sütun: 1 birim -->
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS2.URT_MIK }}
+                    </div>
+                  </div>
+
+                  <div
+                    class="vx-col w-full md:w-1/12 flex flex-wrap gap-1 justify-center p-1"
+                  >
+                    <div
+                      class="flex flex-row w-full items-center justify-center leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
+                      style="
+                        margin-left: auto;
+                        margin-right: auto;
+                        color: #2c2c2c;
+                        font-size: 18px !important;
+                      "
+                    >
+                      {{ MPS2.MPS_MIK - MPS2.URT_MIK }}
+                    </div>
+                  </div>
+                </div>
+              </b-card>
+            </div>
+          </div>
+          <div class="vx-row mt-1">
+            <div class="vx-col w-full">
+              <b-card style="height: 150px; background-color: #e2e2e2">
+              </b-card>
+            </div>
+          </div>
+          <div class="vx-row mt-1">
+            <div class="vx-col w-full">
+              <b-card style="height: 50px; background-color: #e2e2e2"> </b-card>
+            </div>
+          </div>
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                @click="btnMpsBaslatBitir"
+                color="danger"
+                class="w-full flex items-center justify-center text-center"
+                style="height: 75px"
+              >
+                Mps<br />Başlat/Bitir
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                @click="btnUrunEtiketiAl"
+                color="#675DD8"
+                class="w-full flex items-center justify-center text-center"
+                style="height: 75px"
+              >
+                Ürün<br />Etiket Al
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="getJobList()"
+                color="dark"
+                style="height: 75px"
+              >
+                İş <br />Listesi
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="getMalTransfer()"
+                color="dark"
+                style="height: 75px"
+                >Malzeme <br />Transfer
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-7/12"></div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full"
+                @click="ekranTemizle"
+                color="dark"
+                style="height: 75px"
+              >
+                Temizle
+              </vs-button>
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="İş Listesi" title-link-class="disabled-tab">
+          <div class="vx-row mt-3" v-if="selectTezgah">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="selectTezgah">
+            <div class="vx-col w-full">
+              <isListesi :evrak="selectTezgah" class="mt-2" />
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="Malzeme Transfer" title-link-class="disabled-tab">
+          <div class="vx-row mt-3" v-if="malEvrak">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="malEvrak">
+            <div class="vx-col w-full">
+              <malTransfer
+                :evrak="malEvrak"
+                :mps1="malMps1"
+                :mps2="malMps2"
+                class="mt-2"
+              />
+            </div>
+          </div>
+        </b-tab>
+      </b-tabs>
     </div>
     <vs-popup
       style="z-index: 50 !important"
@@ -848,9 +931,14 @@ import {
   DxPaging,
   DxScrolling,
 } from "devextreme-vue/data-grid";
+import isListesi from "./UTS3Component/isListesi.vue";
+import malTransfer from "./UTS3Component/malTransfer.vue";
+import MalTransfer from "./UTS3Component/malTransfer.vue";
 export default {
   props: ["comp"],
   components: {
+    malTransfer, // Malzeme transfer
+    isListesi, // İş Listesi sayfası
     DxCheckBox,
     DxPopup,
     DxScrollView,
@@ -882,7 +970,13 @@ export default {
       user: null,
       admin: 0, //1 ise Admin 0 ise Değil
       superUserDesc: "",
-
+      //
+      // Tab ekranları
+      activeTabIndex: 0,
+      selectTezgah: null,
+      malEvrak: null,
+      malMps1: null,
+      malMps2: null,
       //
       tezgahPopup: false,
       selectedTezgah: null,
@@ -973,6 +1067,19 @@ export default {
     },
     // Aktiviteler
     // Üretim Başla ve Bitir
+    async mpsBitirMacroGonder(tezgah) {
+      var jsonmodel = {
+        TEZGAH: tezgah,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts3MpsBitirTransferIslemleri",
+      };
+      var response = await this.$http.post("Com/RunMacroWithAuth", request);
+    },
     async mpsBitir(mps) {
       this.$vs.dialog({
         type: "confirm",
@@ -1041,6 +1148,7 @@ export default {
             .then((response) => {
               if (response.status == 200) {
                 var satir = JSON.parse(response.data.data.dataJson);
+                this.mpsBitirMacroGonder(this.EVRAK.TEZGAH);
                 this.Uts3MailSend(
                   satir[0].TOMAIL,
                   satir[0].ICERIK,
@@ -1320,6 +1428,15 @@ export default {
         });
         return;
       }
+      if (this.EVRAK.VRDDEVAM == "0" && this.EVRAK.DEVAM == "1") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Vardiya Bitirilmiş Durumda...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
       // Eğer operator boş değilse diğer operatorleri kontrol altına alacağım...
       var degerler = {
         ANA_OPRT: 0,
@@ -1336,10 +1453,10 @@ export default {
       ["MNOP1", "MNOP2", "MNOP3"].forEach((key) => {
         if (this.EVRAK[key]) degerler.MONTAJ_OPRT++;
       });
-      console.log("Evrak Bilgileri =>", this.EVRAK);
-      console.log("MPS1 Bilgileri =>", this.MPS1);
-      console.log("MPS2 Bilgileri =>", this.MPS2);
-      console.log("Operator Sayıları =>", degerler);
+      //console.log("Evrak Bilgileri =>", this.EVRAK);
+      //console.log("MPS1 Bilgileri =>", this.MPS1);
+      //console.log("MPS2 Bilgileri =>", this.MPS2);
+      //console.log("Operator Sayıları =>", degerler);
 
       if (this.MPS1.MPSNO != "" && this.MPS2.MPSNO != "") {
         if (this.selectedOption1 == false && this.selectedOption2 == false) {
@@ -1891,18 +2008,257 @@ export default {
         return;
       }
     },
+    //
+    async btnVardiyaBaslat() {
+      if (this.EVRAK.TEZGAH == "") {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Seçimi Boş Olamaz...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.EVRAK.DEVAM == "1" && this.EVRAK.VRDDEVAM == "0") {
+        const aktifMPS =
+          this.MPS1.MPSNO !== ""
+            ? this.MPS1
+            : this.MPS2.MPSNO !== ""
+            ? this.MPS2
+            : null;
+
+        if (aktifMPS) {
+          this.$vs.loading();
+          const ekranDurum = await this.ekranGuncelMi(
+            this.EVRAK.TEZGAH,
+            aktifMPS.MPSNO,
+            "VB"
+          );
+
+          if (ekranDurum.length > 0 && ekranDurum[0].EKRAN_GUNCELMI === 1) {
+            this.$vs.loading.close();
+            var durum = ekranDurum[0];
+            this.EVRAK.VARDIYA = durum.VRD;
+            this.Tarih = durum.TARIH;
+
+            this.$vs.dialog({
+              type: "confirm",
+              color: "success",
+              title: `Vardiya Başlat..`,
+              text: "Vardiya Başlatmak İstediğinizden Eminmisiniz ?",
+              acceptText: "Evet",
+              cancelText: "Vazgeç",
+              accept: async () => {
+                var req = {
+                  queryKey: "Uts3VardiyaBaslaInsert",
+                  args: [
+                    {
+                      key: "@TEZGAH",
+                      value: this.EVRAK.TEZGAH,
+                    },
+                    {
+                      key: "@OPERATOR",
+                      value: this.EVRAK.OPERATOR,
+                    },
+                    {
+                      key: "@YRDOPR",
+                      value: this.EVRAK.YRDOPR,
+                    },
+                    {
+                      key: "@KSOP1",
+                      value: this.EVRAK.KSOP1,
+                    },
+                    {
+                      key: "@KSOP2",
+                      value: this.EVRAK.KSOP2,
+                    },
+                    {
+                      key: "@KSOP3",
+                      value: this.EVRAK.KSOP3,
+                    },
+                    {
+                      key: "@MNOP1",
+                      value: this.EVRAK.MNOP1,
+                    },
+                    {
+                      key: "@MNOP2",
+                      value: this.EVRAK.MNOP2,
+                    },
+                    {
+                      key: "@MNOP3",
+                      value: this.EVRAK.MNOP3,
+                    },
+                    {
+                      key: "@TARIH",
+                      value: this.Tarih,
+                    },
+                    {
+                      key: "@VARDIYA",
+                      value: this.EVRAK.VARDIYA,
+                    },
+                  ],
+                };
+                this.$http
+                  .post("v1/Dynamic/GetAllWithParams", req)
+                  .then((response) => {
+                    if (response.status == 200) {
+                      var satir = JSON.parse(response.data.data.dataJson);
+                      this.EkranVerileriniGetir();
+                      this.$vs.notify({
+                        title: "Başarılı",
+                        text: "Vardiya Başlatıldı...",
+                        color: "success",
+                        position: "top-center",
+                      });
+                    }
+                  })
+                  .catch((error) => {
+                    this.EkranVerileriniGetir();
+                    this.$vs.loading.close();
+                    this.$vs.notify({
+                      title: "Hata",
+                      text: error.response.data,
+                      color: "danger",
+                      position: "top-center",
+                    });
+                  });
+              },
+            });
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Uyarı",
+              text: "Ekran Güncel Değil..",
+              color: "warning",
+              position: "top-center",
+            });
+            return;
+          }
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Tezgahta İş Emri Bulunamadı..",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Çalışmıyor..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+    },
+    //
+    async btnVardiyaBitir() {
+      if (this.EVRAK.VRDID == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Çalışmıyor..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        this.EVRAK.VRDID > 0 &&
+        this.EVRAK.VRDDEVAM == "1" &&
+        this.EVRAK.DEVAM == "1"
+      ) {
+        this.$vs.dialog({
+          type: "confirm",
+          color: "success",
+          title: `Vardiya Bitir..`,
+          text: "Vardiya Bitirmek İstediğinizden Eminmisiniz ?",
+          acceptText: "Evet",
+          cancelText: "Vazgeç",
+          accept: async () => {
+            var req = {
+              queryKey: "Uts3VardiyaBitirInsert",
+              args: [
+                {
+                  key: "@TEZGAH",
+                  value: this.EVRAK.TEZGAH,
+                },
+                {
+                  key: "@OPERATOR",
+                  value: this.EVRAK.OPERATOR,
+                },
+                {
+                  key: "@YRDOPR",
+                  value: this.EVRAK.YRDOPR,
+                },
+                {
+                  key: "@KSOP1",
+                  value: this.EVRAK.KSOP1,
+                },
+                {
+                  key: "@KSOP2",
+                  value: this.EVRAK.KSOP2,
+                },
+                {
+                  key: "@KSOP3",
+                  value: this.EVRAK.KSOP3,
+                },
+                {
+                  key: "@MNOP1",
+                  value: this.EVRAK.MNOP1,
+                },
+                {
+                  key: "@MNOP2",
+                  value: this.EVRAK.MNOP2,
+                },
+                {
+                  key: "@MNOP3",
+                  value: this.EVRAK.MNOP3,
+                },
+              ],
+            };
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", req)
+              .then((response) => {
+                if (response.status == 200) {
+                  var satir = JSON.parse(response.data.data.dataJson);
+                  this.EkranVerileriniGetir();
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "Vardiya Durduruldu...",
+                    color: "success",
+                    position: "top-center",
+                  });
+                }
+              })
+              .catch((error) => {
+                this.EkranVerileriniGetir();
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+              });
+          },
+        });
+      } else {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Vardiya Bitirilmiş Durumda...",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+    },
     ///////////////////
     async btnUrunEtiketiAl() {
       console.log("Evrak Bilgileri =>", this.EVRAK);
       console.log("MPS1 Bilgileri =>", this.MPS1);
       console.log("MPS2 Bilgileri =>", this.MPS2);
-    },
-    //
-    async btnVardiyaBaslat() {
-      console.log("Butona basıldı, btnKaydet metodu çalıştı!");
-    },
-    async btnVardiyaBitir() {
-      console.log("Butona basıldı, btnKaydet metodu çalıştı!");
     },
     // Tezgah popup
     async btnTezgahGetir() {
@@ -3032,7 +3388,10 @@ export default {
       this.mps2Code = "";
       this.Tarih = "";
       this.superUserDesc = "";
-
+      this.selectTezgah = null; // iş listesi için
+      this.malEvrak = null; // Malzzeme transfer
+      this.malMps1 = null; // Malzzeme transfer
+      this.malMps2 = null; // Malzzeme transfer
       this.EVRAK = {
         ALTID: 0,
         DEVAM: "",
@@ -3100,6 +3459,52 @@ export default {
       this.OperatorSecPopup = false;
       this.OperatorlerPopup = false;
     },
+    //
+    // Tab methodları
+    async backButton() {
+      this.activeTabIndex = 0;
+      this.selectTezgah = null;
+      this.malEvrak = null;
+      this.malMps1 = null;
+      this.malMps2 = null;
+    },
+    async getJobList() {
+      if (this.EVRAK.TEZGAH == "") {
+        this.$vs.notify({
+          title: "Uyarı..",
+          text: "Tezgah Boş Olamaz...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+      this.selectTezgah = this.EVRAK;
+      this.activeTabIndex = 1;
+    },
+    async getMalTransfer() {
+      if (this.EVRAK.TEZGAH == "") {
+        this.$vs.notify({
+          title: "Uyarı..",
+          text: "Tezgah Boş Olamaz...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.malEvrak = this.EVRAK;
+      this.malMps1 = this.MPS1;
+      this.malMps2 = this.MPS2;
+      this.activeTabIndex = 2;
+    },
   },
 };
 </script>
+<style>
+/* Tüm sekme başlıklarını devre dışı bırakır Tablar arası gezinme iptal*/
+.disabled-tab {
+  pointer-events: none !important;
+
+  cursor: not-allowed;
+}
+</style>
