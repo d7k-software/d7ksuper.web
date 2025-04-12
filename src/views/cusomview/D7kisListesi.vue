@@ -156,15 +156,16 @@
               format="dd.MM.yyyy"
             />
             <DxColumn
+              data-field="ISTYPE"
+              caption="Hizmet Kategorisi"
+              data-type="string"
+            />
+            <DxColumn
               data-field="PERSONEL_SAAT"
               caption="Çalışma Saati"
               data-type="number"
             />
-            <DxColumn
-              data-field="ISTYPE"
-              caption="Çalışma Tipi"
-              data-type="string"
-            />
+
             <DxColumn
               data-field="REVIZE_SAAT"
               caption="Revize Saat"
@@ -204,6 +205,11 @@
               data-field="ODEMESI_YAPILDIMI"
               caption="Ödeme"
               v-if="listVisible"
+            />
+            <DxColumn
+              data-field="CALISMA_TIPI"
+              caption="Çalışma Tipi"
+              data-type="string"
             />
             <DxColumn
               data-field="STATU"
@@ -364,15 +370,16 @@
               format="dd.MM.yyyy"
             />
             <DxColumn
+              data-field="ISTYPE"
+              caption="Hizmet Kategorisi"
+              data-type="string"
+            />
+            <DxColumn
               data-field="PERSONEL_SAAT"
               caption="Çalışma Saati"
               data-type="number"
             />
-            <DxColumn
-              data-field="ISTYPE"
-              caption="Çalışma Tipi"
-              data-type="string"
-            />
+
             <DxColumn
               data-field="REVIZE_SAAT"
               caption="Revize Saat"
@@ -412,6 +419,11 @@
               data-field="ODEMESI_YAPILDIMI"
               caption="Ödeme"
               v-if="isEditable"
+            />
+            <DxColumn
+              data-field="CALISMA_TIPI"
+              caption="Çalışma Tipi"
+              data-type="string"
             />
             <DxColumn
               data-field="STATU"
@@ -2173,7 +2185,7 @@
         </div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
-            <span>Çalışma Tipi</span>
+            <span>Hizmet Kategorisi</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full gap-x-4 flex">
             <vs-radio v-model="editedWork[0].ISTYPE" vs-value="Proje"
@@ -2373,7 +2385,7 @@
         </div>
         <div class="vx-row mb-6">
           <div class="vx-col sm:w-1/3 w-full">
-            <span>Çalışma Tipi</span>
+            <span>Hizmet Kategorisi</span>
           </div>
           <div class="vx-col sm:w-2/3 w-full gap-x-4 flex">
             <vs-radio v-model="normalEditedWork[0].ISTYPE" vs-value="Proje"
@@ -3736,6 +3748,7 @@ export default {
       });
       if (this.project.date) {
         const date = new Date(this.project.date);
+        date.setHours(12, 0, 0, 0);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -3743,6 +3756,7 @@ export default {
       }
       if (this.project.deadLine) {
         const date = new Date(this.project.deadLine);
+        date.setHours(12, 0, 0, 0);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -3750,6 +3764,7 @@ export default {
       }
       if (this.project.endDate) {
         const date = new Date(this.project.endDate);
+        date.setHours(12, 0, 0, 0);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -3757,6 +3772,7 @@ export default {
       }
       if (this.project.startDate) {
         const date = new Date(this.project.startDate);
+        date.setHours(12, 0, 0, 0);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -3796,6 +3812,7 @@ export default {
       });
       if (this.selected.date) {
         const date = new Date(this.selected.date);
+        date.setHours(12, 0, 0, 0);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
