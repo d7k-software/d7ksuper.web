@@ -574,6 +574,35 @@
                 :mps1="malMps1"
                 :mps2="malMps2"
                 class="mt-2"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="Manuel Etiket" title-link-class="disabled-tab">
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="malEvrak">
+            <div class="vx-col w-full">
+              <manuelEtiket
+                :evrak="malEvrak"
+                :mps1="malMps1"
+                :mps2="malMps2"
+                class="mt-2"
+                @some-event="backButton"
               />
             </div>
           </div>
@@ -933,10 +962,11 @@ import {
 } from "devextreme-vue/data-grid";
 import isListesi from "./UTS3Component/isListesi.vue";
 import malTransfer from "./UTS3Component/malTransfer.vue";
-import MalTransfer from "./UTS3Component/malTransfer.vue";
+import manuelEtiket from "./UTS3Component/manuelEtiket.vue";
 export default {
   props: ["comp"],
   components: {
+    manuelEtiket, // Manuel Etiket Sayfası
     malTransfer, // Malzeme transfer
     isListesi, // İş Listesi sayfası
     DxCheckBox,
@@ -977,6 +1007,8 @@ export default {
       malEvrak: null,
       malMps1: null,
       malMps2: null,
+      //
+
       //
       tezgahPopup: false,
       selectedTezgah: null,
@@ -1061,7 +1093,9 @@ export default {
     async startTimer() {
       setInterval(() => {
         if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
-          this.EkranVerileriniGetir();
+          if (this.activeTabIndex == 0) {
+            this.EkranVerileriniGetir();
+          }
         }
       }, 10000);
     },
@@ -2256,9 +2290,40 @@ export default {
     },
     ///////////////////
     async btnUrunEtiketiAl() {
-      console.log("Evrak Bilgileri =>", this.EVRAK);
-      console.log("MPS1 Bilgileri =>", this.MPS1);
-      console.log("MPS2 Bilgileri =>", this.MPS2);
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.evrak && this.evrak.TEZGAH ? this.evrak.TEZGAH : "",
+        metin2: this.MPS1 && this.MPS1.MPSNO ? this.MPS1.MPSNO : "",
+        metin3: this.MPS2 && this.MPS2.MPSNO ? this.MPS2.MPSNO : "",
+        queryKey: "Uts3ManUrtFormSecim",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            var satir = satirlar[0];
+
+            if (satir.EKRAN_ACILACAKMI == 1) {
+              if (satir.FORM_KODU == "FORM2") {
+                this.malEvrak = this.EVRAK;
+                this.malMps1 = this.MPS1;
+                this.malMps2 = this.MPS2;
+                this.activeTabIndex = 3;
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
     // Tezgah popup
     async btnTezgahGetir() {
