@@ -579,8 +579,8 @@
             </div>
           </div>
         </b-tab>
-        <b-tab title="Manuel Etiket" title-link-class="disabled-tab">
-          <div class="vx-row mt-3">
+        <b-tab title="Man.Etk 1" title-link-class="disabled-tab">
+          <div class="vx-row mt-3" v-if="malEvrak">
             <div class="vx-col w-full md:w-2/12">
               <vs-button
                 block
@@ -598,6 +598,34 @@
           <div class="vx-row mt-3" v-if="malEvrak">
             <div class="vx-col w-full">
               <manuelEtiket
+                :evrak="malEvrak"
+                :mps1="malMps1"
+                :mps2="malMps2"
+                class="mt-2"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="Man.Etk 2" title-link-class="disabled-tab">
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="malEvrak">
+            <div class="vx-col w-full">
+              <manuelEtiket2
                 :evrak="malEvrak"
                 :mps1="malMps1"
                 :mps2="malMps2"
@@ -963,9 +991,11 @@ import {
 import isListesi from "./UTS3Component/isListesi.vue";
 import malTransfer from "./UTS3Component/malTransfer.vue";
 import manuelEtiket from "./UTS3Component/manuelEtiket.vue";
+import manuelEtiket2 from "./UTS3Component/manuelEtiket2.vue";
 export default {
   props: ["comp"],
   components: {
+    manuelEtiket2, // Manuel Etiket 2 Sayfası
     manuelEtiket, // Manuel Etiket Sayfası
     malTransfer, // Malzeme transfer
     isListesi, // İş Listesi sayfası
@@ -2304,14 +2334,23 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
             var satir = satirlar[0];
-
             if (satir.EKRAN_ACILACAKMI == 1) {
-              if (satir.FORM_KODU == "FORM2") {
+              if (satir.FORM_KODU == "FORM1") {
+                // Form 2 açılacak bitince
+                this.malEvrak = this.EVRAK;
+                this.malMps1 = this.MPS1;
+                this.malMps2 = this.MPS2;
+                this.activeTabIndex = 4;
+              } else if (satir.FORM_KODU == "FORM2") {
+                // Form 1 açılacak bitince
                 this.malEvrak = this.EVRAK;
                 this.malMps1 = this.MPS1;
                 this.malMps2 = this.MPS2;
                 this.activeTabIndex = 3;
               }
+            } else if (satir.EKRAN_ACILACAKMI == 0) {
+              //Burada direk macro tetiklenecek...
+              this.manuelMacro();
             }
           }
         })
@@ -2324,6 +2363,66 @@ export default {
             position: "top-center",
           });
         });
+    },
+    async manuelMacro() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Manuel Etiket`,
+        text: "Manuel Üretim Yapmak İstediğinize Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+            VARDIYA: this.EVRAK && this.EVRAK.VARDIYA ? this.EVRAK.VARDIYA : "",
+            SECILEN_MPS: "",
+            ERPUSER: this.user.erpUserName,
+            MN_SEBEP: "",
+          };
+
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3ManuelUretimYap",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "Etiket Başarılı",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$emit("some-event"); // parent'ta tanımlı methodu tetikler
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
     },
     // Tezgah popup
     async btnTezgahGetir() {

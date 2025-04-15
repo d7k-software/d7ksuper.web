@@ -421,13 +421,7 @@
       <div class="vx-row" style="margin: 1% !important">
         <div class="vx-col w-full lg:w-9/12" style="float: right"></div>
         <div class="vx-col w-full lg:w-3/12" style="float: right">
-          <vs-button
-            class="w-full"
-            @click="
-              () => {
-                seciliPopup = true;
-              }
-            "
+          <vs-button class="w-full" @click="tumunukaydet()"
             >TÜMÜNE SEVK EMRİ VER VE KAYDET</vs-button
           >
         </div>
@@ -754,112 +748,120 @@ export default {
       this.toplamM3 = toplam.toFixed(3);
     },
     async tumunukaydet() {
-      this.seciliPopup = false;
-      var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
-      var satirlar = this.detaySource.store()._array;
-      var syc = await this.sayac();
-      syc = "SE" + syc;
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Sevk Emri`,
+        text: "Tümüne sevk emri vermek istediğinizden eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var createDate = moment(new Date()).format("DD/MM/YYYY - HH:mm");
+          var satirlar = this.detaySource.store()._array;
+          var syc = await this.sayac();
+          syc = "SE" + syc;
 
-      for (var i = 0; i < satirlar.length; i++) {
-        var satir = satirlar[i];
-        //
-        if (satir.BAKIYE_MIKTAR == 0 || satir.BAKIYE_MIKTAR < 0) {
-          this.$vs.loading.close();
-          this.seciliPopup = false;
-          this.$vs.notify({
-            title: "Hata",
-            text: "Bakiye Miktarı 0 dan küçük olamaz.",
-            color: "danger",
-            position: "top-center",
-          });
-          this.$vs.loading.close();
-          return;
-        }
-        //
-        if (satir.SF_SEVKEMRIMIK == satir.BAKIYE_MIKTAR) {
-          this.$vs.loading.close();
-          this.seciliPopup = false;
-          this.$vs.notify({
-            title: "Hata",
-            text: "Sevk Emri, Sipariş Miktarından Büyük Olamaz",
-            color: "danger",
-            position: "top-center",
-          });
-          this.$vs.loading.close();
-          return;
-        }
-        var KalanMik = satir.BAKIYE_MIKTAR - satir.SF_SEVKEMRIMIK;
-
-        satir.SF_SEVKEMRIMIK = Number(satir.SF_SEVKEMRIMIK) + Number(KalanMik);
-
-        satir.SEVK_EMRI_BAKIYE_MIKTAR =
-          Number(satir.SEVK_EMRI_BAKIYE_MIKTAR) - Number(KalanMik);
-
-        var request = {
-          queryKey: "SevkEmriSiparisGir",
-          args: [
-            {
-              key: "@SAYAC",
-              value: syc.toString(),
-            },
-            {
-              key: "@ARTNO",
-              value: satir.ARTNO.toString(),
-            },
-            {
-              key: "@MIKTAR",
-              value: KalanMik.toString(),
-            },
-            {
-              key: "@CREATEDTARIH",
-              value: createDate,
-            },
-            {
-              key: "@OLUSTURAN",
-              value: this.olusturanEmail,
-            },
-          ],
-        };
-
-        this.$http
-          .post("v1/Dynamic/GetAllWithParams", request)
-          .then(async (response) => {
-            this.$vs.loading.close();
-
-            if (response.status == 200) {
-              var evrak = this.detaySource.store()._array[0].EVRAKNO;
-
-              var kontrol = this.dataSource
-                .store()
-                ._array.filter((s) => evrak == s.EVRAKNO);
-
-              if (kontrol.length > 0) {
-                this.editTumunuKaydetStatuDegis(kontrol[0]);
-              }
-
-              this.detaySource.reload();
-
+          for (var i = 0; i < satirlar.length; i++) {
+            var satir = satirlar[i];
+            //
+            if (satir.BAKIYE_MIKTAR == 0 || satir.BAKIYE_MIKTAR < 0) {
+              this.$vs.loading.close();
               this.$vs.notify({
-                title: "Başarılı",
-                text: "İşlem Başarılı.",
-                color: "success",
+                title: "Hata",
+                text: "Bakiye Miktarı 0 dan küçük olamaz.",
+                color: "danger",
                 position: "top-center",
               });
+              this.$vs.loading.close();
+              return;
             }
-          })
-          .catch((error) => {
-            this.$vs.notify({
-              title: "Hata",
-              text: error.response.data,
-              color: "danger",
-              position: "top-center",
-            });
-            this.$vs.loading.close();
-          });
-      }
+            //
+            if (satir.SF_SEVKEMRIMIK == satir.BAKIYE_MIKTAR) {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: "Sevk Emri, Sipariş Miktarından Büyük Olamaz",
+                color: "danger",
+                position: "top-center",
+              });
+              this.$vs.loading.close();
+              return;
+            }
+            var KalanMik = satir.BAKIYE_MIKTAR - satir.SF_SEVKEMRIMIK;
 
-      this.aciklamaEkle(syc);
-      this.detayPopup = false;
+            satir.SF_SEVKEMRIMIK =
+              Number(satir.SF_SEVKEMRIMIK) + Number(KalanMik);
+
+            satir.SEVK_EMRI_BAKIYE_MIKTAR =
+              Number(satir.SEVK_EMRI_BAKIYE_MIKTAR) - Number(KalanMik);
+
+            var request = {
+              queryKey: "SevkEmriSiparisGir",
+              args: [
+                {
+                  key: "@SAYAC",
+                  value: syc.toString(),
+                },
+                {
+                  key: "@ARTNO",
+                  value: satir.ARTNO.toString(),
+                },
+                {
+                  key: "@MIKTAR",
+                  value: KalanMik.toString(),
+                },
+                {
+                  key: "@CREATEDTARIH",
+                  value: createDate,
+                },
+                {
+                  key: "@OLUSTURAN",
+                  value: this.olusturanEmail,
+                },
+              ],
+            };
+
+            this.$http
+              .post("v1/Dynamic/GetAllWithParams", request)
+              .then(async (response) => {
+                this.$vs.loading.close();
+
+                if (response.status == 200) {
+                  var evrak = this.detaySource.store()._array[0].EVRAKNO;
+
+                  var kontrol = this.dataSource
+                    .store()
+                    ._array.filter((s) => evrak == s.EVRAKNO);
+
+                  if (kontrol.length > 0) {
+                    this.editTumunuKaydetStatuDegis(kontrol[0]);
+                  }
+
+                  this.detaySource.reload();
+
+                  this.$vs.notify({
+                    title: "Başarılı",
+                    text: "İşlem Başarılı.",
+                    color: "success",
+                    position: "top-center",
+                  });
+                }
+              })
+              .catch((error) => {
+                this.$vs.notify({
+                  title: "Hata",
+                  text: error.response.data,
+                  color: "danger",
+                  position: "top-center",
+                });
+                this.$vs.loading.close();
+              });
+          }
+
+          this.aciklamaEkle(syc);
+          this.detayPopup = false;
+        },
+      });
     },
     async editTumunuKaydetStatuDegis(kontrol) {
       var satir = kontrol;
