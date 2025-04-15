@@ -1,186 +1,120 @@
 <template>
-  <div class>
+  <div>
     <div class="vx-row" style="margin: 0">
-      <div class="vx-col w-full sm:w-2/12">
+      <!-- Sol Navigasyon Butonları -->
+      <div class="vx-col w-full md:w-1/12">
         <div class="vx-row">
-          <div class="vx-col w-full sm:w-6/12">
-            <div class="vx-row">
-              <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="ilkEvrakaGit"
-                ></vs-button>
-              </div>
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-                <vs-button
-                  color="orange"
-                  icon="icon-chevrons-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="sonEvrakaGit"
-                ></vs-button>
-              </div>
-            </div>
-            <div class="vx-row" style="margin-top: 5px !important">
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-left"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="birOncekiEvrakaGit"
-                ></vs-button>
-              </div>
-              <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-                <vs-button
-                  color="#ff7c00"
-                  icon="icon-chevron-right"
-                  icon-pack="feather"
-                  class="w-full"
-                  @click="birSonrakiEvrakaGit"
-                ></vs-button>
-              </div>
-            </div>
+          <div class="vx-col w-6/12 pr-1">
+            <vs-button color="orange" icon="icon-chevrons-left" icon-pack="feather" size="small"
+              style="width:100% !important;" @click="ilkEvrakaGit" />
           </div>
-
-          <div class="vx-col w-full sm:w-6/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="success"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding: 0"
-              @click="temizleTezgah"
-            >
-              <feather-icon icon="MinusCircleIcon"></feather-icon>
-              <br />Tezgahı Temizle
-            </vs-button>
+          <div class="vx-col w-6/12 pl-1">
+            <vs-button color="orange" icon="icon-chevrons-right" icon-pack="feather" size="small"
+              style="width:100% !important;" @click="sonEvrakaGit" />
+          </div>
+        </div>
+        <div class="vx-row mt-1">
+          <div class="vx-col w-6/12 pr-1">
+            <vs-button color="#ff7c00" icon="icon-chevron-left" icon-pack="feather" size="small"
+              style="width:100% !important;" @click="birOncekiEvrakaGit" />
+          </div>
+          <div class="vx-col w-6/12 pl-1">
+            <vs-button color="#ff7c00" icon="icon-chevron-right" icon-pack="feather" size="small"
+              style="width:100% !important;" @click="birSonrakiEvrakaGit" />
           </div>
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-2/12">
-        <div class="vx-row" style>
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="success"
-              class="w-full"
-              size="small"
-              style="height: 83px; padding: 0"
-              @click="kaydet()"
-            >
-              <feather-icon icon="SaveIcon"></feather-icon>
+      <!-- Kaydet / Sil Butonları -->
+      <div class="vx-col w-full md:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-4/12 px-1">
+            <vs-button color="success" class="w-full h-full" size="small" @click="temizleTezgah">
+              <feather-icon icon="Trash2Icon" />
+              <br />Temizle
+            </vs-button>
+          </div>
+          <div class="vx-col w-4/12 px-1">
+            <vs-button color="success" class="w-full h-full" size="small" @click="kaydet">
+              <feather-icon icon="SaveIcon" />
               <br />Kaydet
             </vs-button>
           </div>
-
-          <div class="vx-col w-full lg:w-6/12" style="padding-left: 3px; padding-right: 3px">
-            <vs-button
-              color="danger"
-              class="w-full"
-              size="small"
-              style="height: 83px !important; padding: 0"
-              @click="
-                () => {
-                  silPopup = true;
-                }
-              "
-            >
-              <feather-icon icon="Trash2Icon"></feather-icon>
+          <div class="vx-col w-4/12 px-1">
+            <vs-button color="danger" class="w-full h-full" size="small" @click="silPopup = true">
+              <feather-icon icon="Trash2Icon" />
               <br />Sil
             </vs-button>
           </div>
         </div>
       </div>
 
-      <div class="vx-col w-full sm:w-8/12">
-        <div class="vx-row" style="margin: 0 !important">
-          <div class="vx-col w-full lg:w-2/12">
-            <vs-input label="Tezgah No" v-model="IMLT00.KOD" class="w-full" />
+      <!-- Form Alanları -->
+      <div class="vx-col w-full md:w-8/12">
+        <div class="vx-row">
+          <div class="vx-col w-full lg:w-2/12 mb-2">
+            <vs-input label="Tezgah No" v-model="IMLT00.KOD" class="w-full" size="small" />
           </div>
-          <div class="vx-col w-full lg:w-5/12">
-            <div class="w-full">
-              <vs-input v-model="IMLT00.AD" label="Tezgah Adı" class="w-full" autocomplete="nope" />
-            </div>
+          <div class="vx-col w-full lg:w-5/12 mb-2">
+            <vs-input label="Tezgah Adı" v-model="IMLT00.AD" class="w-full" autocomplete="nope" size="small" />
           </div>
-          <div class="vx-col w-full lg:w-5/12">
-            <div class="w-full">
-              <span style="font-size: 12px; margin-left: 3px" class="text-danger">GK_1</span>
-            </div>
-            <div class="w-full">
-              <vx-input-group
-                class="mb-base"
-                prependClasses="border border-solid border-grey border-r-0"
-              >
-                <template slot="prepend">
-                  <div class="prepend-text">
-                    <a
-                      href="#"
-                      @click="
-                        popupAc('GRUP KODLARI 1', 'GECOUST', 'I00GK1', grup1ler)
-                      "
-                      class="flex items-center text-sm"
-                    >
-                      <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
-                    </a>
-                  </div>
-                </template>
-                <vs-select
-                  :options="grup1ler"
-                  autocomplete
-                  class="selectExample"
-                  label
-                  v-model="grupKOD.GK_1"
-                  width="100%"
-                >
-                  <vs-select-item
-                    :key="index"
-                    :value="item.KOD"
-                    :text="item.KOD"
-                    v-for="(item, index) in grup1ler"
-                  />
-                </vs-select>
-              </vx-input-group>
-            </div>
+          <div class="vx-col w-full lg:w-5/12 mb-2">
+            <span class="text-danger text-sm ml-1">Grup Kodu 1</span>
+            <vx-input-group class="mt-1" prependClasses="border border-solid border-grey border-r-0"
+              style="height: 32px; font-size: 12px;">
+              <template #prepend>
+                <a href="#" @click="popupAc('GRUP KODLARI 1', 'GECOUST', 'I00GK1', grup1ler)"
+                  class="flex items-center text-sm">
+                  <feather-icon icon="EditIcon" svgClasses="w-5 h-5" />
+                </a>
+              </template>
+              <vs-select :options="grup1ler" class="selectExample" v-model="grupKOD.GK_1" width="100%">
+                <vs-select-item :key="index" :value="item.KOD" :text="item.KOD" v-for="(item, index) in grup1ler" />
+              </vs-select>
+            </vx-input-group>
           </div>
         </div>
       </div>
-    </div>
+      <div class="vx-col w-full md:w-1/12">
+        <div class="vx-col px-1">
 
-    <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
-        <vs-button
-          style="margin-top: 20px"
-          color="success"
-          class="w-full"
-          icon-pack="feather"
-          icon="icon-refresh-ccw"
-          @click="listele()"
-        >Listele</vs-button>
+          <vs-button color="success" class="w-full h-full" size="small" @click="listele()">
+            <feather-icon icon="ListIcon" />
+            <br />Listele
+          </vs-button>
+        </div>
+
       </div>
     </div>
 
+
+    <div class="vx-row" style="margin: 0">
+      <div class="vx-col w-full md:w-1/12"></div>
+      <div class="vx-col w-full md:w-2/12"></div>
+      <div class="vx-col w-full md:w-8/12">
+        <div class="vx-row">
+
+          <div class="vx-col w-full lg:w-2/12 mb-2">
+
+          </div>
+          <div class="vx-col w-full lg:w-2/12 mb-2">
+            <vs-input label="Operatör Sayısı" type="number" v-model="IMLT00.B_ISCILIKSAATI" class="w-full" autocomplete="nope" size="small"  />
+          </div>
+          <div class="vx-col w-full lg:w-2/12 mb-2">
+            <vs-input label="Tezgah Kapasitesi" type="number"v-model="IMLT00.REFNUM01" class="w-full" autocomplete="nope" size="small" />
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full md:w-7/12"></div>
+    </div>
+
+
     <div class="vx-row w-full" style="width: 100%; margin: 0px; margin-top: 15px !important">
       <div class="vx-col w-full" style="width: 100%; padding-left: 5px">
-        <DxDataGrid
-          :data-source="dataSource"
-          :show-row-lines="true"
-          :show-borders="true"
-          :column-auto-width="true"
-          :word-wrap-enabled="false"
-          :row-alternation-enabled="true"
-          :allow-column-reordering="true"
-          :allow-column-resizing="true"
-          :remote-operations="false"
-        >
-          <DxPager
-            :show-page-size-selector="true"
-            :allowed-page-sizes="pageSizes"
-            :show-info="true"
-          />
+        <DxDataGrid :data-source="dataSource" :show-row-lines="true" :show-borders="true" :column-auto-width="true"
+          :word-wrap-enabled="false" :row-alternation-enabled="true" :allow-column-reordering="true"
+          :allow-column-resizing="true" :remote-operations="false">
+          <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxPaging :enabled="true" />
           <DxColumnFixing :enabled="true" />
@@ -188,18 +122,17 @@
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxEditing
-            :allow-updating="true"
-            :allow-adding="true"
-            mode="cell"
-            :allow-deleting="false"
-            :use-icons="true"
-          />
+          <DxEditing :allow-updating="true" :allow-adding="true" mode="cell" :allow-deleting="false"
+            :use-icons="true" />
           <DxGroupPanel :visible="true" />
           <DxGrouping :auto-expand-all="false" />
           <DxColumn data-field="ID" caption="ID" :visible="false" />
           <DxColumn data-field="KOD" caption="Tezgah No" alignment="left" :allow-editing="false" />
           <DxColumn data-field="AD" caption="Tezgah Adı" alignment="left" :allow-editing="false" />
+          <DxColumn data-field="B_ISCILIKSAATI" caption="Operatör Sayısı" data-type="number" :allow-editing="false" :format="{ type: 'fixedPoint', precision: 0 }"
+          editor-type="dxNumberBox"/>
+          <DxColumn data-field="REFNUM01" caption="Tezgah Kapasitesi" data-type="number" :allow-editing="false" :format="{ type: 'fixedPoint', precision: 0 }"
+          editor-type="dxNumberBox"/>
 
           <DxColumn data-field="GK_1" caption="Grup Kodu GK_1" :allow-editing="false" />
           <DxColumn width="180px" caption="işlemler" :allow-editing="false" cell-template="istem" />
@@ -208,30 +141,16 @@
             <div class="vx-row" style="margin: auto; width: 120px; float: left">
               <!-- Stok Düzenle -->
               <vx-tooltip text="Tezgah Bilgileri" style="margin-left: 5px; margin-right: 5px">
-                <vs-button
-                  radius
-                  size="small"
-                  color="warning"
-                  @click="evrakYukle(data.data.KOD, '')"
-                  type="filled"
-                  icon-pack="feather"
-                  icon="icon-arrow-up"
-                ></vs-button>
+                <vs-button radius size="small" color="warning" @click="evrakYukle(data.data.KOD, '')" type="filled"
+                  icon-pack="feather" icon="icon-arrow-up"></vs-button>
               </vx-tooltip>
             </div>
           </template>
         </DxDataGrid>
       </div>
     </div>
-    <grup-popup
-      class="holamundo"
-      :title="aktifPopupBaslik"
-      :tabloAdi="aktifPopupTablo"
-      :kosul="aktifPopupEvrakNo"
-      :veriler="aktifPopupVeriler"
-      :active.sync="aktifPopupAc"
-      @veridegisimiemit="veridegisimi"
-    />
+    <grup-popup class="holamundo" :title="aktifPopupBaslik" :tabloAdi="aktifPopupTablo" :kosul="aktifPopupEvrakNo"
+      :veriler="aktifPopupVeriler" :active.sync="aktifPopupAc" @veridegisimiemit="veridegisimi" />
     <!-- SİL POPUP -->
     <vs-popup class="holamundo" title="Uyarı" height="auto" :active.sync="silPopup">
       <div class="text" style="margin: 5% !important">
@@ -323,7 +242,9 @@ export default {
       IMLT00: {
         KOD: "",
         AD: "",
-        GK_1: ""
+        GK_1: "",
+        B_ISCILIKSAATI: 0,
+        REFNUM01:0
       },
       silPopup: false,
       oncekievrakno: ""
@@ -433,6 +354,8 @@ export default {
       var jsonmodel = {
         KOD: this.IMLT00.KOD,
         AD: this.IMLT00.AD,
+        B_ISCILIKSAATI: this.IMLT00.B_ISCILIKSAATI,
+        REFNUM01: this.IMLT00.REFNUM01,
         GK_1: this.grupKOD.GK_1 == "" ? " " : this.grupKOD.GK_1
       };
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -495,6 +418,8 @@ export default {
       this.IMLT00.AD = "";
       this.IMLT00.KOD = "";
       this.grupKOD.GK_1 = "";
+      this.IMLT00.B_ISCILIKSAATI = 0;
+      this.IMLT00.REFNUM01 = 0;
     },
 
     async ilkEvrakaGit() {
@@ -610,6 +535,8 @@ export default {
 
               this.IMLT00.AD = evrak[0].AD;
               this.grupKOD.GK_1 = evrak[0].GK_1;
+              this.IMLT00.B_ISCILIKSAATI = evrak[0].B_ISCILIKSAATI;
+              this.IMLT00.REFNUM01 = evrak[0].REFNUM01;
             }
           })
           .catch(error => {
@@ -686,3 +613,53 @@ export default {
   }
 };
 </script>
+<style>
+.vx-input-group-default {
+  height: 32px !important;
+  min-height: 32px !important;
+  align-items: center;
+}
+
+.vx-input-group-prepend {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  width: 30px;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.selectExample {
+  height: 32px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+.con-select.selectExample {
+  height: 32px !important;
+  min-height: 32px !important;
+
+  align-items: center;
+}
+
+.input-select-con {
+  height: 32px !important;
+  min-height: 32px !important;
+
+
+}
+
+input.vs-select--input {
+  height: 32px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  padding: 4px 10px !important;
+  line-height: 1.2 !important;
+}
+</style>
+
+
