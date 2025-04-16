@@ -9,7 +9,9 @@
           class="w-full"
           type="number"
           size="large"
-        />
+          v-model="uretimMiktari"
+        >
+        </vs-input>
       </div>
       <div class="vx-col w-full lg:w-7/12"></div>
       <div class="vx-col w-full lg:w-3/12"></div>
@@ -24,6 +26,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod11, tableModel.Ad11)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -75,6 +78,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod12, tableModel.Ad12)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -126,6 +130,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod13, tableModel.Ad13)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -177,6 +182,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod14, tableModel.Ad13)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -226,6 +232,15 @@
                 </div>
               </div>
             </div>
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full text-center">
+                <b-card>
+                  <h3 style="color: red">
+                    TOPLAM: <b> {{ tableModel.SayacTop1 | formatter }}</b>
+                  </h3>
+                </b-card>
+              </div>
+            </div>
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <h4 class="text-center mb-3" style="color: red">
@@ -234,6 +249,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod21, tableModel.Ad21)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -285,6 +301,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod22, tableModel.Ad22)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -336,6 +353,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod23, tableModel.Ad23)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -388,6 +406,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod24, tableModel.Ad24)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -436,6 +455,15 @@
                 </div>
               </div>
             </div>
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full text-center">
+                <b-card>
+                  <h3 style="color: red">
+                    TOPLAM: <b> {{ tableModel.SayacTop2 | formatter }}</b>
+                  </h3>
+                </b-card>
+              </div>
+            </div>
           </div>
           <div class="vx-col w-full lg:w-4/12">
             <h4 class="text-center mb-3" style="color: red">
@@ -444,6 +472,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod31, tableModel.Ad31)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -495,6 +524,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod32, tableModel.Ad32)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -546,6 +576,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod33, tableModel.Ad33)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -597,6 +628,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  @click="selectJob(tableModel.Kod34, tableModel.Ad34)"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -645,6 +677,15 @@
                 </div>
               </div>
             </div>
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full text-center">
+                <b-card>
+                  <h3 style="color: red">
+                    TOPLAM: <b> {{ tableModel.SayacTop3 | formatter }}</b>
+                  </h3>
+                </b-card>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -655,8 +696,9 @@
               color="success"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
+              size="large"
             >
-              <h4 style="color: white">ÜRETİM YAP</h4>
+              ÜRETİM YAP
             </vs-button>
           </div>
         </div>
@@ -666,8 +708,9 @@
               color="danger"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
+              size="large"
             >
-              <h4 style="color: white">HAMMADDE DÜZELT</h4>
+              HAMMADDE DÜZELT
             </vs-button>
           </div>
         </div>
@@ -677,11 +720,11 @@
               color="warning"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
+              size="large"
             >
-              <h5 style="color: white; margin-top: 3px">
-                İŞ BİTİŞ SAYAÇ DEĞERİ
-              </h5>
-              <h5 style="color: white">OLARAK SABİTLE</h5>
+              İŞ BİTİŞ SAYAÇ DEĞERİ <br />
+
+              OLARAK SABİTLE
             </vs-button>
           </div>
         </div>
@@ -691,8 +734,9 @@
               color="dark"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
+              size="large"
             >
-              <h4 style="color: white">KULLANIMI HURDAYA AT</h4>
+              KULLANIMI HURDAYA AT
             </vs-button>
           </div>
         </div>
@@ -729,6 +773,7 @@ export default {
     return {
       user: null,
       isAdmin: true,
+      uretimMiktari: 0,
       tableModel: {
         SayacTop1: 0,
         ExtAd1: "",
@@ -806,6 +851,9 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async selectJob(kod, ad) {
+      console.log(kod, ad);
+    },
     async getData() {
       this.$vs.loading();
       var jsonmodel = {
