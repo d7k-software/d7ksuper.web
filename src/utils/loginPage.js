@@ -41,7 +41,7 @@ const domainList = [
   },
   {
     name: "Faraero",
-    path: "panel.faraero.com",
+    path: "panel.faraero.com.tr",
     localPath: "/faraeroLogin",
     loginPage: "/pages/faraeroLogin",
     component: () =>

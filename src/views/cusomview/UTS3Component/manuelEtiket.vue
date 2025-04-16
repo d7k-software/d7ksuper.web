@@ -2,451 +2,661 @@
   <div class="w-full">
     <div class="vx-row mt-2 mb-6">
       <div class="vx-col w-full lg:w-2/12">
-        <label for="">Üretim Mitarı</label>
-        <vs-input class="w-full" type="number" />
+        <h4 for="">Üretim Mitarı</h4>
+        <vs-input
+          style="color: red"
+          :disabled="isAdmin"
+          class="w-full"
+          type="number"
+          size="large"
+        />
       </div>
       <div class="vx-col w-full lg:w-7/12"></div>
       <div class="vx-col w-full lg:w-3/12"></div>
     </div>
     <div class="vx-row mt-5">
-      <div class="vx-col w-full lg:w-3/12">
-        <h4 class="text-center mb-3" style="color: red">EXP 160</h4>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-      </div>
-      <div class="vx-col w-full lg:w-3/12">
-        <h4 class="text-center mb-3" style="color: red">EXP 160</h4>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-      </div>
-      <div class="vx-col w-full lg:w-3/12">
-        <h4 class="text-center mb-3" style="color: red">EXP 160</h4>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-        <b-card class="mt-1">
-          <div class="vx-row mt-1">
-            <div class="vx-col w-full lg:w-5/12">
-              <vs-button
-                color="dark"
-                class="w-full flex items-center justify-center text-center mt-2"
-                style="height: 90px"
-              >
-                BUTON
-              </vs-button>
-            </div>
-            <div class="vx-col w-full lg:w-5/12">
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full" type="number" />
-                </div>
-              </div>
-            </div>
-            <div class="vx-col w-full lg:w-2/12">
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full"></div>
-              </div>
-              <div class="vx-row mt-6">
-                <div class="vx-col w-full">
-                  <vs-input class="w-full mt-4" type="number" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </b-card>
-      </div>
-      <div class="vx-col w-full lg:w-3/12">
+      <div class="vx-col w-full lg:w-10/12">
         <div class="vx-row">
+          <div class="vx-col w-full lg:w-4/12">
+            <h4 class="text-center mb-3" style="color: red">
+              {{ tableModel.ExtAd1 || "." }}
+            </h4>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2 p-0"
+                  style="height: 90px"
+                  >{{ tableModel.Kod11 || "." }} -
+                  {{ tableModel.Ad11 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full p-0"
+                      type="number"
+                      v-model="tableModel.Sayac11"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE11"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran11"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2 p-0"
+                  style="height: 90px"
+                  >{{ tableModel.Kod12 || "." }} -
+                  {{ tableModel.Ad12 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac12"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE12"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran12"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2 p-0"
+                  style="height: 90px"
+                  >{{ tableModel.Kod13 || "." }} -
+                  {{ tableModel.Ad13 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac13"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE13"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran13"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2 p-0"
+                  style="height: 90px"
+                >
+                  {{ tableModel.Kod14 || "." }} -
+                  {{ tableModel.Ad13 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac14"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE14"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran14"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <h4 class="text-center mb-3" style="color: red">
+              {{ tableModel.ExtAd2 || "." }}
+            </h4>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod21 || "." }} -
+                  {{ tableModel.Ad21 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac21"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE21"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran21"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod22 || "." }} -
+                  {{ tableModel.Ad22 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac22"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE22"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran22"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                >
+                  {{ tableModel.Kod23 || "." }} -
+                  {{ tableModel.Ad23 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac23"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE23"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran23"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod24 || "." }} -
+                  {{ tableModel.Ad24 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac24"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE24"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran24"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-4/12">
+            <h4 class="text-center mb-3" style="color: red">
+              {{ tableModel.ExtAd3 || "." }}
+            </h4>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod31 || "." }} -
+                  {{ tableModel.Ad31 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac31"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE31"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran31"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod32 || "." }} -
+                  {{ tableModel.Ad32 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac32"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE32"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran32"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod33 || "." }} -
+                  {{ tableModel.Ad33 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac33"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE33"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran33"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-1">
+              <div class="vx-col w-full lg:w-5/12">
+                <vs-button
+                  color="dark"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  style="height: 90px"
+                  >{{ tableModel.Kod34 || "." }} -
+                  {{ tableModel.Ad34 || "." }}
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.Sayac34"
+                    />
+                  </div>
+                </div>
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full"
+                      type="number"
+                      v-model="tableModel.SayacE34"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-2/12">
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full"></div>
+                </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-input
+                      style="color: red"
+                      :disabled="isAdmin"
+                      class="w-full mt-4"
+                      type="number"
+                      v-model="tableModel.Oran34"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row" style="margin-top: 90px">
           <div class="vx-col w-full">
             <vs-button
               color="success"
               class="w-full flex items-center justify-center text-center"
-              style="height: 60px"
+              style="height: 80px"
             >
-              ÜRETİM YAP
+              <h4 style="color: white">ÜRETİM YAP</h4>
             </vs-button>
           </div>
         </div>
@@ -455,9 +665,9 @@
             <vs-button
               color="danger"
               class="w-full flex items-center justify-center text-center"
-              style="height: 60px"
+              style="height: 80px"
             >
-              HAMMADDE DÜZELT
+              <h4 style="color: white">HAMMADDE DÜZELT</h4>
             </vs-button>
           </div>
         </div>
@@ -466,9 +676,12 @@
             <vs-button
               color="warning"
               class="w-full flex items-center justify-center text-center"
-              style="height: 60px"
+              style="height: 80px"
             >
-              İŞ BİTİŞ SAYAÇ DEĞERİ OLARAK SABİTLE
+              <h5 style="color: white; margin-top: 3px">
+                İŞ BİTİŞ SAYAÇ DEĞERİ
+              </h5>
+              <h5 style="color: white">OLARAK SABİTLE</h5>
             </vs-button>
           </div>
         </div>
@@ -477,9 +690,9 @@
             <vs-button
               color="success"
               class="w-full flex items-center justify-center text-center"
-              style="height: 60px"
+              style="height: 80px"
             >
-              KULLANIMI HURDAYA AT
+              <h4 style="color: white">KULLANIMI HURDAYA AT</h4>
             </vs-button>
           </div>
         </div>
@@ -515,40 +728,121 @@ export default {
   data() {
     return {
       user: null,
+      isAdmin: true,
+      tableModel: {
+        SayacTop1: 0,
+        ExtAd1: "",
+        SayacTop2: 0,
+        ExtAd2: "",
+        SayacTop3: 0,
+        ExtAd3: "",
+        Kod11: "",
+        Ad11: "",
+        Sayac11: 0,
+        SayacE11: 0,
+        Oran11: 0,
+        Kod12: "",
+        Ad12: "",
+        Sayac12: 0,
+        SayacE12: 0,
+        Oran12: 0,
+        Kod13: "",
+        Ad13: "",
+        Sayac13: 0,
+        SayacE13: 0,
+        Oran13: 0,
+        Kod14: "",
+        Ad14: "",
+        Sayac14: 0,
+        SayacE14: 0,
+        Oran14: 0,
+        Kod21: "",
+        Ad21: "",
+        Sayac21: 0,
+        SayacE21: 0,
+        Oran21: 0,
+        Kod22: "",
+        Ad22: "",
+        Sayac22: 0,
+        SayacE22: 0,
+        Oran22: 0,
+        Kod23: "",
+        Ad23: "",
+        Sayac23: 0,
+        SayacE23: 0,
+        Oran23: 0,
+        Kod24: "",
+        Ad24: "",
+        Sayac24: 0,
+        SayacE24: 0,
+        Oran24: 0,
+        Kod31: "",
+        Ad31: "",
+        Sayac31: 0,
+        SayacE31: 0,
+        Oran31: 0,
+        Kod32: "",
+        Ad32: "",
+        Sayac32: 0,
+        SayacE32: 0,
+        Oran32: 0,
+        Kod33: "",
+        Ad33: "",
+        Sayac33: 0,
+        SayacE33: 0,
+        Oran33: 0,
+        Kod34: "",
+        Ad34: "",
+        Sayac34: 0,
+        SayacE34: 0,
+        Oran34: 0,
+      },
     };
   },
 
   created() {
-    // this.getTable();
+    this.getData();
+
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
-    async getTable() {
-      this.kriterler1 = {
-        metin1: this.evrak && this.evrak.TEZGAH ? this.evrak.TEZGAH : "",
-        metin2: this.mps1 && this.mps1.MPSNO ? this.mps1.MPSNO : "",
-        metin3: this.mps2 && this.mps2.MPSNO ? this.mps2.MPSNO : "",
-        queryKey: "Uts3ManUrtForm2Ac",
+    async getData() {
+      this.$vs.loading();
+      var jsonmodel = {
+        TEZGAH: this.evrak && this.evrak.TEZGAH ? this.evrak.TEZGAH : "",
       };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((response) => {
-          var satirlar = JSON.parse(response.data.data.dataJson);
-          console.log(satirlar);
-          satirlar.forEach((or) => {
-            this.dataSource
-              .store()
-              .insert(or)
-              .then(() => this.dataSource.reload());
-          });
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts3GetDozajlamaVerisi",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.loading.close();
+            this.tableModel = response.data;
+            console.log(this.tableModel);
+          } else {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata..",
+              text: response.message,
+              acceptText: "Tamam",
+            });
+          }
         })
-        .catch((error) => {
+        .catch((response) => {
           this.$vs.loading.close();
-          this.$vs.notify({
+          this.$vs.dialog({
             title: "Hata",
-            text: error.response.data,
+            text: response.message,
             color: "danger",
-            position: "top-center",
+            acceptText: "Tamam",
           });
         });
     },

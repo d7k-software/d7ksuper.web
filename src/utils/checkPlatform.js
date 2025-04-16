@@ -47,7 +47,7 @@ const allPlatforms = [
   },
   {
     name: "Faraero",
-    domain: "panel.faraero.com",
+    domain: "panel.faraero.com.tr",
   },
   {
     name: "Plasten",

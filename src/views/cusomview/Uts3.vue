@@ -580,7 +580,7 @@
           </div>
         </b-tab>
         <b-tab title="Man.Etk 1" title-link-class="disabled-tab">
-          <div class="vx-row mt-3" v-if="malEvrak">
+          <div class="vx-row mt-3" v-if="formEvrak">
             <div class="vx-col w-full md:w-2/12">
               <vs-button
                 block
@@ -595,12 +595,12 @@
               </vs-button>
             </div>
           </div>
-          <div class="vx-row mt-3" v-if="malEvrak">
+          <div class="vx-row mt-3" v-if="formEvrak">
             <div class="vx-col w-full">
               <manuelEtiket
-                :evrak="malEvrak"
-                :mps1="malMps1"
-                :mps2="malMps2"
+                :evrak="formEvrak"
+                :mps1="formMps1"
+                :mps2="formMps2"
                 class="mt-2"
                 @some-event="backButton"
               />
@@ -1038,7 +1038,9 @@ export default {
       malMps1: null,
       malMps2: null,
       //
-
+      formEvrak: null,
+      formMps1: null,
+      formMps2: null,
       //
       tezgahPopup: false,
       selectedTezgah: null,
@@ -2322,7 +2324,7 @@ export default {
     async btnUrunEtiketiAl() {
       this.$vs.loading();
       this.kriterler1 = {
-        metin1: this.evrak && this.evrak.TEZGAH ? this.evrak.TEZGAH : "",
+        metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
         metin2: this.MPS1 && this.MPS1.MPSNO ? this.MPS1.MPSNO : "",
         metin3: this.MPS2 && this.MPS2.MPSNO ? this.MPS2.MPSNO : "",
         queryKey: "Uts3ManUrtFormSecim",
@@ -2335,17 +2337,17 @@ export default {
           if (satirlar.length > 0) {
             var satir = satirlar[0];
             if (satir.EKRAN_ACILACAKMI == 1) {
-              if (satir.FORM_KODU == "FORM1") {
+              if (satir.FORM_KODU == "FORM2") {
                 // Form 2 açılacak bitince
                 this.malEvrak = this.EVRAK;
                 this.malMps1 = this.MPS1;
                 this.malMps2 = this.MPS2;
                 this.activeTabIndex = 4;
-              } else if (satir.FORM_KODU == "FORM2") {
+              } else if (satir.FORM_KODU == "FORM1") {
                 // Form 1 açılacak bitince
-                this.malEvrak = this.EVRAK;
-                this.malMps1 = this.MPS1;
-                this.malMps2 = this.MPS2;
+                this.formEvrak = this.EVRAK;
+                this.formMps1 = this.MPS1;
+                this.formMps2 = this.MPS2;
                 this.activeTabIndex = 3;
               }
             } else if (satir.EKRAN_ACILACAKMI == 0) {
@@ -3631,6 +3633,9 @@ export default {
       this.malEvrak = null;
       this.malMps1 = null;
       this.malMps2 = null;
+      this.formEvrak = null;
+      this.formMps1 = null;
+      this.formMps2 = null;
     },
     async getJobList() {
       if (this.EVRAK.TEZGAH == "") {
