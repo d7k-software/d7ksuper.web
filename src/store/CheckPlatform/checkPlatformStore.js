@@ -5,7 +5,7 @@ export default {
   state: {
     selectedPlatform: getSelectedPlatform(),
     local: null,
-    platformId: 9,
+    platformId: 30,
     currentDomain: null,
     currentPath: null,
   },
@@ -47,6 +47,7 @@ export default {
           commit("setPlatform", response.data.data);
         })
         .catch((error) => {
+          console.log("Platform hatalı");
           // console.error("There was an error!", error);
         });
     },

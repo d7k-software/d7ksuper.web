@@ -31,7 +31,7 @@
                   {{ tableModel.Ad11 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -55,7 +55,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -82,7 +82,7 @@
                   {{ tableModel.Ad12 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -106,7 +106,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -133,7 +133,7 @@
                   {{ tableModel.Ad13 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -157,7 +157,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -185,7 +185,7 @@
                   {{ tableModel.Ad13 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -209,7 +209,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -241,7 +241,7 @@
                   {{ tableModel.Ad21 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -265,7 +265,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -292,7 +292,7 @@
                   {{ tableModel.Ad22 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -316,7 +316,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -344,7 +344,7 @@
                   {{ tableModel.Ad23 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -368,7 +368,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -395,7 +395,7 @@
                   {{ tableModel.Ad24 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -419,7 +419,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -451,7 +451,7 @@
                   {{ tableModel.Ad31 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -475,7 +475,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -502,7 +502,7 @@
                   {{ tableModel.Ad32 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -526,7 +526,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -553,7 +553,7 @@
                   {{ tableModel.Ad33 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -577,7 +577,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -604,7 +604,7 @@
                   {{ tableModel.Ad34 || "." }}
                 </vs-button>
               </div>
-              <div class="vx-col w-full lg:w-5/12">
+              <div class="vx-col w-full lg:w-4/12">
                 <div class="vx-row mt-2">
                   <div class="vx-col w-full">
                     <vs-input
@@ -628,7 +628,7 @@
                   </div>
                 </div>
               </div>
-              <div class="vx-col w-full lg:w-2/12">
+              <div class="vx-col w-full lg:w-3/12">
                 <div class="vx-row mt-6">
                   <div class="vx-col w-full"></div>
                 </div>
@@ -688,7 +688,7 @@
         <div class="vx-row mt-5">
           <div class="vx-col w-full">
             <vs-button
-              color="success"
+              color="dark"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
             >

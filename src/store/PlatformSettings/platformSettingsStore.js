@@ -40,7 +40,6 @@ export default {
   actions: {
     async tabFind({ state }, compKey) {
       return new Promise(async (resolve, reject) => {
-        //  console.log(state.tabs);
         var tabIndex = state.tabs.findIndex(
           (s) => s.tabId.slice(0, -1) == compKey
         );
@@ -51,6 +50,8 @@ export default {
       let url =
         "v2/Element/GetPlatformElements?platformId=" +
         rootState.checkPlatformStore.platformId;
+
+      console.log("Geldim", rootState.checkPlatformStore.platformId);
       if (
         rootState.signalRStore.myUser &&
         rootState.signalRStore.myUser.email === "becoca_25@hotmail.com"

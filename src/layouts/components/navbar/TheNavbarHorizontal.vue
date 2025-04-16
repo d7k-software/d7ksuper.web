@@ -23,6 +23,10 @@
           <div class="flex items-center h-[38px]">
             <div class="con-img ml-3">
               <img
+                v-if="
+                  $platformSettings('COMPANYLOGO') &&
+                  $platformSettings('COMPANYLOGO').statu === true
+                "
                 key="onlineImg"
                 :src="customer.logoUrl"
                 alt="logo"
@@ -37,12 +41,22 @@
                 }"
               />
             </div>
-            <h6 class="mt-2 ml-1" v-if="$platformSettings('COMPANYLOGO')">
+            <h6
+              class="mt-2 ml-1"
+              v-if="
+                $platformSettings('COMPANYLOGO') &&
+                $platformSettings('COMPANYLOGO').statu === true
+              "
+            >
               <b>{{ customer.description }}</b>
             </h6>
           </div>
 
           <div
+            v-if="
+              $platformSettings('COMPANYLOGO') &&
+              $platformSettings('COMPANYLOGO').statu === true
+            "
             class="flex justify-center"
             :class="{ 'w-1/3 pl-32 ': $platformSettings('COMPANYLOGO') }"
           >
@@ -51,11 +65,16 @@
               to="/"
               class="vx-logo cursor-pointer flex items-center"
               :class="{ 'ml-32': !$platformSettings('COMPANYLOGO') }"
-              v-if="$platformSettings('LOGO')"
+              v-if="
+                $platformSettings('LOGO') &&
+                $platformSettings('LOGO').statu === true
+              "
             >
-              <!-- <logo class="w-10 mr-4 fill-current text-primary" /> -->
-
               <img
+                v-if="
+                  $platformSettings('COMPANYLOGO') &&
+                  $platformSettings('COMPANYLOGO').statu === true
+                "
                 :src="
                   !$platformSettings('LOGO') || $platformSettings('LOGO').param
                 "
@@ -105,9 +124,20 @@
                 </vs-dropdown-item>
               </vs-dropdown-menu>
             </vs-dropdown>
-            <Language v-if="$platformSettings('LANGUAGE')" />
+            <Language
+              v-if="
+                $platformSettings('LANGUAGE') &&
+                $platformSettings('LANGUAGE').statu === true
+              "
+            />
+
             <CustomerSupportNavBar />
-            <asked-questions v-if="$platformSettings('SSS')" />
+            <asked-questions
+              v-if="
+                $platformSettings('SSS') &&
+                $platformSettings('SSS').statu === true
+              "
+            />
             <nav-contact-us />
             <!-- <search-bar class="mr-4" /> -->
             <company-select-drop-down
