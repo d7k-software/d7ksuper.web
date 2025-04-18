@@ -48,6 +48,9 @@
         </div>
       </div>
     </div>
+    <div class="row no-gutters">          <!-- no-gutters: -margin’leri sıfırlar -->
+      <div class="col-12 px-0">  
+
 
     <DxPivotGrid
       id="sales"
@@ -80,7 +83,10 @@
         :visible="true"
       />
     </DxPivotGrid>
-    <div class="options">
+  </div>
+</div>
+
+    <div class="options" style="visibility: hidden;">
       <div class="caption">Seçenekler</div>
       <div class="option">
         <DxCheckBox
@@ -93,7 +99,7 @@
       <div class="option">
         <DxCheckBox
           id="data-field-area"
-          :value="true"
+          :value="dataFieldArea === 'row'"
           :on-value-changed="onDataFieldAreaChanged"
           text="Satırlardaki Veri Alanı Başlıkları"
         />
@@ -140,7 +146,7 @@ export default {
       columns: [],
       dataSource: null,
       showTotalsPrior: "both",
-      dataFieldArea: "row",
+      dataFieldArea: "column",
       rowHeaderLayout: "tree",
       languages: lang,
       filters: []
