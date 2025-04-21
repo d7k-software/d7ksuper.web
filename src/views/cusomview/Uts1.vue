@@ -64,7 +64,7 @@
               />
             </div>
             <div class="vx-col w-full lg:w-1/12">
-              <small for="">Operator Sayı</small>
+              <small for="">Oprt. Say</small>
               <vs-input
                 style="color: red"
                 disabled
@@ -94,13 +94,13 @@
                 :remote-operations="false"
                 :column-min-width="50"
                 :show-row-lines="true"
-                :word-wrap-enabled="true"
+                :word-wrap-enabled="false"
                 :row-alternation-enabled="false"
                 :allow-column-reordering="false"
                 :allow-column-resizing="false"
                 :column-auto-width="true"
                 column-resizing-mode="widget"
-                height="55vh"
+                height="66vh"
                 @row-prepared="onRowPrepared"
               >
                 <DxEditing
@@ -125,14 +125,14 @@
                 <DxFilterPanel :visible="false" />
                 <DxGrouping :auto-expand-all="false" />
                 <DxColumn
-                  :width="110"
+                  :width="85"
                   data-field="EVRAKNO"
                   caption="Evrak No"
                   :allow-editing="false"
                   :visible="true"
                 />
                 <DxColumn
-                  :width="110"
+                  :width="85"
                   data-field="KOD"
                   caption="Kod"
                   :allow-editing="false"
@@ -146,14 +146,14 @@
                 />
 
                 <DxColumn
-                  :width="160"
+                  :width="85"
                   data-field="SASENO"
                   caption="Şase No"
                   :allow-editing="false"
                   :visible="true"
                 />
                 <DxColumn
-                  :width="100"
+                  :width="75"
                   data-field="TOPLAM"
                   caption="Toplam"
                   data-type="number"
@@ -161,7 +161,7 @@
                   :visible="true"
                 />
                 <DxColumn
-                  :width="100"
+                  :width="75"
                   data-field="TOPURT"
                   caption="Üretim"
                   data-type="number"
@@ -169,7 +169,7 @@
                   :visible="true"
                 />
                 <DxColumn
-                  :width="100"
+                  :width="75"
                   data-field="TOPFIRE"
                   caption="Fire"
                   data-type="number"
@@ -177,7 +177,7 @@
                   :visible="true"
                 />
                 <DxColumn
-                  :width="100"
+                  :width="75"
                   data-field="BAKIYE"
                   caption="Bakiye"
                   data-type="number"
@@ -186,7 +186,7 @@
                 />
 
                 <DxColumn
-                  :width="140"
+                  :width="120"
                   :fixed="true"
                   caption="İşlemler"
                   fixedPosition="right"
@@ -202,17 +202,17 @@
                         data.data.SONDURUSRT == ''
                       "
                       class="w-full"
-                      style="padding: 5px; height: 40px"
+                      style="padding: 2px"
                       size="sm"
                       color="danger"
                       @click="rowChangeStatu(data.data, 'DURUSBASLA')"
-                      >Duruş Başlat
+                      >Duruş Başla
                     </vs-button>
 
                     <vs-button
                       :disabled="requestModel.DURUM == ''"
                       v-if="data.data.SONDURUSRT == 'DB'"
-                      style="padding: 5px; height: 40px"
+                      style="padding: 2px"
                       class="w-full"
                       size="sm"
                       color="success"
@@ -228,22 +228,21 @@
         <div class="vx-col w-full lg:w-2/12">
           <div class="vx-row mt-4">
             <div class="vx-col w-full">
-              <vs-card>
-                <h6>Durum:</h6>
-                <vs-textarea
-                  style="color: red"
-                  disabled
-                  v-model="requestModel.STATU"
-                />
-              </vs-card>
+              <h6>Durum:</h6>
+              <vs-textarea
+                style="color: red"
+                disabled
+                v-model="requestModel.STATU"
+              />
             </div>
           </div>
           <div class="vx-row mt-4">
             <div class="vx-col w-full mt-1">
               <vs-button
-                style="height: 100px"
+                style="height: 80px"
                 color="#5AA3EF"
                 class="w-full"
+                size="small"
                 @click="isEmriBaslatBitir()"
               >
                 İş Emri Başlat / Bitir
@@ -253,9 +252,10 @@
           <div class="vx-row mt-4">
             <div class="vx-col w-full">
               <vs-button
-                style="height: 100px"
+                style="height: 80px"
                 class="w-full"
                 color="warning"
+                size="small"
                 @click="vardiyaBaslatBitir()"
               >
                 Vardiya Başlat / Bitir
@@ -265,9 +265,10 @@
           <div class="vx-row mt-4">
             <div class="vx-col w-full">
               <vs-button
-                style="height: 100px"
+                style="height: 80px"
                 color="success"
                 class="w-full"
+                size="small"
                 @click="uretimGiris()"
               >
                 Üretim Giriş
@@ -277,9 +278,10 @@
           <div class="vx-row mt-4">
             <div class="vx-col w-full">
               <vs-button
-                style="height: 100px"
+                style="height: 80px"
                 color="black"
                 class="w-full"
+                size="small"
                 @click="uretimFireRapor()"
               >
                 Üretim / Fire Raporu
@@ -289,9 +291,10 @@
           <div class="vx-row mt-6">
             <div class="vx-col w-full">
               <vs-button
-                style="height: 100px"
+                style="height: 80px"
                 color="danger"
                 class="w-full"
+                size="small"
                 @click="ekranTemizle()"
               >
                 Ekranı Temizle
