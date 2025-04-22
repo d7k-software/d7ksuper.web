@@ -5,16 +5,78 @@
         <h4 for="">Üretim Mitarı</h4>
         <vs-input
           style="color: red"
-          :disabled="isAdmin"
           class="w-full"
           type="number"
           size="large"
-          v-model="uretimMiktari"
+          v-model="tableModel.UretimMiktar"
         >
         </vs-input>
       </div>
-      <div class="vx-col w-full lg:w-7/12"></div>
-      <div class="vx-col w-full lg:w-3/12"></div>
+      <div class="vx-col w-full lg:w-1/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <label for="">Tarih</label>
+            <DxDateBox
+              placeholder="Tarih"
+              :value="bugun"
+              type="date"
+              v-model="info.tarih"
+              :format="kriterDateFormat"
+            />
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full">
+            <label for="">Saat</label>
+            <DxDateBox
+              placeholder="Tarih"
+              :value="bugun"
+              type="time"
+              v-model="info.saat"
+              :format="kriterDateFormat"
+              :interval="1"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row mt-6">
+          <div class="vx-col w-full">
+            <vs-button
+              color="success"
+              class="w-full flex items-center justify-center text-center mt-2"
+              @click="sayacDegeriGetir()"
+            >
+              SAYAÇ DEĞERİ GETİR
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-6">
+          <div class="vx-col w-full">
+            <vs-button
+              color="warning"
+              class="w-full flex items-center justify-center text-center mt-1"
+              @click="teorikFarkEkle()"
+            >
+              TEORİK FARK EKLE
+            </vs-button>
+          </div>
+        </div>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <div class="vx-row mt-6">
+          <div class="vx-col w-full">
+            <vs-button
+              color="warning"
+              class="w-full flex items-center justify-center text-center mt-1"
+              @click="teorikFarkEkle()"
+            >
+              Deneme Plakası Üretimi
+            </vs-button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="vx-row mt-5">
       <div class="vx-col w-full lg:w-10/12">
@@ -26,7 +88,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod11, tableModel.Ad11)"
+                  @click="selectJob('Kod11', 'Ad11')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -78,7 +140,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod12, tableModel.Ad12)"
+                  @click="selectJob('Kod12', 'Ad12')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -130,7 +192,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod13, tableModel.Ad13)"
+                  @click="selectJob('Kod13', 'Ad13')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
@@ -182,13 +244,13 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod14, tableModel.Ad13)"
+                  @click="selectJob('Kod14', 'Ad14')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
                   style="height: 90px"
                 >
                   {{ tableModel.Kod14 || "." }} -
-                  {{ tableModel.Ad13 || "." }}
+                  {{ tableModel.Ad14 || "." }}
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-4/12">
@@ -249,7 +311,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod21, tableModel.Ad21)"
+                  @click="selectJob('Kod21', 'Ad21')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -301,7 +363,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod22, tableModel.Ad22)"
+                  @click="selectJob('Kod22', 'Ad22')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -353,7 +415,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod23, tableModel.Ad23)"
+                  @click="selectJob('Kod23', 'Ad23')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -406,7 +468,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod24, tableModel.Ad24)"
+                  @click="selectJob('Kod24', 'Ad24')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -472,7 +534,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod31, tableModel.Ad31)"
+                  @click="selectJob('Kod31', 'Ad31')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -524,7 +586,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod32, tableModel.Ad32)"
+                  @click="selectJob('Kod32', 'Ad32')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -576,7 +638,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod33, tableModel.Ad33)"
+                  @click="selectJob('Kod33', 'Ad33')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -628,7 +690,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
-                  @click="selectJob(tableModel.Kod34, tableModel.Ad34)"
+                  @click="selectJob('Kod34', 'Ad34')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
                   style="height: 90px"
@@ -697,6 +759,7 @@
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
               size="large"
+              @click="uretimYap()"
             >
               ÜRETİM YAP
             </vs-button>
@@ -742,13 +805,52 @@
         </div>
       </div>
     </div>
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Ürün Seç"
+      :active.sync="urunlerPopup"
+    >
+      <div class="vx-row">
+        <div
+          v-for="(urun, index) in urunler"
+          :key="index"
+          class="vx-col w-full lg:w-2/12"
+        >
+          <vs-button
+            color="dark"
+            class="w-full flex items-center justify-center text-center mb-4"
+            style="height: 90px"
+            size="large"
+            @click="selectProduct(urun)"
+          >
+            {{ urun.KOD }} - {{ urun.AD }}
+          </vs-button>
+        </div>
+      </div>
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <vs-button
+            color="success"
+            class="w-full"
+            style="height: 90px"
+            size="large"
+            @click="selectProduct('BOSALT')"
+          >
+            BOŞALT
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
 <script>
 import moment from "moment";
 import { BTabs, BTab } from "bootstrap-vue";
-
+import * as lang from "vuejs-datepicker/src/locale";
+import Datepicker from "vuejs-datepicker";
+import DxDateBox from "devextreme-vue/date-box";
 export default {
   props: {
     evrak: {
@@ -768,13 +870,34 @@ export default {
     BTabs,
     BTab,
     moment,
+    Datepicker,
+    DxDateBox,
   },
   data() {
     return {
       user: null,
       isAdmin: true,
-      uretimMiktari: 0,
+      format: "dd/MM/yyyy",
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
+      bugun: {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        day: new Date().getDay(),
+      },
+
+      info: {
+        tarih: new Date(),
+        saat: new Date(),
+      },
+      languages: lang,
+      urunlerPopup: false,
+      urunler: [],
+      secilenAlan: {
+        kod: "",
+        ad: "",
+      },
       tableModel: {
+        UretimMiktar: 0,
         SayacTop1: 0,
         ExtAd1: "",
         SayacTop2: 0,
@@ -851,9 +974,62 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
-    async selectJob(kod, ad) {
-      console.log(kod, ad);
+    async uretimYap() {
+      console.log(this.tableModel);
     },
+    async sayacDegeriGetir() {
+      console.log("Sayaç Değeri Getir");
+    },
+    async teorikFarkEkle() {
+      console.log("teorikFarkEkle");
+    },
+
+    /// Bu işlem çoklu buton dinamik olarak gelen kod ve adı alıyor ve o hangisi seçildi onu bulabiliyorum.
+    async selectJob(kod, ad) {
+      //  this.tableModel[kod] = "YeniKod123";
+      // this.tableModel[ad] = "YeniAdABC";
+      this.$vs.loading();
+      this.secilenAlan.kod = kod;
+      this.secilenAlan.ad = ad;
+      this.kriterler1 = {
+        metin1: this.evrak.TEZGAH,
+        queryKey: "Uts3GetHmList",
+      };
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.urunler = satirlar;
+            this.urunlerPopup = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async selectProduct(product) {
+      if (product == "BOSALT") {
+        // Seçilen alan boşaltılacak...
+
+        this.tableModel[this.secilenAlan.kod] = "";
+        this.tableModel[this.secilenAlan.ad] = "";
+        this.urunlerPopup = false;
+      } else {
+        this.tableModel[this.secilenAlan.kod] = product.KOD;
+        this.tableModel[this.secilenAlan.ad] = product.AD;
+        this.urunlerPopup = false;
+      }
+    },
+
+    ///
     async getData() {
       this.$vs.loading();
       var jsonmodel = {
@@ -873,7 +1049,7 @@ export default {
           if (response.result == true) {
             this.$vs.loading.close();
             this.tableModel = response.data;
-            console.log(this.tableModel);
+            this.tableModel.UretimMiktar = 0;
           } else {
             this.$vs.loading.close();
             this.$vs.dialog({
