@@ -3115,12 +3115,7 @@ export default {
         MIKTAR: 0,
         MUSTERIKOD: this.secilenMusteri.KOD,
         MUSTERIAD: this.secilenMusteri.AD,
-        SIPNO:
-          row.EVRAKNO == undefined
-            ? ""
-            : row.EVRAKNO + " - " + row.CHSIPNO == undefined
-            ? ""
-            : row.CHSIPNO,
+        SIPNO: row.EVRAKNO + " - " + row.CHSIPNO,
         BARKOD: "",
         D7KUSER: user.email,
         TARIH: moment(new Date()).format("DD/MM/YYYY"),
@@ -3284,11 +3279,8 @@ export default {
 
       etiket = etiket.replaceAll(
         "@Sipno",
-        satir.EVRAKNO == undefined
-          ? ""
-          : satir.EVRAKNO + " - " + satir.CHSIPNO == undefined
-          ? ""
-          : satir.CHSIPNO
+
+        satir.EVRAKNO + " - " + satir.CHSIPNO
       );
 
       etiket = etiket.replaceAll(
