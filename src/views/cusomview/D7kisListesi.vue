@@ -2910,6 +2910,7 @@ export default {
   },
 
   async created() {
+    await this.$store.dispatch('d7kWorkListStore/fethWorkStatus')
     this.listeYetkisi();
   },
   methods: {
