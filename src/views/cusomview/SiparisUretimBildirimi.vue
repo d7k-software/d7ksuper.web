@@ -3221,6 +3221,7 @@ export default {
         "@ProductCode",
         satir.KOD == undefined ? "" : satir.KOD
       );
+      etiket = etiket.replaceAll("@Aciklama", this.manuelEtiket.ACIKLAMA);
 
       etiket = etiket.replaceAll(
         "RefBarcodeValue",
