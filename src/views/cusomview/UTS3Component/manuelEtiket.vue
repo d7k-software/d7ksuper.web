@@ -1,109 +1,91 @@
 <template>
   <div class="w-full">
-    <div class="vx-row mt-2 mb-6">
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-6">
-          <div class="vx-col w-full">
-            <vs-button
-              color="success"
-              class="w-full flex items-center justify-center text-center mt-2"
-              @click="sayacDegeriGetir()"
-            >
-              SAYAÇ DEĞERİ GETİR
-            </vs-button>
-          </div>
-        </div>
-        <div class="vx-row mt-6">
-          <div class="vx-col w-full">
-            <vs-button
-              color="warning"
-              class="w-full flex items-center justify-center text-center mt-1"
-              @click="teorikFarkEkle()"
-            >
-              TEORİK FARK EKLE
-            </vs-button>
-          </div>
-        </div>
-      </div>
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row">
-          <div class="vx-col w-full">
-            <label for="">Tarih</label>
-            <DxDateBox
-              placeholder="Tarih"
-              :value="bugun"
-              type="date"
-              v-model="info.tarih"
-              :format="kriterDateFormat"
-            />
-          </div>
-        </div>
-        <div class="vx-row mt-2">
-          <div class="vx-col w-full">
-            <label for="">Saat</label>
-            <DxDateBox
-              placeholder="Saat"
-              :value="bugun"
-              type="time"
-              v-model="info.saat"
-              :format="kriterDateFormat"
-              :interval="1"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-6">
-          <div class="vx-col w-full">
-            <vs-button
-              color="warning"
-              class="w-full flex items-center justify-center text-center mt-1"
-              @click="denemePlaka()"
-            >
-              DENEME PLAKASI ÜRETİMİ
-            </vs-button>
-          </div>
-        </div>
-        <div class="vx-row mt-6">
-          <div class="vx-col w-full">
-            <vs-button
-              color="danger"
-              class="w-full flex items-center justify-center text-center mt-1"
-              @click="hammaddeKodlariAl()"
-            >
-              BOM'DAN HAMMADDE KODLARINI AL
-            </vs-button>
-          </div>
-        </div>
-      </div>
-
-      <div class="vx-col w-full lg:w-2/12"></div>
-      <div class="vx-col w-full lg:w-2/12"></div>
-      <div class="vx-col w-full lg:w-2/12">
-        <div class="vx-row mt-1">
-          <div class="vx-col w-full">
-            <h5 for="">Üretim Mitarı</h5>
-            <vs-input
-              style="color: red"
-              class="w-full"
-              type="number"
-              size="large"
-              v-model="UretimMiktar"
-            >
-            </vs-input>
-          </div>
-        </div>
-        <div class="vx-row mt-4">
-          <div class="vx-col w-full">
-            <h5 for="">Açıklama</h5>
-            <vs-textarea class="w-full" size="large" v-model="Aciklama" />
-          </div>
-        </div>
-      </div>
-    </div>
     <div class="vx-row mt-1">
       <div class="vx-col w-full lg:w-10/12">
+        <div class="vx-row mt-2 mb-6">
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full">
+                <vs-button
+                  color="success"
+                  class="w-full flex items-center justify-center text-center mt-2"
+                  @click="sayacDegeriGetir()"
+                >
+                  SAYAÇ DEĞERİ GETİR
+                </vs-button>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <label for="">Tarih</label>
+                <DxDateBox
+                  placeholder="Tarih"
+                  type="date"
+                  v-model="info.tarih"
+                  :format="kriterDateFormat"
+                />
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <label for="">Saat</label>
+                <vs-input class="w-full" v-model="info.saat"> </vs-input>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full">
+                <vs-button
+                  color="warning"
+                  class="w-full flex items-center justify-center text-center mt-1"
+                  @click="denemePlaka()"
+                >
+                  DENEME PLAKASI ÜRETİMİ
+                </vs-button>
+              </div>
+            </div>
+            <div class="vx-row mt-6">
+              <div class="vx-col w-full">
+                <vs-button
+                  color="danger"
+                  class="w-full flex items-center justify-center text-center mt-1"
+                  @click="bomdanHammaddeAl()"
+                >
+                  BOM'DAN HAMMADDE KODLARINI AL
+                </vs-button>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12">
+            <div class="vx-row mt-0">
+              <div class="vx-col w-full">
+                <vs-input
+                  label="Andon Mik."
+                  style="color: red"
+                  class="w-full"
+                  type="number"
+                  v-model="andonFireMik"
+                >
+                </vs-input>
+              </div>
+            </div>
+            <div class="vx-row mt-5">
+              <div class="vx-col w-full">
+                <vs-button
+                  color="danger"
+                  class="w-full flex items-center justify-center text-center mt-1"
+                  @click="andonaFireBildir()"
+                >
+                  ANDON' FİRE BİLDİR
+                </vs-button>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-1/12"></div>
+        </div>
         <div class="vx-row">
           <div class="vx-col w-full lg:w-4/12">
             <h4 class="text-center mb-3" style="color: red">
@@ -778,10 +760,39 @@
         <div class="vx-row mt-1">
           <div class="vx-col w-full">
             <vs-button
+              color="warning"
+              class="w-full flex items-center justify-center text-center mt-1"
+              @click="teorikFarkEkle()"
+            >
+              TEORİK FARK EKLE
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-6">
+          <div class="vx-col w-full">
+            <h5 for="">Üretim Mitarı</h5>
+            <vs-input
+              style="color: red"
+              class="w-full"
+              type="number"
+              size="large"
+              v-model="UretimMiktar"
+            >
+            </vs-input>
+          </div>
+        </div>
+        <div class="vx-row mt-6">
+          <div class="vx-col w-full">
+            <h5 for="">Açıklama</h5>
+            <vs-textarea class="w-full" size="large" v-model="Aciklama" />
+          </div>
+        </div>
+        <div class="vx-row mt-5">
+          <div class="vx-col w-full">
+            <vs-button
               color="success"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
-              size="large"
               @click="uretimYap()"
             >
               ÜRETİM YAP
@@ -794,7 +805,7 @@
               color="danger"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
-              size="large"
+              @click="hammaddeDuzelt()"
             >
               HAMMADDE DÜZELT
             </vs-button>
@@ -806,7 +817,7 @@
               color="warning"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
-              size="large"
+              @click="isBitisSayacSabitle()"
             >
               İŞ BİTİŞ SAYAÇ DEĞERİ <br />
 
@@ -820,7 +831,7 @@
               color="dark"
               class="w-full flex items-center justify-center text-center"
               style="height: 80px"
-              size="large"
+              @click="kullanimiHurdayaAt()"
             >
               KULLANIMI HURDAYA AT
             </vs-button>
@@ -975,8 +986,8 @@ export default {
       },
 
       info: {
-        tarih: "",
-        saat: "",
+        tarih: new Date(),
+        saat: moment(new Date()).format("HH:mm"),
       },
       languages: lang,
       urunlerPopup: false,
@@ -1061,6 +1072,9 @@ export default {
       plakaPopup: false,
       tezgahlar: [],
       selectedTezgah: null,
+
+      //Andona fire
+      andonFireMik: 0,
     };
   },
 
@@ -1152,15 +1166,501 @@ export default {
         },
       });
     },
+    async andonaFireBildir() {
+      if (this.andonFireMik == 0 || this.andonFireMik == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "ANDON Fire Miktar Boş Olamaz..",
+          position: "top-center",
+          time: 3000,
+        });
+        return;
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: `ANDON Fire`,
+        text: "ANDON Fire Bildirimi Yapmak İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            TEZGAH: this.evrak.TEZGAH,
+            MIKTAR: this.andonFireMik,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaAndonFireBildir",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "Fire Bildirimi Başarılı..",
+                  position: "top-center",
+                });
+
+                this.$emit("some-event");
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
     async sayacDegeriGetir() {
-      console.log("Sayaç Değeri Getir");
+      if (this.info.tarih == "" || this.info.tarih == null) {
+        this.info.tarih = moment(new Date()).format("YYYY/MM/DD");
+      } else {
+        this.info.tarih = moment(this.info.tarih).format("YYYY/MM/DD");
+      }
+      if (this.info.saat == "" || this.info.saat == null) {
+        this.info.saat = moment(new Date()).format("HH:mm");
+      }
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Sayaç Değeri`,
+        text: "Sayaç Değerlerini Getirmek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+            TARIH: this.info.tarih,
+            SAAT: this.info.saat,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaExtSayacGetir",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+
+                this.tableModel.SYC_11 = response.data.SYC_11;
+                this.tableModel.SYC_12 = response.data.SYC_12;
+                this.tableModel.SYC_13 = response.data.SYC_13;
+                this.tableModel.SYC_14 = response.data.SYC_14;
+                this.tableModel.SYC_21 = response.data.SYC_21;
+                this.tableModel.SYC_22 = response.data.SYC_22;
+                this.tableModel.SYC_23 = response.data.SYC_23;
+                this.tableModel.SYC_24 = response.data.SYC_24;
+                this.tableModel.SYC_31 = response.data.SYC_31;
+                this.tableModel.SYC_32 = response.data.SYC_32;
+                this.tableModel.SYC_33 = response.data.SYC_33;
+                this.tableModel.SYC_34 = response.data.SYC_34;
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
     },
     async teorikFarkEkle() {
-      console.log("teorikFarkEkle");
+      if (this.UretimMiktar == 0 || this.UretimMiktar == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Üretim Miktar Boş Olamaz..",
+          position: "top-center",
+        });
+        return;
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Teorik Fark`,
+        text: "Teorik Fark Eklemek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+            MIKTAR: this.UretimMiktar,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaTeorikFarkEkle",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                //
+                this.tableModel.SYCE_11 = response.data.SYCE_11;
+                this.tableModel.SYCE_12 = response.data.SYCE_12;
+                this.tableModel.SYCE_13 = response.data.SYCE_13;
+                this.tableModel.SYCE_14 = response.data.SYCE_14;
+                this.tableModel.SYCE_21 = response.data.SYCE_21;
+                this.tableModel.SYCE_22 = response.data.SYCE_22;
+                this.tableModel.SYCE_23 = response.data.SYCE_23;
+                this.tableModel.SYCE_24 = response.data.SYCE_24;
+                this.tableModel.SYCE_31 = response.data.SYCE_31;
+                this.tableModel.SYCE_32 = response.data.SYCE_32;
+                this.tableModel.SYCE_33 = response.data.SYCE_33;
+                this.tableModel.SYCE_34 = response.data.SYCE_34;
+                //
+                this.tableModel.SYC_11 = response.data.SYC_11;
+                this.tableModel.SYC_12 = response.data.SYC_12;
+                this.tableModel.SYC_13 = response.data.SYC_13;
+                this.tableModel.SYC_14 = response.data.SYC_14;
+                this.tableModel.SYC_21 = response.data.SYC_21;
+                this.tableModel.SYC_22 = response.data.SYC_22;
+                this.tableModel.SYC_23 = response.data.SYC_23;
+                this.tableModel.SYC_24 = response.data.SYC_24;
+                this.tableModel.SYC_31 = response.data.SYC_31;
+                this.tableModel.SYC_32 = response.data.SYC_32;
+                this.tableModel.SYC_33 = response.data.SYC_33;
+                this.tableModel.SYC_34 = response.data.SYC_34;
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
     },
-    async hammaddeKodlariAl() {
-      console.log("hammaddeKodlariAl");
+    async kullanimiHurdayaAt() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: `Hurda`,
+        text: "Kullanımları Hurdaya Atmak İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaExtHmHurdayaAt",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                //
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "Hurdaya Atma Başarılı..",
+                  position: "top-center",
+                });
+
+                this.$emit("some-event");
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
     },
+    async hammaddeDuzelt() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: `Hammadde Değişikliği`,
+        text: "Hammadde Değişikliği Yapmak İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaHmKodDuzelt",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                //
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "Hammadde Değişimi Başarılı..",
+                  position: "top-center",
+                });
+
+                this.$emit("some-event");
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
+    async isBitisSayacSabitle() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: `Sayaç Değeri`,
+        text: "Sayaç Değerlerini Sabitlemek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3PlakaIsBitisSayacAta",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                //
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "İş Bitiş Sayaç Değeri Sabitlendi",
+                  position: "top-center",
+                });
+
+                this.$emit("some-event");
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
+    async bomdanHammaddeAl() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "warning",
+        title: `BOM Hammaddeleri`,
+        text: "BOM Hammaddeleri Getirmek İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            JSONMODEL: JSON.stringify(this.tableModel),
+            TEZGAH: this.evrak.TEZGAH,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Ext3PlakaBomHmGetir",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                //
+                this.tableModel.ORAN_11 = response.data.ORAN_11;
+                this.tableModel.ORAN_12 = response.data.ORAN_12;
+                this.tableModel.ORAN_13 = response.data.ORAN_13;
+                this.tableModel.ORAN_14 = response.data.ORAN_14;
+                this.tableModel.ORAN_21 = response.data.ORAN_21;
+                this.tableModel.ORAN_22 = response.data.ORAN_22;
+                this.tableModel.ORAN_23 = response.data.ORAN_23;
+                this.tableModel.ORAN_24 = response.data.ORAN_24;
+                this.tableModel.ORAN_31 = response.data.ORAN_31;
+                this.tableModel.ORAN_32 = response.data.ORAN_32;
+                this.tableModel.ORAN_33 = response.data.ORAN_33;
+                this.tableModel.ORAN_34 = response.data.ORAN_34;
+
+                this.tableModel.HMAD_11 = response.data.HMAD_11;
+                this.tableModel.HMAD_12 = response.data.HMAD_12;
+                this.tableModel.HMAD_13 = response.data.HMAD_13;
+                this.tableModel.HMAD_14 = response.data.HMAD_14;
+                this.tableModel.HMAD_21 = response.data.HMAD_21;
+                this.tableModel.HMAD_22 = response.data.HMAD_22;
+                this.tableModel.HMAD_23 = response.data.HMAD_23;
+                this.tableModel.HMAD_24 = response.data.HMAD_24;
+                this.tableModel.HMAD_31 = response.data.HMAD_31;
+                this.tableModel.HMAD_32 = response.data.HMAD_32;
+                this.tableModel.HMAD_33 = response.data.HMAD_33;
+                this.tableModel.HMAD_34 = response.data.HMAD_34;
+
+                this.tableModel.HM_11 = response.data.HM_11;
+                this.tableModel.HM_12 = response.data.HM_12;
+                this.tableModel.HM_13 = response.data.HM_13;
+                this.tableModel.HM_14 = response.data.HM_14;
+                this.tableModel.HM_21 = response.data.HM_21;
+                this.tableModel.HM_22 = response.data.HM_22;
+                this.tableModel.HM_23 = response.data.HM_23;
+                this.tableModel.HM_24 = response.data.HM_24;
+                this.tableModel.HM_31 = response.data.HM_31;
+                this.tableModel.HM_32 = response.data.HM_32;
+                this.tableModel.HM_33 = response.data.HM_33;
+                this.tableModel.HM_34 = response.data.HM_34;
+                //
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
+    //
     async plakaUretimYap(tezgah) {
       if (tezgah == null) {
         this.$vs.notify({
@@ -1209,6 +1709,7 @@ export default {
           acceptText: "Evet",
           cancelText: "İptal",
           accept: async () => {
+            this.plakaPopup = false;
             this.$vs.loading();
 
             var jsonmodel = {
@@ -1231,12 +1732,13 @@ export default {
                 var response = JSON.parse(response0.data.data);
                 if (response.result == true) {
                   this.$vs.loading.close();
-                  this.plakaPopup = false;
                   this.$vs.notify({
                     color: "success",
                     title: "Başarılı..",
                     text: "Deneme Üretim Başarılı..",
+                    position: "top-center",
                   });
+
                   this.$emit("some-event");
                 } else {
                   this.$vs.loading.close();

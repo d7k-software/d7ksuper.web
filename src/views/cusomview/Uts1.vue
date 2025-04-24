@@ -1316,7 +1316,26 @@ export default {
             });
             return;
           }
+
           this.readProd = readProds[0];
+          if (this.readProd.MPSNO == undefined) {
+            this.$vs.notify({
+              title: "Hata",
+              text: "MPS Boş Olamaz...!",
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
+          if (this.readProd.MPSNO.trim() == "") {
+            this.$vs.notify({
+              title: "Hata",
+              text: "MPS Boş Olamaz...!",
+              color: "danger",
+              position: "top-center",
+            });
+            return;
+          }
           // Alt Malzeme Kontrolüne gerek yok...
           if (this.readProd.ALTMLZOKT == 0) {
             if (this.readProd.SONUC == 1) {
@@ -1407,7 +1426,9 @@ export default {
     mergeDataSourceWithRequest(dataSource, reqList) {
       return reqList
         .map((req) => {
-          const matched = dataSource.find((item) => item.EVRAKNO === req.MPSNO);
+          const matched = dataSource.find(
+            (item) => item.EVRAKNO.trim() === req.MPSNO.trim()
+          );
           if (!matched) return null;
           return {
             ALTID: this.requestModel.ALTID,
