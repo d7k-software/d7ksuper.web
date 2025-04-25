@@ -1755,6 +1755,7 @@
             type="number"
             label="Personel Sayısı"
             v-model="calisanSayisi"
+            min="0"
           ></vs-input>
         </div>
         <div class="vx-col sm:w-1/2 w-full">
@@ -1830,6 +1831,7 @@
             type="number"
             label="Personel Sayısı"
             v-model="calisanSayisi"
+            min="0"
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
@@ -2948,6 +2950,7 @@
             type="number"
             label="Personel Sayısı"
             v-model="calisanSayisi"
+            min="0"
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
@@ -2982,6 +2985,7 @@
             type="number"
             label="Personel Sayısı"
             v-model="calisanSayisi"
+            min="0"
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
@@ -3017,6 +3021,7 @@
             type="number"
             label="Personel Sayısı"
             v-model="calisanSayisi"
+            min="0"
           ></vs-input>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
@@ -3839,7 +3844,11 @@ export default {
     // bütün aşama sonrası vardiya yı başlatıyor
     async vardiyaBaslaEdit() {
       this.vardiyaButonLoading = true;
-      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+      if (
+        this.calisanSayisi == 0 ||
+        this.calisanSayisi == null ||
+        this.calisanSayisi < 0
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Personel Sayısı 0 Olamaz..!!",
@@ -4036,7 +4045,11 @@ export default {
 
     //Eğer iş emrinde personel yoksa ilk giriş yapmak için bu iş emirleri yarım olduğu için olmak zorunda...
     async calisanBildirFirst() {
-      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+      if (
+        this.calisanSayisi == 0 ||
+        this.calisanSayisi == null ||
+        this.calisanSayisi < 0
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Personel Sayısı 0 Olamaz..!!",
@@ -4050,7 +4063,11 @@ export default {
     },
     // Eğer çalışan sayısı hali hazırda var ise kullanıyoruz güncellemek için kullanıyor..
     async calisanSayisiGuncelle() {
-      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+      if (
+        this.calisanSayisi == 0 ||
+        this.calisanSayisi == null ||
+        this.calisanSayisi < 0
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Personel Sayısı 0 Olamaz..!!",
@@ -4121,7 +4138,11 @@ export default {
     },
     // İş emri başlatırken kullanılıyor..
     async calisanBildir() {
-      if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+      if (
+        this.calisanSayisi == 0 ||
+        this.calisanSayisi == null ||
+        this.calisanSayisi < 0
+      ) {
         this.$vs.notify({
           title: "Hata",
           text: "Personel Sayısı 0 Olamaz..!!",
@@ -8092,7 +8113,11 @@ export default {
           this.durusButonLoading = false;
           return;
         }
-        if (this.calisanSayisi == 0 || this.calisanSayisi == null) {
+        if (
+          this.calisanSayisi == 0 ||
+          this.calisanSayisi == null ||
+          this.calisanSayisi < 0
+        ) {
           this.$vs.notify({
             title: "Hata",
             text: "Personel Sayısı 0 Olamaz..!!",
