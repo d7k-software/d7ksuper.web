@@ -468,12 +468,66 @@
           <div class="vx-row mt-1">
             <div class="vx-col w-full">
               <b-card style="height: 150px; background-color: #e2e2e2">
+                <div class="vx-row mt-1">
+                  <div class="vx-col w-full lg:w-3/12">
+                    <div class="vx-row mt-1">
+                      <div class="vx-col w-full"></div>
+                    </div>
+                  </div>
+                  <div class="vx-col w-full lg:w-3/12">
+                    <div class="vx-row mt-1">
+                      <div class="vx-col w-full"></div>
+                    </div>
+                  </div>
+                  <div class="vx-col w-full lg:w-3/12">
+                    <div class="vx-row mt-1">
+                      <div class="vx-col w-full"></div>
+                    </div>
+                  </div>
+                  <div
+                    class="vx-col w-full lg:w-3/12"
+                    style="
+                      border-left: 2px solid black;
+                      max-height: 130px;
+                      overflow-y: auto;
+                    "
+                  >
+                    <div
+                      class="vx-row mt-1"
+                      v-for="(makine, index) in kesimMakineList"
+                      :key="index"
+                    >
+                      <div class="vx-col w-full">
+                        <h5>{{ makine.TZG }} - {{ makine.KOD }}</h5>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </b-card>
             </div>
           </div>
           <div class="vx-row mt-1">
             <div class="vx-col w-full">
-              <b-card style="height: 50px; background-color: #e2e2e2"> </b-card>
+              <b-card
+                style="min-height: 50px !important; background-color: #e2e2e2"
+              >
+                <div class="vx-row mt-3" v-if="redUretim">
+                  <div class="vx-col w-full">
+                    <h5 style="color: red">
+                      {{ redUretim.ACIKLAMA }}
+                    </h5>
+                  </div>
+                </div>
+                <div
+                  class="vx-row"
+                  v-for="(plaka, index) in utsPlakalar.slice(0, 2)"
+                  :key="index"
+                >
+                  <div class="vx-col w-full">
+                    <h5>{{ plaka.KOD }} - {{ plaka.AD }} - {{ plaka.MIK }}</h5>
+                  </div>
+                </div>
+              </b-card>
             </div>
           </div>
           <div class="vx-row mt-3">
@@ -516,12 +570,31 @@
                 >Malzeme <br />Transfer
               </vs-button>
             </div>
-            <div class="vx-col w-full lg:w-7/12"></div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="etiketIslemleriGit()"
+                color="dark"
+                style="height: 75px"
+                >Etiket <br />İşlemleri
+              </vs-button>
+            </div>
+
+            <div class="vx-col w-full lg:w-5/12"></div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="() => (butonlarPopup = true)"
+                color="dark"
+                style="height: 75px"
+                >Diğer
+              </vs-button>
+            </div>
             <div class="vx-col w-full lg:w-1/12">
               <vs-button
                 class="w-full"
                 @click="ekranTemizle"
-                color="dark"
+                color="danger"
                 style="height: 75px"
               >
                 Temizle
@@ -630,6 +703,31 @@
                 :mps1="malMps1"
                 :mps2="malMps2"
                 class="mt-2"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="Etk İşlm" title-link-class="disabled-tab">
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="etiketIslemleriEvrak">
+            <div class="vx-col w-full">
+              <etiketislem
+                :evrak="etiketIslemleriEvrak"
                 @some-event="backButton"
               />
             </div>
@@ -957,6 +1055,69 @@
         <div class="vx-col w-full lg:w-3/12"></div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="KIRMA ÇUVAL/BIDON/HOLLANDALI"
+      :active.sync="kirmaPopup"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <label for="">KOD</label>
+          <vs-input v-model="kirmaModel.KRKOD" class="w-full" />
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+      <div class="vx-row mb-3">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <label for="">KIRMA</label>
+          <vs-input v-model="kirmaModel.UNITE" class="w-full" />
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+      <div class="vx-row mt-3 mb-5">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-checkbox v-model="kirmaModel.SECIM">
+            DİLME/YAN YOLLUK BİLDİRİMİ
+          </vs-checkbox>
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12 mt-5">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="kirmaSend()"
+            color="dark"
+            style="height: 75px"
+            >TAMAM
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+    </vs-popup>
+
+    <vs-popup
+      class="holamundo"
+      title="Diğer Butonlar"
+      :active.sync="butonlarPopup"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="kırmaUniteSec()"
+            color="dark"
+            style="height: 75px"
+            >KIRMA ÜNİTE SEÇİMİ
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -992,9 +1153,11 @@ import isListesi from "./UTS3Component/isListesi.vue";
 import malTransfer from "./UTS3Component/malTransfer.vue";
 import manuelEtiket from "./UTS3Component/manuelEtiket.vue";
 import manuelEtiket2 from "./UTS3Component/manuelEtiket2.vue";
+import etiketislem from "./UTS3Component/etiketislemleri.vue";
 export default {
   props: ["comp"],
   components: {
+    etiketislem, //Etiket İşlemleri
     manuelEtiket2, // Manuel Etiket 2 Sayfası
     manuelEtiket, // Manuel Etiket Sayfası
     malTransfer, // Malzeme transfer
@@ -1031,6 +1194,7 @@ export default {
       admin: 0, //1 ise Admin 0 ise Değil
       superUserDesc: "",
       //
+      butonlarPopup: false,
       // Tab ekranları
       activeTabIndex: 0,
       selectTezgah: null,
@@ -1100,6 +1264,20 @@ export default {
         URT_MIK: 0,
         VAR_URT_MIK: 0,
         VRDID: 0,
+      },
+
+      redUretim: null,
+      utsPlakalar: [],
+      kesimMakineList: [],
+
+      // TAB 5
+      etiketIslemleriEvrak: null,
+      // Diger Methodlar
+      kirmaPopup: false,
+      kirmaModel: {
+        KRKOD: "",
+        UNITE: "",
+        SECIM: false,
       },
     };
   },
@@ -2320,7 +2498,7 @@ export default {
         return;
       }
     },
-    ///////////////////
+    /////////////////// Tab 4
     async btnUrunEtiketiAl() {
       this.$vs.loading();
       this.kriterler1 = {
@@ -3389,6 +3567,10 @@ export default {
                   }
                 }
               });
+
+              await this.redUretimMiktarGetir();
+              await this.plakaVeriGetir();
+              await this.kesimMakineListesiGetir();
             }
           }
         }
@@ -3405,6 +3587,45 @@ export default {
         // Bu, her durumda loading'i kapatacak
         this.$vs.loading.close();
       }
+    },
+    async redUretimMiktarGetir() {
+      this.kriterler1 = {
+        metin1: this.MPS1.MPSNO,
+        metin2: this.MPS2.MPSNO,
+        queryKey: "Uts3RetIcinUrtMiktar",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var satir = JSON.parse(response.data.data.dataJson);
+      if (satir.length > 0) {
+        this.redUretim = satir[0];
+      }
+    },
+    async kesimMakineListesiGetir() {
+      this.kriterler1 = {
+        metin1: this.MPS1.MPSNO,
+        metin2: this.MPS2.MPSNO,
+        queryKey: "Uts3KesimMakineList",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.kesimMakineList = JSON.parse(response.data.data.dataJson);
+    },
+
+    async plakaVeriGetir() {
+      this.kriterler1 = {
+        metin1: this.EVRAK.TEZGAH,
+        queryKey: "Uts3PlakaGoster",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      this.utsPlakalar = JSON.parse(response.data.data.dataJson);
     },
     async operatorleriGetir() {
       this.kriterler1 = {
@@ -3542,6 +3763,114 @@ export default {
       return sorguSonucu;
     },
     //
+    // Tab 5
+    async etiketIslemleriGit() {
+      if (this.EVRAK.TEZGAH == "" || this.EVRAK.TEZGAH == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      this.etiketIslemleriEvrak = this.EVRAK;
+      this.activeTabIndex = 5;
+    },
+    //Diger Butonlar Methodları
+    async kırmaUniteSec() {
+      if (this.EVRAK.TEZGAH == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (
+        !(
+          this.EVRAK.TEZGAH.startsWith("EXT") ||
+          this.EVRAK.TEZGAH.startsWith("FRIMO")
+        )
+      ) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: `${this.EVRAK.TEZGAH} tezgahı için bu özellik çalışmıyor.`,
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+      this.butonlarPopup = false;
+      this.kirmaModel = {
+        UNITE: "",
+        KRKOD: "",
+        SECIM: false,
+      };
+      this.kirmaPopup = true;
+
+      //if()tezgah EXT ile başlıyorsa veya FRIMO ile başlıyorsa bu ekran açılır
+      //değilse 'xx tezgahı için bu özellik çalışmıyor.'
+    },
+    async kirmaSend() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `KIRMA`,
+        text: "Onaylamak İstediğinizden Emin misiniz ?",
+        acceptText: "Evet",
+        cancelText: "İptal",
+        accept: async () => {
+          this.$vs.loading();
+
+          var jsonmodel = {
+            TEZGAH: this.EVRAK.TEZGAH,
+            UNITE: this.kirmaModel.UNITE,
+            KRKOD: this.kirmaModel.KRKOD,
+            SECIM: this.kirmaModel.SECIM ? 1 : 0,
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "Uts3KirmaCuvalKontrol",
+          };
+          await this.$http
+            .post("Com/RunMacroWithAuth", request)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.kirmaPopup = false;
+                this.$vs.loading.close();
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "İşlem Başarılı..",
+                });
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
     // Teknik Metodlar
     async ekranTemizle() {
       this.isActive = false;
@@ -3558,6 +3887,7 @@ export default {
       this.malEvrak = null; // Malzzeme transfer
       this.malMps1 = null; // Malzzeme transfer
       this.malMps2 = null; // Malzzeme transfer
+      this.etiketIslemleriEvrak = null; // Etiket İşlemleri
       this.EVRAK = {
         ALTID: 0,
         DEVAM: "",
@@ -3636,6 +3966,7 @@ export default {
       this.formEvrak = null;
       this.formMps1 = null;
       this.formMps2 = null;
+      this.etiketIslemleriEvrak = null; // Etiket İşlemleri
     },
     async getJobList() {
       if (this.EVRAK.TEZGAH == "") {
