@@ -1,9 +1,10 @@
-
 <template>
   <div id="knowledge-base-page">
     <!-- JUMBOTRON -->
     <div class="knowledge-base-jumbotron">
-      <div class="knowledge-base-jumbotron-content lg:p-32 md:p-24 sm:p-16 p-8 rounded-lg mb-base">
+      <div
+        class="knowledge-base-jumbotron-content lg:p-32 md:p-24 sm:p-16 p-8 rounded-lg mb-base"
+      >
         <h1 class="mb-1 text-white">DUYURULAR</h1>
         <p class="text-white">Tüm duyurularınızı takip edebilirsiniz</p>
         <vs-input
@@ -19,9 +20,14 @@
           type="border"
           color="#b9b9b9"
           @click="addNoticePopup = true"
-        >Duyuru Ekle</vs-button>
+          >Duyuru Ekle</vs-button
+        >
       </div>
-      <vs-popup class="holamundo" title="Resim Ekle" :active.sync="addNoticeImagePopup">
+      <vs-popup
+        class="holamundo"
+        title="Resim Ekle"
+        :active.sync="addNoticeImagePopup"
+      >
         <input type="file" @change="handleFileChange" />
         <!-- <vs-upload
           :headers="headers"
@@ -30,9 +36,19 @@
           @on-success="successUpload"
         />-->
 
-        <vs-button class="mt-4" type="filled" color="success" @click="addImageUpload()">Resim Ekle</vs-button>
+        <vs-button
+          class="mt-4"
+          type="filled"
+          color="success"
+          @click="addImageUpload()"
+          >Resim Ekle</vs-button
+        >
       </vs-popup>
-      <vs-popup class="holamundo" title="Yeni Duyuru Ekle" :active.sync="addNoticePopup">
+      <vs-popup
+        class="holamundo"
+        title="Yeni Duyuru Ekle"
+        :active.sync="addNoticePopup"
+      >
         <vs-input
           label="Başlık"
           placeholder="Başlık"
@@ -44,20 +60,31 @@
           icon-pack="feather"
         />
         <br />
-        <vs-textarea label="Açıklama" height="200px" v-html="addNoticeRequest.description" />
+        <vs-textarea
+          label="Açıklama"
+          height="200px"
+          v-html="addNoticeRequest.description"
+        />
 
         <br />
-        <vs-checkbox v-model="addNoticeRequest.IsHtml">Açıklama Html olarak mı eklendi?</vs-checkbox>
+        <vs-checkbox v-model="addNoticeRequest.IsHtml"
+          >Açıklama Html olarak mı eklendi?</vs-checkbox
+        >
         <br />
-        <vs-checkbox v-model="addNoticeRequest.IsCover">Kapak Görünürlüğü</vs-checkbox>
+        <vs-checkbox v-model="addNoticeRequest.IsCover"
+          >Kapak Görünürlüğü</vs-checkbox
+        >
         <br />
-        <vs-checkbox v-model="addNoticeRequest.isActive">Görünürlük</vs-checkbox>
+        <vs-checkbox v-model="addNoticeRequest.isActive"
+          >Görünürlük</vs-checkbox
+        >
         <vs-button
           style="width: 100%; margin-top: 10px"
           color="success"
           type="filled"
           @click="addNotice()"
-        >Ekle</vs-button>
+          >Ekle</vs-button
+        >
       </vs-popup>
     </div>
 
@@ -70,13 +97,22 @@
         @click="$router.push(item.url).catch(() => {})"
       >
         <vx-card class="text-center cursor-pointer" @click="selectNotice(item)">
-          <img :src="item.coverPhotoUrl" alt="graphic" width="180" class="mx-auto mb-4" />
+          <img
+            :src="item.coverPhotoUrl"
+            alt="graphic"
+            width="180"
+            class="mx-auto mb-4"
+          />
           <h4 class="mb-2">{{ item.caption.toUpperCase() }}</h4>
         </vx-card>
       </div>
     </div>
 
-    <vs-popup class="holamundo" title="Duyuruyu Düzenle" :active.sync="updateNoticePopup">
+    <vs-popup
+      class="holamundo"
+      title="Duyuruyu Düzenle"
+      :active.sync="updateNoticePopup"
+    >
       <vs-input
         label="Başlık"
         placeholder="Başlık"
@@ -91,9 +127,13 @@
       <vs-textarea label="Açıklama" v-model="selectedNotice.description" />
 
       <br />
-      <vs-checkbox v-model="selectedNotice.isHtml">Açıklama Html olarak mı eklendi?</vs-checkbox>
+      <vs-checkbox v-model="selectedNotice.isHtml"
+        >Açıklama Html olarak mı eklendi?</vs-checkbox
+      >
       <br />
-      <vs-checkbox v-model="selectedNotice.isCover">Kapak Görünürlüğü</vs-checkbox>
+      <vs-checkbox v-model="selectedNotice.isCover"
+        >Kapak Görünürlüğü</vs-checkbox
+      >
       <br />
       <vs-checkbox v-model="selectedNotice.isActive">Görünürlük</vs-checkbox>
       <br />
@@ -102,13 +142,15 @@
         color="success"
         type="filled"
         @click="updateNotice()"
-      >Düzenle</vs-button>
+        >Düzenle</vs-button
+      >
       <vs-button
         style="width: 100%; margin-top: 10px"
         color="success"
         type="filled"
         @click="deleteNotice()"
-      >Duyuruyu Sil</vs-button>
+        >Duyuruyu Sil</vs-button
+      >
     </vs-popup>
   </div>
 </template>
@@ -136,7 +178,7 @@ export default {
         IsHtml: false,
         IsCover: false,
         coverPhotoUrl: "",
-        isActive: false
+        isActive: false,
       },
       updateNoticeRequest: {
         id: 0,
@@ -144,21 +186,21 @@ export default {
         description: "",
         IsHtml: false,
         IsCover: false,
-        coverPhotoUrl: ""
+        coverPhotoUrl: "",
       },
       file: null,
       selectedId: 0,
       eklemeCevap: "",
       duzenlemeCevap: "",
       headers: {
-        ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-      }
+        ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+      },
     };
   },
   computed: {
     searchResultNotices(data) {
       if (data.searchNotices.length > 2) {
-        this.tempNotices = this.tempNotices.filter(item => {
+        this.tempNotices = this.tempNotices.filter((item) => {
           return item.caption
             .toLowerCase()
             .includes(data.searchNotices.toLowerCase());
@@ -166,7 +208,7 @@ export default {
       } else {
         this.tempNotices = this.notices;
       }
-    }
+    },
   },
   methods: {
     async getNotices() {
@@ -180,7 +222,8 @@ export default {
         this
       );
       notify("Bildirim Eklendi", "success", 1500);
-      this.uploadUrl = `https://admin.api.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
+      this.uploadUrl = `https://adminapi.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
+      //this.uploadUrl = `https://admin.api.d7ksuper.com/api/Notify/AddNoticeImage?noticeId=${this.eklemeCevap.id}`;
       this.addNoticePopup = false;
       this.addNoticeImagePopup = true;
     },
@@ -215,7 +258,7 @@ export default {
       notify("Duyuru Silindi", "success", 1500);
       this.updateNoticePopup = false;
       this.getNotices();
-    }
+    },
   },
   mounted() {
     const uData = JSON.parse(localStorage.getItem("UserData"));
@@ -235,7 +278,7 @@ export default {
 
   async created() {
     this.getNotices();
-  }
+  },
 };
 </script>
 

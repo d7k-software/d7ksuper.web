@@ -223,7 +223,7 @@ export default {
         var token = localStorage.getItem("UserToken");
         axios
           .get(
-            "https://admin.api.d7ksuper.com/api/Log/GetFirmRequestLogs?compurl=" +
+            "https://adminapi.d7ksuper.com/api/Log/GetFirmRequestLogs?compurl=" +
               this.selectedCustomer,
             {
               headers: {
@@ -244,7 +244,7 @@ export default {
         var token = localStorage.getItem("UserToken");
         axios
           .get(
-            "https://admin.api.d7ksuper.com/api/Log/GetSearchRequestLogs?search=" +
+            "https://adminapi.d7ksuper.com/api/Log/GetSearchRequestLogs?search=" +
               this.searchInput,
             {
               headers: {

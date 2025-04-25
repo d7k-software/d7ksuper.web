@@ -100,7 +100,7 @@ export default {
       this.$vs.loading();
       var token = localStorage.getItem("UserToken");
       axios
-        .get("https://admin.api.d7ksuper.com/api/Log/GetLogs", {
+        .get("https://adminapi.d7ksuper.com/api/Log/GetLogs", {
           headers: {
             Authorization: `Bearer ${token}`,
             ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",

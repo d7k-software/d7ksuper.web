@@ -1,19 +1,20 @@
 import axios from "axios";
 
-const base_url = "https://admin.api.d7ksuper.com/api/"
+const base_url = "https://adminapi.d7ksuper.com/api/";
+//const base_url = "https://admin.api.d7ksuper.com/api/"
 //const base_url="https://localhost:5001/api/";
 export default {
   async get(url, $this) {
     $this.$vs.loading();
     var token = localStorage.getItem("UserToken");
     var uData = localStorage.getItem("UserData");
-   
+
     try {
       const response = await axios.get(base_url + url, {
         headers: {
           Authorization: `Bearer ${token}`,
-          ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-        }
+          ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+        },
       });
       return response.data.data;
     } catch (e) {
@@ -24,7 +25,7 @@ export default {
   },
   async post(url, request, $this) {
     $this.$vs.loading();
-    var token = localStorage.getItem("UserToken");    
+    var token = localStorage.getItem("UserToken");
     var uData = localStorage.getItem("UserData");
     // if(uData.email!="becoca_25@hotmail.com"){
     //   window.location.href="/";
@@ -35,8 +36,8 @@ export default {
       const response = await axios.post(base_url + url, request, {
         headers: {
           Authorization: `Bearer ${token}`,
-          ApiKey: "2120C63E-E82C-42C6-B222-820601C50647"
-        }
+          ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+        },
       });
       return response.data.data;
     } catch (e) {
@@ -46,7 +47,6 @@ export default {
     }
   },
   async postData(url, request, $this) {
-    
     // var uData = localStorage.getItem("UserData");
     // if(uData.email!="becoca_25@hotmail.com"){
     //   window.location.href="/";
@@ -63,8 +63,8 @@ export default {
         headers: {
           Authorization: `Bearer ${token}`,
           ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
-          "Content-Type": "multipart/form-data"
-        }
+          "Content-Type": "multipart/form-data",
+        },
       });
       return response.data.data;
     } catch (e) {
@@ -72,5 +72,5 @@ export default {
     } finally {
       $this.$vs.loading.close();
     }
-  }
+  },
 };
