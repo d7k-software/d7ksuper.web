@@ -1116,6 +1116,114 @@
             >KIRMA ÜNİTE SEÇİMİ
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="extRenkDegisim()"
+            color="dark"
+            style="height: 75px"
+            >EXT RENK DEĞİŞİMİ
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="altMalzemeKontrol()"
+            color="dark"
+            style="height: 75px"
+            >ALT MALZEME KONTROL
+          </vs-button>
+        </div>
+
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="makineParametreleriGetir()"
+            color="dark"
+            style="height: 75px"
+            >MAKİNE PARAMETRELERİ ve TALİMATLARI
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Renk Değişim"
+      :active.sync="renkDegisimPopup"
+    >
+      <div class="vx-row mb-2">
+        <div class="vx-col w-full lg:w-6/12">
+          <label for="">EXT Renk Değişim İş Emri No</label>
+          <vs-input v-model="renkKodu" class="w-full" />
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-2/12 mt-5">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="renkDegisimSend()"
+            color="success"
+            >GÖNDER
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      title="Alt Malzeme Listesi"
+      :active.sync="altMalzemePopup"
+    >
+      <div class="vx-row mb-2">
+        <div
+          class="vx-col w-full"
+          style="
+            text-align: center;
+            height: 50vh;
+            display: flex;
+            flex-direction: column;
+          "
+        >
+          <b-table
+            :items="altMalzemeList"
+            bordered
+            striped
+            hover
+            head-variant="dark"
+            sticky-header="45vh"
+          >
+            <template #cell(DEPOMIK)="data">
+              <span class="text-right d-block">
+                {{ formatCurrency(data.item.DEPOMIK) }}
+              </span>
+            </template>
+          </b-table>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      fullscreen
+      title="Makine Parametreleri Listesi"
+      :active.sync="makineParametreleriPopup"
+    >
+      <div class="vx-row mt-2">
+        <div class="vx-col w-full">
+          <div class="vx-row">
+            <div
+              v-for="(prod, index) in makineParametreleriList"
+              :key="index"
+              class="vx-col w-full lg:w-4/12"
+            >
+              <vs-button
+                color="dark"
+                class="w-full flex items-center justify-center text-center mb-4"
+                style="height: 170px"
+                size="large"
+                @click="openMakineParametre(prod)"
+              >
+                {{ prod.DESCRIPTION_1 }}
+              </vs-button>
+            </div>
+          </div>
+        </div>
       </div>
     </vs-popup>
   </div>
@@ -1279,6 +1387,14 @@ export default {
         UNITE: "",
         SECIM: false,
       },
+      renkDegisimPopup: false,
+      renkKodu: "",
+
+      altMalzemePopup: false,
+      altMalzemeList: [],
+
+      makineParametreleriList: [],
+      makineParametreleriPopup: false,
     };
   },
   async created() {
@@ -1308,6 +1424,14 @@ export default {
           }
         }
       }, 10000);
+    },
+    formatCurrency(value) {
+      const formatter = new Intl.NumberFormat("tr-TR", {
+        style: "decimal",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      return formatter.format(value);
     },
     // Aktiviteler
     // Üretim Başla ve Bitir
@@ -3870,6 +3994,141 @@ export default {
             });
         },
       });
+    },
+    async extRenkDegisim() {
+      if (this.EVRAK.TEZGAH == "") {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Tezgah Boş Olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (!this.EVRAK.TEZGAH.startsWith("EXT")) {
+        this.$vs.dialog({
+          title: "Uyarı",
+          text: `${this.EVRAK.TEZGAH} tezgahı için bu özellik çalışmıyor.`,
+          color: "warning",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+      this.renkKodu = "";
+      this.butonlarPopup = false;
+      this.renkDegisimPopup = true;
+    },
+    async renkDegisimSend() {
+      this.kriterler1 = {
+        metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+        metin2: this.renkKodu,
+        queryKey: "Uts3ExtRenkDegisimKontrol",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            var satir = satirlar[0];
+            if (satir.SONUC == 1) {
+              this.$vs.notify({
+                title: "Başarılı",
+                text: "İşlem Başarılı...",
+                color: "success",
+                position: "top-center",
+              });
+              this.renkDegisimPopup = false;
+              this.EkranVerileriniGetir();
+            } else if (satir.SONUC != 1) {
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata..",
+                text: satir.ACIKLAMA,
+                acceptText: "Tamam",
+              });
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async makineParametreleriGetir() {
+      //Uts3ParametreAc
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.MPS1 && this.MPS1.MPSNO ? this.MPS1.MPSNO : "",
+        metin2: this.MPS2 && this.MPS2.MPSNO ? this.MPS2.MPSNO : "",
+        queryKey: "Uts3ParametreAc",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.butonlarPopup = false;
+          this.makineParametreleriList = satirlar;
+          this.makineParametreleriPopup = true;
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async openMakineParametre(item) {
+      let path = item.FULLFILENAME; // Örn: \\filesrv\IATF_16949\...
+
+      // İlk olarak baştaki \\ işaretlerini temizle
+      path = path.replace(/^\\\\/, "");
+
+      // Sonra tüm ters slashları (\\) düz slashlara (/) çevir
+      path = path.replace(/\\/g, "/");
+
+      // Sonra http://filesrv/... şeklinde kur
+      let url = "http://" + path;
+
+      // Şimdi yeni sekmede aç
+      window.open(url, "_blank");
+    },
+    async altMalzemeKontrol() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.MPS1 && this.MPS1.MPSNO ? this.MPS1.MPSNO : "",
+        metin2: this.MPS2 && this.MPS2.MPSNO ? this.MPS2.MPSNO : "",
+        metin3: this.MPS1 && this.MPS1.KOD ? this.MPS1.KOD : "",
+        metin4: this.MPS2 && this.MPS2.KOD ? this.MPS2.KOD : "",
+        queryKey: "Uts3AltMlzKontrolList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.butonlarPopup = false;
+          this.altMalzemeList = satirlar;
+          this.altMalzemePopup = true;
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
     // Teknik Metodlar
     async ekranTemizle() {
