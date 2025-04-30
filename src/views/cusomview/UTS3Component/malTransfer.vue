@@ -339,6 +339,16 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
             var satir = satirlar[0];
+            if (satir.SONUC == 0) {
+              this.$vs.dialog({
+                title: "Hata",
+                text: satir.ACIKLAMA,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+              return;
+            }
+
             this.transfer.kod = satir.KOD;
             this.transfer.ad = satir.AD;
             this.transfer.seriNo = satir.SERINO;

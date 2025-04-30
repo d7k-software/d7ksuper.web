@@ -1010,6 +1010,10 @@
     <uts-2 v-if="type == 0 && comp.key == 'Uts2'" :comp="comp" />
 
     <uts-3 v-if="type == 0 && comp.key == 'Uts3'" :comp="comp" />
+    <montaj-urt-sis
+      v-if="type == 0 && comp.key == 'MontajUretimSistemi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1150,6 +1154,11 @@ export default {
     "uts-1": () => import(/*webpackChunkName:"Uts1"*/ "../cusomview/Uts1.vue"),
     "uts-2": () => import(/*webpackChunkName:"Uts2"*/ "../cusomview/Uts2.vue"),
     "uts-3": () => import(/*webpackChunkName:"Uts3"*/ "../cusomview/Uts3.vue"),
+
+    "montaj-urt-sis": () =>
+      import(
+        /*webpackChunkName:"MontajUretimSistemi"*/ "../cusomview/MontajUretimSistemi.vue"
+      ),
 
     "scada-aktarim": () =>
       import(

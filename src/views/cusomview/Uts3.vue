@@ -82,7 +82,7 @@
                 />
               </vx-input-group>
             </div>
-            <div class="vx-col w-full md:w-3/12"></div>
+            <div class="vx-col w-full md:w-2/12"></div>
             <div class="vx-col w-full md:w-1/12">
               <vs-button
                 block
@@ -106,7 +106,7 @@
                 </div>
               </vs-button>
             </div>
-            <div class="vx-col w-full md:w-1/12">
+            <div class="vx-col w-full md:w-2/12">
               <vs-button
                 block
                 @click="OperatorlerAc"
@@ -124,14 +124,14 @@
             <div class="vx-col w-full">
               <b-card style="background-color: #e2e2e2">
                 <div class="vx-row">
-                  <div class="vx-col lg:w-3/12"></div>
+                  <div class="vx-col lg:w-4/12"></div>
                   <div
                     class="vx-col lg:w-1/12 items-center justify-center text-center"
                   >
                     <h6>Mps Numarası</h6>
                   </div>
                   <div
-                    class="vx-col lg:w-4/12 items-center justify-center text-center"
+                    class="vx-col lg:w-3/12 items-center justify-center text-center"
                   >
                     <h6>Ürün Stok Kodu / Adı</h6>
                   </div>
@@ -183,7 +183,7 @@
                       <div class="vx-col w-full md:w-6/12 text-left">
                         <p class="ml-1">MPS 1</p>
                       </div>
-                      <div class="vx-col w-full md:w-6/12 flex justify-end">
+                      <div class="vx-col w-full md:w-6/12 flex justify-center">
                         <vs-checkbox
                           class="vs-checkbox-lg"
                           v-model="selectedOption1"
@@ -196,11 +196,29 @@
                     </div>
                   </div>
 
-                  <div class="vx-col w-full md:w-1/12">
+                  <div class="vx-col w-full md:w-2/12">
                     <vx-input-group
                       class="w-full"
+                      prependClasses="border border-solid border-grey border-r-0"
                       style="border-radius: 0 !important"
                     >
+                      <template slot="prepend">
+                        <div
+                          class="prepend-text flex items-end justify-center w-10"
+                        >
+                          <a
+                            href="#"
+                            @click="mpsleriGetir('mps1')"
+                            class="flex items-end text-sm"
+                            style="padding-bottom: 2.5px"
+                          >
+                            <feather-icon
+                              icon="ListIcon"
+                              svgClasses="w-7 h-7"
+                            />
+                          </a>
+                        </div>
+                      </template>
                       <vs-input
                         :disabled="mps1Read"
                         placeholder=""
@@ -231,7 +249,7 @@
 
                   <!-- 4. sütun: 3 birim -->
 
-                  <div class="vx-col w-full md:w-4/12">
+                  <div class="vx-col w-full md:w-3/12">
                     <div
                       class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
                       style="
@@ -329,9 +347,9 @@
                   <div class="vx-col w-full md:w-2/12">
                     <div class="vx-row items-center">
                       <div class="vx-col w-full md:w-6/12 text-left">
-                        <p class="ml-1">MPS 2</p>
+                        <p class="ml-0">MPS 2</p>
                       </div>
-                      <div class="vx-col w-full md:w-6/12 flex justify-end">
+                      <div class="vx-col w-full md:w-6/12 flex justify-center">
                         <vs-checkbox
                           class="vs-checkbox-lg"
                           v-model="selectedOption2"
@@ -344,11 +362,29 @@
                     </div>
                   </div>
 
-                  <div class="vx-col w-full md:w-1/12">
+                  <div class="vx-col w-full md:w-2/12">
                     <vx-input-group
                       class="w-full"
+                      prependClasses="border border-solid border-grey border-r-0"
                       style="border-radius: 0 !important"
                     >
+                      <template slot="prepend">
+                        <div
+                          class="prepend-text flex items-end justify-center w-10"
+                        >
+                          <a
+                            href="#"
+                            @click="mpsleriGetir('mps2')"
+                            class="flex items-end text-sm"
+                            style="padding-bottom: 2.5px"
+                          >
+                            <feather-icon
+                              icon="ListIcon"
+                              svgClasses="w-7 h-7"
+                            />
+                          </a>
+                        </div>
+                      </template>
                       <vs-input
                         :disabled="mps2Read"
                         placeholder=""
@@ -379,7 +415,7 @@
 
                   <!-- 4. sütun: 3 birim -->
 
-                  <div class="vx-col w-full md:w-4/12">
+                  <div class="vx-col w-full md:w-3/12">
                     <div
                       class="flex flex-row w-full items-center justify-left leading-tight text-sm sm:text-xs md:text-sm lg:text-base text-center pl-3"
                       style="
@@ -592,7 +628,7 @@
             </div>
             <div class="vx-col w-full lg:w-1/12">
               <vs-button
-                class="w-full"
+                class="w-full flex items-center justify-center text-center"
                 @click="ekranTemizle"
                 color="danger"
                 style="height: 75px"
@@ -1144,6 +1180,15 @@
             >MAKİNE PARAMETRELERİ ve TALİMATLARI
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            class="w-full flex items-center justify-center text-center"
+            @click="plakaListesiGetir()"
+            color="dark"
+            style="height: 75px"
+            >PLAKA LİSTESİ
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1226,6 +1271,67 @@
         </div>
       </div>
     </vs-popup>
+
+    <vs-popup
+      style="z-index: 60 !important; background-color: #2c2c2c"
+      class="holamundo"
+      title="İş Emirler"
+      :active.sync="mpsNoPopup"
+    >
+      <div class="vx-row mb-2">
+        <div
+          class="vx-col w-full"
+          style="
+            text-align: center;
+            height: 50vh;
+            display: flex;
+            flex-direction: column;
+          "
+        >
+          <b-table
+            ref="mpsNoListRef"
+            :items="mpsNoList"
+            :fields="mpsNoFields"
+            bordered
+            striped
+            hover
+            head-variant="dark"
+            :selected-variant="'primary'"
+            sticky-header="40vh"
+          >
+            <template #cell(TezgahKodu)="data">
+              <span class="text-left d-block">{{ data.item.TezgahKodu }}</span>
+            </template>
+            <template #cell(Mpsno)="data">
+              <span class="text-left d-block">{{ data.item.Mpsno }}</span>
+            </template>
+            <template #cell(BsDate)="data">
+              <span class="text-left d-block">
+                {{ new Date(data.item.BsDate).toLocaleString("tr-TR") }}
+              </span>
+            </template>
+
+            <template #cell(BtDate)="data">
+              <span class="text-left d-block">
+                {{ new Date(data.item.BtDate).toLocaleString("tr-TR") }}
+              </span>
+            </template>
+            <template #cell(actions)="data">
+              <vs-button @click="mpsNoSecButton(data.item)" size="small"
+                >Seç
+              </vs-button>
+            </template>
+          </b-table>
+        </div>
+      </div>
+
+      <div class="vx-row mt-5">
+        <div class="vx-col w-full lg:w-3/12"></div>
+
+        <div class="vx-col w-full lg:w-6/12"></div>
+        <div class="vx-col w-full lg:w-3/12"></div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1301,6 +1407,7 @@ export default {
       user: null,
       admin: 0, //1 ise Admin 0 ise Değil
       superUserDesc: "",
+      lastInteractionTime: Date.now(),
       //
       butonlarPopup: false,
       // Tab ekranları
@@ -1324,6 +1431,21 @@ export default {
       selectedCokluRole: "",
       OperatorlerPopup: false,
       //
+      mpsNoList: [],
+      mpsNoFields: [
+        { key: "Firma", label: "Firma" },
+        { key: "TezgahKodu", label: "Tezgah Kodu" },
+        { key: "SiraNo", label: "Sıra No" },
+        { key: "Mpsno", label: "MPS No" },
+        { key: "Kod", label: "Kod" },
+        { key: "Miktar", label: "Miktar" },
+        { key: "Crc", label: "CRC" },
+        { key: "BsDate", label: "Başlangıç Tarihi" },
+        { key: "BtDate", label: "Bitiş Tarihi" },
+        { key: "actions", label: "İşlem" },
+      ],
+      mpsNoPopup: false,
+      selectMpsKriter: "",
       selectedOption1: false,
       selectedOption2: false,
       tezgahlar: [],
@@ -1398,33 +1520,61 @@ export default {
     };
   },
   async created() {
-    // this.startTimer();
     this.user = JSON.parse(localStorage.getItem("UserData"));
     this.EVRAK.TEZGAH = this.user.erpUserName;
-
     var admKontrol = await this.adminKontrol();
-
     if (admKontrol.length > 0) {
       this.admin = admKontrol[0].ISADMIN;
     }
-    console.log(this.admin);
+    // console.log(this.admin);
     //this.admin = 1;
     this.tezgahlariGetir();
     this.operatorleriGetir();
     this.EkranVerileriniGetir();
   },
+  mounted() {
+    // Herhangi bir kullanıcı etkileşiminde zamanı güncelle
+    window.addEventListener(
+      "mousemove",
+      () => (this.lastInteractionTime = Date.now())
+    );
+    window.addEventListener(
+      "keydown",
+      () => (this.lastInteractionTime = Date.now())
+    );
+    window.addEventListener(
+      "mousedown",
+      () => (this.lastInteractionTime = Date.now())
+    );
+
+    this.startTimer();
+  },
   methods: {
     // Timer
     //
     async startTimer() {
-      setInterval(() => {
-        if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
-          if (this.activeTabIndex == 0) {
-            this.EkranVerileriniGetir();
+      const runTask = async () => {
+        const now = Date.now();
+        const secondsSinceLastInteraction =
+          (now - this.lastInteractionTime) / 1000;
+
+        if (secondsSinceLastInteraction >= 10) {
+          // 15 saniyedir kullanıcı boşta mı?
+          if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
+            if (this.activeTabIndex == 0) {
+              await this.EkranVerileriniGetir();
+            }
           }
+        } else {
+          //console.log("Kullanıcı aktif, yenileme ertelendi.");
         }
-      }, 10000);
+
+        setTimeout(runTask, 20000); // her çalışmadan sonra 20 saniye bekle
+      };
+
+      runTask();
     },
+
     formatCurrency(value) {
       const formatter = new Intl.NumberFormat("tr-TR", {
         style: "decimal",
@@ -1434,6 +1584,178 @@ export default {
       return formatter.format(value);
     },
     // Aktiviteler
+    async mpsNoSecButton(item) {
+      this.$vs.loading();
+      if (this.selectMpsKriter == "mps1") {
+        this.mps1Code = item.Mpsno;
+        this.mpsNoPopup = false;
+
+        var evr = await this.mpsKontrol(this.EVRAK.TEZGAH, this.mps1Code);
+        if (evr.length > 0) {
+          var mps = evr[0];
+          if (mps.SONUC == 1) {
+            this.MPS1 = {
+              AD: mps.AD,
+              ALTID: 0,
+              EKRANSIRA: 1,
+              KOD: mps.KOD,
+              MPSNO: mps.MPSNO,
+              MPS_MIK: mps.MPS_MIK,
+              OPR_KOD: mps.OPR_KOD,
+              URT_MIK: mps.URT_MIK,
+              VAR_URT_MIK: mps.VAR_URT_MIK,
+              VRDID: 0,
+            };
+            this.mps1Code = "";
+            this.$vs.loading.close();
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: mps.HATA_MESAJI,
+              color: "danger",
+              position: "top-center",
+            });
+            this.$vs.loading.close();
+            this.mps1Code = "";
+            return;
+          }
+        } else {
+          this.$vs.loading.close();
+        }
+      }
+      if (this.selectMpsKriter == "mps2") {
+        this.mps2Code = item.Mpsno;
+        this.mpsNoPopup = false;
+
+        var evr = await this.mpsKontrol(this.EVRAK.TEZGAH, this.mps2Code);
+        if (evr.length > 0) {
+          var mps = evr[0];
+          if (mps.SONUC == 1) {
+            this.MPS2 = {
+              AD: mps.AD,
+              ALTID: 0,
+              EKRANSIRA: 2,
+              KOD: mps.KOD,
+              MPSNO: mps.MPSNO,
+              MPS_MIK: mps.MPS_MIK,
+              OPR_KOD: mps.OPR_KOD,
+              URT_MIK: mps.URT_MIK,
+              VAR_URT_MIK: mps.VAR_URT_MIK,
+              VRDID: 0,
+            };
+            this.$vs.loading.close();
+            this.mps2Code = "";
+          } else {
+            this.$vs.notify({
+              title: "Hata",
+              text: mps.HATA_MESAJI,
+              color: "danger",
+              position: "top-center",
+            });
+            this.$vs.loading.close();
+            this.mps2Code = "";
+            return;
+          }
+        } else {
+          this.$vs.loading.close();
+        }
+      }
+      this.$vs.loading.close();
+    },
+    async mpsleriGetir(kriter) {
+      this.mpsNoPopup = false;
+      this.selectMpsKriter = kriter; // buradan hangi alanı dolduracağımı belirleyeceğim
+      this.mpsNoList = [];
+
+      if (kriter == "mps1") {
+        if (this.mps1Read == true) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "MPS Dolu Seçim Yapılamaz...!",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        } else {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+            metin2: "1",
+            queryKey: "Uts3MpsSecList",
+          };
+          this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then((response) => {
+              this.$vs.loading.close();
+              var satirlar = JSON.parse(response.data.data.dataJson);
+              if (satirlar.length > 0) {
+                this.mpsNoList = satirlar;
+                this.mpsNoPopup = true;
+              } else {
+                this.$vs.notify({
+                  title: "Uyarı",
+                  text: "İş Emirleri Bulunamadı...",
+                  color: "warning",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        }
+      }
+      if (kriter == "mps2") {
+        if (this.mps2Read == true) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "MPS Dolu Seçim Yapılamaz...!",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        } else {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+            metin2: "2",
+            queryKey: "Uts3MpsSecList",
+          };
+          this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then((response) => {
+              this.$vs.loading.close();
+              var satirlar = JSON.parse(response.data.data.dataJson);
+              if (satirlar.length > 0) {
+                this.mpsNoList = satirlar;
+                this.mpsNoPopup = true;
+              } else {
+                this.$vs.notify({
+                  title: "Uyarı",
+                  text: "İş Emirleri Bulunamadı...",
+                  color: "warning",
+                  position: "top-center",
+                });
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        }
+      }
+    },
     // Üretim Başla ve Bitir
     async mpsBitirMacroGonder(tezgah) {
       var jsonmodel = {
@@ -3633,8 +3955,10 @@ export default {
         );
         var result = JSON.parse(response.data.data.dataJson);
         await this.ekranTemizle();
+
         if (result.length > 0) {
           var evrk = result[0];
+
           this.EVRAK = {
             ALTID: evrk.ALTID,
             DEVAM: evrk.DEVAM,
@@ -3702,8 +4026,8 @@ export default {
         this.$vs.loading.close(); // Hata durumunda da loading kapanır.
         this.$vs.notify({
           title: "Hata",
-          text: "API çağrısı sırasında bir hata oluştu.",
-          color: "red",
+          text: error.response.data,
+          color: "danger",
           position: "top-center",
         });
         console.error(error);
@@ -4087,6 +4411,46 @@ export default {
           });
         });
     },
+    async plakaListesiGetir() {
+      this.butonlarPopup = false;
+      this.$vs.loading();
+      var jsonmodel = {
+        TEZGAH: this.EVRAK.TEZGAH,
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "Uts3PlakaExcelListesi",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.loading.close();
+            // burada excelpath diye bişey dönecek
+          } else {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata..",
+              text: response.message,
+              acceptText: "Tamam",
+            });
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.dialog({
+            title: "Hata",
+            text: response.message,
+            color: "danger",
+            acceptText: "Tamam",
+          });
+        });
+    },
     async openMakineParametre(item) {
       let path = item.FULLFILENAME; // Örn: \\filesrv\IATF_16949\...
 
@@ -4147,23 +4511,27 @@ export default {
       this.malMps1 = null; // Malzzeme transfer
       this.malMps2 = null; // Malzzeme transfer
       this.etiketIslemleriEvrak = null; // Etiket İşlemleri
-      this.EVRAK = {
-        ALTID: 0,
-        DEVAM: "",
-        KSOP1: "",
-        KSOP2: "",
-        KSOP3: "",
-        MNOP1: "",
-        MNOP2: "",
-        MNOP3: "",
-        OPERATOR: "",
-        VARDIYA: "",
-        VRDDEVAM: "",
-        VRDID: 0,
-        TEZGAH: "",
-        YRDOPR: "",
-      };
-      this.EVRAK.TEZGAH = this.user.erpUserName; // Tezgah kişinin ERP user
+
+      this.redUretim = null;
+      this.utsPlakalar = [];
+      this.kesimMakineList = [];
+
+      this.EVRAK.ALTID = 0;
+      this.EVRAK.DEVAM = "";
+      this.EVRAK.KSOP1 = "";
+      this.EVRAK.KSOP2 = "";
+      this.EVRAK.KSOP3 = "";
+      this.EVRAK.MNOP1 = "";
+      this.EVRAK.MNOP2 = "";
+      this.EVRAK.MNOP3 = "";
+      this.EVRAK.OPERATOR = "";
+      this.EVRAK.VARDIYA = "";
+      this.EVRAK.VRDDEVAM = "";
+      this.EVRAK.VRDID = 0;
+      this.EVRAK.YRDOPR = "";
+
+      // console.log("TEZGAH =>", this.EVRAK.TEZGAH);
+      //this.EVRAK.TEZGAH = this.user.erpUserName; // Tezgah kişinin ERP user
       this.MPS1 = {
         AD: "",
         ALTID: 0,
