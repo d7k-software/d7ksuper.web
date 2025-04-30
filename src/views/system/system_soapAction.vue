@@ -217,6 +217,9 @@
                 <span v-if="data.data.erpType == 1">Freedom ERP</span>
                 <span v-if="data.data.erpType == 2">AKINSOFT</span>
                 <span v-if="data.data.erpType == 3">LOGO ERP</span>
+                <span v-if="data.data.erpType == 4">D7KSUPER ERP</span>
+                <span v-if="data.data.erpType == 5">DİA ERP</span>
+                <span v-if="data.data.erpType == 6">MICRO ERP</span>
               </div>
             </template>
 

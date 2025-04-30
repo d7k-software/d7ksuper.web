@@ -12,7 +12,6 @@
               color="dark"
               class="w-full flex items-center justify-center text-center mb-4"
               style="height: 170px"
-              size="large"
               @click="selectJob(prod)"
             >
               {{ limitText(prod.TARIH + " - " + prod.SAAT) }}

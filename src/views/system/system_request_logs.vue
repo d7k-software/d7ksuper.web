@@ -2,7 +2,12 @@
   <div id="profile-page">
     <vx-card class="mt-base">
       <div class="vx-row">
-        <div class="vx-col lg:w-5/12"></div>
+        <div class="vx-col lg:w-1/12" style="margin-top: 19px">
+          <vs-button color="danger" class="w-full" @click="temizle">
+            Temizle
+          </vs-button>
+        </div>
+        <div class="vx-col lg:w-4/12"></div>
         <div class="vx-col lg:w-3/12">
           <vs-select
             label="Firma"
@@ -31,10 +36,10 @@
             v-model="searchInput"
           ></vs-input>
         </div>
-        <div class="vx-col lg:w-1/12" style="margin-top: 19px">
-          <vs-button color="success" class="w-full" @click="listele"
-            >Listele</vs-button
-          >
+        <div class="vx-col lg:w-1/12 mt-6">
+          <vs-button color="success" class="w-full mt-2" @click="listele">
+            Listele
+          </vs-button>
         </div>
       </div>
       <!-- COL AREA -->
@@ -66,7 +71,7 @@
             <DxColumn data-field="requestData" caption="İstek Verisi" />
             <DxColumn data-field="requestUrl" caption="İstek Url" />
             <DxColumn
-              :width="60"
+              :width="100"
               :fixed="true"
               caption="İşlemler"
               fixedPosition="right"
@@ -74,22 +79,12 @@
             ></DxColumn>
 
             <template #template4="{ data }">
-              <div class="row">
-                <vs-button
-                  style="
-                    padding: 0.15rem 2rem !important;
-                    padding-left: 0px !important;
-                    background-color: succcess !important;
-                    width: 40px;
-                  "
-                >
-                  <vs-avatar
-                    style="height: 100%"
-                    icon-pack="feather"
-                    icon="icon-copy"
-                    @click="selectedCopy(data.data)"
-                  />
-                </vs-button>
+              <div class="vx-row">
+                <div class="vx-col">
+                  <vs-button @click="selectedCopy(data.data)" size="small"
+                    >Kopyala
+                  </vs-button>
+                </div>
               </div>
             </template>
 
@@ -255,13 +250,17 @@ export default {
           )
           .then((response) => {
             this.logs = response.data;
-            this.searchInput = "";
             this.$vs.loading.close();
           })
           .catch((error) => {
             //  console.log(error);
           });
       }
+    },
+    async temizle() {
+      this.logs = [];
+      this.searchInput = "";
+      this.selectedCustomer = "";
     },
     async getCustomers() {
       this.customers = await services.get("Company/GetCompany", this);

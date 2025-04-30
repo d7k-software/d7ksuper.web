@@ -101,7 +101,11 @@
               <div>
                 <span v-if="data.data.erpType == 0">DİNAMO ERP</span>
                 <span v-if="data.data.erpType == 1">FREEDOM ERP</span>
-                <span v-if="data.data.erpType == -1">BELİRTİLMEMİŞ</span>
+                <span v-if="data.data.erpType == 2">AKINSOFT ERP</span>
+                <span v-if="data.data.erpType == 3">LOGO ERP</span>
+                <span v-if="data.data.erpType == 4">D7KSUPER ERP</span>
+                <span v-if="data.data.erpType == 5">DİA ERP</span>
+                <span v-if="data.data.erpType == 6">MICRO ERP</span>
               </div>
             </template>
 
@@ -110,7 +114,6 @@
                 <span v-if="data.data.erpDbType == 0">MSSQL</span>
                 <span v-if="data.data.erpDbType == 1">ORACLE</span>
                 <span v-if="data.data.erpDbType == 2">IBMDB2</span>
-                <span v-if="data.data.erpType == -1">BELİRTİLMEMİŞ</span>
               </div>
             </template>
 
@@ -219,6 +222,11 @@
       >
         <vs-select-item :value="0" text="DİNAMO ERP" />
         <vs-select-item :value="1" text="FREEDOM ERP" />
+        <vs-select-item :value="2" text="AKINSOFT ERP" />
+        <vs-select-item :value="3" text="LOGO ERP" />
+        <vs-select-item :value="4" text="D7KSUPER ERP" />
+        <vs-select-item :value="5" text="DİA ERP" />
+        <vs-select-item :value="6" text="MICRO ERP" />
       </vs-select>
       <vs-select
         autocomplete
@@ -258,12 +266,12 @@
       </vs-select>
 
       <vs-button
-        style="width: 100%; margin-top: 10px"
+        class="w-full mt-5"
         color="success"
         type="border"
         @click="updateCustomer()"
-        >Güncelle</vs-button
-      >
+        >Güncelle
+      </vs-button>
     </vs-popup>
     <vs-popup
       class="holamundo"
@@ -383,12 +391,13 @@
         label="caption"
       ></v-select>
       <vs-button
-        class="w-full mt-3"
+        style="margin-top: 20px"
+        class="w-full mt-5"
         color="success"
         type="border"
         @click="addCustomer()"
-        >Ekle</vs-button
-      >
+        >Ekle
+      </vs-button>
     </vs-popup>
   </div>
 </template>
@@ -440,6 +449,26 @@ export default {
         {
           erpTypeValue: "FREEDOM ERP",
           id: 1,
+        },
+        {
+          erpTypeValue: "AKINSOFT ERP",
+          id: 2,
+        },
+        {
+          erpTypeValue: "LOGO ERP",
+          id: 3,
+        },
+        {
+          erpTypeValue: "D7KSUPER ERP",
+          id: 4,
+        },
+        {
+          erpTypeValue: "DIA ERP",
+          id: 5,
+        },
+        {
+          erpTypeValue: "MICRO ERP",
+          id: 6,
         },
       ],
       isLogin: [
