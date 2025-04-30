@@ -1408,6 +1408,7 @@ export default {
       admin: 0, //1 ise Admin 0 ise Değil
       superUserDesc: "",
       lastInteractionTime: Date.now(),
+      timerId: null,
       //
       butonlarPopup: false,
       // Tab ekranları
@@ -1532,44 +1533,49 @@ export default {
     this.operatorleriGetir();
     this.EkranVerileriniGetir();
   },
+  beforeDestroy() {
+    // Zamanlayıcıyı iptal et
+    if (this.timerId) {
+      clearTimeout(this.timerId);
+    }
+
+    // Listener'ları temizle
+    window.removeEventListener("mousemove", this.updateInteractionTime);
+    window.removeEventListener("keydown", this.updateInteractionTime);
+    window.removeEventListener("mousedown", this.updateInteractionTime);
+  },
   mounted() {
     // Herhangi bir kullanıcı etkileşiminde zamanı güncelle
-    window.addEventListener(
-      "mousemove",
-      () => (this.lastInteractionTime = Date.now())
-    );
-    window.addEventListener(
-      "keydown",
-      () => (this.lastInteractionTime = Date.now())
-    );
-    window.addEventListener(
-      "mousedown",
-      () => (this.lastInteractionTime = Date.now())
-    );
+    window.addEventListener("mousemove", this.updateInteractionTime);
+    window.addEventListener("keydown", this.updateInteractionTime);
+    window.addEventListener("mousedown", this.updateInteractionTime);
 
+    this.lastInteractionTime = Date.now();
     this.startTimer();
   },
   methods: {
     // Timer
     //
+    updateInteractionTime() {
+      this.lastInteractionTime = Date.now();
+    },
+
     async startTimer() {
       const runTask = async () => {
         const now = Date.now();
         const secondsSinceLastInteraction =
           (now - this.lastInteractionTime) / 1000;
 
-        if (secondsSinceLastInteraction >= 10) {
-          // 15 saniyedir kullanıcı boşta mı?
+        if (secondsSinceLastInteraction >= 20) {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
               await this.EkranVerileriniGetir();
             }
           }
-        } else {
-          //console.log("Kullanıcı aktif, yenileme ertelendi.");
         }
 
-        setTimeout(runTask, 20000); // her çalışmadan sonra 20 saniye bekle
+        // tekrar başlat
+        this.timerId = setTimeout(runTask, 20000);
       };
 
       runTask();
