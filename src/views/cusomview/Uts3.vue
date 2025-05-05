@@ -1332,6 +1332,25 @@
         <div class="vx-col w-full lg:w-3/12"></div>
       </div>
     </vs-popup>
+
+    <b-modal
+      id="tek-hata-modal"
+      ref="tekHataModal"
+      size="xl"
+      title="HATA"
+      button-size="xl"
+      ok-only
+      ok-title="TAMAM"
+      ok-variant="danger"
+      centered
+      no-close-on-backdrop
+      no-close-on-esc
+      hide-header-close
+      @ok="handleHataOnayla"
+      body-class="bg-danger text-white text-center font-weight-bold"
+    >
+      <p class="h4 mb-0" v-if="hata">{{ hata.Hata }}</p>
+    </b-modal>
   </div>
 </template>
 
@@ -1518,6 +1537,7 @@ export default {
 
       makineParametreleriList: [],
       makineParametreleriPopup: false,
+      hata: null,
     };
   },
   async created() {
@@ -1532,6 +1552,7 @@ export default {
     this.tezgahlariGetir();
     this.operatorleriGetir();
     this.EkranVerileriniGetir();
+    this.hatalariGetir();
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
@@ -1570,6 +1591,7 @@ export default {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
               await this.EkranVerileriniGetir();
+              await this.hatalariGetir();
             }
           }
         }
@@ -1579,6 +1601,57 @@ export default {
       };
 
       runTask();
+    },
+    async hatalariGetir() {
+      // Varsa önceki modalı kapat
+      if (this.aktifModal && typeof this.aktifModal.hide === "function") {
+        this.aktifModal.hide();
+        this.aktifModal = null;
+      }
+      this.kriterler1 = {
+        metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+        queryKey: "Uts3HataBildirimi",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.$refs.tekHataModal.hide(); // önce varsa kapat
+
+            this.hata = satirlar[0];
+            this.$nextTick(() => {
+              this.$refs.tekHataModal.show();
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    handleHataOnayla() {
+      this.kriterler1 = {
+        metin1: this.hata.Id.toString(),
+        queryKey: "Uts3HataBildirimiUpdate",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .catch((error) => {
+          this.$bvToast.toast(error.response.data, {
+            title: "Hata",
+            variant: "danger",
+            solid: true,
+            toaster: "b-toaster-top-center",
+          });
+        });
     },
 
     formatCurrency(value) {
@@ -4639,5 +4712,9 @@ export default {
   pointer-events: none !important;
 
   cursor: not-allowed;
+}
+.big-text {
+  font-size: 1.6rem;
+  font-weight: bold;
 }
 </style>
