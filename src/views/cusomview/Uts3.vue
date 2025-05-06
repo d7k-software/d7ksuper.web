@@ -1338,7 +1338,7 @@
       ref="tekHataModal"
       size="xl"
       title="HATA"
-      button-size="xl"
+      button-ssize="xl"
       ok-only
       ok-title="TAMAM"
       ok-variant="danger"

@@ -447,7 +447,7 @@
               <div class="cursor-pointer  d-flex flex-col justify-center"
                 style="width: 25%;max-height: 100%; height: 100%;" @click="operatorDialog2 = true">
                 <div class="flex text-center justify-center font-bold mt-1" style="color: white;font-size: 0.7vw;">
-                  Çalışan Operatör Sayısı
+                  Çalışan Personel Sayısı
                 </div>
                 <div class="flex justify-center mt-1" style="width: 100%;height: 50%">
                   <!-- <img :src="personelSvg" alt="" style="filter: invert(100%);height: 100%;width: 2.6vw;" /> -->
