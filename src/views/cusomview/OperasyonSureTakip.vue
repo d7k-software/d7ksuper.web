@@ -65,6 +65,11 @@
                     :allow-editing="false"
                   />
                   <DxColumn
+                    data-field="AD"
+                    caption="AD"
+                    :allow-editing="false"
+                  />
+                  <DxColumn
                     data-field="VARDIYA"
                     caption="Vardiya Bilgisi"
                     :allow-editing="false"
