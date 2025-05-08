@@ -615,8 +615,18 @@
                 >Etiket <br />İşlemleri
               </vs-button>
             </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="cagriAndon()"
+                color="warning"
+                style="height: 75px"
+                >Çağrı <br />
+                Andon
+              </vs-button>
+            </div>
 
-            <div class="vx-col w-full lg:w-5/12"></div>
+            <div class="vx-col w-full lg:w-4/12"></div>
             <div class="vx-col w-full lg:w-1/12">
               <vs-button
                 class="w-full flex items-center justify-center text-center"
@@ -4304,7 +4314,14 @@ export default {
       this.etiketIslemleriEvrak = this.EVRAK;
       this.activeTabIndex = 5;
     },
+
     //Diger Butonlar Methodları
+    async cagriAndon() {
+      let url = "http://trmsrv:8080/Cagri/CagriIn";
+
+      // Şimdi yeni sekmede aç
+      window.open(url, "_blank");
+    },
     async kırmaUniteSec() {
       if (this.EVRAK.TEZGAH == "") {
         this.$vs.notify({
