@@ -1015,6 +1015,11 @@
       :comp="comp"
     />
 
+    <fazla-tuketim-kontrol
+      v-if="type == 0 && comp.key == 'FazlaTuketimKontrol'"
+      :comp="comp"
+    />
+
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
       v-if="type == 0 && comp.key == 'B2BKullanicilar'"
@@ -1141,6 +1146,7 @@ import UcantaySisnetSistemStokDevirRaporu from "../cusomview/UcantaySisnetSistem
 import SistemPazarlamaSatislari from "../cusomview/SistemPazarlamaSatislari";
 import SisnetBayiStoklari from "../cusomview/SisnetBayiStoklari";
 import SisnetSatislari from "../cusomview/SisnetSatislari";
+import FazlaTuketimKontrol from "../cusomview/FazlaTuketimKontrol.vue";
 
 export default {
   components: {
@@ -1167,6 +1173,11 @@ export default {
     "olusturulmus-sevk-emri-2": () =>
       import(
         /*webpackChunkName:"OlusturulmusSevkEmirleri2"*/ "../cusomview/OlusturulmusSevkEmirleri2.vue"
+      ),
+
+    "fazla-tuketim-kontrol": () =>
+      import(
+        /*webpackChunkName:"FazlaTuketimKontrol"*/ "../cusomview/FazlaTuketimKontrol.vue"
       ),
 
     "palet-miktar-duzenle": () =>
@@ -1906,6 +1917,7 @@ export default {
     "magaza-GecmisSiparisler": MagazaGecmisSiparisler,
     "section-view": Section17View,
     TexStokKartlariUrunAgaclari,
+    FazlaTuketimKontrol,
   },
   // props: ["type", BarkodTemelli, "url", "comp", "tasinacakveri"],
   props: {
