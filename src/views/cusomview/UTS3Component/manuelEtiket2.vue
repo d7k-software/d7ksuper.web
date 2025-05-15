@@ -276,6 +276,10 @@ export default {
     },
     async manuelEtiket() {
       this.$vs.loading();
+
+      var sebepZorunlu = await this.sebepDurum(this.evrak.TEZGAH);
+      var durum = sebepZorunlu[0].SEBEP_ZORUNLUMU;
+
       this.kriterler1 = {
         metin1: this.evrak && this.evrak.TEZGAH ? this.evrak.TEZGAH : "",
         queryKey: "Uts3ManEtkMpsSecilecekmi",
@@ -286,10 +290,7 @@ export default {
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
             var satir = satirlar[0];
-
-            var sebepZorunlu = await this.sebepDurum(this.evrak.TEZGAH);
-            var durum = sebepZorunlu[0].SEBEP_ZORUNLUMU;
-
+            this.$vs.loading.close();
             if (satir.MPS_SECILECEKMI == 0) {
               if (durum == 1) {
                 if (this.durSebep == "") {
@@ -306,6 +307,9 @@ export default {
                   this.$vs.loading.close();
                   this.manuelMacro();
                 }
+              } else {
+                this.$vs.loading.close();
+                this.manuelMacro();
               }
             } else if (satir.MPS_SECILECEKMI == 1) {
               if (this.selectedRow == null) {
@@ -332,6 +336,9 @@ export default {
                     this.$vs.loading.close();
                     this.manuelMacro();
                   }
+                } else {
+                  this.$vs.loading.close();
+                  this.manuelMacro();
                 }
               }
             }
@@ -371,7 +378,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
-          console.log(satirlar);
+          // console.log(satirlar);
           satirlar.forEach((or) => {
             this.dataSource
               .store()

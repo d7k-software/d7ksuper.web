@@ -505,9 +505,20 @@
             <div class="vx-col w-full">
               <b-card style="height: 150px; background-color: #e2e2e2">
                 <div class="vx-row mt-1">
-                  <div class="vx-col w-full lg:w-3/12">
-                    <div class="vx-row mt-1">
-                      <div class="vx-col w-full"></div>
+                  <div class="vx-col w-full lg:w-6/12">
+                    <div class="vx-row mt-1" v-if="femModel.sonuc == 1">
+                      <div class="vx-col w-full">
+                        <h1 style="color: red; font-size: 4cap">
+                          {{ femModel.bekSayac }}
+                        </h1>
+                      </div>
+                    </div>
+                    <div class="vx-row mt-1" v-if="femModel.sonuc == 1">
+                      <div class="vx-col w-full">
+                        <h1 style="color: red; font-size: 4cap">
+                          {{ femModel.urtSayac }}
+                        </h1>
+                      </div>
                     </div>
                   </div>
                   <div class="vx-col w-full lg:w-3/12">
@@ -515,11 +526,7 @@
                       <div class="vx-col w-full"></div>
                     </div>
                   </div>
-                  <div class="vx-col w-full lg:w-3/12">
-                    <div class="vx-row mt-1">
-                      <div class="vx-col w-full"></div>
-                    </div>
-                  </div>
+
                   <div
                     class="vx-col w-full lg:w-3/12"
                     style="
@@ -774,6 +781,34 @@
             <div class="vx-col w-full">
               <etiketislem
                 :evrak="etiketIslemleriEvrak"
+                @some-event="backButton"
+              />
+            </div>
+          </div>
+        </b-tab>
+        <b-tab title="Man.Etk 3" title-link-class="disabled-tab">
+          <div class="vx-row mt-3">
+            <div class="vx-col w-full md:w-2/12">
+              <vs-button
+                block
+                @click="backButton()"
+                color="dark"
+                class="w-full"
+                size="small"
+                icon-pack="feather"
+                icon="icon-arrow-left"
+              >
+                Geri
+              </vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-3" v-if="manEvrak">
+            <div class="vx-col w-full">
+              <manuelEtiket3
+                :evrak="manEvrak"
+                :mps1="manMps1"
+                :mps2="manMps2"
+                class="mt-2"
                 @some-event="backButton"
               />
             </div>
@@ -1396,11 +1431,13 @@ import isListesi from "./UTS3Component/isListesi.vue";
 import malTransfer from "./UTS3Component/malTransfer.vue";
 import manuelEtiket from "./UTS3Component/manuelEtiket.vue";
 import manuelEtiket2 from "./UTS3Component/manuelEtiket2.vue";
+import manuelEtiket3 from "./UTS3Component/manuelEtiket3.vue";
 import etiketislem from "./UTS3Component/etiketislemleri.vue";
 export default {
   props: ["comp"],
   components: {
     etiketislem, //Etiket İşlemleri
+    manuelEtiket3, // Manuel Etiket 3 Sayfası
     manuelEtiket2, // Manuel Etiket 2 Sayfası
     manuelEtiket, // Manuel Etiket Sayfası
     malTransfer, // Malzeme transfer
@@ -1446,6 +1483,10 @@ export default {
       malEvrak: null,
       malMps1: null,
       malMps2: null,
+
+      manEvrak: null,
+      manMps1: null,
+      manMps2: null,
       //
       formEvrak: null,
       formMps1: null,
@@ -1548,6 +1589,12 @@ export default {
       makineParametreleriList: [],
       makineParametreleriPopup: false,
       hata: null,
+      // fem alanı
+      femModel: {
+        sonuc: 0,
+        bekSayac: "",
+        urtSayac: "",
+      },
     };
   },
   async created() {
@@ -1563,6 +1610,7 @@ export default {
     this.operatorleriGetir();
     this.EkranVerileriniGetir();
     this.hatalariGetir();
+    this.femBilgisiGetir();
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
@@ -1602,6 +1650,7 @@ export default {
             if (this.activeTabIndex == 0) {
               await this.EkranVerileriniGetir();
               await this.hatalariGetir();
+              await this.femBilgisiGetir();
             }
           }
         }
@@ -3062,6 +3111,12 @@ export default {
                 this.formMps1 = this.MPS1;
                 this.formMps2 = this.MPS2;
                 this.activeTabIndex = 3;
+              } else if (satir.FORM_KODU == "FORM3") {
+                // Form 1 açılacak bitince
+                this.manEvrak = this.EVRAK;
+                this.manMps1 = this.MPS1;
+                this.manMps2 = this.MPS2;
+                this.activeTabIndex = 6;
               }
             } else if (satir.EKRAN_ACILACAKMI == 0) {
               //Burada direk macro tetiklenecek...
@@ -3261,6 +3316,7 @@ export default {
         return;
       } else {
         this.EkranVerileriniGetir();
+        this.femBilgisiGetir();
       }
     },
     // Çoklu Operator Seçme
@@ -4153,6 +4209,52 @@ export default {
       this.kesimMakineList = JSON.parse(response.data.data.dataJson);
     },
 
+    async femBilgisiGetir() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+        queryKey: "Uts3FemAnaSayfa",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+
+          if (satirlar.length > 0) {
+            this.femModel = {
+              sonuc: satirlar[0] && satirlar[0].sonuc ? satirlar[0].sonuc : 0,
+              bekSayac:
+                satirlar[0] && satirlar[0].bekSayac ? satirlar[0].bekSayac : "",
+              urtSayac:
+                satirlar[0] && satirlar[0].urtSayac ? satirlar[0].urtSayac : "",
+            };
+            if (satirlar[0].sonuc == 0) {
+              this.femModel = {
+                sonuc: 0,
+                bekSayac: "",
+                urtSayac: "",
+              };
+            }
+          } else {
+            this.femModel = {
+              sonuc: 0,
+              bekSayac: "",
+              urtSayac: "",
+            };
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+
     async plakaVeriGetir() {
       this.kriterler1 = {
         metin1: this.EVRAK.TEZGAH,
@@ -4608,6 +4710,10 @@ export default {
       this.malMps2 = null; // Malzzeme transfer
       this.etiketIslemleriEvrak = null; // Etiket İşlemleri
 
+      this.manEvrak = null; // Malzzeme transfer
+      this.manMps1 = null; // Malzzeme transfer
+      this.manMps2 = null; // Malzzeme transfer
+
       this.redUretim = null;
       this.utsPlakalar = [];
       this.kesimMakineList = [];
@@ -4686,6 +4792,9 @@ export default {
       this.malEvrak = null;
       this.malMps1 = null;
       this.malMps2 = null;
+      this.manEvrak = null;
+      this.manMps1 = null;
+      this.manMps2 = null;
       this.formEvrak = null;
       this.formMps1 = null;
       this.formMps2 = null;
