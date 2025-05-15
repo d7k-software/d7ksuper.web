@@ -1615,7 +1615,9 @@ export default {
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
     if (this.timerId) {
-      clearTimeout(this.timerId);
+      console.log("Kapattın");
+      clearTimeout(this.timerId); // 🔥 doğru timer iptali
+      this.timerId = null; // ayrıca sıfırlamak da iyi olur
     }
 
     // Listener'ları temizle
@@ -1645,7 +1647,7 @@ export default {
         const secondsSinceLastInteraction =
           (now - this.lastInteractionTime) / 1000;
 
-        if (secondsSinceLastInteraction >= 20) {
+        if (secondsSinceLastInteraction >= 30) {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
               await this.EkranVerileriniGetir();
@@ -1656,10 +1658,11 @@ export default {
         }
 
         // tekrar başlat
-        this.timerId = setTimeout(runTask, 20000);
+        this.timerId = setTimeout(runTask, 30000);
       };
 
-      runTask();
+      // ⛔️ runTask() hemen çağrılmaz, timeout'a ver
+      this.timerId = setTimeout(runTask, 30000);
     },
     async hatalariGetir() {
       // Varsa önceki modalı kapat
@@ -2140,6 +2143,7 @@ export default {
               MPS1: this.MPS1.MPSNO,
               MPS2: this.MPS2.MPSNO,
               SUPUSERSEBEP: this.superUserDesc,
+              ROWTYPE: "OB",
             };
             var jsonconvert = JSON.stringify(jsonmodel);
             var request = {
@@ -2200,6 +2204,7 @@ export default {
               MPS1: this.MPS1.MPSNO,
               MPS2: this.MPS2.MPSNO,
               SUPUSERSEBEP: this.superUserDesc,
+              ROWTYPE: "OB",
             };
             var jsonconvert = JSON.stringify(jsonmodel);
             var request = {
@@ -2838,7 +2843,7 @@ export default {
     },
     //
     async btnVardiyaBaslat() {
-      if (this.EVRAK.TEZGAH == "") {
+      if (this.EVRAK.TEZGAH == "" || this.EVRAK.TEZGAH == null) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Tezgah Seçimi Boş Olamaz...",
@@ -2847,7 +2852,139 @@ export default {
         });
         return;
       }
+      if (this.EVRAK.OPERATOR == "" || this.EVRAK.OPERATOR == null) {
+        this.$vs.notify({
+          title: "Uyarı..",
+          text: "Operator Boş Olamaz...!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
+
       if (this.EVRAK.DEVAM == "1" && this.EVRAK.VRDDEVAM == "0") {
+        //// Operator Kontrol Alanı
+        var degerler = {
+          ANA_OPRT: 0,
+          KESIM_OPRT: 0,
+          MONTAJ_OPRT: 0,
+        };
+        if (this.EVRAK.OPERATOR) degerler.ANA_OPRT++;
+        if (this.EVRAK.YRDOPR) degerler.ANA_OPRT++;
+        // Kesim Operatörleri (KSOP1, KSOP2, KSOP3)
+        ["KSOP1", "KSOP2", "KSOP3"].forEach((key) => {
+          if (this.EVRAK[key]) degerler.KESIM_OPRT++;
+        });
+        // Montaj Operatörleri (MNOP1, MNOP2, MNOP3)
+        ["MNOP1", "MNOP2", "MNOP3"].forEach((key) => {
+          if (this.EVRAK[key]) degerler.MONTAJ_OPRT++;
+        });
+
+        if (this.MPS1.MPSNO != "") {
+          var oprtSayi = await this.operatorSayilariGetir(
+            this.EVRAK.TEZGAH,
+            this.MPS1.MPSNO
+          );
+          if (oprtSayi.length > 0) {
+            var optSay = oprtSayi[0];
+            if (optSay.ANA_OPRT_SAYI > degerler.ANA_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Ana Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+            if (optSay.KESIM_OPRT_SAYI > degerler.KESIM_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Kesim Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+            if (optSay.MONTAJ_OPRT_SAYI > degerler.MONTAJ_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Montaj Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+          }
+        } else if (this.MPS2.MPSNO != "") {
+          var oprtSayi = await this.operatorSayilariGetir(
+            this.EVRAK.TEZGAH,
+            this.MPS1.MPSNO
+          );
+          if (oprtSayi.length > 0) {
+            var optSay = oprtSayi[0];
+            if (optSay.ANA_OPRT_SAYI > degerler.ANA_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Ana Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+            if (optSay.KESIM_OPRT_SAYI > degerler.KESIM_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Kesim Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+            if (optSay.MONTAJ_OPRT_SAYI > degerler.MONTAJ_OPRT) {
+              this.$vs.notify({
+                title: "Hata..",
+                text: "Montaj Operator Sayısı Yetersiz...!",
+                color: "danger",
+                position: "top-center",
+              });
+              return;
+            }
+          }
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İş Emri Boş Olamaz...!",
+            color: "danger",
+            position: "top-center",
+          });
+
+          return;
+        }
+
+        // Operator Kontrol Alanı
+        var kontrol = await this.vardiyaKontroller();
+        if (kontrol == null) {
+          this.$vs.loading.close();
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata..",
+            text: response.message,
+            acceptText: "Tamam",
+          });
+          return;
+        } else {
+          if (kontrol.result != true) {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata..",
+              text: response.message,
+              acceptText: "Tamam",
+            });
+            return;
+          }
+        }
+
         const aktifMPS =
           this.MPS1.MPSNO !== ""
             ? this.MPS1
@@ -2971,14 +3108,70 @@ export default {
           });
           return;
         }
-      } else {
+      } else if (this.EVRAK.DEVAM == "1" && this.EVRAK.VRDDEVAM == "1") {
         this.$vs.notify({
           title: "Uyarı",
-          text: "Tezgah Çalışmıyor..",
+          text: "Vardiya Devam Ediyor..",
           color: "warning",
           position: "top-center",
         });
         return;
+      }
+    },
+    async vardiyaKontroller() {
+      this.$vs.loading();
+      try {
+        const jsonmodel = {
+          TZG: this.EVRAK.TEZGAH,
+          VRD: this.EVRAK.VARDIYA,
+          OPRT1: this.EVRAK.OPERATOR,
+          OPRT2: this.EVRAK.YRDOPR,
+          KSOPRT1: this.EVRAK.KSOP1,
+          KSOPRT2: this.EVRAK.KSOP2,
+          KSOPRT3: this.EVRAK.KSOP3,
+          MNOPRT1: this.EVRAK.MNOP1,
+          MNOPRT2: this.EVRAK.MNOP2,
+          MNOPRT3: this.EVRAK.MNOP3,
+          MPS1: this.MPS1.MPSNO,
+          MPS2: this.MPS2.MPSNO,
+          SUPUSERSEBEP: this.superUserDesc,
+          ROWTYPE: "VB",
+        };
+
+        const request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "Uts3MpsBaslaKontroller",
+        };
+
+        const response0 = await this.$http.post(
+          "Com/RunMacroWithAuth",
+          request
+        );
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result === true) {
+          return response;
+        } else {
+          this.$vs.dialog({
+            color: "danger",
+            title: "Hata..",
+            text: response.message,
+            acceptText: "Tamam",
+          });
+          return null;
+        }
+      } catch (error) {
+        this.$vs.dialog({
+          title: "Hata",
+          text: error.message || "Bilinmeyen hata",
+          color: "danger",
+          acceptText: "Tamam",
+        });
+        return null;
+      } finally {
+        this.$vs.loading.close();
       }
     },
     //
@@ -3005,6 +3198,7 @@ export default {
           acceptText: "Evet",
           cancelText: "Vazgeç",
           accept: async () => {
+            this.$vs.loading();
             var req = {
               queryKey: "Uts3VardiyaBitirInsert",
               args: [
@@ -4059,8 +4253,7 @@ export default {
         return false;
       }
       const isNameUsed = Object.entries(this.EVRAK).some(
-        ([key, val]) =>
-          key && key.trim() !== alan.trim() && val && val.trim() === name.trim()
+        ([key, val]) => key && key !== alan && val && val === name
       );
 
       if (isNameUsed) {

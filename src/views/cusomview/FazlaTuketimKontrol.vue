@@ -1,8 +1,25 @@
 <template>
   <div class>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-10/12"></div>
-
+      <div class="vx-col w-full lg:w-4/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <v-select
+          label="AD"
+          :filterable="false"
+          :options="jobs"
+          v-model="selectedJob"
+          @search="jobSearch"
+        >
+          <template slot="no-options">İş Emri Ara</template>
+          <template slot="option" slot-scope="option">
+            <div class="d-center">{{ option["JOBNO"] }}</div>
+          </template>
+          <template slot="selected-option" slot-scope="option">
+            <div class="selected d-center">{{ option["JOBNO"] }}</div>
+          </template>
+        </v-select>
+      </div>
+      <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12" style="float: right !important">
         <vs-button
           color="success"
@@ -10,7 +27,7 @@
           icon-pack="feather"
           icon="icon-refresh-ccw"
           @click="Listele()"
-          >Listele
+          >Getir
         </vs-button>
       </div>
     </div>
@@ -75,6 +92,30 @@
             caption="Açıklama"
             :allow-editing="false"
           />
+          <DxColumn
+            :width="120"
+            :fixed="true"
+            fixedPosition="right"
+            caption="İşlemler"
+            alignment="right"
+            cell-template="duzenleSatir"
+          />
+          <template #duzenleSatir="{ data }">
+            <div class="vx-row" style="margin: auto; width: 120px; float: left">
+              <vx-tooltip
+                text="Detay"
+                style="margin-left: 5px; margin-right: 5px"
+              >
+                <vs-button
+                  size="small"
+                  color="danger"
+                  @click="detay(data.data)"
+                  icon-pack="feather"
+                  icon="icon-search"
+                ></vs-button>
+              </vx-tooltip>
+            </div>
+          </template>
         </DxDataGrid>
       </div>
     </div>
@@ -153,10 +194,16 @@ export default {
           key: "ID",
         }),
       }),
+
+      jobs: [],
+      selectedJob: "",
     };
   },
 
   methods: {
+    async detay(row) {
+      console.log(row);
+    },
     async Listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -203,6 +250,25 @@ export default {
             color: "red",
             position: "top-center",
           });
+        });
+    },
+
+    jobSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.filterSearch(loading, search, this);
+      }
+    },
+    filterSearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "CarikodAdSourceLogo",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.jobs = JSON.parse(res.data.data.dataJson);
+          loading(false);
         });
     },
   },
