@@ -455,7 +455,6 @@ export default {
                 .insert(or)
                 .then(() => this.dataSource.reload());
             });
-            console.log(satirlar);
 
             this.$vs.loading.close();
           }
