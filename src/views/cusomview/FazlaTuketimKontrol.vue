@@ -1,32 +1,60 @@
 <template>
-  <div class>
+  <div>
     <div class="vx-row">
-      <div class="vx-col w-full lg:w-4/12"></div>
       <div class="vx-col w-full lg:w-2/12">
-        <v-select
-          label="AD"
-          :filterable="false"
-          :options="jobs"
-          v-model="selectedJob"
-          @search="jobSearch"
-        >
-          <template slot="no-options">İş Emri Ara</template>
-          <template slot="option" slot-scope="option">
-            <div class="d-center">{{ option["JOBNO"] }}</div>
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            <div class="selected d-center">{{ option["JOBNO"] }}</div>
-          </template>
-        </v-select>
+        <vs-input class="w-full" label="Kod" v-model="jobModel.KOD" disabled />
       </div>
-      <div class="vx-col w-full lg:w-4/12"></div>
-      <div class="vx-col w-full lg:w-2/12" style="float: right !important">
+      <div class="vx-col w-full lg:w-4/12">
+        <vs-input class="w-full" label="Ad" v-model="jobModel.AD" disabled />
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-input
+          class="w-full"
+          label="Pln. Mik."
+          v-model="jobModel.PLANLANAN_MIKTAR"
+          disabled
+        />
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-input
+          class="w-full"
+          label="Urt. Mik."
+          v-model="jobModel.URETILEN_MIKTAR"
+          disabled
+        />
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-input
+          class="w-full"
+          label="Birim"
+          v-model="jobModel.BIRIM"
+          disabled
+        />
+      </div>
+    </div>
+    <div class="vx-row mt-1">
+      <div class="vx-col w-full lg:w-2/12 mt-3">
+        <vs-button
+          color="danger"
+          class="w-full mt-4"
+          icon-pack="feather"
+          icon="icon-trash"
+          @click="temizle()"
+          >Temizle
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-4/12">
+        <vs-input class="w-full" label="İş Emri Seçimi" v-model="selectedJob" />
+      </div>
+      <div class="vx-col w-full lg:w-2/12 mt-3" style="float: right !important">
         <vs-button
           color="success"
-          class="w-full"
+          class="w-full mt-4"
           icon-pack="feather"
           icon="icon-refresh-ccw"
-          @click="Listele()"
+          @click="jobDetay()"
           >Getir
         </vs-button>
       </div>
@@ -51,11 +79,11 @@
           <DxPaging :enabled="false" />
           <DxColumnFixing :enabled="true" />
           <DxColumnChooser :enabled="true" />
-          <DxGroupPanel :visible="true" />
+          <DxGroupPanel :visible="false" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
-          <DxGrouping :auto-expand-all="true" />
+          <DxGrouping :auto-expand-all="false" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
           <DxEditing
             :allow-updating="false"
@@ -75,14 +103,21 @@
             data-field="IHTIYAC_MIKTAR"
             caption="İht. Mik."
             data-type="number"
-            format="#,##0.##"
+            format="#,##0.###"
             :allow-editing="false"
           />
           <DxColumn
             data-field="GERCEKLESEN_URETIME_IHTIYAC_MIKTAR"
             caption="Ger. iht. Mik."
             data-type="number"
-            format="#,##0.##"
+            format="#,##0.###"
+            :allow-editing="false"
+          />
+          <DxColumn
+            data-field="TUKETILEN_MIKTAR"
+            caption="Tük. Mik."
+            data-type="number"
+            format="#,##0.###"
             :allow-editing="false"
           />
           <DxColumn data-field="BIRIM" caption="Birim" :allow-editing="false" />
@@ -119,6 +154,87 @@
         </DxDataGrid>
       </div>
     </div>
+    <vs-popup fullscreen title="Detay" :active.sync="detayPopup">
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <DxDataGrid
+            :data-source="detaySource"
+            height="50vh"
+            :word-wrap-enabled="true"
+            :show-borders="true"
+            :show-row-lines="true"
+            :row-alternation-enabled="true"
+            :allow-column-reordering="true"
+            :allow-column-resizing="true"
+            :column-auto-width="true"
+            :remote-operations="false"
+            column-resizing-mode="widget"
+            :column-min-width="50"
+          >
+            <DxPaging :enabled="false" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="true" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="true" />
+            <DxGrouping :auto-expand-all="false" />
+            <DxExport :enabled="true" :allow-export-selected-data="true" />
+            <DxEditing
+              :allow-updating="false"
+              :allow-adding="false"
+              :allow-deleting="false"
+              mode="cell"
+            />
+            <DxColumn
+              data-field="SARFFISI"
+              caption="DocNo"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="LOTNUMBER"
+              caption="Lot No"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="SERINO"
+              caption="Seri No"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="KOD"
+              caption="Stok Kodu"
+              :allow-editing="false"
+            />
+            <DxColumn
+              data-field="AD"
+              caption="Stok Adı"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              data-field="SF_MIKTAR"
+              caption="Miktar"
+              data-type="number"
+              format="#,##0.###"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              data-field="BIRIM"
+              caption="Birim"
+              :allow-editing="false"
+            />
+
+            <DxColumn
+              data-field="ACIKLAMA"
+              caption="Açıklama"
+              :allow-editing="false"
+            />
+          </DxDataGrid>
+        </div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -194,17 +310,119 @@ export default {
           key: "ID",
         }),
       }),
-
-      jobs: [],
       selectedJob: "",
+      detayPopup: false,
+      jobModel: {
+        PLANLANAN_MIKTAR: 0,
+        URETILEN_MIKTAR: 0,
+        KOD: "",
+        JOBNO: "",
+        BIRIM: "",
+        AD: "",
+      },
     };
   },
 
   methods: {
     async detay(row) {
-      console.log(row);
+      //IsEmriFazlaTuketimDetayGetir
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.selectedJob,
+        metin2: row.KOD,
+        queryKey: "IsEmriFazlaTuketimDetayGetir",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            satirlar.forEach((or) => {
+              or.AD = row.AD;
+              this.detaySource
+                .store()
+                .insert(or)
+                .then(() => this.detaySource.reload());
+            });
+            this.detayPopup = true;
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
     },
-    async Listele() {
+    async jobDetay() {
+      if (this.selectedJob == "" || this.selectedJob == null) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "İş Emri Seçili Değil..!",
+          color: "red",
+          position: "top-center",
+        });
+        return;
+      }
+
+      this.$vs.loading();
+
+      this.kriterler1 = {
+        metin1: this.selectedJob,
+        queryKey: "IsEmriFazlaTuketimEvraklariGetir",
+      };
+
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              this.jobModel = {
+                PLANLANAN_MIKTAR: satirlar[0].PLANLANAN_MIKTAR,
+                URETILEN_MIKTAR: satirlar[0].URETILEN_MIKTAR,
+                KOD: satirlar[0].KOD,
+                JOBNO: satirlar[0].JOBNO,
+                BIRIM: satirlar[0].BIRIM,
+                AD: satirlar[0].AD,
+              };
+              await this.listele();
+            } else {
+              this.$vs.notify({
+                title: "Hata",
+                text: "İş Emri Bulunamadı..!",
+                color: "red",
+                position: "top-center",
+              });
+            }
+
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -215,7 +433,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        metin1: "U.50101.025 - 0001",
+        metin1: this.selectedJob,
         queryKey: "IsEmriFazlaTuketimSatirlarGetir",
       };
 
@@ -252,27 +470,31 @@ export default {
           });
         });
     },
-
-    jobSearch(search, loading) {
-      if (search.length >= 4) {
-        loading(true);
-        this.filterSearch(loading, search, this);
-      }
-    },
-    filterSearch(loading, search, vm) {
-      this.kriterler1 = {
-        metin1: search,
-        queryKey: "CarikodAdSourceLogo",
+    async temizle() {
+      this.jobModel = {
+        PLANLANAN_MIKTAR: 0,
+        URETILEN_MIKTAR: 0,
+        KOD: "",
+        JOBNO: "",
+        BIRIM: "",
+        AD: "",
       };
-      this.$http
-        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
-        .then((res) => {
-          vm.jobs = JSON.parse(res.data.data.dataJson);
-          loading(false);
-        });
+      this.detayPopup = false;
+      this.selectedJob = "";
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+          key: "ID",
+        }),
+      });
     },
   },
-  created() {},
 };
 </script>
 
