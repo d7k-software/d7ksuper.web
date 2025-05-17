@@ -231,6 +231,15 @@
               caption="Açıklama"
               :allow-editing="false"
             />
+            <DxSummary>
+              <DxTotalItem
+                column="SF_MIKTAR"
+                value-format="#,##0.###"
+                summary-type="sum"
+                display-format="Toplam: {0}"
+                alignment="right"
+              />
+            </DxSummary>
           </DxDataGrid>
         </div>
       </div>
@@ -336,7 +345,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        metin1: this.selectedJob,
+        metin1: this.selectedJob.trim(),
         metin2: row.KOD,
         queryKey: "IsEmriFazlaTuketimDetayGetir",
       };
@@ -381,7 +390,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        metin1: this.selectedJob,
+        metin1: this.selectedJob.trim(),
         queryKey: "IsEmriFazlaTuketimEvraklariGetir",
       };
 
@@ -433,7 +442,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        metin1: this.selectedJob,
+        metin1: this.selectedJob.trim(),
         queryKey: "IsEmriFazlaTuketimSatirlarGetir",
       };
 

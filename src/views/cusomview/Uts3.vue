@@ -1614,8 +1614,8 @@ export default {
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
+
     if (this.timerId) {
-      console.log("Kapattın");
       clearTimeout(this.timerId); // 🔥 doğru timer iptali
       this.timerId = null; // ayrıca sıfırlamak da iyi olur
     }
@@ -1624,6 +1624,7 @@ export default {
     window.removeEventListener("mousemove", this.updateInteractionTime);
     window.removeEventListener("keydown", this.updateInteractionTime);
     window.removeEventListener("mousedown", this.updateInteractionTime);
+    console.log("Zaman Takibi Kapalı..!");
   },
   mounted() {
     // Herhangi bir kullanıcı etkileşiminde zamanı güncelle
@@ -1633,6 +1634,7 @@ export default {
 
     this.lastInteractionTime = Date.now();
     this.startTimer();
+    console.log("Zaman Takibi Açıldı..!");
   },
   methods: {
     // Timer
@@ -1647,22 +1649,23 @@ export default {
         const secondsSinceLastInteraction =
           (now - this.lastInteractionTime) / 1000;
 
-        if (secondsSinceLastInteraction >= 30) {
+        if (secondsSinceLastInteraction >= 25) {
           if (this.EVRAK.TEZGAH != "" && this.EVRAK.TEZGAH != null) {
             if (this.activeTabIndex == 0) {
-              await this.EkranVerileriniGetir();
-              await this.hatalariGetir();
-              await this.femBilgisiGetir();
+              this.EkranVerileriniGetir();
+              this.hatalariGetir();
+              this.femBilgisiGetir();
             }
           }
         }
 
         // tekrar başlat
-        this.timerId = setTimeout(runTask, 30000);
+        this.timerId = setTimeout(runTask, 25000);
+        console.log("Timer Çalıştı..=> ", secondsSinceLastInteraction);
       };
 
       // ⛔️ runTask() hemen çağrılmaz, timeout'a ver
-      this.timerId = setTimeout(runTask, 30000);
+      this.timerId = setTimeout(runTask, 25000);
     },
     async hatalariGetir() {
       // Varsa önceki modalı kapat

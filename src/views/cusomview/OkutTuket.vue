@@ -197,10 +197,7 @@
                 fixedPosition="right"
                 cell-template="settingTemplate"
               />
-              <template
-                #settingTemplate="{ data }"
-                style="margin-bottom: 0px !important"
-              >
+              <template #settingTemplate="{ data }">
                 <div class="vx-row" style="margin-top: 10px">
                   <div
                     class="vx-col w-full"
