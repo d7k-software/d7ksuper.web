@@ -1642,7 +1642,6 @@ export default {
     updateInteractionTime() {
       this.lastInteractionTime = Date.now();
     },
-
     async startTimer() {
       const runTask = async () => {
         const now = Date.now();
