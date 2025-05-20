@@ -1146,7 +1146,20 @@
         <div class="vx-col w-full lg:w-4/12"></div>
         <div class="vx-col w-full lg:w-4/12">
           <label for="">KOD</label>
-          <vs-input v-model="kirmaModel.KRKOD" class="w-full" />
+
+          <vs-select
+            class="w-full"
+            autocomplete
+            v-model="kirmaModel.KRKOD"
+            :options="kirmaKods"
+          >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD"
+              v-for="(item, index) in kirmaKods"
+            />
+          </vs-select>
         </div>
         <div class="vx-col w-full lg:w-4/12"></div>
       </div>
@@ -1575,6 +1588,7 @@ export default {
       etiketIslemleriEvrak: null,
       // Diger Methodlar
       kirmaPopup: false,
+      kirmaKods: [],
       kirmaModel: {
         KRKOD: "",
         UNITE: "",
@@ -4762,13 +4776,37 @@ export default {
         });
         return;
       }
-      this.butonlarPopup = false;
-      this.kirmaModel = {
-        UNITE: "",
-        KRKOD: "",
-        SECIM: false,
+      this.kirmaKods = [];
+
+      this.kriterler1 = {
+        metin1: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
+        queryKey: "Uts3KirmaKodList",
       };
-      this.kirmaPopup = true;
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.kirmaModel = {
+              UNITE: "",
+              KRKOD: "",
+              SECIM: false,
+            };
+            this.kirmaKods = satirlar;
+            this.butonlarPopup = false;
+            this.kirmaPopup = true;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
 
       //if()tezgah EXT ile başlıyorsa veya FRIMO ile başlıyorsa bu ekran açılır
       //değilse 'xx tezgahı için bu özellik çalışmıyor.'
@@ -4942,6 +4980,7 @@ export default {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             this.$vs.loading.close();
+            console.log(response.data);
             // burada excelpath diye bişey dönecek
           } else {
             this.$vs.loading.close();
