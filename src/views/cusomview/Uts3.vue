@@ -2027,6 +2027,24 @@ export default {
       );
     },
     async mpsBaslaInsert(mps) {
+      if (mps.MPSNO == "" || this.Tarih == "") {
+        this.$vs.dialog({
+          title: "Hata",
+          text: "Mps veya Tarih Boş olamaz..!",
+          color: "danger",
+          acceptText: "Tamam",
+        });
+        return;
+      }
+      if (mps.EKRANSIRA == 0 || mps.EKRANSIRA == null) {
+        this.$vs.dialog({
+          title: "Hata",
+          text: "Ekran Sıra 0 Olamaz..!",
+          color: "danger",
+          acceptText: "Tamam",
+        });
+        return;
+      }
       var req = {
         queryKey: "Uts3MpsBaslaInsert",
         args: [
@@ -2122,6 +2140,42 @@ export default {
     },
     async mpsBasla(item) {
       if (item == "mps1") {
+        if (this.MPS1.MPSNO == "" || this.Tarih == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Mps 1 veya Tarih Boş olamaz..!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (this.MPS1.EKRANSIRA == 0) {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Ekran Sıra 0 Olamaz..!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (this.MPS1.VARDIYA == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Vardiya Boş Olamaz...!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (this.EVRAK.OPERATOR == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Operator Boş Olamaz...!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
         this.$vs.dialog({
           type: "confirm",
           color: "success",
@@ -2183,6 +2237,43 @@ export default {
         });
       }
       if (item == "mps2") {
+        if (this.MPS2.MPSNO == "" || this.Tarih == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Mps 2 veya Tarih Boş olamaz..!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+
+        if (this.MPS2.EKRANSIRA == 0) {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Ekran Sıra 0 Olamaz..!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (this.MPS2.VARDIYA == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Vardiya Boş Olamaz...!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
+        if (this.EVRAK.OPERATOR == "") {
+          this.$vs.dialog({
+            title: "Hata",
+            text: "Operator Boş Olamaz...!",
+            color: "danger",
+            acceptText: "Tamam",
+          });
+          return;
+        }
         this.$vs.dialog({
           type: "confirm",
           color: "success",
@@ -3016,6 +3107,34 @@ export default {
               acceptText: "Evet",
               cancelText: "Vazgeç",
               accept: async () => {
+                //Şuraya
+                if (this.Tarih == "") {
+                  this.$vs.notify({
+                    title: "Uyarı",
+                    text: "Tarih Boş Olamaz..!",
+                    color: "warning",
+                    position: "top-center",
+                  });
+                  return;
+                }
+                if (this.EVRAK.VARDIYA == "") {
+                  this.$vs.notify({
+                    title: "Uyarı",
+                    text: "Vardiya Boş Olamaz..!",
+                    color: "warning",
+                    position: "top-center",
+                  });
+                  return;
+                }
+                if (this.EVRAK.OPERATOR == "") {
+                  this.$vs.notify({
+                    title: "Uyarı",
+                    text: "Operator Boş Olamaz..!",
+                    color: "warning",
+                    position: "top-center",
+                  });
+                  return;
+                }
                 var req = {
                   queryKey: "Uts3VardiyaBaslaInsert",
                   args: [
