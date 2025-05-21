@@ -4980,7 +4980,20 @@ export default {
           var response = JSON.parse(response0.data.data);
           if (response.result == true) {
             this.$vs.loading.close();
-            console.log(response.data);
+
+            let path = response.data; // Örn: \\filesrv\IATF_16949\...
+
+            // İlk olarak baştaki \\ işaretlerini temizle
+            path = path.replace(/^\\\\/, "");
+
+            // Sonra tüm ters slashları (\\) düz slashlara (/) çevir
+            path = path.replace(/\\/g, "/");
+
+            // Sonra http://filesrv/... şeklinde kur
+            let url = "http://" + path;
+
+            // Şimdi yeni sekmede aç
+            window.open(url, "_blank");
             // burada excelpath diye bişey dönecek
           } else {
             this.$vs.loading.close();
