@@ -1019,6 +1019,10 @@
       v-if="type == 0 && comp.key == 'FazlaTuketimKontrol'"
       :comp="comp"
     />
+    <satinalma-teklif
+      v-if="type == 0 && comp.key == 'SatinalmaTeklif'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1166,6 +1170,10 @@ export default {
         /*webpackChunkName:"MontajUretimSistemi"*/ "../cusomview/MontajUretimSistemi.vue"
       ),
 
+    "satinalma-teklif": () =>
+      import(
+        /*webpackChunkName:"SatinalmaTeklif"*/ "../cusomview/SatinalmaTeklif.vue"
+      ),
     "scada-aktarim": () =>
       import(
         /*webpackChunkName:"ScadaAktarim"*/ "../cusomview/ScadaAktarim.vue"
