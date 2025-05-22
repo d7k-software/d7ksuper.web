@@ -209,6 +209,14 @@ const router = new Router({
             ),
         },
         {
+          path: "/system/system_exLogs",
+          name: "system_exLogs",
+          component: () =>
+            import(
+              /*webpackChunkName:"system_exLogs"*/ "./views/system/system_exLogs.vue"
+            ),
+        },
+        {
           path: "/system/system_profile",
           name: "system_profile",
           component: () =>

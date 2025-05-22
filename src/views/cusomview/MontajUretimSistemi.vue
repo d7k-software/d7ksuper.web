@@ -110,8 +110,9 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full lg:w-6/12">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="KASA MİKTARI"
+                      style="color: red; background-color: white"
                       v-model="product.MIK"
                       disabled
                     />
@@ -129,9 +130,10 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="KOD"
                       v-model="product.KOD"
+                      style="color: red; background-color: white"
                       disabled
                     />
                   </div>
@@ -139,9 +141,10 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="AD"
                       v-model="product.AD"
+                      style="color: red; background-color: white"
                       disabled
                     />
                   </div>
@@ -149,9 +152,10 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="YMKOD"
                       v-model="product.YMKOD"
+                      style="color: red; background-color: white"
                       disabled
                     />
                   </div>
@@ -159,9 +163,10 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="DEPO MİKTARI"
                       v-model="product.DEPOMIK"
+                      style="color: red; background-color: white"
                       disabled
                     />
                   </div>
@@ -169,9 +174,10 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full">
                     <vs-input
-                      class="w-full"
+                      class="w-full bold-input"
                       label="OKUTULAN"
                       v-model="product.OKUTULAN"
+                      style="color: red; background-color: white"
                       disabled
                     />
                   </div>
@@ -718,6 +724,12 @@ export default {
           this.barcodeCode = "";
           var satirlar = JSON.parse(response.data.data.dataJson);
           if (satirlar.length > 0) {
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "Okutma Başarılı..!",
+              color: "success",
+              position: "top-center",
+            });
             var satir = satirlar[0];
             this.product.AD = satir.AD;
             this.product.KOD = satir.KOD;
@@ -916,5 +928,8 @@ export default {
   pointer-events: none !important;
 
   cursor: not-allowed;
+}
+.bold-input input {
+  font-weight: bold;
 }
 </style>

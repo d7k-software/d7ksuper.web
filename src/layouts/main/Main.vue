@@ -558,12 +558,19 @@ export default {
         slug: "/cusomview/D7KKullaniciTakipSistemi",
         icon: "BookOpenIcon",
       };
+      var sub_menu_itemsLog6 = {
+        url: "/system/system_exLogs",
+        name: "HATA LOGLARI",
+        slug: "/system/system_exLogs",
+        icon: "XIcon",
+      };
 
       menu_addedBecoca.items.push(sub_menu_itemsLog1);
       menu_addedBecoca.items.push(sub_menu_itemsLog2);
       menu_addedBecoca.items.push(sub_menu_itemsLog3);
       menu_addedBecoca.items.push(sub_menu_itemsLog4);
       menu_addedBecoca.items.push(sub_menu_itemsLog5);
+      menu_addedBecoca.items.push(sub_menu_itemsLog6);
       returnedMenu.push(menu_addedBecoca);
 
       var menu_addedRoles = {
