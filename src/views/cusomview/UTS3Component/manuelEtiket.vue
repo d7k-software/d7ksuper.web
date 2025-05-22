@@ -94,6 +94,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_11', 'HMAD_11')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
@@ -146,6 +147,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_12', 'HMAD_12')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
@@ -198,6 +200,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_13', 'HMAD_13')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
@@ -250,6 +253,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_14', 'HMAD_14')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2 p-0"
@@ -317,6 +321,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_21', 'HMAD_21')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -369,6 +374,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_22', 'HMAD_22')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -421,6 +427,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_23', 'HMAD_23')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -473,6 +480,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_24', 'HMAD_24')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -539,6 +547,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_31', 'HMAD_31')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -591,6 +600,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_32', 'HMAD_32')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -643,6 +653,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_33', 'HMAD_33')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -695,6 +706,7 @@
             <div class="vx-row mt-1">
               <div class="vx-col w-full lg:w-5/12">
                 <vs-button
+                  :disabled="isAdmin"
                   @click="selectJob('HM_34', 'HMAD_34')"
                   color="dark"
                   class="w-full flex items-center justify-center text-center mt-2"
@@ -1084,7 +1096,7 @@ export default {
 
     if (admKontrol.length > 0) {
       if (admKontrol[0].ISADMIN == true || admKontrol[0].ISURTADMIN == true) {
-        this.isAdmin = false; // eğer ikisinden biri admin ise burayı kapatıyorum..
+        this.isAdmin = false; // eğer ikisinden biri admin ise burayı kapatıyorum.. disabled alanda oldugu icin ters çalışıyor
       }
     }
     this.user = JSON.parse(localStorage.getItem("UserData"));

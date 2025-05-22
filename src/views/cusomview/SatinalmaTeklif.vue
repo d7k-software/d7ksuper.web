@@ -44,7 +44,7 @@
             </div>
           </div>
         </div>
-        <div class="vx-col w-full sm:w-3/12">
+        <div class="vx-col w-full sm:w-2/12">
           <div class="vx-row">
             <div class="vx-col w-full lg:w-3/12">
               <vs-button
@@ -99,12 +99,20 @@
                 disabled
                 label="Evrak No"
                 class="w-full"
-                v-model="STOK47E.EVRAKNO"
+                v-model="ZU_TEK10E.EVRAKNO"
               />
             </div>
-            <div class="w-full sm:w-9/12">
+            <div class="vx-col w-full sm:w-2/12">
               <vs-input
-                v-model="STOK47E.SIPLEILGILINOTLAR_1"
+                disabled
+                label="Tarih"
+                class="w-full"
+                v-model="ZU_TEK10E.TARIH"
+              />
+            </div>
+            <div class="w-full sm:w-7/12">
+              <vs-input
+                v-model="ZU_TEK10E.ACIKLAMA"
                 label="Açıklama"
                 class="w-full"
               />
@@ -240,16 +248,6 @@
           </DxDataGrid>
         </div>
       </div>
-
-      <grup-popup
-        class="holamundo"
-        :title="aktifPopupBaslik"
-        :tabloAdi="aktifPopupTablo"
-        :kosul="aktifPopupEvrakNo"
-        :veriler="aktifPopupVeriler"
-        :active.sync="aktifPopupAc"
-        @veridegisimiemit="veridegisimi"
-      />
 
       <vs-popup
         style="z-index: 10 !important"
@@ -541,61 +539,15 @@ export default {
         }),
       }),
       pageSizes: [20, 50, 100, 500],
-      /* */
-      STOK47E: {
-        EVRAKNO: "" /* TALEP NO */,
-        SIPLEILGILINOTLAR_1: "",
-        SIPLEILGILINOTLAR_2: "",
-        CODEDBOLUM: "",
-        CODEDKISI: "",
-      },
-      grupKodlar: {
-        GK_1: "",
-        GK_2: "",
-        GK_3: "",
-      },
-      talepEdenBolum: null,
-      talepCinsi: null,
-      satinAlmaSorumlu: null,
-      satinAlmaTalebi: null,
 
-      STOK47T: [
-        {
-          EVRAKNO: "",
-          ACIKKAPALI: "",
-          ID: "",
-          KOD: "",
-          KOD_STOK00_AD: "",
-          SF_MIKTAR: "",
-          RTALEPEDILENTESTARIH: "",
-          SF_SF_UNIT: "",
-          NOTE0: "",
-        },
-      ],
-      /* grup popup için */
-      aktifPopupBaslik: "",
-      aktifPopupTablo: "",
-      aktifPopupEvrakNo: "",
-      aktifPopupVeriler: [],
-      aktifPopupAc: false,
+      ZU_TEK10E: {
+        EVRAKNO: "",
+        TARIH: "",
+        ACIKLAMA: "",
+      },
 
       popupAdd: false,
 
-      kriterler1: {},
-      oncekievrakno: "",
-      personeller: [],
-
-      kriterler: {
-        barkod: "",
-        kodAdSource: {},
-      },
-      options: [],
-      teslimatYerleri: [],
-      languages: lang,
-      secilenPersonel: null,
-      secilenUrun: null,
-
-      selectedItemKeys: [],
       urunsearchInput: "",
       rowCount: 0,
       selectedRows: [],
@@ -788,131 +740,10 @@ export default {
     async yeniSiparis() {
       this.EkranTemizle();
     },
-    async kaydet() {
-      if (this.grupKodlar.GK_1 == null || this.grupKodlar.GK_1 == "") {
-        notify("Grup Kodu 1 tanımlama boş olamaz..!", "error", 2222);
-        return;
-      }
-      if (this.STOK47E.CODEDBOLUM == "" || this.STOK47E.CODEDBOLUM == null) {
-        notify("Lütfen Talep Edilen Bölümü Seçiniz!", "error", 2222);
-        return;
-      }
-
-      if (this.secilenPersonel == "" || this.secilenPersonel == null) {
-        notify("Lütfen Talep Edilen Personeli Seçiniz!", "error", 2222);
-        return;
-      }
-
-      var satirdata = this.dataSource.store()._array;
-      for (let i = 0; i < satirdata.length; i++) {
-        const satir = satirdata[i];
-        if (satir.SF_MIKTAR == 0 || satir.SF_MIKTAR < 0) {
-          notify("Miktarı Sıfır Olamaz!", "error", 2000);
-          return;
-        }
-        if (satir.ACIKKAPALI == "" || satir.ACIKKAPALI == null) {
-          notify("ACIKKAPALI Boş Olamaz!", "error", 2000);
-          return;
-        }
-        if (
-          satir.RTALEPEDILENTESTARIH == "" ||
-          satir.RTALEPEDILENTESTARIH == null
-        ) {
-          notify("Tarih Boş Olamaz!", "error", 2000);
-          return;
-        }
-      }
-
-      var satirdata = this.dataSource.store()._array;
-      const req = [];
-      satirdata.forEach((or) => {
-        const reqItem = {
-          //EVRAKNO: "",
-          ACIKKAPALI: or.ACIKKAPALI,
-          ID: or.ID,
-          KOD: or.KOD,
-          KOD_STOK00_AD: or.KOD_STOK00_AD,
-          SF_MIKTAR: or.SF_MIKTAR,
-          RTALEPEDILENTESTARIH: this.formatDate(or.RTALEPEDILENTESTARIH),
-          SF_SF_UNIT: or.SF_SF_UNIT,
-          NOTE0: or.NOTE0,
-        };
-        req.push(reqItem);
-      });
-
-      var jsonmodel = {
-        EVRAKNO: this.STOK47E.EVRAKNO,
-        CODEDKISI: this.secilenPersonel.KOD,
-        SIPLEILGILINOTLAR_1: this.STOK47E.SIPLEILGILINOTLAR_1,
-        SIPLEILGILINOTLAR_2: this.STOK47E.SIPLEILGILINOTLAR_2,
-        CODEDBOLUM: this.STOK47E.CODEDBOLUM,
-        // CODEDKISI: this.STOK47E.CODEDKISI,
-        GK_1: this.grupKodlar.GK_1,
-        GK_2: this.grupKodlar.GK_2,
-        GK_3: this.grupKodlar.GK_3,
-        data: req,
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
-
-      this.$vs.loading();
-      var request = {
-        FunctionName: "d7kRun",
-        MacroName: "D7KSUP007",
-        JsonParams: jsonconvert,
-        MacroKey: "SatinalmaTalebiOlustur" /* stok47 için makro olacak */,
-      };
-      try {
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then((response) => {
-            if (response.status == 200) {
-              if (response.data.succeeded == false) {
-                this.$vs.loading.close();
-                this.$vs.dialog({
-                  color: "danger",
-                  title: "Makro Hatası",
-                  text: response.data.message,
-                  acceptText: "Kapat",
-                  accept: null,
-                });
-                return;
-              } else {
-                this.$vs.loading.close();
-                this.$vs.notify({
-                  color: "success",
-                  title: "Başarılı",
-                  text: "İşlem Başarılı",
-                });
-                var cevap = JSON.parse(response.data.data);
-                notify("Kayıt Başarılı..!", "success", 2000);
-
-                this.EvrakYukle(cevap.data, "");
-              }
-            } else {
-              // Api dönüş hatasına bakıcam
-              this.$vs.loading.close();
-              this.$vs.dialog({
-                color: "danger",
-                title: "Api Hatası",
-                text: response.data.message,
-                position: "top-center",
-              });
-            }
-          });
-      } catch {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Web Hatası",
-          text: "Web tarafın bir sorun oluştu sistem yöneticiniz ile görüşünüz.!",
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
-    },
+    async kaydet() {},
     async EvrakSil(deger) {
-      if (this.STOK47E != null) {
-        if (this.STOK47E.EVRAKNO == "" || this.STOK47E.EVRAKNO == null) {
+      if (this.ZU_TEK10E != null) {
+        if (this.ZU_TEK10E.EVRAKNO == "" || this.ZU_TEK10E.EVRAKNO == null) {
           notify("Lütfen Evrak Seçiniz.!", "error", 2000);
           return;
         }
@@ -926,8 +757,8 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           var JsonParams = {
-            ModulName: "STOK47",
-            DocNo: this.STOK47E.EVRAKNO,
+            ModulName: "ZU_TEK10E",
+            DocNo: this.ZU_TEK10E.EVRAKNO,
           };
           var jsonconvert = JSON.stringify(JsonParams);
           var request = {
@@ -978,15 +809,9 @@ export default {
     },
 
     async EkranTemizle() {
-      this.STOK47E.EVRAKNO = "";
-      this.secilenPersonel = null;
-      this.STOK47E.CODEDBOLUM = "";
-      this.STOK47E.CODEDKISI = "";
-      this.STOK47E.SIPLEILGILINOTLAR_1 = "";
-      this.STOK47E.SIPLEILGILINOTLAR_2 = "";
-      this.grupKodlar.GK_1 = "";
-      this.grupKodlar.GK_2 = "";
-      this.grupKodlar.GK_3 = "";
+      this.ZU_TEK10E.EVRAKNO = "";
+      this.ZU_TEK10E.ACIKLAMA = "";
+      this.ZU_TEK10E.TARIH = "";
 
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -1002,15 +827,15 @@ export default {
       this.EvrakYukle("", "sonevrak");
     },
     async BirOncekiEvrakaGit() {
-      var evrakno = this.STOK47E.EVRAKNO;
-      if (this.STOK47E.EVRAKNO == "") {
+      var evrakno = this.ZU_TEK10E.EVRAKNO;
+      if (this.ZU_TEK10E.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "bironceki");
     },
     async BirSonrakiEvrakaGit() {
-      var evrakno = this.STOK47E.EVRAKNO;
-      if (this.STOK47E.EVRAKNO == "") {
+      var evrakno = this.ZU_TEK10E.EVRAKNO;
+      if (this.ZU_TEK10E.EVRAKNO == "") {
         evrakno = this.oncekievrakno;
       }
       this.EvrakYukle(evrakno, "birsonraki");
@@ -1027,7 +852,7 @@ export default {
 
       if (islem == "sonevrak") {
         this.kriterler1 = {
-          metin1: "STOK47E",
+          metin1: "ZU_TEK10E",
           queryKey: "SonEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -1036,13 +861,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK47E.EVRAKNO = (
+          this.ZU_TEK10E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
           ).substr(-10);
         }
       } else if (islem == "ilkevrak") {
         this.kriterler1 = {
-          metin1: "STOK47E",
+          metin1: "ZU_TEK10E",
           queryKey: "IlkEvrakNoGetir",
         };
         var response = await this.$http.post(
@@ -1051,13 +876,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK47E.EVRAKNO = (
+          this.ZU_TEK10E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
           ).substr(-10);
         }
       } else if (islem == "bironceki") {
         this.kriterler1 = {
-          metin1: "STOK47E WHERE",
+          metin1: "ZU_TEK10E WHERE",
           metin2: evrakno,
           queryKey: "BirOncekiEvrakNoGetir",
         };
@@ -1067,13 +892,13 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK47E.EVRAKNO = (
+          this.ZU_TEK10E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
           ).substr(-10);
         }
       } else if (islem == "birsonraki") {
         this.kriterler1 = {
-          metin1: "STOK47E WHERE",
+          metin1: "ZU_TEK10E WHERE",
           metin2: evrakno,
           queryKey: "BirSonrakiEvrakNoGetir",
         };
@@ -1083,23 +908,22 @@ export default {
         );
         var deger = JSON.parse(response.data.data.dataJson);
         if (deger.length > 0) {
-          this.STOK47E.EVRAKNO = (
+          this.ZU_TEK10E.EVRAKNO = (
             "          " + deger[0].EVRAKNO.trim()
           ).substr(-10);
         }
       } else if (islem == "") {
-        this.STOK47E.EVRAKNO = ("          " + evrakno).substr(-10);
+        this.ZU_TEK10E.EVRAKNO = ("          " + evrakno).substr(-10);
       }
 
-      if (evrakno != "" && this.STOK47E.EVRAKNO == "") {
-        this.STOK47E.EVRAKNO = evrakno;
+      if (evrakno != "" && this.ZU_TEK10E.EVRAKNO == "") {
+        this.ZU_TEK10E.EVRAKNO = evrakno;
       }
 
-      if (this.STOK47E.EVRAKNO != "") {
+      if (this.ZU_TEK10E.EVRAKNO != "") {
         this.kriterler1 = {
-          metin1: this.STOK47E.EVRAKNO,
-          queryKey:
-            "Stok47eBilgileriGetir" /* STOK47E İÇİN GELECEK OLAN ALAN */,
+          metin1: this.ZU_TEK10E.EVRAKNO,
+          queryKey: "TeklifModuluEvrakBilgileri",
         };
         var response = await this.$http
           .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -1108,21 +932,13 @@ export default {
             if (response.status == 200) {
               var degerE = JSON.parse(response.data.data.dataJson);
 
-              this.STOK47E.CODEDBOLUM = degerE[0].CODEDBOLUM;
-              this.secilenPersonel = {
-                AD: degerE[0].CODEDKISIAD,
-                KOD: degerE[0].CODEDKISI,
-              };
-
-              this.grupKodlar.GK_1 = degerE[0].GK_1;
-              this.grupKodlar.GK_2 = degerE[0].GK_2;
-              this.grupKodlar.GK_3 = degerE[0].GK_3;
-              this.STOK47E.SIPLEILGILINOTLAR_1 = degerE[0].SIPLEILGILINOTLAR_1;
-              this.STOK47E.SIPLEILGILINOTLAR_2 = degerE[0].SIPLEILGILINOTLAR_2;
+              this.ZU_TEK10E.ACIKLAMA = degerE[0].ACIKLAMA;
+              this.ZU_TEK10E.TARIH = degerE[0].TARIH;
+              this.ZU_TEK10E.EVRAKNO = degerE[0].EVRAKNO;
 
               this.kriterler1 = {
-                metin1: this.STOK47E.EVRAKNO,
-                queryKey: "Stok47tSatirBilgileriGetir",
+                metin1: this.ZU_TEK10E.EVRAKNO,
+                queryKey: "TeklifModuluSatirBilgileri",
               };
               await this.$http
                 .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
@@ -1158,7 +974,6 @@ export default {
       }
 
       this.$vs.loading.close();
-      yaziciServisi.evrakSec(this.STOK47E.EVRAKNO, this.comp.key, this.$http);
     },
     disabledStartDate(date) {
       const today = new Date();
