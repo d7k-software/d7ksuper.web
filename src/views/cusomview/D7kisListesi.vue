@@ -3527,7 +3527,7 @@ export default {
         return trimmedItem;
       });
 
-      // this.editedWork[0].CALISMA_TIPI = this.editedWork[0].CALISMA_TIPI.trim()
+      this.editedWork[0].CALISMA_TIPI = this.editedWork[0].CALISMA_TIPI_KOD.trim()
       this.$store.commit("d7kWorkListStore/addProject", {
         ARTNO: this.editedWork[0].PROJE,
         PROJE_ADI_ASAMA_TANIMI:
@@ -3542,7 +3542,7 @@ export default {
         return rows.EVRAKNO == data;
       });
       this.normalEditedWork[0].CALISMA_TIPI =
-        this.normalEditedWork[0].CALISMA_TIPI.trim();
+        this.normalEditedWork[0].CALISMA_TIPI_KOD.trim();
       this.normalEditedWork[0].ISTYPE = this.normalEditedWork[0].ISTYPE.trim();
       this.$store.commit("d7kWorkListStore/addProject", {
         ARTNO: this.normalEditedWork[0].PROJE,
