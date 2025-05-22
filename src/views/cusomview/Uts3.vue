@@ -3473,10 +3473,16 @@ export default {
         cancelText: "Vazgeç",
         accept: async () => {
           this.$vs.loading();
+          const aktifMPS =
+            this.MPS1.MPSNO !== ""
+              ? this.MPS1
+              : this.MPS2.MPSNO !== ""
+              ? this.MPS2
+              : null;
           var jsonmodel = {
             TEZGAH: this.EVRAK && this.EVRAK.TEZGAH ? this.EVRAK.TEZGAH : "",
             VARDIYA: this.EVRAK && this.EVRAK.VARDIYA ? this.EVRAK.VARDIYA : "",
-            SECILEN_MPS: "",
+            SECILEN_MPS: aktifMPS,
             ERPUSER: this.user.erpUserName,
             MN_SEBEP: "",
           };
