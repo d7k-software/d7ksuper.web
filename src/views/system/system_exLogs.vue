@@ -78,7 +78,6 @@
                   data-field="exception"
                   caption="Hata Mesajı"
                   data-type="string"
-                  :width="400"
                 />
 
                 <DxColumn
@@ -166,16 +165,8 @@
                   :width="130"
                 />
                 <DxColumn data-field="ip" caption="IP Adresi" :width="140" />
-                <DxColumn
-                  data-field="message"
-                  caption="Hata Mesajı"
-                  :width="400"
-                />
-                <DxColumn
-                  data-field="stackTrace"
-                  caption="Hata Detayı"
-                  :width="600"
-                />
+                <DxColumn data-field="message" caption="Hata Mesajı" />
+                <DxColumn data-field="stackTrace" caption="Hata Detayı" />
 
                 <DxGroupPanel :visible="true" />
                 <DxSearchPanel
