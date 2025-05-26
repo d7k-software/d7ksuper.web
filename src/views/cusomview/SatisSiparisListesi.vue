@@ -51,9 +51,12 @@
           :allow-column-resizing="true"
           :column-auto-width="true"
           @exporting="onExporting"
+          @option-changed="onOptionChanged"
           height="65vh"
         >
           <DxPaging :page-size="50" />
+          <DxStateStoring :enabled="true" type="custom" storage-key="your-grid-key" :customSave="saveLayout"
+            :customLoad="loadLayout" />
 
           <DxPager
             :visible="true"
@@ -383,6 +386,42 @@ export default {
   },
 
   methods: {
+        async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
+        async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
     onExporting(e) {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Data");
@@ -449,18 +488,10 @@ export default {
 
       this.$vs.loading.close();
     },
-    async initTable() {
-      var settings = await this.$http.get(
-        "v1/UserSetting/GetSettingByComponentKey?componentKey=" + this.comp.key
-      );
-      var columsData = settings.data.data.settingText;
-      if (columsData != "") {
-        this.columns = eval(columsData);
-      }
-    },
+    
   },
   created() {
-    this.initTable();
+
   },
 };
 </script>
