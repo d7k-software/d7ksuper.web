@@ -571,16 +571,23 @@ export default {
       };
       var jsonconvert = JSON.stringify(jsonmodel);
 
-      var request = {
-        FunctionName: "YeniSatinalmaiadeFisiOlustur",
-        MacroName: "D7KSUP010",
-        JsonParams: jsonconvert
-      };
 
       this.$vs.loading();
-      var response0 = await this.$http.post("Com/MacroRunnerWithAuth", request);
-      var response = JSON.parse(response0.data.data);
+
+      var request = {
+            FunctionName: "d7kRun",
+            MacroName: "D7KSUP007",
+            JsonParams: jsonconvert,
+            MacroKey: "YeniSatinalmaiadeFisiOlustur"
+          };
+          this.$vs.loading();
+          var response0 = await this.$http.post(
+            "Com/RunMacroWithAuth",
+            request
+          );
+      
       this.$vs.loading.close();
+
       if (response == null) {
         this.$vs.dialog({
           color: "danger",
@@ -591,7 +598,7 @@ export default {
         });
         return;
       }
-
+ 
       if (response.result == false) {
         this.$vs.dialog({
           color: "danger",
