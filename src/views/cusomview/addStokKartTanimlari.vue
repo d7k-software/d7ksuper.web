@@ -20,21 +20,26 @@
       <div class="vx-col w-full">
         <DxDataGrid :data-source="dataSource" :show-row-lines="true" :show-borders="true" :column-auto-width="true"
           :word-wrap-enabled="true" :selected-row-keys="selectedItemKeys" @selection-changed="selectionChanged"
-          @context-menu-preparing="onContextMenuPreparing" :allow-column-resizing="true">
+          @context-menu-preparing="onContextMenuPreparing" :allow-column-resizing="true" :allow-column-reordering="true"
+          :columns="columns" @option-changed="onOptionChanged">
           <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
           <DxColumnFixing :enabled="true" />
-          <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxPaging :enabled="true" />
+          <DxStateStoring :enabled="true" type="custom" storage-key="your-grid-key" :customSave="saveLayout"
+            :customLoad="loadLayout" />
+          <DxColumnChooser :enabled="true" />
+          <DxGroupPanel :visible="true" />
           <DxHeaderFilter :visible="true" />
           <DxFilterRow :visible="true" />
           <DxFilterPanel :visible="true" />
+          <DxGrouping :auto-expand-all="true" :context-menu-enabled="true" />
+          <DxExport :enabled="true" :allow-export-selected-data="true" />
+          <DxSortByGroupSummaryInfo summary-item="count" />
+          <DxPaging :enabled="true" />
           <DxEditing :allow-updating="false" :allow-adding="false" :allow-deleting="false" />
-          <DxGroupPanel :visible="true" />
-          <DxGrouping :auto-expand-all="false" />
 
-          <DxColumn data-field="ID" caption="ID" :visible="false" />
-          <DxColumn :width="80" data-field="PICTURE" caption="Resim" :allow-editing="false"
-            cellTemplate="pictureTemplate" :visible="true"></DxColumn>
+          <DxColumn v-if="!columns || columns.length === 0" data-field="ID" caption="ID" :visible="false" />
+          <DxColumn v-if="!columns || columns.length === 0" :width="80" data-field="PICTURE" caption="Resim"
+            :allow-editing="false" cellTemplate="pictureTemplate" :visible="true"></DxColumn>
           <template #pictureTemplate="{ data }">
             <div class="vx-row">
               <div class="vx-col w-full">
@@ -44,39 +49,61 @@
               </div>
             </div>
           </template>
-          <DxColumn data-field="CODETYPE" caption="A/D" alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="CODETYPE" caption="A/D" alignment="left" />
 
-          <DxColumn width="150px" data-field="KOD" caption="Stok Kodu" alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" width="150px" data-field="KOD" caption="Stok Kodu"
+            alignment="left" />
 
-          <DxColumn data-field="AD" caption="Stok Adı" :width="160" :allow-editing="false" />
-          <DxColumn data-field="AD2" caption="Stok Adı2" :width="160" :allow-editing="false" />
-          <DxColumn data-field="REFTEXT01" caption="Ing Ad" :width="160" :allow-editing="false" />
-          <DxColumn data-field="IUNIT" caption="Birim" alignment="right" data-type="number" />
-          <DxColumn data-field="KARTTIPI" caption="Kart Tipi" />
-          <DxColumn data-field="SON_KUL" caption="SKT" />
-          <DxColumn width="160px" data-field="GK_1_AD" caption="Grup Kodu 1" alignment="left" />
-          <DxColumn width="160px" data-field="GK_2_AD" caption="Grup Kodu 2" alignment="left" />
-          <DxColumn width="160px" data-field="GK_3_AD" caption="Grup Kodu 3" alignment="left" />
-          <DxColumn width="160px" data-field="GK_4_AD" caption="Grup Kodu 4" alignment="left" />
-          <DxColumn width="160px" data-field="GK_5_AD" caption="Grup Kodu 5" alignment="left" />
-          <DxColumn data-field="KDV" caption="KDV Oranı" alignment="left" />
-          <DxColumn data-field="ORT_GUN" caption="Ort Gün" alignment="left" />
-          <DxColumn data-field="EN" caption="En" :width="80" :allow-editing="false" />
-          <DxColumn data-field="BOY" caption="Boy" :width="80" :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="AD" caption="Stok Adı" :width="160"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="AD2" caption="Stok Adı2" :width="160"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="REFTEXT01" caption="Ing Ad" :width="160"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="IUNIT" caption="Birim" alignment="right"
+            data-type="number" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="KARTTIPI" caption="Kart Tipi" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="SON_KUL" caption="SKT" />
+          <DxColumn v-if="!columns || columns.length === 0" width="160px" data-field="GK_1_AD" caption="Grup Kodu 1"
+            alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" width="160px" data-field="GK_2_AD" caption="Grup Kodu 2"
+            alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" width="160px" data-field="GK_3_AD" caption="Grup Kodu 3"
+            alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" width="160px" data-field="GK_4_AD" caption="Grup Kodu 4"
+            alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" width="160px" data-field="GK_5_AD" caption="Grup Kodu 5"
+            alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="KDV" caption="KDV Oranı" alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="ORT_GUN" caption="Ort Gün" alignment="left" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="EN" caption="En" :width="80"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="BOY" caption="Boy" :width="80"
+            :allow-editing="false" />
 
-          <DxColumn data-field="YUKSEKLIK" caption="Yükseklik" :width="80" :allow-editing="false" />
-          <DxColumn data-field="HACIM" caption="Hacim" :width="80" :allow-editing="false" />
-          <DxColumn data-field="AGIRLIK" caption="Ağırlık" :width="80" :allow-editing="false" />
-          <DxColumn data-field="ADETMIKTAR" caption="Adet\Miktar" :width="110" :allow-editing="false" />
-          <DxColumn data-field="MASRAFKATSAYI" caption="Masraf Dağıtım Katsayısı" :width="140" :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="YUKSEKLIK" caption="Yükseklik" :width="80"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="HACIM" caption="Hacim" :width="80"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="AGIRLIK" caption="Ağırlık" :width="80"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="ADETMIKTAR" caption="Adet\Miktar" :width="110"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="MASRAFKATSAYI"
+            caption="Masraf Dağıtım Katsayısı" :width="140" :allow-editing="false" />
 
 
-          <DxColumn data-field="L1" caption="L1" :width="60" :allow-editing="false" />
-          <DxColumn data-field="L2" caption="L2" :width="60" :allow-editing="false" />
-          <DxColumn data-field="L3" caption="L3" :width="60" :allow-editing="false" />
-          <DxColumn data-field="L4" caption="L4" :width="60" :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="L1" caption="L1" :width="60"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="L2" caption="L2" :width="60"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="L3" caption="L3" :width="60"
+            :allow-editing="false" />
+          <DxColumn v-if="!columns || columns.length === 0" data-field="L4" caption="L4" :width="60"
+            :allow-editing="false" />
 
-          <DxColumn width="130px" caption="İşlemler" :fixed="true" fixedPosition="right" cell-template="stokDetay" />
+          <DxColumn v-if="!columns || columns.length === 0" width="130px" caption="İşlemler" :fixed="true"
+            fixedPosition="right" cell-template="stokDetay" />
 
           <template #stokDetay="{ data }">
             <div class="flex items-center justify-center space-x-2">
@@ -483,6 +510,9 @@ import {
   DxPaging,
   DxEditing,
   DxColumnFixing,
+  DxStateStoring,
+  DxColumnChooser,
+  DxSortByGroupSummaryInfo,
 } from "devextreme-vue/data-grid";
 import DatePicker from "vue2-datepicker";
 import "devextreme/dist/css/dx.light.css";
@@ -513,9 +543,13 @@ export default {
     DxPaging,
     DatePicker,
     DxEditing,
+        DxStateStoring,               
+    DxColumnChooser,           
+    DxSortByGroupSummaryInfo,
   },
   data() {
     return {
+      columns: null,
       pageSizes: [50, 100, 200, 500],
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -603,6 +637,19 @@ export default {
   },
 
   methods: {
+    async onOptionChanged(e) {
+      const keysToTrack = [
+        "columns", "grouping", "sorting", "paging", "filterValue",
+        "columnChooser", "columnFixing"
+      ];
+
+      if (keysToTrack.includes(e.name)) {
+        // DevExtreme grid objesine erişip state al:
+        const grid = e.component;
+        const state = grid.state();
+        await this.saveLayout(state);
+      }
+    },
     async load() {
       //   console.log(this.dataSource);
     },
@@ -1389,6 +1436,31 @@ export default {
 
       this.sktBilgileri = JSON.parse(response.data.data.dataJson);
     },
+    async saveLayout(state) {
+      const json = JSON.stringify(state);
+      var user = JSON.parse(localStorage.getItem("UserData"));
+
+      const request = {
+        userId: user.id,
+        componentKey: this.comp.key,
+        settingText: json
+      };
+
+      await this.$http.post("v1/UserSetting/AddSettingByComponent", request);
+    },
+    async loadLayout() {
+      console.log("cagri1")
+      const response = await this.$http.get(
+        `v1/UserSetting/GetSettingByComponentKey?componentKey=${this.comp.key}`
+      );
+console.log("cagri2 : ", response.data.data.settingText)
+      const json = response.data.data.settingText;
+      if (!json) return null;
+
+      const parsedState = JSON.parse(json);
+      return parsedState;
+    },
+
   },
   created() {
     this.stokKartiEklemeButonuYetkisi();
