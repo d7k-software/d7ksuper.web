@@ -458,6 +458,12 @@
             :visible="true"
             cssClass="ColumnsAutomatic"
           />
+          <DxColumn
+            :width="120"
+            data-field="SATISSIPNO"
+            caption="Satış Sipariş Numarası"
+            :allow-editing="true"
+          />
           <!-- :editor-options="dateEditorOptions" -->
           <DxColumn
             :width="120"
@@ -816,6 +822,7 @@ export default {
           KOD_STOK00_AD: "",
           SF_MIKTAR: "",
           RTALEPEDILENTESTARIH: "",
+          SATISSIPNO :"",
           SF_SF_UNIT: "",
           NOTE0: "",
         },
@@ -1178,6 +1185,7 @@ export default {
           KOD_STOK00_AD: or.KOD_STOK00_AD,
           SF_MIKTAR: or.SF_MIKTAR,
           RTALEPEDILENTESTARIH: this.formatDate(or.RTALEPEDILENTESTARIH),
+          SATISSIPNO : or.SATISSIPNO,
           SF_SF_UNIT: or.SF_SF_UNIT,
           NOTE0: or.NOTE0,
         };
@@ -1229,7 +1237,7 @@ export default {
                 });
                 var cevap = JSON.parse(response.data.data);
                 notify("Kayıt Başarılı..!", "success", 2000);
-
+                console.log(response.data.data);
                 this.EvrakYukle(cevap.data, "");
               }
             } else {
@@ -1531,6 +1539,7 @@ export default {
           KOD_STOK00_AD: or.AD,
           SF_MIKTAR: 0,
           RTALEPEDILENTESTARIH: this.formatDate(newDate),
+          SATISSIPNO:"",
           SF_SF_UNIT: or.IUNIT,
           NOTE0: "",
           ORT_GUN: or.ORT_GUN,
