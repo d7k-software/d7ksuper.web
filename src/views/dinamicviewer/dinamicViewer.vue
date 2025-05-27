@@ -1023,6 +1023,10 @@
       v-if="type == 0 && comp.key == 'SatinalmaTeklif'"
       :comp="comp"
     />
+    <satinalma-teklif-listesi
+      v-if="type == 0 && comp.key == 'SatinalmaTeklifListesi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1170,6 +1174,10 @@ export default {
         /*webpackChunkName:"MontajUretimSistemi"*/ "../cusomview/MontajUretimSistemi.vue"
       ),
 
+    "satinalma-teklif-listesi": () =>
+      import(
+        /*webpackChunkName:"SatinalmaTeklifListesi"*/ "../cusomview/SatinalmaTeklifListesi.vue"
+      ),
     "satinalma-teklif": () =>
       import(
         /*webpackChunkName:"SatinalmaTeklif"*/ "../cusomview/SatinalmaTeklif.vue"
