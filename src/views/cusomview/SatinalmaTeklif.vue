@@ -152,6 +152,12 @@
             @editorPreparing="onEditorPreparing"
             style="z-index: 999 !important"
           >
+            <!-- <DxStateStoring
+              :enabled="true"
+              type="custom"
+              storage-key="storage"
+              :customSave="saveLayout"
+            /> -->
             <DxEditing
               :allow-updating="true"
               :allow-adding="false"
@@ -805,6 +811,7 @@ export default {
   },
   created() {
     this.getParaBirimleri();
+    //   this.initTable();
     var self = this;
     emitter.on("SatinalmaTeklif", function (evrakno) {
       self.EvrakYukle(evrakno, "");
@@ -1486,6 +1493,88 @@ export default {
 
       this.parabirimleri = JSON.parse(response.data.data.dataJson);
     },
+
+    //
+    async saveLayout(state) {
+      state.columns.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+        if (this.columns[i].groupCellTemplate != undefined) {
+          var satircss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].groupCellTemplate = this.columns[i].groupCellTemplate;
+          }
+        }
+        if (this.columns[i].dataType == "number") {
+          var ss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (ss != null) {
+            ss[0].summaryType = "sum";
+          }
+        }
+      }
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns),
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
   },
 };
 </script>
@@ -1502,7 +1591,7 @@ export default {
   overflow: visible !important;
   z-index: 10 !important;
 }
-
+/* Bu kısımdaki overflow kısmı kolonlarda ki verinin uzunsa üste binmesine neden oluyor ama v-select için zorunlu aşamadım */
 .dx-datagrid-rowsview .dx-row td {
   overflow: visible !important;
   z-index: 10 !important;

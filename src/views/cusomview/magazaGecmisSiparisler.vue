@@ -432,7 +432,6 @@ export default {
   },
 
   methods: {
-    created() {},
     async siparisdetay(data) {
       this.siparisDetayPopup = true;
       this.siparisTitle = "Müşteri Bilgisi" + " - " + data.data.MusteriAD;
@@ -523,5 +522,3 @@ export default {
   width: 1000px;
 }
 </style>
- 
-

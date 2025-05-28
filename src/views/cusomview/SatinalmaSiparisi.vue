@@ -675,7 +675,7 @@
         <div class="vx-col w-full">
           <DxDataGrid
             :data-source="talepSource"
-            height="65vh"
+            height="50vh"
             :word-wrap-enabled="false"
             :show-borders="true"
             :show-row-lines="true"
@@ -685,7 +685,7 @@
             :column-auto-width="true"
             :remote-operations="false"
             column-resizing-mode="widget"
-            :column-min-width="50"
+            :column-min-width="60"
             @selection-changed="onSelectionChanged"
           >
             <DxPager
@@ -876,7 +876,7 @@
             width="100%"
             :word-wrap-enabled="false"
             :remote-operations="false"
-            :column-min-width="50"
+            :column-min-width="60"
             :show-borders="true"
             :show-row-lines="true"
             :allow-column-reordering="true"
@@ -886,7 +886,6 @@
             height="65vh"
           >
             <DxPaging :page-size="50" />
-
             <DxPager
               :visible="true"
               :allowed-page-sizes="pageSizes"

@@ -37,10 +37,10 @@
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
-          width="100%"
-          :word-wrap-enabled="false"
+          :columns="columns"
+          :word-wrap-enabled="true"
           :remote-operations="false"
-          :column-min-width="50"
+          :column-min-width="80"
           :show-borders="true"
           :show-row-lines="true"
           :allow-column-reordering="true"
@@ -48,6 +48,12 @@
           :column-auto-width="true"
           height="65vh"
         >
+          <DxStateStoring
+            :enabled="true"
+            type="custom"
+            storage-key="storage"
+            :customSave="saveLayout"
+          />
           <DxPaging :page-size="50" />
 
           <DxPager
@@ -62,74 +68,6 @@
           <DxFilterPanel :visible="true" />
           <DxGrouping :auto-expand-all="true" />
           <DxExport :enabled="true" :allow-export-selected-data="true" />
-          <DxColumn
-            :width="120"
-            data-field="EVRAKNO"
-            caption="Evrak No"
-            :allow-editing="false"
-          />
-
-          <DxColumn :width="80" data-field="GENEL_ACIKKAPALI" caption="Durum" />
-          <DxColumn
-            :width="120"
-            data-field="KOD"
-            caption="Stok Kodu"
-            :allow-editing="false"
-          />
-
-          <DxColumn data-field="AD" caption="Stok Adı" :allow-editing="false" />
-
-          <DxColumn
-            :width="100"
-            data-field="CH_KODU"
-            caption="Tedarikçi Kodu"
-          />
-
-          <DxColumn :width="250" data-field="CH_AD" caption="Tedarikçi Adı" />
-          <DxColumn
-            :width="100"
-            data-field="SF_MIKTAR"
-            caption="Miktar"
-            alignment="right"
-            format="#,##0.###"
-            data-type="number"
-          />
-          <DxColumn
-            :width="100"
-            data-field="OR_FIYAT"
-            caption="Fiyat"
-            alignment="right"
-            format="#,##0.00"
-            data-type="number"
-          />
-
-          <DxColumn :width="90" data-field="PRICEUNIT" caption="Birim" />
-          <DxColumn
-            :width="140"
-            data-field="RTESTARIH"
-            caption="Teslim Tarihi"
-            data-type="date"
-            format="yyyy/MM/dd"
-            :allow-editing="true"
-            :visible="true"
-          />
-
-          <DxColumn :width="200" data-field="ACIKLAMA" caption="Açıklama" />
-
-          <DxColumn
-            :width="120"
-            data-field="STOK47T_ARTNO"
-            caption="Talep No"
-          />
-
-          <DxColumn
-            :width="90"
-            caption="işlemler"
-            :allow-editing="false"
-            cell-template="islem"
-            fixedPosition="right"
-            :fixed="true"
-          />
 
           <template #islem="{ data }">
             <div class="vx-row">
@@ -224,10 +162,195 @@ export default {
         my: "top",
         offset: { y: 10 },
       },
+      columns: [
+        {
+          caption: "Evrak No",
+          dataField: "EVRAKNO",
+          dataType: "string",
+          visible: true,
+          width: 120,
+        },
+        {
+          width: 80,
+          caption: "Durum",
+          dataField: "GENEL_ACIKKAPALI",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          caption: "Stok Kodu",
+          dataField: "KOD",
+          dataType: "string",
+          visible: true,
+          width: 150,
+        },
+        {
+          caption: "Stok Adı",
+          dataField: "AD",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          caption: "Tedarikçi Kodu",
+          dataField: "CH_KODU",
+          dataType: "string",
+          visible: true,
+          width: 150,
+        },
+        {
+          caption: "Tedarikçi Adı",
+          dataField: "CH_AD",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          caption: "Açıklama",
+          dataField: "NOTE0",
+          dataType: "string",
+          visible: true,
+        },
+        {
+          caption: "Miktar",
+          dataField: "SF_MIKTAR",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: 120,
+        },
+        {
+          caption: "Fiyat",
+          dataField: "OR_FIYAT",
+          format: "#,##0.###",
+          dataType: "number",
+          visible: true,
+          width: 120,
+        },
+
+        {
+          caption: "Birim",
+          dataField: "PRICEUNIT",
+          dataType: "string",
+          visible: true,
+          width: 80,
+        },
+        {
+          caption: "Teslim Tarihi",
+          dataField: "RTESTARIH",
+          dataType: "date",
+          format: "yyyy/MM/dd",
+          visible: true,
+          width: 140,
+        },
+        {
+          caption: "Açıklama",
+          dataField: "ACIKLAMA",
+          dataType: "string",
+          visible: true,
+          width: 140,
+        },
+        {
+          caption: "Talep No",
+          dataField: "STOK47T_ARTNO",
+          dataType: "string",
+          visible: true,
+          width: 120,
+        },
+        {
+          caption: "İşlemler",
+          dataType: "string",
+          width: 90,
+          visible: true,
+          fixed: true,
+          fixedPosition: "right",
+          cellTemplate: "islem",
+        },
+      ],
     };
   },
-
+  created() {
+    this.initTable();
+  },
   methods: {
+    async initTable() {
+      try {
+        var settings = await this.$http.get(
+          "v1/UserSetting/GetSettingByComponentKey?componentKey=" +
+            this.comp.key
+        );
+        var columsData = settings.data.data.settingText;
+        if (columsData != "") {
+          this.columns = eval(columsData);
+        }
+      } catch (error) {}
+    },
+    async saveLayout(state) {
+      state.columns.forEach((element) => {
+        var column_custom_ref = this.columns.filter(
+          (x) => x.dataField == element.dataField
+        )[0];
+        if (column_custom_ref.cellTemplate != null)
+          element.cellTemplate = column_custom_ref.cellTemplate;
+        if (column_custom_ref.format != null)
+          element.format = column_custom_ref.format;
+        if (column_custom_ref.minWidth != null)
+          element.minWidth = column_custom_ref.minWidth;
+        if (column_custom_ref.maxWidth != null)
+          element.maxWidth = column_custom_ref.maxWidth;
+        if (column_custom_ref.caption != null)
+          element.caption = column_custom_ref.caption;
+      });
+
+      for (var i = 0; i < this.columns.length; i++) {
+        if (this.columns[i].allowEditing != undefined) {
+          var satir = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satir != null) {
+            satir[0].allowEditing = this.columns[i].allowEditing;
+          }
+        }
+        if (this.columns[i].cssClass != undefined) {
+          var satircss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].cssClass = this.columns[i].cssClass;
+          }
+        }
+        if (this.columns[i].groupCellTemplate != undefined) {
+          var satircss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (satircss != null) {
+            satircss[0].groupCellTemplate = this.columns[i].groupCellTemplate;
+          }
+        }
+        if (this.columns[i].dataType == "number") {
+          var ss = state.columns.filter(
+            (s) => s.dataField == this.columns[i].dataField
+          );
+
+          if (ss != null) {
+            ss[0].summaryType = "sum";
+          }
+        }
+      }
+      var compKey = this.comp.key;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      var userId = user.id;
+      var request = {
+        userId: userId,
+        componentKey: compKey,
+        settingText: JSON.stringify(state.columns),
+      };
+      var response = await this.$http.post(
+        "v1/UserSetting/AddSettingByComponent",
+        request
+      );
+    },
     async siparisiAc(data) {
       var evrakno = data.data.EVRAKNO;
       this.$store
