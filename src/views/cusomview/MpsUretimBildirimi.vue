@@ -149,46 +149,67 @@
           </template>
 
           <template #KartTemplate="{ data }">
-            <div class="flex flex-wrap">
-              <div class="vx-row">
-                <div class="vx-col w-full sm:w-6/12">
-                  <vx-tooltip text="Palet Etiketi" position="top">
-                    <vs-button
-                      color="success"
-                      @click="yazdir(data.data)"
-                      style="
-                        padding: 0.2rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                    >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-printer"
-                      />
-                    </vs-button>
-                  </vx-tooltip>
-                </div>
-                <div class="vx-col w-full sm:w-6/12">
-                  <vx-tooltip text="Logosuz" position="top">
-                    <vs-button
-                      color="warning"
-                      @click="yazdir2(data.data)"
-                      style="
-                        padding: 0.2rem 2rem !important;
-                        padding-left: 0px !important;
-                        width: 40px;
-                      "
-                    >
-                      <vs-avatar
-                        style="height: 100%"
-                        icon-pack="feather"
-                        icon="icon-printer"
-                      />
-                    </vs-button>
-                  </vx-tooltip>
-                </div>
+            <div class="vx-row">
+              <div class="vx-col w-full sm:w-4/12">
+                <vx-tooltip text="Palet Etiketi" position="top">
+                  <vs-button
+                    color="success"
+                    @click="yazdir(data.data)"
+                    style="
+                      padding: 0.2rem 1rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-printer"
+                    />
+                  </vs-button>
+                </vx-tooltip>
+              </div>
+              <div
+                class="vx-col w-full sm:w-4/12"
+                v-if="manuelEtiketYazdir == false"
+              >
+                <vx-tooltip text="Logosuz" position="top">
+                  <vs-button
+                    color="warning"
+                    @click="yazdir2(data.data)"
+                    style="
+                      padding: 0.2rem 1rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-printer"
+                    />
+                  </vs-button>
+                </vx-tooltip>
+              </div>
+              <div class="vx-col w-full sm:w-4/12">
+                <vx-tooltip text="Koli Etiketi" position="top">
+                  <vs-button
+                    v-if="manuelEtiketYazdir == true"
+                    color="danger"
+                    @click="manuelEtiketSelect(data.data)"
+                    style="
+                      padding: 0.2rem 1rem !important;
+                      padding-left: 0px !important;
+                      width: 40px;
+                    "
+                  >
+                    <vs-avatar
+                      style="height: 100%"
+                      icon-pack="feather"
+                      icon="icon-printer"
+                    />
+                  </vs-button>
+                </vx-tooltip>
               </div>
             </div>
           </template>
@@ -210,7 +231,7 @@
             :remote-operations="false"
             :column-min-width="100"
             :show-row-lines="true"
-            :word-wrap-enabled="true"
+            :word-wrap-enabled="false"
           >
             <DxEditing :allow-adding="false" mode="cell" :use-icons="true" />
 
@@ -225,6 +246,7 @@
             <DxColumn data-field="ID" caption="ID" :visible="false" />
 
             <DxColumn
+              :width="123"
               data-field="EVRAKNO"
               caption="Evrak Numarası"
               :allow-editing="false"
@@ -238,6 +260,7 @@
               :visible="true"
             />
             <DxColumn
+              :width="133"
               data-field="KOD"
               caption="Stok Kod"
               :allow-editing="false"
@@ -251,6 +274,7 @@
             />
 
             <DxColumn
+              :width="133"
               data-field="TARIH"
               caption="Tarih"
               data-type="date"
@@ -261,6 +285,7 @@
             <DxColumn
               :width="120"
               :fixed="true"
+              caption="İşlemler"
               fixedPosition="right"
               cellTemplate="template"
             ></DxColumn>
@@ -397,8 +422,80 @@
             icon="icon-plus"
             class="w-full mt-5"
             @click="urtKaydet()"
-            >Kaydet</vs-button
+            >Kaydet
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="holamundo"
+      title="Manuel Etiket Yazdır"
+      :active.sync="manuelEtiketPopup"
+    >
+      <div class="vx-row">
+        <div class="vx-col w-full lg:w-4/12">
+          <label>Personel Seç</label>
+          <vs-select
+            autocomplete
+            class="selectExample"
+            v-model="manuelEtiket.PERSKOD"
+            width="100%"
           >
+            <vs-select-item
+              :key="index"
+              :value="item.KOD"
+              :text="item.KOD + ' - ' + item.AD"
+              v-for="(item, index) in getUsers"
+            />
+          </vs-select>
+        </div>
+        <div class="vx-col w-full lg:w-4/12">
+          <label>Miktar</label>
+          <vs-input
+            class="w-full"
+            v-model="manuelEtiket.MIKTAR"
+            type="number"
+          />
+        </div>
+        <div class="vx-col w-full lg:w-4/12"></div>
+      </div>
+
+      <div class="vx-row mt-5">
+        <div class="vx-col lg:w-8/12">
+          <label>Açıklama</label>
+          <vs-textarea v-model="manuelEtiket.ACIKLAMA" />
+        </div>
+
+        <div class="vx-col lg:w-4/12 mt-6">
+          <vs-button
+            color="success"
+            class="w-full mt-6"
+            @click="manuelEtiketKaydet()"
+            >Yazdır
+          </vs-button>
+        </div>
+      </div>
+    </vs-popup>
+    <vs-popup title="Yazdırılacak Sayfa Sayısı" :active.sync="sayfaSayisiPopup">
+      <div class="vx-row" style="z-index: 90 !important">
+        <div class="vx-col w-full lg:w-4/12" style="z-index: 90 !important">
+          <vs-input
+            v-model="yazdırmaSayisi"
+            type="number"
+            label="Sayfa Sayısı"
+          />
+        </div>
+        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col w-full lg:w-4/12" style="z-index: 90 !important">
+          <vs-button
+            color="success"
+            style="margin-bottom: 10px;float right !important"
+            icon-pack="feather"
+            icon="icon-plus"
+            class="w-full mt-5"
+            @click="htmlAyarla()"
+            >Yazdır
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -444,9 +541,10 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 
 var emitter = require("tiny-emitter/instance");
-
+import { Base64 } from "js-base64";
 import etiketServisi from "../../etiketServisi.js";
 import vSelect from "vue-select";
+import axios from "axios";
 export default {
   props: ["url", "comp"],
   components: {
@@ -481,10 +579,12 @@ export default {
     DxLookup,
     DxToolbar,
     DxItem,
+    axios,
   },
   data() {
     return {
       barkodyetkiBilgisi: "yok",
+      manuelEtiketYazdir: false,
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
@@ -522,6 +622,26 @@ export default {
         NOTLAR_1: "",
         NOTLAR_2: "",
       },
+      manuelEtiket: {
+        ACIKLAMA: "",
+        KOD: "",
+        AD: "",
+        PERSKOD: "",
+        MIKTAR: 0,
+        MUSTERIKOD: "",
+        MUSTERIAD: "",
+        SIPNO: "",
+        BARKOD: "",
+        D7KUSER: "",
+        TARIH: "",
+      },
+      getUsers: [],
+      manuelEtiketYazdir: false,
+      manuelEtiketPopup: false,
+      manuelEtiketRow: null,
+      yazdırmaSayisi: 1,
+      htmlEtiketi: "",
+      sayfaSayisiPopup: false,
       columns: [
         {
           visibleIndex: 0,
@@ -606,7 +726,7 @@ export default {
           dataField: "ACTION_CARIKART",
           caption: "İşlemler",
           dataType: "string",
-          width: 120,
+          width: 175,
           visible: true,
           fixed: true,
           fixedPosition: "right",
@@ -619,6 +739,8 @@ export default {
     this.imalatdepolariGetir();
     this.urundepolariGetir();
     this.butonbasmaYetkisi();
+    this.manuelYazdirmaYetkisi();
+    this.getPersonel();
   },
   computed: {
     toplamMik() {
@@ -1197,6 +1319,344 @@ export default {
         });
 
       return;
+    },
+    async manuelYazdirmaYetkisi() {
+      var userData = JSON.parse(localStorage.getItem("UserData"));
+      var customerIdCode = userData.companies[0].customerId;
+      this.$http
+        .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
+        .then((cevapYetkisi) => {
+          var yetkiKontrol = cevapYetkisi.data.data;
+
+          yetkiKontrol.forEach((or) => {
+            if (or.key == "ManuelEtiketYazdir") {
+              if (or.value == "Evet") {
+                this.manuelEtiketYazdir = true;
+              } else {
+                this.manuelEtiketYazdir = false;
+              }
+            }
+          });
+        });
+
+      return;
+    },
+    //
+    // manuel Etiket Alanı
+
+    async manuelEtiketSelect(row) {
+      this.manuelEtiketRow = row;
+      var user = JSON.parse(localStorage.getItem("UserData"));
+      this.manuelEtiket = {
+        ACIKLAMA: "",
+        KOD: row.KOD,
+        AD: row.AD,
+        PERSKOD: "",
+        MIKTAR: 0,
+        MUSTERIKOD: "",
+        MUSTERIAD: this.MMPS10E.MUSTERIAD,
+        SIPNO: row.CHSIPNO,
+        BARKOD: "",
+        D7KUSER: user.email,
+        TARIH: moment(new Date()).format("DD/MM/YYYY"),
+      };
+      this.manuelEtiketPopup = true;
+    },
+    async manuelEtiketKaydet() {
+      if (
+        this.manuelEtiket.PERSKOD == "" ||
+        this.manuelEtiket.PERSKOD == null
+      ) {
+        notify("Personel Seçimi Zorunlu..!", "error", 2000);
+        return;
+      }
+      if (
+        this.manuelEtiket.ACIKLAMA == "" ||
+        this.manuelEtiket.ACIKLAMA == null
+      ) {
+        notify("Açıklama Zorunlu..!", "error", 2000);
+        return;
+      }
+      if (this.manuelEtiket.MIKTAR == "" || this.manuelEtiket.MIKTAR == null) {
+        notify("Miktar Zorunlu..!", "error", 2000);
+        return;
+      }
+      this.manuelEtiket.BARKOD =
+        moment(new Date()).format("DD/MM/YYYY-") + this.manuelEtiket.PERSKOD;
+      this.$vs.loading();
+      this.manuelEtiketPopup = false;
+      var jsonconvert = JSON.stringify(this.manuelEtiket);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: "D7KSUP007",
+        JsonParams: jsonconvert,
+        MacroKey: "ManuelEtiketOlustur",
+      };
+      await this.$http
+        .post("Com/RunMacroWithAuth", request)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.$vs.loading.close();
+            var etiket = await this.etiketGetir("KoliEtiketi");
+            if (etiket == null) {
+              notify("Etiket bulunamadı..!", "error", 2000);
+              return;
+            }
+            var etiketLabel = await this.manuelEtiketDuzenle(
+              etiket.labelData,
+              this.manuelEtiketRow
+            );
+            if (etiket.etiketBoyut == null || etiket.etiketBoyut == "100X70") {
+              this.zplGetir(etiketLabel);
+            } else if (
+              etiket.etiketBoyut != null &&
+              etiket.etiketBoyut == "100X100"
+            ) {
+              this.zplGetir100X100(etiketLabel);
+            } else if (
+              etiket.etiketBoyut != null &&
+              etiket.etiketBoyut == "100X80"
+            ) {
+              this.zplGetir100X80(etiketLabel);
+            }
+          } else {
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Hata",
+              text:
+                "İşlem Hatalı Lütfen Tekrar Deneyiniz !!" + response.message,
+              color: "danger",
+              position: "top-center",
+              time: 6000,
+            });
+            return;
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı Lütfen Tekrar Deneyiniz !" + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    async manuelEtiketDuzenle(etiket, satir) {
+      etiket = etiket.replaceAll(
+        "@Ref01",
+        satir.Ref01 == undefined ? "" : satir.Ref01
+      );
+      etiket = etiket.replaceAll(
+        "@Ref02",
+        satir.Ref02 == undefined ? "" : satir.Ref02
+      );
+
+      etiket = etiket.replaceAll(
+        "@LotNumber",
+        satir.LotNumber == undefined ? "" : satir.LotNumber
+      );
+      etiket = etiket.replaceAll(
+        "@ProductCode",
+        satir.KOD == undefined ? "" : satir.KOD
+      );
+      etiket = etiket.replaceAll("@Aciklama", this.manuelEtiket.ACIKLAMA);
+
+      etiket = etiket.replaceAll(
+        "RefBarcodeValue",
+        moment(new Date()).format("DD/MM/YYYY-") + this.manuelEtiket.PERSKOD
+      );
+
+      if (satir.AD != undefined) {
+        if (satir.AD.length > 32) {
+          var ilkParca = satir.AD.substring(0, 35);
+          var ikinciParca = satir.AD.substring(35);
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            ilkParca == undefined ? "" : ilkParca
+          );
+          etiket = etiket.replaceAll(
+            "@RefLong02",
+            ikinciParca == undefined ? "" : ikinciParca
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@RefLong01",
+            satir.AD == undefined ? "" : satir.AD
+          );
+          etiket = etiket.replaceAll("@RefLong02", "");
+        }
+      }
+
+      etiket = etiket.replaceAll(
+        "@UnitFormatted",
+        this.manuelEtiket.MIKTAR + " AD"
+      );
+
+      if (this.MMPS10E.MUSTERIAD != undefined) {
+        if (this.MMPS10E.MUSTERIAD.length > 35) {
+          var ilk = this.MMPS10E.MUSTERIAD.substring(0, 35);
+          var ikinci = this.MMPS10E.MUSTERIAD.substring(35);
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            ilk == undefined ? "" : ilk
+          );
+          etiket = etiket.replaceAll(
+            "@MusteriAd02",
+            ikinci == undefined ? "" : ikinci
+          );
+        } else {
+          etiket = etiket.replaceAll(
+            "@MusteriAd01",
+            this.MMPS10E.MUSTERIAD == undefined ? "" : this.MMPS10E.MUSTERIAD
+          );
+          etiket = etiket.replaceAll("@MusteriAd02", "");
+        }
+      } else {
+        etiket = etiket.replaceAll("@MusteriAd01", "");
+        etiket = etiket.replaceAll("@MusteriAd02", "");
+      }
+
+      etiket = etiket.replaceAll(
+        "@Sipno",
+        this.MMPS10E.EVRAKNO + " - " + satir.CHSIPNO
+      );
+
+      etiket = etiket.replaceAll(
+        "@TARIH",
+        moment(new Date()).format("DD/MM/YYYY")
+      );
+
+      etiket = etiket.replace("İ", "I"); // İ harfi -> I harfi
+      etiket = etiket.replace("Ğ", "G"); // ğ harfi -> g harfi
+      etiket = etiket.replace("Ü", "U"); // ü harfi -> u harfi
+      etiket = etiket.replace("Ş", "S"); // ş harfi -> s harfi
+      etiket = etiket.replace("Ç", "C"); // ç harfi -> c harfi
+      etiket = etiket.replace("Ö", "O"); // ö harfi -> o harfi
+
+      return etiket;
+    },
+    async zplGetir(etiketLabel) {
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 70,
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then((response) => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:68mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:70mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:70mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          this.htmlEtiketi = htmlticket;
+          this.sayfaSayisiPopup = true;
+          // Gelen yanıtı işleyin
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
+    },
+    async zplGetir100X100(etiketLabel) {
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 100,
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then((response) => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:98mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:100mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:100mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          this.htmlEtiketi = htmlticket;
+          this.sayfaSayisiPopup = true;
+          // Gelen yanıtı işleyin
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
+    },
+    async zplGetir100X80(etiketLabel) {
+      const data = {
+        zpl: Base64.encode(etiketLabel), // Buraya gönderilecek base64 ZPL verisini yazın
+        width: 100,
+        height: 80,
+      };
+
+      axios
+        .post("https://zplconvert.d7ksuper.com/zpl/generate", data)
+        .then((response) => {
+          var htmlticket =
+            "<html><head><title>Etiket</title></head><body class='document'><div class='page' style='z-index:5'><div class='subpage' style='z-index:5;margin-top:0'><img style='width:98mm;height:78mm' src='@TICKET'></div></div></body><style>body{margin:0;padding:0;background-color:#fafafa;font:12pt Tahoma}.page{width:98mm;min-height:68mm;padding:0mm;margin:0mm auto;border-radius:5px;background:#fff;box-shadow:0 0 0 rgba(0,0,0,.1)}.subpage{height:80mm;outline:1mm #fff solid}@media print{body,html{width:100mm;height:80mm}}.button {background-color: #4AC76B;color: white;position: fixed;bottom: 30px;right: 40px;width: 150px;padding: 10px 20px;border: none;border-radius: 5px;cursor: pointer;box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.4);}</style></html>";
+          htmlticket = htmlticket.replaceAll("@TICKET", response.data.fileUrl);
+          this.htmlEtiketi = htmlticket;
+          this.sayfaSayisiPopup = true;
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          // Hata durumunu işleyin
+        });
+      // return (
+      //   "http://api.labelary.com/v1/printers/6dpmm/labels/5.3x4.24/0/" +
+      //   etiketLabel
+      // );
+    },
+    async etiketGetir(selectedEtiket) {
+      var etiketAdi = selectedEtiket;
+      var response = await this.$http.get("v1/User/GetLabel?key=" + etiketAdi);
+      if (response.status == 200) {
+        var etiketMetni = response.data.data;
+
+        return etiketMetni;
+      } else {
+        return "HATA";
+      }
+    },
+    async getPersonel() {
+      this.kriterler1 = {
+        queryKey: "PersonelKodAdGetir",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+
+      this.getUsers = JSON.parse(response.data.data.dataJson);
+    },
+    async htmlAyarla() {
+      if (this.yazdırmaSayisi == null || this.yazdırmaSayisi == 0) {
+        notify("Yazdırma sayısı 0 dan büyük olmalı...!");
+        return;
+      }
+      var html = "";
+
+      for (var i = 0; i < this.yazdırmaSayisi; i++) {
+        html = html + this.htmlEtiketi;
+      }
+
+      var disp_setting =
+        "toolbar=no,location=no,directories=no,menubar=no, scrollbars=no,width=1000, height=1000";
+      var myWindow = window.open("", "", disp_setting);
+      myWindow.document.open();
+
+      myWindow.document.write(html);
+
+      // var button = myWindow.document.createElement("button");
+      // button.innerHTML = "Yazdır";
+      // button.className = "button";
+      // button.addEventListener("click", () => {
+      //   myWindow.print();
+      // });
+      // var body = myWindow.document.getElementsByTagName("body")[0];
+      // body.appendChild(button);
+      myWindow.document.close();
+      myWindow.focus();
+      this.sayfaSayisiPopup = false;
     },
   },
 };
