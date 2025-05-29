@@ -54,8 +54,10 @@
                 />
               </vx-input-group>
             </div>
-            <div class="vx-col w-full md:w-2/12">
-              <label for="">Operatör</label>
+            <div class="vx-col w-full md:w-3/12">
+              <label for="">
+                Operatör - (<b style="color: red">{{ TEXT.OPERATOR }}</b> )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -82,7 +84,7 @@
                 />
               </vx-input-group>
             </div>
-            <div class="vx-col w-full md:w-2/12"></div>
+            <div class="vx-col w-full md:w-1/12"></div>
             <div class="vx-col w-full md:w-1/12">
               <vs-button
                 block
@@ -883,7 +885,10 @@
 
       <div class="vx-row mt-5">
         <div class="vx-col w-full lg:w-4/12">
-          <label for="">Yardımcı Operator</label>
+          <label for=""
+            >Yardımcı Operator - (<b style="color: red">{{ TEXT.YRDOPR }}</b>
+            )</label
+          >
           <vx-input-group
             class="mb-base"
             prependClasses="border border-solid border-grey border-r-0"
@@ -907,7 +912,9 @@
         <div class="vx-col w-full lg:w-4/12">
           <div class="vx-row">
             <div class="vx-col w-full">
-              <label for="">Kesim Operator 1</label>
+              <label for="">
+                Kesim Operator 1 - (<b style="color: red">{{ TEXT.KSOP1 }}</b> )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -931,7 +938,9 @@
           </div>
           <div class="vx-row mt-3">
             <div class="vx-col w-full">
-              <label for="">Kesim Operator 2</label>
+              <label for="">
+                Kesim Operator 2 - (<b style="color: red">{{ TEXT.KSOP2 }}</b> )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -955,7 +964,9 @@
           </div>
           <div class="vx-row mt-3">
             <div class="vx-col w-full">
-              <label for="">Kesim Operator 3</label>
+              <label for="">
+                Kesim Operator 3 - (<b style="color: red">{{ TEXT.KSOP3 }}</b> )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -981,7 +992,10 @@
         <div class="vx-col w-full lg:w-4/12">
           <div class="vx-row">
             <div class="vx-col w-full">
-              <label for="">Montaj Operator 1</label>
+              <label for="">
+                Montaj Operator 1 - (<b style="color: red">{{ TEXT.MNOP1 }}</b>
+                )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -1005,7 +1019,10 @@
           </div>
           <div class="vx-row mt-3">
             <div class="vx-col w-full">
-              <label for="">Montaj Operator 2</label>
+              <label for="">
+                Montaj Operator 2 - (<b style="color: red">{{ TEXT.MNOP2 }}</b>
+                )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -1029,7 +1046,10 @@
           </div>
           <div class="vx-row mt-3">
             <div class="vx-col w-full">
-              <label for="">Montaj Operator 3</label>
+              <label for="">
+                Montaj Operator 3 - (<b style="color: red">{{ TEXT.MNOP3 }}</b>
+                )
+              </label>
               <vx-input-group
                 class="mb-base"
                 prependClasses="border border-solid border-grey border-r-0"
@@ -1548,6 +1568,16 @@ export default {
         VRDDEVAM: "",
         VRDID: 0,
         TEZGAH: "",
+        YRDOPR: "",
+      },
+      TEXT: {
+        KSOP1: "",
+        KSOP2: "",
+        KSOP3: "",
+        MNOP1: "",
+        MNOP2: "",
+        MNOP3: "",
+        OPERATOR: "",
         YRDOPR: "",
       },
       mps1Code: "",
@@ -3656,7 +3686,31 @@ export default {
     },
     // Çoklu Operator Seçme
     async OperatorlerAc() {
+      this.operatorAdEsle();
       this.OperatorSecPopup = true;
+    },
+    async operatorAdEsle() {
+      const fields = [
+        "KSOP1",
+        "KSOP2",
+        "KSOP3",
+        "MNOP1",
+        "MNOP2",
+        "MNOP3",
+        "YRDOPR",
+        "OPERATOR",
+      ];
+
+      fields.forEach((field) => {
+        this.TEXT[field] = "";
+        const kod = this.EVRAK[field];
+        if (kod) {
+          const match = this.operatorler.find((op) => op.KOD === kod);
+          if (match) {
+            this.TEXT[field] = match.AD;
+          }
+        }
+      });
     },
     async cokluOperatorSec(item) {
       this.selectedCokluRole = item;
@@ -4374,6 +4428,7 @@ export default {
           });
         }
       }
+      this.operatorAdEsle();
       this.OperatorlerPopup = false;
     },
     validateOperators(name, alan) {
@@ -4500,6 +4555,7 @@ export default {
               await this.kesimMakineListesiGetir();
             }
           }
+          this.operatorAdEsle();
         }
       } catch (error) {
         this.$vs.loading.close(); // Hata durumunda da loading kapanır.
@@ -5103,6 +5159,15 @@ export default {
       this.EVRAK.VRDDEVAM = "";
       this.EVRAK.VRDID = 0;
       this.EVRAK.YRDOPR = "";
+
+      this.TEXT.KSOP1 = "";
+      this.TEXT.KSOP2 = "";
+      this.TEXT.KSOP3 = "";
+      this.TEXT.MNOP1 = "";
+      this.TEXT.MNOP2 = "";
+      this.TEXT.MNOP3 = "";
+      this.TEXT.OPERATOR = "";
+      this.TEXT.YRDOPR = "";
 
       // console.log("TEZGAH =>", this.EVRAK.TEZGAH);
       //this.EVRAK.TEZGAH = this.user.erpUserName; // Tezgah kişinin ERP user

@@ -72,6 +72,7 @@
             :allow-editing="false"
             :visible="true"
           />
+
           <DxColumn
             :width="110"
             data-field="MpsNo"
@@ -79,9 +80,18 @@
             :allow-editing="false"
             :visible="true"
           />
+
           <DxColumn
+            :width="110"
             data-field="Kod"
             caption="Kod"
+            :allow-editing="false"
+            :visible="true"
+          />
+          <DxColumn
+            :width="110"
+            data-field="Plaka"
+            caption="Plaka"
             :allow-editing="false"
             :visible="true"
           />
