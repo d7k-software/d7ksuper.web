@@ -303,6 +303,7 @@
           :word-wrap-enabled="true"
           height="75vh"
           @row-updated="editRecord"
+          @context-menu-preparing="onContextMenuPreparing"
         >
           <DxEditing
             :allow-updating="true"
@@ -1019,7 +1020,6 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import Field from "./customSelect/Field";
 import Item from "./customSelect/Item";
-import contextMenu from "../ui-elements/MixingMenu";
 import DxSelectBox from "devextreme-vue/select-box";
 import DxTextArea from "devextreme-vue/text-area";
 import DxTextBox from "devextreme-vue/text-box";
@@ -1037,9 +1037,11 @@ import {
   DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import contextMenu from "../ui-elements/MixingMenu";
 
 export default {
   props: ["url", "comp"],
+  mixins: [contextMenu],
   components: {
     DxList,
     DxCheckBox,
@@ -1094,7 +1096,6 @@ export default {
     DxAsyncRule,
     moment,
   },
-  mixins: [contextMenu],
   data() {
     return {
       pageSizes: [50, 100, 200, 500],

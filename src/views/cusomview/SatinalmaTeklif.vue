@@ -2,51 +2,51 @@
   <div class="vx-row">
     <div class="vx-col w-full">
       <div class="vx-row">
-        <div class="vx-col w-full sm:w-4/12 pl-4">
+        <div class="vx-col w-full sm:w-1/12 pl-4">
           <div class="vx-row">
-            <div class="vx-col w-full lg:w-2/12 pr-2">
-              <div class="vx-row">
-                <div class="vx-col w-full lg:w-6/12 pr-2">
-                  <vs-button
-                    color="orange"
-                    icon="icon-chevrons-left"
-                    icon-pack="feather"
-                    class="w-full"
-                    @click="IlkEvrakaGit"
-                  ></vs-button>
-                </div>
-                <div class="vx-col w-full lg:w-6/12 pl-2">
-                  <vs-button
-                    color="orange"
-                    icon="icon-chevrons-right"
-                    icon-pack="feather"
-                    class="w-full"
-                    @click="SonEvrakaGit"
-                  ></vs-button>
-                </div>
-              </div>
-              <div class="vx-row mt-2">
-                <div class="vx-col w-full lg:w-6/12 pr-2">
-                  <vs-button
-                    color="#ff7c00"
-                    icon="icon-chevron-left"
-                    icon-pack="feather"
-                    class="w-full"
-                    @click="BirOncekiEvrakaGit"
-                  ></vs-button>
-                </div>
-                <div class="vx-col w-full lg:w-6/12 pl-2">
-                  <vs-button
-                    color="#ff7c00"
-                    icon="icon-chevron-right"
-                    icon-pack="feather"
-                    class="w-full"
-                    @click="BirSonrakiEvrakaGit"
-                  >
-                  </vs-button>
-                </div>
-              </div>
+            <div class="vx-col w-full lg:w-6/12 pr-2">
+              <vs-button
+                color="orange"
+                icon="icon-chevrons-left"
+                icon-pack="feather"
+                class="w-full"
+                @click="IlkEvrakaGit"
+              ></vs-button>
             </div>
+            <div class="vx-col w-full lg:w-6/12 pl-2">
+              <vs-button
+                color="orange"
+                icon="icon-chevrons-right"
+                icon-pack="feather"
+                class="w-full"
+                @click="SonEvrakaGit"
+              ></vs-button>
+            </div>
+          </div>
+          <div class="vx-row mt-2">
+            <div class="vx-col w-full lg:w-6/12 pr-2">
+              <vs-button
+                color="#ff7c00"
+                icon="icon-chevron-left"
+                icon-pack="feather"
+                class="w-full"
+                @click="BirOncekiEvrakaGit"
+              ></vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-6/12 pl-2">
+              <vs-button
+                color="#ff7c00"
+                icon="icon-chevron-right"
+                icon-pack="feather"
+                class="w-full"
+                @click="BirSonrakiEvrakaGit"
+              >
+              </vs-button>
+            </div>
+          </div>
+        </div>
+        <div class="vx-col w-full sm:w-3/12 pl-4">
+          <div class="vx-row">
             <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
               <vs-button
                 color="success"
@@ -70,7 +70,6 @@
                 <br />Talepler
               </vs-button>
             </div>
-
             <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
               <vs-button
                 color="orange"
@@ -91,6 +90,17 @@
               >
                 <feather-icon icon="SaveIcon"></feather-icon>
                 <br />Kaydet
+              </vs-button>
+            </div>
+            <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
+              <vs-button
+                color="dark"
+                class="w-full"
+                style="height: 83px; padding: 0"
+                @click="chKodSec()"
+              >
+                <feather-icon icon="PrinterIcon"></feather-icon>
+                <br />Yazdır
               </vs-button>
             </div>
             <div class="vx-col w-full lg:w-2/12 pr-2 pl-1">
@@ -626,6 +636,32 @@
           </div>
         </div>
       </vs-popup>
+
+      <vs-popup
+        class="holamundo"
+        title="Cari Seç"
+        height="auto"
+        :active.sync="chKodPop"
+      >
+        <div class="vx-row" style="height: 25vh">
+          <div class="vx-col sm:w-3/12 w-full"></div>
+          <div class="vx-col sm:w-6/12 w-full">
+            <vs-select autocomplete class="w-full" v-model="selectChkod">
+              <vs-select-item
+                :key="index"
+                :value="item.KOD"
+                :text="item.KOD + ' - ' + item.AD"
+                v-for="(item, index) in chKods"
+              />
+            </vs-select>
+          </div>
+          <div class="vx-col sm:w-3/12 w-full">
+            <vs-button color="dark" class="w-full" @click="pdfYazdir()">
+              Yazdır
+            </vs-button>
+          </div>
+        </div>
+      </vs-popup>
     </div>
   </div>
 </template>
@@ -692,12 +728,14 @@ import {
   DxAsyncRule,
 } from "devextreme-vue/validator";
 import vSelect from "vue-select";
+import axios from "axios";
 import contextMenu from "../ui-elements/MixingMenu";
 var emitter = require("tiny-emitter/instance");
 export default {
   props: ["url", "comp"],
   mixins: [contextMenu],
   components: {
+    axios,
     DxList,
     DxDataGrid,
     DxCheckBox,
@@ -799,6 +837,9 @@ export default {
       seciliTalepler: [],
       talepPopup: false,
       parabirimleri: [],
+      chKods: [],
+      selectChkod: null,
+      chKodPop: false,
     };
   },
   watch: {
@@ -818,6 +859,135 @@ export default {
     });
   },
   methods: {
+    async chKodSec() {
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          color: "warning",
+          title: "Uyarı",
+          text: "Yazdıracak teklif bulunamadı...",
+          position: "top-center",
+        });
+        return;
+      }
+      this.chKods = [];
+      this.selectChkod = null;
+      for (var i = 0; i < satirlar.length; i++) {
+        var kod = satirlar[i].CH_KODU && satirlar[i].CH_KODU.trim();
+        var ad = satirlar[i].CH_AD && satirlar[i].CH_AD.trim();
+
+        if (kod && ad) {
+          this.chKods.push({
+            KOD: kod,
+            AD: ad,
+          });
+        }
+      }
+
+      this.chKodPop = true;
+    },
+    async pdfYazdir() {
+      if (this.ZU_TEK10E.EVRAKNO == null || this.ZU_TEK10E.EVRAKNO == "") {
+        this.$vs.notify({
+          color: "warning",
+          title: "Uyarı",
+          text: "Evrak Numarası Bulunamadı.. Kayıtlı Evrak Olmasına Dikkat Ediniz..",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.selectChkod == null || this.selectChkod == "") {
+        this.$vs.notify({
+          color: "warning",
+          title: "Uyarı",
+          text: "Lütfen Cari Seçimi Yapınız...!",
+          position: "top-center",
+        });
+        return;
+      }
+      try {
+        this.$vs.loading();
+        var jsonmodel = {
+          FORMNO: "TEKLF-001",
+          EVRAKNO: this.ZU_TEK10E.EVRAKNO,
+          CH_KODU: this.selectChkod,
+        };
+        var request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "SatinalmaTeklif_PDF_Form_Calistir",
+        };
+        await this.$http
+          .post("Com/RunMacroWithAuth", request)
+          .then((response) => {
+            if (response.data.succeeded == false) {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                color: "danger",
+                title: "Hata",
+                text: response.data.message,
+                acceptText: "Kapat",
+                accept: null,
+              });
+
+              return;
+            } else {
+              this.$vs.loading.close();
+              var cevap = JSON.parse(response.data.data);
+              this.chKodPop = false;
+              this.pdfView(cevap.data);
+            }
+          });
+      } catch {
+        this.$vs.loading.close();
+        this.$vs.dialog({
+          color: "danger",
+          title: "Hata",
+          text: "bir sorun oluştu lütfen tekrar deneyin.!",
+          acceptText: "Kapat",
+          accept: null,
+        });
+      }
+    },
+    async pdfView(fileName) {
+      try {
+        var token = localStorage.getItem("UserToken");
+        const config = {
+          method: "get",
+          url:
+            "https://api.d7ksuper.com/api/Document/GetName?fileName=" +
+            fileName, // API endpoint URL
+          responseType: "blob", // Dosyanın Blob olarak işlenmesini sağlar
+          headers: {
+            Authorization: "Bearer " + token, // Token burada ekleniyor
+          },
+        };
+        this.$vs.loading();
+        axios(config)
+          .then((response) => {
+            //const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            const fileURL = window.URL.createObjectURL(
+              new Blob([response.data], { type: "application/pdf" })
+            );
+            const fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute("target", "_blank"); // Yeni sekmede açılır
+
+            //fileLink.setAttribute("download", this.fileName);
+            fileLink.click();
+            this.$vs.loading.close();
+            this.fileName = "";
+          })
+          .catch((error) => {
+            this.$vs.loading.close();
+            console.error("Error downloading the file:", error);
+          });
+      } catch (e) {
+        this.$vs.loading.close();
+        console.error("Error downloading the file:", e);
+      }
+    },
     async talepler() {
       this.$vs.loading();
       this.talepSource = new DataSource({
