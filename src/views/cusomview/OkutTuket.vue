@@ -7127,6 +7127,9 @@ export default {
       this.detayGor.plBaslamaTarih = this.seciliSatir.PL_BSL_TRH;
       this.detayGor.plBitisTarih = this.seciliSatir.PL_BTS_TRH;
       this.detayGor.plSure = this.seciliSatir.PLAN_SURE;
+
+      // Her yeni iş emrine geçildiğinde urtDate sıfırlansın hep o günü alsın Selçuk beyler ile toplantıda karar verdik... 29.05.2026
+      this.uretimBildir.urtDate = new Date();
       this.tabIndex = 1;
     },
     async tukelilmesiGerekenMalzemeler() {
