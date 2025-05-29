@@ -3,13 +3,21 @@
     <!-- COL AREA -->
     <div class="vx-row">
       <div class="vx-col w-full" style="margin-left: 0px">
-        <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 0px">
+        <div
+          class="vx-row w-full"
+          style="width: 100%; margin-left: 0px; margin-top: 0px"
+        >
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
             <div class="w-full">
               <span>Stok Kodu</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="stokkodu"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
@@ -17,7 +25,12 @@
               <span>Stok Adı</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="stokadi"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
@@ -25,7 +38,12 @@
               <span>İş Emri</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="isemrino" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="isemrino"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
@@ -33,7 +51,12 @@
               <span>Lot Numarası</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="lotnumber" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="lotnumber"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-1/12 w-full" style="margin-left: 0px">
@@ -41,7 +64,12 @@
               <span>Seri No</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="serino" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="serino"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-2/12 w-full" style="margin-left: 0px">
@@ -74,16 +102,29 @@
               />
             </div>
           </div>
-          <div class="vx-col sm:w-1/12 w-full" style="float: right;margin-top:20px">
-            <vs-button class="w-full" @click="ListeleClick2()">Listele</vs-button>
+          <div
+            class="vx-col sm:w-1/12 w-full"
+            style="float: right; margin-top: 20px"
+          >
+            <vs-button class="w-full" @click="ListeleClick2()"
+              >Listele</vs-button
+            >
           </div>
-          <div class="vx-col sm:w-1/12 w-full" style="float: right;margin-top:20px">
-            <vs-button class="w-full" color="success" @click="temizle()">Temizle</vs-button>
+          <div
+            class="vx-col sm:w-1/12 w-full"
+            style="float: right; margin-top: 20px"
+          >
+            <vs-button class="w-full" color="success" @click="temizle()"
+              >Temizle</vs-button
+            >
           </div>
         </div>
       </div>
 
-      <div class="vx-row w-full" style="width: 100%; margin-left: 0px; margin-top: 10px">
+      <div
+        class="vx-row w-full"
+        style="width: 100%; margin-left: 0px; margin-top: 10px"
+      >
         <div class="vx-col w-full" style="margin-left: 0px">
           <DxDataGrid
             :data-source="dataSource"
@@ -155,7 +196,7 @@ import {
   DxColumnChooser,
   DxPager,
   DxPaging,
-  DxScrolling
+  DxScrolling,
 } from "devextreme-vue/data-grid";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -197,7 +238,7 @@ export default {
     DxPager,
     DxPaging,
     DatePicker,
-    DxScrolling
+    DxScrolling,
   },
   data() {
     return {
@@ -220,7 +261,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 500 }
+        offset: { y: 500 },
       },
       stokkodu: "",
       lotnumber: "",
@@ -231,7 +272,7 @@ export default {
       tarih2: null,
       popupActivo: false,
       popupAdd: false,
-      languages: lang
+      languages: lang,
     };
   },
 
@@ -303,19 +344,20 @@ export default {
         orgu =
           orgu + " and STOK10A.TARIH <= '" + dateConvert(this.tarih2) + "' ";
       }
-
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "StokHareketleriRaporuListele"
+        queryKey: "StokHareketleriRaporuListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
         this.kriterler1
       );
       this.dataSource = JSON.parse(response.data.data.dataJson);
-    }
+      this.$vs.loading.close();
+    },
   },
-  created() {}
+  created() {},
 };
 
 function dateConvert(deger) {
@@ -363,10 +405,4 @@ function dateConvert(deger) {
   var yil = deger.substr(11, 4);
   return yil + "/" + ay + "/" + gun;
 }
-</script> 
-
-
- 
-
-
-
+</script>

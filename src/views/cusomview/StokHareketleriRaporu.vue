@@ -10,7 +10,12 @@
               <span>Stok Kodu</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="stokkodu" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="stokkodu"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full">
@@ -18,7 +23,12 @@
               <span>Stok Adı</span>
             </div>
             <div class="w-full">
-              <vs-input v-model="stokadi" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="stokadi"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
             </div>
           </div>
           <div class="vx-col sm:w-1/6 w-full">
@@ -60,12 +70,13 @@
               color="danger"
               @click="maliyetCalistir()"
             >
-              Maliyet
-              Çalıştır
+              Maliyet Çalıştır
             </vs-button>
           </div>
           <div class="vx-col sm:w-1/6 w-full" style="float: right">
-            <vs-button class="w-full mt-6" @click="ListeleClick2()">Listele</vs-button>
+            <vs-button class="w-full mt-6" @click="ListeleClick2()"
+              >Listele</vs-button
+            >
           </div>
         </div>
 
@@ -107,7 +118,10 @@
               <DxHeaderFilter :visible="true" />
               <DxFilterRow :visible="true" />
               <DxFilterPanel :visible="true" />
-              <DxGrouping :auto-expand-all="true" :context-menu-enabled="true" />
+              <DxGrouping
+                :auto-expand-all="true"
+                :context-menu-enabled="true"
+              />
               <DxExport :enabled="true" :allow-export-selected-data="true" />
               <DxSortByGroupSummaryInfo summary-item="count" />
               <DxSummary>
@@ -195,7 +209,7 @@ import {
   DxPager,
   DxPaging,
   DxScrolling,
-  DxSortByGroupSummaryInfo
+  DxSortByGroupSummaryInfo,
 } from "devextreme-vue/data-grid";
 import { DxPopup } from "devextreme-vue/popup";
 import { DxScrollView } from "devextreme-vue/scroll-view";
@@ -248,7 +262,7 @@ export default {
     DxPaging,
     DatePicker,
     DxScrolling,
-    notify
+    notify,
   },
   data() {
     return {
@@ -271,7 +285,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 500 }
+        offset: { y: 500 },
       },
       stokkodu: "",
       stokadi: "",
@@ -287,7 +301,7 @@ export default {
           name: "AMBCODE",
           dataType: "string",
           visible: true,
-          caption: "Depo"
+          caption: "Depo",
         },
         {
           visibleIndex: 1,
@@ -295,7 +309,7 @@ export default {
           name: "EVRAKTIPI",
           dataType: "string",
           visible: true,
-          caption: "Evrak Tipi"
+          caption: "Evrak Tipi",
         },
         {
           visibleIndex: 2,
@@ -304,7 +318,7 @@ export default {
           dataType: "date",
           visible: true,
           format: "dd/MM/yyyy",
-          caption: "Tarih"
+          caption: "Tarih",
         },
         {
           visibleIndex: 3,
@@ -312,14 +326,14 @@ export default {
           name: "EVRAKNO",
           dataType: "string",
           visible: true,
-          caption: "EvrakNo"
+          caption: "EvrakNo",
         },
         {
           visibleIndex: 4,
           dataField: "KOD",
           name: "KOD",
           visible: true,
-          caption: "Stok Kodu"
+          caption: "Stok Kodu",
         },
         {
           visibleIndex: 5,
@@ -327,7 +341,7 @@ export default {
           name: "AD",
           dataType: "string",
           visible: true,
-          caption: "Stok Adı"
+          caption: "Stok Adı",
         },
         {
           visibleIndex: 6,
@@ -335,7 +349,7 @@ export default {
           name: "LOTNO",
           dataType: "string",
           visible: true,
-          caption: "Lot No"
+          caption: "Lot No",
         },
         {
           visibleIndex: 7,
@@ -343,7 +357,7 @@ export default {
           name: "SERINO",
           dataType: "string",
           visible: true,
-          caption: "Seri No"
+          caption: "Seri No",
         },
         {
           visibleIndex: 8,
@@ -352,7 +366,7 @@ export default {
           dataType: "number",
           visible: true,
           format: "#,##0.###",
-          caption: "Miktar"
+          caption: "Miktar",
         },
         {
           visibleIndex: 9,
@@ -360,7 +374,7 @@ export default {
           name: "SF_UNIT",
           dataType: "string",
           visible: true,
-          caption: "Birim"
+          caption: "Birim",
         },
 
         {
@@ -370,7 +384,7 @@ export default {
           visible: true,
           width: 100,
           format: "#,##0.###",
-          caption: "Tutar"
+          caption: "Tutar",
         },
         {
           visibleIndex: 11,
@@ -378,7 +392,7 @@ export default {
           name: "PUNIT",
           dataType: "string",
           visible: true,
-          caption: "Para Birimi"
+          caption: "Para Birimi",
         },
         {
           visibleIndex: 12,
@@ -387,7 +401,7 @@ export default {
           visible: true,
           width: 100,
           format: "#,##0.### ₺",
-          caption: "Birim Maliyet"
+          caption: "Birim Maliyet",
         },
         {
           visibleIndex: 13,
@@ -396,7 +410,7 @@ export default {
           visible: true,
           width: 100,
           format: "#,##0.### ₺",
-          caption: "Maliyet"
+          caption: "Maliyet",
         },
         {
           visibleIndex: 14,
@@ -405,7 +419,7 @@ export default {
           visible: true,
           width: 100,
           format: "#,##0.### ₺",
-          caption: "Gider"
+          caption: "Gider",
         },
         {
           visibleIndex: 15,
@@ -415,7 +429,7 @@ export default {
           visible: true,
           width: 60,
           dataType: "string",
-          cellTemplate: "MaliyetTemplate"
+          cellTemplate: "MaliyetTemplate",
         },
         {
           visibleIndex: 16,
@@ -425,11 +439,11 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "KartTemplate"
-        }
+          cellTemplate: "KartTemplate",
+        },
       ],
       evrakSilmeYetkisi: "Hayir",
-      maliyetAktif: false
+      maliyetAktif: false,
     };
   },
 
@@ -439,14 +453,14 @@ export default {
       var json = {
         D7KUSER: uData.email,
         MAKRO: "RECL22-001",
-        MAKROKEY: "d7kRunMaliyet"
+        MAKROKEY: "d7kRunMaliyet",
       };
       var jsonconvert = JSON.stringify(json);
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "BatMakroCalistir"
+        MacroKey: "BatMakroCalistir",
       };
       this.$vs.dialog({
         color: "success",
@@ -454,7 +468,7 @@ export default {
         text: "Maliyet çalıştırılacak, işlem tamamlanınca bildirilecek..",
         position: "top-center",
         acceptText: "Kapat",
-        accept: null
+        accept: null,
       });
 
       var response = await this.$http.post("Com/RunMacroWithAuth", request);
@@ -471,14 +485,14 @@ export default {
           this.seciliSatir = data;
           var kriterler2 = {
             ModulName: this.seciliSatir.MODULNAME,
-            DocNo: this.seciliSatir.EVRAKNO
+            DocNo: this.seciliSatir.EVRAKNO,
           };
 
           var request = {
             FunctionName: "d7kRun",
             MacroName: "D7KSUP007",
             JsonParams: JSON.stringify(kriterler2),
-            MacroKey: "EvrakSil"
+            MacroKey: "EvrakSil",
           };
           this.$vs.loading();
           var response0 = await this.$http.post(
@@ -493,7 +507,7 @@ export default {
               title: "Hata",
               text: response.message,
               acceptText: "Kapat",
-              accept: null
+              accept: null,
             });
           } else {
             this.$vs.loading.close();
@@ -501,11 +515,11 @@ export default {
               position: "top-right",
               color: "success",
               title: "Başarılı",
-              text: "Evrak Silme Başarılı.."
+              text: "Evrak Silme Başarılı..",
             });
             this.ListeleClick2();
           }
-        }
+        },
       });
     },
     formatDate(newDate) {
@@ -515,8 +529,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
       var orgu = "1 = 1 ";
       if (this.stokkodu != "") {
@@ -542,9 +556,10 @@ export default {
           orgu + " and STOK10A.TARIH <= '" + dateConvert(this.tarih2) + "' ";
       }
 
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: orgu,
-        queryKey: "StokHareketleriRaporuListele"
+        queryKey: "StokHareketleriRaporuListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -553,7 +568,7 @@ export default {
       //this.dataSource = JSON.parse(response.data.data.dataJson);
       var satirlar = JSON.parse(response.data.data.dataJson);
 
-      satirlar.forEach(or => {
+      satirlar.forEach((or) => {
         this.dataSource
           .store()
           .insert(or)
@@ -561,12 +576,12 @@ export default {
       });
       //console.log(this.columns);
       // this.dataSource.store( data = JSON.parse(response.data.data.dataJson));
-      //this.$vs.loading.close();
+      this.$vs.loading.close();
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -596,7 +611,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: json
+        settingText: json,
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -619,9 +634,9 @@ export default {
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach(or => {
+          yetkiKontrol.forEach((or) => {
             if (or.key == "StokHareketiSilmeYetkisi") {
               if (or.value.includes(userData.email)) {
                 this.evrakSilmeYetkisi = "Evet";
@@ -637,9 +652,9 @@ export default {
       var customerIdCode = userData.companies[0].customerId;
       this.$http
         .get("v1/User/GetComponentSettings?Id=" + customerIdCode)
-        .then(cevapYetkisi => {
+        .then((cevapYetkisi) => {
           var yetkiKontrol = cevapYetkisi.data.data;
-          yetkiKontrol.forEach(or => {
+          yetkiKontrol.forEach((or) => {
             if (or.key == "MaliyetCalistiraBilenKullanicilar") {
               if (or.value.includes(userData.email)) {
                 this.maliyetAktif = true;
@@ -649,13 +664,13 @@ export default {
         });
 
       return;
-    }
+    },
   },
   created() {
     this.initTable();
     this.maliyetCalistirmaYetkisi();
     this.evrakSilmeYetkiKontrol();
-  }
+  },
 };
 
 function dateConvert(deger) {
@@ -707,7 +722,3 @@ function dateConvert(deger) {
 <style lang="scss">
 @import "@/assets/scss/vuexy/pages/profile.scss";
 </style>
-
-  
-
-
