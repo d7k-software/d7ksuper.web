@@ -22,6 +22,11 @@
             :allow-column-reordering="true"
             :row-alternation-enabled="true"
             :show-borders="true"
+            :export="{
+  enabled: true,
+  allowExportSelectedData: true,
+  fileName: 'İzinler'
+}"
           >
             <DxFilterRow :visible="true" />
             <DxFilterPanel :visible="true" />
@@ -31,6 +36,7 @@
             <DxColumn data-field="role.customer.caption" caption="Müşteri Rolü" />
             <DxColumn data-field="permission.caption" caption="İzin Tipi" />
             <DxColumn data-field="permission.permissionKey" caption="İzin Keyi" />
+            <DxToolbar />
             
             <DxColumn
               caption="İşlem"
@@ -155,6 +161,7 @@ import {
   DxPager,
   DxPaging,
   DxSearchPanel,
+  DxToolbar, 
   DxHeaderFilter,
   DxFilterRow,
   DxFilterPanel,

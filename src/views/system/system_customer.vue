@@ -20,13 +20,21 @@
             column-resizing-mode="widget"
             :column-min-width="50"
             :allow-column-reordering="true"
-            :row-alternation-enabled="true"
+            :row-alternation-enabled="false"
             :show-borders="true"
+            @row-prepared="onRowPrepared"
+            :export="{
+  enabled: true,
+  allowExportSelectedData: true,
+  fileName: 'MusteriListesi'
+}"
           >
             <DxFilterRow :visible="true" />
+            <DxSelection mode="multiple" />
             <DxFilterPanel :visible="true" />
             <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
             <DxHeaderFilter :visible="true" />
+           <DxToolbar />
             <DxColumn
               data-field="id"
               caption="Referans Numarası"
@@ -60,6 +68,7 @@
               data-field="bakimUcreti"
               caption="Bakım Ücreti"
               :width="130"
+               format="#,##0"
             />
             <template #bakimTarihiTemplate="{ data }">
               <div>
@@ -198,6 +207,7 @@
         label="Bakım Ücreti"
         type="number"
         v-model="selectedCustomer.bakimUcreti"
+
       />
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
@@ -257,6 +267,7 @@
         label="Bakım Ücreti"
         type="number"
         v-model="requestCustomer.bakimUcreti"
+
       />
       <div class="vx-row w-full" style="margin-top: 2%">
         <div class="vx-col w-full">
@@ -302,6 +313,7 @@ import {
   DxGrouping,
   DxGroupPanel,
   DxPager,
+  DxToolbar,
   DxPaging,
   DxSearchPanel,
   DxHeaderFilter,
@@ -375,6 +387,27 @@ export default {
     };
   },
   methods: {
+
+
+  onRowPrepared(e) {
+  if (e.rowType !== "data") return;
+
+  const bakimUcreti = e.data.bakimUcreti || 0;
+  const bakimTarihi = new Date(e.data.bakimTarihi);
+  const bugun = new Date();
+
+  const kalanGun = Math.ceil((bakimTarihi - bugun) / (1000 * 60 * 60 * 24));
+
+  // 🔴 KOŞUL: Bakım ücreti > 0 VE kalan gün 30'dan az ise kırmızı
+  if (bakimUcreti > 0 && kalanGun <= 30) {
+    e.rowElement.style.backgroundColor = "#ffebee"; // açık kırmızı
+  }
+
+  // 🟩 KOŞUL: Sadece bakım ücreti > 0 ise yeşil (önce kırmızıya bakıyoruz)
+  else if (bakimUcreti > 0) {
+    e.rowElement.style.backgroundColor = "#90ee90"; // açık yeşil
+  }
+},
     formatDate(bakimTarihi) {
       if (bakimTarihi == null) {
         return (bakimTarihi = "");
