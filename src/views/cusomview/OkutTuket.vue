@@ -1362,8 +1362,8 @@
               class="w-full"
               style="height: %100px; float: right !important; margin-top: 20px"
               @click="stoklarinTumu()"
-              >Tüm Stok</vs-button
-            >
+              >Tüm Stok
+            </vs-button>
           </div>
           <div class="vx-col sm:w-1/12 w-full">
             <vs-button
@@ -6269,12 +6269,12 @@ export default {
         return;
       }
 
+      if (neTukettinBuyuk == "var") {
+        notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
+        this.fazlaTuketimSatirlar = [];
+        return;
+      }
       if (this.tumStokTuketmeYetkisi == "yok") {
-        if (neTukettinBuyuk == "var") {
-          notify("Lütfen Fazla Tüketim Sebebi Giriniz !", "error", 2500);
-          this.fazlaTuketimSatirlar = [];
-          return;
-        }
       }
 
       var jsonmodel = {
