@@ -19,7 +19,7 @@
           <div class="vx-col w-full mb-5">
             <vs-select autocomplete v-model="selectedMaterials[index]" :class="['w-full', 'select-large', 'mt-5']"
               color="primary" @change="(selectedValue) => handleSelectChange(selectedValue, index)
-                " :disabled="selectedMaterials[index]">
+              " :disabled="selectedMaterials[index]">
               <vs-select-item :key="index" :value="material" :text="material.KOD + ' - ' + material.AD"
                 v-for="(material, index) in childMaterial" class="w-full" />
             </vs-select>
@@ -44,6 +44,19 @@
             <vs-input type="number" label="KDV Oranı" v-model="selectedKdv" v-on:wheel="disableScroll"
               v-on:keydown="disableArrowKeys" />
           </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
         </div>
       </vx-card>
     </transition>
@@ -84,8 +97,12 @@
           <vs-th>Stok Kodu</vs-th>
           <vs-th>Stok Adı</vs-th>
           <vs-th>Stok Açıklaması</vs-th>
-          <vs-th>İngilizce Adı</vs-th>
-          <vs-th>Sil</vs-th>
+          <vs-th>Ek Açıklama</vs-th>
+          <vs-th class="th-center">L1</vs-th>
+          <vs-th class="th-center">L2</vs-th>
+          <vs-th class="th-center">L3</vs-th>
+          <vs-th class="th-center">L4</vs-th>
+          <vs-th >Sil</vs-th>
         </template>
 
         <template slot-scope="{ data }">
@@ -107,9 +124,36 @@
               </template>-->
             </vs-td>
             <vs-td :data="tr.aciklama" class="aciklama">
-              <input type="text" placeholder="İngilizce Ad" v-model="tr.reftext01" class="tableInput"
+              <input type="text" placeholder="Ek Açıklama" v-model="tr.reftext01" class="tableInput"
                 :ref="'ingilizce' + indextr" @keyup.enter="pressEnter('ingilizce' + indextr)" />
             </vs-td>
+
+            <vs-td :data="tr.L1">
+              <vs-select class="lokasyon-select" autocomplete v-model="tr.L1" color="primary">
+                <vs-select-item :key="index" :value="card.KOD" :text="card.AD" v-for="(card, index) in l1ler" />
+              </vs-select>
+
+            </vs-td>
+            <vs-td :data="tr.L2">
+              <vs-select class="lokasyon-select" autocomplete v-model="tr.L2" color="primary">
+                <vs-select-item :key="index" :value="card.KOD" :text="card.AD" v-for="(card, index) in l2ler" />
+              </vs-select>
+
+            </vs-td>
+            <vs-td :data="tr.L3">
+              <vs-select class="lokasyon-select" autocomplete v-model="tr.L3" color="primary">
+                <vs-select-item :key="index" :value="card.KOD" :text="card.AD" v-for="(card, index) in l3ler" />
+              </vs-select>
+
+            </vs-td>
+            <vs-td :data="tr.L4">
+              <vs-select class="lokasyon-select" autocomplete v-model="tr.L4" color="primary">
+                <vs-select-item :key="index" :value="card.KOD" :text="card.AD" v-for="(card, index) in l4ler" />
+              </vs-select>
+
+            </vs-td>
+
+
             <vs-td>
               <vs-button radius color="danger" type="gradient" icon-pack="feather" icon="icon-trash-2"
                 @click="deleteCode(tr.kod)"></vs-button>
@@ -179,8 +223,12 @@ import notify from "devextreme/ui/notify";
 import vSelect from "vue-select";
 import { FormWizard, TabContent } from "vue-form-wizard";
 import "vue-form-wizard/dist/vue-form-wizard.min.css";
+import GrupPopup from "../grupPopup.vue"; //gruplar için ekleniyor.
 import { mapGetters } from "vuex";
 export default {
+  components: {
+    GrupPopup,
+  },
   data() {
     return {
       buttonIsDisabled: false,
@@ -199,9 +247,99 @@ export default {
       materialName: null,
       isDisabled: false,
       selectedKdv: 0,
+      l1ler: null,
+      l2ler: null,
+      l3ler: null,
+      l4ler: null,
+      L1: "",
+      L2: "",
+      L3: "",
+      L4: "",
     };
   },
   methods: {
+
+    async getl1(x) {
+
+
+      if (this.l1ler == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "LOCAT1",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.l1ler = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.L1 = this.l1ler.filter((s) => s.KOD == x)[0].KOD;
+      } else {
+        this.L1 = "";
+      }
+    },
+
+    async getl2(x) {
+      if (this.l2ler == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "LOCAT2",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.l2ler = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.L2 = this.l2ler.filter((s) => s.KOD == x)[0].KOD;
+      } else {
+        this.L2 = "";
+      }
+    },
+
+    async getl3(x) {
+      if (this.l3ler == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "LOCAT3",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.l3ler = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.L3 = this.l3ler.filter((s) => s.KOD == x)[0].KOD;
+      } else {
+        this.L3 = "";
+      }
+    },
+
+    async getl4(x) {
+      if (this.l4ler == null) {
+        this.kriterler1 = {
+          metin1: "GECOUST",
+          metin2: "LOCAT4",
+          queryKey: "DinamikGrupDataGetir",
+        };
+        var response = await this.$http.post(
+          "v1/Dynamic/GetQueryReplaceData",
+          this.kriterler1
+        );
+        this.l4ler = JSON.parse(response.data.data.dataJson);
+      }
+      if (x !== null) {
+        this.L4 = this.l4ler.filter((s) => s.KOD == x)[0].KOD;
+      } else {
+        this.L4 = "";
+      }
+    },
     disableScroll(event) {
       event.preventDefault(); // Mouse tekerleği hareketini engeller
     },
@@ -247,6 +385,10 @@ export default {
         selectedCustomer: this.selectedCustomer,
         checkAuth: this.checkAuth,
         selectedKdv: this.selectedKdv,
+        L1: this.L1,
+        L2: this.L2,
+        L3: this.L3,
+        L4: this.L4,
       });
       this.$vs.loading.close();
       this.buttonIsDisabled = false;
@@ -306,6 +448,10 @@ export default {
     },
   },
   async created() {
+    this.getl1(null);
+    this.getl2(null);
+    this.getl3(null);
+    this.getl4(null);
     this.resetAllData();
   },
   computed: {
@@ -384,3 +530,12 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.lokasyon-select {
+  width: 60px !important;
+}
+.th-center {
+  align-items: center;
+}
+</style>

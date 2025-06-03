@@ -872,7 +872,6 @@ export default {
 
     async getl1(x) {
 
-
       if (this.l1ler == null) {
         this.kriterler1 = {
           metin1: "GECOUST",
