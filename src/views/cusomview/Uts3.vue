@@ -31,6 +31,7 @@
                 <vs-input
                   placeholder=""
                   v-model="EVRAK.TEZGAH"
+                  :disabled="tezgahChange == 0"
                   class="w-full"
                   size="small"
                   @keyup.enter="tezgahCikis()"
@@ -634,8 +635,17 @@
                 Andon
               </vs-button>
             </div>
+            <div class="vx-col w-full lg:w-1/12">
+              <vs-button
+                class="w-full flex items-center justify-center text-center"
+                @click="maestroGit()"
+                color="warning"
+                style="height: 75px"
+                >Maestro
+              </vs-button>
+            </div>
 
-            <div class="vx-col w-full lg:w-4/12"></div>
+            <div class="vx-col w-full lg:w-3/12"></div>
             <div class="vx-col w-full lg:w-1/12">
               <vs-button
                 class="w-full flex items-center justify-center text-center"
@@ -1639,6 +1649,9 @@ export default {
         bekSayac: "",
         urtSayac: "",
       },
+
+      // Tezgah değişme yetkisi
+      tezgahChange: 0,
     };
   },
   async created() {
@@ -1655,6 +1668,7 @@ export default {
     this.EkranVerileriniGetir();
     this.hatalariGetir();
     this.femBilgisiGetir();
+    this.tezgahDegistirYetki();
   },
   beforeDestroy() {
     // Zamanlayıcıyı iptal et
@@ -1681,6 +1695,30 @@ export default {
     console.log("Zaman Takibi Açıldı..!");
   },
   methods: {
+    async tezgahDegistirYetki() {
+      this.kriterler1 = {
+        queryKey: "Uts3EkranSabitleme",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then(async (response) => {
+          this.$vs.loading.close();
+
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          if (satirlar.length > 0) {
+            this.tezgahChange = satirlar[0].SONUC;
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
     // Timer
     //
     updateInteractionTime() {
@@ -3561,6 +3599,15 @@ export default {
     },
     // Tezgah popup
     async btnTezgahGetir() {
+      if (this.tezgahChange == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah Değiştirme Yetkiniz Yok..!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      }
       this.searchTezgah = "";
       this.selectedTezgah = null;
       this.$refs.tezgahTable.clearSelected();
@@ -4810,6 +4857,12 @@ export default {
     //Diger Butonlar Methodları
     async cagriAndon() {
       let url = "http://trmsrv:8080/Cagri/CagriIn";
+
+      // Şimdi yeni sekmede aç
+      window.open(url, "_blank");
+    },
+    async maestroGit() {
+      let url = "https://faraero.tacosoft.org/Login.aspx";
 
       // Şimdi yeni sekmede aç
       window.open(url, "_blank");
