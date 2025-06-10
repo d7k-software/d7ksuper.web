@@ -5,7 +5,10 @@
     <!-- COL 2 -->
     <div class="vx-row">
       <div class="vx-col w-full">
-        <div class="dropdown" style="margin-left: 5px; float: right; margin-top: -12px !important">
+        <div
+          class="dropdown"
+          style="margin-left: 5px; float: right; margin-top: -12px !important"
+        >
           <vs-button
             style="width: 220px"
             class="dropbtn"
@@ -13,7 +16,8 @@
             type="filled"
             icon-pack="feather"
             icon="icon-plus"
-          >Yeni Cari Kart Ekle</vs-button>
+            >Yeni Cari Kart Ekle</vs-button
+          >
 
           <div class="dropdown-content">
             <vs-button
@@ -23,7 +27,8 @@
               type="filled"
               icon-pack="feather"
               @click="popupTetikle('Müşteri'), (popupAdd = true)"
-            >Müşteri Ekle</vs-button>
+              >Müşteri Ekle</vs-button
+            >
             <vs-button
               style="width: 220px; background-color: #1f9d57 !important"
               class="dropbtn"
@@ -31,7 +36,8 @@
               type="filled"
               icon-pack="feather"
               @click="popupTetikle('Tedarikçi'), (popupAdd = true)"
-            >Tedarikçi Ekle</vs-button>
+              >Tedarikçi Ekle</vs-button
+            >
           </div>
         </div>
 
@@ -39,10 +45,11 @@
           style="margin-left: 5px; float: right; margin-top: -12px !important"
           width="100%"
           @click="ListeleClick()"
-        >LİSTELE</vs-button>
+          >LİSTELE</vs-button
+        >
       </div>
     </div>
-    <div class="vx-row" style="margin-top:40px">
+    <div class="vx-row" style="margin-top: 40px">
       <div class="vx-col w-full">
         <DxDataGrid
           :data-source="dataSource"
@@ -93,7 +100,11 @@
                 "
                 @click="cariKartDuzenle(data), (popupAdd = true)"
               >
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-edit" />
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-edit"
+                />
               </vs-button>
               <vs-button
                 color="danger"
@@ -105,7 +116,11 @@
                 "
                 @click="cariKartSil(data)"
               >
-                <vs-avatar style="height: 100%" icon-pack="feather" icon="icon-trash-2" />
+                <vs-avatar
+                  style="height: 100%"
+                  icon-pack="feather"
+                  icon="icon-trash-2"
+                />
               </vs-button>
             </div>
           </template>
@@ -124,10 +139,18 @@
       :active.sync="aktifPopupAc"
       @veridegisimiemit="veridegisimi"
     />
-    <vs-popup fullscreen class="holamundo" title="Cari Kart Tanımları" :active.sync="popupAdd">
+    <vs-popup
+      fullscreen
+      class="holamundo"
+      title="Cari Kart Tanımları"
+      :active.sync="popupAdd"
+    >
       <div class="vx-row" style="margin: auto">
         <div class="vx-col" style="width: 90%; margin: auto">
-          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
             <!--Firma Kodu -->
             <div class="vx-col sm:w-1/5">
               <div class="w-full">
@@ -154,7 +177,12 @@
               <div class="w-full">
                 <span>Firma Adı</span>
               </div>
-              <vs-input v-model="requestKartAdd.firmaAdi" label class="w-full" autocomplete="nope" />
+              <vs-input
+                v-model="requestKartAdd.firmaAdi"
+                label
+                class="w-full"
+                autocomplete="nope"
+              />
 
               <div
                 class="con-text-validation span-text-validation-danger vs-input--text-validation-span"
@@ -187,7 +215,10 @@
               </div>
             </div>
           </div>
-          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <!--Ülke -->
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
@@ -261,7 +292,12 @@
                         <a
                           href="#"
                           @click="
-                            popupAc('SaticiKodlari', 'GECOUST', 'CARSK', saticiKodlari)
+                            popupAc(
+                              'SaticiKodlari',
+                              'GECOUST',
+                              'CARSK',
+                              saticiKodlari
+                            )
                           "
                           class="flex items-center text-sm"
                         >
@@ -368,7 +404,12 @@
                   <span>Fax</span>
                 </div>
                 <div class="w-full">
-                  <vs-input v-model="requestKartAdd.fax" label class="w-full" autocomplete="nope" />
+                  <vs-input
+                    v-model="requestKartAdd.fax"
+                    label
+                    class="w-full"
+                    autocomplete="nope"
+                  />
                 </div>
               </div>
             </div>
@@ -389,7 +430,10 @@
               </div>
             </div>
           </div>
-          <div class="vx-row options w-full" style="width: 100%; margin-top: 10px">
+          <div
+            class="vx-row options w-full"
+            style="width: 100%; margin-top: 10px"
+          >
             <div class="vx-row sm:w-5/5 w-full" style="margin-left: 0px">
               <div class="vx-col sm:w-1/5 w-full" style="margin-left: 0px">
                 <div class="w-full">
@@ -485,7 +529,13 @@
               margin-right: 13px;
             "
           >
-            <vs-button class="w-full" color="success" type="border" @click="addCariKart()">Kaydet</vs-button>
+            <vs-button
+              class="w-full"
+              color="success"
+              type="border"
+              @click="addCariKart()"
+              >Kaydet</vs-button
+            >
           </div>
         </div>
       </div>
@@ -511,7 +561,7 @@ import {
   DxFilterPanel,
   DxColumnChooser,
   DxPager,
-  DxPaging
+  DxPaging,
 } from "devextreme-vue/data-grid";
 import notify from "devextreme/ui/notify";
 import { DxPopup } from "devextreme-vue/popup";
@@ -551,7 +601,7 @@ export default {
     DxFilterPanel,
     DxColumnChooser,
     DxPager,
-    DxPaging
+    DxPaging,
   },
   data() {
     return {
@@ -561,7 +611,7 @@ export default {
           caption: "ID",
           dataField: "ID",
           dataType: "string",
-          visible: false
+          visible: false,
         },
         {
           visibleIndex: 1,
@@ -569,7 +619,7 @@ export default {
           dataField: "KOD",
           dataType: "string",
           visible: true,
-          width: "150px"
+          width: "150px",
         },
         {
           visibleIndex: 2,
@@ -577,7 +627,6 @@ export default {
           dataField: "AD",
           dataType: "string",
           visible: true,
-          width: "250px"
         },
         {
           visibleIndex: 3,
@@ -585,7 +634,7 @@ export default {
           dataField: "FIRMATIPI",
           dataType: "string",
           visible: true,
-          width: "80px"
+          width: "80px",
         },
         {
           visibleIndex: 4,
@@ -593,7 +642,7 @@ export default {
           dataField: "ULKE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 5,
@@ -601,7 +650,7 @@ export default {
           dataField: "SEHIR",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 6,
@@ -609,7 +658,7 @@ export default {
           dataField: "ILCE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 7,
@@ -617,7 +666,6 @@ export default {
           dataField: "ADRES",
           dataType: "string",
           visible: true,
-          width: "300px"
         },
         {
           visibleIndex: 8,
@@ -625,7 +673,7 @@ export default {
           dataField: "TELEFON",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 9,
@@ -633,7 +681,7 @@ export default {
           dataField: "CEPTELEFON",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 10,
@@ -641,7 +689,7 @@ export default {
           dataField: "FAX",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 11,
@@ -649,7 +697,7 @@ export default {
           dataField: "FIRMAYETKILISI",
           dataType: "string",
           visible: true,
-          width: "130px"
+          width: "130px",
         },
         {
           visibleIndex: 12,
@@ -657,7 +705,7 @@ export default {
           dataField: "MUHASEBECODE",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
 
         {
@@ -666,7 +714,7 @@ export default {
           dataField: "ODEMETURU",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 15,
@@ -674,7 +722,7 @@ export default {
           dataField: "PARABIRIMI",
           dataType: "string",
           visible: true,
-          width: "100px"
+          width: "100px",
         },
         {
           visibleIndex: 16,
@@ -685,14 +733,14 @@ export default {
           visible: true,
           fixed: true,
           fixedPosition: "right",
-          cellTemplate: "cariKartTemplate"
-        }
+          cellTemplate: "cariKartTemplate",
+        },
       ],
       dataSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID"
-        })
+          key: "ID",
+        }),
       }),
       dataSub: null,
       isMaster: false,
@@ -713,7 +761,7 @@ export default {
         of: window,
         at: "top",
         my: "top",
-        offset: { y: 10 }
+        offset: { y: 10 },
       },
       firmaTipleri: null,
       ulkeler: null,
@@ -741,7 +789,7 @@ export default {
         odemeTuru: {},
         paraBirimi: {},
         veritipi: "",
-        vade: 0
+        vade: 0,
       },
       popupActivo: false,
       popupAdd: false,
@@ -750,7 +798,7 @@ export default {
       aktifPopupTablo: "",
       aktifPopupEvrakNo: "",
       aktifPopupVeriler: [],
-      aktifPopupAc: false
+      aktifPopupAc: false,
     };
   },
 
@@ -779,12 +827,12 @@ export default {
       exportDataGrid({
         component: e.component,
         worksheet: worksheet,
-        autoFilterEnabled: true
-      }).then(function() {
-        workbook.xlsx.writeBuffer().then(function(buffer) {
+        autoFilterEnabled: true,
+      }).then(function () {
+        workbook.xlsx.writeBuffer().then(function (buffer) {
           saveAs(
             new Blob([buffer], {
-              type: "application/octet-stream"
+              type: "application/octet-stream",
             }),
             "DataGrid.xlsx"
           );
@@ -796,7 +844,7 @@ export default {
     async cariKartSil(deger) {
       this.kriterler1 = {
         metin1: deger.data.KOD.trim(),
-        queryKey: "TexCariKartTanimlariKartKontrol"
+        queryKey: "TexCariKartTanimlariKartKontrol",
       };
       var reskont1 = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -809,13 +857,13 @@ export default {
       }
       var jsonmodel = {
         ModulName: "CARI00",
-        DocNo: deger.data.KOD
+        DocNo: deger.data.KOD,
       };
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(jsonmodel),
-        MacroKey: "EvrakSil"
+        MacroKey: "EvrakSil",
       };
 
       this.$vs.loading();
@@ -877,7 +925,7 @@ export default {
           title: "Hata Mesajı",
           text: yeniKod.message,
           accept: "",
-          cancelText: "Çıkış"
+          cancelText: "Çıkış",
         });
       } else {
         this.popupTemizle();
@@ -896,14 +944,14 @@ export default {
     },
     async getOneriMusteriCartNo(x) {
       var jsonmodel = {
-        tip: x
+        tip: x,
       };
 
       var request = {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: JSON.stringify(jsonmodel),
-        MacroKey: "TexCariKartTanimlariOneriSonKart"
+        MacroKey: "TexCariKartTanimlariOneriSonKart",
       };
 
       var response = await this.$http.post("Com/RunMacroWithAuth", request);
@@ -913,7 +961,7 @@ export default {
     async getFirmaTipi(x) {
       if (this.firmaTipleri == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariFirmaTipiGetir"
+          queryKey: "TexCariKartTanimlariFirmaTipiGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -924,7 +972,7 @@ export default {
       }
       if (x !== null) {
         this.requestKartAdd.firmaTipi = this.firmaTipleri
-          .filter(s => s.KOD == x)[0]
+          .filter((s) => s.KOD == x)[0]
           .KOD.trim();
       }
     },
@@ -932,7 +980,7 @@ export default {
     async getOdemeTurleri(x) {
       if (this.odemeTuru == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariOdemeTuruGetir"
+          queryKey: "TexCariKartTanimlariOdemeTuruGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -943,14 +991,14 @@ export default {
       }
       if (x !== null) {
         this.requestKartAdd.odemeTuru = this.odemeTurleri.filter(
-          s => s.KOD == x
+          (s) => s.KOD == x
         )[0].KOD;
       }
     },
     async getParaBirimleri(x) {
       if (this.paraBirimi == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariParaBirimiGetir"
+          queryKey: "TexCariKartTanimlariParaBirimiGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -961,14 +1009,14 @@ export default {
       }
       if (x !== null) {
         this.requestKartAdd.paraBirimi = this.paraBirimleri.filter(
-          s => s.KOD == x
+          (s) => s.KOD == x
         )[0].KOD;
       }
     },
     async getUlkeler(x) {
       if (this.ulkeler == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariUlkelerGetir"
+          queryKey: "TexCariKartTanimlariUlkelerGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -978,13 +1026,15 @@ export default {
         this.ulkeler = JSON.parse(response.data.data.dataJson);
       }
       if (x !== null) {
-        this.requestKartAdd.ulke = this.ulkeler.filter(s => s.KOD == x)[0].KOD;
+        this.requestKartAdd.ulke = this.ulkeler.filter(
+          (s) => s.KOD == x
+        )[0].KOD;
       }
     },
     async getSehirler(x) {
       if (this.sehirler == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariSehirlerGetir"
+          queryKey: "TexCariKartTanimlariSehirlerGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -995,14 +1045,14 @@ export default {
       }
       if (x !== null) {
         this.requestKartAdd.sehir = this.sehirler.filter(
-          s => s.KOD == x
+          (s) => s.KOD == x
         )[0].KOD;
       }
     },
     async getIlceler(x) {
       if (this.saticiKodlari == null) {
         this.kriterler1 = {
-          queryKey: "TexCariKartTanimlariSaticiKoduGetir"
+          queryKey: "TexCariKartTanimlariSaticiKoduGetir",
         };
         var response = await this.$http.post(
           "v1/Dynamic/GetQueryReplaceData",
@@ -1012,14 +1062,14 @@ export default {
       }
       if (x !== null) {
         this.requestKartAdd.ilce = this.saticiKodlari.filter(
-          s => s.KOD == x
+          (s) => s.KOD == x
         )[0].KOD;
       }
     },
     async saveLayout(state) {
-      state.columns.forEach(element => {
+      state.columns.forEach((element) => {
         var column_custom_ref = this.columns.filter(
-          x => x.dataField == element.dataField
+          (x) => x.dataField == element.dataField
         )[0];
         if (column_custom_ref.cellTemplate != null)
           element.cellTemplate = column_custom_ref.cellTemplate;
@@ -1036,7 +1086,7 @@ export default {
       var request = {
         userId: "0",
         componentKey: compId,
-        settingText: JSON.stringify(state.columns)
+        settingText: JSON.stringify(state.columns),
       };
       var response = await this.$http.post(
         "v1/UserSetting/AddSettingByComponent",
@@ -1047,7 +1097,7 @@ export default {
       this.$vs.loading();
 
       this.kriterler1 = {
-        queryKey: "TexCariKartTanimlariListele"
+        queryKey: "TexCariKartTanimlariListele",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
@@ -1057,8 +1107,8 @@ export default {
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: JSON.parse(response.data.data.dataJson),
-          key: "ID"
-        })
+          key: "ID",
+        }),
       });
 
       this.$vs.loading.close();
@@ -1108,7 +1158,7 @@ export default {
         vade: this.requestKartAdd.vade,
         odemeTuru: this.requestKartAdd.odemeTuru,
         paraBirimi: this.requestKartAdd.paraBirimi,
-        veritipi: this.requestKartAdd.veritipi
+        veritipi: this.requestKartAdd.veritipi,
       };
 
       var grideklemodel = {
@@ -1119,19 +1169,20 @@ export default {
         FIRMATIPIKOD: this.requestKartAdd.firmaTipi,
         ULKE:
           this.requestKartAdd.ulke !== ""
-            ? this.ulkeler.filter(s => s.KOD == this.requestKartAdd.ulke)[0].AD
+            ? this.ulkeler.filter((s) => s.KOD == this.requestKartAdd.ulke)[0]
+                .AD
             : "",
         ULKEKOD: this.requestKartAdd.ulke,
         SEHIR:
           this.requestKartAdd.sehir !== ""
-            ? this.sehirler.filter(s => s.KOD == this.requestKartAdd.sehir)[0]
+            ? this.sehirler.filter((s) => s.KOD == this.requestKartAdd.sehir)[0]
                 .AD
             : "",
         SEHIRKOD: this.requestKartAdd.sehir,
         ILCE:
           this.requestKartAdd.ilce !== ""
             ? this.saticiKodlari.filter(
-                s => s.KOD == this.requestKartAdd.ilce
+                (s) => s.KOD == this.requestKartAdd.ilce
               )[0].AD
             : "",
         ILCEKOD: this.requestKartAdd.ilce,
@@ -1146,10 +1197,10 @@ export default {
         PARABIRIMI:
           this.requestKartAdd.paraBirimi !== ""
             ? this.paraBirimleri.filter(
-                s => s.KOD == this.requestKartAdd.paraBirimi
+                (s) => s.KOD == this.requestKartAdd.paraBirimi
               )[0].AD
             : "",
-        PARABIRIMIKOD: this.requestKartAdd.paraBirimi
+        PARABIRIMIKOD: this.requestKartAdd.paraBirimi,
       };
 
       var jsonconvert = JSON.stringify(jsonmodel);
@@ -1157,7 +1208,7 @@ export default {
         FunctionName: "d7kRun",
         MacroName: "D7KSUP007",
         JsonParams: jsonconvert,
-        MacroKey: "TexCariKartOlustur"
+        MacroKey: "TexCariKartOlustur",
       };
       this.$vs.loading();
       var response0 = await this.$http.post("Com/RunMacroWithAuth", request);
@@ -1191,14 +1242,13 @@ export default {
       if (columsData != "") {
         this.columns = eval(columsData);
       }
-    }
+    },
   },
   created() {
     this.initTable();
-  }
+  },
 };
 </script>
- 
 
 <style scoped>
 .options {
@@ -1243,8 +1293,3 @@ export default {
   display: block;
 }
 </style>
-
-
-
-
-

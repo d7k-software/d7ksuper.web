@@ -1299,9 +1299,16 @@ export default {
 
       for (var i = 0; i < satirlar.length; i++) {
         var or = satirlar[i];
-        var kur = this.talepKurlari.find(
-          (x) => x.PRICEUNIT.trim() === or.PRICEUNIT.trim()
-        );
+        if (or.PRICEUNIT.trim() != "TL") {
+          var kur = this.talepKurlari.find(
+            (x) => x.PRICEUNIT.trim() === or.PRICEUNIT.trim()
+          );
+        } else {
+          var kur = {
+            KUR: 1,
+            PRICEUNIT: "TL",
+          };
+        }
 
         var tutar = or.SF_MIKTAR * or.OR_FIYAT;
         var kdv = (or.KDV * tutar) / 100;

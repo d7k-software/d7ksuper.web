@@ -196,7 +196,7 @@
               <div class="vx-col w-full">
                 <DxDataGrid
                   :data-source="detaySource"
-                  height="650px"
+                  height="65vh"
                   :word-wrap-enabled="false"
                   :show-borders="true"
                   :show-row-lines="true"
