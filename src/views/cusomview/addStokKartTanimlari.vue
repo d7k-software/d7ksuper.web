@@ -44,6 +44,7 @@
           @context-menu-preparing="onContextMenuPreparing"
           :allow-column-resizing="true"
           :allow-column-reordering="true"
+          column-resizing-mode="widget"
           :columns="columns"
           @option-changed="onOptionChanged"
           height="67vh"
@@ -449,7 +450,7 @@
           <div class="vx-col w-full lg:w-3/12">
             <vs-input
               class="w-full"
-              label="İngilizce Ad"
+              label="Ek Açıklama"
               v-model="stoklar.REFTEXT01"
             />
           </div>

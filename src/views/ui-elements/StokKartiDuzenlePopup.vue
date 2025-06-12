@@ -60,7 +60,7 @@
                         <vs-input class="w-full" label="Stok Adı 2" v-model="stoklar.AD2" />
                       </div>
                       <div class="vx-col w-full lg:w-3/12">
-                        <vs-input class="w-full" label="İngilizce Ad" v-model="stoklar.REFTEXT01" />
+                        <vs-input class="w-full" label="Ek Açıklama" v-model="stoklar.REFTEXT01" />
                       </div>
                     </div>
                   </div>
