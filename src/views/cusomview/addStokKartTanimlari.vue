@@ -302,12 +302,7 @@
                   radius
                   size="small"
                   color="warning"
-                  @click="
-                    () => {
-                      stokDuzenle(data);
-                      popupOpen = true;
-                    }
-                  "
+                  @click="stokDuzenle(data)"
                   type="filled"
                   icon-pack="feather"
                   icon="icon-settings"
@@ -355,7 +350,7 @@
     >
       <vs-card>
         <div class="vx-row">
-          <div class="vx-col w-full sm:w-1/6">
+          <div class="vx-col w-full sm:w-1/12">
             <vs-select
               class="w-full"
               :options="codetypelar"
@@ -372,8 +367,7 @@
               />
             </vs-select>
           </div>
-
-          <div class="vx-col w-full sm:w-1/6">
+          <div class="vx-col w-full sm:w-1/12">
             <vs-select
               class="w-full"
               autocomplete
@@ -389,7 +383,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full sm:w-1/6">
+          <div class="vx-col w-full sm:w-2/12">
             <vs-select
               class="w-full"
               autocomplete
@@ -405,7 +399,7 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full sm:w-1/6">
+          <div class="vx-col w-full sm:w-2/12">
             <vs-select
               autocomplete
               class="w-full"
@@ -420,12 +414,31 @@
               />
             </vs-select>
           </div>
-          <div class="vx-col w-full sm:w-1/6">
+          <div class="vx-col w-full sm:w-1/12">
             <vs-input
               class="w-full"
               label="Ortalama Gün"
               v-model="stoklar.ORT_GUN"
               type="number"
+            />
+          </div>
+
+          <div class="vx-col w-full sm:w-2/12">
+            <vs-button
+              color="black"
+              class="lg:w-full mt-6"
+              icon-pack="feather"
+              icon="icon-upload"
+              @click="imgSelect()"
+              >Resim Yükle
+            </vs-button>
+          </div>
+          <div class="vx-col w-full sm:w-3/12">
+            <img
+              class="ml-1"
+              :src="getImageUrl(stokEkstra.resim)"
+              style="max-height: 150px; max-width: 150px"
+              @error="setDefaultIcon"
             />
           </div>
         </div>
@@ -980,13 +993,13 @@
         <div class="vx-col sm:w-1/4">
           <vs-button
             color="success"
-            style="float right !important"
+            style="float: right !important"
             icon-pack="feather"
             icon="icon-plus"
             class="lg:w-full mt-6"
             @click="yeniStokekleKaydet()"
-            >Kaydet</vs-button
-          >
+            >Kaydet
+          </vs-button>
         </div>
       </div>
     </vs-popup>
@@ -1160,6 +1173,7 @@ export default {
       nerden: "",
       yeniStokEkleYetkisi: "HAYIR",
       stokEkstra: {
+        resim: "",
         en: 0,
         boy: 0,
         yukseklik: 0,
@@ -1186,6 +1200,64 @@ export default {
   },
 
   methods: {
+    async imgSelect() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/png";
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // PNG mi diye kontrol
+        if (file.type !== "image/png" && !file.name.endsWith(".png")) {
+          this.$message && this.$message.error
+            ? this.$message.error("Sadece PNG dosyası seçebilirsiniz.")
+            : alert("Sadece PNG dosyası seçebilirsiniz.");
+          return;
+        }
+        this.$vs.loading();
+
+        // Klasör ve dosya adı isteğe göre:
+        const folderPath = "UrunGorsel"; // ör: "ProductImages"
+
+        // FormData ile API'ye gönder
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("folderPath", folderPath);
+        formData.append("fileName", this.stoklar.KOD.trim());
+
+        try {
+          const response = await this.$http.post(
+            "v2/image/UploadImageOther",
+            formData,
+            {
+              headers: { "Content-Type": "multipart/form-data" },
+            }
+          );
+
+          // Başarılı yanıt
+          console.log("Yükleme başarılı:", response.data);
+
+          this.stokEkstra.resim = response.data.url + "?t=" + Date.now();
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Başarılı",
+            text: "Resim Başarılı Şekilde Güncellendi.",
+            color: "success",
+            position: "top-center",
+          });
+        } catch (err) {
+          // Hata
+          this.$vs.loading.close();
+          this.$message && this.$message.error
+            ? this.$message.error("Yükleme başarısız!")
+            : alert("Yükleme başarısız!");
+        }
+      };
+
+      input.click();
+    },
+
     async onOptionChanged(e) {
       const keysToTrack = [
         "columns",
@@ -1303,6 +1375,7 @@ export default {
         L2: "",
         L3: "",
         L4: "",
+        resim: "",
       };
     },
     popupAc(popupBaslik, popupTablo, popupEvrakNo, popupVeriler) {
@@ -1833,7 +1906,7 @@ export default {
 
     /* aksiyon içerisindeki düzenle butonu */
     async stokDuzenle(deger) {
-      // console.log(deger);
+      console.log(deger);
       this.nerden = "DUZENLE";
       this.stokKoduDisable = true;
       this.stoklar.ID = deger.data.ID;
@@ -1858,6 +1931,8 @@ export default {
       this.stokEkstra.guvenlikStogu = deger.data.GUVENLIKSTOKU;
       this.stokEkstra.minimumSipMiktari = deger.data.MINIMUMSIPMIKTARI;
       this.stokEkstra.kdv = deger.data.KDV;
+      this.stokEkstra.resim = deger.data.PICTURE;
+      console.log(this.stokEkstra.resim);
       // this.stokEkstra.L1 = deger.data.L1;
       // this.stokEkstra.L2 = deger.data.L2;
       // this.stokEkstra.L3 = deger.data.L3;
@@ -1875,6 +1950,8 @@ export default {
       this.getl2(deger.data.L2 !== "" ? deger.data.L2 : null);
       this.getl3(deger.data.L3 !== "" ? deger.data.L3 : null);
       this.getl4(deger.data.L4 !== "" ? deger.data.L4 : null);
+
+      this.popupOpen = true;
     },
     async stokSil() {
       var satir = this.silStok;
