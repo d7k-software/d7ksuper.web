@@ -179,11 +179,11 @@
             <DxHeaderFilter :visible="true" />
             <DxColumn data-field="id" caption="Id" align="center" :width="50" />
 
-            <DxColumn data-field="caption" caption="Sorgu Adı" :width="300" />
+            <DxColumn data-field="caption" caption="Sorgu Adı" :width="250" />
             <DxColumn
               data-field="queryKey"
               caption="Sorgu Anahtarı"
-              :width="300"
+              :width="250"
             />
             <DxColumn caption="Bağlı Modül" data-field="componentText" />
 
@@ -212,19 +212,7 @@
               caption="Firma"
               :width="120"
             />
-            <!-- <DxColumn
-              data-field="user.firstName"
-              cell-template="userName"
-              caption="Kullanıcı Adı"
-            />
-            <template #userName="{ data }">
-              <div>
-                <span v-if="data.data.user == null"> </span>
-                <span v-if="data.data.user != null">{{
-                  data.data.user.firstName + " " + data.data.user.lastName
-                }}</span>
-              </div>
-            </template>-->
+
             <DxColumn
               :width="150"
               data-field="user.email"
@@ -435,7 +423,7 @@
                   icon="icon-print"
                   icon-pack="feather"
                   class="w-full"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   @click="addFComKey"
                   size="small"
                   >F_Company</vs-button
@@ -447,7 +435,7 @@
                   icon="icon-print"
                   icon-pack="feather"
                   class="w-full"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   @click="addComKey"
                   size="small"
                   >Şirket</vs-button
@@ -461,7 +449,7 @@
                   class="w-full"
                   icon-pack="feather"
                   @click="addComYear"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >Şirket Yılı</vs-button
                 >
@@ -473,7 +461,7 @@
                   class="w-full"
                   icon-pack="feather"
                   @click="addCode"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >CCode</vs-button
                 >
@@ -485,7 +473,7 @@
                   class="w-full"
                   icon-pack="feather"
                   @click="addFCode"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >F_CCode</vs-button
                 >
@@ -497,7 +485,7 @@
                   class="w-full"
                   icon-pack="feather"
                   @click="addPeriod"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >Period</vs-button
                 >
@@ -509,7 +497,7 @@
                   icon="icon-print"
                   icon-pack="feather"
                   @click="addFPeriod"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >F_Period</vs-button
                 >
@@ -521,7 +509,7 @@
                   icon="icon-print"
                   icon-pack="feather"
                   @click="addOYear"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >O_Year</vs-button
                 >
@@ -533,10 +521,47 @@
                   icon="icon-print"
                   icon-pack="feather"
                   @click="addCName"
-                  style="padding: 10px"
+                  style="padding: 4px"
                   size="small"
                   >C_Name</vs-button
                 >
+              </div>
+
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addDownUrl"
+                  style="padding: 4px"
+                  size="small"
+                  >Media url
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addCustomerName"
+                  style="padding: 4px"
+                  size="small"
+                  >Customer
+                </vs-button>
+              </div>
+              <div class="vx-col w-full lg:w-1/12">
+                <vs-button
+                  color="warning"
+                  class="w-full"
+                  icon="icon-print"
+                  icon-pack="feather"
+                  @click="addFileType"
+                  style="padding: 4px"
+                  size="small"
+                  >FileType
+                </vs-button>
               </div>
             </div>
           </div>
@@ -1011,6 +1036,7 @@ export default {
       customers: [],
       querys: [],
       tempQuerys: [],
+      users: [],
       isShowType: false,
       isNavOpen: false,
       copyPopup: false,
@@ -1275,6 +1301,15 @@ export default {
     addCName() {
       this.requestQueryAdd.queryText += "{CompName}";
     },
+    addDownUrl() {
+      this.requestQueryAdd.queryText += "{Download_Link}";
+    },
+    addCustomerName() {
+      this.requestQueryAdd.queryText += "{Customer_Name}";
+    },
+    addFileType() {
+      this.requestQueryAdd.queryText += "{File_Type}";
+    },
     addFPeriod() {
       this.requestQueryAdd.queryText += "{F_Period}";
     },
@@ -1363,7 +1398,7 @@ export default {
 
       this.tempModules = this.modules;
       this.components = await services.get("Component/GetComponents", this);
-      console.log(this.components);
+      //console.log(this.components);
     },
     async getCustomers() {
       this.customers = await services.get("Customer/GetCustomers", this);

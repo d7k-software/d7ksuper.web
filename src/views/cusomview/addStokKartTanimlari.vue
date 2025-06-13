@@ -1203,18 +1203,27 @@ export default {
     async imgSelect() {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = "image/png";
+      input.accept = "image/png, .png, .jpg";
+
       input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
         // PNG mi diye kontrol
-        if (file.type !== "image/png" && !file.name.endsWith(".png")) {
+        if (
+          !(
+            file.type === "image/png" ||
+            file.type === "image/jpg" ||
+            file.name.toLowerCase().endsWith(".png") ||
+            file.name.toLowerCase().endsWith(".jpg")
+          )
+        ) {
           this.$message && this.$message.error
-            ? this.$message.error("Sadece PNG dosyası seçebilirsiniz.")
-            : alert("Sadece PNG dosyası seçebilirsiniz.");
+            ? this.$message.error("Sadece PNG veya JPG dosyası seçebilirsiniz.")
+            : alert("Sadece PNG veya JPG dosyası seçebilirsiniz.");
           return;
         }
+
         this.$vs.loading();
 
         // Klasör ve dosya adı isteğe göre:
