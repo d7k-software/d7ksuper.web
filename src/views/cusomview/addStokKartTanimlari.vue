@@ -135,6 +135,7 @@
             :width="160"
             :allow-editing="false"
           />
+
           <DxColumn
             v-if="!columns || columns.length === 0"
             data-field="REFTEXT01"
@@ -285,7 +286,15 @@
             :width="60"
             :allow-editing="false"
           />
-
+          <DxColumn
+            v-if="!columns || columns.length === 0"
+            data-field="STOK_MIKTAR"
+            caption="Stok Mik."
+            :width="130"
+            format="#,##0.###"
+            data-type="number"
+            :allow-editing="false"
+          />
           <DxColumn
             v-if="!columns || columns.length === 0"
             width="130px"
