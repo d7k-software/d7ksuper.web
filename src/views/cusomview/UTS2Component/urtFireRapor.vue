@@ -2,19 +2,549 @@
   <div>
     <div class="vx-row mt-2">
       <div class="vx-col w-full lg:w-1/12">
-        <vs-button
-          class="w-full"
-          color="warning"
-          size="small"
-          @click="$emit('some-event')"
-        >
+        <vs-button class="w-full" color="warning" @click="$emit('some-event')">
           Geri
         </vs-button>
       </div>
-      <div class="vx-col w-full lg:w-11/12"></div>
+      <div class="vx-col w-full lg:w-2/12"></div>
+      <div class="vx-col w-full lg:w-5/12"></div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button @click="clearData" color="danger" class="w-full">
+          Temizle
+        </vs-button>
+      </div>
+      <div class="vx-col w-full lg:w-2/12">
+        <vs-button @click="listele" color="success" class="w-full">
+          Listele
+        </vs-button>
+      </div>
     </div>
-    <div class="vx-row mt-2">
-      <div class="vx-col w-full"></div>
+
+    <div class="vx-row mt-4">
+      <div class="vx-col w-full">
+        <div class="vx-row mt-1">
+          <div class="vx-col w-full lg:w-10/12">
+            <div class="vx-row">
+              <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-3/12">
+                    <label style="color: red" class="mt-2"> Tezgah </label>
+                  </div>
+                  <div class="vx-col w-full lg:w-9/12">
+                    <v-select
+                      :filterable="false"
+                      :options="tezgahlar"
+                      v-model="selectedTezgah"
+                      :getOptionLabel="(tezgahlar) => tezgahlar.KOD"
+                      @search="searchTezgah"
+                    >
+                      <template slot="no-options">Tezgah ara..</template>
+                      <template slot="option" slot-scope="option">
+                        <div class="d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                      <template slot="selected-option" slot-scope="option">
+                        <div class="selected d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                    </v-select>
+                  </div>
+                </div>
+              </div>
+              <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-3/12">
+                    <label style="color: red" class="mt-2">
+                      Tezgah Grubu
+                    </label>
+                  </div>
+                  <div class="vx-col w-full lg:w-9/12">
+                    <v-select
+                      :filterable="false"
+                      :options="tezgahGrup"
+                      v-model="selectedGrup"
+                      :getOptionLabel="(tezgahGrup) => tezgahGrup.KOD"
+                      @search="searchGrup"
+                    >
+                      <template slot="no-options">Tezgah Grubu ara..</template>
+                      <template slot="option" slot-scope="option">
+                        <div class="d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                      <template slot="selected-option" slot-scope="option">
+                        <div class="selected d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                    </v-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row">
+              <div class="vx-col w-full">
+                <div class="vx-row mt-2">
+                  <div class="vx-col w-full lg:w-6/12">
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-3/12">
+                        <label style="color: red" class="mt-2"> Tarih 1 </label>
+                      </div>
+                      <div class="vx-col w-full lg:w-9/12">
+                        <DxDateBox
+                          :value="now"
+                          type="date"
+                          v-model="tarih1"
+                          style="width: 85% !important"
+                          :format="kriterDateFormat"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="vx-col w-full lg:w-6/12">
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-3/12">
+                        <label style="color: red" class="mt-2"> Tarih 2 </label>
+                      </div>
+                      <div class="vx-col w-full lg:w-9/12">
+                        <DxDateBox
+                          :value="now"
+                          type="date"
+                          v-model="tarih2"
+                          style="width: 85% !important"
+                          :format="kriterDateFormat"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-3/12">
+                    <label style="color: red" class="mt-2"> Operatör </label>
+                  </div>
+                  <div class="vx-col w-full lg:w-9/12">
+                    <v-select
+                      :filterable="false"
+                      :options="operatorler"
+                      v-model="selectedOperator"
+                      :getOptionLabel="(operatorler) => operatorler.KOD"
+                      @search="searchOperator"
+                    >
+                      <template slot="no-options">Operatör ara..</template>
+                      <template slot="option" slot-scope="option">
+                        <div class="d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                      <template slot="selected-option" slot-scope="option">
+                        <div class="selected d-center">
+                          {{ option["KOD"] }} - {{ option["AD"] }}
+                        </div>
+                      </template>
+                    </v-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-6/12">
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-3/12">
+                        <label style="color: red" class="mt-2">
+                          Vardiyalar
+                        </label>
+                      </div>
+                      <div class="vx-col w-full lg:w-9/12">
+                        <vs-select
+                          class="w-full"
+                          :options="vardiyalar"
+                          autocomplete
+                          v-model="selectedVardiya"
+                        >
+                          <vs-select-item
+                            :key="index"
+                            :value="item.KOD"
+                            :text="item.KOD + ' - ' + item.AD"
+                            v-for="(item, index) in vardiyalar"
+                          />
+                        </vs-select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="vx-col w-full lg:w-6/12">
+                    <div class="vx-row">
+                      <div class="vx-col w-full lg:w-3/12">
+                        <label style="color: red" class="mt-2"> Mps No </label>
+                      </div>
+                      <div class="vx-col w-full lg:w-9/12">
+                        <vs-input class="w-full" v-model="selectedMps" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vx-row mt-2">
+              <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-row">
+                  <div class="vx-col w-full lg:w-3/12">
+                    <label style="color: red" class="mt-2"> Kod </label>
+                  </div>
+                  <div class="vx-col w-full lg:w-9/12">
+                    <vs-input class="w-full" v-model="selectedKod" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vx-col w-full lg:w-2/12"></div>
+        </div>
+        <div class="vx-row mt-4">
+          <div class="vx-col w-full">
+            <b-tabs>
+              <b-tab title="Özet Rapor">
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <DxDataGrid
+                      :data-source="ozetSource"
+                      :show-borders="true"
+                      :remote-operations="false"
+                      :column-min-width="50"
+                      :show-row-lines="true"
+                      :word-wrap-enabled="false"
+                      :row-alternation-enabled="false"
+                      :allow-column-reordering="false"
+                      :allow-column-resizing="false"
+                      :column-auto-width="true"
+                      column-resizing-mode="widget"
+                      height="60vh"
+                    >
+                      <DxEditing
+                        :allow-updating="false"
+                        :allow-adding="false"
+                        mode="cell"
+                        :allow-deleting="false"
+                        :use-icons="true"
+                      />
+
+                      <DxPaging :enabled="false" />
+
+                      <DxExport
+                        :enabled="false"
+                        :allow-export-selected-data="false"
+                      />
+                      <DxColumnFixing :enabled="true" />
+                      <DxColumnChooser :enabled="false" />
+                      <DxGroupPanel :visible="false" />
+                      <DxHeaderFilter :visible="false" />
+                      <DxFilterRow :visible="false" />
+                      <DxFilterPanel :visible="false" />
+                      <DxGrouping :auto-expand-all="false" />
+                      <DxColumn
+                        :width="130"
+                        data-field="TARIH"
+                        caption="Tarih"
+                        alignment="left"
+                        data-type="date"
+                        format="dd/MM/yyyy"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="VARDIYA"
+                        caption="Vardiya"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="TEZGAH"
+                        caption="Tezgah"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="OPERATOR"
+                        caption="Operatör"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="120"
+                        data-field="KOD"
+                        caption="Kod"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="AD"
+                        caption="Ad"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="105"
+                        data-field="MIKTAR"
+                        caption="Sağlam Ürt"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="105"
+                        data-field="FIRE"
+                        caption="Fire Miktar"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="TOPURTMIK"
+                        caption="Üretim"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                    </DxDataGrid>
+                  </div>
+                </div>
+              </b-tab>
+              <b-tab title="Detay Rapor">
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <DxDataGrid
+                      :data-source="detaySource"
+                      :show-borders="true"
+                      :remote-operations="false"
+                      :column-min-width="50"
+                      :show-row-lines="true"
+                      :word-wrap-enabled="false"
+                      :row-alternation-enabled="false"
+                      :allow-column-reordering="false"
+                      :allow-column-resizing="false"
+                      :column-auto-width="true"
+                      column-resizing-mode="widget"
+                      height="60vh"
+                    >
+                      <DxEditing
+                        :allow-updating="false"
+                        :allow-adding="false"
+                        mode="cell"
+                        :allow-deleting="false"
+                        :use-icons="true"
+                      />
+
+                      <DxPaging :enabled="false" />
+
+                      <DxExport
+                        :enabled="false"
+                        :allow-export-selected-data="false"
+                      />
+                      <DxColumnFixing :enabled="true" />
+                      <DxColumnChooser :enabled="false" />
+                      <DxGroupPanel :visible="false" />
+                      <DxHeaderFilter :visible="false" />
+                      <DxFilterRow :visible="false" />
+                      <DxFilterPanel :visible="false" />
+                      <DxGrouping :auto-expand-all="false" />
+                      <DxColumn
+                        :width="130"
+                        data-field="TARIH"
+                        caption="Tarih"
+                        alignment="left"
+                        data-type="date"
+                        format="dd/MM/yyyy"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="VARDIYA"
+                        caption="Vardiya"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="TEZGAH"
+                        caption="Tezgah"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="OPERATOR"
+                        caption="Operatör"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="120"
+                        data-field="KOD"
+                        caption="Kod"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="AD"
+                        caption="Ad"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="105"
+                        data-field="MIKTAR"
+                        caption="Sağlam Ürt"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="105"
+                        data-field="FIRE"
+                        caption="Fire Miktar"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="TOPURTMIK"
+                        caption="Üretim"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                    </DxDataGrid>
+                  </div>
+                </div>
+              </b-tab>
+              <b-tab title="Fire Raporu">
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <DxDataGrid
+                      :data-source="fireSource"
+                      :show-borders="true"
+                      :remote-operations="false"
+                      :column-min-width="50"
+                      :show-row-lines="true"
+                      :word-wrap-enabled="false"
+                      :row-alternation-enabled="false"
+                      :allow-column-reordering="false"
+                      :allow-column-resizing="false"
+                      :column-auto-width="true"
+                      column-resizing-mode="widget"
+                      height="60vh"
+                    >
+                      <DxEditing
+                        :allow-updating="false"
+                        :allow-adding="false"
+                        mode="cell"
+                        :allow-deleting="false"
+                        :use-icons="true"
+                      />
+
+                      <DxPaging :enabled="false" />
+
+                      <DxExport
+                        :enabled="false"
+                        :allow-export-selected-data="false"
+                      />
+                      <DxColumnFixing :enabled="true" />
+                      <DxColumnChooser :enabled="false" />
+                      <DxGroupPanel :visible="false" />
+                      <DxHeaderFilter :visible="false" />
+                      <DxFilterRow :visible="false" />
+                      <DxFilterPanel :visible="false" />
+                      <DxGrouping :auto-expand-all="false" />
+                      <DxColumn
+                        :width="130"
+                        data-field="TARIH"
+                        caption="Tarih"
+                        alignment="left"
+                        data-type="date"
+                        format="dd/MM/yyyy"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="VARDIYA"
+                        caption="Vardiya"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="TEZGAH"
+                        caption="Tezgah"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="105"
+                        data-field="OPERATOR"
+                        caption="Operatör"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        :width="120"
+                        data-field="KOD"
+                        caption="Kod"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="AD"
+                        caption="Ad"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="ASAMA"
+                        caption="Aşama"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="HATAKOD"
+                        caption="Hata Kodu"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                      <DxColumn
+                        data-field="HATAAD"
+                        caption="Hata Adı"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+
+                      <DxColumn
+                        :width="105"
+                        data-field="FIREMIK"
+                        caption="Fire Miktar"
+                        data-type="number"
+                        :allow-editing="false"
+                        :visible="true"
+                      />
+                    </DxDataGrid>
+                  </div>
+                </div>
+              </b-tab>
+            </b-tabs>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -56,15 +586,12 @@ import DxButton from "devextreme-vue/button";
 import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
-
+import vSelect from "vue-select";
+import DxDateBox from "devextreme-vue/date-box";
 export default {
-  props: {
-    rapor: {
-      type: Object,
-      required: true,
-    },
-  },
   components: {
+    DxDateBox,
+    vSelect,
     BTabs,
     BTab,
     DxDataGrid,
@@ -103,19 +630,297 @@ export default {
   },
   data() {
     return {
-      dataSource: new DataSource({
+      ozetSource: new DataSource({
         store: new ArrayStore({
           data: null,
-          key: "ID",
+        }),
+      }),
+      detaySource: new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      }),
+      fireSource: new DataSource({
+        store: new ArrayStore({
+          data: null,
         }),
       }),
       pageSizes: [50, 100, 200, 500],
+      tezgahlar: [],
+      selectedTezgah: null,
+      loadingTezgah: false, // ← loading durumu
+      tezgahGrup: [],
+      selectedGrup: null,
+      operatorler: [],
+      selectedOperator: null,
+      vardiyalar: [],
+      selectedVardiya: null,
+      mpsler: [],
+      selectedMps: null,
+      kodlar: [],
+      selectedKod: null,
+      now: null,
+      tarih1: null,
+      tarih2: null,
+      kriterDateFormat: { year: "4-digit", month: "narrow", day: "2-digit" },
     };
   },
 
   created() {
-    console.log("Geldi", this.rapor);
+    this.vardiyalariGetir();
   },
-  methods: {},
+  methods: {
+    clearData() {
+      this.ozetSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      this.tezgahlar = [];
+      this.selectedTezgah = null;
+      this.tezgahGrup = [];
+      this.selectedGrup = null;
+      this.operatorler = [];
+      this.selectedOperator = null;
+      this.vardiyalar = [];
+      this.selectedVardiya = null;
+      this.mpsler = [];
+      this.selectedMps = null;
+      this.kodlar = [];
+      this.selectedKod = null;
+      // Fire Tarafı
+      this.fireSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+    },
+    async listele() {
+      this.$vs.loading();
+      const kriterler1 = {
+        metin1:
+          this.selectedTezgah && this.selectedTezgah.KOD
+            ? this.selectedTezgah.KOD
+            : "",
+        metin2:
+          this.selectedGrup && this.selectedGrup.KOD
+            ? this.selectedGrup.KOD
+            : "",
+        metin3: this.selectedVardiya || "",
+        metin4: this.tarih1 ? moment(this.tarih1).format("YYYY/MM/DD") : "",
+        metin5: this.tarih2 ? moment(this.tarih2).format("YYYY/MM/DD") : "",
+        metin6: this.selectedMps || "",
+        metin7:
+          this.selectedOperator && this.selectedOperator.KOD
+            ? this.selectedOperator.KOD
+            : "",
+        metin8: this.selectedKod || "",
+        queryKey: "Uts2UrtDetayRapor",
+      };
+      await this.detayRapor(kriterler1);
+      const kriterler2 = {
+        metin1:
+          this.selectedTezgah && this.selectedTezgah.KOD
+            ? this.selectedTezgah.KOD
+            : "",
+        metin2:
+          this.selectedGrup && this.selectedGrup.KOD
+            ? this.selectedGrup.KOD
+            : "",
+        metin3: this.selectedVardiya || "",
+        metin4: this.tarih1 ? moment(this.tarih1).format("YYYY/MM/DD") : "",
+        metin5: this.tarih2 ? moment(this.tarih2).format("YYYY/MM/DD") : "",
+        metin6: this.selectedMps || "",
+        metin7:
+          this.selectedOperator && this.selectedOperator.KOD
+            ? this.selectedOperator.KOD
+            : "",
+        metin8: this.selectedKod || "",
+        queryKey: "Uts2UrtOzetRapor",
+      };
+      await this.ozetRapor(kriterler2);
+      const kriterler3 = {
+        metin1:
+          this.selectedTezgah && this.selectedTezgah.KOD
+            ? this.selectedTezgah.KOD
+            : "",
+        metin2:
+          this.selectedGrup && this.selectedGrup.KOD
+            ? this.selectedGrup.KOD
+            : "",
+        metin3: this.selectedVardiya || "",
+        metin4: this.tarih1 ? moment(this.tarih1).format("YYYY/MM/DD") : "",
+        metin5: this.tarih2 ? moment(this.tarih2).format("YYYY/MM/DD") : "",
+        metin6: this.selectedMps || "",
+        metin7:
+          this.selectedOperator && this.selectedOperator.KOD
+            ? this.selectedOperator.KOD
+            : "",
+        metin8: this.selectedKod || "",
+        queryKey: "Uts2FireRapor",
+      };
+      await this.fireRapor(kriterler3);
+    },
+    async detayRapor(kriterler1) {
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.detaySource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
+            });
+            this.detaySource.reload();
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async ozetRapor(kriterler2) {
+      this.ozetSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler2)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.ozetSource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
+            });
+            this.ozetSource.reload();
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    async fireRapor(kriterler3) {
+      this.fireSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      await this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", kriterler3)
+        .then((response) => {
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            this.fireSource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
+            });
+            this.fireSource.reload();
+            this.$vs.loading.close();
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data.Message,
+            color: "red",
+            position: "top-center",
+          });
+        });
+    },
+    //
+    searchTezgah(search, loading) {
+      if (search.length >= 3) {
+        loading(true);
+        this.tezgahSearch(loading, search, this);
+      }
+    },
+    tezgahSearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2TezgahList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.tezgahlar = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    searchGrup(search, loading) {
+      if (search.length >= 3) {
+        loading(true);
+        this.grupSearch(loading, search, this);
+      }
+    },
+    grupSearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2TezgahGrupList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.tezgahGrup = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    searchOperator(search, loading) {
+      if (search.length >= 3) {
+        loading(true);
+        this.operatorSearch(loading, search, this);
+      }
+    },
+    operatorSearch(loading, search, vm) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2OprtList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          vm.operatorler = JSON.parse(res.data.data.dataJson);
+          loading(false);
+        });
+    },
+    async vardiyalariGetir() {
+      this.kriterler1 = {
+        queryKey: "Uts2VardiyaList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.vardiyalar = JSON.parse(res.data.data.dataJson);
+        });
+    },
+  },
 };
 </script>

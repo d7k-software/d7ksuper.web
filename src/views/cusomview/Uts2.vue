@@ -1178,10 +1178,10 @@
         </div>
       </b-tab>
 
-      <b-tab title="Ürt/Fire Rapor" title-link-class="disabled-tab">
-        <div class="vx-row mt-3" v-if="raporModel">
+      <b-tab title="Ürt/Fire Rapor">
+        <div class="vx-row mt-3">
           <div class="vx-col w-full">
-            <rapor-Screen :rapor="raporModel" @some-event="backButton" />
+            <rapor-Screen @some-event="backButton" />
           </div>
         </div>
       </b-tab>
@@ -1313,7 +1313,6 @@ export default {
         VRDID: 0,
       },
       //
-      raporModel: null,
       activeTabIndex: 0,
       //
       allJobBarcode: "",
@@ -2250,21 +2249,9 @@ export default {
     },
     //
     async uretimFireRapor() {
-      if (this.requestModel.TEZGAHKOD == "") {
-        this.$vs.notify({
-          title: "Hata",
-          text: "Tezgah Bilgisi Boş Olamaz..!",
-          color: "danger",
-          position: "top-center",
-        });
-        return;
-      }
-      this.raporModel = this.requestModel;
-      console.log(this.raporModel);
       this.activeTabIndex = 1;
     },
     async backButton() {
-      this.raporModel = null;
       this.activeTabIndex = 0;
     },
     // VARDIYA BASLANGIC
@@ -3496,10 +3483,4 @@ export default {
 };
 </script>
 
-<style>
-.disabled-tab {
-  pointer-events: none !important;
-
-  cursor: not-allowed;
-}
-</style>
+<style></style>
