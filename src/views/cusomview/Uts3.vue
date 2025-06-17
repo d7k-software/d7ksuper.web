@@ -1692,7 +1692,6 @@ export default {
 
     this.lastInteractionTime = Date.now();
     this.startTimer();
-    console.log("Zaman Takibi Açıldı..!");
   },
   methods: {
     async tezgahDegistirYetki() {
@@ -2249,6 +2248,7 @@ export default {
           });
           return;
         }
+
         if (this.EVRAK.OPERATOR == "") {
           this.$vs.dialog({
             title: "Hata",
@@ -2427,6 +2427,44 @@ export default {
         });
         return;
       }
+
+      // Burada yeni kontrol vardiyanın devam edip etmediği...
+      var vardiyaDurum = await this.vardiyaGuncelmi(
+        this.EVRAK.TEZGAH,
+        this.EVRAK.VRDDEVAM
+      );
+      if (vardiyaDurum == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Ekran Güncel Değil..",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      } else {
+        if (vardiyaDurum.length > 0) {
+          if (vardiyaDurum[0].SONUC == "1") {
+            //devam
+          } else {
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata..",
+              text: vardiyaDurum[0].ACIKLAMA,
+              acceptText: "Tamam",
+            });
+            return;
+          }
+        } else {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "Ekran Güncel Değil..",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+      //
       if (this.EVRAK.OPERATOR == "" || this.EVRAK.OPERATOR == null) {
         this.$vs.notify({
           title: "Uyarı..",
@@ -2445,6 +2483,7 @@ export default {
         });
         return;
       }
+
       // Eğer operator boş değilse diğer operatorleri kontrol altına alacağım...
       var degerler = {
         ANA_OPRT: 0,
@@ -4795,6 +4834,20 @@ export default {
         metin2: mps,
         metin3: rowType,
         queryKey: "Uts3EkranGuncelmiKontrol",
+      };
+      var response = await this.$http.post(
+        "v1/Dynamic/GetQueryReplaceData",
+        this.kriterler1
+      );
+      var sorguSonucu = JSON.parse(response.data.data.dataJson);
+
+      return sorguSonucu;
+    },
+    async vardiyaGuncelmi(tezgah, vardiya) {
+      this.kriterler1 = {
+        metin1: tezgah,
+        metin2: vardiya,
+        queryKey: "Uts3EkranVrdDevamKontrol",
       };
       var response = await this.$http.post(
         "v1/Dynamic/GetQueryReplaceData",
