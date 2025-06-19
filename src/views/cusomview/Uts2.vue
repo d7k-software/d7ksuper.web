@@ -524,6 +524,18 @@
                     </vs-button>
                   </div>
                 </div>
+                <div class="vx-row mt-6">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      style="height: 80px"
+                      color="dark"
+                      class="w-full"
+                      @click="kalitePage()"
+                    >
+                      Kalite
+                    </vs-button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1185,6 +1197,13 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Kalite Planı">
+        <div class="vx-row mt-3">
+          <div class="vx-col w-full">
+            <kalite-Plan @some-event="backButton" />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
   </div>
 </template>
@@ -1227,8 +1246,10 @@ import { DxItem } from "devextreme-vue/form";
 import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import raporScreen from "./UTS2Component/urtFireRapor.vue";
+import kalitePlan from "./UTS2Component/kalitePlani.vue";
 export default {
   components: {
+    kalitePlan,
     raporScreen,
     BTabs,
     BTab,
@@ -1387,6 +1408,11 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    //
+    async kalitePage() {
+      // kalite sayfasına gitme
+      this.activeTabIndex = 2;
+    },
     // İş Emri Seçme
     async getJobs() {
       if (this.requestModel.TEZGAHKOD == "") {
