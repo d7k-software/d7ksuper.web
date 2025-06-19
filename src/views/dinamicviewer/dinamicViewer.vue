@@ -1031,6 +1031,10 @@
       v-if="type == 0 && comp.key == 'VakumIsEmriOlusturma'"
       :comp="comp"
     />
+    <cari-hesap-fisi
+      v-if="type == 0 && comp.key == 'CariHesapFisi'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1176,6 +1180,10 @@ export default {
     "vakum-is-emri": () =>
       import(
         /*webpackChunkName:"VakumIsEmriOlusturma"*/ "../cusomview/VakumIsEmriOlusturma.vue"
+      ),
+    "cari-hesap-fisi": () =>
+      import(
+        /*webpackChunkName:"CariHesapFisi"*/ "../cusomview/CariHesapFisi.vue"
       ),
 
     "montaj-urt-sis": () =>
