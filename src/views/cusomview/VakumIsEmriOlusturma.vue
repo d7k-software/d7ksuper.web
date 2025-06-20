@@ -137,7 +137,6 @@
                       >
                         <a
                           href="#"
-                          :disabled="selectedPlaka"
                           @click="plakaCikis"
                           class="flex items-center text-sm"
                           style="padding-bottom: 2.5px"
@@ -151,7 +150,6 @@
                     </template>
                     <vs-input
                       placeholder=""
-                      :disabled="selectedPlaka"
                       v-model="plakaSearch"
                       class="w-full"
                       size="small"
@@ -197,6 +195,16 @@
                           v-if="selectedPlaka != undefined"
                         >
                           {{ selectedPlaka.AD }}
+                        </h6>
+                      </div>
+                    </div>
+                    <div class="vx-row mt-1">
+                      <div class="vx-col w-full">
+                        <h6
+                          style="color: red"
+                          v-if="selectedPlaka != undefined"
+                        >
+                          Ağırlık: {{ selectedPlaka.AGIRLIK }}
                         </h6>
                       </div>
                     </div>
@@ -266,6 +274,15 @@
             ></DxColumn>
             <DxColumn
               :width="120"
+              data-field="AGIRLIK"
+              caption="Ağırlık"
+              alignment="right"
+              format="#,##0.###"
+              data-type="number"
+              :allow-editing="true"
+            ></DxColumn>
+            <DxColumn
+              :width="120"
               :fixed="true"
               caption="İşlemler"
               fixedPosition="right"
@@ -294,26 +311,19 @@
               <label style="color: red" class="mt-1"> Tezgah Seç </label>
             </div>
             <div class="vx-col w-full lg:w-9/12">
-              <v-select
-                label="AD"
-                :filterable="false"
-                :options="tezgahlar"
+              <vs-select
+                style="padding: 0px; margin: 0px; z-index: 1000 !important"
+                autocomplete
+                class="w-full"
                 v-model="selectedTezgah"
-                :getOptionLabel="(tezgahlar) => tezgahlar.AD"
-                @search="tezgahOnSearch"
               >
-                <template slot="no-options">Tezgah ara..</template>
-                <template slot="option" slot-scope="option">
-                  <div class="d-center">
-                    {{ option["KOD"] }} - {{ option["AD"] }}
-                  </div>
-                </template>
-                <template slot="selected-option" slot-scope="option">
-                  <div class="selected d-center">
-                    {{ option["KOD"] }} - {{ option["AD"] }}
-                  </div>
-                </template>
-              </v-select>
+                <vs-select-item
+                  :key="index"
+                  :value="item.KOD"
+                  :text="item.KOD + ' - ' + item.AD"
+                  v-for="(item, index) in tezgahlar"
+                />
+              </vs-select>
             </div>
           </div>
           <div class="vx-row mt-3">
@@ -418,6 +428,13 @@
               :allow-editing="false"
               :visible="true"
             />
+            <DxColumn
+              :width="100"
+              data-field="AGIRLIK"
+              caption="Ağırlık"
+              alignment="right"
+              cssClass="ColumnsColor"
+            ></DxColumn>
 
             <DxColumn
               :width="120"
@@ -514,6 +531,13 @@
               :allow-editing="false"
               :visible="true"
             />
+            <DxColumn
+              :width="100"
+              data-field="AGIRLIK"
+              caption="Ağırlık"
+              alignment="right"
+              cssClass="ColumnsColor"
+            ></DxColumn>
 
             <DxColumn
               :width="120"
@@ -650,13 +674,77 @@ export default {
       selectedTezgah: null,
     };
   },
-  created() {},
+  created() {
+    this.tezgahSearch();
+  },
   methods: {
+    // Sadece insert kaldı...
     async createJob() {
       var satirlar = this.dataSource.store()._array;
+      let toplamAgirlik = 0;
+      let plakaAgirligi = 0;
+      // Ürünlerin toplam ağırlığını hesapla
+      for (let i = 0; i < satirlar.length; i++) {
+        const satir = satirlar[i];
+        toplamAgirlik += (satir.MIKTAR || 0) * (satir.AGIRLIK || 0);
+      }
+      // Eğer plaka kodu "YM 01" ile başlıyorsa kontrol et
+      if (
+        this.selectedPlaka.KOD &&
+        this.selectedPlaka.KOD.startsWith("YM 01")
+      ) {
+        plakaAgirligi = parseFloat(this.selectedPlaka.AGIRLIK);
+
+        if (toplamAgirlik > plakaAgirligi) {
+          this.$vs.notify({
+            title: "Ağırlık Hatası",
+            text: "Toplam ürün ağırlığı, plaka ağırlığını geçemez.",
+            color: "danger",
+            position: "top-center",
+          });
+          return;
+        }
+      }
+      if (satirlar.length == 0) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Liste boş olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.vakumBaski == 0 || this.vakumBaski == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Baskı sayısı boş olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.selectedPlaka == 0 || this.selectedPlaka == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Plaka seçim boş olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
+      if (this.selectedTezgah == "" || this.selectedTezgah == null) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Tezgah seçim boş olamaz..!",
+          color: "danger",
+          position: "top-center",
+        });
+        return;
+      }
       console.log(satirlar);
       console.log(this.selectedPlaka);
       console.log(this.plakaM2);
+      console.log(this.selectedTezgah);
     },
 
     //
@@ -893,6 +981,7 @@ export default {
         KOD: this.selectedVakum.KOD,
         AD: this.selectedVakum.AD,
         MIKTAR: this.miktar,
+        AGIRLIK: this.selectedVakum.AGIRLIK,
       };
       this.dataSource
         .store()
@@ -910,6 +999,8 @@ export default {
       this.selectedVakum = null;
       this.selectedPlaka = null;
       this.miktar = 0;
+      this.vakumBaski = 0;
+      this.plakaM2 = 0;
       this.dataSource = new DataSource({
         store: new ArrayStore({
           data: null,
@@ -917,23 +1008,14 @@ export default {
       });
     },
 
-    tezgahOnSearch(search, loading) {
-      if (search.length >= 3) {
-        loading(true);
-        search = search.toUpperCase();
-        this.tezgahSearch(loading, search);
-      }
-    },
-    tezgahSearch(loading, search, vm) {
+    async tezgahSearch() {
       this.kriterler1 = {
-        metin1: search,
         queryKey: "VakumIsemriTezgahList",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
           this.tezgahlar = JSON.parse(res.data.data.dataJson);
-          loading(false);
         });
     },
   },

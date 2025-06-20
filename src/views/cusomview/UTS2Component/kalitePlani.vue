@@ -6,9 +6,9 @@
         <b-tab title="Kontrol Planı">
           <!-- ÜST FORM -->
           <div class="vx-row mb-4">
-            <div class="vx-col w-full lg:w-5/12">
+            <div class="vx-col w-full lg:w-7/12">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-col w-full lg:w-7/12">
                   <small>Kontrol Türü</small>
                   <vs-select
                     class="w-full"
@@ -24,30 +24,42 @@
                     />
                   </vs-select>
                 </div>
-                <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-col w-full lg:w-5/12">
                   <div class="mt-6 pt-2">
                     <h5>Föy No: {{ form.foyNo }}</h5>
                   </div>
                 </div>
               </div>
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-col w-full lg:w-7/12">
                   <small>Kontrol Eden</small>
-                  <vs-select
+
+                  <v-select
                     class="w-full"
-                    autocomplete
-                    v-model="form.kontrolEden"
+                    label="KOD"
+                    :filterable="false"
                     :options="kontrolEdenler"
+                    v-model="form.kontrolEden"
+                    :reduce="(item) => item.KOD"
+                    :getOptionLabel="(kontrolEdenler) => kontrolEdenler.KOD"
+                    @search="onSearch"
                   >
-                    <vs-select-item
-                      :key="index"
-                      :value="item.KOD"
-                      :text="item.KOD"
-                      v-for="(item, index) in kontrolEdenler"
-                    />
-                  </vs-select>
+                    <template slot="no-options">Ara..</template>
+
+                    <template slot="option" slot-scope="option">
+                      <div class="d-center">
+                        {{ option.KOD }} - {{ option.AD }}
+                      </div>
+                    </template>
+
+                    <template slot="selected-option" slot-scope="option">
+                      <div class="selected d-center">
+                        {{ option.KOD }} - {{ option.AD }}
+                      </div>
+                    </template>
+                  </v-select>
                 </div>
-                <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-col w-full lg:w-5/12">
                   <small>Şifre</small>
                   <vs-input class="w-full" v-model="form.sifre" size="small" />
                 </div>
@@ -57,7 +69,19 @@
               <div class="vx-row">
                 <div class="vx-col w-full">
                   <small>Kod</small>
-                  <v-select :options="kodlar" v-model="form.kod" dense />
+                  <vs-select
+                    class="w-full"
+                    autocomplete
+                    v-model="form.kod"
+                    :options="kodlar"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in kodlar"
+                    />
+                  </vs-select>
                 </div>
               </div>
               <div class="vx-row">
@@ -71,13 +95,16 @@
                 </div>
               </div>
             </div>
-
-            <div class="vx-col w-full lg:w-4/12">
+            <div class="vx-col w-full lg:w-2/12">
               <div class="vx-row mt-6">
-                <div class="vx-col w-full lg:w-6/12">
+                <div class="vx-col w-full">
                   <div class="vx-row mt-2">
                     <div class="vx-col w-full">
-                      <vs-button color="primary" class="mb-2 w-full">
+                      <vs-button
+                        color="primary"
+                        class="mb-2 w-full"
+                        @click="kaydet()"
+                      >
                         Kaydet
                       </vs-button>
                     </div>
@@ -86,15 +113,6 @@
                     <div class="vx-col w-full">
                       <vs-button color="danger" class="w-full">
                         Kontrol Plan Aç
-                      </vs-button>
-                    </div>
-                  </div>
-                </div>
-                <div class="vx-col w-full lg:w-6/12">
-                  <div class="vx-row mt-2">
-                    <div class="vx-col w-full">
-                      <vs-button color="warning" class="mb-2 w-full">
-                        Rapor
                       </vs-button>
                     </div>
                   </div>
@@ -109,22 +127,47 @@
               <DxDataGrid
                 :data-source="dataSource"
                 :show-borders="true"
-                :column-auto-width="true"
-                height="60vh"
+                :remote-operations="false"
+                column-resizing-mode="widget"
+                :column-min-width="100"
+                :row-alternation-enabled="false"
+                :allow-column-reordering="true"
+                :allow-column-resizing="true"
+                :word-wrap-enabled="true"
+                :show-row-lines="true"
+                height="62vh"
               >
-                <DxColumn data-field="KOD" caption="Kod" width="100" />
-                <DxColumn data-field="OZEL_ACIKLAMA" caption="Özel Açıklama" />
-                <DxColumn data-field="OLCU_ALETI" caption="Ölçü Aleti" />
-                <DxColumn data-field="KARAKTERISTIK" caption="Karakteristik" />
-                <DxColumn
-                  data-field="BEKLENEN_DEGER"
-                  caption="Beklenen Değer"
-                />
-                <DxColumn data-field="OLCUM_SONUCU" caption="Ölçüm Sonucu" />
-                <DxColumn data-field="OK_NOK" caption="OK/NOK" />
-                <DxColumn data-field="SAPMA" caption="Sapma" />
-                <DxColumn data-field="SONUC" caption="Sonuç" />
-                <DxColumn data-field="ACIKLAMA" caption="Açıklama" />
+                <DxColumn data-field="VARCODE" caption="Kod" width="100" />
+                <DxColumn data-field="VARASPNAME" caption="Özel Açıklama" />
+                <DxColumn data-field="OLCUALET" caption="Ölçü Aleti" />
+                <DxColumn data-field="KTS" caption="Karakteristik" />
+                <DxColumn caption="Beklenen Değer" cell-template="chTemplate" />
+                <template #chTemplate="{ data }">
+                  <div class="vx-row">
+                    <div
+                      class="vx-col w-full"
+                      v-if="
+                        data.data.TOLERANS_N != 0 || data.data.TOLERANS_P != 0
+                      "
+                    >
+                      <p>
+                        {{ data.data.NORMALTEXT1 }} ( -
+                        {{ data.data.TOLERANS_N }} / +
+                        {{ data.data.TOLERANS_P }} ) {{ data.data.BIRIM }}
+                      </p>
+                    </div>
+                    <div class="vx-col w-full" v-else>
+                      <p>{{ data.data.NORMALTEXT1 }}</p>
+                    </div>
+                  </div>
+                </template>
+                <DxColumn data-field="OLCUSTR" caption="Ölçüm Sonucu" />
+                <DxColumn data-field="ISM" caption="OK/NOK" />
+                <DxColumn data-field="TOLERANS_N" caption="Sapma -" />
+                <DxColumn data-field="TOLERANS_P" caption="Sapma +" />
+                <DxColumn data-field="ILKAYAR" caption="Sonuç" />
+                <DxColumn data-field="ACK" caption="Açıklama" />
+
                 <DxEditing
                   :allow-updating="false"
                   :allow-adding="false"
@@ -184,6 +227,16 @@ import ArrayStore from "devextreme/data/array_store";
 import vSelect from "vue-select";
 import DxDateBox from "devextreme-vue/date-box";
 export default {
+  props: {
+    makine: {
+      type: Object,
+      required: true,
+    },
+    mps: {
+      type: Object,
+      required: true,
+    },
+  },
   components: {
     DxDateBox,
     vSelect,
@@ -235,7 +288,7 @@ export default {
         kontrolTuru: null,
         kontrolEden: null,
         sifre: "",
-        foyNo: 14,
+        foyNo: "",
         kod: "",
         aciklama: "",
       },
@@ -246,10 +299,85 @@ export default {
   },
   created() {
     this.kontrolTurleriGetir();
-    this.kodTurleri();
+    this.kodlariGetir();
+    this.getFoyNo();
+    console.log(this.makine);
+    console.log(this.mps);
+  },
+  computed: {
+    takipEdilecekAlanlar() {
+      return [
+        this.makine.TEZGAHKOD,
+        this.form.kontrolTuru,
+        this.form.kontrolEden,
+      ].join("|"); // tüm değerleri tek string haline getir
+    },
+  },
+  watch: {
+    takipEdilecekAlanlar() {
+      this.tetikleMethod(); // herhangi biri değiştiğinde bu çalışır
+    },
   },
   methods: {
-    //Uts2OprtList bu sayfada kullanılacak mıs
+    tetikleMethod() {
+      console.log("Alanlardan biri değişti veya doldu.");
+      this.kriterler1 = {
+        metin1: this.makine.TEZGAHKOD,
+        metin2: this.form.foyNo,
+        metin3: this.form.kontrolTuru,
+        metin4: this.form.kontrolEden,
+        queryKey: "Uts2KltKontrolPlanGetir",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          console.log(satirlar);
+          this.dataSource = new DataSource({
+            store: new ArrayStore({
+              data: satirlar,
+            }),
+          });
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    //Uts2KltGetFoyNo
+    async getFoyNo() {
+      this.kriterler1 = {
+        metin1: this.makine.TEZGAHKOD,
+        metin2: this.mps.EVRAKNO,
+        queryKey: "Uts2KltGetFoyNo",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          console.log(satirlar);
+          if (satirlar.length > 0) {
+            this.form.foyNo = satirlar[0].KaliteKontrolNo;
+          }
+          this.$vs.loading.close();
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
+    //
     async kontrolTurleriGetir() {
       this.kriterler1 = {
         queryKey: "Uts2KltKntTurList",
@@ -260,15 +388,42 @@ export default {
           this.kontrolTurleri = JSON.parse(res.data.data.dataJson);
         });
     },
-    async kodTurleri() {
+    async kodlariGetir() {
       this.kriterler1 = {
+        metin1: this.mps.EVRAKNO,
         queryKey: "Uts2KltKodList",
       };
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((res) => {
-          this.kontrolEdenler = JSON.parse(res.data.data.dataJson);
+          this.kodlar = JSON.parse(res.data.data.dataJson);
         });
+    },
+    onSearch(search, loading) {
+      if (search.length >= 4) {
+        loading(true);
+        this.search(loading, search);
+      }
+    },
+    search(loading, search) {
+      this.kriterler1 = {
+        metin1: search,
+        queryKey: "Uts2OprtList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.kontrolEdenler = JSON.parse(res.data.data.dataJson);
+
+          loading(false);
+        });
+    },
+    async kaydet() {
+      console.log(this.mps.EVRAKNO);
+      console.log(this.makine.TEZGAHKOD);
+      console.log(this.form.kontrolTuru);
+      console.log(this.form.kontrolEden);
+      console.log(this.form.foyNo);
     },
   },
 };

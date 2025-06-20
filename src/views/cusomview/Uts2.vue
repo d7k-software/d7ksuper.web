@@ -1197,10 +1197,14 @@
           </div>
         </div>
       </b-tab>
-      <b-tab title="Kalite Planı">
-        <div class="vx-row mt-3">
+      <b-tab title="Kalite Planı" title-link-class="disabled-tab">
+        <div class="vx-row mt-3" v-if="kaliteModel">
           <div class="vx-col w-full">
-            <kalite-Plan @some-event="backButton" />
+            <kalite-Plan
+              @some-event="backButton"
+              :makine="kaliteModel"
+              :mps="kaliteMPS"
+            />
           </div>
         </div>
       </b-tab>
@@ -1401,6 +1405,9 @@ export default {
         ID: "",
       },
       form2Miktar: 0,
+      //Kalite Ekranı
+      kaliteModel: null,
+      kaliteMPS: null,
     };
   },
   created() {
@@ -1411,7 +1418,35 @@ export default {
     //
     async kalitePage() {
       // kalite sayfasına gitme
-      this.activeTabIndex = 2;
+      if (
+        this.requestModel.DURUM == "OS" ||
+        this.requestModel.DURUM == "VS" ||
+        this.requestModel.DURUM == null ||
+        this.requestModel.DURUM == ""
+      ) {
+        this.$vs.notify({
+          title: "Uyarı",
+          text: "Makine Çalışır Durumda Değil..!",
+          color: "warning",
+          position: "top-center",
+        });
+        return;
+      } else {
+        var satirlar = this.dataSource.store()._array;
+        if (satirlar.length == 0) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "MPS Bulunamadı...!",
+            color: "warning",
+            position: "top-center",
+          });
+          return;
+        } else {
+          this.kaliteMPS = satirlar[0];
+          this.kaliteModel = this.requestModel;
+          this.activeTabIndex = 2;
+        }
+      }
     },
     // İş Emri Seçme
     async getJobs() {
@@ -3509,4 +3544,10 @@ export default {
 };
 </script>
 
-<style></style>
+<style>
+.disabled-tab {
+  pointer-events: none !important;
+
+  cursor: not-allowed;
+}
+</style>
