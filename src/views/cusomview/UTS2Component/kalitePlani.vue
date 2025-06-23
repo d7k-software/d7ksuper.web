@@ -137,18 +137,34 @@
                 :show-row-lines="true"
                 height="62vh"
               >
-                <DxColumn data-field="VARCODE" caption="Kod" width="100" />
-                <DxColumn data-field="VARASPNAME" caption="Özel Açıklama" />
-                <DxColumn data-field="OLCUALET" caption="Ölçü Aleti" />
-                <DxColumn data-field="KTS" caption="Karakteristik" />
+                <DxColumn
+                  :allow-editing="false"
+                  data-field="VARCODE"
+                  caption="Kod"
+                  :width="120"
+                />
+                <DxColumn
+                  :allow-editing="false"
+                  data-field="VARASPNAME"
+                  caption="Özel Açıklama"
+                />
+                <DxColumn
+                  :allow-editing="false"
+                  data-field="OLCUALET"
+                  caption="Ölçü Aleti"
+                />
+                <DxColumn
+                  :width="100"
+                  :allow-editing="false"
+                  data-field="KTS"
+                  caption="Karakteristik"
+                />
                 <DxColumn caption="Beklenen Değer" cell-template="chTemplate" />
                 <template #chTemplate="{ data }">
                   <div class="vx-row">
                     <div
                       class="vx-col w-full"
-                      v-if="
-                        data.data.TOLERANS_N != 0 || data.data.TOLERANS_P != 0
-                      "
+                      v-if="data.data.VARCODE != 0 || data.data.TOLERANS_P != 0"
                     >
                       <p>
                         {{ data.data.NORMALTEXT1 }} ( -
@@ -157,21 +173,93 @@
                       </p>
                     </div>
                     <div class="vx-col w-full" v-else>
-                      <p>{{ data.data.NORMALTEXT1 }}</p>
+                      <p>{{ data.data.NORMALTEXT1 }} {{ data.data.BIRIM }}</p>
                     </div>
                   </div>
                 </template>
-                <DxColumn data-field="OLCUSTR" caption="Ölçüm Sonucu" />
-                <DxColumn data-field="ISM" caption="OK/NOK" />
-                <DxColumn data-field="TOLERANS_N" caption="Sapma -" />
-                <DxColumn data-field="TOLERANS_P" caption="Sapma +" />
-                <DxColumn data-field="ILKAYAR" caption="Sonuç" />
-                <DxColumn data-field="ACK" caption="Açıklama" />
+                <DxColumn
+                  :width="120"
+                  caption="Ölçüm Sonucu"
+                  cell-template="olcumTemp"
+                />
+                <template #olcumTemp="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col w-full" v-if="data.data.VARTYPE == 'N'">
+                      <vs-input
+                        class="w-full"
+                        type="number"
+                        v-model="data.data.OLCUM"
+                        @change="olcumUpdate(data.data)"
+                      />
+                    </div>
+                  </div>
+                </template>
+                <DxColumn
+                  caption="OK_NOK"
+                  cell-template="okTemplate"
+                  :width="130"
+                />
+                <template #okTemplate="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col w-full" v-if="data.data.VARTYPE != 'N'">
+                      <vs-select
+                        autocomplete
+                        class="w-full"
+                        v-model="data.data.OK_NOK"
+                        @change="okNonChange(data.data)"
+                      >
+                        <vs-select-item value="OK" text="Ok" />
+                        <vs-select-item value="NOK" text="Not Ok" />
+                        <vs-select-item value="S.OK" text="Şartlı Ok" />
+                      </vs-select>
+                    </div>
+                  </div>
+                </template>
+                <DxColumn
+                  :width="120"
+                  data-field="SAPMA"
+                  caption="Sapma"
+                  :allow-editing="false"
+                />
+                <DxColumn
+                  :width="130"
+                  caption="Sonuç"
+                  cell-template="sonucTemp"
+                />
+                <template #sonucTemp="{ data }">
+                  <div class="vx-row">
+                    <div class="vx-col w-full">
+                      <b-badge
+                        class="w-full"
+                        variant="success"
+                        v-if="data.data.SONUC === true"
+                      >
+                        OK
+                      </b-badge>
+                      <b-badge
+                        class="w-full"
+                        variant="danger"
+                        v-if="data.data.SONUC === false"
+                      >
+                        NOK
+                      </b-badge>
+                    </div>
+                  </div>
+                </template>
+                <DxColumn
+                  :width="350"
+                  data-field="ACK"
+                  caption="Açıklama"
+                  cssClass="ColumnsAutomatic"
+                  :allow-editing="true"
+                />
 
                 <DxEditing
-                  :allow-updating="false"
+                  :allow-updating="true"
                   :allow-adding="false"
+                  mode="cell"
                   :allow-deleting="false"
+                  :use-icons="true"
                 />
               </DxDataGrid>
             </div>
@@ -301,8 +389,19 @@ export default {
     this.kontrolTurleriGetir();
     this.kodlariGetir();
     this.getFoyNo();
-    console.log(this.makine);
-    console.log(this.mps);
+    this.form = {
+      kontrolTuru: null,
+      kontrolEden: null,
+      sifre: "",
+      foyNo: "",
+      kod: "",
+      aciklama: "",
+    };
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        data: null,
+      }),
+    });
   },
   computed: {
     takipEdilecekAlanlar() {
@@ -319,8 +418,51 @@ export default {
     },
   },
   methods: {
-    tetikleMethod() {
-      console.log("Alanlardan biri değişti veya doldu.");
+    olcumUpdate(satir) {
+      let min = satir.DEGER - satir.TOLERANS_N;
+      let max = satir.DEGER + satir.TOLERANS_P;
+      let olcumDegeri = parseFloat(satir.OLCUM);
+      if (!isNaN(olcumDegeri)) {
+        if (olcumDegeri >= min && olcumDegeri <= max) {
+          satir.SONUC = true;
+          satir.SAPMA = 0;
+        } else {
+          satir.SONUC = false;
+
+          if (olcumDegeri < min) {
+            satir.SAPMA = olcumDegeri - min;
+          } else if (olcumDegeri > max) {
+            satir.SAPMA = olcumDegeri - max;
+          }
+        }
+      } else {
+        satir.SONUC = null;
+        satir.SAPMA = null;
+      }
+    },
+    okNonChange(satir) {
+      if (satir.OK_NOK == "OK" || satir.OK_NOK == "S.OK") {
+        satir.SONUC = true;
+      } else {
+        satir.SONUC = false;
+      }
+    },
+    async tetikleMethod() {
+      if (this.form.kontrolTuru == "" || this.form.kontrolTuru == null) {
+        return;
+      }
+      if (this.form.kontrolEden == "" || this.form.kontrolEden == null) {
+        return;
+      }
+      if (this.makine.TEZGAHKOD == "" || this.makine.TEZGAHKOD == null) {
+        return;
+      }
+      this.dataSource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.makine.TEZGAHKOD,
         metin2: this.form.foyNo,
@@ -332,13 +474,23 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
-          console.log(satirlar);
-          this.dataSource = new DataSource({
-            store: new ArrayStore({
-              data: satirlar,
-            }),
-          });
           this.$vs.loading.close();
+          if (satirlar.length > 0) {
+            if (satirlar[0].HATA == 1) {
+              this.$vs.dialog({
+                title: "Hata",
+                text: satirlar[0].ACIKLAMA,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+              return;
+            }
+            this.dataSource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
+            });
+          }
         })
         .catch((error) => {
           this.$vs.loading.close();
@@ -428,5 +580,11 @@ export default {
   },
 };
 </script>
-
-<style></style>
+<style>
+.ColumnsAutomatic {
+  background-color: #ecf2ff !important;
+}
+.preserve-whitespace {
+  white-space: pre;
+}
+</style>

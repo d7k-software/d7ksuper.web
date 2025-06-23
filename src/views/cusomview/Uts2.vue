@@ -453,18 +453,18 @@
                 </div>
               </div>
               <div class="vx-col w-full lg:w-2/12">
-                <div class="vx-row mt-4">
+                <div class="vx-row">
                   <div class="vx-col w-full">
-                    <label> Durum:</label>
+                    <small> Durum:</small>
                     <vs-textarea
                       style="color: red"
                       disabled
-                      rows="4"
+                      rows="2"
                       v-model="requestModel.STATU"
                     />
                   </div>
                 </div>
-                <div class="vx-row mt-4">
+                <div class="vx-row mt-1">
                   <div class="vx-col w-full mt-1">
                     <vs-button
                       style="height: 80px"
@@ -476,7 +476,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-4">
+                <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 80px"
@@ -488,7 +488,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-4">
+                <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 80px"
@@ -500,7 +500,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-4">
+                <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 80px"
@@ -512,7 +512,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-6">
+                <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 80px"
@@ -524,7 +524,7 @@
                     </vs-button>
                   </div>
                 </div>
-                <div class="vx-row mt-6">
+                <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
                       style="height: 80px"
@@ -532,7 +532,19 @@
                       class="w-full"
                       @click="kalitePage()"
                     >
-                      Kalite
+                      Kalite Veri Giriş
+                    </vs-button>
+                  </div>
+                </div>
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      style="height: 80px"
+                      color="dark"
+                      class="w-full"
+                      @click="kaliteRapor()"
+                    >
+                      Kalite Rapor
                     </vs-button>
                   </div>
                 </div>
@@ -1198,12 +1210,53 @@
         </div>
       </b-tab>
       <b-tab title="Kalite Planı" title-link-class="disabled-tab">
-        <div class="vx-row mt-3" v-if="kaliteModel">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="kaliteModel">
           <div class="vx-col w-full">
             <kalite-Plan
               @some-event="backButton"
               :makine="kaliteModel"
               :mps="kaliteMPS"
+            />
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Kalite Rapor" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="kaliteRaporModel">
+          <div class="vx-col w-full">
+            <kalite-Rapor
+              @some-event="backButton"
+              :makine="kaliteRaporModel"
+              :mps="kaliteRaporMPS"
             />
           </div>
         </div>
@@ -1251,8 +1304,10 @@ import DataSource from "devextreme/data/data_source";
 import ArrayStore from "devextreme/data/array_store";
 import raporScreen from "./UTS2Component/urtFireRapor.vue";
 import kalitePlan from "./UTS2Component/kalitePlani.vue";
+import kaliteRapor from "./UTS2Component/kaliteRapor.vue";
 export default {
   components: {
+    kaliteRapor,
     kalitePlan,
     raporScreen,
     BTabs,
@@ -1408,6 +1463,8 @@ export default {
       //Kalite Ekranı
       kaliteModel: null,
       kaliteMPS: null,
+      kaliteRaporModel: null,
+      kaliteRaporMPS: null,
     };
   },
   created() {
@@ -1416,6 +1473,17 @@ export default {
   },
   methods: {
     //
+    async kaliteRapor() {
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.activeTabIndex = 3;
+        this.kaliteRaporModel = this.requestModel;
+      } else {
+        this.kaliteRaporMPS = satirlar[0];
+        this.kaliteRaporModel = this.requestModel;
+        this.activeTabIndex = 3;
+      }
+    },
     async kalitePage() {
       // kalite sayfasına gitme
       if (
@@ -2314,6 +2382,10 @@ export default {
     },
     async backButton() {
       this.activeTabIndex = 0;
+      this.kaliteMPS = null;
+      this.kaliteModel = null;
+      this.kaliteRaporModel = null;
+      this.kaliteRaporMPS = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {

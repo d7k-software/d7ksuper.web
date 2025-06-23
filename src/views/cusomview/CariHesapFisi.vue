@@ -172,7 +172,6 @@
                     :options="cariler"
                     :reduce="(cari) => cari.KOD"
                     v-model="data.data.CH_KOD"
-                    :getOptionLabel="(cari) => cari.KOD && cari.AD"
                     @input="onCariSelect(data)"
                     @search="musterionSearch"
                   >
@@ -186,7 +185,7 @@
 
                     <template slot="selected-option" slot-scope="option">
                       <div class="selected d-center">
-                        {{ option.KOD }} - {{ option.AD }}
+                        {{ option.KOD }} - {{ data.data.CH_AD }}
                       </div>
                     </template>
                   </v-select>
@@ -695,7 +694,6 @@ export default {
         acceptText: "Sil",
         cancelText: "Vazgeç",
         accept: async () => {
-          console.log(satir);
           this.dataSource.store().remove(satir.ID);
           this.dataSource.reload();
         },
@@ -993,25 +991,30 @@ export default {
                   var degerT = JSON.parse(resX.data.data.dataJson);
 
                   degerT.forEach((or) => {
-                    if (
-                      (or.CH_AD || "").trim() !== "" &&
-                      (or.CH_KOD || "").trim() !== ""
-                    ) {
-                      const trimmedKodu = or.CH_KOD.trim();
+                    const chKod = (or.CH_KOD || "").trim();
+                    const chAd = (or.CH_AD || "").trim();
 
-                      const zatenVar = this.cariler.some(
-                        (c) => (c.KOD || "").trim() === trimmedKodu
+                    if (chKod !== "" && chAd !== "") {
+                      const mevcut = this.cariler.find(
+                        (c) => (c.KOD || "").trim() === chKod
                       );
 
-                      if (!zatenVar) {
-                        const cari = {
-                          KOD: trimmedKodu,
-                          AD: or.CH_AD.trim(),
-                        };
-
-                        this.cariler.push(cari);
+                      if (mevcut) {
+                        // Eğer aynı KOD varsa ama AD farklıysa güncelle
+                        if ((mevcut.AD || "").trim() !== chAd) {
+                          mevcut.AD = chAd;
+                        }
+                      } else {
+                        // Hiç yoksa ekle
+                        this.cariler.push({
+                          KOD: chKod,
+                          AD: chAd,
+                        });
                       }
+                      console.log(this.cariler);
                     }
+
+                    // Veri kaynağına ekleme işlemi
                     this.dataSource
                       .store()
                       .insert(or)
@@ -1043,8 +1046,10 @@ export default {
       this.$vs.loading.close();
     },
     onCariSelect(row) {
-      const secilen = this.cariler.find((c) => c.KOD === row.data.CH_KOD);
+      const chKod = (row.data.CH_KOD || "").trim();
 
+      const secilen = this.cariler.find((c) => (c.KOD || "").trim() === chKod);
+      console.log("geldi");
       if (secilen) {
         row.data.CH_AD = secilen.AD;
       } else {
