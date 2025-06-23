@@ -194,7 +194,7 @@
               </div>
             </template>
             <DxColumn
-              :width="170"
+              :width="200"
               data-field="NITELIK"
               caption="Nitelik"
               :allow-editing="false"
@@ -260,7 +260,8 @@
               <div class="vx-row" style="padding: 0px; margin: 0px">
                 <div class="w-full" style="padding: 0px; margin: 0px">
                   <vs-select
-                    style="padding: 0px; margin: 0px; z-index: 1000 !important"
+                    @input="priceUnitChange(data.data)"
+                    style="padding: 0px; margin: 0px"
                     autocomplete
                     class="w-full"
                     v-model="data.data.PRICEUNIT"
@@ -622,10 +623,14 @@ export default {
     this.getNitelikleriGetir();
   },
   methods: {
+    priceUnitChange(satir) {
+      if (satir.PRICEUNIT == "TL" || satir.PRICEUNIT == "TL ") {
+        satir.CH_KURV = 1;
+      }
+    },
     async evrakAc(data) {
       var evrakNo = data.data.key;
-      this.EvrakYukle(evrakNo);
-      console.log(evrakNo);
+      this.EvrakYukle(evrakNo, "");
       this.listPopup = false;
     },
     async listeGet() {
@@ -731,6 +736,12 @@ export default {
         return;
       }
       var satirlar = this.dataSource.store()._array;
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        if (satir.PRICEUNIT == "TL" || satir.PRICEUNIT == "TL ") {
+          satir.CH_KURV = 1;
+        }
+      }
 
       var jsonmodel = {
         EVRAKNO: this.CARI20.EVRAKNO,
