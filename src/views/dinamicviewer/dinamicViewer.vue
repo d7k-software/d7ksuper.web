@@ -1035,6 +1035,10 @@
       v-if="type == 0 && comp.key == 'CariHesapFisi'"
       :comp="comp"
     />
+    <bolme-etiketleme-uts
+      v-if="type == 0 && comp.key == 'BolmeEtiketlemeUts'"
+      :comp="comp"
+    />
 
     <!-- B2B Sayfaları  -->
     <b2b-kullanici-duzenle
@@ -1184,6 +1188,10 @@ export default {
     "cari-hesap-fisi": () =>
       import(
         /*webpackChunkName:"CariHesapFisi"*/ "../cusomview/CariHesapFisi.vue"
+      ),
+    "bolme-etiketleme-uts": () =>
+      import(
+        /*webpackChunkName:"BolmeEtiketlemeUts"*/ "../cusomview/BolmeEtiketlemeUts.vue"
       ),
 
     "montaj-urt-sis": () =>

@@ -27,6 +27,7 @@
                 <DxFilterPanel :visible="true" />
                 <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
                 <DxHeaderFilter :visible="true" />
+                <DxExport :enabled="true" :allow-export-selected-data="true" />
 
                 <DxColumn
                   data-field="id"
@@ -127,6 +128,7 @@
                 <DxFilterBuilderPopup :position="filterBuilderPopupPosition" />
                 <DxHeaderFilter :visible="true" />
                 <DxColumn data-field="id" caption="ID" :width="60" />
+                <DxExport :enabled="true" :allow-export-selected-data="true" />
                 <DxColumn
                   data-field="createdAt"
                   caption="Oluşturulma Tarihi"
@@ -202,6 +204,7 @@ import {
   DxFilterPanel,
   DxFilterBuilderPopup,
   DxScrolling,
+  DxExport,
 } from "devextreme-vue/data-grid";
 
 export default {
@@ -218,6 +221,7 @@ export default {
     DxFilterPanel,
     DxFilterBuilderPopup,
     DxScrolling,
+    DxExport,
   },
   data() {
     return {
