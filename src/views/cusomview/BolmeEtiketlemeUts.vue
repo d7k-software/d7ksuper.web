@@ -10,7 +10,7 @@
           prependClasses="border border-solid border-grey border-r-0"
         >
           <template slot="prepend">
-            <div class="prepend-text" @click="listele('BARKOD')">
+            <div class="prepend-text" @click="listele()">
               <a class="flex items-center text-sm">
                 <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
               </a>
@@ -21,7 +21,7 @@
             v-model="barcodeCode"
             icon-no-border
             class="w-full"
-            @keyup.enter="listele('BARKOD')"
+            @keyup.enter="listele()"
           />
         </vx-input-group>
       </div>
@@ -141,14 +141,14 @@
                 </vs-button>
               </div>
               <div class="vx-col w-full lg:w-6/12">
-                <vs-button
+                <!-- <vs-button
                   style="width: 60px; padding: 4px"
                   color="warning"
                   icon-pack="feather"
                   icon="icon-refresh-ccw"
                   @click="lotDegistir(data.data)"
                   >Lot
-                </vs-button>
+                </vs-button> -->
               </div>
             </div>
           </template>
@@ -191,19 +191,7 @@
           />
         </div>
       </div>
-      <div class="vx-row" style="margin-top: 20px">
-        <div class="vx-col w-full">
-          <vs-input
-            class="w-full"
-            disabled
-            v-model="newLotNo"
-            label="Yeni Lot Numarası (max 12 karakter)"
-            maxlength="12"
-          />
-        </div>
 
-        <div class="vx-col lg:w-6/12"></div>
-      </div>
       <div class="vx-row" style="margin-top: 20px">
         <div class="vx-col w-full lg:w-3/12">
           <vs-input
@@ -578,93 +566,88 @@ export default {
         notify("Paket İçerik Miktarı Boş Olamaz..", "error", 1000);
         return;
       }
-      var jsonmodel = {
-        AD: this.seciliSatir.AD,
-        AMBCODE: this.seciliSatir.AMBCODE,
-        FOKOD: this.seciliSatir.FOKOD,
-        KOD: this.seciliSatir.KOD,
-        LOCATION1: this.seciliSatir.LOCATION1,
-        LOCATION2: this.seciliSatir.LOCATION2,
-        LOCATION3: this.seciliSatir.LOCATION3,
-        LOCATION4: this.seciliSatir.LOCATION4,
-        LOTNUMBER: this.seciliSatir.LOTNUMBER,
-        SERINO: this.seciliSatir.SERINO,
-        SF_MIKTAR: this.seciliSatir.SF_MIKTAR,
-        SF_UNIT: this.seciliSatir.SF_UNIT,
-        VRI_NUM1: this.seciliSatir.VRI_NUM1,
-        VRI_NUM2: this.seciliSatir.VRI_NUM2,
-        VRI_RECETE: this.seciliSatir.VRI_RECETE,
-        VRI_VR_C: this.seciliSatir.VRI_VR_C,
-        VRI_VR_R1: this.seciliSatir.VRI_VR_R1,
-        VRI_VR_R2: this.seciliSatir.VRI_VR_R2,
-        VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
-        PAKET_MIKTAR: this.paketMiktari,
-        PAKET_ICERIKIKTAR: this.paketIcerik,
-        NEWLOTNUMBER: this.newLotNo,
-        NEWSERINO: "",
-      };
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: "Bölme Etiketleme",
+        text: "Bölme işlemi yapmak istediğinize Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          var jsonmodel = {
+            AD: this.seciliSatir.AD,
+            AMBCODE: this.seciliSatir.AMBCODE,
+            FOKOD: this.seciliSatir.FOKOD,
+            KOD: this.seciliSatir.KOD,
+            LOCATION1: this.seciliSatir.LOCATION1,
+            LOCATION2: this.seciliSatir.LOCATION2,
+            LOCATION3: this.seciliSatir.LOCATION3,
+            LOCATION4: this.seciliSatir.LOCATION4,
+            LOTNUMBER: this.seciliSatir.LOTNUMBER,
+            SERINO: this.seciliSatir.SERINO,
+            SF_MIKTAR: this.seciliSatir.SF_MIKTAR,
+            SF_UNIT: this.seciliSatir.SF_UNIT,
+            VRI_NUM1: this.seciliSatir.VRI_NUM1,
+            VRI_NUM2: this.seciliSatir.VRI_NUM2,
+            VRI_RECETE: this.seciliSatir.VRI_RECETE,
+            VRI_VR_C: this.seciliSatir.VRI_VR_C,
+            VRI_VR_R1: this.seciliSatir.VRI_VR_R1,
+            VRI_VR_R2: this.seciliSatir.VRI_VR_R2,
+            VRI_VR_R3: this.seciliSatir.VRI_VR_R3,
+            PAKET_MIKTAR: this.paketMiktari,
+            PAKET_ICERIKIKTAR: this.paketIcerik,
+            NEWLOTNUMBER: this.newLotNo,
+            NEWSERINO: "",
+          };
 
-      this.$vs.loading();
-      try {
-        var request = {
-          FunctionName: "d7kRun",
-          MacroName: "D7KSUP007",
-          JsonParams: JSON.stringify(jsonmodel),
-          MacroKey: "BolmeEtiketlemeWebOlustur",
-        };
+          this.$vs.loading();
+          try {
+            var request = {
+              FunctionName: "d7kRun",
+              MacroName: "D7KSUP007",
+              JsonParams: JSON.stringify(jsonmodel),
+              MacroKey: "BolmeEtiketlemeWebOlustur",
+            };
 
-        await this.$http
-          .post("Com/RunMacroWithAuth", request)
-          .then(async (response) => {
-            if (response.data.succeeded == false) {
-              this.$vs.dialog({
-                color: "danger",
-                title: "Hata",
-                text: response.data.message,
-                acceptText: "Kapat",
-                accept: null,
+            await this.$http
+              .post("Com/RunMacroWithAuth", request)
+              .then(async (response) => {
+                if (response.data.succeeded == false) {
+                  this.$vs.dialog({
+                    color: "danger",
+                    title: "Hata",
+                    text: response.data.message,
+                    acceptText: "Kapat",
+                    accept: null,
+                  });
+                  this.$vs.loading.close();
+                  return;
+                }
+                var cevap = JSON.parse(response.data.data);
+                this.popupDetail = false;
+                this.dataSource.store().remove(this.seciliSatir.ID);
+                this.dataSource.reload();
+                this.$vs.loading.close();
               });
-              this.$vs.loading.close();
-              return;
-            }
-            var cevap = JSON.parse(response.data.data);
-            this.popupDetail = false;
-            this.dataSource.store().remove(this.seciliSatir.ID);
-            this.dataSource.reload();
+          } catch {
             this.$vs.loading.close();
-
             this.$vs.dialog({
-              color: "success",
-              title: "Başarılı..",
-              text:
-                "Oluşturulan Evrak No:" +
-                cevap.data +
-                " Oluşturulan Evrakı Yazdırmak İstermisiniz ?",
-              acceptText: "Yazdır",
-              accept: async () => {
-                this.evrakManuel(cevap.data);
-              },
+              color: "danger",
+              title: "Hata",
+              text: "bir sorun oluştu lütfen tekrar deneyin.!",
+              acceptText: "Kapat",
+              accept: null,
             });
-          });
-      } catch {
-        this.$vs.loading.close();
-        this.$vs.dialog({
-          color: "danger",
-          title: "Hata",
-          text: "bir sorun oluştu lütfen tekrar deneyin.!",
-          acceptText: "Kapat",
-          accept: null,
-        });
-      }
+          }
+        },
+      });
     },
     closePopup() {
       this.popupDetail = false;
     },
-    async listele(tip) {
-      var seriNo = "";
+    async listele() {
       var seriNo = this.barcodeCode.trim();
       this.barcodeCode = "";
-
       this.$vs.loading();
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -673,10 +656,8 @@ export default {
         }),
       });
       this.kriterler1 = {
-        metin1: "",
-        metin2: seriNo,
-        metin3: tip,
-        queryKey: "BolmeEtiketlemeWebStokGetir",
+        metin1: seriNo,
+        queryKey: "BolmeEtiketlemeUts",
       };
       await this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)

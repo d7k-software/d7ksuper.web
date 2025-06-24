@@ -62,8 +62,8 @@
         class="checkout-footer fixed bottom-0 rounded-b-lg text-primary w-full p-2 font-semibold text-center border border-b-0 border-l-0 border-r-0 border-solid d-theme-border-grey-light cursor-pointer"
       >
         <vs-button @click="firmalariGetir()" size="small"
-          >Firmaları Güncelle</vs-button
-        >
+          >Firmaları Güncelle
+        </vs-button>
       </div>
     </vs-dropdown-menu>
   </vs-dropdown>
@@ -83,7 +83,7 @@ export default {
         maxScrollbarLength: 60,
         wheelSpeed: 0.6,
       },
-      selectedFirm: [],
+      selectedFirm: null,
       firmList: [],
     };
   },
@@ -259,9 +259,33 @@ export default {
           this.$vs.loading.close();
           location.reload();
         })
-        .catch((error) => {
+        .catch(async (error) => {
           this.errorMessage = error.message;
-          //  console.error("There was an error!", error);
+          if (error.response && error.response.status === 401) {
+            var responseLogout = await this.$http.get(
+              "v1/User/TokenRemoveWeb?regToken=" +
+                localStorage.getItem("NotifiToken")
+            );
+            this.$vs.dialog({
+              title: "Uyarı",
+              text: "Oturum Süresi Doldu Lütfen Tekrar Giriş Yapınız..!",
+              color: "warning",
+              acceptText: "Tamam",
+            });
+            this.logoutResponse = responseLogout.data.succeeded;
+            localStorage.removeItem("UserToken");
+            localStorage.removeItem("SignalRToken");
+            localStorage.removeItem("UserData");
+            localStorage.removeItem("UserMenu");
+            localStorage.removeItem("RoleSetting");
+            localStorage.removeItem("secilenFirmaKeyi");
+            localStorage.removeItem("isAgent");
+            localStorage.removeItem("D7kB2bMenus");
+            this.$router.push("/pages/login").catch(() => {});
+            this.$store.dispatch("signalRStore/resetState");
+          } else {
+            this.errorMessage = error.message;
+          }
           this.$vs.loading.close();
         });
     },
