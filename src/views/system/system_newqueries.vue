@@ -272,7 +272,7 @@
               :fixed="true"
               fixedPosition="right"
               cell-template="settingTemplate"
-              :width="200"
+              :width="230"
             />
             <DxColumnFixing :enabled="true" />
 
@@ -298,6 +298,17 @@
                     icon-pack="feather"
                     icon="icon-copy"
                     @click="kopyala(data.data)"
+                  ></vs-button>
+                </vx-tooltip>
+                <vx-tooltip text="Son Log">
+                  <vs-button
+                    style="margin-left: 5px"
+                    radius
+                    color="success"
+                    type="filled"
+                    icon-pack="feather"
+                    icon="icon-terminal"
+                    @click="lookLog(data.data)"
                   ></vs-button>
                 </vx-tooltip>
                 <vx-tooltip text="Sorguyu AL">
@@ -981,6 +992,47 @@
           </div>
         </div>
       </vs-popup>
+
+      <vs-popup
+        class="holamundo"
+        fullscreen
+        height="auto"
+        title="Sorgu Log"
+        :active.sync="logPopup"
+      >
+        <div class="vx-row">
+          <div class="vx-col sm:w-1/3 w-full"></div>
+          <div class="vx-col sm:w-1/3 w-full"></div>
+
+          <div class="vx-col sm:w-1/3 w-full">
+            <vs-button
+              class="w-full"
+              color="danger"
+              style="margin-top: 17px"
+              @click="logKopyala()"
+              >Kopyala
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row">
+          <div class="vx-col w-full">
+            <AceEditor
+              ref="aceEditor"
+              style="margin-left: 10px; margin-top: 20px; font-size: 15px"
+              v-model="logSatir"
+              height="70vh"
+              width="97%"
+              lang="sql"
+              :theme="themeSelect"
+              :options="{
+                tabSize: 4,
+                showPrintMargin: false,
+                useWorker: true,
+              }"
+            />
+          </div>
+        </div>
+      </vs-popup>
     </vx-card>
   </div>
 </template>
@@ -1011,7 +1063,7 @@ import "brace/theme/xcode";
 import "brace/theme/dreamweaver";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
-
+import "brace/ext/searchbox"; // Arama için şart!
 export default {
   components: {
     DxDataGrid,
@@ -1089,6 +1141,9 @@ export default {
         neredeCalissin: "",
       },
       selectedUser: 0,
+      logPopup: false,
+      logSatir: "",
+      logClearText: "",
     };
   },
   metaInfo() {
@@ -1097,6 +1152,34 @@ export default {
     };
   },
   methods: {
+    acArama() {
+      const editor = this.$refs.aceEditor.editor;
+
+      // Arama kutusunu aktif etmek için gerekli modül
+      ace.config.loadModule("ace/ext/searchbox", function (searchbox) {
+        searchbox.Search(editor);
+        editor.execCommand("find"); // arama kutusunu açar
+      });
+    },
+    async lookLog(satir) {
+      this.logSatir = "";
+      this.logClearText = "";
+      this.logClearText = satir.id + " - ";
+      var response = await services.getList(
+        "Log/GetLastRequestLogs?search=" + this.logClearText,
+        this
+      );
+      if (response.length > 0) {
+        this.logSatir = response[0].requestData;
+        this.logPopup = true;
+      } else {
+        notify("Log Kaydı Bulunamadı..", "warning", 3000);
+      }
+    },
+    async logKopyala() {
+      const temizLog = this.logSatir.replace(this.logClearText, "");
+      navigator.clipboard.writeText(temizLog);
+    },
     async roleSearch() {
       if (this.selectedUser == "" || this.selectedUser == null) {
         notify("Kullanıcı Seçili Olmalı ..!", "error", 3000);

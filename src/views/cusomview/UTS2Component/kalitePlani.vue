@@ -6,9 +6,9 @@
         <b-tab title="Kontrol Planı">
           <!-- ÜST FORM -->
           <div class="vx-row mb-4">
-            <div class="vx-col w-full lg:w-7/12">
+            <div class="vx-col w-full lg:w-6/12">
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-7/12">
+                <div class="vx-col w-full lg:w-8/12">
                   <small>Kontrol Türü</small>
                   <vs-select
                     class="w-full"
@@ -24,14 +24,14 @@
                     />
                   </vs-select>
                 </div>
-                <div class="vx-col w-full lg:w-5/12">
+                <div class="vx-col w-full lg:w-4/12">
                   <div class="mt-6 pt-2">
                     <h5>Föy No: {{ form.foyNo }}</h5>
                   </div>
                 </div>
               </div>
               <div class="vx-row">
-                <div class="vx-col w-full lg:w-7/12">
+                <div class="vx-col w-full lg:w-8/12">
                   <small>Kontrol Eden</small>
 
                   <v-select
@@ -59,13 +59,10 @@
                     </template>
                   </v-select>
                 </div>
-                <div class="vx-col w-full lg:w-5/12">
-                  <small>Şifre</small>
-                  <vs-input class="w-full" v-model="form.sifre" size="small" />
-                </div>
+                <div class="vx-col w-full lg:w-4/12"></div>
               </div>
             </div>
-            <div class="vx-col w-full lg:w-3/12">
+            <div class="vx-col w-full lg:w-4/12">
               <div class="vx-row">
                 <div class="vx-col w-full">
                   <small>Kod</small>
@@ -164,7 +161,9 @@
                   <div class="vx-row">
                     <div
                       class="vx-col w-full"
-                      v-if="data.data.VARCODE != 0 || data.data.TOLERANS_P != 0"
+                      v-if="
+                        data.data.TOLERANS_N != 0 || data.data.TOLERANS_P != 0
+                      "
                     >
                       <p>
                         {{ data.data.NORMALTEXT1 }} ( -
@@ -504,6 +503,7 @@ export default {
     },
     //Uts2KltGetFoyNo
     async getFoyNo() {
+      this.$vs.loading();
       this.kriterler1 = {
         metin1: this.makine.TEZGAHKOD,
         metin2: this.mps.EVRAKNO,
@@ -513,7 +513,7 @@ export default {
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
           var satirlar = JSON.parse(response.data.data.dataJson);
-          console.log(satirlar);
+
           if (satirlar.length > 0) {
             this.form.foyNo = satirlar[0].KaliteKontrolNo;
           }
@@ -571,11 +571,76 @@ export default {
         });
     },
     async kaydet() {
-      console.log(this.mps.EVRAKNO);
-      console.log(this.makine.TEZGAHKOD);
-      console.log(this.form.kontrolTuru);
-      console.log(this.form.kontrolEden);
-      console.log(this.form.foyNo);
+      var satirlar = this.dataSource.store()._array;
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        satir.TRNUM = String(i + 1).padStart(6, "0");
+        satir.EVRAKNO = "";
+        satir.KONTROL_METOD = "";
+        satir.NIHAI_SONUC = "";
+        satir.OLCUM_OK_NOK = "";
+        if (satir.OK_NOK == "OK" || satir.OK_NOK == "S.OK") {
+          satir.NIHAI_SONUC = "OK";
+          satir.KONTROL_METOD = satir.OK_NOK;
+        } else if (satir.OK_NOK == "NOK") {
+          satir.NIHAI_SONUC = "NOK";
+          satir.KONTROL_METOD = satir.OK_NOK;
+        }
+        if (satir.OK_NOK == "") {
+          satir.OLCUM_OK_NOK = satir.OLCUM;
+        } else {
+          satir.OLCUM_OK_NOK = satir.OK_NOK;
+        }
+        if (satir.SONUC == true) {
+          satir.NIHAI_SONUC = "OK";
+        } else {
+          satir.NIHAI_SONUC = "NOK";
+        }
+      }
+      var EVRAK = {
+        KOD: this.mps.KOD,
+        SERINO: this.mps.EVRAKNO,
+        ASAMA: "",
+        FOYNO: this.form.foyNo,
+        KONTROLEDEN: this.form.kontrolEden,
+        ALTID: this.makine.ALTID,
+        VRDID: this.makine.VRDID,
+        ACK: this.form.aciklama,
+        TZG: this.makine.TEZGAHKOD,
+        KNTTUR: this.form.kontrolTuru,
+        LINES: satirlar,
+      };
+
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: JSON.stringify(EVRAK),
+        queryKey: "Uts2KltKaydet",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          if (response.status == 200) {
+            var resp = JSON.parse(response.data.data.dataJson);
+            console.log(resp);
+            this.$vs.loading.close();
+            this.$vs.notify({
+              title: "Başarılı",
+              text: "İşlem Başarılı..!",
+              color: "success",
+              position: "top-center",
+            });
+            this.$emit("some-event");
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
   },
 };

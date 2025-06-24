@@ -73,4 +73,23 @@ export default {
       $this.$vs.loading.close();
     }
   },
+  async getList(url, $this) {
+    $this.$vs.loading();
+    var token = localStorage.getItem("UserToken");
+    var uData = localStorage.getItem("UserData");
+
+    try {
+      const response = await axios.get(base_url + url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ApiKey: "2120C63E-E82C-42C6-B222-820601C50647",
+        },
+      });
+      return response.data;
+    } catch (e) {
+      $this.errors.push(e);
+    } finally {
+      $this.$vs.loading.close();
+    }
+  },
 };

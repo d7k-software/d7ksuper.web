@@ -137,43 +137,84 @@
               :allow-deleting="false"
               :use-icons="true"
             />
+            <DxPager
+              :allowed-page-sizes="pageSizes"
+              :show-page-size-selector="true"
+            />
+            <DxPaging :page-size="50" />
+            <DxColumnFixing :enabled="true" />
+            <DxColumnChooser :enabled="false" />
+            <DxGroupPanel :visible="false" />
+            <DxHeaderFilter :visible="true" />
+            <DxFilterRow :visible="true" />
+            <DxFilterPanel :visible="false" />
+            <DxGrouping :auto-expand-all="false" />
             <DxColumn
               :allow-editing="false"
-              data-field="VARCODE"
-              caption="Kod"
+              data-field="TARIH"
+              caption="Tarih"
+              :width="130"
+              data-type="date"
+              format="dd/MM/yyyy"
+            />
+            <DxColumn
+              :allow-editing="false"
+              data-field="TZG"
+              caption="Tezgah"
+              :width="120"
+            />
+
+            <DxColumn
+              :allow-editing="false"
+              data-field="MPSNO"
+              caption="MpsNo"
               :width="120"
             />
             <DxColumn
               :allow-editing="false"
-              data-field="VARASPNAME"
-              caption="Özel Açıklama"
+              data-field="KOD"
+              caption="Kod"
+              :width="120"
+            />
+            <DxColumn :allow-editing="false" data-field="AD" caption=" Ad" />
+
+            <DxColumn
+              :allow-editing="false"
+              data-field="KNTTUR"
+              caption="Kont. Tür"
             />
             <DxColumn
               :allow-editing="false"
-              data-field="OLCUALET"
-              caption="Ölçü Aleti"
+              data-field="KNTEDENAD"
+              caption="Kont. Eden"
             />
             <DxColumn
-              :width="100"
               :allow-editing="false"
-              data-field="KTS"
-              caption="Karakteristik"
+              data-field="ACK"
+              caption="Açıklama"
             />
-            <DxColumn caption="Beklenen Değer" cell-template="chTemplate" />
-            <template #chTemplate="{ data }">
-              <div class="vx-row">
-                <div
-                  class="vx-col w-full"
-                  v-if="data.data.VARCODE != 0 || data.data.TOLERANS_P != 0"
+            <DxColumn
+              :width="120"
+              :fixed="true"
+              fixedPosition="right"
+              caption="İşlemler"
+              alignment="right"
+              cell-template="duzenleSatir"
+            />
+            <template #duzenleSatir="{ data }">
+              <div class="vx-row ml-2">
+                <vx-tooltip
+                  text="Detay"
+                  style="margin-left: 5px; margin-right: 5px"
                 >
-                  <p>
-                    {{ data.data.NORMALTEXT1 }} ( - {{ data.data.TOLERANS_N }} /
-                    + {{ data.data.TOLERANS_P }} ) {{ data.data.BIRIM }}
-                  </p>
-                </div>
-                <div class="vx-col w-full" v-else>
-                  <p>{{ data.data.NORMALTEXT1 }} {{ data.data.BIRIM }}</p>
-                </div>
+                  <vs-button
+                    class="w-full"
+                    size="small"
+                    @click="satirDetay(data.data)"
+                    icon-pack="feather"
+                    icon="icon-list"
+                  ></vs-button>
+                </vx-tooltip>
               </div>
             </template>
           </DxDataGrid>
@@ -182,7 +223,7 @@
       <div class="vx-row mt-3">
         <div class="vx-col w-full">
           <DxDataGrid
-            :data-source="dataSource"
+            :data-source="detaySource"
             :show-borders="true"
             :remote-operations="false"
             column-resizing-mode="widget"
@@ -203,7 +244,7 @@
             />
             <DxColumn
               :allow-editing="false"
-              data-field="VARCODE"
+              data-field="QS_VARCODE"
               caption="Kod"
               :width="120"
             />
@@ -214,7 +255,7 @@
             />
             <DxColumn
               :allow-editing="false"
-              data-field="OLCUALET"
+              data-field="OPALET"
               caption="Ölçü Aleti"
             />
             <DxColumn
@@ -228,7 +269,7 @@
               <div class="vx-row">
                 <div
                   class="vx-col w-full"
-                  v-if="data.data.VARCODE != 0 || data.data.TOLERANS_P != 0"
+                  v-if="data.data.TOLERANS_N != 0 || data.data.TOLERANS_P != 0"
                 >
                   <p>
                     {{ data.data.NORMALTEXT1 }} ( - {{ data.data.TOLERANS_N }} /
@@ -240,41 +281,44 @@
                 </div>
               </div>
             </template>
-            <DxColumn
-              :width="120"
-              caption="Ölçüm Sonucu"
-              cell-template="olcumTemp"
-            />
-            <template #olcumTemp="{ data }">
-              <div class="vx-row">
-                <div class="vx-col w-full" v-if="data.data.VARTYPE == 'N'">
-                  <vs-input
-                    class="w-full"
-                    type="number"
-                    v-model="data.data.OLCUM"
-                    @change="olcumUpdate(data.data)"
-                  />
-                </div>
-              </div>
-            </template>
+            <DxColumn :width="120" caption="Ölçüm Sonucu" data-field="OLCUM" />
+
             <DxColumn
               caption="OK_NOK"
-              cell-template="okTemplate"
+              data-field="KONTROL_METOD"
               :width="130"
             />
-            <template #okTemplate="{ data }">
+
+            <DxColumn
+              :width="130"
+              data-field="SONUC"
+              caption="Sonuç"
+              cell-template="sonucTemp"
+            />
+            <template #sonucTemp="{ data }">
               <div class="vx-row">
-                <div class="vx-col w-full" v-if="data.data.VARTYPE != 'N'">
-                  <vs-select
-                    autocomplete
+                <div class="vx-col w-full">
+                  <b-badge
                     class="w-full"
-                    v-model="data.data.OK_NOK"
-                    @change="okNonChange(data.data)"
+                    variant="success"
+                    v-if="data.data.SONUC === 'OK'"
                   >
-                    <vs-select-item value="OK" text="Ok" />
-                    <vs-select-item value="NOK" text="Not Ok" />
-                    <vs-select-item value="S.OK" text="Şartlı Ok" />
-                  </vs-select>
+                    OK
+                  </b-badge>
+                  <b-badge
+                    class="w-full"
+                    variant="success"
+                    v-if="data.data.SONUC === 'S.OK'"
+                  >
+                    S.OK
+                  </b-badge>
+                  <b-badge
+                    class="w-full"
+                    variant="danger"
+                    v-if="data.data.SONUC === 'NOK'"
+                  >
+                    NOK
+                  </b-badge>
                 </div>
               </div>
             </template>
@@ -284,32 +328,12 @@
               caption="Sapma"
               :allow-editing="false"
             />
-            <DxColumn :width="130" caption="Sonuç" cell-template="sonucTemp" />
-            <template #sonucTemp="{ data }">
-              <div class="vx-row">
-                <div class="vx-col w-full">
-                  <b-badge
-                    class="w-full"
-                    variant="success"
-                    v-if="data.data.SONUC === true"
-                  >
-                    OK
-                  </b-badge>
-                  <b-badge
-                    class="w-full"
-                    variant="danger"
-                    v-if="data.data.SONUC === false"
-                  >
-                    NOK
-                  </b-badge>
-                </div>
-              </div>
-            </template>
+
             <DxColumn
               :width="350"
-              data-field="ACK"
+              data-field="ACK1"
               caption="Açıklama"
-              cssClass="ColumnsAutomatic"
+              :allow-editing="false"
             />
           </DxDataGrid>
         </div>
@@ -435,7 +459,8 @@ export default {
   },
   created() {
     this.kontrolTurleriGetir();
-    if (this.makine != null) {
+
+    if (this.makine.TEZGAHKOD != "" || this.makine.TEZGAHAD != "") {
       var tezgah = {
         KOD: this.makine.TEZGAHKOD,
         AD: this.makine.TEZGAHAD,
@@ -444,13 +469,76 @@ export default {
       this.selectedTezgah = tezgah;
     }
     if (this.mps != null) {
-      this.selectedEvrak = this.mps.EVRAKNO;
-      this.selectedJob = this.mps.JOBNO;
+      this.selectedJob = this.mps.EVRAKNO;
     }
   },
   computed: {},
   watch: {},
   methods: {
+    async satirDetay(satir) {
+      this.detaySource = new DataSource({
+        store: new ArrayStore({
+          data: null,
+        }),
+      });
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: satir.EVRAKNO,
+        queryKey: "Uts2KltRaporDetay",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          var satirlar = JSON.parse(response.data.data.dataJson);
+          this.$vs.loading.close();
+          if (satirlar.length > 0) {
+            if (satirlar[0].HATA == 1) {
+              this.$vs.dialog({
+                title: "Hata",
+                text: satirlar[0].ACIKLAMA,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+              return;
+            }
+            for (var i = 0; i < satirlar.length; i++) {
+              var satir = satirlar[i];
+              let min = satir.OLCUM - satir.TOLERANS_N;
+              let max = satir.OLCUM + satir.TOLERANS_P;
+              let olcumDegeri = parseFloat(satir.OLCUM);
+              if (!isNaN(olcumDegeri)) {
+                if (olcumDegeri >= min && olcumDegeri <= max) {
+                  satir.SAPMA = 0;
+                } else {
+                  satir.SONUC = false;
+
+                  if (olcumDegeri < min) {
+                    satir.SAPMA = olcumDegeri - min;
+                  } else if (olcumDegeri > max) {
+                    satir.SAPMA = olcumDegeri - max;
+                  }
+                }
+              } else {
+                satir.SAPMA = null;
+              }
+            }
+            this.detaySource = new DataSource({
+              store: new ArrayStore({
+                data: satirlar,
+              }),
+            });
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
+    },
     async listele() {
       this.dataSource = new DataSource({
         store: new ArrayStore({
@@ -459,12 +547,19 @@ export default {
       });
       this.$vs.loading();
       this.kriterler1 = {
-        metin1: "",
-        metin2: "",
-        metin3: "",
-        metin4: "",
+        metin1: this.selectedEvrak || "",
+        metin2: this.selectedKontrolTuru || "",
+        metin3: this.selectedJob || "",
+        metin4:
+          this.selectedTezgah && this.selectedTezgah.KOD
+            ? this.selectedTezgah.KOD
+            : "",
+        metin5: this.tarih && this.tarih.bas ? this.tarih.bas : "",
+        metin6: this.tarih && this.tarih.bit ? this.tarih.bit : "",
+        metin7: this.selectedCode || "",
         queryKey: "Uts2KltRaporOzet",
       };
+
       this.$http
         .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
         .then((response) => {
