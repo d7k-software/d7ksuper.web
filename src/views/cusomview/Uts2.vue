@@ -1273,6 +1273,54 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Ürün Ağacı" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="urunAgaciMakine">
+          <div class="vx-col w-full">
+            <urun-agaci
+              @some-event="backButton"
+              :makine="urunAgaciMakine"
+              :mps="urunAgaciMps"
+            />
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Plaka Bölme" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full">
+            <plaka-bolme @some-event="backButton" />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1304,35 +1352,80 @@
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Malzeme Kod</small>
-              <vs-input v-model="malzemeForm.malzKod" disabled></vs-input>
+              <vs-input
+                v-model="malzemeForm.malzKod"
+                style="color: red"
+                disabled
+                class="w-full"
+              ></vs-input>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Malzeme Ad</small>
+              <vs-input
+                v-model="malzemeForm.malzAd"
+                disabled
+                style="color: red"
+                class="w-full"
+              ></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Seri No</small>
-              <vs-input v-model="malzemeForm.seriNo" disabled></vs-input>
+              <vs-input
+                v-model="malzemeForm.seriNo"
+                disabled
+                class="w-full"
+                style="color: red"
+              ></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Lot No</small>
-              <vs-input v-model="malzemeForm.lotNo" disabled></vs-input>
+              <vs-input
+                v-model="malzemeForm.lotNo"
+                disabled
+                class="w-full"
+                style="color: red"
+              ></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Aşama Kod</small>
-              <vs-input v-model="malzemeForm.asamaKod" disabled></vs-input>
+              <vs-input
+                v-model="malzemeForm.asamaKod"
+                disabled
+                style="color: red"
+                class="w-full"
+              ></vs-input>
             </div>
           </div>
           <div class="vx-row">
             <div class="vx-col w-full">
               <small for="">Miktar</small>
-              <vs-input v-model="malzemeForm.miktar" type="number"></vs-input>
+              <vs-input
+                v-model="malzemeForm.miktar"
+                disabled
+                type="number"
+                class="w-full"
+              ></vs-input>
             </div>
           </div>
         </div>
-        <div class="vx-col w-full lg:w-5/12"></div>
+        <div class="vx-col w-full lg:w-1/12"></div>
+        <div class="vx-col w-full lg:w-4/12">
+          <vs-button
+            style="height: 60px"
+            color="success"
+            class="w-full"
+            @click="malzemeTransferSend()"
+            >Malzeme Transfer Et
+          </vs-button>
+        </div>
       </div>
     </vs-popup>
     <vs-popup
@@ -1350,7 +1443,24 @@
             >Malzeme Transfer
           </vs-button>
         </div>
-        <div class="vx-col w-full lg:w-7/12"></div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="urunAgaciGetir()"
+            >Ürün Ağacı Gör
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="plakaBolmeMethod()"
+            >Plaka Bölme
+          </vs-button>
+        </div>
         <div class="vx-col w-full lg:w-2/12"></div>
       </div>
     </vs-popup>
@@ -1397,8 +1507,12 @@ import ArrayStore from "devextreme/data/array_store";
 import raporScreen from "./UTS2Component/urtFireRapor.vue";
 import kalitePlan from "./UTS2Component/kalitePlani.vue";
 import kaliteRapor from "./UTS2Component/kaliteRapor.vue";
+import urunAgaci from "./UTS2Component/urunAgaci.vue";
+import plakaBolme from "./UTS2Component/plakaBolme.vue";
 export default {
   components: {
+    plakaBolme,
+    urunAgaci,
     kaliteRapor,
     kalitePlan,
     raporScreen,
@@ -1564,11 +1678,14 @@ export default {
       malzemeForm: {
         barcode: "",
         malzKod: "",
+        malzAd: "",
         seriNo: "",
         lotNo: "",
         asamaKod: "",
         miktar: 0,
       },
+      urunAgaciMakine: null,
+      urunAgaciMps: null,
     };
   },
   created() {
@@ -1576,15 +1693,89 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async plakaBolmeMethod() {
+      this.digerPopup = false;
+      this.activeTabIndex = 5;
+    },
     async urunAgaciGetir() {
       this.digerPopup = false;
-      //Uts2MlzTrsStok01Getir
+      var satirlar = this.dataSource.store()._array;
+      if (satirlar.length == 0) {
+        this.activeTabIndex = 4;
+        this.urunAgaciMakine = this.requestModel;
+      } else {
+        this.urunAgaciMps = satirlar[0];
+        this.urunAgaciMakine = this.requestModel;
+        this.activeTabIndex = 4;
+      }
+    },
+    async malzemeTransferSend() {
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `Transfer`,
+        text: "Malzeme Transferi Yapmak İstediğinize Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+
+          console.log(this.malzemeForm);
+
+          this.$vs.loading.close();
+        },
+      });
+    },
+    async malzemeListele() {
+      this.$vs.loading();
+      this.kriterler1 = {
+        metin1: this.malzemeForm.barcode,
+        queryKey: "Uts2MlzTrsStok01Getir",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((response) => {
+          this.$vs.loading.close();
+          if (response.status == 200) {
+            var satirlar = JSON.parse(response.data.data.dataJson);
+            if (satirlar.length > 0) {
+              var satir = satirlar[0];
+              this.malzemeForm.asamaKod = satir.ASAMA;
+              this.malzemeForm.miktar = satir.MIKTAR;
+              this.malzemeForm.lotNo = satir.LOTNO;
+              this.malzemeForm.malzKod = satir.KOD;
+              this.malzemeForm.malzAd = satir.AD;
+              this.malzemeForm.seriNo = satir.SERINO;
+              this.malzemeForm.barcode = "";
+            } else {
+              this.malzemeForm = {
+                barcode: "",
+                malzKod: "",
+                malzAd: "",
+                seriNo: "",
+                lotNo: "",
+                asamaKod: "",
+                miktar: 0,
+              };
+            }
+          }
+        })
+        .catch((error) => {
+          this.$vs.loading.close();
+          this.$vs.notify({
+            title: "Hata",
+            text: error.response.data,
+            color: "danger",
+            position: "top-center",
+          });
+        });
     },
     async malzemeTransfer() {
       this.digerPopup = false;
       this.malzemeForm = {
         barcode: "",
         malzKod: "",
+        malzAd: "",
         seriNo: "",
         lotNo: "",
         asamaKod: "",
@@ -2507,6 +2698,8 @@ export default {
       this.kaliteModel = null;
       this.kaliteRaporModel = null;
       this.kaliteRaporMPS = null;
+      this.urunAgaciMakine = null;
+      this.urunAgaciMps = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
