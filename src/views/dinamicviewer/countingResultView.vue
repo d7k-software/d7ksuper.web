@@ -1,47 +1,25 @@
 <template>
   <div>
-    <DxDataGrid
-      :data-source="dataSource"
-      width="100%"
-      :word-wrap-enabled="true"
-      :columns="columns"
-      :show-borders="true"
-      :remote-operations="false"
-      column-resizing-mode="widget"
-      :column-min-width="50"
-      :show-row-lines="true"
-      :allow-column-reordering="true"
-      :allow-column-resizing="true"
-      :column-auto-width="true"
-      @exporting="onExporting"
-    >
-      <DxPaging :page-size="10" />
-      <DxPager
-        :show-page-size-selector="true"
-        :allowed-page-sizes="pageSizes"
-        :show-info="true"
-      />
+    <div class="flex justify-end mb-3">
+      <vs-button color="success" type="filled" icon="save" @click="kaydet">
+        Stok Açılışı Oluştur
+      </vs-button>
+    </div>
+    <DxDataGrid :data-source="dataSource" width="100%" :word-wrap-enabled="true" :columns="columns" :show-borders="true"
+      :remote-operations="false" column-resizing-mode="widget" :column-min-width="50" :show-row-lines="true"
+      :allow-column-reordering="true" :allow-column-resizing="true" :column-auto-width="true" @exporting="onExporting">
+      <DxPaging :allowed-page-sizes="[10, 20, 50]" />
+      <DxPager :show-page-size-selector="true" :allowed-page-sizes="pageSizes" :show-info="true" />
       <DxColumnFixing :enabled="true" />
 
       <template #sayimSatirSil="{ data }">
-        <div class="row">
-          <vs-button
-            radius
-            size="small"
-            color="danger"
-            @click="deleteRow(data)"
-            type="filled"
-            icon-pack="feather"
-            icon="icon-trash"
-          ></vs-button>
+        <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+          <vs-button radius size="small" color="danger" @click="deleteRow(data)" type="filled" icon-pack="feather"
+            icon="icon-trash" style="padding: 0 6px; min-width: 24px; height: 24px;" />
         </div>
       </template>
-      <DxStateStoring
-        :enabled="true"
-        type="custom"
-        storage-key="storage"
-        :customSave="saveLayout"
-      />
+
+      <DxStateStoring :enabled="true" type="custom" storage-key="storage" :customSave="saveLayout" />
       <DxColumnChooser :enabled="true" />
       <DxGroupPanel :visible="true" />
       <DxHeaderFilter :visible="true" />
@@ -117,9 +95,9 @@ export default {
   },
   data() {
     return {
+      sayfaId: 0,
       showPagination: false,
       lastPagination: 30,
-      url: "",
       columns: null,
       dataSource: null,
       dataSub: null,
@@ -131,7 +109,7 @@ export default {
       selectedEndTask: [],
       status: [],
       sureC_STAT: "",
-      pageSizes: 10,
+      pageSizes: [10, 20, 50],
       allowRowAlternative: true,
     };
   },
@@ -183,6 +161,7 @@ export default {
       );
     },
     async initData() {
+
       var compId = "GetCountingProductsReport";
 
       document.title = "Sayım Detayı";
@@ -199,20 +178,83 @@ export default {
         window.close();
       }
 
+      this.sayfaId = this.$route.query.Id;
+      this.listele();
+
+    },
+    async listele() {
       this.$vs.loading();
       var response = await this.$http.get(
         "v2/Counting/GetCountingProductsReport?countingId=" +
-          this.$route.query.Id
+        this.sayfaId
       );
 
-    
+
 
       if (response.status != 200) {
       }
       this.columns = eval(response.data.data.userSetting);
       this.dataSource = JSON.parse(response.data.data.dataJson);
       this.$vs.loading.close();
+
     },
+
+    async kaydet() {
+      try {
+        console.log("1");
+        const satirdata = this.dataSource;
+        console.log("2");
+        const req = satirdata.map((or) => ({
+          ID: or.Id,
+          KOD: or.Code,
+          SF_MIKTAR: or.CountingUnit,
+          AMBCODE: or.WarehouseCode,
+        }));
+        console.log(req);
+        this.$vs.loading();
+
+        const jsonmodel = {
+          sayimId: this.sayfaId,
+          data: req,
+        };
+
+        const request = {
+          FunctionName: "d7kRun",
+          MacroName: "D7KSUP007",
+          JsonParams: JSON.stringify(jsonmodel),
+          MacroKey: "KlasikSayimSayimSonucKayit",
+        };
+
+        const response0 = await this.$http.post("Com/RunMacroWithAuth", request);
+        const response = JSON.parse(response0.data.data);
+
+        if (response.result === true) {
+          this.$vs.notify({
+            title: "Başarılı",
+            text: `Veriler başarıyla kaydedildi.<br>${response.message}`,
+            color: "success",
+            position: "top-center",
+          });
+        } else {
+          this.$vs.notify({
+            title: "Hata",
+            text: "İşlem Hatalı: " + response.message,
+            color: "danger",
+            position: "top-center",
+          });
+        }
+      } catch (err) {
+        this.$vs.notify({
+          title: "Hata",
+          text: "Sunucu hatası: " + err.message,
+          color: "danger",
+          position: "top-center",
+        });
+      } finally {
+        this.$vs.loading.close();
+      }
+    },
+
     removeByKey(array, params) {
       array.some(function (item, index) {
         if (array[index][params.key] === params.value) {
