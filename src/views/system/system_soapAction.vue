@@ -917,7 +917,7 @@ import "brace/theme/xcode";
 import "brace/theme/dreamweaver";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
-
+import "brace/ext/searchbox"; // Arama için şart!
 export default {
   components: {
     DxDataGrid,
