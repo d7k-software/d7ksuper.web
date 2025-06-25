@@ -209,6 +209,11 @@ export default {
           KOD: or.Code,
           SF_MIKTAR: or.CountingUnit,
           AMBCODE: or.WarehouseCode,
+          LOTNUMBER: or.LotNumber,
+          SKT: or.LastDate,
+          CountingName: or.CountingName,
+          CounterName: or.CounterName,
+          CountingTime:or.CountingTime,
         }));
         console.log(req);
         this.$vs.loading();
