@@ -467,7 +467,7 @@
                 <div class="vx-row mt-1">
                   <div class="vx-col w-full mt-1">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="#5AA3EF"
                       class="w-full"
                       @click="isEmriBaslatBitir()"
@@ -479,7 +479,7 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       class="w-full"
                       color="warning"
                       @click="vardiyaBaslatBitir()"
@@ -491,7 +491,7 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="success"
                       class="w-full"
                       @click="uretimGiris()"
@@ -503,7 +503,7 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="black"
                       class="w-full"
                       @click="uretimFireRapor()"
@@ -515,7 +515,7 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="danger"
                       class="w-full"
                       @click="ekranTemizle()"
@@ -527,7 +527,7 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="dark"
                       class="w-full"
                       @click="kalitePage()"
@@ -539,12 +539,24 @@
                 <div class="vx-row mt-3">
                   <div class="vx-col w-full">
                     <vs-button
-                      style="height: 80px"
+                      style="height: 60px"
                       color="dark"
                       class="w-full"
                       @click="kaliteRapor()"
                     >
                       Kalite Rapor
+                    </vs-button>
+                  </div>
+                </div>
+                <div class="vx-row mt-3">
+                  <div class="vx-col w-full">
+                    <vs-button
+                      style="height: 60px"
+                      color="blue"
+                      class="w-full"
+                      @click="() => (digerPopup = true)"
+                    >
+                      DİĞER
                     </vs-button>
                   </div>
                 </div>
@@ -1262,6 +1274,86 @@
         </div>
       </b-tab>
     </b-tabs>
+    <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-7/12">
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Barkod Okut</small>
+              <vx-input-group
+                class="mb-base"
+                prependClasses="border border-solid border-grey border-r-0"
+              >
+                <template slot="prepend">
+                  <div class="prepend-text" @click="malzemeListele()">
+                    <a class="flex items-center text-sm">
+                      <feather-icon icon="SearchIcon" svgClasses="w-5 h-5" />
+                    </a>
+                  </div>
+                </template>
+                <vs-input
+                  placeholder="Barkod"
+                  v-model="malzemeForm.barcode"
+                  icon-no-border
+                  class="w-full"
+                  @keyup.enter="malzemeListele()"
+                />
+              </vx-input-group>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Malzeme Kod</small>
+              <vs-input v-model="malzemeForm.malzKod" disabled></vs-input>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Seri No</small>
+              <vs-input v-model="malzemeForm.seriNo" disabled></vs-input>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Lot No</small>
+              <vs-input v-model="malzemeForm.lotNo" disabled></vs-input>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Aşama Kod</small>
+              <vs-input v-model="malzemeForm.asamaKod" disabled></vs-input>
+            </div>
+          </div>
+          <div class="vx-row">
+            <div class="vx-col w-full">
+              <small for="">Miktar</small>
+              <vs-input v-model="malzemeForm.miktar" type="number"></vs-input>
+            </div>
+          </div>
+        </div>
+        <div class="vx-col w-full lg:w-5/12"></div>
+      </div>
+    </vs-popup>
+    <vs-popup
+      class="fullscreen"
+      title="Diğer Butonlar"
+      :active.sync="digerPopup"
+    >
+      <div class="vx-row mt-2 mb-6">
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="malzemeTransfer()"
+            >Malzeme Transfer
+          </vs-button>
+        </div>
+        <div class="vx-col w-full lg:w-7/12"></div>
+        <div class="vx-col w-full lg:w-2/12"></div>
+      </div>
+    </vs-popup>
   </div>
 </template>
 
@@ -1465,6 +1557,18 @@ export default {
       kaliteMPS: null,
       kaliteRaporModel: null,
       kaliteRaporMPS: null,
+      // Diğer
+      digerPopup: false,
+      //
+      malzemePopup: false,
+      malzemeForm: {
+        barcode: "",
+        malzKod: "",
+        seriNo: "",
+        lotNo: "",
+        asamaKod: "",
+        miktar: 0,
+      },
     };
   },
   created() {
@@ -1472,6 +1576,23 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async urunAgaciGetir() {
+      this.digerPopup = false;
+      //Uts2MlzTrsStok01Getir
+    },
+    async malzemeTransfer() {
+      this.digerPopup = false;
+      this.malzemeForm = {
+        barcode: "",
+        malzKod: "",
+        seriNo: "",
+        lotNo: "",
+        asamaKod: "",
+        miktar: 0,
+      };
+      this.malzemePopup = true;
+      //Uts2MlzTrsStok01Getir
+    },
     //
     async kaliteRapor() {
       var satirlar = this.dataSource.store()._array;

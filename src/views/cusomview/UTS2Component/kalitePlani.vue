@@ -95,7 +95,7 @@
             <div class="vx-col w-full lg:w-2/12">
               <div class="vx-row mt-6">
                 <div class="vx-col w-full">
-                  <div class="vx-row mt-2">
+                  <div class="vx-row">
                     <div class="vx-col w-full">
                       <vs-button
                         color="primary"
@@ -106,13 +106,13 @@
                       </vs-button>
                     </div>
                   </div>
-                  <div class="vx-row mt-2">
+                  <!-- <div class="vx-row mt-2">
                     <div class="vx-col w-full">
                       <vs-button color="danger" class="w-full">
                         Kontrol Plan Aç
                       </vs-button>
                     </div>
-                  </div>
+                  </div> -->
                 </div>
               </div>
             </div>
@@ -265,10 +265,10 @@
           </div>
         </b-tab>
 
-        <!-- TAB 2 -->
+        <!-- TAB 2  
         <b-tab title="Resimler">
           <p>Resimler sekmesi içerikleri buraya gelecek...</p>
-        </b-tab>
+        </b-tab>-->
       </b-tabs>
     </div>
   </div>
@@ -579,6 +579,8 @@ export default {
         satir.KONTROL_METOD = "";
         satir.NIHAI_SONUC = "";
         satir.OLCUM_OK_NOK = "";
+        satir.NUMUNE_FREKANS = "";
+        satir.BEKDEGER = "";
         if (satir.OK_NOK == "OK" || satir.OK_NOK == "S.OK") {
           satir.NIHAI_SONUC = "OK";
           satir.KONTROL_METOD = satir.OK_NOK;
@@ -587,7 +589,9 @@ export default {
           satir.KONTROL_METOD = satir.OK_NOK;
         }
         if (satir.OK_NOK == "") {
-          satir.OLCUM_OK_NOK = satir.OLCUM;
+          satir.OLCUM_OK_NOK =
+            "+" +
+            (satir.OLCUM || "").toString().replace(",", ".").padStart(10, " ");
         } else {
           satir.OLCUM_OK_NOK = satir.OK_NOK;
         }
@@ -596,7 +600,20 @@ export default {
         } else {
           satir.NIHAI_SONUC = "NOK";
         }
+        if (satir.TOLERANS_N != 0 || satir.TOLERANS_P != 0) {
+          satir.BEKDEGER =
+            satir.NORMALTEXT1 +
+            " ( - " +
+            satir.TOLERANS_N +
+            " / + " +
+            satir.TOLERANS_P +
+            " ) " +
+            satir.BIRIM;
+        } else {
+          satir.BEKDEGER = satir.NORMALTEXT1 + " " + satir.BIRIM;
+        }
       }
+
       var EVRAK = {
         KOD: this.mps.KOD,
         SERINO: this.mps.EVRAKNO,
@@ -614,6 +631,8 @@ export default {
       this.$vs.loading();
       this.kriterler1 = {
         metin1: JSON.stringify(EVRAK),
+        metin2: this.makine.TEZGAHKOD,
+        metin3: this.mps.EVRAKNO,
         queryKey: "Uts2KltKaydet",
       };
       this.$http
@@ -621,15 +640,26 @@ export default {
         .then((response) => {
           if (response.status == 200) {
             var resp = JSON.parse(response.data.data.dataJson);
-            console.log(resp);
             this.$vs.loading.close();
-            this.$vs.notify({
-              title: "Başarılı",
-              text: "İşlem Başarılı..!",
-              color: "success",
-              position: "top-center",
-            });
-            this.$emit("some-event");
+            if (resp.length > 0) {
+              if (resp[0].Result == 0) {
+                this.$vs.dialog({
+                  title: "Hata",
+                  text: resp[0].ErrorMessage,
+                  color: "danger",
+                  acceptText: "Tamam",
+                });
+                return;
+              } else {
+                this.$vs.notify({
+                  title: "Başarılı",
+                  text: "İşlem Başarılı..!",
+                  color: "success",
+                  position: "top-center",
+                });
+                this.$emit("some-event");
+              }
+            }
           }
         })
         .catch((error) => {

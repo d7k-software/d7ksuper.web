@@ -108,11 +108,7 @@
               >
             </div>
           </div>
-          <div class="vx-row mt-2">
-            <div class="vx-col w-full">
-              <vs-button color="danger" class="w-full"> Evrak Yükle </vs-button>
-            </div>
-          </div>
+          <div class="vx-row mt-2"></div>
         </div>
       </div>
       <div class="vx-row mt-3">
@@ -264,23 +260,8 @@
               data-field="KTS"
               caption="Karakteristik"
             />
-            <DxColumn caption="Beklenen Değer" cell-template="chTemplate" />
-            <template #chTemplate="{ data }">
-              <div class="vx-row">
-                <div
-                  class="vx-col w-full"
-                  v-if="data.data.TOLERANS_N != 0 || data.data.TOLERANS_P != 0"
-                >
-                  <p>
-                    {{ data.data.NORMALTEXT1 }} ( - {{ data.data.TOLERANS_N }} /
-                    + {{ data.data.TOLERANS_P }} ) {{ data.data.BIRIM }}
-                  </p>
-                </div>
-                <div class="vx-col w-full" v-else>
-                  <p>{{ data.data.NORMALTEXT1 }} {{ data.data.BIRIM }}</p>
-                </div>
-              </div>
-            </template>
+            <DxColumn caption="Beklenen Değer" data-field="BEKDEGER" />
+
             <DxColumn :width="120" caption="Ölçüm Sonucu" data-field="OLCUM" />
 
             <DxColumn
@@ -301,21 +282,21 @@
                   <b-badge
                     class="w-full"
                     variant="success"
-                    v-if="data.data.SONUC === 'OK'"
+                    v-if="data.data.SONUC.trim() === 'OK'"
                   >
                     OK
                   </b-badge>
                   <b-badge
                     class="w-full"
                     variant="success"
-                    v-if="data.data.SONUC === 'S.OK'"
+                    v-if="data.data.SONUC.trim() === 'S.OK'"
                   >
                     S.OK
                   </b-badge>
                   <b-badge
                     class="w-full"
                     variant="danger"
-                    v-if="data.data.SONUC === 'NOK'"
+                    v-if="data.data.SONUC.trim() === 'NOK'"
                   >
                     NOK
                   </b-badge>
@@ -501,27 +482,7 @@ export default {
               });
               return;
             }
-            for (var i = 0; i < satirlar.length; i++) {
-              var satir = satirlar[i];
-              let min = satir.OLCUM - satir.TOLERANS_N;
-              let max = satir.OLCUM + satir.TOLERANS_P;
-              let olcumDegeri = parseFloat(satir.OLCUM);
-              if (!isNaN(olcumDegeri)) {
-                if (olcumDegeri >= min && olcumDegeri <= max) {
-                  satir.SAPMA = 0;
-                } else {
-                  satir.SONUC = false;
 
-                  if (olcumDegeri < min) {
-                    satir.SAPMA = olcumDegeri - min;
-                  } else if (olcumDegeri > max) {
-                    satir.SAPMA = olcumDegeri - max;
-                  }
-                }
-              } else {
-                satir.SAPMA = null;
-              }
-            }
             this.detaySource = new DataSource({
               store: new ArrayStore({
                 data: satirlar,
