@@ -208,6 +208,16 @@
                         </h6>
                       </div>
                     </div>
+                    <div class="vx-row mt-1">
+                      <div class="vx-col w-full">
+                        <h6
+                          style="color: red"
+                          v-if="selectedPlaka != undefined"
+                        >
+                          Birim: {{ selectedPlaka.BIRIM }}
+                        </h6>
+                      </div>
+                    </div>
                   </vs-card>
                 </div>
               </div>
@@ -272,6 +282,13 @@
               data-type="number"
               :allow-editing="true"
             ></DxColumn>
+            <DxColumn
+              :width="120"
+              data-field="BIRIM"
+              caption="Birim"
+              :allow-editing="false"
+              :visible="true"
+            />
             <DxColumn
               :width="120"
               data-field="AGIRLIK"
@@ -723,7 +740,11 @@ export default {
         });
         return;
       }
-      if (this.selectedPlaka == 0 || this.selectedPlaka == null) {
+      if (
+        this.selectedPlaka == 0 ||
+        this.selectedPlaka == null ||
+        this.selectedPlaka == ""
+      ) {
         this.$vs.notify({
           title: "Uyarı",
           text: "Plaka seçim boş olamaz..!",
@@ -741,10 +762,124 @@ export default {
         });
         return;
       }
-      console.log(satirlar);
-      console.log(this.selectedPlaka);
-      console.log(this.plakaM2);
-      console.log(this.selectedTezgah);
+
+      var ttable = [];
+
+      var satir1 = {
+        TRNUM: "000001",
+        KAYNAKTYPE: "I",
+        KOD: this.selectedTezgah,
+        OPERASYON: "",
+        MIKTAR: 0,
+        BIRIM: "SAAT",
+      };
+      var satir2 = {
+        TRNUM: "000002",
+        KAYNAKTYPE: "H",
+        KOD: this.selectedPlaka.KOD,
+        OPERASYON: "",
+        MIKTAR: 0,
+        BIRIM: this.selectedPlaka.BIRIM,
+      };
+
+      if ((this.selectedPlaka.KOD || "").substring(0, 5) === "HM 09") {
+        if (!this.plakaM2 || this.plakaM2 === 0) {
+          this.$vs.notify({
+            title: "Uyarı",
+            text: "HM 09 plaka için plakaM2 değeri girilmelidir.",
+            color: "warning",
+            position: "top-center",
+          });
+          return; // işlemi durdur
+        }
+        satir2.MIKTAR = (this.vakumBaski || 0) * this.plakaM2;
+      } else {
+        satir2.MIKTAR = this.vakumBaski || 0;
+      }
+
+      ttable.push(satir1);
+      ttable.push(satir2);
+
+      var yuzdeToplam = toplamAgirlik * this.vakumBaski;
+      var reqItem = [];
+      for (var i = 0; i < satirlar.length; i++) {
+        var satir = satirlar[i];
+        var dagitim =
+          (satir.MIKTAR || 0) * (satir.AGIRLIK || 0) * (this.vakumBaski || 0);
+        var dagitimYuzde =
+          yuzdeToplam > 0 ? ((dagitim / yuzdeToplam) * 100).toFixed(2) : "0.00";
+        var row = {
+          TRNUM: String(i + 1).padStart(6, "0"),
+          KOD: satir.KOD,
+          MIKTAR: satir.MIKTAR * this.vakumBaski,
+          BIRIM: satir.BIRIM,
+          DAGITIM: dagitim.toFixed(2),
+          DAGITIM_YUZDE: dagitimYuzde,
+        };
+        reqItem.push(row);
+      }
+
+      var EVRAK = {
+        MAMULKOD: reqItem[0].KOD, //ilk kod
+        MIKTAR: this.vakumBaski,
+        BIRIM: reqItem[0].BIRIM, //ilk kod birim
+        ACK: this.aciklama,
+        TTABLE: ttable,
+        TMTABLE: reqItem, //satırlar tablodaki
+      };
+
+      this.$vs.dialog({
+        type: "confirm",
+        color: "success",
+        title: `Vakum`,
+        text: "Vakum İş Emri Oluşturmak İstediğinizden Eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          this.kriterler1 = {
+            metin1: JSON.stringify(EVRAK),
+            queryKey: "VakumIsemriKaydet",
+          };
+          this.$http
+            .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+            .then((response) => {
+              this.$vs.loading.close();
+              if (response.status == 200) {
+                var satirlar = JSON.parse(response.data.data.dataJson);
+
+                if (satirlar.length > 0) {
+                  if (satirlar[0].Result == 0) {
+                    this.$vs.dialog({
+                      title: "Hata",
+                      text: satirlar[0].ErrorMessage,
+                      color: "danger",
+                      acceptText: "Tamam",
+                    });
+                    return;
+                  } else {
+                    this.$vs.notify({
+                      title: "Başarılı",
+                      text: "İşlem Başarılı..!",
+                      color: "success",
+                      position: "top-center",
+                    });
+                    this.clearPage();
+                  }
+                }
+              }
+            })
+            .catch((error) => {
+              this.$vs.loading.close();
+              this.$vs.notify({
+                title: "Hata",
+                text: error.response.data,
+                color: "danger",
+                position: "top-center",
+              });
+            });
+        },
+      });
     },
 
     //
@@ -760,7 +895,7 @@ export default {
       }
       this.$vs.loading();
       this.kriterler1 = {
-        metin1: this.vakumSearch,
+        metin1: this.vakumSearch.toUpperCase(),
         queryKey: "VakumIsEmriKodBul",
       };
       this.$http
@@ -856,7 +991,7 @@ export default {
       }
       this.$vs.loading();
       this.kriterler1 = {
-        metin1: this.plakaSearch,
+        metin1: this.plakaSearch.toUpperCase(),
         metin2: "",
         queryKey: "VakumIsEmriPlakaBul",
       };
@@ -980,6 +1115,7 @@ export default {
       var satir = {
         KOD: this.selectedVakum.KOD,
         AD: this.selectedVakum.AD,
+        BIRIM: this.selectedVakum.BIRIM,
         MIKTAR: this.miktar,
         AGIRLIK: this.selectedVakum.AGIRLIK,
       };
@@ -998,6 +1134,8 @@ export default {
     async clearPage() {
       this.selectedVakum = null;
       this.selectedPlaka = null;
+      this.selectedTezgah = null;
+      this.aciklama = "";
       this.miktar = 0;
       this.vakumBaski = 0;
       this.plakaM2 = 0;

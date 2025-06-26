@@ -100,12 +100,7 @@
       <div class="vx-row mt-1"></div>
     </div>
     <div class="vx-col w-full lg:w-4/12">
-      <vs-button
-        class="w-full"
-        style="padding: 2px"
-        size="sm"
-        color="danger"
-        @click="plakaSend()"
+      <vs-button class="w-full" color="danger" @click="plakaSend()"
         >İşlem Yap
       </vs-button>
     </div>
@@ -286,6 +281,8 @@ export default {
       selectedKod: "",
       selectedAd: "",
       selectedDepo: "",
+      selectedLotno: "",
+      selectedAsama: "",
       barcode: "",
       selectedPlakaMik: 0,
       plakaCikanMiktar: 0,
@@ -302,6 +299,11 @@ export default {
     async listele() {
       this.selectedAd = "";
       this.selectedKod = "";
+      this.selectedDepo = "";
+      this.selectedAsama = "";
+      this.selectedLotno = "";
+      this.selectedPlakaMik = 0;
+
       this.$vs.loading();
       this.kriterler1 = {
         metin1: this.barcode.toUpperCase(),
@@ -313,7 +315,15 @@ export default {
           this.$vs.loading.close();
           if (response.status == 200) {
             var satirlar = JSON.parse(response.data.data.dataJson);
-
+            if (satirlar.length > 0) {
+              var satir = satirlar[0];
+              this.selectedAd = satir.AD;
+              this.selectedKod = satir.KOD;
+              this.selectedDepo = satir.DEPO;
+              this.selectedAsama = satir.ASAMA;
+              this.selectedLotno = satir.LOTNO;
+              this.selectedPlakaMik = satir.MIKTAR;
+            }
             this.barcode = "";
           }
         })

@@ -1321,6 +1321,54 @@
           </div>
         </div>
       </b-tab>
+      <b-tab title="Red Bildirimi" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full">
+            <red-bildirimi @some-event="backButton" />
+          </div>
+        </div>
+      </b-tab>
+      <b-tab title="Üretim Bildirimi" title-link-class="disabled-tab">
+        <div class="vx-row mt-2">
+          <div class="vx-col w-full lg:w-1/12">
+            <vs-button
+              block
+              @click="backButton()"
+              color="dark"
+              class="w-full"
+              size="small"
+              icon-pack="feather"
+              icon="icon-arrow-left"
+            >
+              Geri
+            </vs-button>
+          </div>
+        </div>
+        <div class="vx-row mt-2" v-if="uretimMakine">
+          <div class="vx-col w-full">
+            <uretim-Bildirimi
+              @some-event="backButton"
+              :makine="uretimMakine"
+              :mps="uretimMps"
+            />
+          </div>
+        </div>
+      </b-tab>
     </b-tabs>
     <vs-popup title="Malzeme Transfer" :active.sync="malzemePopup">
       <div class="vx-row mt-2 mb-6">
@@ -1461,6 +1509,15 @@
             >Plaka Bölme
           </vs-button>
         </div>
+        <div class="vx-col w-full lg:w-2/12">
+          <vs-button
+            style="height: 60px"
+            color="danger"
+            class="w-full"
+            @click="redBildirimMethod()"
+            >Red Bildirimi Dep. Depoya Transfer
+          </vs-button>
+        </div>
         <div class="vx-col w-full lg:w-2/12"></div>
       </div>
     </vs-popup>
@@ -1509,8 +1566,12 @@ import kalitePlan from "./UTS2Component/kalitePlani.vue";
 import kaliteRapor from "./UTS2Component/kaliteRapor.vue";
 import urunAgaci from "./UTS2Component/urunAgaci.vue";
 import plakaBolme from "./UTS2Component/plakaBolme.vue";
+import redBildirimi from "./UTS2Component/redBildirimi.vue";
+import uretimBildirimi from "./UTS2Component/uretimBildirimi.vue";
 export default {
   components: {
+    uretimBildirimi,
+    redBildirimi,
     plakaBolme,
     urunAgaci,
     kaliteRapor,
@@ -1686,6 +1747,9 @@ export default {
       },
       urunAgaciMakine: null,
       urunAgaciMps: null,
+      //
+      uretimMakine: null,
+      uretimMps: null,
     };
   },
   created() {
@@ -1693,6 +1757,10 @@ export default {
     this.user = JSON.parse(localStorage.getItem("UserData"));
   },
   methods: {
+    async redBildirimMethod() {
+      this.digerPopup = false;
+      this.activeTabIndex = 6;
+    },
     async plakaBolmeMethod() {
       this.digerPopup = false;
       this.activeTabIndex = 5;
@@ -2206,6 +2274,10 @@ export default {
     },
     async uretimGiris() {
       console.log(this.requestModel);
+      var satirlar = this.dataSource.store()._array;
+      this.uretimMakine = this.requestModel;
+      this.uretimMps = satirlar[0];
+      this.activeTabIndex = 7;
     },
     // Form 1 Üretim Şekli
     async formSearch() {
@@ -2700,6 +2772,8 @@ export default {
       this.kaliteRaporMPS = null;
       this.urunAgaciMakine = null;
       this.urunAgaciMps = null;
+      this.uretimMakine = null;
+      this.uretimMps = null;
     },
     // VARDIYA BASLANGIC
     async vardiyaBaslatBitir() {
