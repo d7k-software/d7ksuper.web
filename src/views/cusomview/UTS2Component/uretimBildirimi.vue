@@ -10,6 +10,7 @@
                 <div class="vx-col w-full lg:w-4/12">
                   <small>Kutu Sayısı</small>
                   <vs-input
+                    :disabled="tezgahStatu"
                     v-model="form.kutuSayisi"
                     type="number"
                     class="w-full"
@@ -31,25 +32,52 @@
               <div class="vx-row mt-3">
                 <div class="vx-col w-full lg:w-4/12">
                   <small>Adres</small>
+
                   <vs-select
+                    class="w-full"
+                    autocomplete
                     v-model="form.adres1"
                     :options="adresListesi"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in adresListesi"
+                    />
+                  </vs-select>
+                </div>
+                <div class="vx-col w-full lg:w-4/12">
+                  <small>Adres</small>
+                  <vs-select
                     class="w-full"
-                  />
-                </div>
-                <div class="vx-col w-full lg:w-4/12">
-                  <vs-select
+                    autocomplete
                     v-model="form.adres2"
-                    :options="adresListesi"
-                    class="w-full mt-5"
-                  />
+                    :options="adresListesi2"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in adresListesi2"
+                    />
+                  </vs-select>
                 </div>
                 <div class="vx-col w-full lg:w-4/12">
+                  <small>Adres</small>
                   <vs-select
+                    class="w-full"
+                    autocomplete
                     v-model="form.adres3"
-                    :options="adresListesi"
-                    class="w-full mt-5"
-                  />
+                    :options="adresListesi3"
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in adresListesi3"
+                    />
+                  </vs-select>
                 </div>
               </div>
               <div class="vx-row mt-2">
@@ -81,11 +109,20 @@
               <div class="vx-row mt-3">
                 <div class="vx-col w-full">
                   <small>Müşteri</small>
+
                   <vs-select
+                    class="w-full"
+                    autocomplete
                     v-model="form.musteri"
                     :options="musteriListesi"
-                    class="w-full"
-                  />
+                  >
+                    <vs-select-item
+                      :key="index"
+                      :value="item.KOD"
+                      :text="item.KOD"
+                      v-for="(item, index) in musteriListesi"
+                    />
+                  </vs-select>
                 </div>
               </div>
             </div>
@@ -130,6 +167,16 @@ import DxDataGrid, { DxColumn } from "devextreme-vue/data-grid";
 import vSelect from "vue-select";
 
 export default {
+  props: {
+    makine: {
+      type: Object,
+      required: true,
+    },
+    mps: {
+      type: Object,
+      required: true,
+    },
+  },
   components: {
     BTabs,
     BTab,
@@ -148,10 +195,64 @@ export default {
         adres3: null,
         musteri: null,
       },
+      tezgahStatu: false,
       adresListesi: [],
+      adresListesi2: [],
+      adresListesi3: [],
       musteriListesi: [],
       dataSource: [],
     };
+  },
+  created() {
+    this.tezgahStatu =
+      (this.makine.TEZGAHKOD || "").substring(0, 3) !== "AMB" ? true : false;
+
+    this.adresGetir1();
+    this.adresGetir2();
+    this.adresGetir3();
+    this.musteriGetir();
+  },
+  methods: {
+    async musteriGetir() {
+      this.kriterler1 = {
+        queryKey: "Ust2UrtFirmaList",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.musteriListesi = JSON.parse(res.data.data.dataJson);
+        });
+    },
+    async adresGetir3() {
+      this.kriterler1 = {
+        queryKey: "Ust2UrtLok3List",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.adresListesi3 = JSON.parse(res.data.data.dataJson);
+        });
+    },
+    async adresGetir2() {
+      this.kriterler1 = {
+        queryKey: "Ust2UrtLok2List",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.adresListesi2 = JSON.parse(res.data.data.dataJson);
+        });
+    },
+    async adresGetir1() {
+      this.kriterler1 = {
+        queryKey: "Ust2UrtLok1List",
+      };
+      this.$http
+        .post("v1/Dynamic/GetQueryReplaceData", this.kriterler1)
+        .then((res) => {
+          this.adresListesi = JSON.parse(res.data.data.dataJson);
+        });
+    },
   },
 };
 </script>
