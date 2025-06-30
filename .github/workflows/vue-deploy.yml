@@ -1,0 +1,35 @@
+name: Deploy Vue.js to IIS with Self-hosted Runner
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, windows]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Vue project
+        run: npm run build
+
+      - name: Deploy to IIS folder
+        run: |
+          $dest = "C:\Hosting\dev-panel.d7ksuper.com"
+          if (!(Test-Path $dest)) {
+              New-Item -ItemType Directory -Path $dest -Force
+          }
+          Remove-Item "$dest\*" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item "$env:GITHUB_WORKSPACE\dist\*" $dest -Recurse -Force
+        shell: pwsh
