@@ -198,6 +198,7 @@ export default {
       tezgahStatu: false,
       adresListesi: [],
       adresListesi2: [],
+      //
       adresListesi3: [],
       musteriListesi: [],
       dataSource: [],
