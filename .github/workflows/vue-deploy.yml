@@ -32,4 +32,4 @@ jobs:
           }
           Remove-Item "$dest\*" -Recurse -Force -ErrorAction SilentlyContinue
           Copy-Item "$env:GITHUB_WORKSPACE\dist\*" $dest -Recurse -Force
-        shell: pwsh
+        shell: powershell
