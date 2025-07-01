@@ -2,12 +2,34 @@
   <div id="profile-page">
     <vx-card class="mt-base">
       <div class="vx-row">
-        <div class="vx-col lg:w-1/12" style="margin-top: 19px">
-          <vs-button color="danger" class="w-full" @click="temizle">
-            Temizle
+        <div class="vx-col lg:w-1/12 mt-3">
+          <vs-button color="danger" class="w-full mt-5" @click="mferrorTemizle">
+            Sil
           </vs-button>
         </div>
-        <div class="vx-col lg:w-4/12"></div>
+        <div class="vx-col lg:w-3/12">
+          <vs-input
+            class="w-full"
+            v-model="selectedMacro"
+            label="Makro Adı"
+          ></vs-input>
+        </div>
+
+        <div class="vx-col lg:w-3/12">
+          <vs-select
+            label="Kullanıcı"
+            autocomplete
+            class="w-full"
+            v-model="selectedUser"
+          >
+            <vs-select-item
+              :value="user"
+              :text="user.email"
+              v-for="(user, index) in users"
+              :key="index"
+            />
+          </vs-select>
+        </div>
         <div class="vx-col lg:w-3/12">
           <vs-select
             label="Firma"
@@ -16,36 +38,43 @@
             v-model="selectedCustomer"
           >
             <vs-select-item
-              :value="customer.companyKey"
-              :text="
-                customer.customer.caption +
-                ' - ' +
-                customer.caption +
-                ' - DB: ' +
-                customer.companyKey
-              "
+              :value="customer"
+              :text="customer.caption"
               v-for="(customer, index) in customers"
               :key="index"
             />
           </vs-select>
         </div>
-        <div class="vx-col lg:w-3/12">
-          <vs-input
-            label="Arama"
-            class="w-full"
-            v-model="searchInput"
-          ></vs-input>
+        <div class="vx-col lg:w-1/12 mt-3">
+          <vs-button color="danger" class="w-full mt-5" @click="selectedClear">
+            Temizle
+          </vs-button>
         </div>
         <div class="vx-col lg:w-1/12 mt-6">
-          <vs-button color="success" class="w-full mt-2" @click="listele">
-            Listele
+          <vs-button color="success" class="w-full mt-2" @click="macroSend">
+            Getir
           </vs-button>
         </div>
       </div>
-      <!-- COL AREA -->
-      <div class="vx-row mt-3">
-        <!-- COL 2 -->
-        <div class="vx-col w-full"></div>
+    </vx-card>
+    <vx-card class="mt-base">
+      <div class="vx-row">
+        <div class="vx-col w-full">
+          <AceEditor
+            ref="aceEditor"
+            v-model="logSatir"
+            height="70vh"
+            width="97%"
+            lang="sql"
+            :theme="themeSelect"
+            :options="{
+              tabSize: 4,
+              fontSize: 15,
+              showPrintMargin: false,
+              useWorker: true,
+            }"
+          />
+        </div>
       </div>
     </vx-card>
   </div>
@@ -68,28 +97,18 @@ import {
 } from "devextreme-vue/data-grid";
 import services from "../../adminServices";
 import notify from "devextreme/ui/notify";
-
+import AceEditor from "vue2-ace-editor";
+import "brace/theme/monokai";
+import "brace/snippets/sql";
+import "brace/mode/sql";
+import "brace/mode/java";
+import "brace/mode/json";
+import "brace/mode/text";
+import "brace/theme/kuroir";
+import "brace/theme/xcode";
+import "brace/theme/dreamweaver";
+import "brace/ext/searchbox"; // Arama için şart!
 export default {
-  data() {
-    return {
-      logs: [],
-      isNavOpen: false,
-      newsData: [],
-      customers: [],
-      selectedCustomer: "",
-      wasSidebarOpen: null,
-      pageSizes: [50, 100, 200, 500],
-      filterBuilderPopupPosition: {
-        of: window,
-        at: "top",
-        my: "top",
-        offset: { y: 10 },
-      },
-      kopyaText: "",
-      searchInput: "",
-    };
-  },
-
   components: {
     DxDataGrid,
     DxColumn,
@@ -104,20 +123,190 @@ export default {
     DxFilterBuilderPopup,
     DxScrolling,
     notify,
+    AceEditor,
+  },
+  data() {
+    return {
+      logs: [],
+      isNavOpen: false,
+      newsData: [],
+      customers: [],
+      users: [],
+      selectedUser: null,
+      selectedCustomer: null,
+      wasSidebarOpen: null,
+      pageSizes: [50, 100, 200, 500],
+      filterBuilderPopupPosition: {
+        of: window,
+        at: "top",
+        my: "top",
+        offset: { y: 10 },
+      },
+      logSatir: "",
+      themeSelect: "dreamweaver",
+      selectedMacro: "D7KSUP007",
+    };
   },
   created() {
     this.getCustomers();
+    this.getUsers();
   },
   methods: {
-    async listele() {},
-    async temizle() {
+    async mferrorTemizle() {
+      if (this.selectedUser == "" || this.selectedUser == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Kullanıcı Boş Olamaz..!",
+        });
+        return;
+      }
+      if (this.selectedCustomer == "" || this.selectedCustomer == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Şirket Seçimi Boş Olamaz..!",
+        });
+        return;
+      }
+      if (this.selectedMacro == "" || this.selectedMacro == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Makro Adı Boş Olamaz..!",
+        });
+        return;
+      }
+      this.$vs.dialog({
+        type: "confirm",
+        color: "danger",
+        title: `MF Error Temizle`,
+        text: "MF Error dosyasını temizlemek istediğinize eminmisiniz ?",
+        acceptText: "Evet",
+        cancelText: "Vazgeç",
+        accept: async () => {
+          this.$vs.loading();
+          var jsonmodel = {
+            EVRAKNO: "",
+          };
+          var jsonconvert = JSON.stringify(jsonmodel);
+          var request = {
+            FunctionName: "d7kRun",
+            MacroName: this.selectedMacro,
+            JsonParams: jsonconvert,
+            MacroKey: "MferrorHataTemizle",
+          };
+          var req = {
+            email: this.selectedUser.email,
+            companyId: this.selectedCustomer.id,
+            macroRequest: request,
+          };
+
+          this.$vs.loading();
+          await this.$http
+            .post("Com/RunMacroAsUser", req)
+            .then(async (response0) => {
+              var response = JSON.parse(response0.data.data);
+              if (response.result == true) {
+                this.$vs.loading.close();
+                await this.macroSend();
+                this.$vs.notify({
+                  color: "success",
+                  title: "Başarılı..",
+                  text: "İşlem Başarılı..",
+                });
+              } else {
+                this.$vs.loading.close();
+                this.$vs.dialog({
+                  color: "danger",
+                  title: "Hata..",
+                  text: response.message,
+                  acceptText: "Tamam",
+                });
+              }
+            })
+            .catch((response) => {
+              this.$vs.loading.close();
+              this.$vs.dialog({
+                title: "Hata",
+                text: response.message,
+                color: "danger",
+                acceptText: "Tamam",
+              });
+            });
+        },
+      });
+    },
+    formatLog(rawData) {
+      if (!rawData) return "";
+      return rawData
+        .split(/>>>>\s*<<<<\s*/g)
+        .map((s) => s.trim())
+        .filter((s) => s)
+        .reverse()
+        .join("\n");
+    },
+    async selectedClear() {
       this.logs = [];
-      this.searchInput = "";
-      this.selectedCustomer = "";
+      this.selectedCustomer = null;
+      this.selectedUser = null;
+      this.logSatir = "";
     },
     async getCustomers() {
       this.customers = await services.get("Company/GetCompany", this);
-      //console.log(this.customers);
+    },
+    async getUsers() {
+      this.users = await services.get("User/GetDemoUsers", this);
+    },
+    async macroSend() {
+      var jsonmodel = {
+        EVRAKNO: "",
+      };
+      var jsonconvert = JSON.stringify(jsonmodel);
+      var request = {
+        FunctionName: "d7kRun",
+        MacroName: this.selectedMacro,
+        JsonParams: jsonconvert,
+        MacroKey: "MferrorHataGetir",
+      };
+      var req = {
+        email: this.selectedUser.email,
+        companyId: this.selectedCustomer.id,
+        macroRequest: request,
+      };
+
+      this.$vs.loading();
+      await this.$http
+        .post("Com/RunMacroAsUser", req)
+        .then(async (response0) => {
+          var response = JSON.parse(response0.data.data);
+          if (response.result == true) {
+            this.logSatir = this.formatLog(response.data);
+            this.$vs.loading.close();
+            this.$vs.notify({
+              color: "success",
+              title: "Başarılı..",
+              text: "İşlem Başarılı..",
+            });
+          } else {
+            this.$vs.loading.close();
+            this.$vs.dialog({
+              color: "danger",
+              title: "Hata..",
+              text: response.message,
+              acceptText: "Tamam",
+            });
+          }
+        })
+        .catch((response) => {
+          this.$vs.loading.close();
+          this.$vs.dialog({
+            title: "Hata",
+            text: response.message,
+            color: "danger",
+            acceptText: "Tamam",
+          });
+        });
     },
   },
 };
