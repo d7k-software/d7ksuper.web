@@ -207,7 +207,7 @@ export default {
             .post("Com/RunMacroAsUser", req)
             .then(async (response0) => {
               var response = JSON.parse(response0.data.data);
-              if (response.succeeded == true) {
+              if (response.result == true) {
                 this.$vs.loading.close();
                 await this.macroSend();
                 this.$vs.notify({
@@ -220,7 +220,7 @@ export default {
                 this.$vs.dialog({
                   color: "danger",
                   title: "Hata..",
-                  text: response.message,
+                  text: response.Messa,
                   acceptText: "Tamam",
                 });
               }
@@ -259,54 +259,85 @@ export default {
       this.users = await services.get("User/GetDemoUsers", this);
     },
     async macroSend() {
-      var jsonmodel = {
-        EVRAKNO: "",
-      };
-      var jsonconvert = JSON.stringify(jsonmodel);
-      var request = {
+      if (this.selectedUser == "" || this.selectedUser == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Kullanıcı Boş Olamaz..!",
+        });
+        return;
+      }
+      if (this.selectedCustomer == "" || this.selectedCustomer == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Şirket Seçimi Boş Olamaz..!",
+        });
+        return;
+      }
+      if (this.selectedMacro == "" || this.selectedMacro == null) {
+        this.$vs.notify({
+          color: "danger",
+          title: "Hata..",
+          text: "Makro Adı Boş Olamaz..!",
+        });
+        return;
+      }
+      const jsonmodel = { EVRAKNO: "" };
+      const request = {
         FunctionName: "d7kRun",
         MacroName: this.selectedMacro,
-        JsonParams: jsonconvert,
+        JsonParams: JSON.stringify(jsonmodel),
         MacroKey: "MferrorHataGetir",
       };
-      var req = {
+
+      const req = {
         email: this.selectedUser.email,
         companyId: this.selectedCustomer.id,
         macroRequest: request,
       };
 
       this.$vs.loading();
-      await this.$http
-        .post("Com/RunMacroAsUser", req)
-        .then(async (response0) => {
-          var response = JSON.parse(response0.data.data);
-          if (response.succeeded == true) {
-            this.logSatir = this.formatLog(response.data);
-            this.$vs.loading.close();
-            this.$vs.notify({
-              color: "success",
-              title: "Başarılı..",
-              text: "İşlem Başarılı..",
-            });
-          } else {
-            this.$vs.loading.close();
-            this.$vs.dialog({
-              color: "danger",
-              title: "Hata..",
-              text: response.message,
-              acceptText: "Tamam",
-            });
-          }
-        })
-        .catch((response) => {
-          this.$vs.loading.close();
+
+      try {
+        const response = await this.$http.post("Com/RunMacroAsUser", req);
+        const res = response.data;
+
+        if (res.succeeded) {
+          // response.data içinde "data" JSON string olarak geliyor, onu parse et
+          const macroResult = JSON.parse(res.data);
+
+          this.logSatir = this.formatLog(macroResult.data); // varsa formatLog uygula
+          this.$vs.notify({
+            color: "success",
+            title: "Başarılı",
+            text: "Makro başarıyla çalıştırıldı",
+          });
+        } else {
           this.$vs.dialog({
-            title: "Hata",
-            text: response.message,
             color: "danger",
+            title: "Hata",
+            text: res.message || "Makro çalıştırılamadı",
             acceptText: "Tamam",
           });
+        }
+      } catch (error) {
+        // Buraya genelde ağ hatası, 500 vs düşer
+        const errMsg =
+          (error.response &&
+            error.response.data &&
+            error.response.data.message) ||
+          error.message ||
+          "Bilinmeyen bir hata oluştu.";
+        this.$vs.dialog({
+          color: "danger",
+          title: "İstek Hatası",
+          text: errMsg,
+          acceptText: "Tamam",
         });
+      } finally {
+        this.$vs.loading.close();
+      }
     },
   },
 };
